@@ -1,0 +1,623 @@
+# Space Travel – Entwicklungs-Roadmap
+
+> Verbindliche Produkt- und technische Roadmap für das browserbasierte Multiplayer-Space-Exploration-Spiel.
+> Diese Datei ist die zentrale Arbeitsgrundlage für Entwickler und KI-Agenten. Änderungen an Anforderungen müssen nachvollziehbar dokumentiert werden.
+
+## 0. So wird diese Roadmap verwendet
+
+### 0.1 Statusmodell
+
+Für jede Aufgabe wird genau eine der folgenden Status-Checkboxen verwendet:
+
+- [ ] **Offen** – noch nicht begonnen oder noch nicht geprüft.
+- [ ] **Umgesetzt** – vollständig implementiert, getestet und dokumentiert.
+- [ ] **Überarbeiten** – existiert teilweise, ist fehlerhaft, unvollständig oder muss an diese Roadmap angepasst werden.
+
+Alle drei Checkboxen bleiben leer, solange eine Aufgabe noch nicht bewertet wurde. Sobald eine Aufgabe bewertet wird, wird genau eine Checkbox angehakt. Aufgaben dürfen nur dann als umgesetzt markiert werden, wenn die Definition of Done in Abschnitt 0.3 erfüllt ist.
+
+### 0.2 Regeln für KI-Agenten
+
+1. Lies vor jeder Änderung diesen Abschnitt sowie den betroffenen Roadmap-Abschnitt vollständig.
+2. Lies alle unter **Vorher verstehen** genannten Abschnitte und die tatsächlich betroffenen Implementierungen, Tests und Dokumentationen.
+3. Untersuche zuerst den aktuellen Repository-Zustand. Erfinde keine vorhandenen Module, APIs, Datenmodelle, Dateien oder technischen Entscheidungen.
+4. Respektiere bestehende Architektur- und Namenskonventionen. Führe keine parallele Infrastruktur ein, wenn eine vorhandene Lösung erweitert werden kann.
+5. Ändere nur den Umfang, der für die angeforderte Aufgabe erforderlich ist. Keine eigenmächtigen Zusatzfeatures oder grundlegenden Architekturwechsel.
+6. Serverseitige Autorität ist verbindlich: Der Client darf keine vertrauenswürdigen Spielzustände, Preise, Ressourcen, Bewegungen, Kampfergebnisse oder Berechtigungen selbst festlegen.
+7. Berücksichtige bei jeder Änderung Sicherheit, Datenkonsistenz, Transaktionsgrenzen, Persistenz, Mehrspieler-Synchronisierung und Fehlerfälle.
+8. Ergänze oder aktualisiere automatisierte Tests und technische Dokumentation. Bei Änderungen an APIs oder Datenformaten müssen Kompatibilität und Migration berücksichtigt werden.
+9. Markiere Aufgaben erst nach erfolgreicher Prüfung als umgesetzt. Halbfertige Arbeit wird nicht als abgeschlossen ausgegeben.
+10. Wenn Roadmap, bestehender Code und konkrete Anweisung im Konflikt stehen, beschreibe den Konflikt und frage nach, statt stillschweigend eine Produktentscheidung zu treffen.
+11. Teile größere Aufgaben in kleine, überprüfbare Schritte. Vermeide unnötig große Refactorings.
+12. Keine Secrets, Zugangstoken, privaten Nachrichten, personenbezogenen Daten oder Produktionsdaten in Logs, Tests, Commits oder Beispieldateien aufnehmen.
+13. Bei prozeduraler Generierung müssen Seeds und Generatorversionen reproduzierbare Ergebnisse ermöglichen.
+14. Neue Systeme müssen modular, testbar und für spätere KI-gestützte Weiterentwicklung verständlich sein. Bevorzuge klare Schnittstellen und kurze, aussagekräftige Dokumentation.
+
+### 0.3 Definition of Done
+
+Eine Aufgabe ist erst abgeschlossen, wenn:
+
+- die fachliche Anforderung erfüllt ist;
+- die Implementierung in die bestehende Architektur passt;
+- relevante automatisierte Tests vorhanden sind und erfolgreich laufen;
+- Fehler-, Grenz- und Berechtigungsfälle berücksichtigt wurden;
+- Persistenz und Migrationen bei Bedarf funktionieren;
+- keine bekannten kritischen Sicherheits- oder Konsistenzprobleme verbleiben;
+- Dokumentation und Konfiguration aktualisiert sind;
+- der betroffene Bereich in der Roadmap korrekt markiert wurde.
+
+---
+
+## 1. Produktvision und verbindliche Spielregeln
+
+Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spiel zur Erkundung einer persistenten, gemeinsamen und praktisch unendlich erweiterbaren Galaxie. Die Spielwelt wird serverseitig verwaltet. Spieler erkunden Sternsysteme, betreiben mehrere Schiffe, handeln, bauen Ressourcen ab, fertigen Gegenstände, schließen Missionen ab, gründen Crews und errichten eigene Basen oder Stationen.
+
+### 1.1 Verbindliche Produktentscheidungen
+
+- [ ] Eine gemeinsame Galaxie für alle Spieler.
+- [ ] Die Galaxie ist praktisch unendlich und wird bei Bedarf erweitert.
+- [ ] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
+- [ ] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
+- [ ] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
+- [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
+- [ ] Spieler können mehrere Schiffe besitzen und betreiben.
+- [ ] Schiffe können gekauft und verkauft werden.
+- [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
+- [ ] Ressourcenabbau ist nur mit geeigneten Modulen möglich.
+- [ ] Crafting ist mit geeigneten Schiffsmodulen oder durch gemietete/bezahlte Stationsnutzung möglich.
+- [ ] Dynamische Preise und Märkte.
+- [ ] Direkter Handel zwischen Spielern.
+- [ ] Kein PvP zwischen Spielern.
+- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen.
+- [ ] Fraktionen und Beziehungen zu ihnen.
+- [ ] Prozedural generierte Missionen.
+- [ ] Erstentdecker-Mechanik ausschließlich in zuvor nicht bevölkerten Systemen.
+- [ ] Offline-Weltfortschritt.
+- [ ] Crews/Gilden, Chat und private Nachrichten.
+- [ ] Spielerbasen und Spielerstationen.
+- [ ] Bei Schiffszerstörung kann gegen Geld respawnt werden; ohne ausreichendes Geld ist Respawn kostenlos.
+- [ ] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
+- [ ] Zugang ausschließlich privat/invite-only.
+- [ ] Admin-Webpanel.
+- [ ] Deutsch und Englisch.
+- [ ] Kein Modding-System als Produktumfang.
+- [ ] Audio und Soundeffekte.
+- [ ] Seed-basierte prozedurale Generierung.
+- [ ] Generatorversionierung: bestehende Galaxien/Systeme bleiben unverändert; neu entdeckte Galaxien/Systeme können mit einer neueren Generatorversion erzeugt werden.
+- [ ] Transaktionssicherheit für wirtschaftliche und spielrelevante Operationen.
+- [ ] Interest Management: Clients erhalten nur für sie relevante Weltzustände.
+- [ ] Persistente Weltzustände werden serverseitig abgebildet.
+- [ ] Seed-basierte Testwelten.
+
+### 1.2 Nicht-Ziele und Grenzen
+
+- Kein Spieler-gegen-Spieler-Kampf.
+- Kein öffentliches, anonymes Self-Service-Registrierungsmodell.
+- Keine Echtgeldökonomie oder Pay-to-win-Mechaniken.
+- Kein Client als Autorität über Spielwährung, Inventare, Besitz, Marktpreise oder Ergebnisse.
+- Kein Modding-Framework, solange es nicht ausdrücklich neu beschlossen wird.
+
+**Vorher verstehen:** Abschnitte 2, 4, 5, 6 und 18.
+
+---
+
+## 2. Architektur- und Technologieentscheidungen
+
+Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und anhand konkreter Anforderungen getroffen werden. Diese Roadmap schreibt kein Framework oder Datenbanksystem vor, solange dies nicht ausdrücklich beschlossen und dokumentiert wurde.
+
+### 2.1 Architekturprinzipien
+
+- [ ] Client-Server-Architektur mit autoritativem Server.
+- [ ] Klare Trennung von Präsentation, Anwendungslogik, Domänenlogik und Infrastruktur.
+- [ ] Domänenmodule mit expliziten Schnittstellen und möglichst geringer gegenseitiger Kopplung.
+- [ ] Gemeinsame, versionierte Verträge für Client-Server-Kommunikation.
+- [ ] Serverseitige Validierung sämtlicher spielrelevanter Eingaben.
+- [ ] Idempotente Verarbeitung dort, wo Wiederholungen durch Netzwerkfehler auftreten können.
+- [ ] Explizite Fehler- und Ereignismodelle.
+- [ ] Konfiguration über Umgebungsvariablen bzw. sichere Konfigurationsmechanismen; keine Secrets im Quellcode.
+- [ ] Beobachtbarkeit über strukturierte Logs, Metriken und nachvollziehbare Fehlerberichte.
+- [ ] Architekturentscheidungen in kurzen ADRs (Architecture Decision Records) dokumentieren.
+
+### 2.2 Technologiestack festlegen
+
+- [ ] Frontend-Framework und Build-System anhand des Repository-Zustands bestimmen.
+- [ ] Backend-Laufzeit und Framework festlegen.
+- [ ] Persistente Datenbank und Datenzugriffsschicht festlegen.
+- [ ] Echtzeitkommunikation und Transportprotokoll festlegen.
+- [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
+- [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren.
+- [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen.
+- [ ] Deployment- und Hosting-Ziel festlegen.
+- [ ] Gewählte Technologien und Gründe in ADRs dokumentieren.
+
+**Vorher verstehen:** Abschnitte 3, 4, 5, 6 und 20.
+
+---
+
+## 3. Repository und Engineering-Grundlagen
+
+- [ ] Repository-Struktur und Verantwortlichkeiten dokumentieren.
+- [ ] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
+- [ ] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
+- [ ] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
+- [ ] Lokale Entwicklungsumgebung reproduzierbar machen.
+- [ ] Beispielkonfiguration ohne Secrets bereitstellen.
+- [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren.
+- [ ] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten.
+- [ ] Branch-, Commit- und Review-Konventionen dokumentieren.
+- [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen.
+- [ ] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen.
+- [ ] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
+
+**Vorher verstehen:** Abschnitt 2.
+
+---
+
+## 4. Backend-Grundsystem und Serverlaufzeit
+
+- [ ] Backend-Anwendungsstart und kontrolliertes Herunterfahren implementieren.
+- [ ] Konfigurationsvalidierung beim Start implementieren.
+- [ ] Modulregistrierung und Abhängigkeitsverwaltung definieren.
+- [ ] Zentrale Fehlerbehandlung und einheitliches API-Fehlerformat einführen.
+- [ ] Authentifizierungs- und Autorisierungsmiddleware bereitstellen.
+- [ ] Request-/Command-Validierung zentral und konsistent gestalten.
+- [ ] Health- und Readiness-Endpunkte bereitstellen.
+- [ ] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen.
+- [ ] Scheduler für zeitbasierte Spielprozesse bereitstellen.
+- [ ] Serverzeit als maßgebliche Zeitquelle definieren.
+- [ ] Idempotenzmechanismus für kritische Commands bereitstellen.
+- [ ] Rate Limits und Schutz vor Ressourcenmissbrauch implementieren.
+- [ ] Auditierbare Ereignisse für administrative und wirtschaftliche Aktionen vorsehen.
+
+**Vorher verstehen:** Abschnitte 2, 3, 5, 6 und 18.
+
+---
+
+## 5. Datenhaltung, Persistenz und Migrationen
+
+- [ ] Datenmodell und Persistenzgrenzen der Domänen definieren.
+- [ ] Datenbankzugriff hinter klaren Repository-/Service-Schnittstellen kapseln.
+- [ ] Schema-Migrationen versionieren und automatisiert testen.
+- [ ] Transaktionen für Geld, Inventar, Handel, Crafting und Besitzwechsel verwenden.
+- [ ] Nebenläufigkeitskontrolle für konkurrierende Updates implementieren.
+- [ ] Eindeutige Idempotenzschlüssel für kritische Transaktionen vorsehen.
+- [ ] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
+- [ ] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
+- [ ] Backups, Wiederherstellung und Aufbewahrungsregeln dokumentieren.
+- [ ] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
+- [ ] Seed- und Generatorversionsdaten dauerhaft speichern.
+- [ ] Weltzustände, Spielerzustände und Ereignishistorie nachvollziehbar persistieren.
+- [ ] Lösch- und Aufbewahrungskonzepte für Konten und Kommunikationsdaten definieren.
+
+**Vorher verstehen:** Abschnitte 2, 4, 7, 10, 12 und 18.
+
+---
+
+## 6. Benutzerkonten, Identität und Multiplayer-Sitzungen
+
+- [ ] Invite-only-Zugang und Einladungsverwaltung implementieren.
+- [ ] Sichere Registrierung bzw. Einladungseinlösung implementieren.
+- [ ] Sichere Anmeldung und Abmeldung implementieren.
+- [ ] Sichere Sitzungsverwaltung mit Ablauf und Widerruf implementieren.
+- [ ] Kontostatus und Sperr-/Deaktivierungszustände definieren.
+- [ ] Rollen und Berechtigungen für Spieler, Moderatoren und Administratoren definieren.
+- [ ] Mehrfachanmeldungen und parallele Sitzungen fachlich festlegen und kontrollieren.
+- [ ] Spielerprofil und grundlegende Identität implementieren.
+- [ ] Verbindungsabbrüche und Wiederverbindung unterstützen.
+- [ ] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
+- [ ] Schutz gegen Session-Fixation, CSRF, XSS und Credential-Angriffe umsetzen.
+- [ ] Sicherheitsrelevante Kontoaktionen protokollieren.
+
+**Vorher verstehen:** Abschnitte 4, 5 und 18.
+
+---
+
+## 7. Prozedurale Galaxie und Weltgenerierung
+
+### 7.1 Generierungsmodell
+
+- [ ] Hierarchisches Weltmodell für Galaxie, Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
+- [ ] Seed-Format und reproduzierbare Seed-Ableitung definieren.
+- [ ] Generatorversion als Bestandteil jedes generierten Objekts speichern.
+- [ ] Deterministische Generierung unabhängig von Reihenfolge und paralleler Ausführung gewährleisten.
+- [ ] Generatoren in klar getrennte, testbare Module aufteilen.
+- [ ] Grenzen, Dichte und Verteilung der generierten Objekte definieren.
+- [ ] Konsistente IDs aus stabilen Identitäten/Seeds ableiten oder dauerhaft zuweisen.
+- [ ] Kollisionen und Duplikate von generierten IDs verhindern.
+- [ ] Seed-basierte Testwelten und reproduzierbare Fixtures bereitstellen.
+
+### 7.2 Persistenz und Versionierung
+
+- [ ] Bereits erzeugte und persistierte Systeme niemals durch ein Generatorupdate stillschweigend verändern.
+- [ ] Generatorversion bei jedem generierten Objekt speichern.
+- [ ] Neue Systeme mit der zum Erzeugungszeitpunkt gültigen Generatorversion erzeugen.
+- [ ] Generatorversionen parallel betreibbar halten, solange alte Inhalte davon abhängen.
+- [ ] Migrationen nur als explizite, getestete und nachvollziehbare Operation zulassen.
+- [ ] Generierte Daten bei Bedarf materialisieren; nicht bei jedem Abruf unkontrolliert neu würfeln.
+- [ ] Generierung atomar oder mit sicherem Idempotenzmechanismus speichern.
+
+### 7.3 Erstentdeckungen
+
+- [ ] Erkundungsstatus pro System serverseitig verwalten.
+- [ ] Erstentdecker nur für Systeme vergeben, die zuvor nicht bevölkert/beansprucht/entdeckt waren (genaue Definition als Regel festlegen).
+- [ ] Gleichzeitige Entdeckungsversuche transaktionssicher auflösen.
+- [ ] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
+- [ ] Entdeckungen im Spiel sichtbar machen, ohne versteckte Weltzustände preiszugeben.
+
+**Vorher verstehen:** Abschnitte 2, 5, 8, 15 und 20.
+
+---
+
+## 8. Navigation, Raumflug und Reisen
+
+- [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
+- [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
+- [ ] Serverseitige Reisevalidierung implementieren.
+- [ ] Reisezeiten und Geschwindigkeitsmodifikatoren definieren.
+- [ ] Treibstoff- oder andere Reisekosten als konfigurierbare Spielregeln definieren.
+- [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren.
+- [ ] Offline-Fortschritt für laufende Reisen berücksichtigen.
+- [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
+- [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern.
+- [ ] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
+- [ ] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
+
+**Vorher verstehen:** Abschnitte 5, 7, 9, 14 und 20.
+
+---
+
+## 9. Raumschiffe, Module und Upgrades
+
+- [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
+- [ ] Mehrere Schiffe pro Spieler unterstützen.
+- [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
+- [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
+- [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
+- [ ] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
+- [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
+- [ ] Ressourcenabbau-Module implementieren.
+- [ ] Crafting-Module implementieren.
+- [ ] Modulinstallation, -entfernung und -wechsel validieren.
+- [ ] Balancing-Regeln und Kosten für Upgrades definieren.
+- [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
+- [ ] 2D-Top-Down-Schiffsdarstellung implementieren.
+- [ ] 2.5D-Darstellung für geeignete Upgrade-/Konfigurationsmenüs ermöglichen.
+- [ ] Schiffsstatus und Schadenszustände darstellen.
+
+**Vorher verstehen:** Abschnitte 5, 8, 10, 11, 12 und 13.
+
+---
+
+## 10. Inventar, Gegenstände und Ressourcen
+
+- [ ] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
+- [ ] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
+- [ ] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
+- [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen.
+- [ ] Ressourcenarten und Abbauprodukte definieren.
+- [ ] Inventaroperationen serverseitig validieren.
+- [ ] Einlagern, Auslagern, Verschieben und Aufteilen von Stapeln implementieren.
+- [ ] Kapazitäts- und Überlaufregeln implementieren.
+- [ ] Inventaränderungen transaktionssicher speichern.
+- [ ] Gegenstandsverbrauch und -erzeugung auditierbar machen.
+- [ ] Schutz vor Duplikation, Race Conditions und verlorenen Gegenständen implementieren.
+
+**Vorher verstehen:** Abschnitte 5, 9, 11, 12 und 13.
+
+---
+
+## 11. Raumstationen, Außenposten und Landezonen
+
+- [ ] Stations- und Außenpostentypen definieren.
+- [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren.
+- [ ] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
+- [ ] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
+- [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
+- [ ] Crafting über geeignete Stationen ermöglichen.
+- [ ] Stationsinventare und Lagerregeln implementieren.
+- [ ] Spielerbasen und Spielerstationen unterstützen.
+- [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
+- [ ] Bau-/Platzierungsregeln und Ressourcenbedarf festlegen.
+- [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
+- [ ] NPC- und Fraktionsstationen integrieren.
+
+**Vorher verstehen:** Abschnitte 5, 7, 9, 10, 12 und 14.
+
+---
+
+## 12. Handel, Märkte und Wirtschaft
+
+- [ ] Einheitliches serverseitiges Währungs- und Kontenmodell definieren.
+- [ ] Geldbewegungen als nachvollziehbare Buchungen modellieren.
+- [ ] Kauf und Verkauf mit atomarer Abbuchung und Gutschrift implementieren.
+- [ ] Dynamische Preisbildung definieren und dokumentieren.
+- [ ] Angebot, Nachfrage, Lagerbestand und regionale Faktoren als mögliche Preisparameter modellieren.
+- [ ] Marktaktualisierung und Offline-Zeitverhalten definieren.
+- [ ] Marktpreise nicht vom Client übernehmen.
+- [ ] Spielerhandel mit Angebot, Annahme, Ablauf und Abbruch implementieren.
+- [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
+- [ ] Gebühren und Steuern als konfigurierbare Regeln unterstützen, sofern beschlossen.
+- [ ] NPC-Händler und Fraktionsmärkte integrieren.
+- [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
+- [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen.
+- [ ] Seed-/Testökonomien für reproduzierbare Tests bereitstellen.
+
+**Vorher verstehen:** Abschnitte 5, 10, 11, 14 und 18.
+
+---
+
+## 13. Kampf, Gefahren und Verteidigung
+
+- [ ] PvE-Kampfmodell definieren; PvP bleibt ausgeschlossen.
+- [ ] NPC-Piraten, NPC-Militär und weitere feindliche Begegnungen implementieren.
+- [ ] Angriffs- und Verteidigungswerte aus Schiffsmodulen berechnen.
+- [ ] Kampfauflösung serverseitig durchführen.
+- [ ] Kampfzustände und Ereignisse nachvollziehbar speichern.
+- [ ] Flucht, Rückzug und defensive Module unterstützen.
+- [ ] Schadens-, Reparatur- und Ausfallregeln definieren.
+- [ ] Schiffszerstörung und Respawn implementieren.
+- [ ] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
+- [ ] Verlustregeln für Fracht, Module und sonstige Güter explizit festlegen.
+- [ ] Kampfbelohnungen und Drops gegen Duplikation absichern.
+- [ ] Kampfereignisse für Client und Logs sicher aufbereiten.
+
+**Vorher verstehen:** Abschnitte 5, 8, 9, 10, 12 und 14.
+
+---
+
+## 14. NPCs, Fraktionen, Missionen und Ereignisse
+
+- [ ] NPC-Grundmodell und Rollen definieren.
+- [ ] Händler-, Piraten- und Militär-NPCs implementieren.
+- [ ] Fraktionen, Zugehörigkeiten und Beziehungen definieren.
+- [ ] Ruf-/Reputationssystem implementieren.
+- [ ] Fraktionsabhängige Missionen und Services unterstützen.
+- [ ] Prozedural generierte Missionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
+- [ ] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
+- [ ] Missionsbelohnungen transaktionssicher vergeben.
+- [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
+- [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
+- [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
+- [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen.
+
+**Vorher verstehen:** Abschnitte 5, 7, 8, 12, 13 und 15.
+
+---
+
+## 15. Erkundung, Entdeckungen und Fortschritt
+
+- [ ] Erkundungszustände und Sichtbarkeitsregeln definieren.
+- [ ] Unbekannte, bekannte und vollständig erkundete Systeme unterscheiden.
+- [ ] Erstentdecker-Mechanik ausschließlich für zuvor nicht bevölkerte Systeme umsetzen.
+- [ ] Gleichzeitige Erstentdeckungen atomar auflösen.
+- [ ] Entdeckungsdaten und historische Informationen persistieren.
+- [ ] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
+- [ ] Erkundungsbelohnungen und Fortschrittssystem definieren.
+- [ ] Karten- und Logbuchansichten implementieren.
+- [ ] Systeminformationen schrittweise durch Erkundung freischalten.
+- [ ] Entdeckungsfortschritt bei Generatorupdates erhalten.
+
+**Vorher verstehen:** Abschnitte 5, 7, 8 und 14.
+
+---
+
+## 16. Browser-Client, UI und Darstellung
+
+- [ ] Client-Grundstruktur und Routing implementieren.
+- [ ] Login-, Einladungs- und Sitzungsoberflächen erstellen.
+- [ ] Hauptmenü und Spielnavigation implementieren.
+- [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen.
+- [ ] Systemansicht und lokale Landezonenansicht implementieren.
+- [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
+- [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
+- [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
+- [ ] Inventar- und Lageroberflächen erstellen.
+- [ ] Markt- und Handelsoberflächen erstellen.
+- [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
+- [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
+- [ ] Stations- und Basenverwaltung erstellen.
+- [ ] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
+- [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
+- [ ] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
+- [ ] Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen.
+- [ ] Deutsch und Englisch vollständig unterstützen.
+- [ ] Lokalisierbare Texte von Code und Spieldaten trennen.
+- [ ] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
+
+**Vorher verstehen:** Abschnitte 2, 6, 7, 8, 9, 10, 11, 12, 14 und 17.
+
+---
+
+## 17. Kommunikation und soziale Multiplayer-Funktionen
+
+- [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
+- [ ] Rollen und Berechtigungen innerhalb einer Crew definieren.
+- [ ] Crew-Mitglieder und Einladungen verwalten.
+- [ ] Öffentliche bzw. systembezogene Chatkanäle definieren.
+- [ ] Private Nachrichten implementieren.
+- [ ] Nachrichten serverseitig autorisieren und persistieren.
+- [ ] Blockieren und Melden von Spielern unterstützen.
+- [ ] Spam-Schutz, Rate Limits und Missbrauchserkennung implementieren.
+- [ ] Moderations- und Aufbewahrungsregeln für Nachrichten dokumentieren.
+- [ ] Echtzeitübermittlung mit Wiederverbindung und Zustellstatus umsetzen.
+- [ ] Nachrichteninhalte sicher rendern und XSS verhindern.
+- [ ] Benachrichtigungen für relevante soziale Ereignisse bereitstellen.
+
+**Vorher verstehen:** Abschnitte 4, 5, 6, 16 und 18.
+
+---
+
+## 18. Sicherheit, Datenschutz und Missbrauchsschutz
+
+- [ ] Bedrohungsmodell für Client, API, Echtzeitverbindungen und Adminzugänge erstellen.
+- [ ] Serverautorität für alle Spielregeln erzwingen.
+- [ ] Authentifizierung, Autorisierung und Rollenprüfungen zentral umsetzen.
+- [ ] Eingaben und Payloads strikt validieren.
+- [ ] Rate Limits und Missbrauchsschutz für kritische Endpunkte implementieren.
+- [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten.
+- [ ] Sichere Speicherung und Rotation von Secrets vorsehen.
+- [ ] Adminaktionen mit Audit-Logs versehen.
+- [ ] Wirtschaftliche Operationen und Besitzänderungen gegen Replay und Race Conditions absichern.
+- [ ] Private Nachrichten und sensible Kontodaten vor unbefugtem Zugriff schützen.
+- [ ] Datenschutzfreundliche Logs ohne unnötige personenbezogene Inhalte sicherstellen.
+- [ ] Datenaufbewahrung und Löschprozesse definieren.
+- [ ] Sicherheitsupdates und Dependency-Scanning in den Entwicklungsprozess aufnehmen.
+- [ ] Backup-Zugriffe und Produktionszugänge restriktiv gestalten.
+- [ ] Einladungssystem gegen Enumeration und Missbrauch absichern.
+
+**Vorher verstehen:** Abschnitte 4, 5, 6, 12, 17 und 19.
+
+---
+
+## 19. Administration, Betrieb und Moderation
+
+- [ ] Geschützten Adminbereich implementieren.
+- [ ] Rollenbasierte Adminberechtigungen definieren.
+- [ ] Spieler suchen und Kontostatus einsehen können.
+- [ ] Einladungen erstellen, widerrufen und verwalten können.
+- [ ] Spieler sperren, entsperren oder deaktivieren können.
+- [ ] Missbrauchsmeldungen und Moderationsfälle bearbeiten können.
+- [ ] Weltzustände und Systemstatus diagnostizieren können.
+- [ ] Wirtschaftliche Transaktionen nachvollziehen können.
+- [ ] Administrative Korrekturen nur mit Berechtigung, Audit-Log und Begründung zulassen.
+- [ ] Hintergrundjobs und Generatorstatus überwachen können.
+- [ ] Betriebsmetriken und Fehlerübersichten bereitstellen.
+- [ ] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern.
+
+**Vorher verstehen:** Abschnitte 4, 5, 6 und 18.
+
+---
+
+## 20. Performance, Skalierung und Zuverlässigkeit
+
+- [ ] Lastannahmen und Zielmetriken für mindestens 20 gleichzeitige Spieler dokumentieren.
+- [ ] Architektur so gestalten, dass höhere Spielerzahlen möglich bleiben.
+- [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren.
+- [ ] Nur relevante Zustandsänderungen an verbundene Clients übertragen.
+- [ ] Datenbankzugriffe und häufige Abfragen messen und optimieren.
+- [ ] Hintergrundjobs begrenzen und überwachen.
+- [ ] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
+- [ ] Serverseitige Tick-/Update-Strategie definieren.
+- [ ] Backpressure und Limits für Echtzeitnachrichten implementieren.
+- [ ] Wiederverbindung und kurzzeitige Ausfälle robust behandeln.
+- [ ] Lasttests mit reproduzierbaren Seed-Testwelten erstellen.
+- [ ] Engpässe anhand von Messungen statt Vermutungen beheben.
+- [ ] Backup- und Restore-Prozesse regelmäßig testen.
+- [ ] Monitoring, Alerts und Fehlerdiagnose dokumentieren.
+
+**Vorher verstehen:** Abschnitte 2, 4, 5, 7, 8 und 16.
+
+---
+
+## 21. Audio, Atmosphäre und Spielkomfort
+
+- [ ] Audioarchitektur und Asset-Organisation definieren.
+- [ ] Hintergrundmusik und Umgebungsatmosphäre integrieren.
+- [ ] UI-Soundeffekte und relevante Ereignissounds integrieren.
+- [ ] Lautstärke für Musik, Effekte und UI getrennt einstellbar machen.
+- [ ] Stummschaltung und Audioeinstellungen dauerhaft speichern.
+- [ ] Audio nur bei passenden Zuständen und ohne unnötige Netzwerkabhängigkeit abspielen.
+- [ ] Performance und Barrierefreiheit berücksichtigen.
+
+**Vorher verstehen:** Abschnitt 16.
+
+---
+
+## 22. Teststrategie, Release und Wartung
+
+- [ ] Unit-Tests für Domänenlogik und Berechnungen erstellen.
+- [ ] Integrationstests für Persistenz, Transaktionen und Services erstellen.
+- [ ] API- und Client-Server-Verträge testen.
+- [ ] Tests für konkurrierende wirtschaftliche Operationen erstellen.
+- [ ] Tests für Wiederverbindung und doppelte Requests erstellen.
+- [ ] Generatoren mit festen Seeds und erwarteten Ergebnissen testen.
+- [ ] Generatorversionen und Rückwärtskompatibilität testen.
+- [ ] Offline-Fortschritt mit kontrollierter Zeit simulieren und testen.
+- [ ] End-to-End-Tests für zentrale Spielerabläufe erstellen.
+- [ ] Seed-basierte Testwelten für reproduzierbare Szenarien bereitstellen.
+- [ ] Last- und Stabilitätstests für Multiplayer-Sitzungen erstellen.
+- [ ] Sicherheitsrelevante Regressionstests ergänzen.
+- [ ] CI muss relevante Tests und Builds ausführen.
+- [ ] Release- und Rollback-Prozess dokumentieren.
+- [ ] Datenbankmigrationen vor Release testen.
+- [ ] Produktions- und Testumgebungen strikt trennen.
+- [ ] Release-Checkliste und Wartungsprozess dokumentieren.
+
+**Vorher verstehen:** Abschnitte 3 bis 21.
+
+---
+
+## 23. Offene Produkt- und Technikentscheidungen
+
+Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
+
+- [ ] Frontend- und Backend-Framework.
+- [ ] Datenbank und konkrete Persistenztechnologie.
+- [ ] Echtzeitprotokoll und Verbindungsmodell.
+- [ ] Hosting, Deployment und Betriebsumgebung.
+- [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell.
+- [ ] Definition von „bevölkert“ für die Erstentdecker-Mechanik.
+- [ ] Regeln für Reisezeit, Treibstoff und Reiseabbruch.
+- [ ] Schiffsverlust: genaue Regeln für Fracht, Module und sonstige Gegenstände.
+- [ ] Wirtschaftsformeln, Startkapital, Gebühren und Preisgrenzen.
+- [ ] NPC-Simulationsumfang und Aktualisierungstakt.
+- [ ] Crew-Größen, Rechte und Chatkanäle.
+- [ ] Baugrenzen und Besitzregeln für Spielerbasen.
+- [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen.
+- [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
+- [ ] Audio- und Grafikstil sowie Asset-Pipeline.
+
+**Vorher verstehen:** Abschnitte 1 und 2 sowie der jeweils betroffene Fachbereich.
+
+---
+
+## 24. Empfohlene Entwicklungsreihenfolge
+
+Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzigen linearen Release. Fachbereiche können parallel entwickelt werden, wenn ihre Schnittstellen stabil und abgestimmt sind.
+
+1. Repository- und Engineering-Grundlagen (Abschnitt 3).
+2. Architekturentscheidungen und Backend-Grundsystem (Abschnitte 2 und 4).
+3. Persistenz, Migrationen und Testinfrastruktur (Abschnitte 5 und 22).
+4. Konten, Einladungen und Sitzungen (Abschnitt 6).
+5. Seed- und generatorversionsbasierte Weltgenerierung (Abschnitt 7).
+6. Grundlegender Client, Navigation und Sternkarte (Abschnitte 8 und 16).
+7. Schiffe, Module, Inventar und Stationen (Abschnitte 9 bis 11).
+8. Transaktionssichere Wirtschaft und Handel (Abschnitt 12).
+9. NPCs, Kampf, Fraktionen und Missionen (Abschnitte 13 und 14).
+10. Erkundung und Erstentdeckungen (Abschnitt 15).
+11. Crew, Chat und private Nachrichten (Abschnitt 17).
+12. Adminbereich, Sicherheitshärtung und Betrieb (Abschnitte 18 und 19).
+13. Performance, Skalierung, Audio und Release-Reife (Abschnitte 20 bis 22).
+
+### Minimaler spielbarer vertikaler Schnitt
+
+- [ ] Ein Spieler kann sich über eine Einladung anmelden.
+- [ ] Der Server erstellt oder lädt einen persistenten Spielerzustand.
+- [ ] Der Spieler sieht eine deterministisch generierte Sternkarte.
+- [ ] Der Spieler kann ein System auswählen und dorthin reisen.
+- [ ] Ein Schiff und sein Zustand werden serverseitig verwaltet.
+- [ ] Der Spieler kann einen einfachen Gegenstand oder eine Ressource erhalten und im Inventar sehen.
+- [ ] Ein zweiter eingeladener Spieler kann dieselbe Welt betreten und relevante Zustände sehen.
+- [ ] Wiederverbindung lädt den korrekten persistenten Zustand.
+- [ ] Tests belegen, dass Clients keine Spielwerte eigenmächtig verändern können.
+
+---
+
+## 25. Zentrale Abhängigkeiten
+
+- Weltgenerierung (7) ist Grundlage für Navigation (8), Erkundung (15), NPC-Verteilung (14) und Teile der Stationswelt (11).
+- Persistenz (5) ist Voraussetzung für praktisch alle dauerhaften Spielsysteme.
+- Identität und Sitzungen (6) sind Voraussetzung für Multiplayer, soziale Funktionen und Administration.
+- Schiffe (9) hängen eng mit Inventar (10), Reisen (8), Wirtschaft (12) und Kampf (13) zusammen.
+- Handel (12) benötigt transaktionssichere Persistenz (5), Inventar (10) und Stations-/Marktregeln (11).
+- NPCs und Missionen (14) benötigen Weltzustände (7), Reisen (8), Wirtschaft (12) und gegebenenfalls Kampf (13).
+- Clientfunktionen (16) müssen auf stabilen Serververträgen und autoritativen Zuständen basieren.
+- Kommunikation (17) benötigt Identität (6), Persistenz (5) und Sicherheitsregeln (18).
+- Administration (19) setzt Rollen, Auditierung und Sicherheit (6, 18) voraus.
+- Skalierung (20) ist keine nachträgliche Einzelmaßnahme: Interest Management und effiziente Datenflüsse müssen von Anfang an berücksichtigt werden.
+
+---
+
+## 26. Änderungsprotokoll
+
+- **Initiale Roadmap:** Produktentscheidungen und Architekturleitlinien aus der Anforderungsaufnahme zusammengeführt. Technologiewahl und noch offene Balancing-/Regeldetails bleiben ausdrücklich offen.
+- Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
