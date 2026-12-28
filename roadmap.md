@@ -523,6 +523,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Systemansicht und lokale Landezonenansicht implementieren.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
 - [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
+- **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
+- **Beschlossen:** Galaxie- und Sternensystemkarten verbinden eine räumlich nachvollziehbare, realistische Darstellung mit stilisierten Spielelementen.
+- **Beschlossen:** Schiffe und Stationen werden als detaillierte 2D-Grafiken aus der Draufsicht dargestellt; unterschiedliche automatische Detailstufen je nach Zoom sind nicht festgelegt.
+- **Beschlossen:** Planeten und Landezonen erhalten stilisierte Landschaften mit erkennbaren Orten.
+- **Beschlossen:** Die visuelle Atmosphäre nutzt zurückhaltende, realistische Farben und situationsabhängige Beleuchtung; ein System frei wählbarer Design-Themes ist nicht vorgesehen.
 - [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Markt- und Handelsoberflächen erstellen.
@@ -817,6 +822,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Grafikstil und visuelle Gestaltung festgelegt:** Detaillierter Science-Fiction-Stil; Karten mit realistischer räumlicher Darstellung und stilisierten Spielelementen; detaillierte 2D-Draufsicht für Schiffe und Stationen; stilisierte Landschaften mit erkennbaren Orten; zurückhaltende realistische Farben und situationsabhängige Beleuchtung.
 
 - **2026-12-29 – Spieloberfläche und Bedienkomfort festgelegt:** Zentrales Dashboard mit Übersicht und Schnellzugriffen; umfassende Ereignisbenachrichtigungen für Reisen, Produktion, Handel, Crew und Events; kompakte Übersichten mit aufklappbaren Details; maus-/touchorientierte Bedienung ohne eigenes umfangreiches Tastenkürzelsystem; zusätzlich speziell optimierte mobile Oberfläche.
 
