@@ -54,13 +54,15 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 ### 1.1 Verbindliche Produktentscheidungen
 
 - [ ] Eine gemeinsame Galaxie für alle Spieler.
-- [ ] Die Galaxie ist praktisch unendlich und wird bei Bedarf erweitert.
+- [ ] Die Galaxie ist praktisch unendlich und besteht aus prozedural erzeugten Sektoren, die bei Bedarf generiert werden.
 - [ ] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
 - [ ] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
 - [ ] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
-- [ ] Spieler können mehrere Schiffe besitzen und betreiben.
+- [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
 - [ ] Schiffe können gekauft und verkauft werden.
+- [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
+- [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
 - [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
 - [ ] Ressourcenabbau ist nur mit geeigneten Modulen möglich.
 - [ ] Crafting ist mit geeigneten Schiffsmodulen oder durch gemietete/bezahlte Stationsnutzung möglich.
@@ -70,11 +72,11 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen.
 - [ ] Fraktionen und Beziehungen zu ihnen.
 - [ ] Prozedural generierte Missionen.
-- [ ] Erstentdecker-Mechanik ausschließlich in zuvor nicht bevölkerten Systemen.
-- [ ] Offline-Weltfortschritt.
+- [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
+- [ ] Vollständiger Offline-Weltfortschritt: Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler weiter.
 - [ ] Crews/Gilden, Chat und private Nachrichten.
-- [ ] Spielerbasen und Spielerstationen.
-- [ ] Bei Schiffszerstörung kann gegen Geld respawnt werden; ohne ausreichendes Geld ist Respawn kostenlos.
+- [ ] Spielerbasen und Spielerstationen; Spieler können Systeme beanspruchen und auf freien Planeten bauen.
+- [ ] Bei einer Niederlage bleiben Schiff und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [ ] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
 - [ ] Zugang ausschließlich privat/invite-only.
 - [ ] Admin-Webpanel.
@@ -215,7 +217,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 
 ### 7.1 Generierungsmodell
 
-- [ ] Hierarchisches Weltmodell für Galaxie, Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
+- [ ] Hierarchisches Weltmodell für Galaxie, prozedurale Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
 - [ ] Seed-Format und reproduzierbare Seed-Ableitung definieren.
 - [ ] Generatorversion als Bestandteil jedes generierten Objekts speichern.
 - [ ] Deterministische Generierung unabhängig von Reihenfolge und paralleler Ausführung gewährleisten.
@@ -238,7 +240,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 ### 7.3 Erstentdeckungen
 
 - [ ] Erkundungsstatus pro System serverseitig verwalten.
-- [ ] Erstentdecker nur für Systeme vergeben, die zuvor nicht bevölkert/beansprucht/entdeckt waren (genaue Definition als Regel festlegen).
+- [ ] Erstentdecker nur für Systeme vergeben, in denen zuvor keine dauerhafte NPC-/Fraktionspräsenz existierte. Da solche Systeme selten sind, ist die Auszeichnung entsprechend selten. Spielerbeanspruchung und Erstentdeckung sind getrennte Zustände.
 - [ ] Gleichzeitige Entdeckungsversuche transaktionssicher auflösen.
 - [ ] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
 - [ ] Entdeckungen im Spiel sichtbar machen, ohne versteckte Weltzustände preiszugeben.
@@ -252,8 +254,8 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
-- [ ] Reisezeiten und Geschwindigkeitsmodifikatoren definieren.
-- [ ] Treibstoff- oder andere Reisekosten als konfigurierbare Spielregeln definieren.
+- [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
+- [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen.
 - [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren.
 - [ ] Offline-Fortschritt für laufende Reisen berücksichtigen.
 - [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
@@ -268,7 +270,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 ## 9. Raumschiffe, Module und Upgrades
 
 - [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
-- [ ] Mehrere Schiffe pro Spieler unterstützen.
+- [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
 - [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
@@ -352,11 +354,11 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Angriffs- und Verteidigungswerte aus Schiffsmodulen berechnen.
 - [ ] Kampfauflösung serverseitig durchführen.
 - [ ] Kampfzustände und Ereignisse nachvollziehbar speichern.
-- [ ] Flucht, Rückzug und defensive Module unterstützen.
+- [ ] Automatische PvE-Kampfauflösung anhand von Schiffswerten und Modulen unterstützen; Flucht, Rückzug und defensive Module als Kampfparameter berücksichtigen.
 - [ ] Schadens-, Reparatur- und Ausfallregeln definieren.
-- [ ] Schiffszerstörung und Respawn implementieren.
+- [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
 - [ ] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
-- [ ] Verlustregeln für Fracht, Module und sonstige Güter explizit festlegen.
+- [ ] Standardverlust: Fracht geht verloren, Schiff und Upgrades bleiben erhalten. In besonders gefährlichen Gebieten kann das Schiff vollständig verloren gehen; Risiko ist je Gebiet festgelegt.
 - [ ] Kampfbelohnungen und Drops gegen Duplikation absichern.
 - [ ] Kampfereignisse für Client und Logs sicher aufbereiten.
 
@@ -556,12 +558,12 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Hosting, Deployment und Betriebsumgebung.
 - [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell.
 - [ ] Definition von „bevölkert“ für die Erstentdecker-Mechanik.
-- [ ] Regeln für Reisezeit, Treibstoff und Reiseabbruch.
-- [ ] Schiffsverlust: genaue Regeln für Fracht, Module und sonstige Gegenstände.
+- [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
+- [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Wirtschaftsformeln, Startkapital, Gebühren und Preisgrenzen.
-- [ ] NPC-Simulationsumfang und Aktualisierungstakt.
+- [ ] Konkretes Simulationsmodell und Aktualisierungstakt für die vollständige Offline-Welt (NPCs, Märkte, Fraktionen, Produktion und Ereignisse).
 - [ ] Crew-Größen, Rechte und Chatkanäle.
-- [ ] Baugrenzen und Besitzregeln für Spielerbasen.
+- [ ] Regeln für Systembeanspruchung, freie Planeten, Bauplätze, Besitzdauer und Konflikte bei konkurrierenden Ansprüchen.
 - [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen.
 - [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
 - [ ] Audio- und Grafikstil sowie Asset-Pipeline.
