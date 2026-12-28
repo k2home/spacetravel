@@ -310,6 +310,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
 - [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
 - **Beschlossen:** Technologiefortschritt kombiniert den Kauf verfügbarer Technik, zeit- und ressourcenbasierte Forschung sowie konkrete Forschungsprojekte.
+- **Beschlossen:** Forschung erfolgt über ein komplexes Forschungsnetzwerk mit Spezialisierungen, Voraussetzungen und unterschiedlichen Forschungswegen.
+- **Beschlossen:** Technologien können durch Kauf, Forschung, Missionen, Erkundung und Fraktionsruf freigeschaltet werden; Experimente und wissenschaftliche Entdeckungen können zusätzliche Technologien hervorbringen.
+- **Beschlossen:** Baupläne besitzen unterschiedliche Qualitätsstufen, Seltenheiten und besondere Varianten.
+- **Beschlossen:** Spieler können persönliche Forschungsschwerpunkte entwickeln; Crews können gemeinsame Forschungseinrichtungen und Spezialisierungen aufbauen.
+- **Beschlossen:** Es gibt keine starre technologische Endstufe. Seltene Materialien und fortgeschrittene Forschung ermöglichen fortlaufende Weiterentwicklung und neue Technologien.
 - **Beschlossen:** Baupläne sind grundsätzlich handelbar; auch extrem seltene Baupläne sind möglich.
 - [ ] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
 - [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
@@ -740,6 +745,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Forschung und Technologie präzisiert:** Komplexes Forschungsnetzwerk mit Spezialisierungen und Voraussetzungen; Technologiezugang über Kauf, Forschung, Missionen, Erkundung, Fraktionen, Experimente und wissenschaftliche Entdeckungen; Baupläne mit Qualitätsstufen, Seltenheiten und Varianten; persönliche sowie gemeinsame Crew-Forschung; fortlaufende technologische Entwicklung ohne starre Endstufe.
 - **2026-12-29 – Erkundung und einzigartige Entdeckungen festgelegt:** Mehrstufige Erkundung mit Scans, Sonden und Spezialausrüstung; vielfältige Entdeckungen einschließlich Wracks, Artefakten, unbekannter Technologien und kosmischer Phänomene; Erkundungsdaten mit Qualitäts-, Aktualitäts- und Detailstufen; extrem seltene bis galaxisweit einzigartige Geheimnisse; Belohnungen aus Geld, Ressourcen, Gegenständen, Bauplänen, Forschungsdaten, Reputation, Technologiezugang und wirtschaftlichen sowie historischen Vorteilen.
 
 - **2026-12-29 – Spielerhandel und dynamische Wirtschaft präzisiert:** Spieler erhalten regionale Preisvorschläge anhand von Nachfrage und Konkurrenz; eigene Shops besitzen Lager und Kauf-/Verkaufsangebote und können an mehreren Standorten zentral verwaltet werden; Spielerhandel erfolgt direkt im selben System oder über Shops, ohne öffentliche Börsen; seltene Waren können teuer sein und besondere Eigenschaften besitzen; Wirtschaftskrisen können sich dynamisch gegenseitig verstärken und ganze Regionen verändern.
