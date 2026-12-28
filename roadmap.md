@@ -240,8 +240,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 7.1 Generierungsmodell
 
+- **Beschlossen:** Die Galaxiekarte ist eine 2D-Karte mit Zoomstufen für Galaxie, Sektoren, Sternensysteme und lokale Ansichten.
+
 - **Beschlossen:** Mittlere Sektorgröße als Ziel: typischerweise einige Dutzend bis einige Hundert Sternensysteme je Sektor; konkrete Verteilung bleibt generator- und balancingspezifisch.
 - **Beschlossen:** Dreidimensionale Galaxiekoordinaten für Sektoren und Systeme; die 2D-Sternkarte ist eine Projektion und darf räumliche Tiefe nicht als zweite Weltdefinition behandeln.
+- **Beschlossen:** Klassische flache Spiralgalaxie mit Spiralarmen und galaktischem Zentrum; die bestehende 3D-Koordinatenbasis bleibt erhalten, sodass die Spiralstruktur räumlich abgebildet wird.
 - **Beschlossen:** Natürliche Cluster mit unterschiedlich dichter Verteilung, dünn besiedelten Regionen und seltenen unbewohnten Systemen.
 - **Beschlossen:** Sternensysteme deterministisch bei Bedarf generieren; nur relevante Systeme dauerhaft materialisieren/persistieren (z. B. bei Entdeckung, Besitz, NPC-Aktivität oder Ereignissen).
 - [ ] Hierarchisches Weltmodell für Galaxie, prozedurale Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
@@ -277,6 +280,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ---
 
 ## 8. Navigation, Raumflug und Reisen
+
+- **Beschlossen:** Routenplanung berücksichtigt geometrische Entfernung, Schiffsleistung, Treibstoff sowie Gefahrenzonen, Hindernisse und besondere Raumgebiete; Spieler sollen möglichst frei Routen planen können.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
@@ -430,6 +435,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
 - [ ] Missionsbelohnungen transaktionssicher vergeben.
 - [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
+- **Beschlossen:** Kleine dynamische Ereignisse treten regelmäßig auf; große Ereignisse sind seltener und können weitreichendere Auswirkungen haben.
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
 - [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
@@ -568,7 +574,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Datenbankzugriffe und häufige Abfragen messen und optimieren.
 - [ ] Hintergrundjobs begrenzen und überwachen.
 - [ ] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
-- [ ] Serverseitige Tick-/Update-Strategie definieren.
+- **Beschlossen:** Die Offline-Welt nutzt ein hybrides Simulationsmodell aus ereignisbasierter Fortschreibung und regelmäßigen Updates relevanter Systeme.
+- [ ] Serverseitige Tick-/Update-Strategie und Intervalle für relevante Systeme definieren.
 - [ ] Backpressure und Limits für Echtzeitnachrichten implementieren.
 - [ ] Wiederverbindung und kurzzeitige Ausfälle robust behandeln.
 - [ ] Lasttests mit reproduzierbaren Seed-Testwelten erstellen.
@@ -693,6 +700,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Galaxieform, Routen, Karte und Offline-Simulation festgelegt:** Spiralgalaxie mit Zentrum und Armen auf Basis der bestehenden 3D-Koordinaten; freie Routenplanung mit Berücksichtigung von Entfernung, Schiffsleistung, Treibstoff und räumlichen Gefahren/Hindernissen; 2D-Karte mit Zoomstufen; hybride Offline-Simulation aus Ereignisverarbeitung und regelmäßigen Updates relevanter Systeme; kleine Ereignisse regelmäßig, große Ereignisse selten.
 
 - **2026-12-29 – Technische Grundentscheidungen, Galaxiemodell und weitere Spielregeln festgelegt:** TypeScript und modularer Monolith; React + PixiJS; PostgreSQL + Drizzle; Linuxserver mit geplantem Installations- und Updateskript, Deploymentarchitektur noch offen; mittlere Sektoren, 3D-Koordinaten mit 2D-Projektion, bedarfsorientierte deterministische Systemgenerierung und natürliche Cluster; eindeutiger Spieler-/Crew-Besitz von Planeten/Monden; NPC-Angriffe auf Basen/Lager nur in gefährlichen Gebieten; Technologie als Kombination aus Kauf, Forschung und Bauplänen; Schiffs-Betriebskosten nach Größe/Leistung und Nutzung/Wartung; Crew-Schiff-Zugriff über Leitung und berechtigte Ränge; Missionen aus festen Auftraggebern, Netzwerk und dynamischen Ereignissen; Offline-Aktivitäten laufen unbegrenzt bei erfüllten Voraussetzungen; Shops mit Kauf- und Verkaufsangeboten.
 
