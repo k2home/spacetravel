@@ -548,6 +548,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Crew-Ränge und deren Berechtigungen sind individuell konfigurierbar.
 - **Beschlossen:** Untergruppenleitungen und Untergruppenverwaltung entfallen, da keine Untergruppen vorgesehen sind; die Crew-Leitung verwaltet die Crew-Struktur.
 - **Beschlossen:** Neben der Mitgliederverwaltung unterstützt die Crew einfache Aufgaben- und Rollenverteilung.
+- **Beschlossen:** Jede Crew verfügt über einen gemeinsamen Textchat; separate oder frei erstellbare Unterkanäle sind nicht vorgesehen.
+- **Beschlossen:** Spieler erhalten Ingame-Benachrichtigungen und ein persönliches Benachrichtigungszentrum.
+- **Beschlossen:** Die Crew-Leitung kann wichtige Nachrichten im Crew-Chat anpinnen.
+- **Beschlossen:** Es gibt keine gesonderte Crew-Aktivitätsübersicht oder ein Crew-Dashboard.
+- **Beschlossen:** Mitglieder können neben Online-/Offline-Status einen frei wählbaren Status und eine kurze Statusnachricht anzeigen.
 - **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen; die Nachfolge übernimmt unmittelbar mit der Ernennung.
 - **Beschlossen:** Verlässt die Crew-Leitung die Crew, ohne eine Nachfolge bestimmt zu haben, übernimmt der ranghöchste dazu berechtigte Stellvertreter.
 - **Beschlossen:** Die Crew-Leitung kann ihre Position freiwillig nur zusammen mit der Bestimmung einer Nachfolgeperson abgeben.
@@ -783,6 +788,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Kommunikation und Benachrichtigungen festgelegt:** Ein gemeinsamer Crew-Textchat ohne zusätzliche Kanäle; Ingame-Benachrichtigungen und persönliches Benachrichtigungszentrum; Anpinnen wichtiger Chatnachrichten durch die Crew-Leitung; keine separate Crew-Aktivitätsübersicht; frei wählbarer Mitgliederstatus mit kurzer Statusnachricht.
 
 - **2026-12-29 – Crew-Struktur und interne Organisation festgelegt:** Feste maximale Crew-Größe (konkreter Wert noch offen); keine Untergruppen; individuell konfigurierbare Ränge und Berechtigungen; Crew-Struktur wird durch die Crew-Leitung verwaltet; einfache Aufgaben- und Rollenverteilung zusätzlich zur Mitgliederverwaltung.
 
