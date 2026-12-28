@@ -403,7 +403,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler-Shops unterstützen Kauf- und Verkaufsangebote; gesonderte Lieferverträge oder Lieferverpflichtungen sind nicht vorgesehen. Handel erfolgt über konkrete Kauf-/Verkaufsangebote.
 - **Beschlossen:** Spieler erhalten dynamische Preisvorschläge auf Basis regionaler Nachfrage und Konkurrenz; die Preisentscheidung bleibt beim Spieler.
 - **Beschlossen:** Spieler können eigene Shops mit Lager sowie Kauf- und Verkaufsangeboten betreiben und mehrere Standorte zentral verwalten.
-- **Beschlossen:** Spielerhandel umfasst direkten Handel im selben Sternensystem sowie Handel über Spieler-Shops; öffentliche Börsen sind nicht vorgesehen.
+- **Beschlossen:** Zusätzlich zum Preis- und Ressourcenwettbewerb konkurrieren Spieler und Crews um Handelsrouten, seltene Ressourcen und wirtschaftlich attraktive Standorte.
 - **Beschlossen:** Seltene Waren können besonders teuer sein und besondere Eigenschaften oder Einsatzmöglichkeiten besitzen.
 - **Beschlossen:** Wirtschaftskrisen entwickeln sich dynamisch; mehrere Ursachen und Krisen können sich gegenseitig verstärken und ganze Regionen verändern.
 - **Beschlossen:** Ein galaktisches Handelsinformationsnetz stellt Marktinformationen mit unterschiedlichen Informationsqualitäten bereit; Informationszugang kann an Datenverbindungen, Dienste oder Kosten gebunden sein.
@@ -470,7 +470,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
 - [ ] Missionsbelohnungen transaktionssicher vergeben.
 - [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
-- **Beschlossen:** Kleine dynamische Ereignisse treten regelmäßig auf; große Ereignisse sind seltener und können weitreichendere Auswirkungen haben.
+- **Beschlossen:** Gemeinschaftliche Ereignisse und größere Herausforderungen sind freiwillig; Spieler können sich zur gemeinsamen Bewältigung zusammenschließen, eine Teilnahme oder Crew-Mitgliedschaft ist keine Voraussetzung.
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
 - [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
@@ -533,6 +533,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
+- **Beschlossen:** Crews sind auf große Gruppen ausgelegt und unterstützen Rollen, Ränge und Untergruppen; konkrete Größenlimits und Berechtigungsdetails bleiben festzulegen.
+- **Beschlossen:** Kooperation umfasst gemeinsame Expeditionen, Flottenoperationen, Forschungsprojekte und Großbauprojekte.
+- **Beschlossen:** Gemeinsame Crew-Infrastruktur kann Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen umfassen, zusätzlich zu gemeinsamen Schiffen, Basen, Stationen und Lagern.
+- **Beschlossen:** Gemeinsame Crew-Ressourcen und Infrastruktur bestehen neben persönlichen Vermögenswerten und Besitzständen.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Zugriff auf gemeinsame Crew-Schiffe und das Erteilen von Aufträgen ist auf die Crew-Leitung und ausdrücklich berechtigte Ränge beschränkt.
 - [ ] Rollen und Berechtigungen innerhalb einer Crew über ein Rangsystem definieren.
@@ -745,6 +749,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Kooperation, Crew-Strukturen und Wettbewerb präzisiert:** Umfangreiche Zusammenarbeit bei Expeditionen, Flottenoperationen, Forschung und Großbauprojekten; große Crews mit Rollen, Rängen und Untergruppen; gemeinsame Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen neben persönlichem Besitz; Wettbewerb um Handelsrouten, seltene Ressourcen und attraktive Standorte; gemeinschaftliche Ereignisse bleiben freiwillig und können von zusammengeschlossenen Spielern bewältigt werden.
 - **2026-12-29 – Forschung und Technologie präzisiert:** Komplexes Forschungsnetzwerk mit Spezialisierungen und Voraussetzungen; Technologiezugang über Kauf, Forschung, Missionen, Erkundung, Fraktionen, Experimente und wissenschaftliche Entdeckungen; Baupläne mit Qualitätsstufen, Seltenheiten und Varianten; persönliche sowie gemeinsame Crew-Forschung; fortlaufende technologische Entwicklung ohne starre Endstufe.
 - **2026-12-29 – Erkundung und einzigartige Entdeckungen festgelegt:** Mehrstufige Erkundung mit Scans, Sonden und Spezialausrüstung; vielfältige Entdeckungen einschließlich Wracks, Artefakten, unbekannter Technologien und kosmischer Phänomene; Erkundungsdaten mit Qualitäts-, Aktualitäts- und Detailstufen; extrem seltene bis galaxisweit einzigartige Geheimnisse; Belohnungen aus Geld, Ressourcen, Gegenständen, Bauplänen, Forschungsdaten, Reputation, Technologiezugang und wirtschaftlichen sowie historischen Vorteilen.
 
