@@ -513,6 +513,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [ ] Client-Grundstruktur und Routing implementieren.
 - [ ] Login-, Einladungs- und Sitzungsoberflächen erstellen.
+- **Beschlossen:** Neue Spieler erhalten eine Einführung, die jederzeit übersprungen werden kann.
+- **Beschlossen:** Die Einführung deckt Schiffe, Module und Ausrüstung, Reisen und Sternenkarte, Ressourcenabbau und Crafting, Handel und Wirtschaft, Missionen und Fraktionen, Crews und soziale Funktionen, Basenbau und Besitz sowie Automatisierung und selbstständige Schiffe ab.
+- **Beschlossen:** Es gibt ein jederzeit aufrufbares Nachschlagewerk für Spielsysteme und grundlegende Abläufe; weitere Tutorial-Formen wie geführte Schritt-für-Schritt-Aufgaben, kontextuelle Hinweise oder Übungsbereiche sind nicht festgelegt.
+- **Beschlossen:** Nach dem Einstieg steht eine persönliche Aufgabenliste mit empfohlenen nächsten Schritten zur Verfügung.
+- **Beschlossen:** Tutorial-Fortschritt ist optional und hat keinen Einfluss auf Spielinhalte oder Spielfortschritt.
 - [ ] Hauptmenü und Spielnavigation implementieren.
 - **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
 - **Beschlossen:** Benachrichtigungen decken wichtige Ereignisse und abgeschlossene Aktionen in den Bereichen Reisen, Produktion, Handel, Crew und galaktische Ereignisse ab.
@@ -540,6 +545,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
 - [ ] Stations- und Basenverwaltung erstellen.
 - [ ] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
+- [ ] Überspringbare Spieleinführung und jederzeit aufrufbares Nachschlagewerk für alle festgelegten Kernthemen bereitstellen.
+- [ ] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
 - [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
 - [ ] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
 - [ ] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
@@ -832,6 +839,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Spielstart und Einführung festgelegt:** Überspringbare Einführung für alle zentralen Spielbereiche; jederzeit aufrufbares Nachschlagewerk; persönliche Aufgabenliste mit empfohlenen nächsten Schritten; Tutorial-Fortschritt bleibt optional und beeinflusst keine Spielinhalte.
 
 - **2026-12-29 – Barrierefreiheit und Zugänglichkeit festgelegt:** Einstellbare Schriftgröße; keine zusätzlichen Farbprofile, besonderen Anpassungen für Farbsehschwächen, Optionen zur Reduzierung/Individualisierung visueller Effekte, visuellen Ersatzhinweise für Audioinformationen oder erweiterten Anpassungen der Bedienelemente.
 
