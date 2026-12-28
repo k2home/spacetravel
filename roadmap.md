@@ -61,6 +61,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
 - [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
 - [ ] Schiffe können gekauft und verkauft werden.
+- [ ] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
 - [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
 - [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
 - [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
@@ -77,10 +78,12 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen.
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
-- [ ] Vollständiger Offline-Weltfortschritt: Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler weiter.
+- [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [ ] Crews/Gilden, Chat und private Nachrichten.
 - [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew.
-- [ ] Bei einer Niederlage bleiben Schiff und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
+- [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
+- [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
+- [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
 - [ ] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
 - [ ] Zugang ausschließlich privat/invite-only.
 - [ ] Admin-Webpanel.
@@ -300,6 +303,10 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 
 - [ ] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
 - [ ] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
+- [ ] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können.
+- [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen.
+- [ ] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
+- [ ] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
 - [ ] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
 - [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen.
 - [ ] Ressourcenarten und Abbauprodukte definieren.
@@ -414,6 +421,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Entdeckungsdaten und historische Informationen persistieren.
 - [ ] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
 - [ ] Erkundungsbelohnungen und Fortschrittssystem definieren.
+- [ ] Langfristigen Spielerfortschritt ohne klassisches Charakter-Levelsystem über Ausrüstung, Schiffe, Module, Besitz und freigeschaltete Handlungsmöglichkeiten abbilden.
 - [ ] Karten- und Logbuchansichten implementieren.
 - [ ] Systeminformationen schrittweise durch Erkundung freischalten.
 - [ ] Entdeckungsfortschritt bei Generatorupdates erhalten.
@@ -455,6 +463,8 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Rollen und Berechtigungen innerhalb einer Crew über ein Rangsystem definieren.
 - [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
+- [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
+- [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
 - [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
@@ -593,12 +603,15 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Wirtschaftsformeln, Startkapital, Gebühren und Preisgrenzen.
-- [ ] Konkretes Simulationsmodell und Aktualisierungstakt für die vollständige Offline-Welt (NPCs, Märkte, Fraktionen, Produktion und Ereignisse).
+- [ ] Technische Umsetzung und Skalierung der kontinuierlich in Echtzeit fortschreitenden Offline-Welt (NPCs, Märkte, Fraktionen, Produktion und Ereignisse); keine spielregelbasierte Pausierung bei Offline-Spielern.
 - [ ] Crew-Größen, Rechte und Chatkanäle.
+- [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
+- [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
 - [ ] Regeln für Systembeanspruchung, freie Planeten, Bauplätze, Besitzdauer und Konflikte bei konkurrierenden Ansprüchen.
 - [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen.
 - [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
 - [ ] Audio- und Grafikstil sowie Asset-Pipeline.
+- [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende.
 
 **Vorher verstehen:** Abschnitte 1 und 2 sowie der jeweils betroffene Fachbereich.
 
@@ -652,6 +665,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Fortschritt, Crew-Schiffe, Offline-Welt, Lager und Endgame präzisiert:** Fortschritt ohne klassisches Levelsystem über Ausrüstung und Besitz; Crew-Schiffe können gegen Kosten wiederhergestellt und gemeinschaftlich finanziert werden; die Welt läuft kontinuierlich in Echtzeit auch offline weiter; Lager in Schiffen, Basen und Stationen mit begrenzter, ausbaubarer Kapazität sowie zusätzlichen Crew-Lagern; langfristiges Sandbox-Spiel ohne festes Endgame mit großen Schiffen/Flotten, Megabasen/Raumstationen, Handelsnetzwerken und seltenen Entdeckungen/gefährlichen Gebieten.
 
 - **Initiale Roadmap:** Produktentscheidungen und Architekturleitlinien aus der Anforderungsaufnahme zusammengeführt. Technologiewahl und noch offene Balancing-/Regeldetails bleiben ausdrücklich offen.
 - **2026-12-29 – Wirtschafts-, Ressourcen- und NPC-Regeln präzisiert:** Regionale zyklische Wirtschaft; Spieler-Shops an Stationen und Direkthandel nur im selben Sternensystem; automatischer Modul-gestützter Ressourcenabbau mit Erschöpfung und Regeneration; Crafting mit festen Rezepten und Qualitäts-/Attributvarianten; dynamische Fraktionen mit Kriegen und Eroberungen; prozedurale Transport-, Gefahren-, Fraktions- und Eventmissionen; eigenständig wirtschaftende NPCs sowie gebietsabhängige Piraten und schützendes Militär.
