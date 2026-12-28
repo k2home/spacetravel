@@ -64,14 +64,18 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
 - [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
 - [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
-- [ ] Ressourcenabbau ist nur mit geeigneten Modulen möglich.
-- [ ] Crafting ist mit geeigneten Schiffsmodulen oder durch gemietete/bezahlte Stationsnutzung möglich.
-- [ ] Dynamische Preise und Märkte.
-- [ ] Direkter Handel zwischen Spielern.
+- [ ] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
+- [ ] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
+- [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen.
+- [ ] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
+- [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
+- [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
 - [ ] Kein PvP zwischen Spielern.
-- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen.
-- [ ] Fraktionen und Beziehungen zu ihnen.
-- [ ] Prozedural generierte Missionen.
+- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten.
+- [ ] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten.
+- [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern.
+- [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen.
+- [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler weiter.
 - [ ] Crews/Gilden, Chat und private Nachrichten.
@@ -276,8 +280,11 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
 - [ ] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
 - [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
-- [ ] Ressourcenabbau-Module implementieren.
-- [ ] Crafting-Module implementieren.
+- [ ] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
+- [ ] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
+- [ ] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
+- [ ] Crafting-Module implementieren und feste Rezepte unterstützen.
+- [ ] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
 - [ ] Modulinstallation, -entfernung und -wechsel validieren.
 - [ ] Balancing-Regeln und Kosten für Upgrades definieren.
 - [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
@@ -313,6 +320,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren.
 - [ ] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
 - [ ] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
+- [ ] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten.
 - [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
 - [ ] Crafting über geeignete Stationen ermöglichen.
 - [ ] Stationsinventare und Lagerregeln implementieren.
@@ -331,11 +339,13 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Einheitliches serverseitiges Währungs- und Kontenmodell definieren.
 - [ ] Geldbewegungen als nachvollziehbare Buchungen modellieren.
 - [ ] Kauf und Verkauf mit atomarer Abbuchung und Gutschrift implementieren.
-- [ ] Dynamische Preisbildung definieren und dokumentieren.
-- [ ] Angebot, Nachfrage, Lagerbestand und regionale Faktoren als mögliche Preisparameter modellieren.
+- [ ] Dynamische Preisbildung als komplexes regionales Wirtschaftsmodell mit Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen definieren und dokumentieren.
+- [ ] Regionale Lagerbestände, Produktionskapazitäten, Verbrauch, Transport- und Versorgungszustand in die Preisbildung einbeziehen.
+- [ ] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
 - [ ] Marktaktualisierung und Offline-Zeitverhalten definieren.
 - [ ] Marktpreise nicht vom Client übernehmen.
-- [ ] Spielerhandel mit Angebot, Annahme, Ablauf und Abbruch implementieren.
+- [ ] Spielerbetriebene Verkaufsstände/Shops an Stationen mit Angeboten, Warenbestand, Preisen und Transaktionsregeln implementieren.
+- [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
 - [ ] Gebühren und Steuern als konfigurierbare Regeln unterstützen, sofern beschlossen.
 - [ ] NPC-Händler und Fraktionsmärkte integrieren.
@@ -369,16 +379,25 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 ## 14. NPCs, Fraktionen, Missionen und Ereignisse
 
 - [ ] NPC-Grundmodell und Rollen definieren.
-- [ ] Händler-, Piraten- und Militär-NPCs implementieren.
-- [ ] Fraktionen, Zugehörigkeiten und Beziehungen definieren.
-- [ ] Ruf-/Reputationssystem implementieren.
+- [ ] NPC-Händler betreiben eigenständige Handels- und Transportaktivitäten und reagieren auf Angebot, Nachfrage und regionale Versorgung.
+- [ ] Piraten greifen abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht an.
+- [ ] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
+- [ ] NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben.
+- [ ] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
+- [ ] Ruf-/Reputationssystem implementieren; Spielerhandlungen, insbesondere Missionen und Handel, beeinflussen den Ruf.
+- [ ] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
+- [ ] Fraktionskriege und territoriale Eroberungen als mögliche Weltzustände unterstützen.
 - [ ] Fraktionsabhängige Missionen und Services unterstützen.
-- [ ] Prozedural generierte Missionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
+- [ ] Prozedural generierte Transport-, Erkundungs-, Sammel- und Liefermissionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
+- [ ] Gefährliche Missionen mit Piraten, Eskorten und automatischen PvE-Kämpfen unterstützen.
+- [ ] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen.
+- [ ] Dynamische, gemeinsam von Spielern beeinflussbare Welt- und Systemereignisse als Missions-/Aufgabenanlässe unterstützen.
 - [ ] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
 - [ ] Missionsbelohnungen transaktionssicher vergeben.
 - [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
+- [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
 - [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8, 12, 13 und 15.
@@ -622,4 +641,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ## 26. Änderungsprotokoll
 
 - **Initiale Roadmap:** Produktentscheidungen und Architekturleitlinien aus der Anforderungsaufnahme zusammengeführt. Technologiewahl und noch offene Balancing-/Regeldetails bleiben ausdrücklich offen.
+- **2026-12-29 – Wirtschafts-, Ressourcen- und NPC-Regeln präzisiert:** Regionale zyklische Wirtschaft; Spieler-Shops an Stationen und Direkthandel nur im selben Sternensystem; automatischer Modul-gestützter Ressourcenabbau mit Erschöpfung und Regeneration; Crafting mit festen Rezepten und Qualitäts-/Attributvarianten; dynamische Fraktionen mit Kriegen und Eroberungen; prozedurale Transport-, Gefahren-, Fraktions- und Eventmissionen; eigenständig wirtschaftende NPCs sowie gebietsabhängige Piraten und schützendes Militär.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
