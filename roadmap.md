@@ -539,6 +539,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
 - **Beschlossen:** Ein- und Auszahlungen aus der Crew-Kasse richten sich nach individuellen Berechtigungen und Limits.
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
+- **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen.
+- **Beschlossen:** Bei Inaktivität der Crew-Leitung erfolgt keine automatische Übergabe und es wird nicht allein aufgrund von Inaktivität eine Neuwahl ausgelöst; die Leitung bleibt bestehen.
+- **Beschlossen:** Abstimmungen sind konfigurierbar. Wahlberechtigte Gruppen, erforderliche Mehrheiten und Abstimmungsarten können je nach Entscheidungsgegenstand unterschiedlich festgelegt werden.
+- **Beschlossen:** Die Crew-Auflösung erfordert die Zustimmung der Mitglieder nach festzulegenden Abstimmungsregeln. Gemeinsame Vermögenswerte werden nach vorab definierten Regeln abgewickelt; persönliche Vermögenswerte bleiben unberührt.
+- **Beschlossen:** Wichtige Crew-Aktionen werden protokolliert. Die Protokolle sind für die Crew-Leitung einsehbar; Umfang, Aufbewahrung und feinere Zugriffsrechte sind noch festzulegen.
 - **Beschlossen:** Kooperation umfasst gemeinsame Expeditionen, Flottenoperationen, Forschungsprojekte und Großbauprojekte.
 - **Beschlossen:** Gemeinsame Crew-Infrastruktur kann Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen umfassen, zusätzlich zu gemeinsamen Schiffen, Basen, Stationen und Lagern.
 - **Beschlossen:** Gemeinsame Crew-Ressourcen und Infrastruktur bestehen neben persönlichen Vermögenswerten und Besitzständen.
@@ -552,6 +557,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
+- [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und sicher übertragen können.
+- [ ] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
+- [ ] Crew-Auflösung an eine gültige Mitgliederzustimmung und eine regelbasierte Abwicklung gemeinsamer Vermögenswerte binden.
+- [ ] Wichtige Crew-Aktionen nachvollziehbar protokollieren und Protokollzugriff für die Crew-Leitung bereitstellen.
 - [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - [ ] Systembezogene Chatkanäle implementieren.
 - [ ] Crew-Chat implementieren.
@@ -754,6 +763,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Führung und interne Governance festgelegt:** Die Crew-Leitung kann eine Nachfolgeperson bestimmen; Inaktivität löst weder automatische Übergabe noch Neuwahl aus. Abstimmungen sind je nach Gegenstand konfigurierbar. Eine Crew-Auflösung benötigt Mitgliederzustimmung und eine vorab geregelte Vermögensabwicklung. Wichtige Crew-Aktionen werden protokolliert und sind für die Leitung einsehbar.
 - **2026-12-29 – Crew-Verwaltung und Berechtigungen festgelegt:** Kostenlose Crew-Gründung jederzeit; Beitritt per Einladung oder angenommener Bewerbung; umfassendes Rollen- und Rechtesystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personal; individuelle Berechtigungen und Limits für Crew-Kassenbewegungen; Schutz persönlichen Besitzes und sofortiger Entzug von Crew-Zugriffen beim Austritt/Ausschluss sowie klare Regeln gegen Missbrauch und für Leitungswechsel.
 - **2026-12-29 – Kooperation, Crew-Strukturen und Wettbewerb präzisiert:** Umfangreiche Zusammenarbeit bei Expeditionen, Flottenoperationen, Forschung und Großbauprojekten; große Crews mit Rollen, Rängen und Untergruppen; gemeinsame Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen neben persönlichem Besitz; Wettbewerb um Handelsrouten, seltene Ressourcen und attraktive Standorte; gemeinschaftliche Ereignisse bleiben freiwillig und können von zusammengeschlossenen Spielern bewältigt werden.
 - **2026-12-29 – Forschung und Technologie präzisiert:** Komplexes Forschungsnetzwerk mit Spezialisierungen und Voraussetzungen; Technologiezugang über Kauf, Forschung, Missionen, Erkundung, Fraktionen, Experimente und wissenschaftliche Entdeckungen; Baupläne mit Qualitätsstufen, Seltenheiten und Varianten; persönliche sowie gemeinsame Crew-Forschung; fortlaufende technologische Entwicklung ohne starre Endstufe.
