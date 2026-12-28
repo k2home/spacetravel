@@ -396,16 +396,24 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
 - [ ] Marktaktualisierung und Offline-Zeitverhalten definieren.
 - **Beschlossen:** Spieler-Shops unterstützen Kauf- und Verkaufsangebote; gesonderte Lieferverträge oder Lieferverpflichtungen sind nicht vorgesehen. Handel erfolgt über konkrete Kauf-/Verkaufsangebote.
+- **Beschlossen:** Spieler erhalten dynamische Preisvorschläge auf Basis regionaler Nachfrage und Konkurrenz; die Preisentscheidung bleibt beim Spieler.
+- **Beschlossen:** Spieler können eigene Shops mit Lager sowie Kauf- und Verkaufsangeboten betreiben und mehrere Standorte zentral verwalten.
+- **Beschlossen:** Spielerhandel umfasst direkten Handel im selben Sternensystem sowie Handel über Spieler-Shops; öffentliche Börsen sind nicht vorgesehen.
+- **Beschlossen:** Seltene Waren können besonders teuer sein und besondere Eigenschaften oder Einsatzmöglichkeiten besitzen.
+- **Beschlossen:** Wirtschaftskrisen entwickeln sich dynamisch; mehrere Ursachen und Krisen können sich gegenseitig verstärken und ganze Regionen verändern.
 - **Beschlossen:** Ein galaktisches Handelsinformationsnetz stellt Marktinformationen mit unterschiedlichen Informationsqualitäten bereit; Informationszugang kann an Datenverbindungen, Dienste oder Kosten gebunden sein.
 - [ ] Spieler-Shops unterstützen sowohl Kauf- als auch Verkaufsangebote; Bestand und Geld müssen bei Annahme eines Angebots atomar reserviert bzw. gebucht werden.
 - [ ] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
 - [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
+- [ ] Mehrere Shop-Standorte pro Spieler mit zentraler Verwaltung unterstützen.
+- [ ] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
 - [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
 - **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen.
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [ ] NPC-Händler und Fraktionsmärkte integrieren.
+- [ ] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
 - [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
 - [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen.
 - [ ] Seed-/Testökonomien für reproduzierbare Tests bereitstellen.
@@ -725,6 +733,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Spielerhandel und dynamische Wirtschaft präzisiert:** Spieler erhalten regionale Preisvorschläge anhand von Nachfrage und Konkurrenz; eigene Shops besitzen Lager und Kauf-/Verkaufsangebote und können an mehreren Standorten zentral verwaltet werden; Spielerhandel erfolgt direkt im selben System oder über Shops, ohne öffentliche Börsen; seltene Waren können teuer sein und besondere Eigenschaften besitzen; Wirtschaftskrisen können sich dynamisch gegenseitig verstärken und ganze Regionen verändern.
 
 - **2026-12-29 – Kampf, Schiffsschaden und Piratenregeln festgelegt:** Automatische PvE-Kämpfe mit taktischen Entscheidungen während des Kampfes (z. B. Rückzug, Zielwahl und Spezialfähigkeiten); umfangreiche Waffen- und Modulauswahl; spezifische Systemausfälle an Antrieb, Waffen, Schilden, Sensoren und Lebenserhaltung; zufällige Piratenangriffe auf Spieler und NPCs in gefährlichen Gebieten; keine Kopfgelder oder Fahndungen.
 
