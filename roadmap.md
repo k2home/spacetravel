@@ -708,11 +708,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 21. Audio, Atmosphäre und Spielkomfort
 
+- **Beschlossen:** Das Spiel nutzt dezente, atmosphärische Science-Fiction-Hintergrundmusik.
+- **Beschlossen:** Die Klanggestaltung ist cinematisch und atmosphärisch, mit großen Klangflächen.
+- **Beschlossen:** Umgebungsgeräusche sind ortsabhängig und unterscheiden sich beispielsweise zwischen Stationen, Schiffen und Planeten.
+- **Beschlossen:** Umfangreiche Soundeffekte begleiten nahezu alle relevanten Spielaktionen.
+- **Beschlossen:** Musik, Soundeffekte und Umgebungsgeräusche besitzen getrennte Lautstärkeregler.
 - [ ] Audioarchitektur und Asset-Organisation definieren.
-- [ ] Hintergrundmusik und Umgebungsatmosphäre integrieren.
-- [ ] UI-Soundeffekte und relevante Ereignissounds integrieren.
-- [ ] Lautstärke für Musik, Effekte und UI getrennt einstellbar machen.
-- [ ] Stummschaltung und Audioeinstellungen dauerhaft speichern.
+- [ ] Hintergrundmusik und ortsabhängige Umgebungsatmosphäre integrieren.
+- [ ] Umfangreiche Soundeffekte für relevante Spielaktionen integrieren.
+- [ ] Getrennte Lautstärkeregler für Musik, Effekte und Umgebungsgeräusche bereitstellen.
+- [ ] Audioeinstellungen dauerhaft speichern.
 - [ ] Audio nur bei passenden Zuständen und ohne unnötige Netzwerkabhängigkeit abspielen.
 - [ ] Performance und Barrierefreiheit berücksichtigen.
 
@@ -822,6 +827,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Audio und Klanggestaltung festgelegt:** Dezente atmosphärische Sci-Fi-Hintergrundmusik; cinematischer Klangcharakter mit großen Klangflächen; ortsabhängige Umgebungsgeräusche für Stationen, Schiffe und Planeten; umfangreiche Soundeffekte für relevante Spielaktionen; getrennte Lautstärkeregler für Musik, Effekte und Umgebungsgeräusche.
 
 - **2026-12-29 – Grafikstil und visuelle Gestaltung festgelegt:** Detaillierter Science-Fiction-Stil; Karten mit realistischer räumlicher Darstellung und stilisierten Spielelementen; detaillierte 2D-Draufsicht für Schiffe und Stationen; stilisierte Landschaften mit erkennbaren Orten; zurückhaltende realistische Farben und situationsabhängige Beleuchtung.
 
