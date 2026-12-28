@@ -565,6 +565,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können andere Spieler direkt kontaktieren, wenn sie sich im selben Sternensystem befinden.
 - **Beschlossen:** Es gibt einen gemeinsamen globalen Chat für alle Spieler; getrennte globale Sprachräume oder Themenkanäle sind nicht vorgesehen.
 - **Beschlossen:** Chat-Nachrichten werden nicht dauerhaft gespeichert und verschwinden nach kurzer Zeit; die konkrete Dauer ist noch festzulegen.
+- **Beschlossen:** Es gibt keinen System-Chat und keine systembezogenen Chatkanäle.
+- **Beschlossen:** Über die bereits vorgesehene administrative Verwaltung des globalen Chats hinaus wird kein separates erweitertes Moderationssystem mit automatischen Inhaltsfiltern, Spieler-Meldesystem oder abgestuften Chat-Sanktionen umgesetzt.
+- **Beschlossen:** Es gibt keine gesonderten Spieler-Moderatorenrollen; die Verwaltung des globalen Chats bleibt bei den Administratoren.
 - **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen; die Nachfolge übernimmt unmittelbar mit der Ernennung.
 - **Beschlossen:** Verlässt die Crew-Leitung die Crew, ohne eine Nachfolge bestimmt zu haben, übernimmt der ranghöchste dazu berechtigte Stellvertreter.
 - **Beschlossen:** Die Crew-Leitung kann ihre Position freiwillig nur zusammen mit der Bestimmung einer Nachfolgeperson abgeben.
@@ -600,14 +603,14 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Auflösung an eine gültige Mitgliederzustimmung und eine regelbasierte Abwicklung gemeinsamer Vermögenswerte binden.
 - [ ] Wichtige Crew-Aktionen nachvollziehbar protokollieren und Protokollzugriff für die Crew-Leitung bereitstellen.
 - [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
-- [ ] Systembezogene Chatkanäle implementieren.
+- Nicht vorgesehen: Systembezogene Chatkanäle.
 - [ ] Crew-Chat implementieren.
 - [ ] Private Nachrichten implementieren.
 - [ ] Freundesliste und Online-Status unterstützen.
-- [ ] Nachrichten serverseitig autorisieren und persistieren.
-- [ ] Blockieren und Melden von Spielern unterstützen.
-- [ ] Spam-Schutz, Rate Limits und Missbrauchserkennung implementieren.
-- [ ] Moderations- und Aufbewahrungsregeln für Nachrichten dokumentieren.
+- [ ] Nachrichten serverseitig autorisieren und nur flüchtig für die notwendige Zustellung bzw. kurze Chat-Anzeige vorhalten; keine dauerhafte Nachrichtenpersistenz.
+- [ ] Blockieren von Spielern unterstützen. Ein separates Meldesystem für Chatnachrichten ist nicht vorgesehen.
+- [ ] Technischen Spam-Schutz und Rate Limits für Chat-Endpunkte implementieren; kein separates automatisiertes Inhaltsmoderationssystem.
+- [ ] Kurze technische Aufbewahrungsdauer und administrative Zuständigkeit für den globalen Chat dokumentieren.
 - [ ] Echtzeitübermittlung mit Wiederverbindung und Zustellstatus umsetzen.
 - [ ] Nachrichteninhalte sicher rendern und XSS verhindern.
 - [ ] Benachrichtigungen für relevante soziale Ereignisse bereitstellen.
@@ -800,6 +803,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Offene Punkte aus Runde 24 geschlossen:** Kein System-Chat; keine zusätzlichen automatischen Inhaltsfilter, Meldesysteme oder abgestuften Chat-Sanktionen; keine separaten Spieler-Moderatorenrollen. Die administrative Verwaltung des globalen Chats durch Administratoren bleibt bestehen. Nachrichten werden nicht dauerhaft gespeichert.
 
 - **2026-12-29 – Globaler Chat und Chat-Aufbewahrung festgelegt:** Ein gemeinsamer globaler Chat für alle Spieler ohne getrennte Sprach- oder Themenräume; Chat-Nachrichten werden nicht dauerhaft gespeichert und nach kurzer Zeit entfernt, die genaue Dauer bleibt offen.
 
