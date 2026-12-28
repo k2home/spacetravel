@@ -421,7 +421,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Angriffs- und Verteidigungswerte aus Schiffsmodulen berechnen.
 - [ ] Kampfauflösung serverseitig durchführen.
 - [ ] Kampfzustände und Ereignisse nachvollziehbar speichern.
-- [ ] Automatische PvE-Kampfauflösung anhand von Schiffswerten und Modulen unterstützen; Flucht, Rückzug und defensive Module als Kampfparameter berücksichtigen.
+- **Beschlossen:** PvE-Kämpfe werden automatisch aufgelöst, erlauben dem Spieler aber taktische Entscheidungen während des Kampfes, insbesondere Rückzug, Zielwahl und Einsatz von Spezialfähigkeiten.
+- **Beschlossen:** Das Waffen- und Kampfsystem bietet eine umfangreiche Auswahl unterschiedlicher Waffen- und Modultypen.
+- **Beschlossen:** Schiffsschaden kann spezifische Ausfälle an Antrieb, Waffen, Schilden, Sensoren und Lebenserhaltung verursachen.
+- **Beschlossen:** Piraten greifen Spieler und NPCs in gefährlichen Gebieten zufällig an; ein Kopfgeld- oder Fahndungssystem ist nicht vorgesehen.
 - **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP.
 - [ ] Schadens-, Reparatur- und Ausfallregeln definieren.
 - [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
@@ -438,7 +441,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [ ] NPC-Grundmodell und Rollen definieren.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen und reagieren auf Angebot, Nachfrage und regionale Versorgung.
-- [ ] Piraten greifen abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht an.
+- **Beschlossen:** Piraten führen zufällige Angriffe auf Spieler und NPCs in gefährlichen Gebieten durch. Es gibt keine Kopfgelder oder dynamischen Fahndungen; Militär- und Sicherheits-NPCs schützen weiterhin Gebiete und können Piraten bekämpfen.
 - [ ] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
 - **Beschlossen:** NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben und in eigenständige Handels-, Produktions- und Transportnetzwerke eingebunden sein.
 - [ ] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
@@ -722,6 +725,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Kampf, Schiffsschaden und Piratenregeln festgelegt:** Automatische PvE-Kämpfe mit taktischen Entscheidungen während des Kampfes (z. B. Rückzug, Zielwahl und Spezialfähigkeiten); umfangreiche Waffen- und Modulauswahl; spezifische Systemausfälle an Antrieb, Waffen, Schilden, Sensoren und Lebenserhaltung; zufällige Piratenangriffe auf Spieler und NPCs in gefährlichen Gebieten; keine Kopfgelder oder Fahndungen.
 
 - **2026-12-29 – Logistik und Markttransparenz festgelegt:** Eigene automatische Transportflotten und kostenpflichtige NPC-Transportdienste; Automatisierung durch Verknüpfung von Produktionsketten, Lagergrenzen und Transportaufträgen; keine gesonderten Lieferverträge, sondern Handel über Kauf-/Verkaufsangebote; galaktisches Handelsinformationsnetz mit unterschiedlichen Informationsqualitäten und möglichen Kosten; verlorene Transportfracht kann durch geeignete Rettungsschiffe geborgen werden.
 
