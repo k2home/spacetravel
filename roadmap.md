@@ -79,7 +79,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler weiter.
 - [ ] Crews/Gilden, Chat und private Nachrichten.
-- [ ] Spielerbasen und Spielerstationen; Spieler können Systeme beanspruchen und auf freien Planeten bauen.
+- [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew.
 - [ ] Bei einer Niederlage bleiben Schiff und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [ ] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
 - [ ] Zugang ausschließlich privat/invite-only.
@@ -324,9 +324,10 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
 - [ ] Crafting über geeignete Stationen ermöglichen.
 - [ ] Stationsinventare und Lagerregeln implementieren.
-- [ ] Spielerbasen und Spielerstationen unterstützen.
+- [ ] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
 - [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
-- [ ] Bau-/Platzierungsregeln und Ressourcenbedarf festlegen.
+- [ ] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
+- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
 - [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
 - [ ] NPC- und Fraktionsstationen integrieren.
 
@@ -451,10 +452,17 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
-- [ ] Rollen und Berechtigungen innerhalb einer Crew definieren.
+- [ ] Rollen und Berechtigungen innerhalb einer Crew über ein Rangsystem definieren.
+- [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen.
+- [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
+- [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
+- [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
-- [ ] Öffentliche bzw. systembezogene Chatkanäle definieren.
+- [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
+- [ ] Systembezogene Chatkanäle implementieren.
+- [ ] Crew-Chat implementieren.
 - [ ] Private Nachrichten implementieren.
+- [ ] Freundesliste und Online-Status unterstützen.
 - [ ] Nachrichten serverseitig autorisieren und persistieren.
 - [ ] Blockieren und Melden von Spielern unterstützen.
 - [ ] Spam-Schutz, Rate Limits und Missbrauchserkennung implementieren.
@@ -495,6 +503,11 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Rollenbasierte Adminberechtigungen definieren.
 - [ ] Spieler suchen und Kontostatus einsehen können.
 - [ ] Einladungen erstellen, widerrufen und verwalten können.
+- [ ] Galaxie und Sternensysteme einsehen und administrativ bearbeiten können.
+- [ ] NPCs und Fraktionen verwalten können.
+- [ ] Wirtschaft und Transaktionen überwachen können.
+- [ ] Missionen und dynamische Ereignisse administrativ auslösen können.
+- [ ] Logs, Fehler und Serverstatus einsehen können.
 - [ ] Spieler sperren, entsperren oder deaktivieren können.
 - [ ] Missbrauchsmeldungen und Moderationsfälle bearbeiten können.
 - [ ] Weltzustände und Systemstatus diagnostizieren können.
@@ -642,4 +655,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 - **Initiale Roadmap:** Produktentscheidungen und Architekturleitlinien aus der Anforderungsaufnahme zusammengeführt. Technologiewahl und noch offene Balancing-/Regeldetails bleiben ausdrücklich offen.
 - **2026-12-29 – Wirtschafts-, Ressourcen- und NPC-Regeln präzisiert:** Regionale zyklische Wirtschaft; Spieler-Shops an Stationen und Direkthandel nur im selben Sternensystem; automatischer Modul-gestützter Ressourcenabbau mit Erschöpfung und Regeneration; Crafting mit festen Rezepten und Qualitäts-/Attributvarianten; dynamische Fraktionen mit Kriegen und Eroberungen; prozedurale Transport-, Gefahren-, Fraktions- und Eventmissionen; eigenständig wirtschaftende NPCs sowie gebietsabhängige Piraten und schützendes Militär.
+- **2026-12-29 – Basen, Besitz, Crews, Kommunikation und Administration präzisiert:** Planetare und orbitale modulare Basen/Stationen; Beanspruchung einzelner Planeten oder Monde auch durch Crews; gemeinsame Crew-Kasse, Schiffe/Flotten und Infrastruktur neben persönlichem Besitz; Crew-Rangberechtigungen; globaler (administrativ verwalteter), System- und Crew-Chat, private Nachrichten, Freundesliste und Online-Status; vollständiger Umfang des Adminpanels.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
