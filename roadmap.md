@@ -338,6 +338,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
 - [ ] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
 - [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen.
+- **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
 - [ ] Ressourcenarten und Abbauprodukte definieren.
 - [ ] Inventaroperationen serverseitig validieren.
 - [ ] Einlagern, Auslagern, Verschieben und Aufteilen von Stapeln implementieren.
@@ -382,9 +383,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 12. Handel, Märkte und Wirtschaft
 
+- **Beschlossen:** Das Wirtschaftssystem besitzt eine galaktische Hauptwährung sowie regionale bzw. fraktionsspezifische Währungen. Umtausch und Wechselkurse müssen im serverseitigen Währungs- und Kontenmodell nachvollziehbar und transaktionssicher abgebildet werden.
 - [ ] Einheitliches serverseitiges Währungs- und Kontenmodell definieren.
 - [ ] Geldbewegungen als nachvollziehbare Buchungen modellieren.
 - [ ] Kauf und Verkauf mit atomarer Abbuchung und Gutschrift implementieren.
+- **Beschlossen:** Dynamische Preisbildung berücksichtigt Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen in regionalen Märkten.
+- **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke und verfolgen wirtschaftliche Ziele; sie reagieren auf regionale Versorgung und Marktbedingungen.
+- **Beschlossen:** Steuern und Gebühren variieren abhängig von Fraktion, Ruf, Standort und wirtschaftlicher Aktivität.
 - [ ] Dynamische Preisbildung als komplexes regionales Wirtschaftsmodell mit Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen definieren und dokumentieren.
 - [ ] Regionale Lagerbestände, Produktionskapazitäten, Verbrauch, Transport- und Versorgungszustand in die Preisbildung einbeziehen.
 - [ ] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
@@ -394,7 +399,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
 - [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
-- [ ] Gebühren und Steuern als konfigurierbare Regeln unterstützen, sofern beschlossen.
+- **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [ ] NPC-Händler und Fraktionsmärkte integrieren.
 - [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
 - [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen.
@@ -427,10 +432,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 14. NPCs, Fraktionen, Missionen und Ereignisse
 
 - [ ] NPC-Grundmodell und Rollen definieren.
-- [ ] NPC-Händler betreiben eigenständige Handels- und Transportaktivitäten und reagieren auf Angebot, Nachfrage und regionale Versorgung.
+- **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen und reagieren auf Angebot, Nachfrage und regionale Versorgung.
 - [ ] Piraten greifen abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht an.
 - [ ] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
-- [ ] NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben.
+- **Beschlossen:** NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben und in eigenständige Handels-, Produktions- und Transportnetzwerke eingebunden sein.
 - [ ] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
 - [ ] Ruf-/Reputationssystem implementieren; Spielerhandlungen, insbesondere Missionen und Handel, beeinflussen den Ruf.
 - [ ] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
@@ -646,7 +651,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Definition von „bevölkert“ für die Erstentdecker-Mechanik.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
-- [ ] Wirtschaftsformeln, Startkapital, Gebühren und Preisgrenzen.
+- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
 - [ ] Konkrete Simulationsstrategie für unbegrenzt weiterlaufende Offline-Aktivitäten bei erfüllten Voraussetzungen: zeitbasierte Berechnung, Ereignisverarbeitung, Kapazitätsgrenzen, Ressourcenverbrauch und Wartung.
 - [ ] Crew-Größen, Rechte und Chatkanäle.
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
@@ -709,6 +714,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Regionale Wirtschaft und Währungssystem festgelegt:** Hauptwährung plus regionale/fraktionsspezifische Währungen; Produktionsketten mit mehreren Verarbeitungsschritten sowie je nach Anlage Energie, Personal, Maschinen und Logistik; NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen; Ressourcen sind stark regional verteilt; Steuern und Gebühren variieren nach Fraktion, Ruf, Standort und wirtschaftlicher Aktivität.
 
 - **2026-12-29 – Basenbau und Schutzregeln konkretisiert:** Beliebig viele Basen/Außenposten pro beanspruchtem Himmelskörper, soweit Bauplätze und Ressourcen reichen; laufende Kosten für Energie, Personal und Verbrauchsmaterial ohne verpflichtende regelmäßige Wartung; Bau in Echtzeit mit Ressourcen und bei großen Projekten mehreren Abschnitten/Spezialmodulen; zeitlich begrenzte Reservierung während konkurrierender Beanspruchung, Eigentum erst nach Abschluss; Schutz zusätzlich über Alarm-/Rückrufaktionen und Verträge mit Fraktionen/Stationen.
 
