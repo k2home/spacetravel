@@ -302,6 +302,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 9. Raumschiffe, Module und Upgrades
 
 - [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
+- **Beschlossen:** Eigene Schiffe können automatische Transportaufträge ausführen; Spieler können eigene Logistikflotten betreiben und zusätzlich NPC-Transportdienste gegen Gebühr nutzen.
 - [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
 - [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
@@ -394,11 +395,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Regionale Lagerbestände, Produktionskapazitäten, Verbrauch, Transport- und Versorgungszustand in die Preisbildung einbeziehen.
 - [ ] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
 - [ ] Marktaktualisierung und Offline-Zeitverhalten definieren.
+- **Beschlossen:** Spieler-Shops unterstützen Kauf- und Verkaufsangebote; gesonderte Lieferverträge oder Lieferverpflichtungen sind nicht vorgesehen. Handel erfolgt über konkrete Kauf-/Verkaufsangebote.
+- **Beschlossen:** Ein galaktisches Handelsinformationsnetz stellt Marktinformationen mit unterschiedlichen Informationsqualitäten bereit; Informationszugang kann an Datenverbindungen, Dienste oder Kosten gebunden sein.
 - [ ] Spieler-Shops unterstützen sowohl Kauf- als auch Verkaufsangebote; Bestand und Geld müssen bei Annahme eines Angebots atomar reserviert bzw. gebucht werden.
 - [ ] Marktpreise nicht vom Client übernehmen.
+- **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
 - [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
 - [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
+- **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen.
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [ ] NPC-Händler und Fraktionsmärkte integrieren.
 - [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
@@ -652,6 +657,9 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
+- [ ] Details des Handelsinformationsnetzes (Reichweite, Aktualität, Datenqualität, Kosten und mögliche Datenquellen) festlegen.
+- [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
+- [ ] Regeln für Bergung verlorener Fracht (Bergungsfenster, Eigentums-/Zugriffsrechte, Gefahren und Verfall) festlegen.
 - [ ] Konkrete Simulationsstrategie für unbegrenzt weiterlaufende Offline-Aktivitäten bei erfüllten Voraussetzungen: zeitbasierte Berechnung, Ereignisverarbeitung, Kapazitätsgrenzen, Ressourcenverbrauch und Wartung.
 - [ ] Crew-Größen, Rechte und Chatkanäle.
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
@@ -714,6 +722,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Logistik und Markttransparenz festgelegt:** Eigene automatische Transportflotten und kostenpflichtige NPC-Transportdienste; Automatisierung durch Verknüpfung von Produktionsketten, Lagergrenzen und Transportaufträgen; keine gesonderten Lieferverträge, sondern Handel über Kauf-/Verkaufsangebote; galaktisches Handelsinformationsnetz mit unterschiedlichen Informationsqualitäten und möglichen Kosten; verlorene Transportfracht kann durch geeignete Rettungsschiffe geborgen werden.
 
 - **2026-12-29 – Regionale Wirtschaft und Währungssystem festgelegt:** Hauptwährung plus regionale/fraktionsspezifische Währungen; Produktionsketten mit mehreren Verarbeitungsschritten sowie je nach Anlage Energie, Personal, Maschinen und Logistik; NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen; Ressourcen sind stark regional verteilt; Steuern und Gebühren variieren nach Fraktion, Ruf, Standort und wirtschaftlicher Aktivität.
 
