@@ -539,8 +539,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
 - **Beschlossen:** Ein- und Auszahlungen aus der Crew-Kasse richten sich nach individuellen Berechtigungen und Limits.
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
-- **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen.
+- **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen; die Nachfolge übernimmt unmittelbar mit der Ernennung.
+- **Beschlossen:** Verlässt die Crew-Leitung die Crew, ohne eine Nachfolge bestimmt zu haben, übernimmt der ranghöchste dazu berechtigte Stellvertreter.
+- **Beschlossen:** Die Crew-Leitung kann ihre Position freiwillig nur zusammen mit der Bestimmung einer Nachfolgeperson abgeben.
 - **Beschlossen:** Bei Inaktivität der Crew-Leitung erfolgt keine automatische Übergabe und es wird nicht allein aufgrund von Inaktivität eine Neuwahl ausgelöst; die Leitung bleibt bestehen.
+- **Beschlossen:** Eine vorübergehende Stellvertretung mit zeitlich begrenzten erweiterten Leitungsrechten ist möglich; Umfang und Dauer werden festgelegt.
+- **Beschlossen:** Bei dauerhafter Nichtverfügbarkeit der Crew-Leitung, etwa durch Kontolöschung oder dauerhafte Sperre, übernimmt ein zuvor bestimmter Stellvertreter.
 - **Beschlossen:** Abstimmungen sind konfigurierbar. Wahlberechtigte Gruppen, erforderliche Mehrheiten und Abstimmungsarten können je nach Entscheidungsgegenstand unterschiedlich festgelegt werden.
 - **Beschlossen:** Die Crew-Auflösung erfordert die Zustimmung der Mitglieder nach festzulegenden Abstimmungsregeln. Gemeinsame Vermögenswerte werden nach vorab definierten Regeln abgewickelt; persönliche Vermögenswerte bleiben unberührt.
 - **Beschlossen:** Wichtige Crew-Aktionen werden protokolliert. Die Protokolle sind für die Crew-Leitung einsehbar; Umfang, Aufbewahrung und feinere Zugriffsrechte sind noch festzulegen.
@@ -557,7 +561,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
-- [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und sicher übertragen können.
+- [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
+- [ ] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
+- [ ] Freiwillige Abgabe der Leitungsposition nur zusammen mit einer Nachfolgebestimmung zulassen.
+- [ ] Zeitlich begrenzte Stellvertretungen mit erweiterten, konfigurierbaren Leitungsrechten unterstützen.
+- [ ] Bei dauerhafter Nichtverfügbarkeit der Leitung die Übergabe an einen zuvor bestimmten Stellvertreter ermöglichen.
 - [ ] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [ ] Crew-Auflösung an eine gültige Mitgliederzustimmung und eine regelbasierte Abwicklung gemeinsamer Vermögenswerte binden.
 - [ ] Wichtige Crew-Aktionen nachvollziehbar protokollieren und Protokollzugriff für die Crew-Leitung bereitstellen.
@@ -763,6 +771,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Nachfolge und Stellvertretung präzisiert:** Eine ernannte Nachfolge übernimmt sofort; freiwilliger Rücktritt nur mit Nachfolgebestimmung. Verlässt die Leitung die Crew ohne Nachfolge, übernimmt der ranghöchste berechtigte Stellvertreter. Vorübergehende Stellvertretungen mit zeitlich begrenzten erweiterten Rechten sind möglich; bei dauerhafter Nichtverfügbarkeit übernimmt ein zuvor bestimmter Stellvertreter.
 - **2026-12-29 – Crew-Führung und interne Governance festgelegt:** Die Crew-Leitung kann eine Nachfolgeperson bestimmen; Inaktivität löst weder automatische Übergabe noch Neuwahl aus. Abstimmungen sind je nach Gegenstand konfigurierbar. Eine Crew-Auflösung benötigt Mitgliederzustimmung und eine vorab geregelte Vermögensabwicklung. Wichtige Crew-Aktionen werden protokolliert und sind für die Leitung einsehbar.
 - **2026-12-29 – Crew-Verwaltung und Berechtigungen festgelegt:** Kostenlose Crew-Gründung jederzeit; Beitritt per Einladung oder angenommener Bewerbung; umfassendes Rollen- und Rechtesystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personal; individuelle Berechtigungen und Limits für Crew-Kassenbewegungen; Schutz persönlichen Besitzes und sofortiger Entzug von Crew-Zugriffen beim Austritt/Ausschluss sowie klare Regeln gegen Missbrauch und für Leitungswechsel.
 - **2026-12-29 – Kooperation, Crew-Strukturen und Wettbewerb präzisiert:** Umfangreiche Zusammenarbeit bei Expeditionen, Flottenoperationen, Forschung und Großbauprojekten; große Crews mit Rollen, Rängen und Untergruppen; gemeinsame Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen neben persönlichem Besitz; Wettbewerb um Handelsrouten, seltene Ressourcen und attraktive Standorte; gemeinschaftliche Ereignisse bleiben freiwillig und können von zusammengeschlossenen Spielern bewältigt werden.
