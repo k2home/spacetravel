@@ -365,8 +365,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ein Planet oder Mond kann genau einem Spieler oder einer Crew gehören; mehrere parallele Besitzbereiche auf demselben Himmelskörper sind nicht vorgesehen.
 - **Beschlossen:** Die Beanspruchung eines Planeten oder Mondes erfordert geeignete Schiffe bzw. spezielle Ausrüstung sowie Ressourcen und eine Gebühr. Der Aufwand kann abhängig von Größe und Attraktivität des Himmelskörpers variieren.
 - **Beschlossen:** Ein einmal erworbener Besitz bleibt dauerhaft erhalten; Inaktivität oder ausbleibende Zahlungen führen nicht automatisch zum Verlust des Planeten/Mondes. Besitzgebühren oder Verfallsfristen gibt es nicht.
+- **Beschlossen:** Auf einem beanspruchten Planeten oder Mond dürfen beliebig viele Basen/Außenposten errichtet werden, soweit Bauplätze und Ressourcen ausreichen.
+- **Beschlossen:** Basen und Stationen verursachen laufende Kosten für Energie, Personal und Verbrauchsmaterial; regelmäßige Wartung ist keine verpflichtende Betriebskostenkomponente.
+- **Beschlossen:** Der Bau benötigt reale Zeit und Ressourcen. Große Bauprojekte können in mehrere Bauabschnitte gegliedert sein und Spezialmodule erfordern.
+- **Beschlossen:** Die Beanspruchung eines freien Planeten/Mondes kann während des Vorgangs zeitlich begrenzt reserviert werden, um konkurrierende Ansprüche zu koordinieren. Die Reservierung ist noch kein Eigentum; Eigentum entsteht erst nach erfolgreichem Abschluss.
 - [ ] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
 - **Beschlossen:** Basisverteidigung kombiniert installierte Verteidigungsmodule/Geschütztürme, eigene Verteidigungsschiffe und anheuerbare NPC-Sicherheitskräfte. Die Gesamtstärke hängt unter anderem von Investitionen und Standort ab.
+- **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
 - [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
 - [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
 - [ ] NPC- und Fraktionsstationen integrieren.
@@ -407,7 +412,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Kampfauflösung serverseitig durchführen.
 - [ ] Kampfzustände und Ereignisse nachvollziehbar speichern.
 - [ ] Automatische PvE-Kampfauflösung anhand von Schiffswerten und Modulen unterstützen; Flucht, Rückzug und defensive Module als Kampfparameter berücksichtigen.
-- **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP.
+- **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP.
 - [ ] Schadens-, Reparatur- und Ausfallregeln definieren.
 - [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
 - [ ] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
@@ -646,7 +651,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Crew-Größen, Rechte und Chatkanäle.
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
 - [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
-- [ ] Weitere Detailregeln für freie Planeten, Bauplätze, Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität und Konflikte bei konkurrierenden Ansprüchen.
+- [ ] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen.
 - [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen.
 - [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
 - [ ] Audio- und Grafikstil sowie Asset-Pipeline.
@@ -704,6 +709,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Basenbau und Schutzregeln konkretisiert:** Beliebig viele Basen/Außenposten pro beanspruchtem Himmelskörper, soweit Bauplätze und Ressourcen reichen; laufende Kosten für Energie, Personal und Verbrauchsmaterial ohne verpflichtende regelmäßige Wartung; Bau in Echtzeit mit Ressourcen und bei großen Projekten mehreren Abschnitten/Spezialmodulen; zeitlich begrenzte Reservierung während konkurrierender Beanspruchung, Eigentum erst nach Abschluss; Schutz zusätzlich über Alarm-/Rückrufaktionen und Verträge mit Fraktionen/Stationen.
 
 - **2026-12-29 – Besitz, Basisverteidigung und Technologiefortschritt präzisiert:** Planeten-/Mondbesitz erfordert geeignete Schiffe oder Spezialausrüstung, Ressourcen und eine Gebühr; Aufwand kann nach Größe und Attraktivität variieren. Besitz bleibt dauerhaft bestehen, ohne Inaktivitätsverfall oder Besitzgebühren. Basisverteidigung kombiniert Module/Geschütztürme, eigene Schiffe und angeheuerte NPC-Sicherheitskräfte. Forschung verbindet Zeit, Ressourcen und konkrete Projekte; Baupläne sind grundsätzlich handelbar und können extrem selten sein.
 
