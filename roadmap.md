@@ -129,11 +129,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 2.2 Beschlossene Grundentscheidungen
 
-- [x] TypeScript als gemeinsame Programmiersprache für Client und Server.
-- [x] Modularer Monolith als anfängliche Backend-Architektur; Domänenmodule werden klar getrennt und über explizite Schnittstellen gekoppelt. Eine spätere Auslagerung einzelner Module bleibt möglich, ist aber kein Startziel.
-- [x] React für die Browseroberfläche und PixiJS für Sternkarten und spezialisierte 2D-Grafik.
-- [x] PostgreSQL als persistente Datenbank und Drizzle als Datenzugriffsschicht/ORM.
-- [x] Linuxserver als Zielplattform für den Spielserver.
+- **Beschlossen:** TypeScript als gemeinsame Programmiersprache für Client und Server.
+- **Beschlossen:** Modularer Monolith als anfängliche Backend-Architektur; Domänenmodule werden klar getrennt und über explizite Schnittstellen gekoppelt. Eine spätere Auslagerung einzelner Module bleibt möglich, ist aber kein Startziel.
+- **Beschlossen:** React für die Browseroberfläche und PixiJS für Sternkarten und spezialisierte 2D-Grafik.
+- **Beschlossen:** PostgreSQL als persistente Datenbank und Drizzle als Datenzugriffsschicht/ORM.
+- **Beschlossen:** Linuxserver als Zielplattform für den Spielserver.
 - [ ] Konkretes Frontend-Build-System und UI-/Styling-/Datenabgleich-Bibliotheken festlegen.
 - [ ] Backend-Laufzeitdetails und Framework festlegen.
 - [ ] Echtzeitkommunikation und Transportprotokoll festlegen.
@@ -150,6 +150,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
 - [ ] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen.
 - [ ] Installation und Updates idempotent bzw. sicher wiederholbar gestalten; bestehende Konfigurationen und Daten dürfen nicht unbeabsichtigt überschrieben werden.
+- [ ] Skripte so gestalten, dass sie nur notwendige Entscheidungen abfragen (z. B. Domain, Admin-/Datenbank-Zugang oder gewünschte Installationspfade, soweit erforderlich) und sichere Standardwerte für den Rest verwenden; konkrete Fragen erst beim Entwurf der Skripte festlegen.
 - [ ] Gewählte Betriebsdetails und Gründe in ADRs dokumentieren.
 
 **Vorher verstehen:** Abschnitte 3, 4, 5, 6 und 20.
@@ -186,6 +187,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Health- und Readiness-Endpunkte bereitstellen.
 - [ ] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen.
 - [ ] Scheduler für zeitbasierte Spielprozesse bereitstellen.
+- **Beschlossen:** Zeitbasierte Offline-Aufträge laufen unbegrenzt weiter, solange alle Voraussetzungen erfüllt sind. Es gibt kein pauschales Laufzeitlimit; tatsächliche Ressourcen-, Lager-, Treibstoff-, Wartungs- und Kapazitätsgrenzen gelten weiterhin.
 - [ ] Serverzeit als maßgebliche Zeitquelle definieren.
 - [ ] Idempotenzmechanismus für kritische Commands bereitstellen.
 - [ ] Rate Limits und Schutz vor Ressourcenmissbrauch implementieren.
@@ -238,10 +240,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 7.1 Generierungsmodell
 
-- [x] Mittlere Sektorgröße als Ziel: typischerweise einige Dutzend bis einige Hundert Sternensysteme je Sektor; konkrete Verteilung bleibt generator- und balancingspezifisch.
-- [x] Dreidimensionale Galaxiekoordinaten für Sektoren und Systeme; die 2D-Sternkarte ist eine Projektion und darf räumliche Tiefe nicht als zweite Weltdefinition behandeln.
-- [x] Natürliche Cluster mit unterschiedlich dichter Verteilung, dünn besiedelten Regionen und seltenen unbewohnten Systemen.
-- [x] Sternensysteme deterministisch bei Bedarf generieren; nur relevante Systeme dauerhaft materialisieren/persistieren (z. B. bei Entdeckung, Besitz, NPC-Aktivität oder Ereignissen).
+- **Beschlossen:** Mittlere Sektorgröße als Ziel: typischerweise einige Dutzend bis einige Hundert Sternensysteme je Sektor; konkrete Verteilung bleibt generator- und balancingspezifisch.
+- **Beschlossen:** Dreidimensionale Galaxiekoordinaten für Sektoren und Systeme; die 2D-Sternkarte ist eine Projektion und darf räumliche Tiefe nicht als zweite Weltdefinition behandeln.
+- **Beschlossen:** Natürliche Cluster mit unterschiedlich dichter Verteilung, dünn besiedelten Regionen und seltenen unbewohnten Systemen.
+- **Beschlossen:** Sternensysteme deterministisch bei Bedarf generieren; nur relevante Systeme dauerhaft materialisieren/persistieren (z. B. bei Entdeckung, Besitz, NPC-Aktivität oder Ereignissen).
 - [ ] Hierarchisches Weltmodell für Galaxie, prozedurale Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
 - [ ] Seed-Format und reproduzierbare Seed-Ableitung definieren.
 - [ ] Generatorversion als Bestandteil jedes generierten Objekts speichern.
@@ -259,7 +261,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Neue Systeme mit der zum Erzeugungszeitpunkt gültigen Generatorversion erzeugen.
 - [ ] Generatorversionen parallel betreibbar halten, solange alte Inhalte davon abhängen.
 - [ ] Migrationen nur als explizite, getestete und nachvollziehbare Operation zulassen.
-- [x] Generierte Daten bei Bedarf materialisieren; nicht bei jedem Abruf unkontrolliert neu würfeln. Nicht persistierte Systeme müssen aus Seed und Generatorversion jederzeit reproduzierbar sein.
+- **Beschlossen:** Generierte Daten bei Bedarf materialisieren; nicht bei jedem Abruf unkontrolliert neu würfeln. Nicht persistierte Systeme müssen aus Seed und Generatorversion jederzeit reproduzierbar sein.
 - [ ] Generierung atomar oder mit sicherem Idempotenzmechanismus speichern.
 
 ### 7.3 Erstentdeckungen
@@ -299,6 +301,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
+- **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
+- [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
+- [ ] Technologiefortschritt als Kombination aus Kauf verfügbarer Technik, Forschung sowie Bauplänen aus Erkundung, Missionen und Fraktionsruf umsetzen.
 - [ ] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
 - [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
 - [ ] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
@@ -351,6 +356,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Stationsinventare und Lagerregeln implementieren.
 - [ ] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
 - [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
+- **Beschlossen:** Ein Planet oder Mond kann genau einem Spieler oder einer Crew gehören; mehrere parallele Besitzbereiche auf demselben Himmelskörper sind nicht vorgesehen.
 - [ ] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
 - [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
 - [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
@@ -620,6 +626,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Echtzeitprotokoll und Verbindungsmodell.
 - [ ] Konkrete Deployment-/Hosting-Architektur (Linuxserver ist festgelegt; Containerisierung, Prozessverwaltung und mögliche spätere Serveraufteilung bleiben offen).
 - [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell innerhalb des beschlossenen 3D-Koordinatenmodells.
+- [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
 - [ ] Definition von „bevölkert“ für die Erstentdecker-Mechanik.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
