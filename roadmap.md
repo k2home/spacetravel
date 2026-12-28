@@ -563,6 +563,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können andere Spieler blockieren. Blockierte Spieler können keine privaten Nachrichten mehr an die blockierende Person senden.
 - **Beschlossen:** Die Spielersuche unterstützt die Suche nach einem exakten Spielernamen; weitergehende Suchfilter sind nicht vorgesehen.
 - **Beschlossen:** Spieler können andere Spieler direkt kontaktieren, wenn sie sich im selben Sternensystem befinden.
+- **Beschlossen:** Es gibt einen gemeinsamen globalen Chat für alle Spieler; getrennte globale Sprachräume oder Themenkanäle sind nicht vorgesehen.
+- **Beschlossen:** Chat-Nachrichten werden nicht dauerhaft gespeichert und verschwinden nach kurzer Zeit; die konkrete Dauer ist noch festzulegen.
 - **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen; die Nachfolge übernimmt unmittelbar mit der Ernennung.
 - **Beschlossen:** Verlässt die Crew-Leitung die Crew, ohne eine Nachfolge bestimmt zu haben, übernimmt der ranghöchste dazu berechtigte Stellvertreter.
 - **Beschlossen:** Die Crew-Leitung kann ihre Position freiwillig nur zusammen mit der Bestimmung einer Nachfolgeperson abgeben.
@@ -798,6 +800,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Globaler Chat und Chat-Aufbewahrung festgelegt:** Ein gemeinsamer globaler Chat für alle Spieler ohne getrennte Sprach- oder Themenräume; Chat-Nachrichten werden nicht dauerhaft gespeichert und nach kurzer Zeit entfernt, die genaue Dauer bleibt offen.
 
 - **2026-12-29 – Spielerinteraktionen und Kontakte festgelegt:** Freundschaften nur nach gegenseitiger Bestätigung; private Nachrichten an alle Spieler möglich; Blockieren unterbindet private Nachrichten; Spielersuche über exakten Spielernamen; direkte Kontaktoptionen bei Spielern im selben Sternensystem.
 
