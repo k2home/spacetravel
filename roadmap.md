@@ -479,6 +479,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [ ] Erkundungszustände und Sichtbarkeitsregeln definieren.
 - [ ] Unbekannte, bekannte und vollständig erkundete Systeme unterscheiden.
+- **Beschlossen:** Erkundung umfasst mehrere Untersuchungsebenen mit Scans, Sonden und Spezialausrüstung.
+- **Beschlossen:** Entdeckungen reichen von seltenen Ressourcen und besonderen Orten bis zu Wracks, alten Stationen, Artefakten, unbekannten Technologien, kosmischen Phänomenen und besonderen Geheimnissen.
+- **Beschlossen:** Erkundungsdaten besitzen unterschiedliche Qualitäts-, Aktualitäts- und Detailstufen, abhängig von den eingesetzten Scans und Mitteln.
+- **Beschlossen:** Es kann extrem seltene, galaxisweit einzigartige Entdeckungen geben; Voraussetzungen können spezielle Ausrüstung und mehrere Erkundungsschritte umfassen.
+- **Beschlossen:** Erkundungsbelohnungen umfassen Geld, Ressourcen, seltene Gegenstände, Baupläne, wissenschaftliche Daten, Reputation, Technologiezugang, dauerhafte historische Entdeckungen und wirtschaftliche Vorteile.
+- [ ] Erkundungsdaten mit Qualitäts-/Aktualitätsstufen und nachvollziehbaren Quellen serverseitig speichern; Teilen, Verkaufen und Veröffentlichen unterstützen.
 - [ ] Erstentdecker-Mechanik ausschließlich für zuvor nicht bevölkerte Systeme umsetzen.
 - [ ] Gleichzeitige Erstentdeckungen atomar auflösen.
 - [ ] Entdeckungsdaten und historische Informationen persistieren.
@@ -733,6 +739,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Erkundung und einzigartige Entdeckungen festgelegt:** Mehrstufige Erkundung mit Scans, Sonden und Spezialausrüstung; vielfältige Entdeckungen einschließlich Wracks, Artefakten, unbekannter Technologien und kosmischer Phänomene; Erkundungsdaten mit Qualitäts-, Aktualitäts- und Detailstufen; extrem seltene bis galaxisweit einzigartige Geheimnisse; Belohnungen aus Geld, Ressourcen, Gegenständen, Bauplänen, Forschungsdaten, Reputation, Technologiezugang und wirtschaftlichen sowie historischen Vorteilen.
 
 - **2026-12-29 – Spielerhandel und dynamische Wirtschaft präzisiert:** Spieler erhalten regionale Preisvorschläge anhand von Nachfrage und Konkurrenz; eigene Shops besitzen Lager und Kauf-/Verkaufsangebote und können an mehreren Standorten zentral verwaltet werden; Spielerhandel erfolgt direkt im selben System oder über Shops, ohne öffentliche Börsen; seltene Waren können teuer sein und besondere Eigenschaften besitzen; Wirtschaftskrisen können sich dynamisch gegenseitig verstärken und ganze Regionen verändern.
 
