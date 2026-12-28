@@ -514,6 +514,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Client-Grundstruktur und Routing implementieren.
 - [ ] Login-, Einladungs- und Sitzungsoberflächen erstellen.
 - [ ] Hauptmenü und Spielnavigation implementieren.
+- **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
+- **Beschlossen:** Benachrichtigungen decken wichtige Ereignisse und abgeschlossene Aktionen in den Bereichen Reisen, Produktion, Handel, Crew und galaktische Ereignisse ab.
+- **Beschlossen:** Übersichten zeigen kompakte Informationen; weiterführende Details können bei Bedarf aufgeklappt oder geöffnet werden.
+- **Beschlossen:** Die Bedienung ist vollständig auf Maus und Touch ausgelegt; ein eigenes umfangreiches Tastaturkürzel- oder Schnellaktionssystem ist nicht vorgesehen.
+- **Beschlossen:** Neben der Desktop-Oberfläche gibt es eine speziell für mobile Geräte optimierte Bedienoberfläche; die Darstellung passt sich an unterschiedliche Bildschirmgrößen an.
 - [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen.
 - [ ] Systemansicht und lokale Landezonenansicht implementieren.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
@@ -812,6 +817,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Spieloberfläche und Bedienkomfort festgelegt:** Zentrales Dashboard mit Übersicht und Schnellzugriffen; umfassende Ereignisbenachrichtigungen für Reisen, Produktion, Handel, Crew und Events; kompakte Übersichten mit aufklappbaren Details; maus-/touchorientierte Bedienung ohne eigenes umfangreiches Tastenkürzelsystem; zusätzlich speziell optimierte mobile Oberfläche.
 
 - **2026-12-29 – Kontosicherheit und Datenschutz festgelegt:** Anmeldung per E-Mail-Adresse und Passwort sowie optional über externe Anbieter; optionale Zwei-Faktor-Authentifizierung per Authenticator-App; Passwort-Zurücksetzung per E-Mail-Link; Account-Löschung nach Wartefrist (Dauer noch offen); Speicherung nur notwendiger Kontodaten, keine öffentliche Anzeige persönlicher Kontodaten.
 
