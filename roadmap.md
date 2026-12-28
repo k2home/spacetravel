@@ -539,6 +539,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
 - **Beschlossen:** Ein- und Auszahlungen aus der Crew-Kasse richten sich nach individuellen Berechtigungen und Limits.
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
+- **Beschlossen:** Aufnahme und Einladung neuer Mitglieder sowie Ausschlüsse werden über konfigurierbare Crew-Rollen, Berechtigungen und Verfahrensregeln gesteuert.
+- **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
+- **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
+- **Beschlossen:** Neue Mitglieder erhalten entsprechend ihrer zugewiesenen Rolle sofort die vorgesehenen Rechte; eine verpflichtende Probezeit gibt es nicht.
 - **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen; die Nachfolge übernimmt unmittelbar mit der Ernennung.
 - **Beschlossen:** Verlässt die Crew-Leitung die Crew, ohne eine Nachfolge bestimmt zu haben, übernimmt der ranghöchste dazu berechtigte Stellvertreter.
 - **Beschlossen:** Die Crew-Leitung kann ihre Position freiwillig nur zusammen mit der Bestimmung einer Nachfolgeperson abgeben.
@@ -561,6 +565,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
+- [ ] Aufnahme, Einladungen und Ausschlüsse über konfigurierbare Rollen, Berechtigungen und Verfahrensregeln steuern.
+- [ ] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen.
+- [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
+- [ ] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
 - [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
 - [ ] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
 - [ ] Freiwillige Abgabe der Leitungsposition nur zusammen mit einer Nachfolgebestimmung zulassen.
@@ -771,6 +779,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Mitgliedschaft und Ausschlussregeln präzisiert:** Aufnahme, Einladungen und Ausschlüsse folgen konfigurierbaren Rollen und Verfahren; ausgeschlossene Mitglieder erhalten einen einmaligen Einspruch bei der Crew-Leitung. Persönliche Gegenstände sind von gemeinsamen Crew-Lagern ausgeschlossen. Neue Mitglieder erhalten ihre Rollenrechte ohne verpflichtende Probezeit.
 - **2026-12-29 – Crew-Nachfolge und Stellvertretung präzisiert:** Eine ernannte Nachfolge übernimmt sofort; freiwilliger Rücktritt nur mit Nachfolgebestimmung. Verlässt die Leitung die Crew ohne Nachfolge, übernimmt der ranghöchste berechtigte Stellvertreter. Vorübergehende Stellvertretungen mit zeitlich begrenzten erweiterten Rechten sind möglich; bei dauerhafter Nichtverfügbarkeit übernimmt ein zuvor bestimmter Stellvertreter.
 - **2026-12-29 – Crew-Führung und interne Governance festgelegt:** Die Crew-Leitung kann eine Nachfolgeperson bestimmen; Inaktivität löst weder automatische Übergabe noch Neuwahl aus. Abstimmungen sind je nach Gegenstand konfigurierbar. Eine Crew-Auflösung benötigt Mitgliederzustimmung und eine vorab geregelte Vermögensabwicklung. Wichtige Crew-Aktionen werden protokolliert und sind für die Leitung einsehbar.
 - **2026-12-29 – Crew-Verwaltung und Berechtigungen festgelegt:** Kostenlose Crew-Gründung jederzeit; Beitritt per Einladung oder angenommener Bewerbung; umfassendes Rollen- und Rechtesystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personal; individuelle Berechtigungen und Limits für Crew-Kassenbewegungen; Schutz persönlichen Besitzes und sofortiger Entzug von Crew-Zugriffen beim Austritt/Ausschluss sowie klare Regeln gegen Missbrauch und für Leitungswechsel.
