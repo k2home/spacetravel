@@ -54,6 +54,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 ### 1.1 Verbindliche Produktentscheidungen
 
 - [ ] Eine gemeinsame Galaxie für alle Spieler.
+- [ ] Die Galaxie verwendet intern ein dreidimensionales Koordinatensystem; die Sternkarte stellt sie als zweidimensionale Projektion dar.
 - [ ] Die Galaxie ist praktisch unendlich und besteht aus prozedural erzeugten Sektoren, die bei Bedarf generiert werden.
 - [ ] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
 - [ ] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
@@ -80,7 +81,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [ ] Crews/Gilden, Chat und private Nachrichten.
-- [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew.
+- [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
@@ -111,7 +112,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 
 ## 2. Architektur- und Technologieentscheidungen
 
-Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und anhand konkreter Anforderungen getroffen werden. Diese Roadmap schreibt kein Framework oder Datenbanksystem vor, solange dies nicht ausdrücklich beschlossen und dokumentiert wurde.
+Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer Monolith; React mit PixiJS für den Browserclient; PostgreSQL mit Drizzle als Datenbank und Datenzugriffsschicht. Die konkrete Betriebs-/Deployment-Architektur bleibt offen. Weitere Detailtechnologien (z. B. Backend-Framework, Build-System, WebSocket-Bibliothek, Validierungsbibliothek und Cache) werden separat anhand des Repository-Zustands entschieden.
 
 ### 2.1 Architekturprinzipien
 
@@ -126,17 +127,30 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Beobachtbarkeit über strukturierte Logs, Metriken und nachvollziehbare Fehlerberichte.
 - [ ] Architekturentscheidungen in kurzen ADRs (Architecture Decision Records) dokumentieren.
 
-### 2.2 Technologiestack festlegen
+### 2.2 Beschlossene Grundentscheidungen
 
-- [ ] Frontend-Framework und Build-System anhand des Repository-Zustands bestimmen.
-- [ ] Backend-Laufzeit und Framework festlegen.
-- [ ] Persistente Datenbank und Datenzugriffsschicht festlegen.
+- [x] TypeScript als gemeinsame Programmiersprache für Client und Server.
+- [x] Modularer Monolith als anfängliche Backend-Architektur; Domänenmodule werden klar getrennt und über explizite Schnittstellen gekoppelt. Eine spätere Auslagerung einzelner Module bleibt möglich, ist aber kein Startziel.
+- [x] React für die Browseroberfläche und PixiJS für Sternkarten und spezialisierte 2D-Grafik.
+- [x] PostgreSQL als persistente Datenbank und Drizzle als Datenzugriffsschicht/ORM.
+- [x] Linuxserver als Zielplattform für den Spielserver.
+- [ ] Konkretes Frontend-Build-System und UI-/Styling-/Datenabgleich-Bibliotheken festlegen.
+- [ ] Backend-Laufzeitdetails und Framework festlegen.
 - [ ] Echtzeitkommunikation und Transportprotokoll festlegen.
+- [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
-- [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren.
+- [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
 - [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen.
-- [ ] Deployment- und Hosting-Ziel festlegen.
-- [ ] Gewählte Technologien und Gründe in ADRs dokumentieren.
+
+### 2.3 Betrieb und Installation
+
+- [ ] Deployment- und Hosting-Architektur bleibt offen; zunächst wird kein bestimmtes Container- oder Multi-Server-Modell festgeschrieben.
+- [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert.
+- [ ] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft.
+- [ ] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
+- [ ] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen.
+- [ ] Installation und Updates idempotent bzw. sicher wiederholbar gestalten; bestehende Konfigurationen und Daten dürfen nicht unbeabsichtigt überschrieben werden.
+- [ ] Gewählte Betriebsdetails und Gründe in ADRs dokumentieren.
 
 **Vorher verstehen:** Abschnitte 3, 4, 5, 6 und 20.
 
@@ -224,6 +238,10 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 
 ### 7.1 Generierungsmodell
 
+- [x] Mittlere Sektorgröße als Ziel: typischerweise einige Dutzend bis einige Hundert Sternensysteme je Sektor; konkrete Verteilung bleibt generator- und balancingspezifisch.
+- [x] Dreidimensionale Galaxiekoordinaten für Sektoren und Systeme; die 2D-Sternkarte ist eine Projektion und darf räumliche Tiefe nicht als zweite Weltdefinition behandeln.
+- [x] Natürliche Cluster mit unterschiedlich dichter Verteilung, dünn besiedelten Regionen und seltenen unbewohnten Systemen.
+- [x] Sternensysteme deterministisch bei Bedarf generieren; nur relevante Systeme dauerhaft materialisieren/persistieren (z. B. bei Entdeckung, Besitz, NPC-Aktivität oder Ereignissen).
 - [ ] Hierarchisches Weltmodell für Galaxie, prozedurale Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
 - [ ] Seed-Format und reproduzierbare Seed-Ableitung definieren.
 - [ ] Generatorversion als Bestandteil jedes generierten Objekts speichern.
@@ -241,7 +259,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Neue Systeme mit der zum Erzeugungszeitpunkt gültigen Generatorversion erzeugen.
 - [ ] Generatorversionen parallel betreibbar halten, solange alte Inhalte davon abhängen.
 - [ ] Migrationen nur als explizite, getestete und nachvollziehbare Operation zulassen.
-- [ ] Generierte Daten bei Bedarf materialisieren; nicht bei jedem Abruf unkontrolliert neu würfeln.
+- [x] Generierte Daten bei Bedarf materialisieren; nicht bei jedem Abruf unkontrolliert neu würfeln. Nicht persistierte Systeme müssen aus Seed und Generatorversion jederzeit reproduzierbar sein.
 - [ ] Generierung atomar oder mit sicherem Idempotenzmechanismus speichern.
 
 ### 7.3 Erstentdeckungen
@@ -351,8 +369,9 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Regionale Lagerbestände, Produktionskapazitäten, Verbrauch, Transport- und Versorgungszustand in die Preisbildung einbeziehen.
 - [ ] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
 - [ ] Marktaktualisierung und Offline-Zeitverhalten definieren.
+- [ ] Spieler-Shops unterstützen sowohl Kauf- als auch Verkaufsangebote; Bestand und Geld müssen bei Annahme eines Angebots atomar reserviert bzw. gebucht werden.
 - [ ] Marktpreise nicht vom Client übernehmen.
-- [ ] Spielerbetriebene Verkaufsstände/Shops an Stationen mit Angeboten, Warenbestand, Preisen und Transaktionsregeln implementieren.
+- [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
 - [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
 - [ ] Gebühren und Steuern als konfigurierbare Regeln unterstützen, sofern beschlossen.
@@ -373,6 +392,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Kampfauflösung serverseitig durchführen.
 - [ ] Kampfzustände und Ereignisse nachvollziehbar speichern.
 - [ ] Automatische PvE-Kampfauflösung anhand von Schiffswerten und Modulen unterstützen; Flucht, Rückzug und defensive Module als Kampfparameter berücksichtigen.
+- [ ] NPC-Angriffe auf Spielerbasen und Lager auf gefährliche Gebiete beschränken; Verteidigungs- und Schadensregeln sowie Schutzmöglichkeiten definieren. Kein PvP.
 - [ ] Schadens-, Reparatur- und Ausfallregeln definieren.
 - [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
 - [ ] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
@@ -396,6 +416,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 - [ ] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
 - [ ] Fraktionskriege und territoriale Eroberungen als mögliche Weltzustände unterstützen.
 - [ ] Fraktionsabhängige Missionen und Services unterstützen.
+- [ ] Missionsangebote kombinieren feste NPC-Auftraggeber, ein galaktisches Auftragsnetzwerk und dynamische Ereignis-/Spieleraktionsmissionen.
 - [ ] Prozedural generierte Transport-, Erkundungs-, Sammel- und Liefermissionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
 - [ ] Gefährliche Missionen mit Piraten, Eskorten und automatischen PvE-Kämpfen unterstützen.
 - [ ] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen.
@@ -460,6 +481,7 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
+- [ ] Zugriff auf gemeinsame Crew-Schiffe und das Erteilen von Aufträgen ist auf die Crew-Leitung und ausdrücklich berechtigte Ränge beschränkt.
 - [ ] Rollen und Berechtigungen innerhalb einer Crew über ein Rangsystem definieren.
 - [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
@@ -594,16 +616,15 @@ Technologieentscheidungen sollen nach Prüfung des vorhandenen Repositories und 
 
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
-- [ ] Frontend- und Backend-Framework.
-- [ ] Datenbank und konkrete Persistenztechnologie.
+- [ ] Konkretes Backend-Framework, Frontend-Build-System und ergänzende Clientbibliotheken.
 - [ ] Echtzeitprotokoll und Verbindungsmodell.
-- [ ] Hosting, Deployment und Betriebsumgebung.
-- [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell.
+- [ ] Konkrete Deployment-/Hosting-Architektur (Linuxserver ist festgelegt; Containerisierung, Prozessverwaltung und mögliche spätere Serveraufteilung bleiben offen).
+- [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell innerhalb des beschlossenen 3D-Koordinatenmodells.
 - [ ] Definition von „bevölkert“ für die Erstentdecker-Mechanik.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Wirtschaftsformeln, Startkapital, Gebühren und Preisgrenzen.
-- [ ] Technische Umsetzung und Skalierung der kontinuierlich in Echtzeit fortschreitenden Offline-Welt (NPCs, Märkte, Fraktionen, Produktion und Ereignisse); keine spielregelbasierte Pausierung bei Offline-Spielern.
+- [ ] Konkrete Simulationsstrategie für unbegrenzt weiterlaufende Offline-Aktivitäten bei erfüllten Voraussetzungen: zeitbasierte Berechnung, Ereignisverarbeitung, Kapazitätsgrenzen, Ressourcenverbrauch und Wartung.
 - [ ] Crew-Größen, Rechte und Chatkanäle.
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
 - [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
@@ -665,6 +686,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Technische Grundentscheidungen, Galaxiemodell und weitere Spielregeln festgelegt:** TypeScript und modularer Monolith; React + PixiJS; PostgreSQL + Drizzle; Linuxserver mit geplantem Installations- und Updateskript, Deploymentarchitektur noch offen; mittlere Sektoren, 3D-Koordinaten mit 2D-Projektion, bedarfsorientierte deterministische Systemgenerierung und natürliche Cluster; eindeutiger Spieler-/Crew-Besitz von Planeten/Monden; NPC-Angriffe auf Basen/Lager nur in gefährlichen Gebieten; Technologie als Kombination aus Kauf, Forschung und Bauplänen; Schiffs-Betriebskosten nach Größe/Leistung und Nutzung/Wartung; Crew-Schiff-Zugriff über Leitung und berechtigte Ränge; Missionen aus festen Auftraggebern, Netzwerk und dynamischen Ereignissen; Offline-Aktivitäten laufen unbegrenzt bei erfüllten Voraussetzungen; Shops mit Kauf- und Verkaufsangeboten.
 
 - **2026-12-29 – Fortschritt, Crew-Schiffe, Offline-Welt, Lager und Endgame präzisiert:** Fortschritt ohne klassisches Levelsystem über Ausrüstung und Besitz; Crew-Schiffe können gegen Kosten wiederhergestellt und gemeinschaftlich finanziert werden; die Welt läuft kontinuierlich in Echtzeit auch offline weiter; Lager in Schiffen, Basen und Stationen mit begrenzter, ausbaubarer Kapazität sowie zusätzlichen Crew-Lagern; langfristiges Sandbox-Spiel ohne festes Endgame mit großen Schiffen/Flotten, Megabasen/Raumstationen, Handelsnetzwerken und seltenen Entdeckungen/gefährlichen Gebieten.
 
