@@ -543,6 +543,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
 - **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
 - **Beschlossen:** Neue Mitglieder erhalten entsprechend ihrer zugewiesenen Rolle sofort die vorgesehenen Rechte; eine verpflichtende Probezeit gibt es nicht.
+- **Beschlossen:** Die maximale Crew-Größe ist eine feste Obergrenze; der konkrete Zahlenwert ist noch festzulegen.
+- **Beschlossen:** Crews verwenden keine Untergruppen oder verschachtelten Organisationsbereiche.
+- **Beschlossen:** Crew-Ränge und deren Berechtigungen sind individuell konfigurierbar.
+- **Beschlossen:** Untergruppenleitungen und Untergruppenverwaltung entfallen, da keine Untergruppen vorgesehen sind; die Crew-Leitung verwaltet die Crew-Struktur.
+- **Beschlossen:** Neben der Mitgliederverwaltung unterstützt die Crew einfache Aufgaben- und Rollenverteilung.
 - **Beschlossen:** Die aktuelle Crew-Leitung kann eine Nachfolgeperson bestimmen; die Nachfolge übernimmt unmittelbar mit der Ernennung.
 - **Beschlossen:** Verlässt die Crew-Leitung die Crew, ohne eine Nachfolge bestimmt zu haben, übernimmt der ranghöchste dazu berechtigte Stellvertreter.
 - **Beschlossen:** Die Crew-Leitung kann ihre Position freiwillig nur zusammen mit der Bestimmung einer Nachfolgeperson abgeben.
@@ -778,6 +783,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Struktur und interne Organisation festgelegt:** Feste maximale Crew-Größe (konkreter Wert noch offen); keine Untergruppen; individuell konfigurierbare Ränge und Berechtigungen; Crew-Struktur wird durch die Crew-Leitung verwaltet; einfache Aufgaben- und Rollenverteilung zusätzlich zur Mitgliederverwaltung.
 
 - **2026-12-29 – Crew-Mitgliedschaft und Ausschlussregeln präzisiert:** Aufnahme, Einladungen und Ausschlüsse folgen konfigurierbaren Rollen und Verfahren; ausgeschlossene Mitglieder erhalten einen einmaligen Einspruch bei der Crew-Leitung. Persönliche Gegenstände sind von gemeinsamen Crew-Lagern ausgeschlossen. Neue Mitglieder erhalten ihre Rollenrechte ohne verpflichtende Probezeit.
 - **2026-12-29 – Crew-Nachfolge und Stellvertretung präzisiert:** Eine ernannte Nachfolge übernimmt sofort; freiwilliger Rücktritt nur mit Nachfolgebestimmung. Verlässt die Leitung die Crew ohne Nachfolge, übernimmt der ranghöchste berechtigte Stellvertreter. Vorübergehende Stellvertretungen mit zeitlich begrenzten erweiterten Rechten sind möglich; bei dauerhafter Nichtverfügbarkeit übernimmt ein zuvor bestimmter Stellvertreter.
