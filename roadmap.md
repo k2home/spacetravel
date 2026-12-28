@@ -519,6 +519,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Übersichten zeigen kompakte Informationen; weiterführende Details können bei Bedarf aufgeklappt oder geöffnet werden.
 - **Beschlossen:** Die Bedienung ist vollständig auf Maus und Touch ausgelegt; ein eigenes umfangreiches Tastaturkürzel- oder Schnellaktionssystem ist nicht vorgesehen.
 - **Beschlossen:** Neben der Desktop-Oberfläche gibt es eine speziell für mobile Geräte optimierte Bedienoberfläche; die Darstellung passt sich an unterschiedliche Bildschirmgrößen an.
+- **Beschlossen:** Spieler können die Schriftgröße in der Oberfläche einstellen.
+- **Beschlossen:** Es gibt keine zusätzlichen Farbprofile oder speziellen Farbsehschwächen-Anpassungen.
+- **Beschlossen:** Es gibt keine gesonderten Einstellungen zur Reduzierung oder individuellen Anpassung von Animationen und visuellen Effekten.
+- **Beschlossen:** Wichtige Audioinformationen müssen nicht zusätzlich visuell dargestellt oder durch visuelle Hinweise ersetzbar sein.
+- **Beschlossen:** Es gibt keine zusätzlichen Einstellungen für größere Bedienelemente, größere Abstände oder eine umfassend anpassbare Bedienoberfläche.
 - [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen.
 - [ ] Systemansicht und lokale Landezonenansicht implementieren.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
@@ -537,7 +542,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
 - [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
 - [ ] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
-- [ ] Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen.
+- [ ] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
 - [ ] Deutsch und Englisch vollständig unterstützen.
 - [ ] Lokalisierbare Texte von Code und Spieldaten trennen.
 - [ ] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
@@ -827,6 +832,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Barrierefreiheit und Zugänglichkeit festgelegt:** Einstellbare Schriftgröße; keine zusätzlichen Farbprofile, besonderen Anpassungen für Farbsehschwächen, Optionen zur Reduzierung/Individualisierung visueller Effekte, visuellen Ersatzhinweise für Audioinformationen oder erweiterten Anpassungen der Bedienelemente.
 
 - **2026-12-29 – Audio und Klanggestaltung festgelegt:** Dezente atmosphärische Sci-Fi-Hintergrundmusik; cinematischer Klangcharakter mit großen Klangflächen; ortsabhängige Umgebungsgeräusche für Stationen, Schiffe und Planeten; umfangreiche Soundeffekte für relevante Spielaktionen; getrennte Lautstärkeregler für Musik, Effekte und Umgebungsgeräusche.
 
