@@ -222,6 +222,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Invite-only-Zugang und Einladungsverwaltung implementieren.
 - [ ] Sichere Registrierung bzw. Einladungseinlösung implementieren.
 - [ ] Sichere Anmeldung und Abmeldung implementieren.
+- **Beschlossen:** Anmeldung erfolgt mit E-Mail-Adresse und Passwort; zusätzlich ist eine optionale Anmeldung über externe Anbieter vorgesehen.
+- **Beschlossen:** Spieler können eine optionale Zwei-Faktor-Authentifizierung über eine Authenticator-App aktivieren.
+- **Beschlossen:** Vergessene Passwörter können über einen per E-Mail versendeten Zurücksetzungslink zurückgesetzt werden.
+- **Beschlossen:** Eine Account-Löschung erfolgt nach einer Wartefrist; die konkrete Dauer und die genaue Abwicklung werden noch festgelegt.
+- **Beschlossen:** Es werden nur für den Betrieb notwendige Kontodaten gespeichert; persönliche Kontodaten werden nicht öffentlich angezeigt.
 - [ ] Sichere Sitzungsverwaltung mit Ablauf und Widerruf implementieren.
 - [ ] Kontostatus und Sperr-/Deaktivierungszustände definieren.
 - [ ] Rollen und Berechtigungen für Spieler, Moderatoren und Administratoren definieren.
@@ -636,6 +641,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Sicherheitsupdates und Dependency-Scanning in den Entwicklungsprozess aufnehmen.
 - [ ] Backup-Zugriffe und Produktionszugänge restriktiv gestalten.
 - [ ] Einladungssystem gegen Enumeration und Missbrauch absichern.
+- [ ] Optionale Zwei-Faktor-Authentifizierung per Authenticator-App sicher implementieren.
+- [ ] Passwort-Zurücksetzung über zeitlich begrenzte, einmalig verwendbare E-Mail-Links absichern.
+- [ ] Account-Löschung mit Wartefrist und nachvollziehbarem Löschprozess umsetzen; Frist und Umgang mit zugehörigen Crew-/Spielressourcen vor Implementierung festlegen.
+- [ ] Datensparsamkeit durchsetzen: nur notwendige Kontodaten speichern und nicht öffentlich ausgeben.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6, 12, 17 und 19.
 
@@ -803,6 +812,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Kontosicherheit und Datenschutz festgelegt:** Anmeldung per E-Mail-Adresse und Passwort sowie optional über externe Anbieter; optionale Zwei-Faktor-Authentifizierung per Authenticator-App; Passwort-Zurücksetzung per E-Mail-Link; Account-Löschung nach Wartefrist (Dauer noch offen); Speicherung nur notwendiger Kontodaten, keine öffentliche Anzeige persönlicher Kontodaten.
 
 - **2026-12-29 – Offene Punkte aus Runde 24 geschlossen:** Kein System-Chat; keine zusätzlichen automatischen Inhaltsfilter, Meldesysteme oder abgestuften Chat-Sanktionen; keine separaten Spieler-Moderatorenrollen. Die administrative Verwaltung des globalen Chats durch Administratoren bleibt bestehen. Nachrichten werden nicht dauerhaft gespeichert.
 
