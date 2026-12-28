@@ -534,6 +534,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
 - **Beschlossen:** Crews sind auf große Gruppen ausgelegt und unterstützen Rollen, Ränge und Untergruppen; konkrete Größenlimits und Berechtigungsdetails bleiben festzulegen.
+- **Beschlossen:** Jeder Spieler kann jederzeit kostenlos eine Crew gründen.
+- **Beschlossen:** Crew-Beitritt ist über Einladung oder öffentliche Bewerbung möglich; Bewerbungen müssen von der Crew angenommen werden.
+- **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
+- **Beschlossen:** Ein- und Auszahlungen aus der Crew-Kasse richten sich nach individuellen Berechtigungen und Limits.
+- **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
 - **Beschlossen:** Kooperation umfasst gemeinsame Expeditionen, Flottenoperationen, Forschungsprojekte und Großbauprojekte.
 - **Beschlossen:** Gemeinsame Crew-Infrastruktur kann Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen umfassen, zusätzlich zu gemeinsamen Schiffen, Basen, Stationen und Lagern.
 - **Beschlossen:** Gemeinsame Crew-Ressourcen und Infrastruktur bestehen neben persönlichen Vermögenswerten und Besitzständen.
@@ -749,6 +754,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Verwaltung und Berechtigungen festgelegt:** Kostenlose Crew-Gründung jederzeit; Beitritt per Einladung oder angenommener Bewerbung; umfassendes Rollen- und Rechtesystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personal; individuelle Berechtigungen und Limits für Crew-Kassenbewegungen; Schutz persönlichen Besitzes und sofortiger Entzug von Crew-Zugriffen beim Austritt/Ausschluss sowie klare Regeln gegen Missbrauch und für Leitungswechsel.
 - **2026-12-29 – Kooperation, Crew-Strukturen und Wettbewerb präzisiert:** Umfangreiche Zusammenarbeit bei Expeditionen, Flottenoperationen, Forschung und Großbauprojekten; große Crews mit Rollen, Rängen und Untergruppen; gemeinsame Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen neben persönlichem Besitz; Wettbewerb um Handelsrouten, seltene Ressourcen und attraktive Standorte; gemeinschaftliche Ereignisse bleiben freiwillig und können von zusammengeschlossenen Spielern bewältigt werden.
 - **2026-12-29 – Forschung und Technologie präzisiert:** Komplexes Forschungsnetzwerk mit Spezialisierungen und Voraussetzungen; Technologiezugang über Kauf, Forschung, Missionen, Erkundung, Fraktionen, Experimente und wissenschaftliche Entdeckungen; Baupläne mit Qualitätsstufen, Seltenheiten und Varianten; persönliche sowie gemeinsame Crew-Forschung; fortlaufende technologische Entwicklung ohne starre Endstufe.
 - **2026-12-29 – Erkundung und einzigartige Entdeckungen festgelegt:** Mehrstufige Erkundung mit Scans, Sonden und Spezialausrüstung; vielfältige Entdeckungen einschließlich Wracks, Artefakten, unbekannter Technologien und kosmischer Phänomene; Erkundungsdaten mit Qualitäts-, Aktualitäts- und Detailstufen; extrem seltene bis galaxisweit einzigartige Geheimnisse; Belohnungen aus Geld, Ressourcen, Gegenständen, Bauplänen, Forschungsdaten, Reputation, Technologiezugang und wirtschaftlichen sowie historischen Vorteilen.
