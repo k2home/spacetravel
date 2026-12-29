@@ -130,7 +130,10 @@ integration("PostgreSQL persistence", () => {
     expect(["pilot-alpha", "pilot-beta"]).toContain(String(rows[0]?.discoverer_id));
     expect(Boolean(rows[0]?.first_discoverer)).toBe(!system.npcPresence);
     const publicDiscovery = await world.getPublicDiscovery(system.id);
-    expect(publicDiscovery).toMatchObject({ systemId: system.id, firstDiscoverer: !system.npcPresence });
+    expect(publicDiscovery).toMatchObject({
+      systemId: system.id,
+      firstDiscoverer: !system.npcPresence,
+    });
     expect(publicDiscovery).not.toHaveProperty("discovererId");
     const events =
       await connection.client`SELECT id FROM world_events WHERE idempotency_key = ${"system-discovered:" + system.id}`;

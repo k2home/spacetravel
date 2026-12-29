@@ -33,9 +33,21 @@ export class GalaxyWorldService {
       "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.system_id=$1",
       [systemId],
     );
-    const row = rows[0] as {system_id:string;discovered_at:Date|string;first_discoverer:boolean;player_name:string|null}|undefined;
+    const row = rows[0] as
+      | {
+          system_id: string;
+          discovered_at: Date | string;
+          first_discoverer: boolean;
+          player_name: string | null;
+        }
+      | undefined;
     if (!row) return null;
-    return {systemId:row.system_id,discoveredAt:new Date(row.discovered_at).toISOString(),discovererName:row.player_name,firstDiscoverer:row.first_discoverer};
+    return {
+      systemId: row.system_id,
+      discoveredAt: new Date(row.discovered_at).toISOString(),
+      discovererName: row.player_name,
+      firstDiscoverer: row.first_discoverer,
+    };
   }
   async discoverSystem(
     c: SectorCoordinates,

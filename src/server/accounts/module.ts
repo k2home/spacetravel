@@ -29,7 +29,10 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       );
       context.provide("accounts.service", service);
       const galaxy = context.resolve<GalaxyWorldService>("world.galaxy");
-      registerAccountRoutes(router, service, { secureCookies: config.nodeEnv === "production", galaxy });
+      registerAccountRoutes(router, service, {
+        secureCookies: config.nodeEnv === "production",
+        galaxy,
+      });
     },
     close() {
       // The PostgreSQL module owns and closes the shared connection.
