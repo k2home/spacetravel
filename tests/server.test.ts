@@ -4,10 +4,7 @@ import { loadConfig } from "../src/server/config.js";
 import { AppError, errorResponse } from "../src/server/errors.js";
 import { JobRunner } from "../src/server/jobs.js";
 import { ModuleRegistry } from "../src/server/modules.js";
-import {
-  authentication,
-  authorization,
-} from "../src/server/security.js";
+import { authentication, authorization } from "../src/server/security.js";
 
 const apps: Array<ReturnType<typeof createApplication>> = [];
 
@@ -23,12 +20,8 @@ describe("Backend-Grundsystem", () => {
   });
 
   it("liefert einheitliche und sichere Fehlerantworten", () => {
-    expect(
-      errorResponse(new AppError("No access", 403, "FORBIDDEN")).statusCode,
-    ).toBe(403);
-    expect(
-      errorResponse(new Error("secret")).body.error.message,
-    ).not.toContain("secret");
+    expect(errorResponse(new AppError("No access", 403, "FORBIDDEN")).statusCode).toBe(403);
+    expect(errorResponse(new Error("secret")).body.error.message).not.toContain("secret");
   });
 
   it("schließt Module in umgekehrter Registrierungsreihenfolge", async () => {
@@ -126,9 +119,7 @@ describe("Backend-Grundsystem", () => {
     });
     apps.push(app);
     const auth = authentication(async (token) =>
-      token === "valid-token"
-        ? { subject: "player-1", permissions: new Set(["ship:read"]) }
-        : null,
+      token === "valid-token" ? { subject: "player-1", permissions: new Set(["ship:read"]) } : null,
     );
     app.router.add(
       "GET",
@@ -146,8 +137,12 @@ describe("Backend-Grundsystem", () => {
     }
     const url = "http://127.0.0.1:" + address.port + "/api/ships";
     expect((await fetch(url)).status).toBe(401);
-    expect((await fetch(url, {
-      headers: { authorization: "Bearer valid-token" },
-    })).status).toBe(200);
+    expect(
+      (
+        await fetch(url, {
+          headers: { authorization: "Bearer valid-token" },
+        })
+      ).status,
+    ).toBe(200);
   });
 });
