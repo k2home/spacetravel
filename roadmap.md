@@ -293,6 +293,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 8. Navigation, Raumflug und Reisen
 
+- **Beschlossen:** Die Sternkarte zeigt abhängig vom Zoomlevel alle für diese Kartenebene vorgesehenen verfügbaren Informationen. Es gibt keine zusätzlichen vom Spieler konfigurierbaren Kartenfilter.
+- **Beschlossen:** Noch nicht erkundete Bereiche werden mit groben Informationen dargestellt. Diese Informationen werden durch Erkundung schrittweise vervollständigt.
+- **Beschlossen:** Die Detailansicht eines Sternsystems passt sich automatisch an die Bildschirmgröße an; die konkrete Darstellung kann je nach verfügbarer Fläche unterschiedlich erfolgen.
+- **Beschlossen:** Die Sternsystem-Detailansicht stellt alle bekannten Informationen bereit, einschließlich Handel, NPC-Aktivitäten und Erkundungsdaten.
+- **Beschlossen:** Der Wechsel zwischen Galaxie-, Sektor-, System- und lokaler Kartenebene wird durch eine Kombination aus Zoom, direkter Auswahl auf der Karte und einer separaten Ebenenauswahl unterstützt.
+
 - **Beschlossen:** Routenplanung berücksichtigt geometrische Entfernung, Schiffsleistung, Treibstoff sowie Gefahrenzonen, Hindernisse und besondere Raumgebiete; Spieler sollen möglichst frei Routen planen können.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
@@ -1207,5 +1213,6 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Kalender und gemeinsame Terminplanung festgelegt:** Jede Crew erhält einen für alle Mitglieder sichtbaren Kalender mit automatisch erkannten und manuell erstellten Terminen. Erstellung und Bearbeitung sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Mitglieder können je Termin freiwillig zu- oder absagen; betroffene Mitglieder erhalten automatische Erinnerungen.
 - **2026-12-29 – Crew-Mitteilungen präzisiert:** Der Crew-Chat und das bestehende Entscheidungsprotokoll reichen aus; ein zusätzlicher Mitteilungsbereich, Lesebestätigungen, Kategorien und gezielte Empfängergruppen sind nicht vorgesehen. Offizielle Mitteilungen richten sich an die gesamte Crew und bleiben nach Veröffentlichung unverändert und dauerhaft bestehen.
 - **2026-12-29 – Kontoschutz und Accountlöschung festgelegt:** Optionale Zwei-Faktor-Authentifizierung für alle Spieler; inaktive Accounts bleiben unbegrenzt bestehen. Spieler können ihren Account jederzeit nach ausdrücklicher Bestätigung löschen lassen; dabei werden sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig gelöscht. Eine eigene Kontodaten-Ansicht oder Exportfunktion ist nicht vorgesehen.
+- **2026-12-29 – Sternkarte und Kartenebenen konkretisiert:** Alle für den jeweiligen Zoom vorgesehenen verfügbaren Informationen werden ohne zusätzliche Spielerfilter angezeigt; unerforschte Bereiche zeigen grobe, durch Erkundung vervollständigte Informationen; Systemdetails passen sich an die Bildschirmgröße an und umfassen alle bekannten Handels-, NPC- und Erkundungsdaten; Ebenenwechsel erfolgt über Zoom, Kartenauswahl und separate Ebenenauswahl.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
