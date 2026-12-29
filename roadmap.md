@@ -697,6 +697,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die gemeinsame Crew-Vermögensübersicht umfasst sämtliche gemeinsamen Vermögenswerte, einschließlich Personal, Forschung und laufender Projekte.
 - **Beschlossen:** Laufende Kosten und finanzielle Verpflichtungen werden allen Crew-Mitgliedern als Gesamtbetrag angezeigt; detaillierte Aufschlüsselungen sind nur für entsprechend berechtigte Mitglieder sichtbar.
 - **Beschlossen:** Automatische Warnungen bei drohenden finanziellen Engpässen oder hohen Ausgaben werden allen Crew-Mitgliedern angezeigt.
+- **Beschlossen:** Alle wichtigen Crew-Aktionen werden protokolliert, einschließlich Vorgängen zu Schiffen, Gebäuden, Forschung, Personal, Handel und Verteidigung.
+- **Beschlossen:** Interne Crew-Aktionsprotokolle dürfen ausschließlich von Mitgliedern mit entsprechender individueller Berechtigung eingesehen werden.
+- **Beschlossen:** Crew-Aktionsprotokolle werden 30 Tage aufbewahrt.
+- **Beschlossen:** Protokolleinträge sind unveränderlich und dürfen weder nachträglich bearbeitet noch gelöscht werden.
+- **Beschlossen:** Hinweise auf protokollierte Crew-Aktionen erscheinen ausschließlich in der zentralen Ereignisübersicht; es gibt dafür keine zusätzlichen Einzelbenachrichtigungen.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -788,6 +793,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
 - [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten abwickeln; persönliche Vermögenswerte unangetastet lassen.
 - [ ] Wichtige Crew-Aktionen nachvollziehbar protokollieren und Protokollzugriff für die Crew-Leitung bereitstellen.
+- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren.
+- [ ] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
+- [ ] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
+- [ ] Protokolleinträge technisch unveränderlich und unlöschbar speichern.
+- [ ] Hinweise auf protokollierte Aktionen ausschließlich in der zentralen Ereignisübersicht darstellen und keine zusätzlichen Einzelbenachrichtigungen auslösen.
 - [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
 - [ ] Crew-Chat implementieren.
@@ -1089,4 +1099,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Gemeinsame Crew-Expeditionen und Flotteneinsätze festgelegt:** Start und Zusammenstellung von Schiffen/Besatzungen nur durch entsprechend berechtigte Mitglieder; Teilnahme wird nach Rolle und Verfügbarkeit berücksichtigt und ist zusätzlich freiwillig offen möglich; Kosten trägt vollständig die Crew-Kasse; Belohnungen und Fundgüter werden Crew-Eigentum.
 - **2026-12-29 – Crew-Verteidigung und Sicherheit festgelegt:** Organisation und Verwaltung gemeinsamer Verteidigungsmaßnahmen sowie Verteidigungsflotten nur durch entsprechend berechtigte Mitglieder; Kosten trägt vollständig die Crew-Kasse; Reaktionen auf Gefahren erfolgen automatisch nach festgelegten Verteidigungsregeln; laufende Verteidigungsaufträge bleiben bei Austritt/Ausschluss eines Verantwortlichen bestehen und gehen an die Crew über.
 - **2026-12-29 – Crew-Vermögensübersicht und Finanzberichte festgelegt:** Detaillierte Finanzübersichten nur für Berechtigte; wirtschaftliche Berichte werden automatisch erstellt; die Vermögensübersicht umfasst alle gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte; alle Mitglieder sehen Gesamtkosten und finanzielle Verpflichtungen sowie erhalten automatische Warnungen, während Details nur Berechtigten zugänglich sind.
+- **2026-12-29 – Crew-Aktionsprotokolle festgelegt:** Alle wichtigen Aktionen in den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung werden protokolliert; Einsicht nur für Berechtigte; Aufbewahrung 30 Tage; Einträge sind unveränderlich und unlöschbar; Anzeige ausschließlich in der zentralen Ereignisübersicht.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
