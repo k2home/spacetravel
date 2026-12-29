@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 export const CURRENT_GENERATOR_VERSION=1;
 export interface SectorCoordinates{readonly x:number;readonly y:number;readonly z:number}
-export interface StarSystem{readonly id:string;readonly seed:string;readonly generatorVersion:number;readonly name:string;readonly localX:number;readonly localY:number;readonly localZ:number;readonly star:{readonly type:"red-dwarf"|"yellow"|"blue"|"giant"|"neutron";readonly luminosity:number};readonly planets:readonly {readonly id:string;readonly type:"rocky"|"gas-giant"|"ice"|"ocean";readonly orbitalIndex:number}[];readonly npcPresence:boolean}
+export interface StarSystem{readonly id:string;readonly seed:string;readonly generatorVersion:number;readonly name:string;readonly localX:number;readonly localY:number;readonly localZ:number;readonly star:{readonly type:"red-dwarf"|"yellow"|"blue"|"giant"|"neutron";readonly luminosity:number};readonly planets:readonly {readonly id:string;readonly type:"rocky"|"gas-giant"|"ice"|"ocean";readonly orbitalIndex:number}[];readonly locations:readonly {readonly id:string;readonly type:"orbital-site"|"settlement"|"anomaly"|"wreck"}[];readonly npcPresence:boolean}
 export interface GeneratedSector{readonly id:string;readonly coordinates:SectorCoordinates;readonly seed:string;readonly generatorVersion:number;readonly galacticRegion:"core"|"spiral-arm"|"cluster"|"sparse";readonly systems:readonly StarSystem[]}
 const digest=(v:string)=>createHash("sha256").update(v,"utf8").digest("hex");
 function stream(seed:string):()=>number{let n=0;return()=>Number.parseInt(digest(seed+":"+n++).slice(0,13),16)/0x10000000000000}
@@ -22,7 +22,9 @@ export function generateSector(rootSeed:string,c:SectorCoordinates,version=CURRE
   const starType:StarSystem["star"]["type"]=sr<.62?"red-dwarf":sr<.9?"yellow":sr<.97?"blue":sr<.995?"giant":"neutron";
   const n=1+Math.floor(r()*10),types:StarSystem["planets"][number]["type"][]=["rocky","gas-giant","ice","ocean"];
   const planets=Array.from({length:n},(_,orbitalIndex)=>({id:stableId("pln",ss+"/planet/"+orbitalIndex),type:types[Math.floor(r()*types.length)]!,orbitalIndex}));
-  systems.push({id,seed:ss,generatorVersion:version,name:"System-"+id.slice(-8).toUpperCase(),localX:Math.round((r()-.5)*240000),localY:Math.round((r()-.5)*240000),localZ:Math.round((r()-.5)*60000),star:{type:starType,luminosity:Number((.2+r()*8).toFixed(4))},planets,npcPresence:r()<(region==="sparse"?.015:.22)});
+  const locationCount=1+Math.floor(r()*4),locationTypes:StarSystem["locations"][number]["type"][]=["orbital-site","settlement","anomaly","wreck"];
+  const locations=Array.from({length:locationCount},(_,locationIndex)=>({id:stableId("loc",ss+"/location/"+locationIndex),type:locationTypes[Math.floor(r()*locationTypes.length)]!}));
+  systems.push({id,seed:ss,generatorVersion:version,name:"System-"+id.slice(-8).toUpperCase(),localX:Math.round((r()-.5)*240000),localY:Math.round((r()-.5)*240000),localZ:Math.round((r()-.5)*60000),star:{type:starType,luminosity:Number((.2+r()*8).toFixed(4))},planets,locations,npcPresence:r()>(region==="sparse"?.08:.015)});
  }
  return{id:stableId("sec","v"+version+"/"+seed),coordinates:{...c},seed,generatorVersion:version,galacticRegion:region,systems};
 }

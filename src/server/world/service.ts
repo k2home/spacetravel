@@ -10,7 +10,7 @@ export class GalaxyWorldService{
   if(!system)throw new Error("System does not belong to the requested sector");
   return this.sql.begin(async tx=>{
    const now=new Date().toISOString();
-   await tx.unsafe("INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(x,y,z) DO NOTHING",[c.x,c.y,c.z,sector.seed,sector.generatorVersion,tx.json(sector),now]);
+   await tx.unsafe("INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(x,y,z) DO NOTHING",[c.x,c.y,c.z,sector.seed,sector.generatorVersion,tx.json({id:sector.id,galacticRegion:sector.galacticRegion,systemCount:sector.systems.length}),now]);
    const rows=await tx.unsafe("SELECT seed,generator_version FROM world_sectors WHERE x=$1 AND y=$2 AND z=$3 FOR SHARE",[c.x,c.y,c.z]);
    const stored=rows[0] as {seed:string;generator_version:number}|undefined;
    if(!stored||stored.seed!==sector.seed||Number(stored.generator_version)!==sector.generatorVersion)throw new Error("Sector already exists with a different seed or generator version");
