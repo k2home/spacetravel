@@ -17,7 +17,7 @@ a{color:var(--accent)}.wrap{max-width:1180px;margin:auto;padding:32px 22px 60px}
 <div class="card"><div class="label">Arbeitspakete erledigt</div><div class="num" id="doneTasks">0</div><div class="label">Abgehakte Umsetzungsschritte</div></div>
 <div class="card"><div class="label">Noch offen</div><div class="num" id="openTasks">0</div><div class="label">Arbeitspakete im Plan</div></div>
 </section>
-<div class="notice">Der Fortschritt wird lokal in diesem Browser gespeichert. Er ist nicht automatisch mit GitHub oder der Roadmap synchronisiert. Die Statuswerte sind Projekttracking und ändern keine Roadmap-Checkboxen.</div>
+<div class="notice">Verbindlicher Umsetzungsstand wird gemeinsam in <a href="../roadmap.md">roadmap.md</a> und diesem Dashboard-Quelltext gepflegt und committet. Interaktive Änderungen hier im Browser sind persönliche lokale Ansichten und werden nicht nach GitHub übertragen.</div>
 <div class="toolbar"><div><h2>Umsetzungsphasen</h2><div class="muted" style="font-size:13px">Abhängigkeiten beachten · parallelisieren nur bei stabilen Schnittstellen</div></div><div class="filters"><button class="active" data-filter="all">Alle</button><button data-filter="open">Offen</button><button data-filter="active">In Arbeit</button><button data-filter="done">Erledigt</button></div></div>
 <div class="phases" id="phases"></div>
 <footer class="foot">Planungsstand: 13 Phasen gemäß Abschnitt 24 der Roadmap. Die Phasen enthalten operative Arbeitspakete; sie ersetzen nicht die 519 fachlichen Roadmap-Checkboxen. Empfehlung: Jede Aufgabe erst nach Implementierung, Tests, Review und Dokumentation abschließen.</footer>
@@ -41,6 +41,7 @@ const phases=[
 const KEY="spacetravel-implementation-dashboard-v1";
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{state={}}
+state["1"]={status:"done",tasks:[0,1,2,3,4,5]};
 let filter="all";
 const $=id=>document.getElementById(id);
 function phaseState(id){return state[id]||{status:"todo",tasks:[]}}
