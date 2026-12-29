@@ -149,7 +149,11 @@ export class IdempotencyService<T> {
     try {
       serialized = JSON.stringify(input);
     } catch {
-      throw new AppError("Input must be JSON serializable", 400, "INVALID_INPUT");
+      throw new AppError(
+        "Input must be JSON serializable",
+        400,
+        "INVALID_INPUT",
+      );
     }
     if (serialized === undefined) {
       throw new AppError("Input must be JSON serializable", 400, "INVALID_INPUT");
