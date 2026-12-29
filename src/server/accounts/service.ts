@@ -184,42 +184,53 @@ export class AccountService {
 
   async login(emailInput: string, password: string, totpCode?: string): Promise<SessionCredentials> {
     const email = normalizeEmail(emailInput);
-    const [account] = await this.sql`SELECT id, password_hash, status, totp_secret_encrypted, totp_enabled_at, last_totp_step FROM accounts WHERE lower(email) = ${email}`;
-    if (!account) {
-      await hashPassword(password);
-      throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
-    }
-    const validPassword = await verifyPassword(password, account.password_hash as string);
-    if (!validPassword || account.status !== "active") {
-      throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
-    }
-    if (account.totp_enabled_at !== null) {
-      if (!totpCode || !this.totpEncryptionKey || !account.totp_secret_encrypted) {
+    const result = await this.sql.begin(async (tx) => {
+      const [account] = await tx`
+        SELECT id, password_hash, status, totp_secret_encrypted, totp_enabled_at, last_totp_step
+        FROM accounts WHERE lower(email) = ${email} FOR UPDATE
+      `;
+      if (!account) {
+        await hashPassword(password);
         throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
       }
-      const secret = decryptSecret(account.totp_secret_encrypted as string, this.totpEncryptionKey);
-      const step = verifyTotp(secret, totpCode, this.clock.now().getTime());
-      let accepted = false;
-      if (step !== null) {
-        const updated = await this.sql`
-          UPDATE accounts SET last_totp_step = ${step}
-          WHERE id = ${account.id}::uuid AND (last_totp_step IS NULL OR last_totp_step < ${step})
-          RETURNING id
-        `;
-        accepted = updated.length === 1;
-      } else {
-        const recovery = await this.sql`
-          UPDATE account_recovery_codes SET used_at = ${this.clock.now()}
-          WHERE account_id = ${account.id}::uuid AND code_hash = ${tokenHash(totpCode.toUpperCase())} AND used_at IS NULL
-          RETURNING account_id
-        `;
-        accepted = recovery.length === 1;
+      const validPassword = await verifyPassword(password, account.password_hash as string);
+      if (!validPassword || account.status !== "active") {
+        throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
       }
-      if (!accepted) throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
-    }
-    const session = await this.createSession(this.sql, account.id as string);
-    await this.audit.record(account.id as string, "account.login", "account", account.id as string, {});
-    return session;
+      if (account.totp_enabled_at !== null) {
+        if (!totpCode || !this.totpEncryptionKey || !account.totp_secret_encrypted) {
+          throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
+        }
+        const secret = decryptSecret(account.totp_secret_encrypted as string, this.totpEncryptionKey);
+        const step = verifyTotp(secret, totpCode, this.clock.now().getTime());
+        let accepted = false;
+        if (step !== null) {
+          const updated = await tx`
+            UPDATE accounts SET last_totp_step = ${step}
+            WHERE id = ${account.id}::uuid
+              AND totp_secret_encrypted = ${account.totp_secret_encrypted}
+              AND totp_enabled_at IS NOT NULL
+              AND (last_totp_step IS NULL OR last_totp_step < ${step})
+            RETURNING id
+          `;
+          accepted = updated.length === 1;
+        } else {
+          const recovery = await tx`
+            UPDATE account_recovery_codes SET used_at = ${this.clock.now()}
+            WHERE account_id = ${account.id}::uuid
+              AND code_hash = ${tokenHash(totpCode.toUpperCase())}
+              AND used_at IS NULL
+            RETURNING account_id
+          `;
+          accepted = recovery.length === 1;
+        }
+        if (!accepted) throw new AppError("Invalid email, password or verification code", 401, "INVALID_CREDENTIALS");
+      }
+      const accountId = account.id as string;
+      return { accountId, credentials: await this.createSession(tx as unknown as Sql, accountId) };
+    });
+    await this.audit.record(result.accountId, "account.login", "account", result.accountId, {});
+    return result.credentials;
   }
 
   async authenticateSession(token: string): Promise<AuthenticatedSession | null> {
@@ -357,7 +368,7 @@ export class AccountService {
     if (step === null) throw new AppError("Verification code is invalid", 400, "INVALID_TOTP");
     const recoveryCodes = Array.from({ length: 10 }, () => randomToken(8).toUpperCase());
     await this.sql.begin(async (tx) => {
-      const updated = await tx`UPDATE accounts SET totp_enabled_at = ${this.clock.now()}, last_totp_step = ${step} WHERE id = ${accountId}::uuid AND totp_enabled_at IS NULL RETURNING id`;
+      const updated = await tx`UPDATE accounts SET totp_enabled_at = ${this.clock.now()}, last_totp_step = ${step} WHERE id = ${accountId}::uuid AND totp_secret_encrypted = ${account.totp_secret_encrypted} AND totp_enabled_at IS NULL RETURNING id`;
       if (updated.length !== 1) throw new AppError("Two-factor setup changed; try again", 409, "TOTP_STATE_CONFLICT");
       await tx`DELETE FROM account_recovery_codes WHERE account_id = ${accountId}::uuid`;
       for (const codeValue of recoveryCodes) {
@@ -380,7 +391,7 @@ export class AccountService {
       throw new AppError("Invalid credentials or verification code", 401, "INVALID_CREDENTIALS");
     }
     await this.sql.begin(async (tx) => {
-      const updated = await tx`UPDATE accounts SET totp_secret_encrypted = NULL, totp_enabled_at = NULL, last_totp_step = NULL WHERE id = ${accountId}::uuid AND totp_enabled_at IS NOT NULL AND (last_totp_step IS NULL OR last_totp_step < ${step}) RETURNING id`;
+      const updated = await tx`UPDATE accounts SET totp_secret_encrypted = NULL, totp_enabled_at = NULL, last_totp_step = NULL WHERE id = ${accountId}::uuid AND totp_secret_encrypted = ${account.totp_secret_encrypted} AND totp_enabled_at IS NOT NULL AND (last_totp_step IS NULL OR last_totp_step < ${step}) RETURNING id`;
       if (updated.length !== 1) throw new AppError("Verification code was already used", 401, "INVALID_CREDENTIALS");
       await tx`DELETE FROM account_recovery_codes WHERE account_id = ${accountId}::uuid`;
     });
@@ -390,9 +401,11 @@ export class AccountService {
   async setAccountStatus(actorId: string, targetId: string, status: AccountStatus): Promise<void> {
     if (!["active", "suspended", "disabled"].includes(status)) throw new AppError("Invalid account status", 400, "INVALID_ACCOUNT_STATUS");
     if (actorId === targetId && status !== "active") throw new AppError("Administrators cannot suspend or disable their own account", 409, "SELF_SUSPENSION_BLOCKED");
-    const rows = await this.sql`UPDATE accounts SET status = ${status}, updated_at = ${this.clock.now()} WHERE id = ${targetId}::uuid RETURNING id`;
-    if (rows.length === 0) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
-    if (status !== "active") await this.sql`UPDATE account_sessions SET revoked_at = ${this.clock.now()} WHERE account_id = ${targetId}::uuid AND revoked_at IS NULL`;
+    await this.sql.begin(async (tx) => {
+      const rows = await tx`UPDATE accounts SET status = ${status}, updated_at = ${this.clock.now()} WHERE id = ${targetId}::uuid RETURNING id`;
+      if (rows.length === 0) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
+      if (status !== "active") await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now()} WHERE account_id = ${targetId}::uuid AND revoked_at IS NULL`;
+    });
     await this.audit.record(actorId, "account.status.changed", "account", targetId, { status });
   }
 }
@@ -404,6 +417,7 @@ export async function bootstrapFirstAdmin(sql: Sql, emailInput: string, playerNa
   const passwordHash = await hashPassword(password);
   const accountId = randomUUID();
   await sql.begin(async (tx) => {
+    await tx`SELECT pg_advisory_xact_lock(hashtext('spacetravel-bootstrap-admin'))`;
     const rows = await tx`SELECT count(*)::integer AS count FROM accounts`;
     if (Number(rows[0]?.count ?? 0) !== 0) throw new AppError("Bootstrap is only allowed before the first account exists", 409, "BOOTSTRAP_ALREADY_USED");
     await tx`INSERT INTO accounts (id, email, player_name, password_hash, status, created_at, updated_at, email_verified_at) VALUES (${accountId}::uuid, ${email}, ${playerName}, ${passwordHash}, 'active', now(), now(), now())`;
