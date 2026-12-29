@@ -1,5 +1,6 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import { errorResponse } from "./errors.js";
+import { systemClock } from "./clock.js";
 import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import type { ServerConfig } from "./config.js";
@@ -39,6 +40,13 @@ export function createApplication(config: ServerConfig): Application {
     try {
       if (request.method === "GET" && request.url === "/health") {
         send(response, 200, { status: "ok" });
+        return;
+      }
+      if (request.method === "GET" && request.url === "/time") {
+        send(response, 200, {
+          iso: systemClock.now().toISOString(),
+          unixMs: systemClock.nowMs(),
+        });
         return;
       }
       if (request.method === "GET" && request.url === "/ready") {
