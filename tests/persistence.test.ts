@@ -96,6 +96,8 @@ integration("PostgreSQL persistence", () => {
       value: { ok: true },
       expiresAt: now + 60_000,
     });
+    const [stored] = await raw`SELECT jsonb_typeof(result) AS result_type FROM idempotency_records WHERE idempotency_key = ${key}`;
+    expect(stored?.result_type).toBe("object");
     const replay = await storeB.claim(key, "fingerprint", now + 10_000, now);
     expect(replay.status).toBe("completed");
     if (replay.status === "completed") expect(replay.record.value).toEqual({ ok: true });
