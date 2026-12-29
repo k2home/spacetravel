@@ -44,10 +44,9 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
         if (current.fingerprint !== fingerprint) return { status: "conflict" };
         const record: IdempotencyRecord<T> = {
           fingerprint: current.fingerprint,
-          value:
-            (typeof current.result === "string"
-              ? JSON.parse(current.result)
-              : current.result) as T,
+          value: (typeof current.result === "string"
+            ? JSON.parse(current.result)
+            : current.result) as T,
           expiresAt: current.expires_at.getTime(),
         };
         return { status: "completed", record };
