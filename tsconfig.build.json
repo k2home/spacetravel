@@ -7,6 +7,6 @@
     "declaration": true,
     "sourceMap": true
   },
-  "include": ["src/server/**/*.ts", "src/shared/**/*.ts"],
+  "include": ["src/index.ts", "src/server/**/*.ts", "src/shared/**/*.ts"],
   "exclude": ["tests", "**/*.test.ts", "**/*.test.tsx", "dist", "node_modules"]
 }
