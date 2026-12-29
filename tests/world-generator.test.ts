@@ -55,8 +55,12 @@ describe("procedural galaxy generator", () => {
 
     for (const system of sector.systems) {
       expect(system.star.generatorVersion).toBe(CURRENT_GENERATOR_VERSION);
-      expect(system.locations.every((location) => location.generatorVersion === CURRENT_GENERATOR_VERSION)).toBe(true);
-      expect(system.planets.every((planet) => planet.generatorVersion === CURRENT_GENERATOR_VERSION)).toBe(true);
+      expect(
+        system.locations.every((location) => location.generatorVersion === CURRENT_GENERATOR_VERSION),
+      ).toBe(true);
+      expect(
+        system.planets.every((planet) => planet.generatorVersion === CURRENT_GENERATOR_VERSION),
+      ).toBe(true);
       expect(system.planets.length).toBeGreaterThanOrEqual(1);
       expect(system.planets.length).toBeLessThanOrEqual(10);
       expect(new Set(system.planets.map((planet) => planet.id)).size).toBe(
