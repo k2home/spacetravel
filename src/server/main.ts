@@ -1,3 +1,22 @@
-import { loadConfig } from './config.js'; import { createApplication } from './app.js';
-async function main():Promise<void>{const config=loadConfig();const app=createApplication(config);await app.listen();process.stdout.write('SpaceTravel listening on http://'+config.host+':'+config.port+'\n');let stopping=false;const shutdown=async(signal:string)=>{if(stopping)return;stopping=true;process.stdout.write('Received '+signal+'; shutting down\n');const timeout=setTimeout(()=>{process.stderr.write('Shutdown timed out\n');process.exit(1);},config.shutdownTimeoutMs);timeout.unref();try{await app.close();clearTimeout(timeout);}catch(error){process.stderr.write('Shutdown failed: '+String(error)+'\n');process.exitCode=1;}};process.once('SIGINT',()=>{void shutdown('SIGINT');});process.once('SIGTERM',()=>{void shutdown('SIGTERM');});}
-main().catch(error=>{process.stderr.write('Server startup failed: '+String(error)+'\n');process.exitCode=1;});
+import { loadConfig } from "./config.js";
+import { createApplication } from "./app.js";
+import { log } from "./logger.js";
+async function main(): Promise<void> {
+  const config = loadConfig();
+  const app = createApplication(config);
+  await app.listen();
+  log("info", "Server listening", { host: config.host, port: config.port, environment: config.nodeEnv });
+  let stopping = false;
+  const shutdown = async (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    log("info", "Graceful shutdown started", { signal });
+    const timeout = setTimeout(() => { log("error", "Shutdown timed out"); process.exit(1); }, config.shutdownTimeoutMs);
+    timeout.unref();
+    try { await app.close(); clearTimeout(timeout); log("info", "Graceful shutdown completed"); }
+    catch (error) { log("error", "Shutdown failed", { error: String(error) }); process.exitCode = 1; }
+  };
+  process.once("SIGINT", () => { void shutdown("SIGINT"); });
+  process.once("SIGTERM", () => { void shutdown("SIGTERM"); });
+}
+main().catch(error => { log("error", "Server startup failed", { error: String(error) }); process.exitCode = 1; });
