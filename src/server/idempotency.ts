@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { AppError } from "./errors.js";
 import type { Clock } from "./clock.js";
 
@@ -9,7 +9,7 @@ export interface IdempotencyRecord<T> {
 }
 
 export type IdempotencyClaim<T> =
-  | { readonly status: "claimed" }
+  | { readonly status: "claimed"; readonly leaseToken: string }
   | { readonly status: "completed"; readonly record: IdempotencyRecord<T> }
   | { readonly status: "in_progress" }
   | { readonly status: "conflict" };
@@ -39,7 +39,7 @@ export interface IdempotencyStore<T> {
 export class InMemoryIdempotencyStore<T> implements IdempotencyStore<T> {
   private readonly records = new Map<
     string,
-    | { status: "pending"; fingerprint: string; leaseExpiresAt: number }
+    | { status: "pending"; fingerprint: string; leaseExpiresAt: number; leaseToken: string }
     | { status: "completed"; record: IdempotencyRecord<T> }
   >();
 
@@ -67,28 +67,33 @@ export class InMemoryIdempotencyStore<T> implements IdempotencyStore<T> {
       this.records.delete(key);
     }
 
+    const leaseToken = randomUUID();
     this.records.set(key, {
       status: "pending",
       fingerprint,
       leaseExpiresAt,
+      leaseToken,
     });
-    return { status: "claimed" };
+    return { status: "claimed", leaseToken };
   }
 
   async complete(
     key: string,
+    leaseToken: string,
     record: IdempotencyRecord<T>,
   ): Promise<void> {
     const current = this.records.get(key);
     if (current?.status !== "pending" ||
+        current.leaseToken !== leaseToken ||
         current.fingerprint !== record.fingerprint) {
       throw new AppError("Idempotency lease was lost", 409, "IDEMPOTENCY_LEASE_LOST");
     }
     this.records.set(key, { status: "completed", record });
   }
 
-  async release(key: string): Promise<void> {
-    if (this.records.get(key)?.status === "pending") {
+  async release(key: string, leaseToken: string): Promise<void> {
+    const current = this.records.get(key);
+    if (current?.status === "pending" && current.leaseToken === leaseToken) {
       this.records.delete(key);
     }
   }
@@ -165,14 +170,14 @@ export class IdempotencyService<T> {
 
     try {
       const value = await operation();
-      await this.store.complete(storageKey, {
+      await this.store.complete(storageKey, claim.leaseToken, {
         fingerprint,
         value,
         expiresAt: this.clock.nowMs() + this.ttlMs,
       });
       return value;
     } catch (error) {
-      await this.store.release(storageKey);
+      await this.store.release(storageKey, claim.leaseToken);
       throw error;
     }
   }
