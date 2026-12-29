@@ -687,6 +687,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Schiffe und Besatzungen für gemeinsame Crew-Einsätze dürfen von Mitgliedern mit entsprechender individueller Berechtigung zusammengestellt werden.
 - **Beschlossen:** Kosten gemeinsamer Expeditionen und Flotteneinsätze werden automatisch vollständig aus der Crew-Kasse bezahlt.
 - **Beschlossen:** Belohnungen und Fundgüter aus gemeinsamen Crew-Einsätzen gehen vollständig in den Crew-Besitz über.
+- **Beschlossen:** Gemeinsame Verteidigungsmaßnahmen dürfen von Mitgliedern mit entsprechender individueller Berechtigung organisiert werden.
+- **Beschlossen:** Crew-Verteidigungsflotten und ihre Einsatzregeln dürfen von Mitgliedern mit entsprechender individueller Berechtigung verwaltet werden.
+- **Beschlossen:** Kosten gemeinsamer Verteidigungsmaßnahmen werden automatisch vollständig aus der Crew-Kasse bezahlt.
+- **Beschlossen:** Die Crew reagiert auf Angriffe und erkannte Gefahren automatisch anhand festgelegter Verteidigungsregeln.
+- **Beschlossen:** Verlässt ein für gemeinsame Verteidigungsaufträge verantwortliches Mitglied die Crew oder wird es ausgeschlossen, laufen die Aufträge unverändert weiter und gehen in die Verantwortung der Crew über.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -737,6 +742,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Zusammenstellung der Schiffe und Besatzungen für gemeinsame Einsätze anhand individueller Berechtigungen autorisieren.
 - [ ] Kosten gemeinsamer Expeditionen und Flotteneinsätze automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Belohnungen und Fundgüter gemeinsamer Einsätze vollständig als Crew-Eigentum verbuchen.
+- [ ] Organisation gemeinsamer Verteidigungsmaßnahmen anhand individueller Berechtigungen autorisieren.
+- [ ] Verwaltung von Crew-Verteidigungsflotten und deren Einsatzregeln anhand individueller Berechtigungen autorisieren.
+- [ ] Kosten gemeinsamer Verteidigungsmaßnahmen automatisch vollständig aus der Crew-Kasse bezahlen.
+- [ ] Automatische Reaktionen auf Angriffe und erkannte Gefahren anhand konfigurierbarer Verteidigungsregeln umsetzen.
+- [ ] Gemeinsame Verteidigungsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -1067,4 +1077,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Basen, Besitz, Crews, Kommunikation und Administration präzisiert:** Planetare und orbitale modulare Basen/Stationen; Beanspruchung einzelner Planeten oder Monde auch durch Crews; gemeinsame Crew-Kasse, Schiffe/Flotten und Infrastruktur neben persönlichem Besitz; Crew-Rangberechtigungen; globaler (administrativ verwalteter), System- und Crew-Chat, private Nachrichten, Freundesliste und Online-Status; vollständiger Umfang des Adminpanels.
 - **2026-12-29 – Crew-Kommunikation und interne Organisation präzisiert:** Offizielle Crew-Ankündigungen und Änderungen interner Regeln/organisatorischer Einstellungen sind Mitgliedern mit entsprechender Berechtigung vorbehalten; berechtigte Mitglieder können wichtige Chatnachrichten anheften. Wichtige organisatorische Entscheidungen werden automatisch in einem für alle sichtbaren Crew-Protokoll dokumentiert. Mitglieder können Aufgaben und Erinnerungen für sich selbst sowie mit Zustimmung für andere erstellen.
 - **2026-12-29 – Gemeinsame Crew-Expeditionen und Flotteneinsätze festgelegt:** Start und Zusammenstellung von Schiffen/Besatzungen nur durch entsprechend berechtigte Mitglieder; Teilnahme wird nach Rolle und Verfügbarkeit berücksichtigt und ist zusätzlich freiwillig offen möglich; Kosten trägt vollständig die Crew-Kasse; Belohnungen und Fundgüter werden Crew-Eigentum.
+- **2026-12-29 – Crew-Verteidigung und Sicherheit festgelegt:** Organisation und Verwaltung gemeinsamer Verteidigungsmaßnahmen sowie Verteidigungsflotten nur durch entsprechend berechtigte Mitglieder; Kosten trägt vollständig die Crew-Kasse; Reaktionen auf Gefahren erfolgen automatisch nach festgelegten Verteidigungsregeln; laufende Verteidigungsaufträge bleiben bei Austritt/Ausschluss eines Verantwortlichen bestehen und gehen an die Crew über.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
