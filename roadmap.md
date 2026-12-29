@@ -411,8 +411,14 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Zusätzlich zum Preis- und Ressourcenwettbewerb konkurrieren Spieler und Crews um Handelsrouten, seltene Ressourcen und wirtschaftlich attraktive Standorte.
 - **Beschlossen:** Seltene Waren können besonders teuer sein und besondere Eigenschaften oder Einsatzmöglichkeiten besitzen.
 - **Beschlossen:** Wirtschaftskrisen entwickeln sich dynamisch; mehrere Ursachen und Krisen können sich gegenseitig verstärken und ganze Regionen verändern.
-- **Beschlossen:** Ein galaktisches Handelsinformationsnetz stellt Marktinformationen mit unterschiedlichen Informationsqualitäten bereit; Informationszugang kann an Datenverbindungen, Dienste oder Kosten gebunden sein.
-- [ ] Spieler-Shops unterstützen sowohl Kauf- als auch Verkaufsangebote; Bestand und Geld müssen bei Annahme eines Angebots atomar reserviert bzw. gebucht werden.
+- **Beschlossen:** Spieler rufen Angebote direkt über die Märkte einzelner Stationen ab; eine zentrale galaktische Handelssuche ist nicht vorgesehen.
+- **Beschlossen:** Handelsangebote zeigen den Preis, die verfügbare Menge, den Standort und die Entfernung.
+- **Beschlossen:** Spieler legen Preis und Menge ihrer Kauf- und Verkaufsangebote vollständig selbst fest.
+- **Beschlossen:** Ein Handelsangebot bezieht sich jeweils auf eine einzelne Warenart; die angebotene Menge ist frei wählbar.
+- **Beschlossen:** Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte bzw. irreführende Angebote; Spieler tragen selbst die Verantwortung für ihre Handelsentscheidungen.
+- [ ] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen.
+- [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren.
+- [ ] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
 - [ ] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
 - [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
@@ -548,7 +554,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die visuelle Atmosphäre nutzt zurückhaltende, realistische Farben und situationsabhängige Beleuchtung; ein System frei wählbarer Design-Themes ist nicht vorgesehen.
 - [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
 - [ ] Inventar- und Lageroberflächen erstellen.
-- [ ] Markt- und Handelsoberflächen erstellen.
+- [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
 - [ ] Stations- und Basenverwaltung erstellen.
@@ -782,7 +788,6 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
-- [ ] Details des Handelsinformationsnetzes (Reichweite, Aktualität, Datenqualität, Kosten und mögliche Datenquellen) festlegen.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Regeln für Bergung verlorener Fracht (Bergungsfenster, Eigentums-/Zugriffsrechte, Gefahren und Verfall) festlegen.
 - [ ] Konkrete Simulationsstrategie für unbegrenzt weiterlaufende Offline-Aktivitäten bei erfüllten Voraussetzungen: zeitbasierte Berechnung, Ereignisverarbeitung, Kapazitätsgrenzen, Ressourcenverbrauch und Wartung.
@@ -848,6 +853,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Stationsmärkte und Handelsangebote festgelegt:** Spieler rufen Angebote direkt an einzelnen Stationsmärkten ab, ohne zentrale galaktische Handelssuche. Angebote zeigen Preis, verfügbare Menge, Standort und Entfernung. Spieler bestimmen Preis und Menge selbst; jedes Angebot bezieht sich auf eine einzelne Warenart mit frei wählbarer Menge. Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte Angebote; die Verantwortung liegt bei den Spielern.
 - **2026-12-29 – Spielwelt, Zeit und Ereignisse festgelegt:** Zentrale Ereignisübersicht und Markierungen betroffener Orte auf der Sternenkarte; keine gesonderte Teilnahmefunktion, Ereignisse wirken automatisch auf die Welt; offene Ereignisentwicklungen ohne festgelegten Endzeitpunkt; Einfluss durch individuelle Spieleraktionen und gemeinsame Fortschrittsziele; keine besondere Ereignis- oder Weltchronik.
 - **2026-12-29 – Spielstart und Einführung festgelegt:** Überspringbare Einführung für alle zentralen Spielbereiche; jederzeit aufrufbares Nachschlagewerk; persönliche Aufgabenliste mit empfohlenen nächsten Schritten; Tutorial-Fortschritt bleibt optional und beeinflusst keine Spielinhalte.
 
