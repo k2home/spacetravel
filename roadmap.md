@@ -586,6 +586,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Aufnahme und Einladung neuer Mitglieder sowie Ausschlüsse werden über konfigurierbare Crew-Rollen, Berechtigungen und Verfahrensregeln gesteuert.
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
 - **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
+- **Beschlossen:** Der Zugriff auf Crew-Lager setzt eine entsprechende individuelle Lagerberechtigung voraus. Berechtigte Mitglieder dürfen Waren innerhalb ihrer Rechte frei entnehmen.
+- **Beschlossen:** Lagerberechtigungen werden getrennt für Lagerplätze, Lagerkapazität und Warenverwaltung konfiguriert.
+- **Beschlossen:** Die Crew verfügt über ein gemeinsames Lagersystem, das mehrere getrennte Lager an unterschiedlichen Standorten umfassen kann.
+- **Beschlossen:** Alle Crew-Mitglieder können Lagerbestände einsehen; einzelne Lagerbewegungen sind nur für Mitglieder mit entsprechender Berechtigung sichtbar.
 - **Beschlossen:** Neue Mitglieder erhalten entsprechend ihrer zugewiesenen Rolle sofort die vorgesehenen Rechte; eine verpflichtende Probezeit gibt es nicht.
 - **Beschlossen:** Für Crews gibt es kein festes Mitgliederlimit.
 - **Beschlossen:** Crews verwenden keine Untergruppen oder verschachtelten Organisationsbereiche.
@@ -646,6 +650,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Aufnahme, Einladungen und Ausschlüsse über konfigurierbare Rollen, Berechtigungen und Verfahrensregeln steuern.
 - [ ] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen.
 - [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
+- [ ] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
+- [ ] Lagerberechtigungen getrennt für Lagerplätze, Kapazität und Warenverwaltung abbilden.
+- [ ] Ein gemeinsames Crew-Lagersystem mit mehreren getrennten Lagerstandorten unterstützen.
+- [ ] Lagerbestände für alle Crew-Mitglieder sichtbar machen; Lagerbewegungen nur für entsprechend Berechtigte anzeigen.
 - [ ] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
 - [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
 - [ ] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
@@ -865,6 +873,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Lager und gemeinsame Ressourcen festgelegt:** Lagerzugriff nur mit individueller Berechtigung; Entnahmen innerhalb der Rechte frei. Lagerrechte werden getrennt für Lagerplätze, Kapazität und Warenverwaltung vergeben. Ein gemeinsames Crew-Lagersystem kann mehrere Lager an unterschiedlichen Standorten umfassen. Alle Mitglieder sehen Bestände, Lagerbewegungen nur Berechtigte.
 - **2026-12-29 – Crew-Kasse und gemeinsames Vermögen festgelegt:** Alle Crew-Mitglieder dürfen einzahlen; Auszahlungen richten sich nach individuellen Berechtigungen und Limits. Der Kontostand ist für alle sichtbar, Transaktionsdetails nur für Berechtigte. Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben. Mit Crew-Mitteln erworbene Vermögenswerte gehören grundsätzlich der Crew.
 - **2026-12-29 – Crew-Größe, Rangstruktur und Berechtigungen festgelegt:** Crews haben kein festes Mitgliederlimit; Ränge sind frei benennbar und frei sortierbar; Funktionsberechtigungen werden einzeln konfiguriert; zusätzliche Rollen sind mit Rangrechten kombinierbar; Änderungen werden sofort wirksam.
 - **2026-12-29 – Stationsmärkte und Handelsangebote festgelegt:** Spieler rufen Angebote direkt an einzelnen Stationsmärkten ab, ohne zentrale galaktische Handelssuche. Angebote zeigen Preis, verfügbare Menge, Standort und Entfernung. Spieler bestimmen Preis und Menge selbst; jedes Angebot bezieht sich auf eine einzelne Warenart mit frei wählbarer Menge. Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte Angebote; die Verantwortung liegt bei den Spielern.
