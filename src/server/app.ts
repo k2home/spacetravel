@@ -94,11 +94,12 @@ export function createApplication(config: ServerConfig): Application {
       await modules.start();
       try {
         await new Promise<void>((resolve, reject) => {
-        server.once("error", reject);
-        server.listen(config.port, config.host, () => {
-          server.off("error", reject);
-          ready = true;
-          resolve();
+          server.once("error", reject);
+          server.listen(config.port, config.host, () => {
+            server.off("error", reject);
+            ready = true;
+            resolve();
+          });
         });
       } catch (error) {
         await modules.close();
