@@ -6,10 +6,10 @@ export function log(
   context: Record<string, unknown> = {},
 ): void {
   const entry = {
+    ...context,
     timestamp: new Date().toISOString(),
     level,
     message,
-    ...context,
   };
   const output = JSON.stringify(entry) + "\n";
   if (level === "error") {
