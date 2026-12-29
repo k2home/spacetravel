@@ -607,7 +607,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Neben der Mitgliederverwaltung unterstützt die Crew einfache Aufgaben- und Rollenverteilung.
 - **Beschlossen:** Jede Crew verfügt über einen gemeinsamen Textchat; separate oder frei erstellbare Unterkanäle sind nicht vorgesehen.
 - **Beschlossen:** Spieler erhalten Ingame-Benachrichtigungen und ein persönliches Benachrichtigungszentrum.
-- **Beschlossen:** Die Crew-Leitung kann wichtige Nachrichten im Crew-Chat anpinnen.
+- **Beschlossen:** Mitglieder mit entsprechender individueller Berechtigung können wichtige Nachrichten im Crew-Chat anpinnen.
 - **Beschlossen:** Es gibt keine gesonderte Crew-Aktivitätsübersicht oder ein Crew-Dashboard.
 - **Beschlossen:** Mitglieder können neben Online-/Offline-Status einen frei wählbaren Status und eine kurze Statusnachricht anzeigen.
 - **Beschlossen:** Spielerprofile zeigen ausschließlich den Spielernamen; zusätzliche Profilbeschreibung, Profilbild oder weitere Kontoinformationen sind nicht vorgesehen.
@@ -677,6 +677,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten werden automatisch vollständig aus der Crew-Kasse bezahlt.
 - **Beschlossen:** Gemeinsame Handelsbestände und Handelsangebote dürfen von Mitgliedern mit entsprechender individueller Berechtigung verwaltet werden.
 - **Beschlossen:** Verlässt ein für eine gemeinsame Handelsroute oder einen Handelsauftrag verantwortliches Mitglied die Crew oder wird es ausgeschlossen, laufen Route bzw. Auftrag unverändert weiter und gehen in die Verantwortung der Crew über.
+- **Beschlossen:** Offizielle Crew-Ankündigungen dürfen von Mitgliedern mit entsprechender individueller Berechtigung veröffentlicht werden.
+- **Beschlossen:** Wichtige Nachrichten im Crew-Chat dürfen von Mitgliedern mit entsprechender individueller Berechtigung angeheftet werden.
+- **Beschlossen:** Interne Crew-Regeln und organisatorische Einstellungen dürfen von Mitgliedern mit entsprechender individueller Berechtigung verändert werden.
+- **Beschlossen:** Wichtige organisatorische Entscheidungen werden automatisch in einem für alle Crew-Mitglieder sichtbaren Crew-Protokoll dokumentiert. Dieses Entscheidungsprotokoll ist von den bereits festgelegten internen Aktionsprotokollen zu unterscheiden, deren Einsicht der Crew-Leitung vorbehalten ist.
+- **Beschlossen:** Crew-Mitglieder dürfen interne Aufgaben und Erinnerungen für sich selbst erstellen sowie Aufgaben für andere Mitglieder mit deren Zustimmung anlegen.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -717,6 +722,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Verwaltung gemeinsamer Handelsbestände und Handelsangebote anhand individueller Berechtigungen autorisieren.
 - [ ] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
+- [ ] Veröffentlichung offizieller Crew-Ankündigungen anhand individueller Berechtigungen autorisieren.
+- [ ] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
+- [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
+- [ ] Wichtige organisatorische Entscheidungen automatisch in einem für alle Crew-Mitglieder sichtbaren Entscheidungsprotokoll dokumentieren.
+- [ ] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -957,6 +967,10 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Kommunikation und interne Organisation festgelegt:** Offizielle Ankündigungen, das Anheften wichtiger Nachrichten und Änderungen organisatorischer Einstellungen sind entsprechend berechtigten Mitgliedern vorbehalten. Wichtige organisatorische Entscheidungen werden automatisch für alle sichtbar protokolliert. Interne Aufgaben und Erinnerungen können für sich selbst sowie für andere Mitglieder mit deren Zustimmung erstellt werden. Die Berechtigung zum Anheften von Chat-Nachrichten wurde von der Crew-Leitung auf entsprechend berechtigte Mitglieder erweitert.
+
+
 
 - **2026-12-29 – Crew-Handel und Handelsnetzwerke festgelegt:** Warenkäufe/-verkäufe, Handelsrouten, automatische Handelsaufträge sowie die Verwaltung gemeinsamer Bestände und Angebote sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Handelsinvestitionen und laufende Ausgaben werden vollständig aus der Crew-Kasse bezahlt. Beim Austritt oder Ausschluss eines Verantwortlichen laufen Routen und Aufträge unverändert weiter und gehen in die Verantwortung der Crew über.
 
