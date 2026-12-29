@@ -342,6 +342,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Probleme bei mehreren gleichzeitig reisenden Schiffen werden in zusammengefassten Meldungen mit Details für jedes betroffene Schiff angezeigt.
 - **Beschlossen:** Schiffe können während einer Reise jederzeit aus einer Flotte herausgelöst werden, sofern die aktuelle Situation dies erlaubt.
 - **Beschlossen:** Gemeinsame Reisebefehle starten und bewegen alle Schiffe einer Flotte gleichzeitig.
+- **Beschlossen:** Bei gemeinsamer Reise richten sich alle Schiffe nach der Geschwindigkeit des langsamsten Flottenschiffs.
+- **Beschlossen:** Fällt ein Flottenschiff während der gemeinsamen Reise aus, hält die gesamte Flotte an.
+- **Beschlossen:** Bei einer Gefahr während der Flottenreise halten alle Schiffe sofort an und warten auf eine Spielerentscheidung.
+- **Beschlossen:** Einzelne Schiffe können während einer Flottenreise jederzeit durch einen individuellen Befehl zu abweichenden Zielen geschickt werden.
+- **Beschlossen:** Während der Reise bleiben alle Schiffe einer Flotte möglichst eng zusammen.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -386,6 +391,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Probleme bei mehreren gleichzeitig reisenden Schiffen zusammengefasst mit schiffsbezogenen Details anzeigen.
 - [ ] Schiffe während einer Reise bei geeigneter Situation aus einer Flotte herauslösen können.
 - [ ] Gemeinsame Flottenreisebefehle für den gleichzeitigen Start und die gleichzeitige Reise aller Flottenschiffe umsetzen.
+- [ ] Bei gemeinsamen Flottenreisen die Geschwindigkeit am langsamsten Schiff ausrichten.
+- [ ] Bei Ausfall eines Flottenschiffs die gesamte Flotte anhalten.
+- [ ] Bei Gefahren während einer Flottenreise alle Schiffe anhalten und eine Spielerentscheidung abwarten.
+- [ ] Individuelle Zielbefehle für einzelne Schiffe während einer Flottenreise jederzeit ermöglichen.
+- [ ] Flottenschiffe während der Reise möglichst eng zusammenhalten.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1307,4 +1317,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Erkundung während laufender Reisen festgelegt:** Automatische Umgebungsscans richten sich nach Schiffsausrüstung und verfügbaren Ressourcen. Die Behandlung neu entdeckter Orte hängt von Entdeckungstyp und Schiffsausrüstung ab. Automatische Erkundungsdatensammlung setzt geeignete Sensor- und Forschungsausrüstung voraus. Bei entdeckten Gefahren hält das Schiff an und wartet auf eine Spielerentscheidung. Erkundungsdaten sind abhängig von Qualität und Art handelbar.
 - **2026-12-29 – Reiseabschluss und Ankunft festgelegt:** Bei Erreichen eines Reiseziels beendet das Schiff die Reise und wartet auf weitere Anweisungen. Erfolgreiche Ankünfte werden unmittelbar im Spiel angezeigt und im Reiseprotokoll dokumentiert. Ist das Ziel nicht mehr verfügbar, hält das Schiff für eine Spielerentscheidung an. Anschlussreisen müssen manuell gestartet werden. Nach Reiseabschluss übernimmt das Spiel automatisch sinnvolle Reiseeinstellungen für die nächste Reise.
 - **2026-12-29 – Schiffssteuerung und Flottenreisen festgelegt:** Mehrere reisende Schiffe werden in Gruppen und Flotten über gemeinsame Reisebefehle verwaltet. Flotten erhalten dauerhaft gespeicherte Reiseprioritäten und Regeln. Probleme werden gesammelt mit Details pro Schiff gemeldet. Schiffe können bei geeigneter Situation jederzeit während der Reise aus einer Flotte gelöst werden. Gemeinsame Flottenbefehle starten und bewegen alle Schiffe gleichzeitig.
+- **2026-12-29 – Navigation und Flugsteuerung von Flotten festgelegt:** Die gemeinsame Reisegeschwindigkeit richtet sich nach dem langsamsten Schiff. Bei Ausfall eines Flottenschiffs hält die gesamte Flotte an. Bei Gefahren halten alle Schiffe an und warten auf eine Spielerentscheidung. Einzelne Schiffe können jederzeit individuelle Ziele erhalten. Flottenschiffe bleiben während der Reise möglichst eng zusammen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
