@@ -327,6 +327,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bei gefährlichen Begegnungen, beispielsweise Piraten, hält das Schiff an und wartet auf eine Spielerentscheidung.
 - **Beschlossen:** Bei entdeckten interessanten Orten hält das Schiff an und wartet auf die Entscheidung des Spielers, ob und wie der Ort untersucht bzw. besucht wird.
 - **Beschlossen:** Nach Abschluss einer Reise steht ein vollständiges Reiseprotokoll mit allen Ereignissen zur Verfügung.
+- **Beschlossen:** Schiffe können ihre Umgebung während einer Reise abhängig von ihrer Ausrüstung und den verfügbaren Ressourcen automatisch scannen.
+- **Beschlossen:** Wie neu entdeckte Orte während einer Reise behandelt werden, richtet sich nach Entdeckungstyp und Schiffsausrüstung.
+- **Beschlossen:** Automatische Sammlung von Erkundungsdaten während einer Reise ist nur mit geeigneter Sensor- und Forschungsausrüstung möglich.
+- **Beschlossen:** Wird während einer Reise eine Gefahr entdeckt, hält das Schiff automatisch an und wartet auf eine Entscheidung des Spielers.
+- **Beschlossen:** Erkundungsdaten aus laufenden Reisen sind abhängig von ihrer Qualität und Art handelbar.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -356,6 +361,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen.
 - [ ] Bei interessanten Entdeckungen während der Reise anhalten und eine Spielerentscheidung über Besuch oder Untersuchung abwarten.
 - [ ] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen.
+- [ ] Automatische Umgebungsscans während der Reise abhängig von Schiffsausrüstung und verfügbaren Ressourcen ermöglichen.
+- [ ] Behandlung neu entdeckter Orte abhängig von Entdeckungstyp und Schiffsausrüstung festlegen.
+- [ ] Automatische Sammlung von Erkundungsdaten nur mit geeigneter Sensor- und Forschungsausrüstung ermöglichen.
+- [ ] Bei während der Reise entdeckten Gefahren automatisch anhalten und eine Spielerentscheidung abwarten.
+- [ ] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1274,4 +1284,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Reisegeschwindigkeit und Treibstoffmanagement konkretisiert:** Geschwindigkeit richtet sich nach Antrieb, Ausrüstung und Reisesituation und kann begrenzt manuell beeinflusst werden. Höhere Geschwindigkeit verursacht abhängig von Antrieb und Ausrüstung zusätzlichen Treibstoffverbrauch. Bei Antriebsschäden wird die Reise verlangsamt fortgesetzt. Spieler können maximale Geschwindigkeit oder minimalen Verbrauch priorisieren; in gefährlichen Gebieten entscheiden sie selbst über die Geschwindigkeit.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - **2026-12-29 – Reiseereignisse und Begegnungen konkretisiert:** Zufällige Reiseereignisse richten sich nach Strecke, Reisezeit, Region und Gefahrenstufe. Ungefährliche Begegnungen laufen automatisch ohne Unterbrechung ab; bei gefährlichen Begegnungen hält das Schiff für eine Spielerentscheidung an. Bei interessanten Entdeckungen hält es ebenfalls an und wartet auf eine Entscheidung über Besuch oder Untersuchung. Nach Reiseabschluss wird ein vollständiges Reiseprotokoll mit allen Ereignissen bereitgestellt.
+- **2026-12-29 – Erkundung während laufender Reisen festgelegt:** Automatische Umgebungsscans richten sich nach Schiffsausrüstung und verfügbaren Ressourcen. Die Behandlung neu entdeckter Orte hängt von Entdeckungstyp und Schiffsausrüstung ab. Automatische Erkundungsdatensammlung setzt geeignete Sensor- und Forschungsausrüstung voraus. Bei entdeckten Gefahren hält das Schiff an und wartet auf eine Spielerentscheidung. Erkundungsdaten sind abhängig von Qualität und Art handelbar.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
