@@ -30,6 +30,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Diagnose Prettier output
+        run: |
+          npx prettier --write "src/**/*.ts" "tests/**/*.ts" "eslint.config.js" "vitest.config.ts" "package.json" "tsconfig*.json" "docs/architecture/**/*.md" ".github/workflows/*.yml"
+          git diff -- src tests docs/architecture
       - name: Run quality checks
         run: npm run check
       - name: Audit dependencies
