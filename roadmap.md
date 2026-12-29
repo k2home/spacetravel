@@ -765,6 +765,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Freie und belegte Modulplätze werden in einer schematischen Darstellung des Schiffs erkennbar gemacht.
 - **Beschlossen:** Module werden direkt über den jeweiligen Modulplatz installiert oder ausgetauscht.
 - **Beschlossen:** Alle Module bleiben in der Auswahl sichtbar; ihre Kompatibilität mit dem jeweiligen Schiff wird durch Symbole und Hinweise kenntlich gemacht.
+- **Beschlossen:** Moduldetails werden durch Anklicken des jeweiligen Moduls in der Modulliste aufgerufen.
+- **Beschlossen:** Vor dem Einbau werden alle relevanten Modulinformationen angezeigt, einschließlich Leistungsdaten, Verbrauch, Kosten und Kompatibilität.
+- **Beschlossen:** Die Auswirkungen eines Modulaustauschs werden durch einen direkten Vergleich der Werte vor und nach dem Austausch dargestellt.
+- **Beschlossen:** Installation und Austausch erfordern eine separate Bestätigung, die Kosten und Auswirkungen ausweist.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
@@ -1301,6 +1305,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+- **2026-12-29 – Moduldetails und Ausrüstungsänderungen festgelegt:** Moduldetails öffnen sich über die Modulliste. Vor dem Einbau werden Leistungsdaten, Verbrauch, Kosten und Kompatibilität angezeigt. Modulaustausch wird mit einem Vorher-nachher-Wertevergleich dargestellt und muss nach Anzeige von Kosten und Auswirkungen separat bestätigt werden.
+
 
 - **2026-12-29 – Phase 4 umgesetzt:** Invite-only-Konten, Einladungsverwaltung, scrypt-Passwörter, Passwort-Reset, TOTP-2FA, Rollen und Berechtigungen, persistente CSRF-geschützte Sitzungen, Wiederverbindung, Kontosperren und Auditierung implementiert. Mehrfachsitzungen sind erlaubt und einzeln widerrufbar; Sitzungen laufen nach 30 Tagen absolut oder sieben Tagen Inaktivität ab. Externe Identitätsanbieter besitzen einen Adaptervertrag, konkrete Provider sind noch nicht festgelegt.
 
