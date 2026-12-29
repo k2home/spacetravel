@@ -4,10 +4,7 @@ import { describe, expect, it } from "vitest";
 import { AuditLogger, InMemoryAuditSink } from "../src/server/audit.js";
 import { systemClock } from "../src/server/clock.js";
 import { AppError } from "../src/server/errors.js";
-import {
-  IdempotencyService,
-  InMemoryIdempotencyStore,
-} from "../src/server/idempotency.js";
+import { IdempotencyService, InMemoryIdempotencyStore } from "../src/server/idempotency.js";
 import {
   authentication,
   authorization,
@@ -27,16 +24,14 @@ function context(headers: Record<string, string> = {}): HttpContext {
 describe("Phase 2 security foundations", () => {
   it("authenticates bearer tokens via resolver", async () => {
     const middleware = authentication(async (token) =>
-      token === "valid-token"
-        ? { subject: "player-1", permissions: new Set(["ship:read"]) }
-        : null,
+      token === "valid-token" ? { subject: "player-1", permissions: new Set(["ship:read"]) } : null,
     );
     const ctx = context({ authorization: "Bearer valid-token" });
     await middleware(ctx, async () => undefined);
     expect(ctx.principal?.subject).toBe("player-1");
-    await expect(
-      middleware(context(), async () => undefined),
-    ).rejects.toMatchObject({ statusCode: 401 });
+    await expect(middleware(context(), async () => undefined)).rejects.toMatchObject({
+      statusCode: 401,
+    });
   });
 
   it("enforces explicit permissions", async () => {
@@ -46,9 +41,7 @@ describe("Phase 2 security foundations", () => {
       subject: "player-1",
       permissions: new Set(["ship:read"]),
     };
-    await expect(
-      middleware(ctx, async () => undefined),
-    ).rejects.toMatchObject({ statusCode: 403 });
+    await expect(middleware(ctx, async () => undefined)).rejects.toMatchObject({ statusCode: 403 });
   });
 
   it("limits requests per principal and returns 429", async () => {
@@ -59,25 +52,17 @@ describe("Phase 2 security foundations", () => {
     const ctx = context();
     ctx.principal = { subject: "player-1", permissions: new Set() };
     await middleware(ctx, async () => undefined);
-    await expect(
-      middleware(ctx, async () => undefined),
-    ).rejects.toMatchObject({ statusCode: 429 });
+    await expect(middleware(ctx, async () => undefined)).rejects.toMatchObject({ statusCode: 429 });
   });
 
   it("validates JSON bodies with a schema", async () => {
-    const request = Readable.from([
-      Buffer.from('{"name":"ship"}'),
-    ]) as unknown as IncomingMessage;
+    const request = Readable.from([Buffer.from('{"name":"ship"}')]) as unknown as IncomingMessage;
     Object.assign(request, {
       headers: { "content-type": "application/json" },
     });
     const result = await readJsonBody(request, {
       parse(value: unknown) {
-        if (
-          typeof value !== "object" ||
-          value === null ||
-          !("name" in value)
-        ) {
+        if (typeof value !== "object" || value === null || !("name" in value)) {
           throw new Error("name required");
         }
         return value.name as string;
@@ -91,45 +76,32 @@ describe("Phase 2 security foundations", () => {
     Object.assign(malformed, {
       headers: { "content-type": "application/json" },
     });
-    await expect(
-      readJsonBody(malformed, { parse: (value) => value }),
-    ).rejects.toMatchObject({ code: "INVALID_JSON" });
+    await expect(readJsonBody(malformed, { parse: (value) => value })).rejects.toMatchObject({
+      code: "INVALID_JSON",
+    });
 
     const oversized = Readable.from(["12345"]) as unknown as IncomingMessage;
     Object.assign(oversized, {
       headers: { "content-type": "application/json" },
     });
-    await expect(
-      readJsonBody(oversized, { parse: (value) => value }, 4),
-    ).rejects.toMatchObject({ statusCode: 413 });
+    await expect(readJsonBody(oversized, { parse: (value) => value }, 4)).rejects.toMatchObject({
+      statusCode: 413,
+    });
   });
 
   it("replays idempotent results and rejects changed input", async () => {
-    const service = new IdempotencyService(
-      new InMemoryIdempotencyStore<string>(),
-      systemClock,
-    );
+    const service = new IdempotencyService(new InMemoryIdempotencyStore<string>(), systemClock);
     let calls = 0;
     const run = () =>
-      service.execute(
-        "player-1:transfer",
-        "request-123456",
-        { amount: 5 },
-        async () => {
-          calls += 1;
-          return "transfer-1";
-        },
-      );
+      service.execute("player-1:transfer", "request-123456", { amount: 5 }, async () => {
+        calls += 1;
+        return "transfer-1";
+      });
     expect(await run()).toBe("transfer-1");
     expect(await run()).toBe("transfer-1");
     expect(calls).toBe(1);
     await expect(
-      service.execute(
-        "player-1:transfer",
-        "request-123456",
-        { amount: 6 },
-        async () => "other",
-      ),
+      service.execute("player-1:transfer", "request-123456", { amount: 6 }, async () => "other"),
     ).rejects.toBeInstanceOf(AppError);
   });
 
@@ -143,9 +115,10 @@ describe("Phase 2 security foundations", () => {
       "player-1:purchase",
       "purchase-123456",
       { item: "engine" },
-      () => new Promise<string>((resolve) => {
-        finish = resolve;
-      }),
+      () =>
+        new Promise<string>((resolve) => {
+          finish = resolve;
+        }),
     );
     await Promise.resolve();
     await expect(
@@ -163,13 +136,7 @@ describe("Phase 2 security foundations", () => {
   it("writes immutable audit events with server timestamps", async () => {
     const sink = new InMemoryAuditSink();
     const audit = new AuditLogger(sink, systemClock);
-    await audit.record(
-      "admin-1",
-      "player.suspend",
-      "player",
-      "player-2",
-      { reasonCode: "abuse" },
-    );
+    await audit.record("admin-1", "player.suspend", "player", "player-2", { reasonCode: "abuse" });
     expect(sink.snapshot()).toHaveLength(1);
     expect(sink.snapshot()[0]?.actorId).toBe("admin-1");
     expect(Object.isFrozen(sink.snapshot()[0])).toBe(true);
