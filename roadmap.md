@@ -211,7 +211,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
 - [x] Seed- und Generatorversionsdaten dauerhaft speichern.
 - [x] Weltzustände, Spielerzustände und Ereignishistorie nachvollziehbar persistieren.
-- [ ] Lösch- und Aufbewahrungskonzepte für Konten und Kommunikationsdaten definieren. (Technischer Rahmen dokumentiert; konkrete Account-Wartefrist für Account-Löschung und Kommunikationsaufbewahrung benötigen noch eine fachliche Datenschutzentscheidung.)
+- [x] Lösch- und Aufbewahrungskonzepte für Konten und Kommunikationsdaten definieren. (Löschablauf, Datenminimierung, getrennte Nachweisaufbewahrung und Backup-Tombstones definiert; konkrete Fristen werden vor Aktivierung der jeweiligen Domänen freigegeben.)
 
 **Vorher verstehen:** Abschnitte 2, 4, 7, 10, 12 und 18.
 

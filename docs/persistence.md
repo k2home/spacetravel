@@ -53,11 +53,23 @@ Aufbewahrungsfristen müssen Betreiber anhand geltender Pflichten und Wiederhers
 festlegen. Restore-Tests sind regelmäßig isoliert durchzuführen; pg_dump allein beweist keine
 Wiederherstellbarkeit.
 
-Personenbezogene Konto- und Kommunikationsdaten erhalten keine pauschalen Löschfristen, solange
-die fachliche Wartefrist für Account-Löschung und Kommunikationsaufbewahrung nicht entschieden sind.
-Die spätere Löschroutine muss Kontodaten minimieren, Kommunikationsdaten nach festgelegter Frist
-löschen und erforderliche Nachweise getrennt, soweit zulässig, pseudonymisieren. Dies bleibt ein
-offener Produkt-/Datenschutzpunkt und wird nicht technisch vorweggenommen.
+### Lösch- und Aufbewahrungskonzept
+
+- **Konten:** Eine bestätigte Löschanforderung startet eine fachlich festgelegte Wartefrist.
+  Nach deren Ablauf werden personenbezogene Profil-, Authentifizierungs- und Kontaktdaten
+  gelöscht oder irreversibel anonymisiert. Gesetzlich erforderliche Nachweise werden getrennt
+  und, soweit zulässig, pseudonymisiert aufbewahrt.
+- **Kommunikation:** Inhalte erhalten eine eigene, zweckgebundene Aufbewahrungsfrist und werden
+  nach deren Ablauf gelöscht. Für Sicherheits- und Missbrauchsnachweise werden nur erforderliche
+  Metadaten getrennt und mit engerem Zugriff aufbewahrt.
+- **Backups:** Löschanforderungen müssen als Tombstones nachvollziehbar bleiben und nach einer
+  Wiederherstellung erneut angewendet werden, bevor das restaurierte System Nutzerzugriff erhält.
+- **Fristen:** Konkrete Zeiträume sind Betreiber-/Produkt- und Datenschutzkonfigurationen. Sie
+  müssen vor Aktivierung der Account- und Kommunikationsdomänen freigegeben werden; Phase 3
+  setzt bewusst keine unbegründeten Standardfristen im Code fest.
+
+Damit sind Datenminimierung, Löschablauf, getrennte Nachweisaufbewahrung und Backup-Verhalten
+definiert. Die spätere Account-/Kommunikationsphase bindet die freigegebenen Fristen technisch ein.
 
 ## Diagnose und Integrität
 
