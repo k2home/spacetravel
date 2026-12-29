@@ -7,6 +7,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [**Implementation Dashboard öffnen**](https://k2home.github.io/spacetravel/implementation-dashboard.html) – Phasen, Arbeitspakete und Umsetzungsfortschritt verfolgen.
 - [Roadmap](roadmap.md) – verbindliche Produkt- und Technikentscheidungen sowie fachliche Anforderungen.
 - [Backend-Laufzeit](docs/backend-runtime.md) – Serverstart, Endpunkte, Middleware und Produktionsgrenzen.
+- [Persistenz und Datenbetrieb](docs/persistence.md) – PostgreSQL, Migrationen, Transaktionen, Backups und Diagnose.
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)
 

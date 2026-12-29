@@ -6,6 +6,7 @@ import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
 import { rateLimit, type HttpContext } from "./security.js";
+import { createPersistenceModule } from "./persistence/module.js";
 
 export interface Application {
   server: Server;
@@ -87,6 +88,7 @@ export function createApplication(config: ServerConfig): Application {
     scheduler,
     router,
     async listen() {
+      if (config.databaseUrl) await modules.register(createPersistenceModule(config.databaseUrl));
       await modules.start();
       try {
         await new Promise<void>((resolve, reject) => {

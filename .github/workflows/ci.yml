@@ -18,6 +18,22 @@ jobs:
   quality:
     name: Quality checks
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: spacetravel_test
+          POSTGRES_USER: spacetravel
+          POSTGRES_PASSWORD: spacetravel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spacetravel -d spacetravel_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://spacetravel:spacetravel@localhost:5432/spacetravel_test
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,5 +48,7 @@ jobs:
         run: npm ci
       - name: Run quality checks
         run: npm run check
+      - name: Run persistence diagnostics
+        run: npm run db:diagnose
       - name: Audit dependencies
         run: npm audit --audit-level=high

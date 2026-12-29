@@ -4,25 +4,31 @@
 
 - Node.js 22 oder neuer
 - npm 10 oder neuer
+- PostgreSQL 17 oder kompatibel für lokale Persistenztests
 
 ## Lokaler Ablauf
 
 ```bash
 npm ci
+cp .env.example .env
+npm run db:migrate
 npm run check
 ```
 
-`npm run dev` startet derzeit nur den TypeScript-Watch-Modus für den Platzhalter-Einstiegspunkt.
-Da die Anwendungs- und Serverlaufzeit noch nicht implementiert ist, startet damit noch kein Spiel
-oder Server. Ein ausführbarer Entwicklungs- und Startablauf folgt mit Phase 2.
+Der Server wird mit npm run dev gestartet. Wenn DATABASE_URL gesetzt ist, prüft der
+Server beim Start die PostgreSQL-Verbindung und registriert den Persistenzdienst.
+Migrationen werden bewusst separat ausgeführt. npm run db:diagnose führt read-only
+Integritätsprüfungen aus.
 
-`npm run check` muss vor einem Pull Request erfolgreich sein. Neue Logik benötigt passende
+npm run check muss vor einem Pull Request erfolgreich sein. Neue Logik benötigt passende
 automatisierte Tests. Tests dürfen keine Secrets oder Produktionsdaten enthalten.
+PostgreSQL-Integrationstests werden übersprungen, wenn DATABASE_URL nicht gesetzt ist;
+die CI stellt dafür einen isolierten PostgreSQL-Dienst bereit.
 
 ## Branches und Commits
 
-- Änderungen erfolgen auf einem kurzlebigen Branch, nicht direkt auf `main`.
-- Branch-Namen beschreiben Bereich und Zweck, z. B. `phase-1/engineering-foundations`.
+- Änderungen erfolgen auf einem kurzlebigen Branch, nicht direkt auf main.
+- Branch-Namen beschreiben Bereich und Zweck, z. B. phase-3/persistence-foundation.
 - Commits verwenden kurze, imperative Nachrichten.
 - Ein Arbeitspaket wird erst nach erfolgreicher Prüfung und Review als umgesetzt markiert.
 

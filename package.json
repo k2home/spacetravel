@@ -19,7 +19,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "start": "node dist/server/main.js"
+    "start": "node dist/server/main.js",
+    "db:migrate": "tsx src/server/persistence/migrate.ts",
+    "db:diagnose": "tsx src/server/persistence/diagnostics.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -29,5 +31,9 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.31.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^3.4.7"
   }
 }

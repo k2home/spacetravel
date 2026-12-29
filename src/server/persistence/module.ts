@@ -1,0 +1,43 @@
+import type { ModuleContext, ServerModule } from "../modules.js";
+import { createPersistenceConnection } from "./client.js";
+import { PostgresAuditSink } from "./audit.js";
+import { PostgresIdempotencyStore } from "./idempotency.js";
+import {
+  OwnershipRepository,
+  PlayerStateRepository,
+  WorldEventRepository,
+  WorldSectorRepository,
+} from "./repositories.js";
+
+export function createPersistenceModule(connectionString: string): ServerModule {
+  let close: (() => Promise<void>) | undefined;
+  return {
+    name: "postgres-persistence",
+    async register(context: ModuleContext) {
+      const connection = createPersistenceConnection(connectionString);
+      try {
+        await connection.client`SELECT 1`;
+      } catch (error) {
+        await connection.close();
+        throw new Error("PostgreSQL connection check failed", { cause: error });
+      }
+      close = connection.close;
+      context.provide("persistence.connection", connection);
+      context.provide("persistence.db", connection.db);
+      context.provide("persistence.client", connection.client);
+      context.provide("persistence.playerStates", new PlayerStateRepository(connection));
+      context.provide("persistence.worldSectors", new WorldSectorRepository(connection));
+      context.provide("persistence.worldEvents", new WorldEventRepository(connection));
+      context.provide("persistence.ownership", new OwnershipRepository(connection));
+      context.provide(
+        "persistence.idempotencyStore",
+        new PostgresIdempotencyStore<unknown>(connection.client),
+      );
+      context.provide("persistence.auditSink", new PostgresAuditSink(connection.client));
+    },
+    async close() {
+      await close?.();
+      close = undefined;
+    },
+  };
+}
