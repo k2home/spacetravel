@@ -1,4 +1,9 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 import { systemClock } from "./clock.js";
 import type { ServerConfig } from "./config.js";
 import { errorResponse } from "./errors.js";
