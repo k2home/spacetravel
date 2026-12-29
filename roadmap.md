@@ -707,6 +707,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder sind nicht vorgesehen.
 - **Beschlossen:** Crew-Ränge und Berechtigungen werden unabhängig von persönlichen Beiträgen oder Leistungswertungen vergeben.
 - **Beschlossen:** Jedes Mitglied darf die eigene persönliche Beitragsübersicht einsehen; Übersichten anderer Mitglieder sind nur mit entsprechender Berechtigung zugänglich.
+- **Beschlossen:** Crew-Ränge dienen ausschließlich der Hierarchie und der Vergabe bzw. Bündelung von Berechtigungen; sie definieren keine festen Aufgaben oder Tätigkeitsbereiche.
+- **Beschlossen:** Zusätzliche Crew-Rollen dürfen von Mitgliedern vergeben und geändert werden, die dafür eine entsprechende individuelle Berechtigung besitzen.
+- **Beschlossen:** Ein Crew-Mitglied kann beliebig viele zusätzliche Rollen gleichzeitig besitzen.
+- **Beschlossen:** Zusätzliche Rollen bleiben unbegrenzt bestehen, bis sie ausdrücklich geändert oder entzogen werden; ein automatischer zeitlicher Ablauf ist nicht vorgesehen.
+- **Beschlossen:** Die vollständigen Zuständigkeiten und Rollen aller Crew-Mitglieder sind für sämtliche Crew-Mitglieder sichtbar.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -715,7 +720,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [ ] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
 - [ ] Einzelne Crew-Berechtigungen je Funktion (u. a. Schiffe, Lager, Geld, Gebäude, Forschung und Personal) konfigurierbar machen.
-- [ ] Zusätzliche Rollen unabhängig von Rängen unterstützen und mit Rangrechten kombinieren.
+- [ ] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
+- [ ] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
+- [ ] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
+- [ ] Zusätzliche Rollen bis zu einer ausdrücklichen Änderung oder einem Entzug dauerhaft bestehen lassen.
+- [ ] Vollständige Rollen und Zuständigkeiten für alle Crew-Mitglieder sichtbar darstellen.
 - [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln.
 - [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
 - [ ] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
@@ -1110,4 +1119,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Vermögensübersicht und Finanzberichte festgelegt:** Detaillierte Finanzübersichten nur für Berechtigte; wirtschaftliche Berichte werden automatisch erstellt; die Vermögensübersicht umfasst alle gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte; alle Mitglieder sehen Gesamtkosten und finanzielle Verpflichtungen sowie erhalten automatische Warnungen, während Details nur Berechtigten zugänglich sind.
 - **2026-12-29 – Crew-Aktionsprotokolle festgelegt:** Alle wichtigen Aktionen in den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung werden protokolliert; Einsicht nur für Berechtigte; Aufbewahrung 30 Tage; Einträge sind unveränderlich und unlöschbar; Anzeige ausschließlich in der zentralen Ereignisübersicht.
 - **2026-12-29 – Persönliche Beiträge innerhalb der Crew geregelt:** Keine individuelle Leistungsbewertung; finanzielle Beiträge und Einzahlungen werden separat erfasst; keine persönlichen Auszeichnungen; Ränge und Rechte unabhängig von Beiträgen; eigene Übersicht für jedes Mitglied, fremde Übersichten nur für Berechtigte.
+- **2026-12-29 – Crew-Ränge und Zusatzrollen präzisiert:** Ränge dienen nur Hierarchie und Berechtigungen; zusätzliche Rollen werden von Berechtigten vergeben, sind beliebig kombinierbar und bleiben bis zur Änderung bestehen; vollständige Zuständigkeiten sind für alle Crew-Mitglieder sichtbar.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
