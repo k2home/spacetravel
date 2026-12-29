@@ -37,16 +37,21 @@ export class ModuleRegistry implements ModuleContext {
       throw new Error("Module already registered: " + module.name);
     }
     this.names.add(module.name);
+    const existingTokens = new Set(this.services.keys());
     try {
       await module.register(this);
       this.modules.push(module);
     } catch (error) {
       this.names.delete(module.name);
+      for (const token of this.services.keys()) {
+        if (!existingTokens.has(token)) this.services.delete(token);
+      }
       throw error;
     }
   }
 
   async start(): Promise<void> {
+    if (this.started) throw new Error("Modules already started");
     this.started = true;
   }
 
@@ -59,6 +64,9 @@ export class ModuleRegistry implements ModuleContext {
         errors.push(error);
       }
     }
+    this.modules.length = 0;
+    this.names.clear();
+    this.services.clear();
     this.started = false;
     if (errors.length > 0) {
       throw new AggregateError(errors, "One or more modules failed to close");
