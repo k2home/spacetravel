@@ -261,7 +261,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Generatorversion als Bestandteil jedes generierten Objekts speichern.
 - [x] Deterministische Generierung unabhängig von Reihenfolge und paralleler Ausführung gewährleisten.
 - [x] Generatorversionen additiv betreiben und die unveränderte Rekonstruktion älterer Sektoren automatisiert testen.
-- [x] Die vertikale Dichteverteilung der 3D-Galaxie in einer neuen Generatorversion berücksichtigen und statistisch/regressiv absichern.
+- [x] Die vertikale Dichteverteilung der 3D-Galaxie in einer neuen Generatorversion berücksichtigen und durch Regressionstests absichern.
 - [x] Generatoren in klar getrennte, testbare Module aufteilen.
 - [x] Grenzen, Dichte und Verteilung der generierten Objekte definieren.
 - [x] Konsistente IDs aus stabilen Identitäten/Seeds ableiten oder dauerhaft zuweisen.
