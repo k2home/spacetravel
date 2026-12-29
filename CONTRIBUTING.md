@@ -8,7 +8,7 @@
 ## Lokaler Ablauf
 
 ```bash
-npm install
+npm ci
 npm run check
 npm run dev
 ```

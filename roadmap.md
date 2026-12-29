@@ -162,14 +162,14 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Repository-Struktur und Verantwortlichkeiten dokumentieren.
 - [x] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
 - [x] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
-- [x] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
+- [x] Einheitliche Skripte für Entwicklung, Build und Test bereitstellen; ein ausführbarer Startbefehl folgt mit der Serverlaufzeit in Phase 2.
 - [x] Lokale Entwicklungsumgebung reproduzierbar machen (versioniertes Lockfile; reproduzierbare Installation mit `npm ci` in CI erfolgreich nachgewiesen).
 - [x] Beispielkonfiguration ohne Secrets bereitstellen.
 - [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage vorhanden; Laufzeitvalidierung folgt mit dem Backend).
 - [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten (vollständiger CI-Lauf auf dem Phase-1-Stand erfolgreich).
 - [x] Branch-, Commit- und Review-Konventionen dokumentieren.
 - [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Implementierung folgt mit dem Server-Grundsystem).
-- [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot aktiv; `npm audit --audit-level=high` nach Dependency-Updates erfolgreich).
+- [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot aktiv; CI prüft das unveränderte Lockfile mit `npm audit --audit-level=high`; Updates erfolgen separat per Pull Request).
 - [x] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
 
 **Vorher verstehen:** Abschnitt 2.

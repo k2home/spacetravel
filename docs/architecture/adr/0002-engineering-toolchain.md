@@ -21,8 +21,10 @@ nicht vorweggenommen werden.
 - `package-lock.json` wird versioniert; Installationen erfolgen reproduzierbar mit
   `npm ci`.
 - Dependabot überwacht npm-Abhängigkeiten und GitHub-Actions-Versionen wöchentlich.
-- CI erzeugt bzw. aktualisiert das Lockfile, wendet kompatible Audit-Fixes an und blockiert
-  Builds bei verbleibenden High-/Critical-Schwachstellen.
+- CI installiert ausschließlich aus dem versionierten Lockfile (`npm ci`) und verändert keine
+  Abhängigkeiten oder Repository-Dateien während des Prüf-Laufs.
+- `npm audit --audit-level=high` blockiert CI bei High-/Critical-Schwachstellen; Dependabot
+  schlägt Updates separat per Pull Request vor.
 
 ## Alternativen und Abgrenzung
 
