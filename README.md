@@ -8,6 +8,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Roadmap](roadmap.md) – verbindliche Produkt- und Technikentscheidungen sowie fachliche Anforderungen.
 - [Backend-Laufzeit](docs/backend-runtime.md) – Serverstart, Endpunkte, Middleware und Produktionsgrenzen.
 - [Persistenz und Datenbetrieb](docs/persistence.md) – PostgreSQL, Migrationen, Transaktionen, Backups und Diagnose.
+- [Benutzerkonten und Sitzungen](docs/accounts-and-sessions.md) – Einladungen, Anmeldung, Rollen, 2FA, Passwort-Reset und Sitzungsbetrieb.
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)
 

@@ -219,23 +219,27 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 6. Benutzerkonten, Identität und Multiplayer-Sitzungen
 
-- [ ] Invite-only-Zugang und Einladungsverwaltung implementieren.
-- [ ] Sichere Registrierung bzw. Einladungseinlösung implementieren.
-- [ ] Sichere Anmeldung und Abmeldung implementieren.
+- [x] Invite-only-Zugang und Einladungsverwaltung implementieren.
+- [x] Sichere Registrierung bzw. Einladungseinlösung implementieren.
+- [x] Sichere Anmeldung und Abmeldung implementieren.
 - **Beschlossen:** Anmeldung erfolgt mit E-Mail-Adresse und Passwort; zusätzlich ist eine optionale Anmeldung über externe Anbieter vorgesehen.
 - **Beschlossen:** Spieler können eine optionale Zwei-Faktor-Authentifizierung über eine Authenticator-App aktivieren.
 - **Beschlossen:** Vergessene Passwörter können über einen per E-Mail versendeten Zurücksetzungslink zurückgesetzt werden.
 - **Beschlossen:** Eine Account-Löschung erfolgt nach einer Wartefrist; die konkrete Dauer und die genaue Abwicklung werden noch festgelegt.
 - **Beschlossen:** Es werden nur für den Betrieb notwendige Kontodaten gespeichert; persönliche Kontodaten werden nicht öffentlich angezeigt.
-- [ ] Sichere Sitzungsverwaltung mit Ablauf und Widerruf implementieren.
-- [ ] Kontostatus und Sperr-/Deaktivierungszustände definieren.
-- [ ] Rollen und Berechtigungen für Spieler, Moderatoren und Administratoren definieren.
-- [ ] Mehrfachanmeldungen und parallele Sitzungen fachlich festlegen und kontrollieren.
-- [ ] Spielerprofil und grundlegende Identität implementieren.
-- [ ] Verbindungsabbrüche und Wiederverbindung unterstützen.
-- [ ] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
-- [ ] Schutz gegen Session-Fixation, CSRF, XSS und Credential-Angriffe umsetzen.
-- [ ] Sicherheitsrelevante Kontoaktionen protokollieren.
+- [x] Sichere Sitzungsverwaltung mit Ablauf und Widerruf implementieren.
+- [x] Kontostatus und Sperr-/Deaktivierungszustände definieren.
+- [x] Rollen und Berechtigungen für Spieler, Moderatoren und Administratoren definieren.
+- [x] Mehrfachanmeldungen und parallele Sitzungen fachlich festlegen und kontrollieren. (Parallele Sitzungen sind erlaubt, einzeln widerrufbar; 30 Tage absolute Laufzeit und sieben Tage Inaktivitätsgrenze.)
+- [x] Spielerprofil und grundlegende Identität implementieren.
+- [x] Verbindungsabbrüche und Wiederverbindung unterstützen.
+- [x] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
+- [x] Schutz gegen Session-Fixation, CSRF, XSS und Credential-Angriffe umsetzen.
+- [x] Sicherheitsrelevante Kontoaktionen protokollieren.
+
+- [x] Optionale TOTP-Zwei-Faktor-Authentifizierung mit verschlüsselten Secrets und einmaligen Recovery-Codes implementieren.
+- [x] Passwortzurücksetzung über kurzlebige E-Mail-Einmallinks implementieren.
+- [x] Adaptervertrag für optionale externe Identitätsanbieter definieren; konkrete Provider bleiben bis zur Produktentscheidung offen.
 
 **Vorher verstehen:** Abschnitte 4, 5 und 18.
 
@@ -1082,6 +1086,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Phase 4 umgesetzt:** Invite-only-Konten, Einladungsverwaltung, scrypt-Passwörter, Passwort-Reset, TOTP-2FA, Rollen und Berechtigungen, persistente CSRF-geschützte Sitzungen, Wiederverbindung, Kontosperren und Auditierung implementiert. Mehrfachsitzungen sind erlaubt und einzeln widerrufbar; Sitzungen laufen nach 30 Tagen absolut oder sieben Tagen Inaktivität ab. Externe Identitätsanbieter besitzen einen Adaptervertrag, konkrete Provider sind noch nicht festgelegt.
 
 - **2026-12-29 – Crew-Kommunikation und interne Organisation festgelegt:** Offizielle Ankündigungen, das Anheften wichtiger Nachrichten und Änderungen organisatorischer Einstellungen sind entsprechend berechtigten Mitgliedern vorbehalten. Wichtige organisatorische Entscheidungen werden automatisch für alle sichtbar protokolliert. Interne Aufgaben und Erinnerungen können für sich selbst sowie für andere Mitglieder mit deren Zustimmung erstellt werden. Die Berechtigung zum Anheften von Chat-Nachrichten wurde von der Crew-Leitung auf entsprechend berechtigte Mitglieder erweitert.
 

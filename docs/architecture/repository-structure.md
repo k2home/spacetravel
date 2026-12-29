@@ -10,6 +10,7 @@ Fachmodule werden erst angelegt, wenn sie konkreten Inhalt erhalten.
 ├── src/
 │   ├── client/              # Browserclient (später React/PixiJS)
 │   ├── server/              # Serverlaufzeit und Anwendungsfälle
+│   │   └── accounts/        # Konten, Einladungen, Sessions und Identitätsadapter
 │   └── shared/              # bewusst geteilte, plattformneutrale Verträge
 ├── tests/                   # automatisierte Tests
 ├── .env.example             # nicht geheime Konfigurationsvorlage
