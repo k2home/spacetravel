@@ -62,7 +62,7 @@ export class GalaxyWorldService {
         throw new Error("Sector already exists with a different seed or generator version");
       await tx.unsafe(
         "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(system_id) DO NOTHING",
-        [system.id, c.x, c.y, c.z, system.seed, system.generatorVersion, tx.json(system), now],
+        [system.id, c.x, c.y, c.z, system.seed, system.generatorVersion, tx.json(system as unknown as Parameters<typeof tx.json>[0]), now],
       );
       const sr = await tx.unsafe(
         "SELECT seed,generator_version FROM world_systems WHERE system_id=$1 FOR SHARE",
