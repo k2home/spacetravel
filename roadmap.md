@@ -297,6 +297,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen (Runde 106):** Die Galaxie verwendet ein kartesisches dreidimensionales X-/Y-/Z-Koordinatensystem; das galaktische Zentrum liegt im Ursprung.
 - **Beschlossen (Runde 106):** Sektoren bilden ein regelmäßiges dreidimensionales Raster aus gleich großen würfelförmigen Zellen.
 - **Beschlossen (Runde 106):** Die 2D-Sternkarte verwendet eine Draufsicht, in der die Z-Höhe zusätzlich visuell in die Kartenposition projiziert wird.
+- **Beschlossen (Runde 107):** Die Z-Höhe wird durch eine schräge Projektion in die 2D-Kartenposition einbezogen: X-/Y-Koordinaten bestimmen die Grundposition, Z verschiebt das Objekt zusätzlich in einer festen Kartenrichtung.
 ## 8. Navigation, Raumflug und Reisen
 
 - **Beschlossen:** Die Sternkarte zeigt abhängig vom Zoomlevel alle für diese Kartenebene vorgesehenen verfügbaren Informationen. Es gibt keine zusätzlichen vom Spieler konfigurierbaren Kartenfilter.
@@ -1530,4 +1531,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Backend- und Clienttechnologien festgelegt (Runde 105):** Fastify als Backend-Framework, Vite als React-Build-System sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse.
 - **2026-12-29 – Räumliches Galaxie- und Sektormodell festgelegt (Runde 106):** Kartesische X-/Y-/Z-Koordinaten mit dem galaktischen Zentrum als Ursprung, regelmäßige würfelförmige 3D-Sektoren gleicher Größe und eine 2D-Draufsicht mit visueller Projektion der Z-Höhe.
 - **2026-12-29 – Erstentdecker-Definition bereinigt:** Die Definition eines zuvor „bevölkerten“ Systems ist bereits festgelegt: Für die Erstentdecker-Auszeichnung muss zuvor keine dauerhafte NPC- oder Fraktionspräsenz bestanden haben. Der redundante offene Eintrag wurde entfernt.
+- **2026-12-29 – 2D-Projektion der Galaxie festgelegt (Runde 107):** Die X-/Y-Koordinaten bestimmen die Grundposition auf der Sternenkarte; die Z-Höhe wird durch eine zusätzliche Verschiebung in fester Richtung als schräge Projektion sichtbar.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
