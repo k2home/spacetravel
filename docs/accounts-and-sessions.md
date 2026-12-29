@@ -49,7 +49,7 @@ E-Mail-Zustellung enthält die Antwort keinen Einladungstoken.
 
 Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
 `password-reset`), `actionUrl` und `expiresAt`. Er wird mit einem Bearer-Token authentifiziert.
-Er muss die Nachricht zustellen und die URL als vertraulichen Einmal-Link behandeln. Bei
+Er muss die Nachricht innerhalb von zehn Sekunden mit einem 2xx-Status bestätigen und die URL als vertraulichen Einmal-Link behandeln. Der Server wiederholt fehlgeschlagene Zustellungen nicht automatisch; eine neue Einladung bzw. Reset-Anforderung erzeugt einen neuen Token. Bei
 Zustellfehlern wird die gerade erzeugte Einladung bzw. der Reset-Token widerrufen.
 
 `POST /api/auth/register` verlangt Einladungstoken, exakt passende E-Mail-Adresse, Spielernamen
