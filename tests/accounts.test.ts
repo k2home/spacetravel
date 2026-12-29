@@ -135,11 +135,6 @@ integration("Phase 4 account and session flows", () => {
         password: "Player-Password-Phase4!",
       }),
     });
-    if (!registration.ok) {
-      throw new Error(
-        "Invitation registration failed: " + JSON.stringify(await registration.clone().json()),
-      );
-    }
     expect(registration.status).toBe(201);
     const playerCookie = registration.headers.get("set-cookie")!.split(";")[0]!;
     const registrationBody = (await registration.json()) as {
@@ -299,7 +294,11 @@ integration("Phase 4 account and session flows", () => {
     });
     expect(inviteResponse.status).toBe(202);
     const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1)!;
-    const inviteToken = new URL(invite.actionUrl).searchParams.get("token")!;
+    const inviteUrl = new URL(invite.actionUrl);
+    expect(inviteUrl.hash).toContain("#/invite/accept?");
+    const inviteToken = new URLSearchParams(
+      inviteUrl.hash.slice(inviteUrl.hash.indexOf("?") + 1),
+    ).get("token")!;
     const registration = await fetch(baseUrl + "/api/auth/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -324,7 +323,9 @@ integration("Phase 4 account and session flows", () => {
       .at(-1)!;
     const resetUrl = new URL(resetDelivery.actionUrl);
     expect(resetUrl.hash).toContain("#/password/reset?");
-    const resetToken = new URLSearchParams(resetUrl.hash.split("?")[1] ?? "").get("token")!;
+    const resetToken = new URLSearchParams(
+      resetUrl.hash.slice(resetUrl.hash.indexOf("?") + 1),
+    ).get("token")!;
     const reset = await fetch(baseUrl + "/api/auth/password/reset", {
       method: "POST",
       headers: { "content-type": "application/json" },
