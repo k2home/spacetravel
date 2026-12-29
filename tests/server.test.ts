@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { createApplication } from "../src/server/app.js";
 import { loadConfig } from "../src/server/config.js";
 import { AppError, errorResponse } from "../src/server/errors.js";
-import { ModuleRegistry } from "../src/server/modules.js";
 import { JobRunner } from "../src/server/jobs.js";
-import { createApplication } from "../src/server/app.js";
+import { ModuleRegistry } from "../src/server/modules.js";
 
 const apps: Array<ReturnType<typeof createApplication>> = [];
-afterEach(async () => { await Promise.all(apps.splice(0).map(app => app.close())); });
+
+afterEach(async () => {
+  await Promise.all(apps.splice(0).map((app) => app.close()));
+});
 
 describe("Backend-Grundsystem", () => {
   it("validiert Konfiguration und Standardwerte", () => {
@@ -14,31 +17,74 @@ describe("Backend-Grundsystem", () => {
     expect(() => loadConfig({ PORT: "0" })).toThrow(/PORT/);
     expect(() => loadConfig({ NODE_ENV: "invalid" })).toThrow(/NODE_ENV/);
   });
+
   it("liefert einheitliche und sichere Fehlerantworten", () => {
-    expect(errorResponse(new AppError("No access", 403, "FORBIDDEN")).statusCode).toBe(403);
-    expect(errorResponse(new Error("secret")).body.error.message).not.toContain("secret");
+    expect(
+      errorResponse(new AppError("No access", 403, "FORBIDDEN")).statusCode,
+    ).toBe(403);
+    expect(
+      errorResponse(new Error("secret")).body.error.message,
+    ).not.toContain("secret");
   });
+
   it("schließt Module in umgekehrter Registrierungsreihenfolge", async () => {
-    const registry = new ModuleRegistry(); const closed: string[] = [];
-    await registry.register({ name: "one", register: () => undefined, close: () => { closed.push("one"); } });
-    await registry.register({ name: "two", register: () => undefined, close: () => { closed.push("two"); } });
+    const registry = new ModuleRegistry();
+    const closed: string[] = [];
+    await registry.register({
+      name: "one",
+      register: () => undefined,
+      close: () => {
+        closed.push("one");
+      },
+    });
+    await registry.register({
+      name: "two",
+      register: () => undefined,
+      close: () => {
+        closed.push("two");
+      },
+    });
     await registry.close();
     expect(closed).toEqual(["two", "one"]);
     expect(() => registry.resolve("missing")).toThrow(/not registered/);
   });
+
   it("begrenzt parallele Hintergrundjobs", async () => {
-    const runner = new JobRunner({ concurrency: 1, retries: 0, retryDelayMs: 0 });
-    let active = 0; let maxActive = 0;
-    const job = { name: "test", run: async () => { active++; maxActive = Math.max(active, maxActive); await new Promise(resolve => setTimeout(resolve, 5)); active--; } };
+    const runner = new JobRunner({
+      concurrency: 1,
+      retries: 0,
+      retryDelayMs: 0,
+    });
+    let active = 0;
+    let maxActive = 0;
+    const job = {
+      name: "test",
+      run: async () => {
+        active++;
+        maxActive = Math.max(active, maxActive);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        active--;
+      },
+    };
     await Promise.all([runner.run(job), runner.run(job)]);
     await runner.close(100);
     expect(maxActive).toBe(1);
   });
+
   it("stellt Health- und Readiness-Endpunkte bereit", async () => {
-    const app = createApplication({ host: "127.0.0.1", port: 0, nodeEnv: "test", shutdownTimeoutMs: 1000, jobConcurrency: 1 });
-    apps.push(app); await app.listen();
+    const app = createApplication({
+      host: "127.0.0.1",
+      port: 0,
+      nodeEnv: "test",
+      shutdownTimeoutMs: 1000,
+      jobConcurrency: 1,
+    });
+    apps.push(app);
+    await app.listen();
     const address = app.server.address();
-    if (!address || typeof address === "string") throw new Error("Expected TCP address");
+    if (!address || typeof address === "string") {
+      throw new Error("Expected TCP address");
+    }
     const base = "http://127.0.0.1:" + address.port;
     expect((await fetch(base + "/health")).status).toBe(200);
     expect((await fetch(base + "/ready")).status).toBe(200);
