@@ -1,15 +1,18 @@
-import { createServer, type Server, type ServerResponse } from "node:http";
-import { errorResponse } from "./errors.js";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { systemClock } from "./clock.js";
+import type { ServerConfig } from "./config.js";
+import { errorResponse } from "./errors.js";
 import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
-import type { ServerConfig } from "./config.js";
+import { HttpRouter } from "./router.js";
+import { rateLimit, type HttpContext } from "./security.js";
 
 export interface Application {
   server: Server;
   modules: ModuleRegistry;
   jobs: JobRunner;
   scheduler: Scheduler;
+  router: HttpRouter;
   listen(): Promise<void>;
   close(): Promise<void>;
 }
@@ -34,9 +37,17 @@ export function createApplication(config: ServerConfig): Application {
     retryDelayMs: 250,
   });
   const scheduler = new Scheduler();
+  const router = new HttpRouter();
+  const apiRateLimit = rateLimit({
+    capacity: 120,
+    refillPerSecond: 2,
+  });
   let ready = false;
 
-  const server = createServer((request, response) => {
+  const handleRequest = async (
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> => {
     try {
       if (request.method === "GET" && request.url === "/health") {
         send(response, 200, { status: "ok" });
@@ -55,13 +66,21 @@ export function createApplication(config: ServerConfig): Application {
         });
         return;
       }
-      send(response, 404, {
-        error: { code: "NOT_FOUND", message: "Route not found" },
-      });
+
+      const context: HttpContext = { request, response };
+      await apiRateLimit(context, () => router.handle(context));
     } catch (error) {
+      if (response.headersSent) {
+        response.destroy(error instanceof Error ? error : undefined);
+        return;
+      }
       const result = errorResponse(error);
       send(response, result.statusCode, result.body);
     }
+  };
+
+  const server = createServer((request, response) => {
+    void handleRequest(request, response);
   });
 
   return {
@@ -69,6 +88,7 @@ export function createApplication(config: ServerConfig): Application {
     modules,
     jobs,
     scheduler,
+    router,
     async listen() {
       await modules.start();
       await new Promise<void>((resolve, reject) => {
