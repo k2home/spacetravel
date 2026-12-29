@@ -140,7 +140,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
 - [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
-- [x] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen (Vitest für Unit-/Integrationstests; End-to-End-Framework bleibt vor Umsetzung der Client-/Serverabläufe gesondert zu entscheiden).
+- [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen (Vitest für Unit-/Integrationstests ist festgelegt; ein End-to-End-Framework folgt mit den Client-/Serverabläufen).
 
 ### 2.3 Betrieb und Installation
 
