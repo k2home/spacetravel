@@ -14,16 +14,19 @@ export interface StarSystem {
   readonly localY: number;
   readonly localZ: number;
   readonly star: {
+    readonly generatorVersion: number;
     readonly type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron";
     readonly luminosity: number;
   };
   readonly planets: readonly {
     readonly id: string;
+    readonly generatorVersion: number;
     readonly type: "rocky" | "gas-giant" | "ice" | "ocean";
     readonly orbitalIndex: number;
   }[];
   readonly locations: readonly {
     readonly id: string;
+    readonly generatorVersion: number;
     readonly type: "orbital-site" | "settlement" | "anomaly" | "wreck";
   }[];
   readonly npcPresence: boolean;
@@ -54,13 +57,8 @@ export function deriveSectorSeed(rootSeed: string, c: SectorCoordinates, version
     "spacetravel/galaxy/v" + version + "/" + rootSeed + "/" + c.x + "," + c.y + "," + c.z,
   );
 }
-export function generateSector(
-  rootSeed: string,
-  c: SectorCoordinates,
-  version = CURRENT_GENERATOR_VERSION,
-): GeneratedSector {
-  if (version !== CURRENT_GENERATOR_VERSION)
-    throw new Error("Unsupported world generator version: " + version);
+function generateSectorV1(rootSeed: string, c: SectorCoordinates): GeneratedSector {
+  const version = 1;
   const seed = deriveSectorSeed(rootSeed, c, version),
     rnd = stream(seed),
     radius = Math.hypot(c.x, c.y),
@@ -104,6 +102,7 @@ export function generateSector(
       types: StarSystem["planets"][number]["type"][] = ["rocky", "gas-giant", "ice", "ocean"];
     const planets = Array.from({ length: n }, (_, orbitalIndex) => ({
       id: stableId("pln", ss + "/planet/" + orbitalIndex),
+      generatorVersion: version,
       type: types[Math.floor(r() * types.length)]!,
       orbitalIndex,
     }));
@@ -116,6 +115,7 @@ export function generateSector(
       ];
     const locations = Array.from({ length: locationCount }, (_, locationIndex) => ({
       id: stableId("loc", ss + "/location/" + locationIndex),
+      generatorVersion: version,
       type: locationTypes[Math.floor(r() * locationTypes.length)]!,
     }));
     systems.push({
@@ -126,7 +126,7 @@ export function generateSector(
       localX: Math.round((r() - 0.5) * 240000),
       localY: Math.round((r() - 0.5) * 240000),
       localZ: Math.round((r() - 0.5) * 60000),
-      star: { type: starType, luminosity: Number((0.2 + r() * 8).toFixed(4)) },
+      star: { generatorVersion: version, type: starType, luminosity: Number((0.2 + r() * 8).toFixed(4)) },
       planets,
       locations,
       npcPresence: r() > (region === "sparse" ? 0.08 : 0.015),
@@ -140,4 +140,15 @@ export function generateSector(
     galacticRegion: region,
     systems,
   };
+}
+
+export type SectorGenerator = (rootSeed: string, coordinates: SectorCoordinates) => GeneratedSector;
+const generatorRegistry: ReadonlyMap<number, SectorGenerator> = new Map([[1, generateSectorV1]]);
+export function getSectorGenerator(version: number): SectorGenerator {
+  const generator = generatorRegistry.get(version);
+  if (!generator) throw new Error("Unsupported world generator version: " + version);
+  return generator;
+}
+export function generateSector(rootSeed: string, coordinates: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
+  return getSectorGenerator(version)(rootSeed, coordinates);
 }
