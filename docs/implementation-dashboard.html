@@ -17,14 +17,14 @@ a{color:var(--accent)}.wrap{max-width:1180px;margin:auto;padding:32px 22px 60px}
 <div class="card"><div class="label">Arbeitspakete erledigt</div><div class="num" id="doneTasks">0</div><div class="label">Abgehakte Umsetzungsschritte</div></div>
 <div class="card"><div class="label">Noch offen</div><div class="num" id="openTasks">0</div><div class="label">Arbeitspakete im Plan</div></div>
 </section>
-<div class="notice">Der Fortschritt wird lokal in diesem Browser gespeichert. Er ist nicht automatisch mit GitHub oder der Roadmap synchronisiert. Die Statuswerte sind Projekttracking und ändern keine Roadmap-Checkboxen.</div>
+<div class="notice">Verbindlicher Umsetzungsstand wird gemeinsam in <a href="../roadmap.md">roadmap.md</a> und diesem Dashboard-Quelltext gepflegt und committet. Interaktive Änderungen hier im Browser sind persönliche lokale Ansichten und werden nicht nach GitHub übertragen.</div>
 <div class="toolbar"><div><h2>Umsetzungsphasen</h2><div class="muted" style="font-size:13px">Abhängigkeiten beachten · parallelisieren nur bei stabilen Schnittstellen</div></div><div class="filters"><button class="active" data-filter="all">Alle</button><button data-filter="open">Offen</button><button data-filter="active">In Arbeit</button><button data-filter="done">Erledigt</button></div></div>
 <div class="phases" id="phases"></div>
 <footer class="foot">Planungsstand: 13 Phasen gemäß Abschnitt 24 der Roadmap. Die Phasen enthalten operative Arbeitspakete; sie ersetzen nicht die 519 fachlichen Roadmap-Checkboxen. Empfehlung: Jede Aufgabe erst nach Implementierung, Tests, Review und Dokumentation abschließen.</footer>
 </main>
 <script>
 const phases=[
-[1,"Engineering-Grundlagen","2, 3, 22","Projektstruktur, Toolchain, CI und Qualitätsstandards herstellen.","Reproduzierbarer Build mit automatisierten Qualitätsprüfungen.","Keine",["Repository-Struktur und Modulgrenzen festlegen","TypeScript- und Build-Konfiguration einrichten","Linting, Formatierung und Typprüfung konfigurieren","Unit- und Integrationstest-Grundgerüst einrichten","CI-Pipeline mit Build und Tests erstellen","Architekturentscheidungen (ADRs) dokumentieren"]],
+[1,"Engineering-Grundlagen","2, 3, 22","Projektstruktur, Toolchain, reproduzierbare Installation, CI und Sicherheitsprüfungen erfolgreich verifizieren.","Toolchain, Lockfile, reproduzierbare Installation, vollständiger CI-Lauf und Dependency-Audit sind erfolgreich verifiziert.","Keine",["Repository-Struktur und Modulgrenzen festlegen","TypeScript- und Build-Konfiguration einrichten","Linting, Formatierung und Typprüfung konfigurieren","Unit- und Integrationstest-Grundgerüst einrichten","CI-Pipeline mit Build und Tests erstellen","Architekturentscheidungen (ADRs) dokumentieren","Lockfile und vollständig reproduzierbare lokale Installation ergänzen","CI vollständig erfolgreich durchlaufen lassen und kritische Audit-Befunde beheben"]],
 [2,"Backend-Grundsystem","4","Lauffähige Serverbasis mit klaren Modulverträgen erstellen.","Server mit Konfiguration, Healthchecks und Fehlerbehandlung.","Phase 1",["Backend-Framework anhand der Roadmap-Entscheidungen auswählen","Serverstart und Konfigurationsvalidierung implementieren","Modulregistrierung und Dependency-Grenzen erstellen","API-Grundstruktur und einheitliche Fehlerantworten bauen","Scheduler und Hintergrundjob-Schnittstelle einrichten","Healthchecks und strukturierte Logs ergänzen"]],
 [3,"Persistenz und Datenmodell","5","Dauerhafte, transaktionssichere Speicherung als Grundlage aller Spielsysteme.","Getestete Datenbank- und Persistenzschicht.","Phase 1–2",["PostgreSQL lokal und in CI bereitstellen","Drizzle-Konfiguration und Schema-Konventionen festlegen","Migrationen und Rollback-/Recovery-Verfahren erstellen","Gemeinsame Domänenmodelle und Repository-Muster definieren","Transaktionen und Idempotenz für kritische Schreibvorgänge absichern","Backup- und Restore-Prozess dokumentieren"]],
 [4,"Identität und Multiplayer","6","Sicherer Zugang, Einladungen und wiederherstellbare Sitzungen.","Spieler können sich anmelden und ihren Zustand wiederherstellen.","Phase 2–3",["Registrierung und Einladungsablauf implementieren","E-Mail-/Passwort-Login und Passwort-Reset bauen","Session- und Token-Lebenszyklus implementieren","Autorisierung und Rollenprüfungen serverseitig erzwingen","Wiederverbindung und Session-Wiederherstellung testen","2FA und optionale externe Login-Anbieter integrieren"]],
@@ -41,6 +41,7 @@ const phases=[
 const KEY="spacetravel-implementation-dashboard-v1";
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{state={}}
+state["1"]={status:"done",tasks:[0,1,2,3,4,5,6,7]};
 let filter="all";
 const $=id=>document.getElementById(id);
 function phaseState(id){return state[id]||{status:"todo",tasks:[]}}

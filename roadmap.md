@@ -140,7 +140,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
 - [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
-- [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen.
+- [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen (Vitest für Unit-/Integrationstests ist festgelegt; ein End-to-End-Framework folgt mit den Client-/Serverabläufen).
 
 ### 2.3 Betrieb und Installation
 
@@ -159,18 +159,18 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 3. Repository und Engineering-Grundlagen
 
-- [ ] Repository-Struktur und Verantwortlichkeiten dokumentieren.
-- [ ] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
-- [ ] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
-- [ ] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
-- [ ] Lokale Entwicklungsumgebung reproduzierbar machen.
-- [ ] Beispielkonfiguration ohne Secrets bereitstellen.
-- [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren.
-- [ ] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten.
-- [ ] Branch-, Commit- und Review-Konventionen dokumentieren.
-- [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen.
-- [ ] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen.
-- [ ] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
+- [x] Repository-Struktur und Verantwortlichkeiten dokumentieren.
+- [x] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
+- [x] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
+- [x] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
+- [x] Lokale Entwicklungsumgebung reproduzierbar machen (versioniertes Lockfile; reproduzierbare Installation mit `npm ci` in CI erfolgreich nachgewiesen).
+- [x] Beispielkonfiguration ohne Secrets bereitstellen.
+- [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage vorhanden; Laufzeitvalidierung folgt mit dem Backend).
+- [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten (vollständiger CI-Lauf auf dem Phase-1-Stand erfolgreich).
+- [x] Branch-, Commit- und Review-Konventionen dokumentieren.
+- [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Implementierung folgt mit dem Server-Grundsystem).
+- [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot aktiv; `npm audit --audit-level=high` nach Dependency-Updates erfolgreich).
+- [x] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
 
 **Vorher verstehen:** Abschnitt 2.
 

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve compatible dependency updates and create lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm audit fix --ignore-scripts
+      - name: Persist generated lockfile on the pull request branch
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: add reproducible dependency lockfile"
+            git push origin "HEAD:${{ github.head_ref }}"
+          fi
+      - name: Install from lockfile
+        run: npm ci
+      - name: Run quality checks
+        run: npm run check
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
