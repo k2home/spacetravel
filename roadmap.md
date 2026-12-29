@@ -769,6 +769,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Vor dem Einbau werden alle relevanten Modulinformationen angezeigt, einschließlich Leistungsdaten, Verbrauch, Kosten und Kompatibilität.
 - **Beschlossen:** Die Auswirkungen eines Modulaustauschs werden durch einen direkten Vergleich der Werte vor und nach dem Austausch dargestellt.
 - **Beschlossen:** Installation und Austausch erfordern eine separate Bestätigung, die Kosten und Auswirkungen ausweist.
+- **Beschlossen:** Änderungen an der Schiffskonfiguration werden sofort nach bestätigtem Einbau oder Austausch wirksam.
+- **Beschlossen:** Module können auch direkt an Bord eines Schiffs installiert oder ausgetauscht werden, sofern passende Werkzeuge und Einrichtungen vorhanden sind.
+- **Beschlossen:** Ausgebaute Module werden automatisch in das Schiffs- oder Stationslager gelegt.
+- **Beschlossen:** Bestimmte einfache Moduländerungen sind auch während einer Reise möglich, sofern Ausrüstung und aktuelle Situation dies erlauben.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
@@ -1305,6 +1309,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+- **2026-12-29 – Modulumbauten und Einbauorte konkretisiert:** Bestätigte Konfigurationsänderungen werden sofort wirksam. Umbauten sind mit geeigneter Ausstattung auch an Bord möglich; ausgebaute Module werden automatisch im Schiffs- oder Stationslager abgelegt. Einfache Änderungen können unter geeigneten Bedingungen auch während einer Reise erfolgen.
+
 - **2026-12-29 – Moduldetails und Ausrüstungsänderungen festgelegt:** Moduldetails öffnen sich über die Modulliste. Vor dem Einbau werden Leistungsdaten, Verbrauch, Kosten und Kompatibilität angezeigt. Modulaustausch wird mit einem Vorher-nachher-Wertevergleich dargestellt und muss nach Anzeige von Kosten und Auswirkungen separat bestätigt werden.
 
 
