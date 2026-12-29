@@ -726,7 +726,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 16. Browser-Client, UI und Darstellung
 
-- [ ] Client-Grundstruktur und Routing implementieren.
+- [x] Client-Grundstruktur und Routing implementieren.
 - [ ] Login-, Einladungs- und Sitzungsoberflächen erstellen.
 - **Beschlossen:** Neue Spieler erhalten eine Einführung, die jederzeit übersprungen werden kann.
 - **Beschlossen:** Die Einführung deckt Schiffe, Module und Ausrüstung, Reisen und Sternenkarte, Ressourcenabbau und Crafting, Handel und Wirtschaft, Missionen und Fraktionen, Crews und soziale Funktionen, Basenbau und Besitz sowie Automatisierung und selbstständige Schiffe ab.
