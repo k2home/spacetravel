@@ -322,6 +322,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bei beschädigtem Antrieb wird eine laufende Reise mit reduzierter Geschwindigkeit fortgesetzt.
 - **Beschlossen:** Spieler können während der Reise zwischen der Priorität maximale Geschwindigkeit und minimaler Treibstoffverbrauch wählen.
 - **Beschlossen:** In besonders gefährlichen Raumgebieten entscheidet der Spieler über die Reisegeschwindigkeit; eine automatische Reduzierung ist nicht vorgeschrieben.
+- **Beschlossen:** Zufällige Reiseereignisse werden anhand von Strecke, Reisezeit, Region und Gefahrenstufe ausgelöst.
+- **Beschlossen:** Ungefährliche Begegnungen werden vollständig automatisch und ohne Unterbrechung der Reise behandelt.
+- **Beschlossen:** Bei gefährlichen Begegnungen, beispielsweise Piraten, hält das Schiff an und wartet auf eine Spielerentscheidung.
+- **Beschlossen:** Bei entdeckten interessanten Orten hält das Schiff an und wartet auf die Entscheidung des Spielers, ob und wie der Ort untersucht bzw. besucht wird.
+- **Beschlossen:** Nach Abschluss einer Reise steht ein vollständiges Reiseprotokoll mit allen Ereignissen zur Verfügung.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -346,6 +351,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
 - [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
 - [ ] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
+- [ ] Zufällige Reiseereignisse anhand von Strecke, Reisezeit, Region und Gefahrenstufe auslösen.
+- [ ] Ungefährliche Begegnungen automatisch und ohne Reiseunterbrechung behandeln.
+- [ ] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen.
+- [ ] Bei interessanten Entdeckungen während der Reise anhalten und eine Spielerentscheidung über Besuch oder Untersuchung abwarten.
+- [ ] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1263,4 +1273,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Reiseabbrüche, Rückkehr und Notfallversorgung festgelegt:** Reiseabbrüche richten sich nach Schiff und Reisesituation; Treibstoffkosten werden anhand der tatsächlich zurückgelegten Strecke berechnet. Für die Rückkehr kann ein beliebiges neues Ziel gewählt werden. Bei Treibstoffmangel steuert das Schiff nach Möglichkeit eine erreichbare Versorgungsstation an; zusätzlich ist kostenpflichtige Hilfe per Notruf möglich. Automatische Versorgung an Zwischenstationen erfolgt nur nach ausdrücklicher vorheriger Festlegung durch den Spieler.
 - **2026-12-29 – Reisegeschwindigkeit und Treibstoffmanagement konkretisiert:** Geschwindigkeit richtet sich nach Antrieb, Ausrüstung und Reisesituation und kann begrenzt manuell beeinflusst werden. Höhere Geschwindigkeit verursacht abhängig von Antrieb und Ausrüstung zusätzlichen Treibstoffverbrauch. Bei Antriebsschäden wird die Reise verlangsamt fortgesetzt. Spieler können maximale Geschwindigkeit oder minimalen Verbrauch priorisieren; in gefährlichen Gebieten entscheiden sie selbst über die Geschwindigkeit.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
+- **2026-12-29 – Reiseereignisse und Begegnungen konkretisiert:** Zufällige Reiseereignisse richten sich nach Strecke, Reisezeit, Region und Gefahrenstufe. Ungefährliche Begegnungen laufen automatisch ohne Unterbrechung ab; bei gefährlichen Begegnungen hält das Schiff für eine Spielerentscheidung an. Bei interessanten Entdeckungen hält es ebenfalls an und wartet auf eine Entscheidung über Besuch oder Untersuchung. Nach Reiseabschluss wird ein vollständiges Reiseprotokoll mit allen Ereignissen bereitgestellt.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
