@@ -368,6 +368,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Laufende Reisen werden auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel dargestellt.
 - **Beschlossen:** Eine neue Reise wird von der Sternkarte aus gestartet, indem der Spieler zunächst ein Ziel auswählt und anschließend einen separaten Reisebefehl bestätigt.
 - **Beschlossen:** Spieler können auf der Karte direkt ein einzelnes Schiff oder eine Flotte auswählen und dadurch zwischen Einzel- und Flottenansicht wechseln.
+- **Beschlossen:** Die Detailansicht eines Sternsystems öffnet sich als eigene Ansicht und ersetzt die Sternkarte vorübergehend vollständig.
+- **Beschlossen:** Lokale Orte und Landezonen können in der Systemansicht sowohl direkt auf der Karte als auch über eine entsprechende Liste ausgewählt werden.
+- **Beschlossen:** Eine Zurück-Funktion führt aus einer Detailansicht zur vorherigen Kartenansicht einschließlich des zuvor angezeigten Kartenausschnitts zurück.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -437,6 +440,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
 - [ ] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
 - [ ] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
+- [ ] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
+- [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen.
+- [ ] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1363,4 +1369,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Flottenverwaltung und gemeinsame Ressourcen festgelegt:** Treibstoffkosten gemeinsamer Reisen richten sich danach, ob Schiffe privat oder einer Crew gehören. Jede Flotte hat gemeinsame Vorräte; Schiffe können bei Bedarf und ausreichenden Vorräten automatisch Ressourcen untereinander übertragen. Schiffe können sich mit geeigneter Ausrüstung gegenseitig reparaturseitig unterstützen. Kosten und Ressourcenverbrauch werden als Gesamtsumme und pro Schiff detailliert dargestellt.
 - **2026-12-29 – Flottennavigation und Reiseübersicht konkretisiert:** Auf der Sternkarte wird nur die Position des Führungsschiffs angezeigt; die gemeinsame Ankunftszeit richtet sich nach dem langsamsten Schiff. Abweichungen werden erst bei tatsächlichem Auftreten gemeldet. Routenänderungen werden durch Vergleich von alter und neuer Route dargestellt. Die Flottenübersicht zeigt die wichtigsten Statusinformationen jedes Schiffs.
 - **2026-12-29 – Sternkarteninteraktion konkretisiert:** Schiffe sind über Kartenmarker und Schiffsliste auswählbar; die Kartenansicht zentriert sich nur auf ausdrücklichen Befehl. Laufende Reisen werden als durchgehende Linie zwischen Start und Ziel dargestellt. Neue Reisen erfordern nach der Zielauswahl einen separaten Reisebefehl. Einzelne Schiffe und Flotten können direkt auf der Karte ausgewählt werden.
+- **2026-12-29 – Systemansicht und lokale Orte konkretisiert:** Sternsystemdetails öffnen als eigene Ansicht und ersetzen die Sternkarte vorübergehend. Lokale Orte und Landezonen sind per Kartenauswahl oder Liste auswählbar. Die Zurück-Funktion stellt die vorherige Kartenansicht samt Kartenausschnitt wieder her.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
