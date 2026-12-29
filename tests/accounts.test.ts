@@ -76,7 +76,10 @@ integration("Phase 4 account and session flows", () => {
     const rows =
       await sql`SELECT email FROM accounts WHERE player_name LIKE 'Phase4Admin%' ORDER BY created_at DESC LIMIT 1`;
     const adminEmail = String(rows[0]?.email ?? "");
-    const directCredentials = await accountService.login(adminEmail, "Admin-Password-For-Phase4-Only!");
+    const directCredentials = await accountService.login(
+      adminEmail,
+      "Admin-Password-For-Phase4-Only!",
+    );
     expect(directCredentials.account.roles).toContain("admin");
     const adminLogin = await fetch(baseUrl + "/api/auth/login", {
       method: "POST",
