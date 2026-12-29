@@ -25,7 +25,7 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
     return this.client.begin(async (transaction) => {
       const inserted = await transaction`
         INSERT INTO idempotency_records (idempotency_key, fingerprint, status, lease_token, lease_expires_at)
-        VALUES (${key}, ${fingerprint}, 'pending', ${token}, ${new Date(leaseExpiresAt)})
+        VALUES (${key}, ${fingerprint}, 'pending', ${token}, ${new Date(leaseExpiresAt).toISOString()})
         ON CONFLICT (idempotency_key) DO NOTHING RETURNING idempotency_key
       `;
       if (inserted.length > 0) return { status: "claimed", leaseToken: token };
@@ -69,8 +69,8 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
 
   async complete(key: string, leaseToken: string, record: IdempotencyRecord<T>): Promise<void> {
     const updated = await this.client`
-      UPDATE idempotency_records SET status = 'completed', result = ${JSON.stringify(record.value)}::jsonb,
-        expires_at = ${new Date(record.expiresAt)}, lease_token = NULL, lease_expires_at = NULL
+      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(record.value)},
+        expires_at = ${new Date(record.expiresAt).toISOString()}, lease_token = NULL, lease_expires_at = NULL
       WHERE idempotency_key = ${key} AND lease_token = ${leaseToken}
         AND status = 'pending' AND fingerprint = ${record.fingerprint}
       RETURNING idempotency_key
