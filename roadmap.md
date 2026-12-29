@@ -347,6 +347,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bei einer Gefahr während der Flottenreise halten alle Schiffe sofort an und warten auf eine Spielerentscheidung.
 - **Beschlossen:** Einzelne Schiffe können während einer Flottenreise jederzeit durch einen individuellen Befehl zu abweichenden Zielen geschickt werden.
 - **Beschlossen:** Während der Reise bleiben alle Schiffe einer Flotte möglichst eng zusammen.
+- **Beschlossen:** Schiffe werden ausschließlich manuell durch den Spieler einer Flotte zugeordnet.
+- **Beschlossen:** Die Zusammensetzung einer Flotte kann während einer Reise jederzeit geändert werden, sofern die aktuelle Situation dies erlaubt.
+- **Beschlossen:** Flotten unterstützen keine individuellen Schiffrollen; alle Schiffe haben dieselbe Funktion.
+- **Beschlossen:** Das größte oder stärkste Schiff übernimmt automatisch die Führung einer Flotte.
+- **Beschlossen:** Flotten bleiben dauerhaft bestehen und können bis zu einer manuellen Änderung erneut verwendet werden.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -396,6 +401,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei Gefahren während einer Flottenreise alle Schiffe anhalten und eine Spielerentscheidung abwarten.
 - [ ] Individuelle Zielbefehle für einzelne Schiffe während einer Flottenreise jederzeit ermöglichen.
 - [ ] Flottenschiffe während der Reise möglichst eng zusammenhalten.
+- [ ] Die Zuordnung von Schiffen zu Flotten ausschließlich manuell durch Spieler ermöglichen.
+- [ ] Änderungen der Flottenzusammensetzung während einer Reise ermöglichen, sofern die Situation es erlaubt.
+- [ ] Keine individuellen Schiffrollen innerhalb von Flotten vorsehen.
+- [ ] Das größte oder stärkste Schiff automatisch als Führungsschiff bestimmen.
+- [ ] Flotten dauerhaft speichern und bis zur manuellen Änderung wiederverwendbar halten.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1318,4 +1328,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Reiseabschluss und Ankunft festgelegt:** Bei Erreichen eines Reiseziels beendet das Schiff die Reise und wartet auf weitere Anweisungen. Erfolgreiche Ankünfte werden unmittelbar im Spiel angezeigt und im Reiseprotokoll dokumentiert. Ist das Ziel nicht mehr verfügbar, hält das Schiff für eine Spielerentscheidung an. Anschlussreisen müssen manuell gestartet werden. Nach Reiseabschluss übernimmt das Spiel automatisch sinnvolle Reiseeinstellungen für die nächste Reise.
 - **2026-12-29 – Schiffssteuerung und Flottenreisen festgelegt:** Mehrere reisende Schiffe werden in Gruppen und Flotten über gemeinsame Reisebefehle verwaltet. Flotten erhalten dauerhaft gespeicherte Reiseprioritäten und Regeln. Probleme werden gesammelt mit Details pro Schiff gemeldet. Schiffe können bei geeigneter Situation jederzeit während der Reise aus einer Flotte gelöst werden. Gemeinsame Flottenbefehle starten und bewegen alle Schiffe gleichzeitig.
 - **2026-12-29 – Navigation und Flugsteuerung von Flotten festgelegt:** Die gemeinsame Reisegeschwindigkeit richtet sich nach dem langsamsten Schiff. Bei Ausfall eines Flottenschiffs hält die gesamte Flotte an. Bei Gefahren halten alle Schiffe an und warten auf eine Spielerentscheidung. Einzelne Schiffe können jederzeit individuelle Ziele erhalten. Flottenschiffe bleiben während der Reise möglichst eng zusammen.
+- **2026-12-29 – Flottenorganisation und Zusammensetzung festgelegt:** Schiffe werden manuell einer Flotte zugeordnet. Die Flottenzusammensetzung kann während einer Reise bei geeigneter Situation geändert werden. Es gibt keine individuellen Schiffrollen. Das größte oder stärkste Schiff übernimmt automatisch die Führung. Flotten bleiben bis zur manuellen Änderung dauerhaft bestehen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
