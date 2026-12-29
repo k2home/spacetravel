@@ -725,6 +725,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
 - **Beschlossen:** Gebäude und Einrichtungen können sowohl direkt über ihre grafische Darstellung als auch über eine separate Liste ausgewählt werden.
 - **Beschlossen:** Informationen zu Einrichtungen und Aktivitäten werden nach Kategorien gegliedert, die einzeln geöffnet werden können.
+- **Beschlossen:** Lokale Ortsansichten verwenden eine feste Draufsicht ohne Perspektivwechsel.
+- **Beschlossen:** Die Ansicht eines lokalen Ortes kann durch Ziehen mit Maus oder Finger frei verschoben werden.
+- **Beschlossen:** Das Zoomen innerhalb lokaler Ortsansichten erfolgt über feste Zoomstufen und Schaltflächen.
+- **Beschlossen:** Wichtige Gebäude und Einrichtungen erhalten dauerhaft sichtbare Beschriftungen.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
 - [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
@@ -1396,4 +1400,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Kartenmarker und Beschriftungen konkretisiert:** Kartenbeschriftungen und dichte Markeranordnungen werden automatisch anhand von Zoomlevel und Situation angepasst. Kartenobjektarten erhalten kombinierte Symbol-, Form- und Farbkennzeichnungen; ausgewählte Objekte werden deutlich markiert.
 - **2026-12-29 – Bedienung der Sternkarte festgelegt:** Desktop-Zoom erfolgt über Mausrad und Schaltflächen, Touch-Zoom über Zwei-Finger-Gesten und Schaltflächen. Das Verschieben erfolgt am Desktop durch Ziehen mit linker Maustaste und auf Touch-Geräten durch Ziehen mit einem Finger auf freier Kartenfläche.
 - **2026-12-29 – Lokale Ortsansichten konkretisiert:** Lokale Orte öffnen eine eigene Detailansicht anstelle der Systemansicht. Im Mittelpunkt steht eine grafische Ortsübersicht; Gebäude und Einrichtungen sind über Grafik und Liste auswählbar. Detailinformationen werden nach einzeln aufrufbaren Kategorien gegliedert.
+- **2026-12-29 – Bedienung lokaler Ortsansichten festgelegt:** Lokale Ansichten verwenden eine feste Draufsicht, lassen sich per Maus oder Finger verschieben und bieten feste Zoomstufen mit Schaltflächen. Wichtige Gebäude und Einrichtungen sind dauerhaft beschriftet.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
