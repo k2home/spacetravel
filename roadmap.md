@@ -662,6 +662,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Forschungsergebnisse bleiben ausschließlich Eigentum der Crew und stehen zugleich allen Crew-Mitgliedern persönlich zur Verfügung.
 - **Beschlossen:** Gemeinsame Forschungsanlagen und Labore dürfen von Mitgliedern mit entsprechender individueller Berechtigung verwaltet und verändert werden.
 - **Beschlossen:** Verlässt ein Mitglied die Crew oder wird es ausgeschlossen, laufen bereits gestartete gemeinsame Forschungsprojekte unverändert weiter.
+- **Beschlossen:** NPC-Personal für die Crew darf von Mitgliedern mit entsprechender individueller Berechtigung eingestellt werden.
+- **Beschlossen:** NPC-Personal darf von Mitgliedern mit entsprechender individueller Berechtigung entlassen bzw. dessen Vertrag gekündigt werden.
+- **Beschlossen:** Die Zuweisung von NPC-Personal zu Schiffen, Basen, Stationen und Projekten erfolgt durch Mitglieder mit entsprechender individueller Berechtigung.
+- **Beschlossen:** Gehälter und laufende Kosten des gemeinsamen Crew-Personals werden automatisch vollständig aus der Crew-Kasse bezahlt.
+- **Beschlossen:** Gemeinsames NPC-Personal bleibt beim Austritt oder Ausschluss eines Mitglieds unverändert bei der Crew.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -687,6 +692,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Einsatz von Crew-Forschungsbudgets und -ressourcen anhand individueller Berechtigungen und Limits autorisieren.
 - [ ] Forschungsergebnisse als Crew-Eigentum verwalten und allen Crew-Mitgliedern persönlich zugänglich machen.
 - [ ] Verwaltung und Veränderung gemeinsamer Forschungsanlagen und Labore anhand individueller Berechtigungen autorisieren.
+- [ ] Einstellung von NPC-Personal anhand individueller Crew-Berechtigungen autorisieren.
+- [ ] Entlassung von NPC-Personal und Kündigung von Personalverträgen anhand individueller Crew-Berechtigungen autorisieren.
+- [ ] Zuweisung von NPC-Personal zu Schiffen, Basen, Stationen und Projekten anhand individueller Berechtigungen autorisieren.
+- [ ] Gehälter und laufende Kosten des gemeinsamen Crew-Personals automatisch vollständig aus der Crew-Kasse bezahlen.
+- [ ] Gemeinsames NPC-Personal bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Bestand belassen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -927,6 +937,10 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Personal und NPC-Verwaltung festgelegt:** Einstellung, Entlassung und Zuweisung von gemeinsamem NPC-Personal sind Mitgliedern mit entsprechender individueller Berechtigung vorbehalten. Gehälter und laufende Personalkosten werden automatisch vollständig aus der Crew-Kasse bezahlt. Gemeinsames Personal bleibt beim Austritt oder Ausschluss eines Mitglieds unverändert bei der Crew.
+
+
 
 - **2026-12-29 – Crew-Forschung und Technologieverwaltung festgelegt:** Gemeinsame Forschungsprojekte dürfen von individuell berechtigten Mitgliedern gestartet werden. Forschungsbudgets und -ressourcen können Berechtigte innerhalb ihrer individuellen Limits einsetzen. Forschungsergebnisse gehören ausschließlich der Crew und stehen zugleich allen Crew-Mitgliedern persönlich zur Verfügung. Gemeinsame Forschungsanlagen und Labore werden durch entsprechend berechtigte Mitglieder verwaltet und verändert. Laufende gemeinsame Forschungsprojekte werden durch Austritt oder Ausschluss eines Mitglieds nicht verändert und laufen unverändert weiter.
 
