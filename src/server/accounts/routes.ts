@@ -80,7 +80,7 @@ export function registerAccountRoutes(
   options: { secureCookies: boolean },
 ): void {
   const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
-  const credentialRateLimit = rateLimit({ capacity: 8, refillPerSecond: 0.1, maxBuckets: 5_000 });
+  const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
   const authenticated: Middleware = async (context, next) => {
     const token = cookieValue(context.request, cookieName);
     if (!token) throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
