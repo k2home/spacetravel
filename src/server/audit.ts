@@ -27,7 +27,9 @@ export class AuditLogger {
     targetId: string,
     metadata: Readonly<Record<string, string | number | boolean>> = {},
   ): Promise<void> {
-    if (![actorId, action, targetType, targetId].every((value) => value.trim())) {
+    if (
+      ![actorId, action, targetType, targetId].every((value) => value.trim())
+    ) {
       throw new Error("Audit identity fields must not be empty");
     }
     await this.sink.append(
