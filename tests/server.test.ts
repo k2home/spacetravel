@@ -4,6 +4,10 @@ import { loadConfig } from "../src/server/config.js";
 import { AppError, errorResponse } from "../src/server/errors.js";
 import { JobRunner } from "../src/server/jobs.js";
 import { ModuleRegistry } from "../src/server/modules.js";
+import {
+  authentication,
+  authorization,
+} from "../src/server/security.js";
 
 const apps: Array<ReturnType<typeof createApplication>> = [];
 
@@ -71,7 +75,25 @@ describe("Backend-Grundsystem", () => {
     expect(maxActive).toBe(1);
   });
 
-  it("stellt Health- und Readiness-Endpunkte bereit", async () => {
+  it("retryt fehlgeschlagene Jobs mit begrenzter Anzahl", async () => {
+    const runner = new JobRunner({
+      concurrency: 1,
+      retries: 1,
+      retryDelayMs: 0,
+    });
+    let attempts = 0;
+    await runner.run({
+      name: "retry",
+      run: async () => {
+        attempts++;
+        if (attempts === 1) throw new Error("transient");
+      },
+    });
+    expect(attempts).toBe(2);
+    await runner.close(100);
+  });
+
+  it("stellt Health-, Readiness- und Serverzeit-Endpunkte bereit", async () => {
     const app = createApplication({
       host: "127.0.0.1",
       port: 0,
@@ -88,6 +110,44 @@ describe("Backend-Grundsystem", () => {
     const base = "http://127.0.0.1:" + address.port;
     expect((await fetch(base + "/health")).status).toBe(200);
     expect((await fetch(base + "/ready")).status).toBe(200);
+    const time = await fetch(base + "/time");
+    expect(time.status).toBe(200);
+    expect((await time.json()).iso).toBeTypeOf("string");
     expect((await fetch(base + "/missing")).status).toBe(404);
+  });
+
+  it("führt authentifizierte und autorisierte API-Routen aus", async () => {
+    const app = createApplication({
+      host: "127.0.0.1",
+      port: 0,
+      nodeEnv: "test",
+      shutdownTimeoutMs: 1000,
+      jobConcurrency: 1,
+    });
+    apps.push(app);
+    const auth = authentication(async (token) =>
+      token === "valid-token"
+        ? { subject: "player-1", permissions: new Set(["ship:read"]) }
+        : null,
+    );
+    app.router.add(
+      "GET",
+      "/api/ships",
+      ({ response }) => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify({ ships: [] }));
+      },
+      [auth, authorization("ship:read")],
+    );
+    await app.listen();
+    const address = app.server.address();
+    if (!address || typeof address === "string") {
+      throw new Error("Expected TCP address");
+    }
+    const url = "http://127.0.0.1:" + address.port + "/api/ships";
+    expect((await fetch(url)).status).toBe(401);
+    expect((await fetch(url, {
+      headers: { authorization: "Bearer valid-token" },
+    })).status).toBe(200);
   });
 });
