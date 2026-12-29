@@ -85,9 +85,8 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
         "INVALID_IDEMPOTENCY_RESULT",
       );
     }
-    const jsonValue = JSON.parse(serialized) as never;
     const updated = await this.client`
-      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(jsonValue)},
+      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(serialized)},
         expires_at = ${new Date(record.expiresAt).toISOString()}, lease_token = NULL, lease_expires_at = NULL
       WHERE idempotency_key = ${key} AND lease_token = ${leaseToken}
         AND status = 'pending' AND fingerprint = ${record.fingerprint}
