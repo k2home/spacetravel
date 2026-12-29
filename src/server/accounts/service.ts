@@ -400,8 +400,8 @@ export async function bootstrapFirstAdmin(sql: Sql, emailInput: string, playerNa
   const passwordHash = await hashPassword(password);
   const accountId = randomUUID();
   await sql.begin(async (tx) => {
-    const [{ count }] = await tx`SELECT count(*)::integer AS count FROM accounts`;
-    if (Number(count) !== 0) throw new AppError("Bootstrap is only allowed before the first account exists", 409, "BOOTSTRAP_ALREADY_USED");
+    const rows = await tx`SELECT count(*)::integer AS count FROM accounts`;
+    if (Number(rows[0]?.count ?? 0) !== 0) throw new AppError("Bootstrap is only allowed before the first account exists", 409, "BOOTSTRAP_ALREADY_USED");
     await tx`INSERT INTO accounts (id, email, player_name, password_hash, status, created_at, updated_at, email_verified_at) VALUES (${accountId}::uuid, ${email}, ${playerName}, ${passwordHash}, 'active', now(), now(), now())`;
     await tx`INSERT INTO account_roles (account_id, role) VALUES (${accountId}::uuid, 'admin')`;
   });

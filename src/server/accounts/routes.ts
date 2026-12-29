@@ -3,6 +3,7 @@ import { AppError } from "../errors.js";
 import type { HttpRouter } from "../router.js";
 import {
   readJsonBody,
+  rateLimit,
   type HttpContext,
   type JsonSchema,
   type Middleware,
@@ -62,6 +63,7 @@ export function registerAccountRoutes(
   options: { secureCookies: boolean },
 ): void {
   const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
+  const credentialRateLimit = rateLimit({ capacity: 8, refillPerSecond: 0.1, maxBuckets: 5_000 });
   const authenticated: Middleware = async (context, next) => {
     const token = cookieValue(context.request, cookieName);
     if (!token) throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
@@ -97,7 +99,7 @@ export function registerAccountRoutes(
     const credentials = await service.register(input);
     setSessionCookie(response, cookieName, credentials.sessionToken, credentials.expiresAt, options.secureCookies);
     send(response, 201, { account: credentials.account, csrfToken: credentials.csrfToken, expiresAt: credentials.expiresAt });
-  });
+  }, [credentialRateLimit]);
 
   router.add("POST", "/api/auth/login", async ({ request, response }) => {
     const input = await readJsonBody(request, objectSchema((value) => ({
@@ -108,7 +110,7 @@ export function registerAccountRoutes(
     const credentials = await service.login(input.email, input.password, input.totpCode);
     setSessionCookie(response, cookieName, credentials.sessionToken, credentials.expiresAt, options.secureCookies);
     send(response, 200, { account: credentials.account, csrfToken: credentials.csrfToken, expiresAt: credentials.expiresAt });
-  });
+  }, [credentialRateLimit]);
 
   router.add("POST", "/api/auth/logout", async ({ response, accountSession, principal }) => {
     if (!accountSession || !principal) throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
@@ -123,7 +125,7 @@ export function registerAccountRoutes(
     })), 4096);
     await service.requestPasswordReset(input.email);
     send(response, 202, { status: "if_account_exists_email_sent" });
-  });
+  }, [credentialRateLimit]);
 
   router.add("POST", "/api/auth/password/reset", async ({ request, response }) => {
     const input = await readJsonBody(request, objectSchema((value) => ({
@@ -132,7 +134,7 @@ export function registerAccountRoutes(
     })), 4096);
     await service.resetPassword(input.token, input.password);
     send(response, 200, { status: "password_reset" });
-  });
+  }, [credentialRateLimit]);
 
   router.add("POST", "/api/admin/invites", async (context) => {
     const input = await readBody(context, objectSchema((value) => {
