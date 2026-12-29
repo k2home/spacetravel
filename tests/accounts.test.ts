@@ -119,7 +119,8 @@ integration("Phase 4 account and session flows", () => {
     expect(invite).toBeDefined();
     const inviteUrl = new URL(invite!.actionUrl);
     expect(inviteUrl.hash).toContain("#/invite/accept?");
-    const inviteToken = new URLSearchParams(inviteUrl.hash.split("?")[1] ?? "").get("token")!;
+    const inviteToken = new URLSearchParams(inviteUrl.hash.slice(inviteUrl.hash.indexOf("?") + 1)).get("token")!;
+    expect(inviteToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
     const playerEmail = invite!.to;
 
     const registration = await fetch(baseUrl + "/api/auth/register", {
@@ -132,7 +133,7 @@ integration("Phase 4 account and session flows", () => {
         password: "Player-Password-Phase4!",
       }),
     });
-    expect(registration.status).toBe(201);
+    expect(registration.status, JSON.stringify(await registration.clone().json())).toBe(201);
     const playerCookie = registration.headers.get("set-cookie")!.split(";")[0]!;
     const registrationBody = (await registration.json()) as {
       csrfToken: string;
