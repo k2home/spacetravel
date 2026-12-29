@@ -787,6 +787,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bestimmte einfache Moduländerungen sind auch während einer Reise möglich, sofern Ausrüstung und aktuelle Situation dies erlauben.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
+- **Aus bisherigen Antwortmustern abgeleitet:** Fraktionen werden in einer zentralen Übersicht mit den wichtigsten Informationen zu Name, Kontrolle, Beziehungen und persönlichem Ruf dargestellt.
+- **Aus bisherigen Antwortmustern abgeleitet:** Die Fraktionsübersicht bietet kompakte Einträge und eine vollständige Detailansicht mit bekannten Systemen, Stationen, Beziehungen, Konflikten, Ruf und verfügbaren Diensten.
+- **Aus bisherigen Antwortmustern abgeleitet:** Fraktionsdetails und Rufinformationen aktualisieren sich bei relevanten Veränderungen automatisch.
+- **Aus bisherigen Antwortmustern abgeleitet:** Das persönliche Logbuch wird chronologisch geführt und nach Eintragsarten wie Reisen, Erkundungen, Missionen, Handel und wichtigen Ereignissen gegliedert.
+- **Aus bisherigen Antwortmustern abgeleitet:** Logbucheinträge können nach Zeitraum und Eintragsart gefiltert werden; ein ausgewählter Eintrag öffnet alle dazu gespeicherten verfügbaren Details.
+- **Aus bisherigen Antwortmustern abgeleitet:** Neue wichtige Logbucheinträge werden automatisch ergänzt; bestehende Einträge bleiben unverändert nachvollziehbar.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
 - [ ] Stations- und Basenverwaltung erstellen.
@@ -1489,4 +1495,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Handelsabschluss und Transaktionsinformationen festgelegt:** Gebühren und Steuern sind im Gesamtpreis enthalten. Erfolgreiche Vorgänge werden kurz in der Handelsansicht bestätigt. Fehlendes Guthaben oder Waren werden mit einer verständlichen Fehlermeldung und konkretem Fehlbetrag bzw. Fehlmenge angezeigt. Eigene frühere Vorgänge sind in einer chronologischen Transaktionsliste einsehbar.
 - **2026-12-29 – Handelsoberfläche anhand bisheriger Antwortmuster ergänzt:** Als vorläufige, aus den bisherigen UI-Entscheidungen abgeleitete Festlegungen werden Aktualität und Verlässlichkeit von Marktdaten kenntlich gemacht, nicht verfügbare Angebote mit Gründen versehen, Übersichten kompakt mit vollständigen Detailansichten kombiniert und relevante Marktänderungen automatisch aktualisiert.
 - **2026-12-29 – Missionsoberfläche anhand bisheriger Antwortmuster abgeleitet:** Eine zentrale Missionsübersicht trennt verfügbare, laufende und abgeschlossene Missionen. Kategorien und Filter orientieren sich an den bereits definierten Missionsarten und vorhandenen Angaben. Kompakte Listen werden durch vollständige Detailansichten ergänzt; Aktionen, Verfügbarkeitsgründe, automatische Fortschrittsaktualisierung und eine chronologische Missionshistorie folgen den etablierten UI-Mustern.
+- **2026-12-29 – Fraktions- und Logbuchoberflächen anhand bisheriger Antwortmuster abgeleitet:** Fraktionen erhalten eine zentrale Übersicht mit kompakten Einträgen und vollständigen Detailansichten zu Kontrolle, Beziehungen, Konflikten, Ruf und Diensten; relevante Änderungen aktualisieren sich automatisch. Das persönliche Logbuch wird chronologisch, nach Eintragsarten gegliedert und nach Zeitraum bzw. Art filterbar geführt; Einträge öffnen ihre verfügbaren Details.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
