@@ -624,11 +624,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Mitglieder mit entsprechender individueller Berechtigung können wichtige Nachrichten im Crew-Chat anpinnen.
 - **Beschlossen:** Es gibt keine gesonderte Crew-Aktivitätsübersicht oder ein Crew-Dashboard.
 - **Beschlossen:** Mitglieder können neben Online-/Offline-Status einen frei wählbaren Status und eine kurze Statusnachricht anzeigen.
-- **Beschlossen:** Spielerprofile zeigen ausschließlich den Spielernamen; zusätzliche Profilbeschreibung, Profilbild oder weitere Kontoinformationen sind nicht vorgesehen.
-- **Beschlossen:** Spieler können ihren Namen jederzeit ändern.
+- **Beschlossen:** Spielerprofile sind für alle Spieler zugänglich.
+- **Beschlossen:** Spieler können ihren öffentlichen Spielernamen jederzeit und beliebig oft ändern.
+- **Beschlossen:** Profilbilder werden ausschließlich aus einer vorgegebenen Auswahl von Avataren gewählt; eigene Bild-Uploads sind nicht vorgesehen.
+- **Beschlossen:** Das öffentliche Spielerprofil zeigt ausschließlich den Spielernamen und den ausgewählten Avatar; persönliche Beschreibungen, Spielstatistiken und weitere Profilangaben sind nicht vorgesehen.
+- **Beschlossen:** Spieler können ihren Online-Status jederzeit verbergen oder wieder sichtbar machen.
 - **Beschlossen:** Es gibt keine öffentlichen Spielerstatistiken.
 - **Beschlossen:** Das Spielsystem enthält keine Auszeichnungen oder Titel.
-- **Beschlossen:** Öffentlich sichtbar sind nur grundlegende Profilinformationen; weitergehende Profilbereiche sind nicht vorgesehen.
 - **Beschlossen:** Freundschaften entstehen ausschließlich durch eine Anfrage und gegenseitige Bestätigung.
 - **Beschlossen:** Jeder Spieler kann jedem anderen Spieler private Nachrichten senden; eine bestehende Freundschaft ist dafür nicht erforderlich.
 - **Beschlossen:** Spieler können andere Spieler blockieren. Blockierte Spieler können keine privaten Nachrichten mehr an die blockierende Person senden.
@@ -1141,7 +1143,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 - **2026-12-29 – Spielerinteraktionen und Kontakte festgelegt:** Freundschaften nur nach gegenseitiger Bestätigung; private Nachrichten an alle Spieler möglich; Blockieren unterbindet private Nachrichten; Spielersuche über exakten Spielernamen; direkte Kontaktoptionen bei Spielern im selben Sternensystem.
 
-- **2026-12-29 – Spielerprofile und Identität festgelegt:** Profile beschränken sich auf den Spielernamen; Namensänderungen sind jederzeit möglich; keine öffentlichen Statistiken, Auszeichnungen oder Titel; öffentlich sind nur grundlegende Profilinformationen.
+- **2026-12-29 – Spielerprofile und Identität präzisiert:** Spielerprofile sind für alle Spieler zugänglich. Spielernamen können jederzeit beliebig oft geändert werden; Profilbilder stammen ausschließlich aus einer vorgegebenen Avatar-Auswahl. Öffentliche Profile zeigen nur Spielername und Avatar; persönliche Beschreibungen, Statistiken und weitere Angaben sind ausgeschlossen. Spieler können ihren Online-Status jederzeit verbergen oder wieder sichtbar machen.
 
 - **2026-12-29 – Crew-Kommunikation und Benachrichtigungen festgelegt:** Ein gemeinsamer Crew-Textchat ohne zusätzliche Kanäle; Ingame-Benachrichtigungen und persönliches Benachrichtigungszentrum; Anpinnen wichtiger Chatnachrichten durch die Crew-Leitung; keine separate Crew-Aktivitätsübersicht; frei wählbarer Mitgliederstatus mit kurzer Statusnachricht.
 
