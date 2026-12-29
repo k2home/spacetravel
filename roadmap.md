@@ -633,6 +633,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Gemeinsame Lagerbestände und Ressourcen werden bei der Crew-Auflösung verkauft; der Erlös wird an die Mitglieder verteilt.
 - **Beschlossen:** Laufende Projekte und Aufträge werden mit der Auflösung sofort abgebrochen. Offene Verpflichtungen und Verbindlichkeiten werden im Rahmen der Auflösung abgewickelt.
 - **Beschlossen:** Persönliches Eigentum der Mitglieder bleibt von der Crew-Auflösung unberührt.
+- **Beschlossen:** Die Mitgliedschaft in einer Crew bleibt bei längerer Inaktivität dauerhaft bestehen; es gibt keine automatische Entfernung allein aufgrund von Inaktivität.
+- **Beschlossen:** Die letzte Aktivität bzw. Inaktivität eines Crew-Mitglieds ist für alle Crew-Mitglieder sichtbar.
+- **Beschlossen:** Berechtigungen in der Crew bleiben bei längerer Inaktivität unverändert; es gibt keinen automatischen Entzug oder eine automatische Überprüfung allein aufgrund von Inaktivität.
+- **Beschlossen:** Neben den bereits festgelegten Regeln zur Nachfolge gibt es keine zusätzlichen Maßnahmen bei Inaktivität der Crew-Leitung; die Leitung bleibt bestehen.
+- **Beschlossen:** Inaktivität hat keinerlei Auswirkungen auf persönliches Eigentum, gemeinsame Anteile oder sonstige Vermögensrechte eines Crew-Mitglieds.
 - **Beschlossen:** Wichtige Crew-Aktionen werden protokolliert. Die Protokolle sind für die Crew-Leitung einsehbar; Umfang, Aufbewahrung und feinere Zugriffsrechte sind noch festzulegen.
 - **Beschlossen:** Kooperation umfasst gemeinsame Expeditionen, Flottenoperationen, Forschungsprojekte und Großbauprojekte.
 - **Beschlossen:** Gemeinsame Crew-Infrastruktur kann Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen umfassen, zusätzlich zu gemeinsamen Schiffen, Basen, Stationen und Lagern.
@@ -883,6 +888,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Aktivität und Inaktivität festgelegt:** Crew-Mitgliedschaften bleiben unabhängig von Inaktivität bestehen; die letzte Aktivität ist für alle Crew-Mitglieder sichtbar. Berechtigungen bleiben unverändert, auch bei inaktiven Funktionsträgern. Inaktivität löst keine zusätzlichen Maßnahmen gegen die Crew-Leitung aus und hat keinerlei Auswirkungen auf Eigentum oder Vermögensanteile.
 
 - **2026-12-29 – Crew-Auflösung und Vermögensverteilung festgelegt:** Ausschließlich die Crew-Leitung beschließt die Auflösung. Kassenvermögen wird nach Rang oder individuellen Anteilen verteilt; gemeinsame Vermögenswerte und Lagerbestände werden verkauft und die Erlöse verteilt. Laufende Projekte/Aufträge werden abgebrochen, offene Verpflichtungen abgewickelt; persönliches Eigentum bleibt unberührt.
 - **2026-12-29 – Crew-Lager präzisiert:** Jede Crew erhält ein kleines, von überall erreichbares gemeinsames Lager mit begrenzter, erweiterbarer Kapazität. Weitere getrennte Lager können standortgebunden in eigenen Basen oder Stationen errichtet werden.
