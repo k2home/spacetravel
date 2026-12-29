@@ -588,7 +588,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
 - **Beschlossen:** Der Zugriff auf Crew-Lager setzt eine entsprechende individuelle Lagerberechtigung voraus. Berechtigte Mitglieder dürfen Waren innerhalb ihrer Rechte frei entnehmen.
 - **Beschlossen:** Lagerberechtigungen werden getrennt für Lagerplätze, Lagerkapazität und Warenverwaltung konfiguriert.
-- **Beschlossen:** Die Crew verfügt über ein gemeinsames Lagersystem, das mehrere getrennte Lager an unterschiedlichen Standorten umfassen kann.
+- **Beschlossen:** Jede Crew verfügt über ein kleines, zentral geführtes gemeinsames Lager, auf das berechtigte Mitglieder unabhängig von ihrem Standort zugreifen können. Die Kapazität dieses global erreichbaren Lagers ist begrenzt, kann aber erweitert werden.
+- **Beschlossen:** Zusätzlich können weitere, standortgebundene Crew-Lager in eigenen Basen oder Stationen errichtet werden. Diese Lager sind getrennte Lagerorte innerhalb des gemeinsamen Crew-Lagersystems.
 - **Beschlossen:** Alle Crew-Mitglieder können Lagerbestände einsehen; einzelne Lagerbewegungen sind nur für Mitglieder mit entsprechender Berechtigung sichtbar.
 - **Beschlossen:** Neue Mitglieder erhalten entsprechend ihrer zugewiesenen Rolle sofort die vorgesehenen Rechte; eine verpflichtende Probezeit gibt es nicht.
 - **Beschlossen:** Für Crews gibt es kein festes Mitgliederlimit.
@@ -652,7 +653,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
 - [ ] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
 - [ ] Lagerberechtigungen getrennt für Lagerplätze, Kapazität und Warenverwaltung abbilden.
-- [ ] Ein gemeinsames Crew-Lagersystem mit mehreren getrennten Lagerstandorten unterstützen.
+- [ ] Ein kleines, global erreichbares Crew-Lager mit begrenzter, erweiterbarer Kapazität implementieren.
+- [ ] Zusätzliche standortgebundene Crew-Lager in eigenen Basen und Stationen errichtbar machen und in das gemeinsame Crew-Lagersystem integrieren.
 - [ ] Lagerbestände für alle Crew-Mitglieder sichtbar machen; Lagerbewegungen nur für entsprechend Berechtigte anzeigen.
 - [ ] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
 - [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
@@ -873,6 +875,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Lager präzisiert:** Jede Crew erhält ein kleines, von überall erreichbares gemeinsames Lager mit begrenzter, erweiterbarer Kapazität. Weitere getrennte Lager können standortgebunden in eigenen Basen oder Stationen errichtet werden.
 - **2026-12-29 – Crew-Lager und gemeinsame Ressourcen festgelegt:** Lagerzugriff nur mit individueller Berechtigung; Entnahmen innerhalb der Rechte frei. Lagerrechte werden getrennt für Lagerplätze, Kapazität und Warenverwaltung vergeben. Ein gemeinsames Crew-Lagersystem kann mehrere Lager an unterschiedlichen Standorten umfassen. Alle Mitglieder sehen Bestände, Lagerbewegungen nur Berechtigte.
 - **2026-12-29 – Crew-Kasse und gemeinsames Vermögen festgelegt:** Alle Crew-Mitglieder dürfen einzahlen; Auszahlungen richten sich nach individuellen Berechtigungen und Limits. Der Kontostand ist für alle sichtbar, Transaktionsdetails nur für Berechtigte. Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben. Mit Crew-Mitteln erworbene Vermögenswerte gehören grundsätzlich der Crew.
 - **2026-12-29 – Crew-Größe, Rangstruktur und Berechtigungen festgelegt:** Crews haben kein festes Mitgliederlimit; Ränge sind frei benennbar und frei sortierbar; Funktionsberechtigungen werden einzeln konfiguriert; zusätzliche Rollen sind mit Rangrechten kombinierbar; Änderungen werden sofort wirksam.
