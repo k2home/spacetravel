@@ -483,6 +483,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ---
 
+- **Beschlossen (Runde 108):** Die Reisegeschwindigkeit wird kontinuierlich anhand von Antriebsleistung, Schiffsmasse, Ausrüstung und aktuellen Reisebedingungen berechnet.
+- **Beschlossen (Runde 108):** Der Treibstoffverbrauch berücksichtigt die tatsächlich zurückgelegte Strecke, die tatsächliche Reisezeit, die Antriebsleistung und die gewählte Geschwindigkeit.
+- **Beschlossen (Runde 108):** Der Treibstoffverbrauch steigt bei höherer Reisegeschwindigkeit überproportional; besonders hohe Geschwindigkeiten sind deutlich treibstoffintensiver.
+- **Beschlossen (Runde 108):** Jeder Antriebstyp besitzt eigene Leistungs- und Effizienzkennwerte. Eingebaute Module verändern diese Werte nachvollziehbar.
 ## 9. Raumschiffe, Module und Upgrades
 
 - [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
@@ -1532,4 +1536,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Erstentdecker-Definition bereinigt:** Die Definition eines zuvor „bevölkerten“ Systems ist bereits festgelegt: Für die Erstentdecker-Auszeichnung muss zuvor keine dauerhafte NPC- oder Fraktionspräsenz bestanden haben. Der redundante offene Eintrag wurde entfernt.
 - **2026-12-29 – 2D-Projektion der Galaxie festgelegt (Runde 107):** Die X-/Y-Koordinaten bestimmen die Grundposition auf der Sternenkarte; die Z-Höhe wird durch eine zusätzliche Verschiebung in fester Richtung als schräge Projektion sichtbar.
 - **2026-12-29 – Räumliches Koordinatenmodell als geklärt markiert:** Kartesisches X-/Y-/Z-System, galaktischer Ursprung, regelmäßige würfelförmige Sektoren und schräge 2D-Projektion sind durch die Runden 106 und 107 festgelegt. Der entsprechende offene Koordinatenpunkt wurde entfernt; konkrete Sektorgrößen und Dichteparameter bleiben separat offen.
+- **2026-12-29 – Reisegeschwindigkeit und Treibstoffmodell konkretisiert (Runde 108):** Kontinuierliche Geschwindigkeitsberechnung anhand von Antriebsleistung, Schiffsmasse, Ausrüstung und Reisebedingungen; Treibstoffverbrauch anhand tatsächlicher Strecke und Reisezeit, Antriebsleistung und gewählter Geschwindigkeit mit überproportionalem Mehrverbrauch bei hoher Geschwindigkeit. Antriebe erhalten eigene Leistungs- und Effizienzkennwerte, die durch Module nachvollziehbar verändert werden.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
