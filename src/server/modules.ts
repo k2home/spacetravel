@@ -16,6 +16,7 @@ export class ModuleRegistry implements ModuleContext {
   private started = false;
 
   provide<T>(token: string, value: T): void {
+    if (!token.trim()) throw new Error("Service token must not be empty");
     if (this.services.has(token)) {
       throw new Error("Service already registered: " + token);
     }
@@ -30,6 +31,7 @@ export class ModuleRegistry implements ModuleContext {
   }
 
   async register(module: ServerModule): Promise<void> {
+    if (!module.name.trim()) throw new Error("Module name must not be empty");
     if (this.started) {
       throw new Error("Cannot register modules after startup");
     }
