@@ -68,8 +68,18 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
   }
 
   async complete(key: string, leaseToken: string, record: IdempotencyRecord<T>): Promise<void> {
+    let serialized: string | undefined;
+    try {
+      serialized = JSON.stringify(record.value);
+    } catch {
+      throw new AppError("Idempotency result must be JSON serializable", 500, "INVALID_IDEMPOTENCY_RESULT");
+    }
+    if (serialized === undefined) {
+      throw new AppError("Idempotency result must be JSON serializable", 500, "INVALID_IDEMPOTENCY_RESULT");
+    }
+    const jsonValue = JSON.parse(serialized) as never;
     const updated = await this.client`
-      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(record.value)},
+      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(jsonValue)},
         expires_at = ${new Date(record.expiresAt).toISOString()}, lease_token = NULL, lease_expires_at = NULL
       WHERE idempotency_key = ${key} AND lease_token = ${leaseToken}
         AND status = 'pending' AND fingerprint = ${record.fingerprint}
