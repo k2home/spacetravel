@@ -578,7 +578,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Jeder Spieler kann jederzeit kostenlos eine Crew gründen.
 - **Beschlossen:** Crew-Beitritt ist über Einladung oder öffentliche Bewerbung möglich; Bewerbungen müssen von der Crew angenommen werden.
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
-- **Beschlossen:** Ein- und Auszahlungen aus der Crew-Kasse richten sich nach individuellen Berechtigungen und Limits.
+- **Beschlossen:** Jedes Crew-Mitglied darf Geld in die Crew-Kasse einzahlen. Auszahlungen sind einzelnen Mitgliedern entsprechend ihrer individuellen Berechtigungen und Limits erlaubt.
+- **Beschlossen:** Der aktuelle Kontostand der Crew-Kasse ist für alle Crew-Mitglieder sichtbar; einzelne Transaktionen sind nur für Mitglieder mit entsprechender Berechtigung einsehbar.
+- **Beschlossen:** Für größere Ausgaben gibt es keine zusätzliche Freigabe oder verpflichtende Abstimmung; die konfigurierten Berechtigungen und Limits reichen aus.
+- **Beschlossen:** Mit Mitteln der Crew erworbene Gegenstände, Schiffe, Gebäude und sonstige Vermögenswerte gehören grundsätzlich der Crew.
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
 - **Beschlossen:** Aufnahme und Einladung neuer Mitglieder sowie Ausschlüsse werden über konfigurierbare Crew-Rollen, Berechtigungen und Verfahrensregeln gesteuert.
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
@@ -630,7 +633,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Einzelne Crew-Berechtigungen je Funktion (u. a. Schiffe, Lager, Geld, Gebäude, Forschung und Personal) konfigurierbar machen.
 - [ ] Zusätzliche Rollen unabhängig von Rängen unterstützen und mit Rangrechten kombinieren.
 - [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln.
-- [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen.
+- [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
+- [ ] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
+- [ ] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
+- [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
 - [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
@@ -859,6 +865,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Kasse und gemeinsames Vermögen festgelegt:** Alle Crew-Mitglieder dürfen einzahlen; Auszahlungen richten sich nach individuellen Berechtigungen und Limits. Der Kontostand ist für alle sichtbar, Transaktionsdetails nur für Berechtigte. Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben. Mit Crew-Mitteln erworbene Vermögenswerte gehören grundsätzlich der Crew.
 - **2026-12-29 – Crew-Größe, Rangstruktur und Berechtigungen festgelegt:** Crews haben kein festes Mitgliederlimit; Ränge sind frei benennbar und frei sortierbar; Funktionsberechtigungen werden einzeln konfiguriert; zusätzliche Rollen sind mit Rangrechten kombinierbar; Änderungen werden sofort wirksam.
 - **2026-12-29 – Stationsmärkte und Handelsangebote festgelegt:** Spieler rufen Angebote direkt an einzelnen Stationsmärkten ab, ohne zentrale galaktische Handelssuche. Angebote zeigen Preis, verfügbare Menge, Standort und Entfernung. Spieler bestimmen Preis und Menge selbst; jedes Angebot bezieht sich auf eine einzelne Warenart mit frei wählbarer Menge. Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte Angebote; die Verantwortung liegt bei den Spielern.
 - **2026-12-29 – Spielwelt, Zeit und Ereignisse festgelegt:** Zentrale Ereignisübersicht und Markierungen betroffener Orte auf der Sternenkarte; keine gesonderte Teilnahmefunktion, Ereignisse wirken automatisch auf die Welt; offene Ereignisentwicklungen ohne festgelegten Endzeitpunkt; Einfluss durch individuelle Spieleraktionen und gemeinsame Fortschrittsziele; keine besondere Ereignis- oder Weltchronik.
