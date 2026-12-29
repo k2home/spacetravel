@@ -157,6 +157,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ---
 
+- **Beschlossen (Runde 105):** Fastify wird als Backend-Framework für den TypeScript-Modulmonolithen verwendet.
+- **Beschlossen (Runde 105):** Vite wird als Build-System für den React-Client verwendet.
+- **Beschlossen (Runde 105):** Die Client-Server-Kommunikation kombiniert REST für reguläre Anfragen und WebSocket für Echtzeitereignisse.
 ## 3. Repository und Engineering-Grundlagen
 
 - [x] Repository-Struktur und Verantwortlichkeiten dokumentieren.
@@ -1524,4 +1527,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Hauptnavigation anhand bisheriger UI-Muster abgeleitet:** Die Hauptnavigation bietet dauerhaft erreichbare und klar markierte Einstiege in zentrale Spielbereiche, passt sich zwischen Desktop und mobilen Geräten an und ergänzt die Dashboard-Schnellzugriffe. Beim Wechsel zwischen Ansichten bleibt der vorherige Kontext soweit sinnvoll erhalten.
 - **2026-12-29 – Persönliche Aufgabenliste anhand bisheriger Entscheidungen abgeleitet:** Empfehlungen werden nach Spielbereichen gegliedert, zeigen Ziel, Erklärung und Erledigungsstatus und verlinken möglichst direkt zur passenden Ansicht oder Aktion. Aufgaben bleiben überspringbar und Empfehlungen passen sich dem Spielfortschritt an, ohne Inhalte zu sperren.
 - **2026-12-29 – Nachschlagewerk anhand bisheriger UI-Muster abgeleitet:** Das jederzeit verfügbare Nachschlagewerk wird nach Spielbereichen gegliedert, durchsuchbar und mit vollständigen Artikeln, Querverweisen sowie direkten Verweisen auf passende Spielbereiche ausgestattet.
+- **2026-12-29 – Backend- und Clienttechnologien festgelegt (Runde 105):** Fastify als Backend-Framework, Vite als React-Build-System sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
