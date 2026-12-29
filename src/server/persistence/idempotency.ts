@@ -88,7 +88,7 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
       );
     }
     const updated = await this.client`
-      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(serialized)},
+      UPDATE idempotency_records SET status = 'completed', result = ${serialized}::text::jsonb,
         expires_at = ${new Date(record.expiresAt).toISOString()}, lease_token = NULL, lease_expires_at = NULL
       WHERE idempotency_key = ${key} AND lease_token = ${leaseToken}
         AND status = 'pending' AND fingerprint = ${record.fingerprint}

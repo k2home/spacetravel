@@ -11,7 +11,7 @@ export class PostgresAuditSink implements AuditSink {
     await this.client`
       INSERT INTO audit_events (occurred_at, actor_id, action, target_type, target_id, metadata)
       VALUES (${event.occurredAt}, ${event.actorId}, ${event.action},
-        ${event.targetType}, ${event.targetId}, ${this.client.json(metadata)})
+        ${event.targetType}, ${event.targetId}, ${metadata}::text::jsonb)
     `;
   }
 }
