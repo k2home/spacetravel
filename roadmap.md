@@ -140,7 +140,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
 - [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
-- [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen.
+- [x] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen (Vitest für Unit-/Integrationstests; End-to-End-Framework bleibt vor Umsetzung der Client-/Serverabläufe gesondert zu entscheiden).
 
 ### 2.3 Betrieb und Installation
 
@@ -163,13 +163,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
 - [x] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
 - [x] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
-- [ ] Lokale Entwicklungsumgebung reproduzierbar machen (Lockfile und lokaler End-to-End-Nachweis stehen noch aus).
+- [x] Lokale Entwicklungsumgebung reproduzierbar machen (versioniertes Lockfile; reproduzierbare Installation mit `npm ci` in CI erfolgreich nachgewiesen).
 - [x] Beispielkonfiguration ohne Secrets bereitstellen.
 - [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage vorhanden; Laufzeitvalidierung folgt mit dem Backend).
-- [ ] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten (Workflow vorhanden; erfolgreicher vollständiger CI-Lauf steht noch aus).
+- [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten (vollständiger CI-Lauf auf dem Phase-1-Stand erfolgreich).
 - [x] Branch-, Commit- und Review-Konventionen dokumentieren.
 - [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Implementierung folgt mit dem Server-Grundsystem).
-- [ ] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot und npm-Audit konfiguriert; Audit meldet derzeit kritische Schwachstellen, Behebung und erfolgreicher Lauf offen).
+- [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot aktiv; `npm audit --audit-level=high` nach Dependency-Updates erfolgreich).
 - [x] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
 
 **Vorher verstehen:** Abschnitt 2.
