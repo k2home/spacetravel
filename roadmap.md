@@ -495,6 +495,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen (Runde 110):** Wiederkehrende Vorgänge werden mathematisch zusammengefasst, sofern dies nachweislich dasselbe Simulationsergebnis ergibt.
 - **Beschlossen (Runde 110):** Eine große Menge gleichzeitig fälliger Ereignisse wird in begrenzten, priorisierten Verarbeitungspaketen abgearbeitet; wichtige Weltvorgänge erhalten Vorrang.
 - **Beschlossen (Runde 110):** Beim nächsten Login erhalten Spieler eine zusammengefasste Übersicht wichtiger Ereignisse und Veränderungen aus ihrer Offline-Zeit.
+- **Beschlossen (Runde 111):** Das Risiko eines vollständigen Schiffsverlusts hängt von der Gefahrenstufe, dem konkreten Ereignis, der Schiffsverteidigung und dem Zustand des Schiffs ab.
+- **Beschlossen (Runde 111):** Vor dem Betreten gefährlicher Gebiete wird eine verständliche Risikostufe mit geschätztem Verlustrisiko und möglichen Folgen angezeigt, soweit die Schiffssensorik entsprechende Informationen liefert.
+- **Beschlossen (Runde 111):** Bei vollständigem Schiffsverlust gehen Schiff und installierte Module sowie persönliche Fracht und sonstige mitgeführte Gegenstände verloren, soweit diese nicht separat geborgen werden können.
+- **Beschlossen (Runde 111):** Wertvolle und einzigartige Gegenstände unterliegen grundsätzlich denselben Verlustregeln, können aber durch geeignete Sicherungs- oder Bergungsmodule geschützt werden.
 ## 9. Raumschiffe, Module und Upgrades
 
 - [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
@@ -1316,7 +1320,6 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 
 - [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
-- [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
