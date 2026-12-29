@@ -34,14 +34,14 @@ export class GalaxyWorldService {
     return this.sql.begin(async (tx) => {
       const now = new Date().toISOString();
       await tx.unsafe(
-        "INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(x,y,z) DO NOTHING",
+        "INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(x,y,z) DO NOTHING",
         [
           c.x,
           c.y,
           c.z,
           sector.seed,
           sector.generatorVersion,
-          tx.json({
+          JSON.stringify({
             id: sector.id,
             galacticRegion: sector.galacticRegion,
             systemCount: sector.systems.length,
@@ -61,7 +61,7 @@ export class GalaxyWorldService {
       )
         throw new Error("Sector already exists with a different seed or generator version");
       await tx.unsafe(
-        "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(system_id) DO NOTHING",
+        "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(system_id) DO NOTHING",
         [
           system.id,
           c.x,
@@ -69,7 +69,7 @@ export class GalaxyWorldService {
           c.z,
           system.seed,
           system.generatorVersion,
-          tx.json(system as unknown as Parameters<typeof tx.json>[0]),
+          JSON.stringify(system),
           now,
         ],
       );
@@ -90,10 +90,10 @@ export class GalaxyWorldService {
       );
       if (inserted.length === 1)
         await tx.unsafe(
-          "INSERT INTO world_events(aggregate_type,aggregate_id,event_type,payload,idempotency_key,occurred_at) VALUES('system',$1,'system.discovered',$2,$3,$4) ON CONFLICT(idempotency_key) DO NOTHING",
+          "INSERT INTO world_events(aggregate_type,aggregate_id,event_type,payload,idempotency_key,occurred_at) VALUES('system',$1,'system.discovered',$2::jsonb,$3,$4) ON CONFLICT(idempotency_key) DO NOTHING",
           [
             system.id,
-            tx.json({ discovererId, firstDiscoverer: !system.npcPresence }),
+            JSON.stringify({ discovererId, firstDiscoverer: !system.npcPresence }),
             "system-discovered:" + system.id,
             now,
           ],
