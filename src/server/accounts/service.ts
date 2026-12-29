@@ -186,8 +186,8 @@ export class AccountService {
         VALUES (${randomUUID()}::uuid, ${email}, ${role}, ${tokenHash(token)}, ${createdBy}::uuid, ${this.clock.now().toISOString()}, ${expiresAt.toISOString()})
       `;
     });
-    const url = new URL("/invite/accept", this.publicAppUrl);
-    url.searchParams.set("token", token);
+    const url = new URL(this.publicAppUrl);
+    url.hash = "/invite/accept?token=" + encodeURIComponent(token);
     try {
       await this.mailer.sendInvite({ to: email, url: url.toString(), expiresAt });
     } catch (error) {
@@ -467,8 +467,8 @@ export class AccountService {
         VALUES (${randomUUID()}::uuid, ${account.id}::uuid, ${tokenHash(token)}, ${this.clock.now().toISOString()}, ${expiresAt.toISOString()})
       `;
     });
-    const url = new URL("/password/reset", this.publicAppUrl);
-    url.searchParams.set("token", token);
+    const url = new URL(this.publicAppUrl);
+    url.hash = "/password/reset?token=" + encodeURIComponent(token);
     try {
       await this.mailer.sendPasswordReset({ to: email, url: url.toString(), expiresAt });
     } catch (error) {
