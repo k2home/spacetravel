@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-export const CURRENT_GENERATOR_VERSION = 1;
+export const CURRENT_GENERATOR_VERSION = 2;
 export interface SectorCoordinates {
   readonly x: number;
   readonly y: number;
@@ -57,24 +57,29 @@ export function deriveSectorSeed(rootSeed: string, c: SectorCoordinates, version
     "spacetravel/galaxy/v" + version + "/" + rootSeed + "/" + c.x + "," + c.y + "," + c.z,
   );
 }
-function generateSectorV1(rootSeed: string, c: SectorCoordinates): GeneratedSector {
-  const version = 1;
+function generateSectorForVersion(
+  rootSeed: string,
+  c: SectorCoordinates,
+  version: number,
+): GeneratedSector {
   const seed = deriveSectorSeed(rootSeed, c, version),
     rnd = stream(seed),
     radius = Math.hypot(c.x, c.y),
     angle = Math.atan2(c.y, c.x);
-  const spiral = Math.sin(angle * 2.5 - radius * 0.035),
-    density = Math.min(
-      1,
-      Math.max(
-        0.08,
-        Math.exp(-radius / 90) * 0.7 +
-          Math.max(0, 1 - Math.abs(spiral)) * 0.55 * Math.exp(-radius / 220),
-      ),
-    );
+  const spiral = Math.sin(angle * 2.5 - radius * 0.035);
+  const planarDensity =
+    Math.exp(-radius / 90) * 0.7 +
+    Math.max(0, 1 - Math.abs(spiral)) * 0.55 * Math.exp(-radius / 220);
+  // Version 1 intentionally retains its original flat-disk distribution.
+  // Version 2 models the disk's vertical thickness without rewriting old worlds.
+  const verticalDensity = version === 1 ? 1 : Math.exp(-Math.abs(c.z) / 18);
+  const density = Math.min(
+    1,
+    Math.max(version === 1 ? 0.08 : 0.015, planarDensity * verticalDensity),
+  );
   const roll = rnd(),
     region: GeneratedSector["galacticRegion"] =
-      radius < 28
+      radius < 28 && (version === 1 || Math.abs(c.z) < 8)
         ? "core"
         : roll < density * 0.45
           ? "cluster"
@@ -147,7 +152,16 @@ function generateSectorV1(rootSeed: string, c: SectorCoordinates): GeneratedSect
 }
 
 export type SectorGenerator = (rootSeed: string, coordinates: SectorCoordinates) => GeneratedSector;
-const generatorRegistry: ReadonlyMap<number, SectorGenerator> = new Map([[1, generateSectorV1]]);
+
+// Never change a published generator implementation: persisted sectors depend on it.
+const generateSectorV1: SectorGenerator = (rootSeed, coordinates) =>
+  generateSectorForVersion(rootSeed, coordinates, 1);
+const generateSectorV2: SectorGenerator = (rootSeed, coordinates) =>
+  generateSectorForVersion(rootSeed, coordinates, 2);
+const generatorRegistry: ReadonlyMap<number, SectorGenerator> = new Map([
+  [1, generateSectorV1],
+  [2, generateSectorV2],
+]);
 export function getSectorGenerator(version: number): SectorGenerator {
   const generator = generatorRegistry.get(version);
   if (!generator) throw new Error("Unsupported world generator version: " + version);

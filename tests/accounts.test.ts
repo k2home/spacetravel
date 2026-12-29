@@ -144,13 +144,49 @@ integration("Phase 4 account and session flows", () => {
     expect(profileBody.account).not.toHaveProperty("email");
     expect(profileBody.account).toHaveProperty("playerName");
 
-    const galaxy =
-      app.modules.resolve<GalaxyWorldService>(
-        "world.galaxy",
-      );
+    const galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
     const coordinates = { x: 3401, y: -912, z: 8 };
     const generated = galaxy.previewSector(coordinates);
     const targetSystem = generated.systems[0]!;
+
+    // A sector persisted by generator v1 must still materialize with v1 after v2 ships.
+    const sql = app.modules.resolve<Sql>("persistence.client");
+    const legacyCoordinates = { x: 7_777, y: 2_222, z: 1 };
+    const legacySector = galaxy.previewSector(legacyCoordinates, 1);
+    await sql`
+      INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at)
+      VALUES (
+        ${legacyCoordinates.x},
+        ${legacyCoordinates.y},
+        ${legacyCoordinates.z},
+        ${legacySector.seed},
+        1,
+        ${JSON.stringify({
+          id: legacySector.id,
+          galacticRegion: legacySector.galacticRegion,
+          systemCount: legacySector.systems.length,
+        })}::jsonb,
+        now()
+      )
+    `;
+    const legacySystem = legacySector.systems[0]!;
+    await galaxy.discoverSystem(legacyCoordinates, legacySystem.id, registrationBody.account.id);
+    const legacyRows =
+      await sql`SELECT generator_version,state FROM world_systems WHERE system_id=${legacySystem.id}`;
+    expect(Number(legacyRows[0]?.generator_version)).toBe(1);
+    expect(legacyRows[0]?.state).toEqual(legacySystem);
+
+    const unauthenticatedDiscovery = await fetch(baseUrl + "/api/world/systems/discover", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...coordinates, systemId: targetSystem.id }),
+    });
+    expect(unauthenticatedDiscovery.status).toBe(401);
+    const invalidPublicDiscovery = await fetch(
+      baseUrl + "/api/world/systems/discovery?systemId=invalid",
+    );
+    expect(invalidPublicDiscovery.status).toBe(400);
+
     const discoveryResponse = await fetch(baseUrl + "/api/world/systems/discover", {
       method: "POST",
       headers: {
@@ -167,6 +203,32 @@ integration("Phase 4 account and session flows", () => {
     };
     expect(discoveryResult.systemId).toBe(targetSystem.id);
     expect(typeof discoveryResult.firstDiscoverer).toBe("boolean");
+
+    const concurrentSystem = generated.systems[1]!;
+    const concurrentDiscoveries = await Promise.all(
+      Array.from({ length: 2 }, () =>
+        fetch(baseUrl + "/api/world/systems/discover", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            cookie: playerCookie,
+            "x-csrf-token": registrationBody.csrfToken,
+          },
+          body: JSON.stringify({ ...coordinates, systemId: concurrentSystem.id }),
+        }),
+      ),
+    );
+    expect(concurrentDiscoveries.map((response) => response.status)).toEqual([200, 200]);
+    const concurrentResults = await Promise.all(
+      concurrentDiscoveries.map(
+        (response) => response.json() as Promise<{ alreadyDiscovered: boolean }>,
+      ),
+    );
+    expect(concurrentResults.map((result) => result.alreadyDiscovered).sort()).toEqual([
+      false,
+      true,
+    ]);
+
     const publicDiscoveryResponse = await fetch(
       baseUrl + "/api/world/systems/discovery?systemId=" + targetSystem.id,
     );
