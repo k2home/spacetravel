@@ -749,6 +749,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Planeten und Landezonen erhalten stilisierte Landschaften mit erkennbaren Orten.
 - **Beschlossen:** Die visuelle Atmosphäre nutzt zurückhaltende, realistische Farben und situationsabhängige Beleuchtung; ein System frei wählbarer Design-Themes ist nicht vorgesehen.
 - [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
+- **Beschlossen:** Die zentrale Schiffsübersicht stellt mehrere eigene Schiffe als kompakte Liste mit den wichtigsten Statusinformationen dar.
+- **Beschlossen:** In der Schiffsverwaltung wird über getrennte Registerkarten zwischen einzelnen Schiffen und Flotten gewechselt.
+- **Beschlossen:** Der Informationsumfang je Schiff in der Übersicht passt sich automatisch an verfügbaren Platz und aktuelle Ansicht an und wechselt zwischen kompakter und erweiterter Darstellung.
+- **Beschlossen:** Ein Klick auf einen Schiffseintrag öffnet direkt die Detailverwaltung des jeweiligen Schiffs.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
@@ -1416,4 +1420,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Interaktion mit lokalen Einrichtungen festgelegt:** Einrichtungen öffnen per einfachem Klick ihre Detailansicht. Nicht verfügbare Einrichtungen sind ausgegraut und nicht auswählbar; besondere Aktivitäten werden farblich und mit Symbolen markiert. Zurück bzw. Schließen erfolgt über eine eigene Schaltfläche.
 - **2026-12-29 – Aufbau der Einrichtungsdetails festgelegt:** Detailansichten erscheinen als Seitenleiste neben der Ortsansicht, gliedern Informationen über Registerkarten und bieten Aktionen als Schaltflächen. Änderungen werden automatisch aktualisiert, ohne die Ansicht zu schließen.
 - **2026-12-29 – Responsive Ortsansichten festgelegt:** Auf kleinen Bildschirmen überlagert die Detailansicht die Ortsansicht vollständig. Die Ortsansicht passt sich automatisch an Hoch- und Querformat an; Touch-Bedienelemente richten sich nach Bildschirm und Eingabemethode. Bei geöffnetem Detailbereich wird die Ortsansicht bei Platzmangel verkleinert.
+- **2026-12-29 – Schiffsübersicht und Schiffsverwaltung konkretisiert:** Eigene Schiffe werden in einer kompakten Statusliste dargestellt; getrennte Registerkarten trennen Schiffe und Flotten. Der Informationsumfang passt sich automatisch an Platz und Ansicht an. Ein Klick auf einen Schiffseintrag öffnet direkt dessen Detailverwaltung.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
