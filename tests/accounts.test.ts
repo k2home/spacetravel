@@ -119,7 +119,7 @@ integration("Phase 4 account and session flows", () => {
     expect(invite).toBeDefined();
     const inviteUrl = new URL(invite!.actionUrl);
     expect(inviteUrl.hash).toContain("#/invite/accept?");
-    const inviteToken = new URLSearchParams((inviteUrl.hash.split("?")[1] ?? "")).get("token")!;
+    const inviteToken = new URLSearchParams(inviteUrl.hash.split("?")[1] ?? "").get("token")!;
     const playerEmail = invite!.to;
 
     const registration = await fetch(baseUrl + "/api/auth/register", {
@@ -316,7 +316,7 @@ integration("Phase 4 account and session flows", () => {
       .at(-1)!;
     const resetUrl = new URL(resetDelivery.actionUrl);
     expect(resetUrl.hash).toContain("#/password/reset?");
-    const resetToken = new URLSearchParams((resetUrl.hash.split("?")[1] ?? "")).get("token")!;
+    const resetToken = new URLSearchParams(resetUrl.hash.split("?")[1] ?? "").get("token")!;
     const reset = await fetch(baseUrl + "/api/auth/password/reset", {
       method: "POST",
       headers: { "content-type": "application/json" },
