@@ -18,8 +18,8 @@ export class GalaxyWorldService {
     private readonly sql: Sql,
     private readonly rootSeed: string,
   ) {}
-  previewSector(c: SectorCoordinates): GeneratedSector {
-    return generateSector(this.rootSeed, c, CURRENT_GENERATOR_VERSION);
+  previewSector(c: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
+    return generateSector(this.rootSeed, c, version);
   }
   async discoverSystem(
     c: SectorCoordinates,
@@ -28,8 +28,16 @@ export class GalaxyWorldService {
   ): Promise<SystemDiscovery> {
     if (!discovererId.trim() || discovererId.length > 128)
       throw new Error("Invalid discoverer identity");
-    const sector = this.previewSector(c),
-      system = sector.systems.find((s) => s.id === systemId);
+    const existing = await this.sql.unsafe(
+      "SELECT seed,generator_version FROM world_sectors WHERE x=$1 AND y=$2 AND z=$3",
+      [c.x, c.y, c.z],
+    );
+    const persisted = existing[0] as { seed: string; generator_version: number } | undefined;
+    const version = persisted ? Number(persisted.generator_version) : CURRENT_GENERATOR_VERSION;
+    const sector = this.previewSector(c, version);
+    if (persisted && persisted.seed !== sector.seed)
+      throw new Error("Persisted sector seed does not match configured galaxy seed");
+    const system = sector.systems.find((s) => s.id === systemId);
     if (!system) throw new Error("System does not belong to the requested sector");
     return this.sql.begin(async (tx) => {
       const now = new Date().toISOString();
