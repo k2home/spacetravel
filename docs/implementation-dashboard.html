@@ -24,7 +24,7 @@ a{color:var(--accent)}.wrap{max-width:1180px;margin:auto;padding:32px 22px 60px}
 </main>
 <script>
 const phases=[
-[1,"Engineering-Grundlagen","2, 3, 22","Projektstruktur, Toolchain, CI und Qualitätsstandards herstellen.","TypeScript-Toolchain und Qualitätsprüfungen sind eingerichtet; reproduzierbare Installation ist noch offen.","Keine",["Repository-Struktur und Modulgrenzen festlegen","TypeScript- und Build-Konfiguration einrichten","Linting, Formatierung und Typprüfung konfigurieren","Unit- und Integrationstest-Grundgerüst einrichten","CI-Pipeline mit Build und Tests erstellen","Architekturentscheidungen (ADRs) dokumentieren","Lockfile und vollständig reproduzierbare lokale Installation ergänzen"]],
+[1,"Engineering-Grundlagen","2, 3, 22","Projektstruktur, Toolchain, CI und Qualitätsstandards herstellen.","Toolchain und Dokumentation sind angelegt; CI-Nachweis, Sicherheits-Audit und reproduzierbare Installation sind noch offen.","Keine",["Repository-Struktur und Modulgrenzen festlegen","TypeScript- und Build-Konfiguration einrichten","Linting, Formatierung und Typprüfung konfigurieren","Unit- und Integrationstest-Grundgerüst einrichten","CI-Pipeline mit Build und Tests erstellen","Architekturentscheidungen (ADRs) dokumentieren","Lockfile und vollständig reproduzierbare lokale Installation ergänzen","CI vollständig erfolgreich durchlaufen lassen und kritische Audit-Befunde beheben"]],
 [2,"Backend-Grundsystem","4","Lauffähige Serverbasis mit klaren Modulverträgen erstellen.","Server mit Konfiguration, Healthchecks und Fehlerbehandlung.","Phase 1",["Backend-Framework anhand der Roadmap-Entscheidungen auswählen","Serverstart und Konfigurationsvalidierung implementieren","Modulregistrierung und Dependency-Grenzen erstellen","API-Grundstruktur und einheitliche Fehlerantworten bauen","Scheduler und Hintergrundjob-Schnittstelle einrichten","Healthchecks und strukturierte Logs ergänzen"]],
 [3,"Persistenz und Datenmodell","5","Dauerhafte, transaktionssichere Speicherung als Grundlage aller Spielsysteme.","Getestete Datenbank- und Persistenzschicht.","Phase 1–2",["PostgreSQL lokal und in CI bereitstellen","Drizzle-Konfiguration und Schema-Konventionen festlegen","Migrationen und Rollback-/Recovery-Verfahren erstellen","Gemeinsame Domänenmodelle und Repository-Muster definieren","Transaktionen und Idempotenz für kritische Schreibvorgänge absichern","Backup- und Restore-Prozess dokumentieren"]],
 [4,"Identität und Multiplayer","6","Sicherer Zugang, Einladungen und wiederherstellbare Sitzungen.","Spieler können sich anmelden und ihren Zustand wiederherstellen.","Phase 2–3",["Registrierung und Einladungsablauf implementieren","E-Mail-/Passwort-Login und Passwort-Reset bauen","Session- und Token-Lebenszyklus implementieren","Autorisierung und Rollenprüfungen serverseitig erzwingen","Wiederverbindung und Session-Wiederherstellung testen","2FA und optionale externe Login-Anbieter integrieren"]],
@@ -41,7 +41,7 @@ const phases=[
 const KEY="spacetravel-implementation-dashboard-v1";
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{state={}}
-state["1"]={status:"active",tasks:[0,1,2,3,4,5]};
+state["1"]={status:"active",tasks:[0,1,2,3,5]};
 let filter="all";
 const $=id=>document.getElementById(id);
 function phaseState(id){return state[id]||{status:"todo",tasks:[]}}
