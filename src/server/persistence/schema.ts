@@ -1,4 +1,13 @@
-import { bigserial, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  bigserial,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const playerStates = pgTable("player_states", {
   playerId: uuid("player_id").primaryKey(),
@@ -7,15 +16,19 @@ export const playerStates = pgTable("player_states", {
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
-export const worldSectors = pgTable("world_sectors", {
-  x: integer("x").notNull(),
-  y: integer("y").notNull(),
-  z: integer("z").notNull(),
-  seed: text("seed").notNull(),
-  generatorVersion: integer("generator_version").notNull(),
-  state: jsonb("state").$type<Record<string, unknown>>().notNull(),
-  generatedAt: timestamp("generated_at", { withTimezone: true, mode: "date" }).notNull(),
-}, (table) => [primaryKey({ columns: [table.x, table.y, table.z] })]);
+export const worldSectors = pgTable(
+  "world_sectors",
+  {
+    x: integer("x").notNull(),
+    y: integer("y").notNull(),
+    z: integer("z").notNull(),
+    seed: text("seed").notNull(),
+    generatorVersion: integer("generator_version").notNull(),
+    state: jsonb("state").$type<Record<string, unknown>>().notNull(),
+    generatedAt: timestamp("generated_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.x, table.y, table.z] })],
+);
 
 export const worldEvents = pgTable("world_events", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -27,13 +40,17 @@ export const worldEvents = pgTable("world_events", {
   occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
-export const entityOwnership = pgTable("entity_ownership", {
-  entityType: text("entity_type").notNull(),
-  entityId: text("entity_id").notNull(),
-  ownerType: text("owner_type").notNull(),
-  ownerId: text("owner_id").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
-}, (table) => [primaryKey({ columns: [table.entityType, table.entityId] })]);
+export const entityOwnership = pgTable(
+  "entity_ownership",
+  {
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    ownerType: text("owner_type").notNull(),
+    ownerId: text("owner_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.entityType, table.entityId] })],
+);
 
 export const idempotencyRecords = pgTable("idempotency_records", {
   key: text("idempotency_key").primaryKey(),
@@ -55,4 +72,11 @@ export const auditEvents = pgTable("audit_events", {
   metadata: jsonb("metadata").$type<Record<string, string | number | boolean>>().notNull(),
 });
 
-export const schema = { playerStates, worldSectors, worldEvents, entityOwnership, idempotencyRecords, auditEvents };
+export const schema = {
+  playerStates,
+  worldSectors,
+  worldEvents,
+  entityOwnership,
+  idempotencyRecords,
+  auditEvents,
+};

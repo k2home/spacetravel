@@ -2,7 +2,12 @@ import type { ModuleContext, ServerModule } from "../modules.js";
 import { createPersistenceConnection } from "./client.js";
 import { PostgresAuditSink } from "./audit.js";
 import { PostgresIdempotencyStore } from "./idempotency.js";
-import { OwnershipRepository, PlayerStateRepository, WorldEventRepository, WorldSectorRepository } from "./repositories.js";
+import {
+  OwnershipRepository,
+  PlayerStateRepository,
+  WorldEventRepository,
+  WorldSectorRepository,
+} from "./repositories.js";
 
 export function createPersistenceModule(connectionString: string): ServerModule {
   let close: (() => Promise<void>) | undefined;
@@ -24,7 +29,10 @@ export function createPersistenceModule(connectionString: string): ServerModule 
       context.provide("persistence.worldSectors", new WorldSectorRepository(connection));
       context.provide("persistence.worldEvents", new WorldEventRepository(connection));
       context.provide("persistence.ownership", new OwnershipRepository(connection));
-      context.provide("persistence.idempotencyStore", new PostgresIdempotencyStore<unknown>(connection.client));
+      context.provide(
+        "persistence.idempotencyStore",
+        new PostgresIdempotencyStore<unknown>(connection.client),
+      );
       context.provide("persistence.auditSink", new PostgresAuditSink(connection.client));
     },
     async close() {

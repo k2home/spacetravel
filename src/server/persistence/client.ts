@@ -8,14 +8,21 @@ export interface PersistenceConnection {
   close(): Promise<void>;
 }
 
-export function createPersistenceConnection(connectionString: string, maxConnections = 10): PersistenceConnection {
+export function createPersistenceConnection(
+  connectionString: string,
+  maxConnections = 10,
+): PersistenceConnection {
   let parsed: URL;
   try {
     parsed = new URL(connectionString);
   } catch {
     throw new Error("DATABASE_URL must be a valid PostgreSQL connection URL");
   }
-  if (!["postgres:", "postgresql:"].includes(parsed.protocol) || !parsed.hostname || parsed.pathname.length < 2) {
+  if (
+    !["postgres:", "postgresql:"].includes(parsed.protocol) ||
+    !parsed.hostname ||
+    parsed.pathname.length < 2
+  ) {
     throw new Error("DATABASE_URL must point to a PostgreSQL database");
   }
   if (!Number.isSafeInteger(maxConnections) || maxConnections < 1 || maxConnections > 100) {

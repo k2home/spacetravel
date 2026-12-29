@@ -4,14 +4,23 @@ import { AppError } from "../errors.js";
 import type { IdempotencyClaim, IdempotencyRecord, IdempotencyStore } from "../idempotency.js";
 
 interface StoredRecord {
-  fingerprint: string; status: "pending" | "completed"; lease_token: string | null;
-  lease_expires_at: Date | null; result: unknown; expires_at: Date | null;
+  fingerprint: string;
+  status: "pending" | "completed";
+  lease_token: string | null;
+  lease_expires_at: Date | null;
+  result: unknown;
+  expires_at: Date | null;
 }
 
 export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
   constructor(private readonly client: Sql) {}
 
-  async claim(key: string, fingerprint: string, leaseExpiresAt: number, now: number): Promise<IdempotencyClaim<T>> {
+  async claim(
+    key: string,
+    fingerprint: string,
+    leaseExpiresAt: number,
+    now: number,
+  ): Promise<IdempotencyClaim<T>> {
     const token = randomUUID();
     return this.client.begin(async (transaction) => {
       const inserted = await transaction`
@@ -27,15 +36,27 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
       `;
       const current = rows[0];
       if (!current) throw new Error("Idempotency row disappeared during claim");
-      if (current.status === "completed" && current.expires_at && current.expires_at.getTime() > now) {
+      if (
+        current.status === "completed" &&
+        current.expires_at &&
+        current.expires_at.getTime() > now
+      ) {
         if (current.fingerprint !== fingerprint) return { status: "conflict" };
         const record: IdempotencyRecord<T> = {
-          fingerprint: current.fingerprint, value: current.result as T, expiresAt: current.expires_at.getTime(),
+          fingerprint: current.fingerprint,
+          value: current.result as T,
+          expiresAt: current.expires_at.getTime(),
         };
         return { status: "completed", record };
       }
-      if (current.status === "pending" && current.lease_expires_at && current.lease_expires_at.getTime() > now) {
-        return current.fingerprint === fingerprint ? { status: "in_progress" } : { status: "conflict" };
+      if (
+        current.status === "pending" &&
+        current.lease_expires_at &&
+        current.lease_expires_at.getTime() > now
+      ) {
+        return current.fingerprint === fingerprint
+          ? { status: "in_progress" }
+          : { status: "conflict" };
       }
       await transaction`
         UPDATE idempotency_records SET fingerprint = ${fingerprint}, status = 'pending',
@@ -54,7 +75,8 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
         AND status = 'pending' AND fingerprint = ${record.fingerprint}
       RETURNING idempotency_key
     `;
-    if (updated.length !== 1) throw new AppError("Idempotency lease was lost", 409, "IDEMPOTENCY_LEASE_LOST");
+    if (updated.length !== 1)
+      throw new AppError("Idempotency lease was lost", 409, "IDEMPOTENCY_LEASE_LOST");
   }
 
   async release(key: string, leaseToken: string): Promise<void> {

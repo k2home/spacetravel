@@ -24,7 +24,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   if (!host.trim()) throw new Error("HOST must not be empty");
 
   const databaseUrl = env.DATABASE_URL;
-  if (nodeEnv === "production" && !databaseUrl) throw new Error("DATABASE_URL is required in production");
+  if (nodeEnv === "production" && !databaseUrl)
+    throw new Error("DATABASE_URL is required in production");
   if (databaseUrl) {
     let parsed: URL;
     try {
@@ -32,7 +33,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     } catch {
       throw new Error("Invalid DATABASE_URL");
     }
-    if (!["postgres:", "postgresql:"].includes(parsed.protocol) || !parsed.hostname || parsed.pathname.length < 2) {
+    if (
+      !["postgres:", "postgresql:"].includes(parsed.protocol) ||
+      !parsed.hostname ||
+      parsed.pathname.length < 2
+    ) {
       throw new Error("DATABASE_URL must point to a PostgreSQL database");
     }
   }
