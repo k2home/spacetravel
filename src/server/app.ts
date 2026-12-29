@@ -5,7 +5,7 @@ import { errorResponse } from "./errors.js";
 import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
-import { rateLimit, type HttpContext } from "./security.js";
+import { rateLimit, type HttpContext } from "./security.js";\nimport { createPersistenceModule } from "./persistence/module.js";
 
 export interface Application {
   server: Server;

@@ -1,0 +1,76 @@
+# Persistenz und Datenbetrieb (Phase 3)
+
+## Konfiguration und Migrationen
+
+Erforderlich ist DATABASE_URL als PostgreSQL-URL. Die Verbindung wird mit einem begrenzten Pool
+geöffnet; Zugangsdaten werden weder geloggt noch in Fehlermeldungen aufgenommen.
+
+```sh
+npm ci
+npm run db:migrate
+npm run check
+```
+
+Migrationen liegen in migrations/ und werden durch Drizzle nachverfolgt. Produktionsmigrationen
+sind vor dem Rollout mit einer wiederhergestellten Backup-Kopie zu prüfen.
+
+## Datenmodell und Grenzen
+
+- player_states speichert autoritativen Spielerzustand mit monotoner Version. Schreibvorgänge
+  verlangen die erwartete Version (optimistische Nebenläufigkeitskontrolle).
+- world_sectors speichert 3D-Koordinaten, Seed, Generatorversion und Zustand. Koordinaten sind
+  eindeutig; vorhandene Sektoren werden nicht still überschrieben.
+- world_events speichert unveränderliche Ereigniseinträge mit eindeutigem Idempotenzschlüssel.
+- entity_ownership erlaubt genau eine aktuelle Eigentumszuordnung pro Entität. Besitzer sind bis
+  zur Einführung von Account- und Crew-Domänen polymorphe Referenzen.
+- idempotency_records hält Claim, Lease, Fingerprint und Ergebnis prozessübergreifend fest.
+- audit_events ist eine Append-only-Historie für administrative und wirtschaftliche Aktionen.
+
+Spieler-, Welt-, Markt-, Inventar-, Crafting- und Besitzänderungen müssen in derselben
+Datenbanktransaktion erfolgen, sobald die jeweiligen Domänen eingeführt werden. Externe
+Nebenwirkungen benötigen später eine transaktionale Outbox.
+
+## Zeit und Nebenläufigkeit
+
+Alle Zeitpunkte werden als PostgreSQL timestamptz gespeichert. Optimistische Versionen verhindern
+verlorene Updates; Primärschlüssel und Unique-Constraints verhindern doppelte Sektoren, Events,
+Idempotenzschlüssel und parallelen Besitz. Konflikte werden explizit zurückgewiesen.
+
+## Backup, Restore und Aufbewahrung
+
+Vor Migrationen und Updates ist ein konsistentes PostgreSQL-Backup zu erstellen:
+
+```sh
+pg_dump --format=custom --no-owner --file="spacetravel-$(date -u +%Y%m%dT%H%M%SZ).dump" "$DATABASE_URL"
+pg_restore --list spacetravel-YYYYMMDDTHHMMSSZ.dump
+createdb spacetravel_restore_test
+pg_restore --no-owner --dbname="$RESTORE_DATABASE_URL" spacetravel-YYYYMMDDTHHMMSSZ.dump
+```
+
+Backups sind verschlüsselt, zugriffsbeschränkt und getrennt vom Produktivsystem aufzubewahren.
+Aufbewahrungsfristen müssen Betreiber anhand geltender Pflichten und Wiederherstellungsziele
+festlegen. Restore-Tests sind regelmäßig isoliert durchzuführen; pg_dump allein beweist keine
+Wiederherstellbarkeit.
+
+Personenbezogene Konto- und Kommunikationsdaten erhalten keine pauschalen Löschfristen, solange
+die fachliche Account-Löschwartefrist und Kommunikationsaufbewahrung nicht entschieden sind.
+Die spätere Löschroutine muss Kontodaten minimieren, Kommunikationsdaten nach festgelegter Frist
+löschen und erforderliche Nachweise getrennt, soweit zulässig, pseudonymisieren. Dies bleibt ein
+offener Produkt-/Datenschutzpunkt und wird nicht technisch vorweggenommen.
+
+## Diagnose und Integrität
+
+Read-only-Diagnosen:
+
+```sql
+SELECT count(*) FROM player_states WHERE version < 1;
+SELECT count(*) FROM world_sectors WHERE generator_version < 1 OR seed = '';
+SELECT entity_type, entity_id, count(*) FROM entity_ownership
+GROUP BY entity_type, entity_id HAVING count(*) > 1;
+SELECT idempotency_key, count(*) FROM idempotency_records
+GROUP BY idempotency_key HAVING count(*) > 1;
+```
+
+Primärschlüssel, Check-Constraints und Unique-Indizes verhindern diese strukturellen Fehler.
+Diagnosen müssen vor jeder Reparatur gesichert und ausgewertet werden. Automatische Reparatur
+wird nicht angeboten, weil widersprüchliche Spielstände fachlichen Domänenkontext benötigen.

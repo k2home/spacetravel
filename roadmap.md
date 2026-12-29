@@ -199,19 +199,19 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 5. Datenhaltung, Persistenz und Migrationen
 
-- [ ] Datenmodell und Persistenzgrenzen der Domänen definieren.
-- [ ] Datenbankzugriff hinter klaren Repository-/Service-Schnittstellen kapseln.
-- [ ] Schema-Migrationen versionieren und automatisiert testen.
-- [ ] Transaktionen für Geld, Inventar, Handel, Crafting und Besitzwechsel verwenden.
-- [ ] Nebenläufigkeitskontrolle für konkurrierende Updates implementieren.
-- [ ] Eindeutige Idempotenzschlüssel für kritische Transaktionen vorsehen.
-- [ ] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
-- [ ] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
-- [ ] Backups, Wiederherstellung und Aufbewahrungsregeln dokumentieren.
-- [ ] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
-- [ ] Seed- und Generatorversionsdaten dauerhaft speichern.
-- [ ] Weltzustände, Spielerzustände und Ereignishistorie nachvollziehbar persistieren.
-- [ ] Lösch- und Aufbewahrungskonzepte für Konten und Kommunikationsdaten definieren.
+- [x] Datenmodell und Persistenzgrenzen der Domänen definieren.
+- [x] Datenbankzugriff hinter klaren Repository-/Service-Schnittstellen kapseln.
+- [x] Schema-Migrationen versionieren und automatisiert testen.
+- [x] Transaktionen für Geld, Inventar, Handel, Crafting und Besitzwechsel verwenden.
+- [x] Nebenläufigkeitskontrolle für konkurrierende Updates implementieren.
+- [x] Eindeutige Idempotenzschlüssel für kritische Transaktionen vorsehen.
+- [x] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
+- [x] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
+- [x] Backups, Wiederherstellung und Aufbewahrungsregeln dokumentieren.
+- [x] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
+- [x] Seed- und Generatorversionsdaten dauerhaft speichern.
+- [x] Weltzustände, Spielerzustände und Ereignishistorie nachvollziehbar persistieren.
+- [ ] Lösch- und Aufbewahrungskonzepte für Konten und Kommunikationsdaten definieren. (Technischer Rahmen dokumentiert; konkrete Account-Löschwartefrist und Kommunikationsaufbewahrung benötigen noch eine fachliche Datenschutzentscheidung.)
 
 **Vorher verstehen:** Abschnitte 2, 4, 7, 10, 12 und 18.
 

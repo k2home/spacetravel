@@ -3,7 +3,7 @@ export interface ServerConfig {
   port: number;
   nodeEnv: "development" | "test" | "production";
   shutdownTimeoutMs: number;
-  jobConcurrency: number;
+  jobConcurrency: number;\n  databaseUrl?: string;
 }
 
 function positiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -24,7 +24,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const host = env.HOST ?? "127.0.0.1";
   if (!host.trim()) throw new Error("HOST must not be empty");
 
-  const port = positiveInteger(env.PORT, 3000, "PORT");
+  const databaseUrl = env.DATABASE_URL;\n  if (nodeEnv === "production" && !databaseUrl) throw new Error("DATABASE_URL is required in production");\n  if (databaseUrl) {\n    let parsed: URL;\n    try { parsed = new URL(databaseUrl); } catch { throw new Error("Invalid DATABASE_URL"); }\n    if (!["postgres:", "postgresql:"].includes(parsed.protocol) || !parsed.hostname || parsed.pathname.length < 2) {\n      throw new Error("DATABASE_URL must point to a PostgreSQL database");\n    }\n  }\n\n  const port = positiveInteger(env.PORT, 3000, "PORT");
   if (port > 65_535) throw new Error("Invalid PORT: expected 1 through 65535");
 
   return {
@@ -32,6 +32,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     port,
     nodeEnv: nodeEnv as ServerConfig["nodeEnv"],
     shutdownTimeoutMs: positiveInteger(env.SHUTDOWN_TIMEOUT_MS, 10_000, "SHUTDOWN_TIMEOUT_MS"),
-    jobConcurrency: positiveInteger(env.JOB_CONCURRENCY, 2, "JOB_CONCURRENCY"),
+    jobConcurrency: positiveInteger(env.JOB_CONCURRENCY, 2, "JOB_CONCURRENCY"),\n    ...(databaseUrl ? { databaseUrl } : {}),
   };
 }
