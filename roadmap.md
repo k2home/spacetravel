@@ -900,9 +900,17 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Backup-Zugriffe und Produktionszugänge restriktiv gestalten.
 - [ ] Einladungssystem gegen Enumeration und Missbrauch absichern.
 - [ ] Optionale Zwei-Faktor-Authentifizierung per Authenticator-App sicher implementieren.
+- [ ] Accountlöschung jederzeit nach ausdrücklicher Bestätigung durch den Spieler ermöglichen und sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig löschen.
+- Nicht vorgesehen: Automatische Deaktivierung oder Löschung inaktiver Accounts.
+- Nicht vorgesehen: Eigenständige Kontodaten-Ansicht oder Datenexport für Spieler.
 - [ ] Passwort-Zurücksetzung über zeitlich begrenzte, einmalig verwendbare E-Mail-Links absichern.
-- [ ] Account-Löschung mit Wartefrist und nachvollziehbarem Löschprozess umsetzen; Frist und Umgang mit zugehörigen Crew-/Spielressourcen vor Implementierung festlegen.
+- [ ] Account-Löschung mit ausdrücklicher Bestätigung und nachvollziehbarem, endgültigem Löschprozess umsetzen; sämtliche zugehörigen Spielbesitztümer und Spieldaten löschen.
 - [ ] Datensparsamkeit durchsetzen: nur notwendige Kontodaten speichern und nicht öffentlich ausgeben.
+- **Beschlossen:** Eine Zwei-Faktor-Authentifizierung wird allen Spielern optional angeboten.
+- **Beschlossen:** Inaktive Accounts bleiben unbegrenzt bestehen und werden nicht automatisch deaktiviert oder gelöscht.
+- **Beschlossen:** Spieler können die Löschung ihres Accounts jederzeit selbst mit einer ausdrücklichen Bestätigung beantragen.
+- **Beschlossen:** Bei einer Accountlöschung werden sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig gelöscht; es erfolgt keine Übertragung oder wirtschaftliche Abwicklung.
+- **Beschlossen:** Es gibt keine eigene Funktion, mit der Spieler ihre gespeicherten personenbezogenen Kontodaten einsehen oder exportieren können.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6, 12, 17 und 19.
 
@@ -1178,4 +1186,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Öffentliche Crew-Auszeichnungen ausgeschlossen:** Crews erhalten keine öffentlichen Auszeichnungen oder Titel für besondere Leistungen.
 - **2026-12-29 – Crew-Kalender und gemeinsame Terminplanung festgelegt:** Jede Crew erhält einen für alle Mitglieder sichtbaren Kalender mit automatisch erkannten und manuell erstellten Terminen. Erstellung und Bearbeitung sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Mitglieder können je Termin freiwillig zu- oder absagen; betroffene Mitglieder erhalten automatische Erinnerungen.
 - **2026-12-29 – Crew-Mitteilungen präzisiert:** Der Crew-Chat und das bestehende Entscheidungsprotokoll reichen aus; ein zusätzlicher Mitteilungsbereich, Lesebestätigungen, Kategorien und gezielte Empfängergruppen sind nicht vorgesehen. Offizielle Mitteilungen richten sich an die gesamte Crew und bleiben nach Veröffentlichung unverändert und dauerhaft bestehen.
+- **2026-12-29 – Kontoschutz und Accountlöschung festgelegt:** Optionale Zwei-Faktor-Authentifizierung für alle Spieler; inaktive Accounts bleiben unbegrenzt bestehen. Spieler können ihren Account jederzeit nach ausdrücklicher Bestätigung löschen lassen; dabei werden sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig gelöscht. Eine eigene Kontodaten-Ansicht oder Exportfunktion ist nicht vorgesehen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
