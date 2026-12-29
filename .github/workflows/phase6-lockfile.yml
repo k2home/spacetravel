@@ -37,6 +37,7 @@ jobs:
             "tsconfig.json" \
             "tsconfig.build.json" \
             "package.json" \
+            "eslint.config.js" \
             "docs/client-architecture.md" \
             "docs/architecture/adr/0009-browser-client-foundation.md" \
             "docs/architecture/repository-structure.md"
