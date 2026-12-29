@@ -34,7 +34,7 @@ jobs:
           git add package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update npm lockfile for browser client"
-            git push
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
           fi
       - name: Upload generated lockfile
         uses: actions/upload-artifact@v6
