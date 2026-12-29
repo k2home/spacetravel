@@ -47,7 +47,9 @@ Einladungstoken wird nur gehasht gespeichert, läuft nach sieben Tagen ab und is
 einlösbar. Eine neue Einladung widerruft offene Einladungen derselben Adresse. Nach erfolgreicher
 E-Mail-Zustellung enthält die Antwort keinen Einladungstoken.
 
-Einladungslinks führen zur Client-Route `/#/invite/accept?token=…`; Passwort-Reset-Links führen zu `/#/password/reset?token=…`. Die Tokens stehen ausschließlich im einmaligen URL-Fragment und werden vom Client nicht dauerhaft gespeichert.
+Einladungslinks führen zur Client-Route `/#/invite/accept?token=…`; Passwort-Reset-Links führen zu
+`/#/password/reset?token=…`. Die Tokens stehen ausschließlich im einmaligen URL-Fragment und
+werden vom Client nicht dauerhaft gespeichert.
 
 Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
 `password-reset`), `actionUrl` und `expiresAt`. Er wird mit einem Bearer-Token authentifiziert.
