@@ -44,7 +44,7 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
         if (current.fingerprint !== fingerprint) return { status: "conflict" };
         const record: IdempotencyRecord<T> = {
           fingerprint: current.fingerprint,
-          value: current.result as T,
+          value: (typeof current.result === "string" ? JSON.parse(current.result) : current.result) as T,
           expiresAt: current.expires_at.getTime(),
         };
         return { status: "completed", record };
@@ -86,7 +86,7 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
       );
     }
     const updated = await this.client`
-      UPDATE idempotency_records SET status = 'completed', result = ${this.client.json(serialized)},
+      UPDATE idempotency_records SET status = 'completed', result = ${JSON.parse(serialized)},
         expires_at = ${new Date(record.expiresAt).toISOString()}, lease_token = NULL, lease_expires_at = NULL
       WHERE idempotency_key = ${key} AND lease_token = ${leaseToken}
         AND status = 'pending' AND fingerprint = ${record.fingerprint}
