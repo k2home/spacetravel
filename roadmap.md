@@ -491,6 +491,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen (Runde 109):** Bergen fremde Spieler die Fracht, erhält der ursprüngliche Eigentümer eine Rückkaufmöglichkeit; der bergende Spieler erhält eine Bergungsvergütung.
 - **Beschlossen (Runde 109):** Die Dauer der Bergungsfrist richtet sich nach Gebiet, Gefahrenstufe und Art der verlorenen Fracht.
 - **Beschlossen (Runde 109):** Nach Ablauf der festgelegten Bergungsfrist verfällt die verlorene Fracht und wird aus der Spielwelt entfernt.
+- **Beschlossen (Runde 110):** Längere Offline-Zeiträume werden seit dem letzten Simulationszeitpunkt anhand gespeicherter Ereignisse und Zustände nachberechnet.
+- **Beschlossen (Runde 110):** Wiederkehrende Vorgänge werden mathematisch zusammengefasst, sofern dies nachweislich dasselbe Simulationsergebnis ergibt.
+- **Beschlossen (Runde 110):** Eine große Menge gleichzeitig fälliger Ereignisse wird in begrenzten, priorisierten Verarbeitungspaketen abgearbeitet; wichtige Weltvorgänge erhalten Vorrang.
+- **Beschlossen (Runde 110):** Beim nächsten Login erhalten Spieler eine zusammengefasste Übersicht wichtiger Ereignisse und Veränderungen aus ihrer Offline-Zeit.
 ## 9. Raumschiffe, Module und Upgrades
 
 - [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
@@ -1315,8 +1319,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
-- [ ] Regeln für Bergung verlorener Fracht (Bergungsfenster, Eigentums-/Zugriffsrechte, Gefahren und Verfall) festlegen.
-- [ ] Konkrete Simulationsstrategie für unbegrenzt weiterlaufende Offline-Aktivitäten bei erfüllten Voraussetzungen: zeitbasierte Berechnung, Ereignisverarbeitung, Kapazitätsgrenzen, Ressourcenverbrauch und Wartung.
+- [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
 - [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
