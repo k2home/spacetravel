@@ -32,6 +32,8 @@ Vite läuft standardmäßig auf http://127.0.0.1:5173. Die Systemendpunkte /heal
 
 ## Routing
 
+Einladungs- und Passwort-Reset-Mails verweisen auf die Hash-Routen `#/invite/accept` und `#/password/reset`. Diese Links funktionieren ohne serverseitigen HTML-Fallback und übergeben ihre Einmal-Tokens als Routen-Queryparameter.
+
 Die Client-Routen werden derzeit mit Hash-Routing verwaltet. Das ist eine bewusste
 Übergangslösung, solange der bestehende HTTP-Server keine statische Client-Auslieferung mit
 History-Fallback bereitstellt. Der Einstieg ist src/client/routing.tsx; die Shell und
