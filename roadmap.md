@@ -317,6 +317,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Für eine Rückkehr kann der Spieler ein beliebiges neues Ziel festlegen; die Rückkehr ist nicht auf den ursprünglichen Ausgangspunkt beschränkt.
 - **Beschlossen:** Bei unzureichendem Treibstoff versucht das Schiff eine erreichbare Versorgungsstation anzusteuern; zusätzlich kann ein Notruf abgesetzt werden, um kostenpflichtige Hilfe anzufordern.
 - **Beschlossen:** Automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen erfolgt nur, wenn der Spieler dies vor Reisebeginn ausdrücklich festgelegt hat.
+- **Beschlossen:** Die Reisegeschwindigkeit ergibt sich aus Antrieb, Ausrüstung und aktueller Reisesituation; begrenzte manuelle Einstellungen durch den Spieler sind möglich.
+- **Beschlossen:** Eine höhere Reisegeschwindigkeit erhöht den Treibstoffverbrauch; das Ausmaß hängt von Antrieb und Schiffsausrüstung ab.
+- **Beschlossen:** Bei beschädigtem Antrieb wird eine laufende Reise mit reduzierter Geschwindigkeit fortgesetzt.
+- **Beschlossen:** Spieler können während der Reise zwischen der Priorität maximale Geschwindigkeit und minimaler Treibstoffverbrauch wählen.
+- **Beschlossen:** In besonders gefährlichen Raumgebieten entscheidet der Spieler über die Reisegeschwindigkeit; eine automatische Reduzierung ist nicht vorgeschrieben.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -336,6 +341,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Freie Wahl eines neuen Rückkehrziels unterstützen.
 - [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
 - [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
+- [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen.
+- [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen.
+- [ ] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
+- [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
+- [ ] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1251,5 +1261,6 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Routenplanung und Reiseziele präzisiert:** Alle bekannten Orte einschließlich lokaler Landezonen sind als Ziele auswählbar; die Planung bietet mehrere Routenalternativen und beliebig viele manuelle Zwischenziele. Nicht direkt erreichbare Ziele werden automatisch über erreichbare Zwischenstationen geroutet. Vor Reisebeginn gibt es eine vollständige, durch Schiffcomputer-Upgrades in Umfang und Detailtiefe bestimmte Informationsvorschau. Die Qualität der Routenberechnungen richtet sich nach Navigationssystem-Upgrades; relevante Änderungen lösen stets eine automatische Neuberechnung aus.
 - **2026-12-29 – Reiseablauf und Schiffsverhalten festgelegt:** Während laufender Reisen können Kurs und Zwischenziele geändert werden; bei Hindernissen oder Gefahren hält das Schiff an und wartet auf eine Spielerentscheidung. Andere Schiffe und Aufgaben können uneingeschränkt parallel verwaltet werden. Bei Logout oder Verbindungsabbruch läuft die Reise vollständig automatisch und unverändert weiter. Wichtige Reiseereignisse werden über das Benachrichtigungszentrum angezeigt.
 - **2026-12-29 – Reiseabbrüche, Rückkehr und Notfallversorgung festgelegt:** Reiseabbrüche richten sich nach Schiff und Reisesituation; Treibstoffkosten werden anhand der tatsächlich zurückgelegten Strecke berechnet. Für die Rückkehr kann ein beliebiges neues Ziel gewählt werden. Bei Treibstoffmangel steuert das Schiff nach Möglichkeit eine erreichbare Versorgungsstation an; zusätzlich ist kostenpflichtige Hilfe per Notruf möglich. Automatische Versorgung an Zwischenstationen erfolgt nur nach ausdrücklicher vorheriger Festlegung durch den Spieler.
+- **2026-12-29 – Reisegeschwindigkeit und Treibstoffmanagement konkretisiert:** Geschwindigkeit richtet sich nach Antrieb, Ausrüstung und Reisesituation und kann begrenzt manuell beeinflusst werden. Höhere Geschwindigkeit verursacht abhängig von Antrieb und Ausrüstung zusätzlichen Treibstoffverbrauch. Bei Antriebsschäden wird die Reise verlangsamt fortgesetzt. Spieler können maximale Geschwindigkeit oder minimalen Verbrauch priorisieren; in gefährlichen Gebieten entscheiden sie selbst über die Geschwindigkeit.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
