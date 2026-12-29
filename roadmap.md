@@ -586,10 +586,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
 - **Beschlossen:** Einladungen und Aufnahmeentscheidungen sowie Ausschlüsse werden über individuelle Crew-Berechtigungen gesteuert. Zusätzliche Aufnahmebedingungen oder frei konfigurierbare Zulassungskriterien gibt es nicht.
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
-- **Beschlossen:** Jedes Crew-Mitglied kann jederzeit und ohne Einschränkungen freiwillig aus der Crew austreten.
-- **Beschlossen:** Aufgaben und Aufträge, die ein austretendes oder ausgeschlossenes Mitglied für die Crew übernommen hat, werden sofort abgebrochen.
+- **Beschlossen:** Ein freiwilliger Crew-Austritt erfordert eine einfache Bestätigung durch das Mitglied; danach wird er unmittelbar wirksam und Crew-Zugriffe werden sofort entzogen.
+- **Beschlossen:** Crew-Aufgaben und Crew-Aufträge, die ein austretendes oder ausgeschlossenes Mitglied übernommen hat, werden sofort abgebrochen. Private Handelsgeschäfte und persönliche Aufträge des Mitglieds laufen dagegen unverändert weiter.
 - **Beschlossen:** Persönliche Schiffe, Gegenstände und sonstige persönliche Vermögenswerte, die sich an Crew-Standorten oder in Crew-Einrichtungen befinden, werden beim Austritt oder Ausschluss automatisch an einen sicheren persönlichen Lagerort übertragen.
-- **Beschlossen:** Ein Ausschluss wird unmittelbar wirksam, sobald eine dafür berechtigte Person die Ausschlussentscheidung trifft; der Entzug der Crew-Zugriffe erfolgt sofort.
+- **Beschlossen:** Ein Ausschluss wird unmittelbar wirksam, sobald eine dafür berechtigte Person die Entscheidung trifft; eine vorherige Anhörung ist nicht erforderlich und Crew-Zugriffe werden sofort entzogen.
+- **Beschlossen:** Ausgeschlossene Mitglieder müssen stets über den konkreten Grund ihres Ausschlusses informiert werden.
 - **Beschlossen:** Ehemalige Mitglieder können jederzeit über eine neue Einladung wieder in dieselbe Crew aufgenommen werden.
 - **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
 - **Beschlossen:** Der Zugriff auf Crew-Lager setzt eine entsprechende individuelle Lagerberechtigung voraus. Berechtigte Mitglieder dürfen Waren innerhalb ihrer Rechte frei entnehmen.
@@ -787,10 +788,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bewerbern ermöglichen, Crew-Mitglieder vor der Aufnahme über private Nachrichten zu kontaktieren.
 - [ ] Abgelehnte Bewerbungen unmittelbar nach der Entscheidung löschen.
 - [ ] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen.
-- [ ] Freiwilligen Crew-Austritt jederzeit ohne zusätzliche Bedingungen ermöglichen und Crew-Zugriffe sofort entziehen.
-- [ ] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen.
+- [ ] Freiwilligen Crew-Austritt durch eine einfache Bestätigung auslösen und Crew-Zugriffe danach sofort entziehen.
+- [ ] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen; private Handelsgeschäfte und persönliche Aufträge unverändert fortführen.
 - [ ] Persönliche Vermögenswerte an Crew-Standorten beim Austritt/Ausschluss automatisch und sicher in persönliche Lager übertragen.
-- [ ] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen.
+- [ ] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen, ohne verpflichtende vorherige Anhörung.
+- [ ] Ausgeschlossene Mitglieder stets über den konkreten Ausschlussgrund informieren.
 - [ ] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
 - [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
 - [ ] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
@@ -1125,4 +1127,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Persönliche Beiträge innerhalb der Crew geregelt:** Keine individuelle Leistungsbewertung; finanzielle Beiträge und Einzahlungen werden separat erfasst; keine persönlichen Auszeichnungen; Ränge und Rechte unabhängig von Beiträgen; eigene Übersicht für jedes Mitglied, fremde Übersichten nur für Berechtigte.
 - **2026-12-29 – Crew-Ränge und Zusatzrollen präzisiert:** Ränge dienen nur Hierarchie und Berechtigungen; zusätzliche Rollen werden von Berechtigten vergeben, sind beliebig kombinierbar und bleiben bis zur Änderung bestehen; vollständige Zuständigkeiten sind für alle Crew-Mitglieder sichtbar.
 - **2026-12-29 – Crew-Aufnahmeverfahren präzisiert:** Keine zusätzlichen Aufnahmebedingungen; Aufnahmeentscheidungen durch jedes entsprechend berechtigte Mitglied; Bewerber können Crew-Mitglieder vorab per privater Nachricht kontaktieren; abgelehnte Bewerbungen werden sofort gelöscht; ehemalige Mitglieder können jederzeit per neuer Einladung zurückkehren.
+- **2026-12-29 – Crew-Austritt und Ausschluss präzisiert:** Freiwilliger Austritt nach einfacher Bestätigung; Ausschlussentscheidung ohne verpflichtende Anhörung durch Berechtigte und stets mit Mitteilung des Ausschlussgrundes; persönliche Gegenstände werden automatisch an einen sicheren persönlichen Lagerort übertragen; Crew-Aufgaben enden, private Geschäfte und persönliche Aufträge laufen unverändert weiter.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
