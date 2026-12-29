@@ -1,10 +1,6 @@
 type LogLevel = "info" | "warn" | "error";
 
-export function log(
-  level: LogLevel,
-  message: string,
-  context: Record<string, unknown> = {},
-): void {
+export function log(level: LogLevel, message: string, context: Record<string, unknown> = {}): void {
   const entry = {
     ...context,
     timestamp: new Date().toISOString(),
