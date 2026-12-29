@@ -332,6 +332,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Automatische Sammlung von Erkundungsdaten während einer Reise ist nur mit geeigneter Sensor- und Forschungsausrüstung möglich.
 - **Beschlossen:** Wird während einer Reise eine Gefahr entdeckt, hält das Schiff automatisch an und wartet auf eine Entscheidung des Spielers.
 - **Beschlossen:** Erkundungsdaten aus laufenden Reisen sind abhängig von ihrer Qualität und Art handelbar.
+- **Beschlossen:** Bei Erreichen eines Reiseziels beendet das Schiff die Reise und wartet auf weitere Anweisungen.
+- **Beschlossen:** Eine erfolgreiche Ankunft wird unmittelbar im Spiel angezeigt und zusätzlich im Reiseprotokoll dokumentiert.
+- **Beschlossen:** Ist das ursprüngliche Reiseziel nicht mehr verfügbar, hält das Schiff an und wartet auf eine Spielerentscheidung.
+- **Beschlossen:** Nach einer Ankunft wird keine Anschlussreise automatisch gestartet; jede neue Reise muss manuell gestartet werden.
+- **Beschlossen:** Nach Reiseabschluss übernimmt das Spiel automatisch sinnvolle Reiseeinstellungen für die nächste Reise.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -366,6 +371,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Automatische Sammlung von Erkundungsdaten nur mit geeigneter Sensor- und Forschungsausrüstung ermöglichen.
 - [ ] Bei während der Reise entdeckten Gefahren automatisch anhalten und eine Spielerentscheidung abwarten.
 - [ ] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
+- [ ] Bei Erreichen des Reiseziels die Reise beenden und das Schiff auf weitere Anweisungen warten lassen.
+- [ ] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren.
+- [ ] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
+- [ ] Anschlussreisen nur nach manuellem Start durch den Spieler ausführen.
+- [ ] Nach Reiseabschluss automatisch sinnvolle Reiseeinstellungen für die nächste Reise übernehmen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1285,4 +1295,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - **2026-12-29 – Reiseereignisse und Begegnungen konkretisiert:** Zufällige Reiseereignisse richten sich nach Strecke, Reisezeit, Region und Gefahrenstufe. Ungefährliche Begegnungen laufen automatisch ohne Unterbrechung ab; bei gefährlichen Begegnungen hält das Schiff für eine Spielerentscheidung an. Bei interessanten Entdeckungen hält es ebenfalls an und wartet auf eine Entscheidung über Besuch oder Untersuchung. Nach Reiseabschluss wird ein vollständiges Reiseprotokoll mit allen Ereignissen bereitgestellt.
 - **2026-12-29 – Erkundung während laufender Reisen festgelegt:** Automatische Umgebungsscans richten sich nach Schiffsausrüstung und verfügbaren Ressourcen. Die Behandlung neu entdeckter Orte hängt von Entdeckungstyp und Schiffsausrüstung ab. Automatische Erkundungsdatensammlung setzt geeignete Sensor- und Forschungsausrüstung voraus. Bei entdeckten Gefahren hält das Schiff an und wartet auf eine Spielerentscheidung. Erkundungsdaten sind abhängig von Qualität und Art handelbar.
+- **2026-12-29 – Reiseabschluss und Ankunft festgelegt:** Bei Erreichen eines Reiseziels beendet das Schiff die Reise und wartet auf weitere Anweisungen. Erfolgreiche Ankünfte werden unmittelbar im Spiel angezeigt und im Reiseprotokoll dokumentiert. Ist das Ziel nicht mehr verfügbar, hält das Schiff für eine Spielerentscheidung an. Anschlussreisen müssen manuell gestartet werden. Nach Reiseabschluss übernimmt das Spiel automatisch sinnvolle Reiseeinstellungen für die nächste Reise.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
