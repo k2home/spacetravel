@@ -8,8 +8,12 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Roadmap](roadmap.md) – verbindliche Produkt- und Technikentscheidungen sowie fachliche Anforderungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)
 
-> **Hinweis:** Das Dashboard wird über GitHub Pages veröffentlicht. Nach dem Merge der Veröffentlichungs-Konfiguration muss GitHub Pages für das Repository auf **GitHub Actions** als Build-/Deploymentquelle eingestellt sein, falls es nicht bereits entsprechend konfiguriert ist. Der Fortschritt wird aktuell lokal im Browser gespeichert und nicht mit GitHub synchronisiert.
+> **Statuspflege:** Die Roadmap ist die fachliche Quelle der Wahrheit. Jede abgeschlossene Umsetzung wird in derselben Änderung sowohl in `roadmap.md` als auch im Dashboard-Quelltext dokumentiert. Browserseitige Filter und lokale Ansichten werden nicht nach GitHub synchronisiert.
 
 ## Entwicklungsprinzip
 
 Die Umsetzung erfolgt in kleinen, überprüfbaren Arbeitspaketen. Ein Arbeitspaket gilt erst nach Implementierung, automatisierten Tests, Review und Dokumentation als abgeschlossen.
+
+## Entwicklung
+
+Voraussetzungen, lokale Befehle und Pull-Request-Regeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die Repository-Struktur ist unter [docs/architecture/repository-structure.md](docs/architecture/repository-structure.md) dokumentiert. Der gemeinsame Qualitätslauf ist `npm run check`.
