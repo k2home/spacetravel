@@ -1303,7 +1303,6 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
 - [ ] Konkrete Deployment-/Hosting-Architektur (Linuxserver ist festgelegt; Containerisierung, Prozessverwaltung und mögliche spätere Serveraufteilung bleiben offen).
-- [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell innerhalb des beschlossenen 3D-Koordinatenmodells.
 - [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
@@ -1532,4 +1531,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Räumliches Galaxie- und Sektormodell festgelegt (Runde 106):** Kartesische X-/Y-/Z-Koordinaten mit dem galaktischen Zentrum als Ursprung, regelmäßige würfelförmige 3D-Sektoren gleicher Größe und eine 2D-Draufsicht mit visueller Projektion der Z-Höhe.
 - **2026-12-29 – Erstentdecker-Definition bereinigt:** Die Definition eines zuvor „bevölkerten“ Systems ist bereits festgelegt: Für die Erstentdecker-Auszeichnung muss zuvor keine dauerhafte NPC- oder Fraktionspräsenz bestanden haben. Der redundante offene Eintrag wurde entfernt.
 - **2026-12-29 – 2D-Projektion der Galaxie festgelegt (Runde 107):** Die X-/Y-Koordinaten bestimmen die Grundposition auf der Sternenkarte; die Z-Höhe wird durch eine zusätzliche Verschiebung in fester Richtung als schräge Projektion sichtbar.
+- **2026-12-29 – Räumliches Koordinatenmodell als geklärt markiert:** Kartesisches X-/Y-/Z-System, galaktischer Ursprung, regelmäßige würfelförmige Sektoren und schräge 2D-Projektion sind durch die Runden 106 und 107 festgelegt. Der entsprechende offene Koordinatenpunkt wurde entfernt; konkrete Sektorgrößen und Dichteparameter bleiben separat offen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
