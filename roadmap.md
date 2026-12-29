@@ -165,10 +165,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Einheitliche Skripte für Entwicklung, Build und Test bereitstellen; ein ausführbarer Startbefehl folgt mit der Serverlaufzeit in Phase 2.
 - [x] Lokale Entwicklungsumgebung reproduzierbar machen (versioniertes Lockfile; reproduzierbare Installation mit `npm ci` in CI erfolgreich nachgewiesen).
 - [x] Beispielkonfiguration ohne Secrets bereitstellen.
-- [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage vorhanden; Laufzeitvalidierung folgt mit dem Backend).
+- [x] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren.
 - [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten (vollständiger CI-Lauf auf dem Phase-1-Stand erfolgreich).
 - [x] Branch-, Commit- und Review-Konventionen dokumentieren.
-- [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Implementierung folgt mit dem Server-Grundsystem).
+- [x] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen.
 - [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot aktiv; CI prüft das unveränderte Lockfile mit `npm audit --audit-level=high`; Updates erfolgen separat per Pull Request).
 - [x] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
 
@@ -182,16 +182,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Konfigurationsvalidierung beim Start implementieren.
 - [x] Modulregistrierung und Abhängigkeitsverwaltung definieren.
 - [x] Zentrale Fehlerbehandlung und einheitliches API-Fehlerformat einführen.
-- [ ] Authentifizierungs- und Autorisierungsmiddleware bereitstellen.
-- [ ] Request-/Command-Validierung zentral und konsistent gestalten.
+- [x] Authentifizierungs- und Autorisierungsmiddleware bereitstellen.
+- [x] Request-/Command-Validierung zentral und konsistent gestalten.
 - [x] Health- und Readiness-Endpunkte bereitstellen.
 - [x] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen.
 - [x] Scheduler für zeitbasierte Spielprozesse bereitstellen.
 - **Beschlossen:** Zeitbasierte Offline-Aufträge laufen unbegrenzt weiter, solange alle Voraussetzungen erfüllt sind. Es gibt kein pauschales Laufzeitlimit; tatsächliche Ressourcen-, Lager-, Treibstoff-, Wartungs- und Kapazitätsgrenzen gelten weiterhin.
-- [ ] Serverzeit als maßgebliche Zeitquelle definieren.
-- [ ] Idempotenzmechanismus für kritische Commands bereitstellen.
-- [ ] Rate Limits und Schutz vor Ressourcenmissbrauch implementieren.
-- [ ] Auditierbare Ereignisse für administrative und wirtschaftliche Aktionen vorsehen.
+- [x] Serverzeit als maßgebliche Zeitquelle definieren.
+- [x] Idempotenzmechanismus für kritische Commands bereitstellen.
+- [x] Rate Limits und Schutz vor Ressourcenmissbrauch implementieren.
+- [x] Auditierbare Ereignisse für administrative und wirtschaftliche Aktionen vorsehen.
 
 **Vorher verstehen:** Abschnitte 2, 3, 5, 6 und 18.
 
