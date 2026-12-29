@@ -647,8 +647,17 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Kooperation umfasst gemeinsame Expeditionen, Flottenoperationen, Forschungsprojekte und Großbauprojekte.
 - **Beschlossen:** Gemeinsame Crew-Infrastruktur kann Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen umfassen, zusätzlich zu gemeinsamen Schiffen, Basen, Stationen und Lagern.
 - **Beschlossen:** Gemeinsame Crew-Ressourcen und Infrastruktur bestehen neben persönlichen Vermögenswerten und Besitzständen.
+- **Beschlossen:** Crew-Schiffe dürfen ausschließlich von Mitgliedern gesteuert und genutzt werden, die dafür eine entsprechende individuelle Berechtigung besitzen.
+- **Beschlossen:** Kauf und Verkauf von Crew-Schiffen ist Mitgliedern mit der dafür vorgesehenen Berechtigung erlaubt.
+- **Beschlossen:** Crew-Schiffe bleiben grundsätzlich gemeinschaftlich verfügbar. Berechtigte Mitglieder können sie nutzen, ohne dass sie dauerhaft einzelnen Mitgliedern zugewiesen werden müssen.
+- **Beschlossen:** Flotten dürfen von Mitgliedern zusammengestellt und verändert werden, wenn sie über die entsprechende Berechtigung verfügen.
+- **Beschlossen:** Verlässt ein Mitglied die Crew oder wird es ausgeschlossen, wird ein von ihm gerade gesteuertes Crew-Schiff sofort automatisch an die Crew zurückgegeben und steht anschließend wieder dem berechtigten Crew-Pool zur Verfügung.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
-- [ ] Zugriff auf gemeinsame Crew-Schiffe und das Erteilen von Aufträgen ist auf die Crew-Leitung und ausdrücklich berechtigte Ränge beschränkt.
+- [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
+- [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
+- [ ] Crew-Schiffe als gemeinschaftlich verfügbaren Bestand verwalten; keine dauerhafte persönliche Zuweisung voraussetzen.
+- [ ] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
+- [ ] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [ ] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
 - [ ] Einzelne Crew-Berechtigungen je Funktion (u. a. Schiffe, Lager, Geld, Gebäude, Forschung und Personal) konfigurierbar machen.
 - [ ] Zusätzliche Rollen unabhängig von Rängen unterstützen und mit Rangrechten kombinieren.
@@ -898,6 +907,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Schiffe und Flottenverwaltung festgelegt:** Steuerung/Nutzung sowie Kauf/Verkauf von Crew-Schiffen und Flottenverwaltung setzen jeweils individuelle Berechtigungen voraus. Crew-Schiffe bleiben gemeinschaftlich verfügbar und werden nicht dauerhaft einzelnen Mitgliedern zugewiesen. Beim Austritt oder Ausschluss wird ein gerade gesteuertes Crew-Schiff sofort automatisch an die Crew zurückgegeben.
 
 - **2026-12-29 – Crew-Austritt und Ausschluss präzisiert:** Freiwilliger Austritt ist jederzeit ohne Einschränkungen möglich; übernommene Crew-Aufgaben und -Aufträge werden sofort abgebrochen. Persönliche Vermögenswerte an Crew-Standorten werden automatisch an einen sicheren persönlichen Lagerort übertragen. Ausschlüsse werden unmittelbar durch eine berechtigte Person wirksam; ein Wiedereintritt ist jederzeit über eine neue Einladung möglich.
 
