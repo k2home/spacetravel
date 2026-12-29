@@ -147,7 +147,7 @@ export class AccountService {
     const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_MS);
     await executor`
       INSERT INTO account_sessions (id, account_id, token_hash, csrf_hash, created_at, last_seen_at, expires_at)
-      VALUES (${randomUUID()}::uuid, ${accountId}::uuid, ${tokenHash(sessionToken)}, ${tokenHash(csrfToken)}, ${now}, ${now}, ${expiresAt})
+      VALUES (${randomUUID()}::uuid, ${accountId}::uuid, ${tokenHash(sessionToken)}, ${tokenHash(csrfToken)}, ${now.toISOString()}, ${now.toISOString()}, ${expiresAt.toISOString()})
     `;
     return {
       sessionToken,
@@ -178,10 +178,10 @@ export class AccountService {
     const token = randomToken();
     const expiresAt = new Date(this.clock.now().getTime() + INVITE_LIFETIME_MS);
     await this.sql.begin(async (tx) => {
-      await tx`UPDATE account_invites SET revoked_at = ${this.clock.now()} WHERE lower(email) = ${email} AND used_at IS NULL AND revoked_at IS NULL`;
+      await tx`UPDATE account_invites SET revoked_at = ${this.clock.now().toISOString()} WHERE lower(email) = ${email} AND used_at IS NULL AND revoked_at IS NULL`;
       await tx`
         INSERT INTO account_invites (id, email, role, token_hash, created_by, created_at, expires_at)
-        VALUES (${randomUUID()}::uuid, ${email}, ${role}, ${tokenHash(token)}, ${createdBy}::uuid, ${this.clock.now()}, ${expiresAt})
+        VALUES (${randomUUID()}::uuid, ${email}, ${role}, ${tokenHash(token)}, ${createdBy}::uuid, ${this.clock.now().toISOString()}, ${expiresAt.toISOString()})
       `;
     });
     const url = new URL("/invite/accept", this.publicAppUrl);
@@ -190,7 +190,7 @@ export class AccountService {
       await this.mailer.sendInvite({ to: email, url: url.toString(), expiresAt });
     } catch (error) {
       await this
-        .sql`UPDATE account_invites SET revoked_at = ${this.clock.now()} WHERE token_hash = ${tokenHash(token)} AND used_at IS NULL`;
+        .sql`UPDATE account_invites SET revoked_at = ${this.clock.now().toISOString()} WHERE token_hash = ${tokenHash(token)} AND used_at IS NULL`;
       throw error;
     }
     await this.audit.record(
@@ -236,10 +236,10 @@ export class AccountService {
         accountId = randomUUID();
         await tx`
         INSERT INTO accounts (id, email, player_name, password_hash, status, created_at, updated_at, email_verified_at)
-        VALUES (${accountId}::uuid, ${email}, ${playerName}, ${passwordHash}, 'active', ${this.clock.now()}, ${this.clock.now()}, ${this.clock.now()})
+        VALUES (${accountId}::uuid, ${email}, ${playerName}, ${passwordHash}, 'active', ${this.clock.now().toISOString()}, ${this.clock.now().toISOString()}, ${this.clock.now().toISOString()})
       `;
         await tx`INSERT INTO account_roles (account_id, role) VALUES (${accountId}::uuid, ${invite.role as string})`;
-        await tx`UPDATE account_invites SET used_at = ${this.clock.now()} WHERE id = ${invite.id}::uuid`;
+        await tx`UPDATE account_invites SET used_at = ${this.clock.now().toISOString()} WHERE id = ${invite.id}::uuid`;
         return this.createSession(tx as unknown as Sql, accountId);
       });
     } catch (error) {
@@ -312,7 +312,7 @@ export class AccountService {
             accepted = updated.length === 1;
           } else {
             const recovery = await tx`
-            UPDATE account_recovery_codes SET used_at = ${this.clock.now()}
+            UPDATE account_recovery_codes SET used_at = ${this.clock.now().toISOString()}
             WHERE account_id = ${account.id}::uuid
               AND code_hash = ${tokenHash(totpCode.toUpperCase())}
               AND used_at IS NULL
@@ -364,12 +364,12 @@ export class AccountService {
       lastSeen.getTime() + SESSION_IDLE_MS <= now.getTime()
     ) {
       await this
-        .sql`UPDATE account_sessions SET revoked_at = ${now} WHERE id = ${session.id}::uuid AND revoked_at IS NULL`;
+        .sql`UPDATE account_sessions SET revoked_at = ${now.toISOString()} WHERE id = ${session.id}::uuid AND revoked_at IS NULL`;
       return null;
     }
     if (lastSeen.getTime() + SESSION_TOUCH_MS <= now.getTime()) {
       await this
-        .sql`UPDATE account_sessions SET last_seen_at = ${now} WHERE id = ${session.id}::uuid AND revoked_at IS NULL`;
+        .sql`UPDATE account_sessions SET last_seen_at = ${now.toISOString()} WHERE id = ${session.id}::uuid AND revoked_at IS NULL`;
     }
     const roles = roleList(
       await this.sql`SELECT role FROM account_roles WHERE account_id = ${session.account_id}::uuid`,
@@ -391,7 +391,7 @@ export class AccountService {
 
   async logout(sessionToken: string, accountId: string): Promise<void> {
     await this
-      .sql`UPDATE account_sessions SET revoked_at = ${this.clock.now()} WHERE token_hash = ${tokenHash(sessionToken)} AND account_id = ${accountId}::uuid AND revoked_at IS NULL`;
+      .sql`UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()} WHERE token_hash = ${tokenHash(sessionToken)} AND account_id = ${accountId}::uuid AND revoked_at IS NULL`;
     await this.audit.record(accountId, "account.logout", "account", accountId, {});
   }
 
@@ -403,7 +403,7 @@ export class AccountService {
     const playerName = validatePlayerName(name);
     try {
       await this
-        .sql`UPDATE accounts SET player_name = ${playerName}, updated_at = ${this.clock.now()} WHERE id = ${accountId}::uuid`;
+        .sql`UPDATE accounts SET player_name = ${playerName}, updated_at = ${this.clock.now().toISOString()} WHERE id = ${accountId}::uuid`;
     } catch (error) {
       if (
         typeof error === "object" &&
@@ -424,7 +424,7 @@ export class AccountService {
   ): Promise<Array<{ id: string; createdAt: Date; lastSeenAt: Date; expiresAt: Date }>> {
     const rows = await this.sql`
       SELECT id, created_at, last_seen_at, expires_at FROM account_sessions
-      WHERE account_id = ${accountId}::uuid AND revoked_at IS NULL AND expires_at > ${this.clock.now()}
+      WHERE account_id = ${accountId}::uuid AND revoked_at IS NULL AND expires_at > ${this.clock.now().toISOString()}
       ORDER BY last_seen_at DESC
     `;
     return rows.map((row) => ({
@@ -437,7 +437,7 @@ export class AccountService {
 
   async revokeSession(accountId: string, sessionId: string): Promise<void> {
     const rows = await this.sql`
-      UPDATE account_sessions SET revoked_at = ${this.clock.now()}
+      UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()}
       WHERE id = ${sessionId}::uuid AND account_id = ${accountId}::uuid AND revoked_at IS NULL
       RETURNING id
     `;
@@ -459,10 +459,10 @@ export class AccountService {
     const token = randomToken();
     const expiresAt = new Date(this.clock.now().getTime() + RESET_LIFETIME_MS);
     await this.sql.begin(async (tx) => {
-      await tx`UPDATE password_reset_tokens SET used_at = ${this.clock.now()} WHERE account_id = ${account.id}::uuid AND used_at IS NULL`;
+      await tx`UPDATE password_reset_tokens SET used_at = ${this.clock.now().toISOString()} WHERE account_id = ${account.id}::uuid AND used_at IS NULL`;
       await tx`
         INSERT INTO password_reset_tokens (id, account_id, token_hash, created_at, expires_at)
-        VALUES (${randomUUID()}::uuid, ${account.id}::uuid, ${tokenHash(token)}, ${this.clock.now()}, ${expiresAt})
+        VALUES (${randomUUID()}::uuid, ${account.id}::uuid, ${tokenHash(token)}, ${this.clock.now().toISOString()}, ${expiresAt.toISOString()})
       `;
     });
     const url = new URL("/password/reset", this.publicAppUrl);
@@ -471,7 +471,7 @@ export class AccountService {
       await this.mailer.sendPasswordReset({ to: email, url: url.toString(), expiresAt });
     } catch (error) {
       await this
-        .sql`UPDATE password_reset_tokens SET used_at = ${this.clock.now()} WHERE token_hash = ${tokenHash(token)} AND used_at IS NULL`;
+        .sql`UPDATE password_reset_tokens SET used_at = ${this.clock.now().toISOString()} WHERE token_hash = ${tokenHash(token)} AND used_at IS NULL`;
       throw error;
     }
     await this.audit.record(
@@ -494,9 +494,9 @@ export class AccountService {
       if (!reset || reset.used_at || new Date(reset.expires_at as string) <= this.clock.now()) {
         throw new AppError("Reset link is invalid or expired", 400, "INVALID_RESET_TOKEN");
       }
-      await tx`UPDATE accounts SET password_hash = ${passwordHash}, updated_at = ${this.clock.now()} WHERE id = ${reset.account_id}::uuid`;
-      await tx`UPDATE password_reset_tokens SET used_at = ${this.clock.now()} WHERE id = ${reset.id}::uuid`;
-      await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now()} WHERE account_id = ${reset.account_id}::uuid AND revoked_at IS NULL`;
+      await tx`UPDATE accounts SET password_hash = ${passwordHash}, updated_at = ${this.clock.now().toISOString()} WHERE id = ${reset.account_id}::uuid`;
+      await tx`UPDATE password_reset_tokens SET used_at = ${this.clock.now().toISOString()} WHERE id = ${reset.id}::uuid`;
+      await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()} WHERE account_id = ${reset.account_id}::uuid AND revoked_at IS NULL`;
       return reset.account_id as string;
     });
     await this.audit.record(
@@ -556,12 +556,12 @@ export class AccountService {
     const recoveryCodes = Array.from({ length: 10 }, () => randomToken(8).toUpperCase());
     await this.sql.begin(async (tx) => {
       const updated =
-        await tx`UPDATE accounts SET totp_enabled_at = ${this.clock.now()}, last_totp_step = ${step} WHERE id = ${accountId}::uuid AND totp_secret_encrypted = ${account.totp_secret_encrypted} AND totp_enabled_at IS NULL RETURNING id`;
+        await tx`UPDATE accounts SET totp_enabled_at = ${this.clock.now().toISOString()}, last_totp_step = ${step} WHERE id = ${accountId}::uuid AND totp_secret_encrypted = ${account.totp_secret_encrypted} AND totp_enabled_at IS NULL RETURNING id`;
       if (updated.length !== 1)
         throw new AppError("Two-factor setup changed; try again", 409, "TOTP_STATE_CONFLICT");
       await tx`DELETE FROM account_recovery_codes WHERE account_id = ${accountId}::uuid`;
       for (const codeValue of recoveryCodes) {
-        await tx`INSERT INTO account_recovery_codes (account_id, code_hash, created_at) VALUES (${accountId}::uuid, ${tokenHash(codeValue)}, ${this.clock.now()})`;
+        await tx`INSERT INTO account_recovery_codes (account_id, code_hash, created_at) VALUES (${accountId}::uuid, ${tokenHash(codeValue)}, ${this.clock.now().toISOString()})`;
       }
     });
     await this.audit.record(accountId, "account.2fa.enabled", "account", accountId, {});
@@ -609,10 +609,10 @@ export class AccountService {
       );
     await this.sql.begin(async (tx) => {
       const rows =
-        await tx`UPDATE accounts SET status = ${status}, updated_at = ${this.clock.now()} WHERE id = ${targetId}::uuid RETURNING id`;
+        await tx`UPDATE accounts SET status = ${status}, updated_at = ${this.clock.now().toISOString()} WHERE id = ${targetId}::uuid RETURNING id`;
       if (rows.length === 0) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
       if (status !== "active")
-        await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now()} WHERE account_id = ${targetId}::uuid AND revoked_at IS NULL`;
+        await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()} WHERE account_id = ${targetId}::uuid AND revoked_at IS NULL`;
     });
     await this.audit.record(actorId, "account.status.changed", "account", targetId, { status });
   }
