@@ -300,8 +300,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Der Wechsel zwischen Galaxie-, Sektor-, System- und lokaler Kartenebene wird durch eine Kombination aus Zoom, direkter Auswahl auf der Karte und einer separaten Ebenenauswahl unterstützt.
 
 - **Beschlossen:** Routenplanung berücksichtigt geometrische Entfernung, Schiffsleistung, Treibstoff sowie Gefahrenzonen, Hindernisse und besondere Raumgebiete; Spieler sollen möglichst frei Routen planen können.
+- **Beschlossen:** Als Reiseziele können alle bekannten Orte einschließlich lokaler Landezonen ausgewählt werden.
+- **Beschlossen:** Die Routenplanung zeigt mehrere mögliche Routen mit unterschiedlichen Eigenschaften an.
+- **Beschlossen:** Spieler können eine Route manuell über beliebig viele Zwischenziele festlegen.
+- **Beschlossen:** Ist ein Ziel nicht direkt erreichbar, sucht das Spiel automatisch eine Route über erreichbare Zwischenstationen.
+- **Beschlossen:** Vor Reisebeginn wird eine vollständige Vorschau aller bekannten Reiseinformationen angezeigt. Welche Informationen dabei sichtbar und wie detailliert sie sind, hängt von den Upgrades des Schiffcomputers ab.
+- **Beschlossen:** Routenberechnungen und deren Genauigkeit/Detailgrad hängen von den Upgrades des Navigationssystems ab.
+- **Beschlossen:** Ändern sich während der Planung oder vor Reisebeginn relevante Bedingungen, wird die Route immer automatisch neu berechnet.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
+- [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
+- [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen.
+- [ ] Manuelle Routen mit beliebig vielen Zwischenzielen unterstützen.
+- [ ] Automatische Routensuche über erreichbare Zwischenstationen für nicht direkt erreichbare Ziele implementieren.
+- [ ] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
+- [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
+- [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1214,5 +1228,6 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Mitteilungen präzisiert:** Der Crew-Chat und das bestehende Entscheidungsprotokoll reichen aus; ein zusätzlicher Mitteilungsbereich, Lesebestätigungen, Kategorien und gezielte Empfängergruppen sind nicht vorgesehen. Offizielle Mitteilungen richten sich an die gesamte Crew und bleiben nach Veröffentlichung unverändert und dauerhaft bestehen.
 - **2026-12-29 – Kontoschutz und Accountlöschung festgelegt:** Optionale Zwei-Faktor-Authentifizierung für alle Spieler; inaktive Accounts bleiben unbegrenzt bestehen. Spieler können ihren Account jederzeit nach ausdrücklicher Bestätigung löschen lassen; dabei werden sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig gelöscht. Eine eigene Kontodaten-Ansicht oder Exportfunktion ist nicht vorgesehen.
 - **2026-12-29 – Sternkarte und Kartenebenen konkretisiert:** Alle für den jeweiligen Zoom vorgesehenen verfügbaren Informationen werden ohne zusätzliche Spielerfilter angezeigt; unerforschte Bereiche zeigen grobe, durch Erkundung vervollständigte Informationen; Systemdetails passen sich an die Bildschirmgröße an und umfassen alle bekannten Handels-, NPC- und Erkundungsdaten; Ebenenwechsel erfolgt über Zoom, Kartenauswahl und separate Ebenenauswahl.
+- **2026-12-29 – Routenplanung und Reiseziele präzisiert:** Alle bekannten Orte einschließlich lokaler Landezonen sind als Ziele auswählbar; die Planung bietet mehrere Routenalternativen und beliebig viele manuelle Zwischenziele. Nicht direkt erreichbare Ziele werden automatisch über erreichbare Zwischenstationen geroutet. Vor Reisebeginn gibt es eine vollständige, durch Schiffcomputer-Upgrades in Umfang und Detailtiefe bestimmte Informationsvorschau. Die Qualität der Routenberechnungen richtet sich nach Navigationssystem-Upgrades; relevante Änderungen lösen stets eine automatische Neuberechnung aus.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
