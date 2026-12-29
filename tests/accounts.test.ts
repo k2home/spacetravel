@@ -64,7 +64,7 @@ integration("Phase 4 account and session flows", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        email: "phase4-admin-" + "not-used",
+        email: "phase4-missing@example.invalid",
         password: "Admin-Password-For-Phase4-Only!",
       }),
     });

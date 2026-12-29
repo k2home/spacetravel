@@ -93,7 +93,7 @@ export const accountRoles = pgTable(
   {
     accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
     role: text("role").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.accountId, table.role] })],
 );

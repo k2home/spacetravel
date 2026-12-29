@@ -144,7 +144,7 @@ export function registerAccountRoutes(
     }));
     const result = await service.issueInvite(input.email, input.role, context.principal!.subject);
     send(context.response, 202, { status: "invitation_sent", expiresAt: result.expiresAt });
-  }, [authenticated, requirePermission("invite:create")]);
+  }, [authenticated, credentialRateLimit, requirePermission("invite:create")]);
 
   router.add("GET", "/api/account/me", async ({ response, principal }) => {
     send(response, 200, { account: await service.getProfile(principal!.subject) });
@@ -180,7 +180,7 @@ export function registerAccountRoutes(
     })));
     const recoveryCodes = await service.enableTotp(context.principal!.subject, input.code);
     send(context.response, 200, { status: "enabled", recoveryCodes });
-  }, [authenticated, requirePermission("profile:write")]);
+  }, [authenticated, credentialRateLimit, requirePermission("profile:write")]);
 
   router.add("POST", "/api/account/2fa/disable", async (context) => {
     const input = await readBody(context, objectSchema((value) => ({
@@ -189,7 +189,7 @@ export function registerAccountRoutes(
     })));
     await service.disableTotp(context.principal!.subject, input.password, input.code);
     send(context.response, 200, { status: "disabled" });
-  }, [authenticated, requirePermission("profile:write")]);
+  }, [authenticated, credentialRateLimit, requirePermission("profile:write")]);
 
   router.add("PATCH", "/api/admin/accounts/status", async (context) => {
     const input = await readBody(context, objectSchema((value) => {
