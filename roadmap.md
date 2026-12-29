@@ -535,7 +535,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Tutorial-Fortschritt ist optional und hat keinen Einfluss auf Spielinhalte oder Spielfortschritt.
 - [ ] Hauptmenü und Spielnavigation implementieren.
 - **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
-- **Beschlossen:** Benachrichtigungen decken wichtige Ereignisse und abgeschlossene Aktionen in den Bereichen Reisen, Produktion, Handel, Crew und galaktische Ereignisse ab.
+- **Beschlossen:** Automatische Benachrichtigungen werden ausschließlich für besonders wichtige Ereignisse ausgelöst; weniger wichtige Vorgänge lösen keine Benachrichtigung aus.
+- **Beschlossen:** Benachrichtigungen zu besonders wichtigen Ereignissen werden auch während der Offline-Zeit vollständig gesammelt und dem Spieler beim nächsten Login nachträglich zugestellt.
+- **Beschlossen:** Benachrichtigungen erscheinen ausschließlich im persönlichen Benachrichtigungszentrum; zusätzliche Einblendungen oder Pop-ups während des Spiels sind nicht vorgesehen.
+- **Beschlossen:** Gelesen-Markieren und Archivieren durch den Spieler sind nicht vorgesehen; Status und Verwaltung der Benachrichtigungen erfolgen automatisch durch das Spielsystem.
+- **Beschlossen:** Die Aufbewahrungsdauer und automatische Löschung von Benachrichtigungen richten sich nach der jeweiligen Art der Benachrichtigung.
 - **Beschlossen:** Galaktische und regionale Ereignisse erhalten eine zentrale Übersicht; betroffene Orte werden zusätzlich direkt auf der Sternenkarte markiert.
 - **Beschlossen:** Es gibt keine gesonderte Chronik oder historische Ereignisübersicht.
 - **Beschlossen:** Übersichten zeigen kompakte Informationen; weiterführende Details können bei Bedarf aufgeklappt oder geöffnet werden.
@@ -883,6 +887,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Echtzeitübermittlung mit Wiederverbindung und Zustellstatus umsetzen.
 - [ ] Nachrichteninhalte sicher rendern und XSS verhindern.
 - [ ] Benachrichtigungen für relevante soziale Ereignisse bereitstellen.
+- [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
+- [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern.
+- [ ] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
+- [ ] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten.
+- [ ] Aufbewahrungs- und Löschfristen abhängig von der Benachrichtigungsart automatisch anwenden.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6, 16 und 18.
 
@@ -1195,4 +1204,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Kalender und gemeinsame Terminplanung festgelegt:** Jede Crew erhält einen für alle Mitglieder sichtbaren Kalender mit automatisch erkannten und manuell erstellten Terminen. Erstellung und Bearbeitung sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Mitglieder können je Termin freiwillig zu- oder absagen; betroffene Mitglieder erhalten automatische Erinnerungen.
 - **2026-12-29 – Crew-Mitteilungen präzisiert:** Der Crew-Chat und das bestehende Entscheidungsprotokoll reichen aus; ein zusätzlicher Mitteilungsbereich, Lesebestätigungen, Kategorien und gezielte Empfängergruppen sind nicht vorgesehen. Offizielle Mitteilungen richten sich an die gesamte Crew und bleiben nach Veröffentlichung unverändert und dauerhaft bestehen.
 - **2026-12-29 – Kontoschutz und Accountlöschung festgelegt:** Optionale Zwei-Faktor-Authentifizierung für alle Spieler; inaktive Accounts bleiben unbegrenzt bestehen. Spieler können ihren Account jederzeit nach ausdrücklicher Bestätigung löschen lassen; dabei werden sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig gelöscht. Eine eigene Kontodaten-Ansicht oder Exportfunktion ist nicht vorgesehen.
+- **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
