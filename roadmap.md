@@ -112,7 +112,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 
 ## 2. Architektur- und Technologieentscheidungen
 
-Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer Monolith; React mit PixiJS für den Browserclient; PostgreSQL mit Drizzle als Datenbank und Datenzugriffsschicht. Die konkrete Betriebs-/Deployment-Architektur bleibt offen. Weitere Detailtechnologien (z. B. Backend-Framework, Build-System, WebSocket-Bibliothek, Validierungsbibliothek und Cache) werden separat anhand des Repository-Zustands entschieden.
+Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer Monolith; React mit PixiJS für den Browserclient; PostgreSQL mit Drizzle als Datenbank und Datenzugriffsschicht. Die konkrete Betriebs-/Deployment-Architektur bleibt offen. Fastify ist als Backend-Framework, Vite als Build-System des React-Clients sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse festgelegt. Weitere ergänzende Bibliotheken werden anhand des Repository-Zustands und konkreter Anforderungen entschieden.
 
 ### 2.1 Architekturprinzipien
 
@@ -134,9 +134,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** React für die Browseroberfläche und PixiJS für Sternkarten und spezialisierte 2D-Grafik.
 - **Beschlossen:** PostgreSQL als persistente Datenbank und Drizzle als Datenzugriffsschicht/ORM.
 - **Beschlossen:** Linuxserver als Zielplattform für den Spielserver.
-- [ ] Konkretes Frontend-Build-System und UI-/Styling-/Datenabgleich-Bibliotheken festlegen.
+- [x] Frontend-Build-System festlegen: Vite.
 - [x] Backend-Laufzeitdetails und Framework festlegen.
-- [ ] Echtzeitkommunikation und Transportprotokoll festlegen.
+- [x] Echtzeitkommunikation festlegen: REST für reguläre Anfragen und WebSocket für Echtzeitereignisse.
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
 - [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
@@ -1298,8 +1298,6 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
-- [ ] Konkretes Backend-Framework, Frontend-Build-System und ergänzende Clientbibliotheken.
-- [ ] Echtzeitprotokoll und Verbindungsmodell.
 - [ ] Konkrete Deployment-/Hosting-Architektur (Linuxserver ist festgelegt; Containerisierung, Prozessverwaltung und mögliche spätere Serveraufteilung bleiben offen).
 - [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell innerhalb des beschlossenen 3D-Koordinatenmodells.
 - [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
