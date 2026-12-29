@@ -692,6 +692,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Kosten gemeinsamer Verteidigungsmaßnahmen werden automatisch vollständig aus der Crew-Kasse bezahlt.
 - **Beschlossen:** Die Crew reagiert auf Angriffe und erkannte Gefahren automatisch anhand festgelegter Verteidigungsregeln.
 - **Beschlossen:** Verlässt ein für gemeinsame Verteidigungsaufträge verantwortliches Mitglied die Crew oder wird es ausgeschlossen, laufen die Aufträge unverändert weiter und gehen in die Verantwortung der Crew über.
+- **Beschlossen:** Detaillierte Übersichten über Crew-Vermögen und Finanzen sind ausschließlich für Mitglieder mit entsprechender individueller Berechtigung einsehbar.
+- **Beschlossen:** Wirtschaftliche Berichte und Auswertungen über die Crew werden automatisch durch das Spiel erstellt.
+- **Beschlossen:** Die gemeinsame Crew-Vermögensübersicht umfasst sämtliche gemeinsamen Vermögenswerte, einschließlich Personal, Forschung und laufender Projekte.
+- **Beschlossen:** Laufende Kosten und finanzielle Verpflichtungen werden allen Crew-Mitgliedern als Gesamtbetrag angezeigt; detaillierte Aufschlüsselungen sind nur für entsprechend berechtigte Mitglieder sichtbar.
+- **Beschlossen:** Automatische Warnungen bei drohenden finanziellen Engpässen oder hohen Ausgaben werden allen Crew-Mitgliedern angezeigt.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -747,6 +752,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Kosten gemeinsamer Verteidigungsmaßnahmen automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Automatische Reaktionen auf Angriffe und erkannte Gefahren anhand konfigurierbarer Verteidigungsregeln umsetzen.
 - [ ] Gemeinsame Verteidigungsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
+- [ ] Detaillierte Crew-Vermögens- und Finanzübersichten anhand individueller Berechtigungen schützen.
+- [ ] Wirtschaftliche Berichte und Auswertungen über die Crew automatisch generieren.
+- [ ] Sämtliche gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte in einer Crew-Übersicht erfassen.
+- [ ] Gesamtbeträge laufender Kosten und finanzieller Verpflichtungen allen Mitgliedern anzeigen; detaillierte Aufschlüsselungen nur Berechtigten zugänglich machen.
+- [ ] Alle Crew-Mitglieder automatisch vor drohenden finanziellen Engpässen und hohen Ausgaben warnen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -1078,4 +1088,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Kommunikation und interne Organisation präzisiert:** Offizielle Crew-Ankündigungen und Änderungen interner Regeln/organisatorischer Einstellungen sind Mitgliedern mit entsprechender Berechtigung vorbehalten; berechtigte Mitglieder können wichtige Chatnachrichten anheften. Wichtige organisatorische Entscheidungen werden automatisch in einem für alle sichtbaren Crew-Protokoll dokumentiert. Mitglieder können Aufgaben und Erinnerungen für sich selbst sowie mit Zustimmung für andere erstellen.
 - **2026-12-29 – Gemeinsame Crew-Expeditionen und Flotteneinsätze festgelegt:** Start und Zusammenstellung von Schiffen/Besatzungen nur durch entsprechend berechtigte Mitglieder; Teilnahme wird nach Rolle und Verfügbarkeit berücksichtigt und ist zusätzlich freiwillig offen möglich; Kosten trägt vollständig die Crew-Kasse; Belohnungen und Fundgüter werden Crew-Eigentum.
 - **2026-12-29 – Crew-Verteidigung und Sicherheit festgelegt:** Organisation und Verwaltung gemeinsamer Verteidigungsmaßnahmen sowie Verteidigungsflotten nur durch entsprechend berechtigte Mitglieder; Kosten trägt vollständig die Crew-Kasse; Reaktionen auf Gefahren erfolgen automatisch nach festgelegten Verteidigungsregeln; laufende Verteidigungsaufträge bleiben bei Austritt/Ausschluss eines Verantwortlichen bestehen und gehen an die Crew über.
+- **2026-12-29 – Crew-Vermögensübersicht und Finanzberichte festgelegt:** Detaillierte Finanzübersichten nur für Berechtigte; wirtschaftliche Berichte werden automatisch erstellt; die Vermögensübersicht umfasst alle gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte; alle Mitglieder sehen Gesamtkosten und finanzielle Verpflichtungen sowie erhalten automatische Warnungen, während Details nur Berechtigten zugänglich sind.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
