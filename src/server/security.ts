@@ -99,10 +99,7 @@ export function rateLimit(options: RateLimitOptions): Middleware {
 
   return async (context, next) => {
     // Do not trust X-Forwarded-For without an explicit trusted-proxy policy.
-    const key =
-      context.principal?.subject ??
-      context.request.socket.remoteAddress ??
-      "unknown";
+    const key = context.principal?.subject ?? context.request.socket.remoteAddress ?? "unknown";
     const now = clock.nowMs();
     const previous = buckets.get(key) ?? {
       tokens: options.capacity,
@@ -147,27 +144,16 @@ export async function readJsonBody<T>(
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
     throw new Error("maxBytes must be a positive integer");
   }
-  const contentType = request.headers["content-type"]
-    ?.split(";")[0]
-    ?.trim()
-    .toLowerCase();
+  const contentType = request.headers["content-type"]?.split(";")[0]?.trim().toLowerCase();
   if (contentType !== "application/json") {
-    throw new AppError(
-      "Content-Type must be application/json",
-      415,
-      "UNSUPPORTED_MEDIA_TYPE",
-    );
+    throw new AppError("Content-Type must be application/json", 415, "UNSUPPORTED_MEDIA_TYPE");
   }
 
   const rawLength = request.headers["content-length"];
   if (rawLength !== undefined) {
     const declaredLength = Number(rawLength);
     if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
-      throw new AppError(
-        "Invalid Content-Length",
-        400,
-        "INVALID_CONTENT_LENGTH",
-      );
+      throw new AppError("Invalid Content-Length", 400, "INVALID_CONTENT_LENGTH");
     }
     if (declaredLength > maxBytes) {
       throw new AppError("Request body too large", 413, "PAYLOAD_TOO_LARGE");
