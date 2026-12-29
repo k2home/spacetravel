@@ -772,6 +772,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Gegenstände können zwischen Schiff, persönlichem Inventar und Lager sowohl durch direkte Auswahl von Quelle, Ziel und Menge als auch per Drag-and-drop bewegt werden.
 - **Beschlossen:** Lagerbestände werden automatisch sortiert; individuelle Sortier- und Filtermöglichkeiten stehen zusätzlich zur Verfügung.
 - **Beschlossen:** Der verfügbare Lagerplatz wird durch eine Kapazitätsanzeige mit belegtem und freiem Platz dargestellt.
+- **Beschlossen:** Gegenstandsdetails werden über eine Detailoption im Kontextmenü des jeweiligen Gegenstands geöffnet.
+- **Beschlossen:** Gegenstandsdetails zeigen alle verfügbaren Informationen, einschließlich Handelswert, Anforderungen und besonderer Eigenschaften.
+- **Beschlossen:** Mögliche Aktionen für Gegenstände werden über das Kontextmenü am jeweiligen Gegenstand angeboten.
+- **Beschlossen:** Nicht verfügbare Gegenstandsaktionen bleiben sichtbar und werden mit einem Hinweis auf den jeweiligen Grund versehen.
 - **Beschlossen:** Installation und Austausch erfordern eine separate Bestätigung, die Kosten und Auswirkungen ausweist.
 - **Beschlossen:** Änderungen an der Schiffskonfiguration werden sofort nach bestätigtem Einbau oder Austausch wirksam.
 - **Beschlossen:** Module können auch direkt an Bord eines Schiffs installiert oder ausgetauscht werden, sofern passende Werkzeuge und Einrichtungen vorhanden sind.
@@ -1313,6 +1317,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+- **2026-12-29 – Gegenstandsdetails und Inventaraktionen konkretisiert:** Gegenstandsdetails und mögliche Aktionen werden über das jeweilige Kontextmenü aufgerufen. Die Detailansicht enthält alle verfügbaren Angaben einschließlich Handelswert, Anforderungen und besonderer Eigenschaften. Nicht verfügbare Aktionen bleiben sichtbar und erläutern den Grund ihrer Nichtverfügbarkeit.
+
 - **2026-12-29 – Inventar- und Lageroberflächen konkretisiert:** Persönliche Inventare kombinieren Liste und Raster abhängig von Ansicht und Bildschirmgröße. Gegenstände lassen sich per Direktauswahl oder Drag-and-drop zwischen Schiff, persönlichem Inventar und Lagern verschieben. Lager werden automatisch sortiert und bieten individuelle Sortier- und Filtermöglichkeiten; belegter und freier Lagerplatz werden angezeigt.
 
 - **2026-12-29 – Modulumbauten und Einbauorte konkretisiert:** Bestätigte Konfigurationsänderungen werden sofort wirksam. Umbauten sind mit geeigneter Ausstattung auch an Bord möglich; ausgebaute Module werden automatisch im Schiffs- oder Stationslager abgelegt. Einfache Änderungen können unter geeigneten Bedingungen auch während einer Reise erfolgen.
