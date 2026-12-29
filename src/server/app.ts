@@ -1,0 +1,119 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { systemClock } from "./clock.js";
+import type { ServerConfig } from "./config.js";
+import { errorResponse } from "./errors.js";
+import { JobRunner, Scheduler } from "./jobs.js";
+import { ModuleRegistry } from "./modules.js";
+import { HttpRouter } from "./router.js";
+import { rateLimit, type HttpContext } from "./security.js";
+
+export interface Application {
+  server: Server;
+  modules: ModuleRegistry;
+  jobs: JobRunner;
+  scheduler: Scheduler;
+  router: HttpRouter;
+  listen(): Promise<void>;
+  close(): Promise<void>;
+}
+
+function send(response: ServerResponse, status: number, body: unknown): void {
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  response.end(JSON.stringify(body));
+}
+
+export function createApplication(config: ServerConfig): Application {
+  const modules = new ModuleRegistry();
+  const jobs = new JobRunner({
+    concurrency: config.jobConcurrency,
+    retries: 2,
+    retryDelayMs: 250,
+  });
+  const scheduler = new Scheduler();
+  const router = new HttpRouter();
+  const apiRateLimit = rateLimit({
+    capacity: 120,
+    refillPerSecond: 2,
+  });
+  let ready = false;
+
+  const handleRequest = async (
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> => {
+    try {
+      if (request.method === "GET" && request.url === "/health") {
+        send(response, 200, { status: "ok" });
+        return;
+      }
+      if (request.method === "GET" && request.url === "/time") {
+        const now = systemClock.now();
+        send(response, 200, {
+          iso: now.toISOString(),
+          unixMs: now.getTime(),
+        });
+        return;
+      }
+      if (request.method === "GET" && request.url === "/ready") {
+        send(response, ready ? 200 : 503, {
+          status: ready ? "ready" : "not_ready",
+        });
+        return;
+      }
+
+      const context: HttpContext = { request, response };
+      await apiRateLimit(context, () => router.handle(context));
+    } catch (error) {
+      if (response.headersSent) {
+        response.destroy(error instanceof Error ? error : undefined);
+        return;
+      }
+      const result = errorResponse(error);
+      send(response, result.statusCode, result.body);
+    }
+  };
+
+  const server = createServer((request, response) => {
+    void handleRequest(request, response);
+  });
+
+  return {
+    server,
+    modules,
+    jobs,
+    scheduler,
+    router,
+    async listen() {
+      await modules.start();
+      try {
+        await new Promise<void>((resolve, reject) => {
+          server.once("error", reject);
+          server.listen(config.port, config.host, () => {
+            server.off("error", reject);
+            ready = true;
+            resolve();
+          });
+        });
+      } catch (error) {
+        await modules.close();
+        throw error;
+      }
+    },
+    async close() {
+      ready = false;
+      scheduler.close();
+      await new Promise<void>((resolve, reject) => {
+        if (!server.listening) {
+          resolve();
+          return;
+        }
+        server.close((error) => (error ? reject(error) : resolve()));
+      });
+      await jobs.close(config.shutdownTimeoutMs);
+      await modules.close();
+    },
+  };
+}
