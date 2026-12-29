@@ -31,6 +31,8 @@ async function main(): Promise<void> {
     } catch (error) {
       log("error", "Shutdown failed", { error: String(error) });
       process.exitCode = 1;
+    } finally {
+      clearTimeout(timeout);
     }
   };
 
