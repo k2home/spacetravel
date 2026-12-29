@@ -66,9 +66,18 @@ export class GalaxyWorldService {
     const version = persisted ? Number(persisted.generator_version) : CURRENT_GENERATOR_VERSION;
     const sector = this.previewSector(c, version);
     if (persisted && persisted.seed !== sector.seed)
-      throw new AppError("Persisted sector seed does not match configured galaxy seed", 409, "WORLD_SEED_CONFLICT");
+      throw new AppError(
+        "Persisted sector seed does not match configured galaxy seed",
+        409,
+        "WORLD_SEED_CONFLICT",
+      );
     const system = sector.systems.find((s) => s.id === systemId);
-    if (!system) throw new AppError("System does not belong to the requested sector", 404, "WORLD_SYSTEM_NOT_FOUND");
+    if (!system)
+      throw new AppError(
+        "System does not belong to the requested sector",
+        404,
+        "WORLD_SYSTEM_NOT_FOUND",
+      );
     return this.sql.begin(async (tx) => {
       const now = new Date().toISOString();
       await tx.unsafe(
@@ -97,7 +106,11 @@ export class GalaxyWorldService {
         stored.seed !== sector.seed ||
         Number(stored.generator_version) !== sector.generatorVersion
       )
-        throw new AppError("Sector already exists with a different seed or generator version", 409, "WORLD_SEED_CONFLICT");
+        throw new AppError(
+          "Sector already exists with a different seed or generator version",
+          409,
+          "WORLD_SEED_CONFLICT",
+        );
       await tx.unsafe(
         "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(system_id) DO NOTHING",
         [
@@ -121,7 +134,11 @@ export class GalaxyWorldService {
         ss.seed !== system.seed ||
         Number(ss.generator_version) !== system.generatorVersion
       )
-        throw new AppError("System identity conflicts with persisted world data", 409, "WORLD_IDENTITY_CONFLICT");
+        throw new AppError(
+          "System identity conflicts with persisted world data",
+          409,
+          "WORLD_IDENTITY_CONFLICT",
+        );
       const inserted = await tx.unsafe(
         "INSERT INTO system_discoveries(system_id,sector_x,sector_y,sector_z,discoverer_id,discovered_at,first_discoverer) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(system_id) DO NOTHING RETURNING system_id",
         [system.id, c.x, c.y, c.z, discovererId, now, !system.npcPresence],
