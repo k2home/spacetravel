@@ -305,6 +305,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Detailansicht eines Sternsystems passt sich automatisch an die Bildschirmgröße an; die konkrete Darstellung kann je nach verfügbarer Fläche unterschiedlich erfolgen.
 - **Beschlossen:** Die Sternsystem-Detailansicht stellt alle bekannten Informationen bereit, einschließlich Handel, NPC-Aktivitäten und Erkundungsdaten.
 - **Beschlossen:** Der Wechsel zwischen Galaxie-, Sektor-, System- und lokaler Kartenebene wird durch eine Kombination aus Zoom, direkter Auswahl auf der Karte und einer separaten Ebenenauswahl unterstützt.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 112):** Sektoren verwenden eine einheitliche, generatorversionsgebundene Kantenlänge in galaktischen Koordinateneinheiten. Die Kantenlänge wird als zentrale Konfiguration geführt und nicht in einzelnen Generatoren oder Clientansichten dupliziert.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 112):** Sternsysteme werden innerhalb eines Sektors deterministisch anhand eines räumlichen Dichtefelds verteilt. Das Dichtefeld bildet Spiralarm, galaktisches Zentrum, Zwischenräume und seltene dünn besiedelte Bereiche ab; es gibt keine starre identische Systemanzahl je Sektor.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 112):** Systempositionen werden als lokale Sektorkoordinaten plus Sektoridentität gespeichert und lassen sich reproduzierbar in galaktische X-/Y-/Z-Koordinaten überführen.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 112):** Die bereits beschlossene schräge Projektion wird zentral und konsistent für alle Kartenebenen angewendet. Zoomübergänge orientieren sich an semantischen Ebenen und verfügbarer Darstellungsfläche; die automatische Umschaltung ergänzt, ersetzt aber nicht die direkte Ebenenauswahl.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 112):** Kartenprojektion, Zoomgrenzen und Sektorkonfiguration sind versioniert bzw. zentral konfiguriert, damit bestehende Entdeckungen bei späteren Anpassungen reproduzierbar und unverändert bleiben.
 
 - **Beschlossen:** Routenplanung berücksichtigt geometrische Entfernung, Schiffsleistung, Treibstoff sowie Gefahrenzonen, Hindernisse und besondere Raumgebiete; Spieler sollen möglichst frei Routen planen können.
 - **Beschlossen:** Als Reiseziele können alle bekannten Orte einschließlich lokaler Landezonen ausgewählt werden.
@@ -1318,8 +1323,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
-- [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
-- [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
+- [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
