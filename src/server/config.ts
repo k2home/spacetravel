@@ -6,11 +6,7 @@ export interface ServerConfig {
   jobConcurrency: number;
 }
 
-function positiveInteger(
-  value: string | undefined,
-  fallback: number,
-  name: string,
-): number {
+function positiveInteger(value: string | undefined, fallback: number, name: string): number {
   if (value === undefined || value === "") return fallback;
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) {
@@ -19,9 +15,7 @@ function positiveInteger(
   return parsed;
 }
 
-export function loadConfig(
-  env: NodeJS.ProcessEnv = process.env,
-): ServerConfig {
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const nodeEnv = env.NODE_ENV ?? "development";
   if (!["development", "test", "production"].includes(nodeEnv)) {
     throw new Error("Invalid NODE_ENV");
@@ -37,15 +31,7 @@ export function loadConfig(
     host,
     port,
     nodeEnv: nodeEnv as ServerConfig["nodeEnv"],
-    shutdownTimeoutMs: positiveInteger(
-      env.SHUTDOWN_TIMEOUT_MS,
-      10_000,
-      "SHUTDOWN_TIMEOUT_MS",
-    ),
-    jobConcurrency: positiveInteger(
-      env.JOB_CONCURRENCY,
-      2,
-      "JOB_CONCURRENCY",
-    ),
+    shutdownTimeoutMs: positiveInteger(env.SHUTDOWN_TIMEOUT_MS, 10_000, "SHUTDOWN_TIMEOUT_MS"),
+    jobConcurrency: positiveInteger(env.JOB_CONCURRENCY, 2, "JOB_CONCURRENCY"),
   };
 }
