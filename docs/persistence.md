@@ -87,3 +87,7 @@ GROUP BY idempotency_key HAVING count(*) > 1;
 Primärschlüssel, Check-Constraints und Unique-Indizes verhindern diese strukturellen Fehler.
 Diagnosen müssen vor jeder Reparatur gesichert und ausgewertet werden. Automatische Reparatur
 wird nicht angeboten, weil widersprüchliche Spielstände fachlichen Domänenkontext benötigen.
+
+## Prozedurale Welt (Phase 5)
+
+Migration `0002_procedural_galaxy.sql` ergänzt materialisierte Sternensysteme und Erstentdeckungen. Sektoren werden mit Metadaten materialisiert; einzelne Systeme erst bei Entdeckung. `GALAXY_SEED` muss in Produktion dauerhaft und unverändert gesetzt sein. Siehe [Prozedurale Galaxie](procedural-galaxy.md).

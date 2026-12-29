@@ -8,6 +8,7 @@ import { PostgresAuditSink } from "../persistence/audit.js";
 import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
 import { registerAccountRoutes } from "./routes.js";
+import type { GalaxyWorldService } from "../world/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
   return {
@@ -27,7 +28,11 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         config.totpEncryptionKey,
       );
       context.provide("accounts.service", service);
-      registerAccountRoutes(router, service, { secureCookies: config.nodeEnv === "production" });
+      const galaxy = context.resolve<GalaxyWorldService>("world.galaxy");
+      registerAccountRoutes(router, service, {
+        secureCookies: config.nodeEnv === "production",
+        galaxy,
+      });
     },
     close() {
       // The PostgreSQL module owns and closes the shared connection.

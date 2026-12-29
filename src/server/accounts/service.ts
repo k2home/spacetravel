@@ -19,7 +19,7 @@ export type AccountRole = "player" | "moderator" | "admin";
 export type AccountStatus = "active" | "suspended" | "disabled";
 
 const rolePermissions: Record<AccountRole, readonly string[]> = {
-  player: ["profile:read", "profile:write", "session:read", "session:revoke"],
+  player: ["profile:read", "profile:write", "session:read", "session:revoke", "world:discover"],
   moderator: [
     "profile:read",
     "profile:write",
@@ -27,6 +27,7 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "session:revoke",
     "account:suspend",
     "audit:read",
+    "world:discover",
   ],
   admin: [
     "profile:read",
@@ -37,6 +38,7 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "audit:read",
     "invite:create",
     "account:manage",
+    "world:discover",
   ],
 };
 

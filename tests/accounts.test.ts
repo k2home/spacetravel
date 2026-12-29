@@ -143,6 +143,44 @@ integration("Phase 4 account and session flows", () => {
     expect(profileBody.account).not.toHaveProperty("email");
     expect(profileBody.account).toHaveProperty("playerName");
 
+    const galaxy =
+      app.modules.resolve<import("../src/server/world/service.js").GalaxyWorldService>(
+        "world.galaxy",
+      );
+    const coordinates = { x: 3401, y: -912, z: 8 };
+    const generated = galaxy.previewSector(coordinates);
+    const targetSystem = generated.systems[0]!;
+    const discoveryResponse = await fetch(baseUrl + "/api/world/systems/discover", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ ...coordinates, systemId: targetSystem.id }),
+    });
+    expect(discoveryResponse.status).toBe(200);
+    const discoveryResult = (await discoveryResponse.json()) as {
+      systemId: string;
+      firstDiscoverer: boolean;
+    };
+    expect(discoveryResult.systemId).toBe(targetSystem.id);
+    expect(typeof discoveryResult.firstDiscoverer).toBe("boolean");
+    const publicDiscoveryResponse = await fetch(
+      baseUrl + "/api/world/systems/discovery?systemId=" + targetSystem.id,
+    );
+    expect(publicDiscoveryResponse.status).toBe(200);
+    const publicDiscovery = (await publicDiscoveryResponse.json()) as {
+      discovery: Record<string, unknown>;
+    };
+    expect(publicDiscovery.discovery).toMatchObject({
+      systemId: targetSystem.id,
+      discovererName: expect.any(String),
+    });
+    expect(publicDiscovery.discovery).not.toHaveProperty("discovererId");
+    expect(publicDiscovery.discovery).not.toHaveProperty("seed");
+    expect(publicDiscovery.discovery).not.toHaveProperty("npcPresence");
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },

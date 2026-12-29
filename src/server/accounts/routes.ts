@@ -9,6 +9,7 @@ import {
   type Middleware,
 } from "../security.js";
 import type { AccountRole, AccountService } from "./service.js";
+import type { GalaxyWorldService } from "../world/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -77,7 +78,7 @@ function clearSessionCookie(response: ServerResponse, name: string, secure: bool
 export function registerAccountRoutes(
   router: HttpRouter,
   service: AccountService,
-  options: { secureCookies: boolean },
+  options: { secureCookies: boolean; galaxy?: GalaxyWorldService },
 ): void {
   const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
   const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
@@ -237,6 +238,50 @@ export function registerAccountRoutes(
     },
     [authenticated, credentialRateLimit, requirePermission("invite:create")],
   );
+
+  if (options.galaxy) {
+    router.add(
+      "POST",
+      "/api/world/systems/discover",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const coordinate = (key: string) => {
+              const n = value[key];
+              if (typeof n !== "number" || !Number.isSafeInteger(n) || Math.abs(n) > 1_000_000)
+                throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+              return n;
+            };
+            return {
+              coordinates: { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") },
+              systemId: stringField(value.systemId, "systemId", 40),
+            };
+          }),
+        );
+        if (!/^sys_[a-f0-9]{32}$/.test(input.systemId))
+          throw new AppError("Invalid systemId", 400, "VALIDATION_FAILED");
+        const discovery = await options.galaxy!.discoverSystem(
+          input.coordinates,
+          input.systemId,
+          context.principal!.subject,
+        );
+        send(context.response, 200, {
+          systemId: discovery.systemId,
+          discoveredAt: discovery.discoveredAt,
+          firstDiscoverer: discovery.firstDiscoverer,
+          alreadyDiscovered: discovery.alreadyDiscovered,
+        });
+      },
+      [authenticated, requirePermission("world:discover")],
+    );
+    router.add("GET", "/api/world/systems/discovery", async ({ request, response }) => {
+      const systemId =
+        new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
+      const discovery = await options.galaxy!.getPublicDiscovery(systemId);
+      send(response, 200, { discovery });
+    });
+  }
 
   router.add(
     "GET",

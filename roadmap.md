@@ -256,33 +256,33 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Klassische flache Spiralgalaxie mit Spiralarmen und galaktischem Zentrum; die bestehende 3D-Koordinatenbasis bleibt erhalten, sodass die Spiralstruktur räumlich abgebildet wird.
 - **Beschlossen:** Natürliche Cluster mit unterschiedlich dichter Verteilung, dünn besiedelten Regionen und seltenen unbewohnten Systemen.
 - **Beschlossen:** Sternensysteme deterministisch bei Bedarf generieren; nur relevante Systeme dauerhaft materialisieren/persistieren (z. B. bei Entdeckung, Besitz, NPC-Aktivität oder Ereignissen).
-- [ ] Hierarchisches Weltmodell für Galaxie, prozedurale Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
-- [ ] Seed-Format und reproduzierbare Seed-Ableitung definieren.
-- [ ] Generatorversion als Bestandteil jedes generierten Objekts speichern.
-- [ ] Deterministische Generierung unabhängig von Reihenfolge und paralleler Ausführung gewährleisten.
-- [ ] Generatoren in klar getrennte, testbare Module aufteilen.
-- [ ] Grenzen, Dichte und Verteilung der generierten Objekte definieren.
-- [ ] Konsistente IDs aus stabilen Identitäten/Seeds ableiten oder dauerhaft zuweisen.
-- [ ] Kollisionen und Duplikate von generierten IDs verhindern.
-- [ ] Seed-basierte Testwelten und reproduzierbare Fixtures bereitstellen.
+- [x] Hierarchisches Weltmodell für Galaxie, prozedurale Sektoren, Sternsysteme, Sterne, Planeten und Orte definieren.
+- [x] Seed-Format und reproduzierbare Seed-Ableitung definieren.
+- [x] Generatorversion als Bestandteil jedes generierten Objekts speichern.
+- [x] Deterministische Generierung unabhängig von Reihenfolge und paralleler Ausführung gewährleisten.
+- [x] Generatoren in klar getrennte, testbare Module aufteilen.
+- [x] Grenzen, Dichte und Verteilung der generierten Objekte definieren.
+- [x] Konsistente IDs aus stabilen Identitäten/Seeds ableiten oder dauerhaft zuweisen.
+- [x] Kollisionen und Duplikate von generierten IDs verhindern.
+- [x] Seed-basierte Testwelten und reproduzierbare Fixtures bereitstellen.
 
 ### 7.2 Persistenz und Versionierung
 
-- [ ] Bereits erzeugte und persistierte Systeme niemals durch ein Generatorupdate stillschweigend verändern.
-- [ ] Generatorversion bei jedem generierten Objekt speichern.
-- [ ] Neue Systeme mit der zum Erzeugungszeitpunkt gültigen Generatorversion erzeugen.
-- [ ] Generatorversionen parallel betreibbar halten, solange alte Inhalte davon abhängen.
-- [ ] Migrationen nur als explizite, getestete und nachvollziehbare Operation zulassen.
+- [x] Bereits erzeugte und persistierte Systeme niemals durch ein Generatorupdate stillschweigend verändern.
+- [x] Generatorversion bei jedem generierten Objekt speichern.
+- [x] Neue Systeme mit der zum Erzeugungszeitpunkt gültigen Generatorversion erzeugen.
+- [x] Generatorversionen parallel betreibbar halten, solange alte Inhalte davon abhängen.
+- [x] Migrationen nur als explizite, getestete und nachvollziehbare Operation zulassen.
 - **Beschlossen:** Generierte Daten bei Bedarf materialisieren; nicht bei jedem Abruf unkontrolliert neu würfeln. Nicht persistierte Systeme müssen aus Seed und Generatorversion jederzeit reproduzierbar sein.
-- [ ] Generierung atomar oder mit sicherem Idempotenzmechanismus speichern.
+- [x] Generierung atomar oder mit sicherem Idempotenzmechanismus speichern.
 
 ### 7.3 Erstentdeckungen
 
-- [ ] Erkundungsstatus pro System serverseitig verwalten.
-- [ ] Erstentdecker nur für Systeme vergeben, in denen zuvor keine dauerhafte NPC-/Fraktionspräsenz existierte. Da solche Systeme selten sind, ist die Auszeichnung entsprechend selten. Spielerbeanspruchung und Erstentdeckung sind getrennte Zustände.
-- [ ] Gleichzeitige Entdeckungsversuche transaktionssicher auflösen.
-- [ ] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
-- [ ] Entdeckungen im Spiel sichtbar machen, ohne versteckte Weltzustände preiszugeben.
+- [x] Erkundungsstatus pro System serverseitig verwalten.
+- [x] Erstentdecker nur für Systeme vergeben, in denen zuvor keine dauerhafte NPC-/Fraktionspräsenz existierte. Da solche Systeme selten sind, ist die Auszeichnung entsprechend selten. Spielerbeanspruchung und Erstentdeckung sind getrennte Zustände.
+- [x] Gleichzeitige Entdeckungsversuche transaktionssicher auflösen.
+- [x] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
+- [x] Entdeckungen im Spiel sichtbar machen, ohne versteckte Weltzustände preiszugeben.
 
 **Vorher verstehen:** Abschnitte 2, 5, 8, 15 und 20.
 
