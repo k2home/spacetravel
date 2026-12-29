@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import type { Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApplication } from "../src/server/app.js";
 import type { ServerConfig } from "../src/server/config.js";
@@ -51,7 +52,7 @@ integration("Phase 4 account and session flows", () => {
     const address = app.server.address() as AddressInfo;
     baseUrl = "http://127.0.0.1:" + address.port;
     accountService = app.modules.resolve<AccountService>("accounts.service");
-    const sql = app.modules.resolve<import("postgres").Sql>("persistence.client");
+    const sql = app.modules.resolve<Sql>("persistence.client");
     const { AuditLogger } = await import("../src/server/audit.js");
     const { PostgresAuditSink } = await import("../src/server/persistence/audit.js");
     const { systemClock } = await import("../src/server/clock.js");
