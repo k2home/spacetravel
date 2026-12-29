@@ -8,44 +8,107 @@ export interface IdempotencyRecord<T> {
   readonly expiresAt: number;
 }
 
+export type IdempotencyClaim<T> =
+  | { readonly status: "claimed" }
+  | { readonly status: "completed"; readonly record: IdempotencyRecord<T> }
+  | { readonly status: "in_progress" }
+  | { readonly status: "conflict" };
+
 export interface IdempotencyStore<T> {
-  get(key: string): Promise<IdempotencyRecord<T> | undefined>;
-  putIfAbsent(key: string, record: IdempotencyRecord<T>): Promise<boolean>;
-  delete(key: string): Promise<void>;
+  /**
+   * Must atomically reserve a key. Persistent implementations must use a
+   * transaction/unique constraint so concurrent processes cannot both execute.
+   */
+  claim(
+    key: string,
+    fingerprint: string,
+    leaseExpiresAt: number,
+    now: number,
+  ): Promise<IdempotencyClaim<T>>;
+  complete(
+    key: string,
+    record: IdempotencyRecord<T>,
+  ): Promise<void>;
+  release(key: string): Promise<void>;
 }
 
 /**
- * Process-local implementation for development/tests. Production deployments must
- * provide a shared, transactional store (for example PostgreSQL) before scaling
- * beyond one process or promising replay protection across restarts.
+ * Process-local implementation for development/tests. Production deployments
+ * must inject a shared transactional store before running multiple processes.
  */
 export class InMemoryIdempotencyStore<T> implements IdempotencyStore<T> {
-  private readonly records = new Map<string, IdempotencyRecord<T>>();
+  private readonly records = new Map<
+    string,
+    | { status: "pending"; fingerprint: string; leaseExpiresAt: number }
+    | { status: "completed"; record: IdempotencyRecord<T> }
+  >();
 
-  async get(key: string): Promise<IdempotencyRecord<T> | undefined> {
-    return this.records.get(key);
+  async claim(
+    key: string,
+    fingerprint: string,
+    leaseExpiresAt: number,
+    now: number,
+  ): Promise<IdempotencyClaim<T>> {
+    const current = this.records.get(key);
+    if (current?.status === "completed") {
+      if (current.record.expiresAt <= now) {
+        this.records.delete(key);
+      } else if (current.record.fingerprint !== fingerprint) {
+        return { status: "conflict" };
+      } else {
+        return { status: "completed", record: current.record };
+      }
+    } else if (current?.status === "pending") {
+      if (current.leaseExpiresAt > now) {
+        return current.fingerprint === fingerprint
+          ? { status: "in_progress" }
+          : { status: "conflict" };
+      }
+      this.records.delete(key);
+    }
+
+    this.records.set(key, {
+      status: "pending",
+      fingerprint,
+      leaseExpiresAt,
+    });
+    return { status: "claimed" };
   }
 
-  async putIfAbsent(key: string, record: IdempotencyRecord<T>): Promise<boolean> {
-    if (this.records.has(key)) return false;
-    this.records.set(key, record);
-    return true;
+  async complete(
+    key: string,
+    record: IdempotencyRecord<T>,
+  ): Promise<void> {
+    const current = this.records.get(key);
+    if (current?.status !== "pending" ||
+        current.fingerprint !== record.fingerprint) {
+      throw new AppError("Idempotency lease was lost", 409, "IDEMPOTENCY_LEASE_LOST");
+    }
+    this.records.set(key, { status: "completed", record });
   }
 
-  async delete(key: string): Promise<void> {
-    this.records.delete(key);
+  async release(key: string): Promise<void> {
+    if (this.records.get(key)?.status === "pending") {
+      this.records.delete(key);
+    }
   }
 }
 
 export class IdempotencyService<T> {
-  private readonly inFlight = new Map<string, Promise<T>>();
-
   constructor(
     private readonly store: IdempotencyStore<T>,
     private readonly clock: Clock,
     private readonly ttlMs = 86_400_000,
+    private readonly leaseMs = 30_000,
   ) {
-    if (!Number.isSafeInteger(ttlMs) || ttlMs < 1) throw new Error("ttlMs must be positive");
+    if (
+      !Number.isSafeInteger(ttlMs) ||
+      ttlMs < 1 ||
+      !Number.isSafeInteger(leaseMs) ||
+      leaseMs < 1
+    ) {
+      throw new Error("Idempotency TTL and lease must be positive integers");
+    }
   }
 
   async execute(
@@ -55,40 +118,62 @@ export class IdempotencyService<T> {
     operation: () => Promise<T>,
   ): Promise<T> {
     if (!scope.trim() || !/^[A-Za-z0-9._:-]{8,128}$/.test(key)) {
-      throw new AppError("A valid Idempotency-Key is required", 400, "INVALID_IDEMPOTENCY_KEY");
+      throw new AppError(
+        "A valid Idempotency-Key is required",
+        400,
+        "INVALID_IDEMPOTENCY_KEY",
+      );
     }
-    const storageKey = scope + ":" + key;
-    const fingerprint = createHash("sha256").update(JSON.stringify(input)).digest("hex");
-    const existing = await this.store.get(storageKey);
-    if (existing && existing.expiresAt > this.clock.nowMs()) {
-      if (existing.fingerprint !== fingerprint) {
-        throw new AppError("Idempotency key was reused with different input", 409, "IDEMPOTENCY_CONFLICT");
-      }
-      return existing.value;
-    }
-    if (existing) await this.store.delete(storageKey);
 
-    const running = this.inFlight.get(storageKey);
-    if (running) return running;
-
-    const execution = (async () => {
-      const result = await operation();
-      const record = { fingerprint, value: result, expiresAt: this.clock.nowMs() + this.ttlMs };
-      const inserted = await this.store.putIfAbsent(storageKey, record);
-      if (!inserted) {
-        const winner = await this.store.get(storageKey);
-        if (!winner || winner.fingerprint !== fingerprint) {
-          throw new AppError("Idempotency conflict", 409, "IDEMPOTENCY_CONFLICT");
-        }
-        return winner.value;
-      }
-      return result;
-    })();
-    this.inFlight.set(storageKey, execution);
+    let serialized: string | undefined;
     try {
-      return await execution;
-    } finally {
-      this.inFlight.delete(storageKey);
+      serialized = JSON.stringify(input);
+    } catch {
+      throw new AppError("Input must be JSON serializable", 400, "INVALID_INPUT");
+    }
+    if (serialized === undefined) {
+      throw new AppError("Input must be JSON serializable", 400, "INVALID_INPUT");
+    }
+
+    const fingerprint = createHash("sha256")
+      .update(serialized)
+      .digest("hex");
+    const storageKey = scope + ":" + key;
+    const now = this.clock.nowMs();
+    const claim = await this.store.claim(
+      storageKey,
+      fingerprint,
+      now + this.leaseMs,
+      now,
+    );
+
+    if (claim.status === "completed") return claim.record.value;
+    if (claim.status === "conflict") {
+      throw new AppError(
+        "Idempotency key was reused with different input",
+        409,
+        "IDEMPOTENCY_CONFLICT",
+      );
+    }
+    if (claim.status === "in_progress") {
+      throw new AppError(
+        "A request with this idempotency key is still processing",
+        409,
+        "IDEMPOTENCY_IN_PROGRESS",
+      );
+    }
+
+    try {
+      const value = await operation();
+      await this.store.complete(storageKey, {
+        fingerprint,
+        value,
+        expiresAt: this.clock.nowMs() + this.ttlMs,
+      });
+      return value;
+    } catch (error) {
+      await this.store.release(storageKey);
+      throw error;
     }
   }
 }
