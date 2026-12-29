@@ -259,6 +259,8 @@ export function registerAccountRoutes(
             };
           }),
         );
+        if (!/^sys_[a-f0-9]{32}$/.test(input.systemId))
+          throw new AppError("Invalid systemId", 400, "VALIDATION_FAILED");
         const discovery = await options.galaxy!.discoverSystem(
           input.coordinates,
           input.systemId,

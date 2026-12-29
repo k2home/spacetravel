@@ -1,4 +1,5 @@
 import type { Sql } from "postgres";
+import { AppError } from "../errors.js";
 import {
   CURRENT_GENERATOR_VERSION,
   generateSector,
@@ -28,7 +29,8 @@ export class GalaxyWorldService {
     return generateSector(this.rootSeed, c, version);
   }
   async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {
-    if (!/^sys_[a-f0-9]{32}$/.test(systemId)) throw new Error("Invalid system identity");
+    if (!/^sys_[a-f0-9]{32}$/.test(systemId))
+      throw new AppError("Invalid system identity", 400, "VALIDATION_FAILED");
     const rows = await this.sql.unsafe(
       "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.system_id=$1",
       [systemId],
@@ -55,7 +57,7 @@ export class GalaxyWorldService {
     discovererId: string,
   ): Promise<SystemDiscovery> {
     if (!discovererId.trim() || discovererId.length > 128)
-      throw new Error("Invalid discoverer identity");
+      throw new AppError("Invalid discoverer identity", 400, "VALIDATION_FAILED");
     const existing = await this.sql.unsafe(
       "SELECT seed,generator_version FROM world_sectors WHERE x=$1 AND y=$2 AND z=$3",
       [c.x, c.y, c.z],
@@ -64,9 +66,9 @@ export class GalaxyWorldService {
     const version = persisted ? Number(persisted.generator_version) : CURRENT_GENERATOR_VERSION;
     const sector = this.previewSector(c, version);
     if (persisted && persisted.seed !== sector.seed)
-      throw new Error("Persisted sector seed does not match configured galaxy seed");
+      throw new AppError("Persisted sector seed does not match configured galaxy seed", 409, "WORLD_SEED_CONFLICT");
     const system = sector.systems.find((s) => s.id === systemId);
-    if (!system) throw new Error("System does not belong to the requested sector");
+    if (!system) throw new AppError("System does not belong to the requested sector", 404, "WORLD_SYSTEM_NOT_FOUND");
     return this.sql.begin(async (tx) => {
       const now = new Date().toISOString();
       await tx.unsafe(
@@ -95,7 +97,7 @@ export class GalaxyWorldService {
         stored.seed !== sector.seed ||
         Number(stored.generator_version) !== sector.generatorVersion
       )
-        throw new Error("Sector already exists with a different seed or generator version");
+        throw new AppError("Sector already exists with a different seed or generator version", 409, "WORLD_SEED_CONFLICT");
       await tx.unsafe(
         "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(system_id) DO NOTHING",
         [
@@ -119,7 +121,7 @@ export class GalaxyWorldService {
         ss.seed !== system.seed ||
         Number(ss.generator_version) !== system.generatorVersion
       )
-        throw new Error("System identity conflicts with persisted world data");
+        throw new AppError("System identity conflicts with persisted world data", 409, "WORLD_IDENTITY_CONFLICT");
       const inserted = await tx.unsafe(
         "INSERT INTO system_discoveries(system_id,sector_x,sector_y,sector_z,discoverer_id,discovered_at,first_discoverer) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(system_id) DO NOTHING RETURNING system_id",
         [system.id, c.x, c.y, c.z, discovererId, now, !system.npcPresence],
