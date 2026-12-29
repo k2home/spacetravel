@@ -36,9 +36,7 @@ export class JobRunner {
   async run(job: BackgroundJob): Promise<void> {
     if (this.closed) throw new Error("Job runner is closed");
     while (this.active.size >= this.options.concurrency) {
-      await Promise.race(
-        [...this.active].map((task) => task.catch(() => undefined)),
-      );
+      await Promise.race([...this.active].map((task) => task.catch(() => undefined)));
       if (this.closed) throw new Error("Job runner is closed");
     }
 
@@ -88,23 +86,13 @@ export class JobRunner {
 export class Scheduler {
   private readonly timers = new Set<NodeJS.Timeout>();
 
-  schedule(
-    intervalMs: number,
-    job: BackgroundJob,
-    runner: JobRunner,
-  ): void {
-    if (
-      !Number.isSafeInteger(intervalMs) ||
-      intervalMs <= 0 ||
-      intervalMs > 2_147_483_647
-    ) {
+  schedule(intervalMs: number, job: BackgroundJob, runner: JobRunner): void {
+    if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0 || intervalMs > 2_147_483_647) {
       throw new Error("intervalMs must be a positive integer");
     }
     const timer = setInterval(() => {
       void runner.run(job).catch((error: unknown) => {
-        process.stderr.write(
-          "Scheduled job " + job.name + " failed: " + String(error) + "\n",
-        );
+        process.stderr.write("Scheduled job " + job.name + " failed: " + String(error) + "\n");
       });
     }, intervalMs);
     timer.unref();
