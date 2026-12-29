@@ -56,7 +56,9 @@ describe("procedural galaxy generator", () => {
     for (const system of sector.systems) {
       expect(system.star.generatorVersion).toBe(CURRENT_GENERATOR_VERSION);
       expect(
-        system.locations.every((location) => location.generatorVersion === CURRENT_GENERATOR_VERSION),
+        system.locations.every(
+          (location) => location.generatorVersion === CURRENT_GENERATOR_VERSION,
+        ),
       ).toBe(true);
       expect(
         system.planets.every((planet) => planet.generatorVersion === CURRENT_GENERATOR_VERSION),
