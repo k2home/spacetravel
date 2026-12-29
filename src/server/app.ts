@@ -7,7 +7,6 @@ import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
 import { rateLimit, type HttpContext } from "./security.js";
 import { createPersistenceModule } from "./persistence/module.js";
-import { createPersistenceModule } from "./persistence/module.js";
 
 export interface Application {
   server: Server;
