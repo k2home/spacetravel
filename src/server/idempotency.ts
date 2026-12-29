@@ -27,9 +27,10 @@ export interface IdempotencyStore<T> {
   ): Promise<IdempotencyClaim<T>>;
   complete(
     key: string,
+    leaseToken: string,
     record: IdempotencyRecord<T>,
   ): Promise<void>;
-  release(key: string): Promise<void>;
+  release(key: string, leaseToken: string): Promise<void>;
 }
 
 /**
@@ -39,7 +40,12 @@ export interface IdempotencyStore<T> {
 export class InMemoryIdempotencyStore<T> implements IdempotencyStore<T> {
   private readonly records = new Map<
     string,
-    | { status: "pending"; fingerprint: string; leaseExpiresAt: number; leaseToken: string }
+    | {
+        status: "pending";
+        fingerprint: string;
+        leaseExpiresAt: number;
+        leaseToken: string;
+      }
     | { status: "completed"; record: IdempotencyRecord<T> }
   >();
 
@@ -83,17 +89,26 @@ export class InMemoryIdempotencyStore<T> implements IdempotencyStore<T> {
     record: IdempotencyRecord<T>,
   ): Promise<void> {
     const current = this.records.get(key);
-    if (current?.status !== "pending" ||
-        current.leaseToken !== leaseToken ||
-        current.fingerprint !== record.fingerprint) {
-      throw new AppError("Idempotency lease was lost", 409, "IDEMPOTENCY_LEASE_LOST");
+    if (
+      current?.status !== "pending" ||
+      current.leaseToken !== leaseToken ||
+      current.fingerprint !== record.fingerprint
+    ) {
+      throw new AppError(
+        "Idempotency lease was lost",
+        409,
+        "IDEMPOTENCY_LEASE_LOST",
+      );
     }
     this.records.set(key, { status: "completed", record });
   }
 
   async release(key: string, leaseToken: string): Promise<void> {
     const current = this.records.get(key);
-    if (current?.status === "pending" && current.leaseToken === leaseToken) {
+    if (
+      current?.status === "pending" &&
+      current.leaseToken === leaseToken
+    ) {
       this.records.delete(key);
     }
   }
