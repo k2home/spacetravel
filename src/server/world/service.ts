@@ -13,6 +13,12 @@ export interface SystemDiscovery {
   readonly firstDiscoverer: boolean;
   readonly alreadyDiscovered: boolean;
 }
+export interface PublicSystemDiscovery {
+  readonly systemId: string;
+  readonly discoveredAt: string;
+  readonly discovererName: string | null;
+  readonly firstDiscoverer: boolean;
+}
 export class GalaxyWorldService {
   constructor(
     private readonly sql: Sql,
@@ -20,6 +26,16 @@ export class GalaxyWorldService {
   ) {}
   previewSector(c: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
     return generateSector(this.rootSeed, c, version);
+  }
+  async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {
+    if (!/^sys_[a-f0-9]{32}$/.test(systemId)) throw new Error("Invalid system identity");
+    const rows = await this.sql.unsafe(
+      "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.system_id=$1",
+      [systemId],
+    );
+    const row = rows[0] as {system_id:string;discovered_at:Date|string;first_discoverer:boolean;player_name:string|null}|undefined;
+    if (!row) return null;
+    return {systemId:row.system_id,discoveredAt:new Date(row.discovered_at).toISOString(),discovererName:row.player_name,firstDiscoverer:row.first_discoverer};
   }
   async discoverSystem(
     c: SectorCoordinates,

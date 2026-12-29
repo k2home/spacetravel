@@ -160,3 +160,17 @@ export function generateSector(
 ): GeneratedSector {
   return getSectorGenerator(version)(rootSeed, coordinates);
 }
+
+/** Keep historical implementations registered while persisted worlds reference them. */
+const GENERATORS: Readonly<Record<number, (rootSeed: string, coordinates: SectorCoordinates) => GeneratedSector>> = {
+  1: generateSectorV1,
+};
+export function generateSector(
+  rootSeed: string,
+  coordinates: SectorCoordinates,
+  version = CURRENT_GENERATOR_VERSION,
+): GeneratedSector {
+  const generator = GENERATORS[version];
+  if (!generator) throw new Error("Unsupported world generator version: " + version);
+  return generator(rootSeed, coordinates);
+}

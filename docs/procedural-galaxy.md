@@ -13,3 +13,7 @@ Erstentdecker-Auszeichnungen werden ausschließlich für Systeme ohne generierte
 
 ## Betrieb
 Migration: npm run db:migrate; Diagnose: npm run db:diagnose; Gesamtprüfung: npm run check. Der Service wird als world.galaxy bereitgestellt und verwendet die bestehende PostgreSQL-Verbindung.
+
+## Öffentliche Entdeckungsansicht und API
+
+Authentifizierte Spieler entdecken Systeme über `POST /api/world/systems/discover` mit `x`, `y`, `z` und `systemId`. Der Server prüft die Systemzugehörigkeit und verwendet die Account-ID der Session. `GET /api/world/systems/discovery?systemId=...` gibt ausschließlich den öffentlichen Entdeckungsstatus, Zeitpunkt, optional den Spielernamen und die Erstentdecker-Auszeichnung zurück; Seed, NPC-Status und interne Generatorwerte werden nicht offengelegt. Die Schreibroute verlangt die Berechtigung `world:discover`.

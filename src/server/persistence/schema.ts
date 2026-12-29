@@ -1,6 +1,7 @@
 import {
   bigserial,
   boolean,
+  foreignKey,
   bigint,
   integer,
   jsonb,
@@ -160,7 +161,7 @@ export const worldSystems = pgTable("world_systems", {
   generatorVersion: integer("generator_version").notNull(),
   state: jsonb("state").$type<Record<string, unknown>>().notNull(),
   materializedAt: timestamp("materialized_at", { withTimezone: true, mode: "date" }).notNull(),
-});
+}, (table) => [foreignKey({ columns: [table.sectorX, table.sectorY, table.sectorZ], foreignColumns: [worldSectors.x, worldSectors.y, worldSectors.z] })]);
 export const systemDiscoveries = pgTable("system_discoveries", {
   systemId: text("system_id")
     .primaryKey()
@@ -171,7 +172,7 @@ export const systemDiscoveries = pgTable("system_discoveries", {
   discovererId: text("discoverer_id").notNull(),
   discoveredAt: timestamp("discovered_at", { withTimezone: true, mode: "date" }).notNull(),
   firstDiscoverer: boolean("first_discoverer").notNull().default(false),
-});
+}, (table) => [foreignKey({ columns: [table.sectorX, table.sectorY, table.sectorZ], foreignColumns: [worldSectors.x, worldSectors.y, worldSectors.z] })]);
 export const schema = {
   playerStates,
   worldSectors,
