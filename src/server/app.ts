@@ -92,7 +92,12 @@ export function createApplication(config: ServerConfig): Application {
     router,
     async listen() {
       if (config.databaseUrl) {
-        await modules.register(createPersistenceModule(config.databaseUrl, config.galaxySeed ?? "spacetravel-development-seed-v1"));
+        await modules.register(
+          createPersistenceModule(
+            config.databaseUrl,
+            config.galaxySeed ?? "spacetravel-development-seed-v1",
+          ),
+        );
         await modules.register(createAccountModule(config, router));
       }
       await modules.start();

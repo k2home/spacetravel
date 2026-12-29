@@ -10,7 +10,10 @@ import {
   WorldSectorRepository,
 } from "./repositories.js";
 
-export function createPersistenceModule(connectionString: string, galaxySeed: string): ServerModule {
+export function createPersistenceModule(
+  connectionString: string,
+  galaxySeed: string,
+): ServerModule {
   let close: (() => Promise<void>) | undefined;
   return {
     name: "postgres-persistence",

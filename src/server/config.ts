@@ -51,9 +51,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const mailWebhookToken = env.MAIL_WEBHOOK_TOKEN;
   const publicAppUrl = env.PUBLIC_APP_URL;
   const totpEncryptionKey = env.TOTP_ENCRYPTION_KEY;
-  const galaxySeed = env.GALAXY_SEED ?? (nodeEnv === "production" ? undefined : "spacetravel-development-seed-v1");
-  if (nodeEnv === "production" && !galaxySeed) throw new Error("GALAXY_SEED is required in production");
-  if (galaxySeed && (galaxySeed.length < 16 || galaxySeed.length > 256)) throw new Error("GALAXY_SEED must contain 16 to 256 characters");
+  const galaxySeed =
+    env.GALAXY_SEED ?? (nodeEnv === "production" ? undefined : "spacetravel-development-seed-v1");
+  if (nodeEnv === "production" && !galaxySeed)
+    throw new Error("GALAXY_SEED is required in production");
+  if (galaxySeed && (galaxySeed.length < 16 || galaxySeed.length > 256))
+    throw new Error("GALAXY_SEED must contain 16 to 256 characters");
   if (
     nodeEnv === "production" &&
     databaseUrl &&

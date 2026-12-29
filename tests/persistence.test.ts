@@ -111,7 +111,10 @@ integration("PostgreSQL persistence", () => {
 
   it("materializes discoveries atomically and preserves the first discoverer", async () => {
     if (!connection) throw new Error("Missing database");
-    const world = new GalaxyWorldService(connection.client, "phase5-integration-root-seed-long-enough");
+    const world = new GalaxyWorldService(
+      connection.client,
+      "phase5-integration-root-seed-long-enough",
+    );
     const coordinates = { x: 12001, y: -4200, z: 37 };
     const sector = world.previewSector(coordinates);
     const system = sector.systems[0]!;
@@ -121,20 +124,28 @@ integration("PostgreSQL persistence", () => {
     ]);
     expect(results.filter((result) => !result.alreadyDiscovered)).toHaveLength(1);
     expect(results.every((result) => result.systemId === system.id)).toBe(true);
-    const rows = await connection.client`SELECT discoverer_id, first_discoverer FROM system_discoveries WHERE system_id = ${system.id}`;
+    const rows =
+      await connection.client`SELECT discoverer_id, first_discoverer FROM system_discoveries WHERE system_id = ${system.id}`;
     expect(rows).toHaveLength(1);
     expect(["pilot-alpha", "pilot-beta"]).toContain(String(rows[0]?.discoverer_id));
     expect(Boolean(rows[0]?.first_discoverer)).toBe(!system.npcPresence);
-    const events = await connection.client`SELECT id FROM world_events WHERE idempotency_key = ${"system-discovered:" + system.id}`;
+    const events =
+      await connection.client`SELECT id FROM world_events WHERE idempotency_key = ${"system-discovered:" + system.id}`;
     expect(events).toHaveLength(1);
-    const sectorRow = await connection.client`SELECT state FROM world_sectors WHERE x = ${coordinates.x} AND y = ${coordinates.y} AND z = ${coordinates.z}`;
+    const sectorRow =
+      await connection.client`SELECT state FROM world_sectors WHERE x = ${coordinates.x} AND y = ${coordinates.y} AND z = ${coordinates.z}`;
     expect(sectorRow[0]?.state).not.toHaveProperty("systems");
   });
 
   it("rejects discovery attempts for systems outside the selected sector", async () => {
     if (!connection) throw new Error("Missing database");
-    const world = new GalaxyWorldService(connection.client, "phase5-integration-root-seed-long-enough");
-    await expect(world.discoverSystem({ x: 1, y: 2, z: 3 }, "sys_not-in-this-sector", "pilot")).rejects.toThrow(/does not belong/i);
+    const world = new GalaxyWorldService(
+      connection.client,
+      "phase5-integration-root-seed-long-enough",
+    );
+    await expect(
+      world.discoverSystem({ x: 1, y: 2, z: 3 }, "sys_not-in-this-sector", "pilot"),
+    ).rejects.toThrow(/does not belong/i);
   });
 
   it("persists append-only audit events", async () => {
