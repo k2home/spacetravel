@@ -8,6 +8,7 @@ geöffnet; Zugangsdaten werden weder geloggt noch in Fehlermeldungen aufgenommen
 ```sh
 npm ci
 npm run db:migrate
+npm run db:diagnose
 npm run check
 ```
 
@@ -53,7 +54,7 @@ festlegen. Restore-Tests sind regelmäßig isoliert durchzuführen; pg_dump alle
 Wiederherstellbarkeit.
 
 Personenbezogene Konto- und Kommunikationsdaten erhalten keine pauschalen Löschfristen, solange
-die fachliche Account-Löschwartefrist und Kommunikationsaufbewahrung nicht entschieden sind.
+die fachliche Wartefrist für Account-Löschung und Kommunikationsaufbewahrung nicht entschieden sind.
 Die spätere Löschroutine muss Kontodaten minimieren, Kommunikationsdaten nach festgelegter Frist
 löschen und erforderliche Nachweise getrennt, soweit zulässig, pseudonymisieren. Dies bleibt ein
 offener Produkt-/Datenschutzpunkt und wird nicht technisch vorweggenommen.

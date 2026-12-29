@@ -48,5 +48,7 @@ jobs:
         run: npm ci
       - name: Run quality checks
         run: npm run check
+      - name: Run persistence diagnostics
+        run: npm run db:diagnose
       - name: Audit dependencies
         run: npm audit --audit-level=high
