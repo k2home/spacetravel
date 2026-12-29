@@ -657,6 +657,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Produktion und sonstige Betriebsabläufe gemeinsamer Crew-Basen und -Stationen werden von Mitgliedern mit entsprechender individueller Berechtigung verwaltet.
 - **Beschlossen:** Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen werden automatisch vollständig aus der Crew-Kasse bezahlt.
 - **Beschlossen:** Crew-Basen und -Stationen bleiben auch beim Austritt oder Ausschluss einzelner Mitglieder unverändert im Eigentum der Crew.
+- **Beschlossen:** Gemeinsame Forschungsprojekte dürfen von Mitgliedern gestartet werden, die dafür eine entsprechende individuelle Berechtigung besitzen.
+- **Beschlossen:** Crew-Forschungsbudgets und -ressourcen dürfen von Mitgliedern mit entsprechender Berechtigung und innerhalb ihrer individuellen Limits eingesetzt werden.
+- **Beschlossen:** Forschungsergebnisse bleiben ausschließlich Eigentum der Crew und stehen zugleich allen Crew-Mitgliedern persönlich zur Verfügung.
+- **Beschlossen:** Gemeinsame Forschungsanlagen und Labore dürfen von Mitgliedern mit entsprechender individueller Berechtigung verwaltet und verändert werden.
+- **Beschlossen:** Verlässt ein Mitglied die Crew oder wird es ausgeschlossen, laufen bereits gestartete gemeinsame Forschungsprojekte unverändert weiter.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -678,6 +683,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
 - [ ] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
 - [ ] Produktion und Betriebsabläufe gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen verwalten.
+- [ ] Start gemeinsamer Forschungsprojekte anhand individueller Crew-Berechtigungen autorisieren.
+- [ ] Einsatz von Crew-Forschungsbudgets und -ressourcen anhand individueller Berechtigungen und Limits autorisieren.
+- [ ] Forschungsergebnisse als Crew-Eigentum verwalten und allen Crew-Mitgliedern persönlich zugänglich machen.
+- [ ] Verwaltung und Veränderung gemeinsamer Forschungsanlagen und Labore anhand individueller Berechtigungen autorisieren.
+- [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
@@ -917,6 +927,9 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Forschung und Technologieverwaltung festgelegt:** Gemeinsame Forschungsprojekte dürfen von individuell berechtigten Mitgliedern gestartet werden. Forschungsbudgets und -ressourcen können Berechtigte innerhalb ihrer individuellen Limits einsetzen. Forschungsergebnisse gehören ausschließlich der Crew und stehen zugleich allen Crew-Mitgliedern persönlich zur Verfügung. Gemeinsame Forschungsanlagen und Labore werden durch entsprechend berechtigte Mitglieder verwaltet und verändert. Laufende gemeinsame Forschungsprojekte werden durch Austritt oder Ausschluss eines Mitglieds nicht verändert und laufen unverändert weiter.
+
 
 - **2026-12-29 – Crew-Basen und -Stationen präzisiert:** Bau, Erweiterung, Umbau/Entfernung von Modulen sowie Produktions- und Betriebsverwaltung setzen individuelle Berechtigungen voraus. Laufende Betriebskosten werden automatisch vollständig aus der Crew-Kasse bezahlt. Gemeinsame Basen und Stationen bleiben bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum.
 
