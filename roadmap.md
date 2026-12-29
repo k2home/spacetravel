@@ -165,10 +165,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
 - [ ] Lokale Entwicklungsumgebung reproduzierbar machen (Lockfile und lokaler End-to-End-Nachweis stehen noch aus).
 - [x] Beispielkonfiguration ohne Secrets bereitstellen.
-- [x] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage und Konfigurationskonvention; konkrete Anwendungsvariablen folgen mit dem Backend).
+- [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage vorhanden; Laufzeitvalidierung folgt mit dem Backend).
 - [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten.
 - [x] Branch-, Commit- und Review-Konventionen dokumentieren.
-- [x] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Logging-Konvention dokumentiert; Implementierung folgt mit dem Server).
+- [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Implementierung folgt mit dem Server-Grundsystem).
 - [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen.
 - [x] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
 
