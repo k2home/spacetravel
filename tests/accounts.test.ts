@@ -144,10 +144,7 @@ integration("Phase 4 account and session flows", () => {
     expect(profileBody.account).not.toHaveProperty("email");
     expect(profileBody.account).toHaveProperty("playerName");
 
-    const galaxy =
-      app.modules.resolve<GalaxyWorldService>(
-        "world.galaxy",
-      );
+    const galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
     const coordinates = { x: 3401, y: -912, z: 8 };
     const generated = galaxy.previewSector(coordinates);
     const targetSystem = generated.systems[0]!;
