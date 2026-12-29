@@ -1,9 +1,4 @@
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { systemClock } from "./clock.js";
 import type { ServerConfig } from "./config.js";
 import { errorResponse } from "./errors.js";
@@ -22,11 +17,7 @@ export interface Application {
   close(): Promise<void>;
 }
 
-function send(
-  response: ServerResponse,
-  status: number,
-  body: unknown,
-): void {
+function send(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
