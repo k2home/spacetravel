@@ -159,18 +159,18 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 3. Repository und Engineering-Grundlagen
 
-- [ ] Repository-Struktur und Verantwortlichkeiten dokumentieren.
-- [ ] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
-- [ ] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
-- [ ] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
-- [ ] Lokale Entwicklungsumgebung reproduzierbar machen.
-- [ ] Beispielkonfiguration ohne Secrets bereitstellen.
-- [ ] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren.
-- [ ] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten.
-- [ ] Branch-, Commit- und Review-Konventionen dokumentieren.
-- [ ] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen.
-- [ ] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen.
-- [ ] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
+- [x] Repository-Struktur und Verantwortlichkeiten dokumentieren.
+- [x] Verbindliche Namens-, Formatierungs- und Linting-Regeln einführen.
+- [x] Typechecking und statische Analyse in den Entwicklungsablauf integrieren.
+- [x] Einheitliche Skripte für Entwicklung, Build, Test und Start bereitstellen.
+- [ ] Lokale Entwicklungsumgebung reproduzierbar machen (Lockfile und lokaler End-to-End-Nachweis stehen noch aus).
+- [x] Beispielkonfiguration ohne Secrets bereitstellen.
+- [x] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren (Vorlage und Konfigurationskonvention; konkrete Anwendungsvariablen folgen mit dem Backend).
+- [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten.
+- [x] Branch-, Commit- und Review-Konventionen dokumentieren.
+- [x] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen (Logging-Konvention dokumentiert; Implementierung folgt mit dem Server).
+- [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen.
+- [x] README mit Setup, Architekturüberblick und Entwicklungsbefehlen pflegen.
 
 **Vorher verstehen:** Abschnitt 2.
 
