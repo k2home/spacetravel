@@ -106,10 +106,7 @@ describe("Phase 2 security foundations", () => {
   });
 
   it("rejects simultaneous duplicate commands", async () => {
-    const service = new IdempotencyService(
-      new InMemoryIdempotencyStore<string>(),
-      systemClock,
-    );
+    const service = new IdempotencyService(new InMemoryIdempotencyStore<string>(), systemClock);
     let finish!: (value: string) => void;
     const first = service.execute(
       "player-1:purchase",
