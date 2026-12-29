@@ -57,7 +57,11 @@ export function deriveSectorSeed(rootSeed: string, c: SectorCoordinates, version
     "spacetravel/galaxy/v" + version + "/" + rootSeed + "/" + c.x + "," + c.y + "," + c.z,
   );
 }
-function generateSectorForVersion(rootSeed: string, c: SectorCoordinates, version: number): GeneratedSector {
+function generateSectorForVersion(
+  rootSeed: string,
+  c: SectorCoordinates,
+  version: number,
+): GeneratedSector {
   const seed = deriveSectorSeed(rootSeed, c, version),
     rnd = stream(seed),
     radius = Math.hypot(c.x, c.y),
@@ -69,7 +73,10 @@ function generateSectorForVersion(rootSeed: string, c: SectorCoordinates, versio
   // Version 1 intentionally retains its original flat-disk distribution.
   // Version 2 models the disk's vertical thickness without rewriting old worlds.
   const verticalDensity = version === 1 ? 1 : Math.exp(-Math.abs(c.z) / 18);
-  const density = Math.min(1, Math.max(version === 1 ? 0.08 : 0.015, planarDensity * verticalDensity));
+  const density = Math.min(
+    1,
+    Math.max(version === 1 ? 0.08 : 0.015, planarDensity * verticalDensity),
+  );
   const roll = rnd(),
     region: GeneratedSector["galacticRegion"] =
       radius < 28 && (version === 1 || Math.abs(c.z) < 8)
