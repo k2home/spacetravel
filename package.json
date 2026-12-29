@@ -14,7 +14,7 @@
     "dev": "tsx watch src/server/main.ts",
     "dev:client": "vite --host 127.0.0.1",
     "format": "prettier --write .",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\" \"eslint.config.js\" \"vite.config.ts\" \"vitest.config.ts\" \"package.json\" \"tsconfig*.json\" \"docs/architecture/**/*.md\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" \"eslint.config.js\" \"vite.config.ts\" \"vitest.config.ts\" \"package.json\" \"tsconfig*.json\" \"docs/architecture/**/*.md\" \"docs/client-architecture.md\" \"index.html\" \".github/workflows/*.yml\"",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
