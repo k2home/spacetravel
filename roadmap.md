@@ -375,6 +375,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Alle bekannten Umlaufbahnen von Planeten und Monden werden auf der Systemkarte angezeigt.
 - **Beschlossen:** Planeten- und Mondpositionen werden nicht sichtbar animiert; sie werden nur bei Bedarf aktualisiert.
 - **Beschlossen:** Die Systemkarte lässt sich frei verschieben und drehen, damit Spieler ihre räumliche Orientierung innerhalb des Sternensystems anpassen können.
+- **Beschlossen:** Namen und Bezeichnungen von Sternsystemen, Planeten und anderen Kartenobjekten werden automatisch abhängig vom Zoomlevel und dem verfügbaren Platz eingeblendet.
+- **Beschlossen:** Bei überlappenden oder dicht beieinanderliegenden Kartenmarkern wird die Darstellung automatisch situations- und zoomabhängig angepasst, um die Karte übersichtlich und bedienbar zu halten.
+- **Beschlossen:** Unterschiedliche Arten von Kartenobjekten werden durch eine Kombination aus verschiedenen Symbolen, Formen und Farben unterschieden.
+- **Beschlossen:** Ausgewählte Kartenobjekte werden durch einen deutlich sichtbaren Rahmen oder eine entsprechende Markierung hervorgehoben.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -451,6 +455,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen.
 - [ ] Himmelskörperpositionen ohne sichtbare Bewegungsanimation nur bei Bedarf aktualisieren.
 - [ ] Frei verschiebbare und drehbare Systemkarten zur räumlichen Orientierung implementieren.
+- [ ] Kartenbeschriftungen abhängig von Zoomlevel und verfügbarem Platz automatisch ein- und ausblenden.
+- [ ] Überlappende und dicht beieinanderliegende Kartenmarker situations- und zoomabhängig übersichtlich anordnen.
+- [ ] Kartenobjektarten durch kombinierte Symbol-, Form- und Farbgestaltung unterscheiden.
+- [ ] Ausgewählte Kartenobjekte durch einen deutlich sichtbaren Rahmen oder eine Markierung hervorheben.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1379,4 +1387,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Sternkarteninteraktion konkretisiert:** Schiffe sind über Kartenmarker und Schiffsliste auswählbar; die Kartenansicht zentriert sich nur auf ausdrücklichen Befehl. Laufende Reisen werden als durchgehende Linie zwischen Start und Ziel dargestellt. Neue Reisen erfordern nach der Zielauswahl einen separaten Reisebefehl. Einzelne Schiffe und Flotten können direkt auf der Karte ausgewählt werden.
 - **2026-12-29 – Systemansicht und lokale Orte konkretisiert:** Sternsystemdetails öffnen als eigene Ansicht und ersetzen die Sternkarte vorübergehend. Lokale Orte und Landezonen sind per Kartenauswahl oder Liste auswählbar. Die Zurück-Funktion stellt die vorherige Kartenansicht samt Kartenausschnitt wieder her.
 - **2026-12-29 – Darstellung von Sternensystemen konkretisiert:** Planeten und Monde werden mit schematischen, gut erkennbaren Abständen dargestellt; alle bekannten Umlaufbahnen sind sichtbar. Himmelskörper werden nicht animiert, sondern nur bei Bedarf positionsaktualisiert. Die Systemkarte ist frei verschiebbar und drehbar.
+- **2026-12-29 – Kartenmarker und Beschriftungen konkretisiert:** Kartenbeschriftungen und dichte Markeranordnungen werden automatisch anhand von Zoomlevel und Situation angepasst. Kartenobjektarten erhalten kombinierte Symbol-, Form- und Farbkennzeichnungen; ausgewählte Objekte werden deutlich markiert.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
