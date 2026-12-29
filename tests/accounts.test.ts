@@ -137,8 +137,7 @@ integration("Phase 4 account and session flows", () => {
     });
     if (!registration.ok) {
       throw new Error(
-        "Invitation registration failed: " +
-          JSON.stringify(await registration.clone().json()),
+        "Invitation registration failed: " + JSON.stringify(await registration.clone().json()),
       );
     }
     expect(registration.status).toBe(201);
