@@ -811,6 +811,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bei fehlendem Guthaben oder unzureichendem Warenbestand erscheint eine verständliche Fehlermeldung mit Angabe des fehlenden Betrags bzw. der fehlenden Menge.
 - **Beschlossen:** Ein erfolgreicher Handelsabschluss wird durch eine kurze Bestätigung direkt in der Handelsansicht angezeigt.
 - **Beschlossen:** Gebühren und Steuern werden vor Abschluss eines Handelsvorgangs ausschließlich als Bestandteil des Gesamtpreises ausgewiesen.
+- **Aus bisherigen Antwortmustern abgeleitet:** Geöffnete Handelsübersichten und Angebotsdetails aktualisieren sich bei relevanten Marktänderungen automatisch, ohne dass die Ansicht geschlossen werden muss.
+- **Aus bisherigen Antwortmustern abgeleitet:** Handelsübersichten zeigen die wichtigsten Angebotsdaten kompakt; die Detailansicht enthält alle weiterführenden verfügbaren Informationen.
+- **Aus bisherigen Antwortmustern abgeleitet:** Nicht verfügbare oder vorübergehend nicht ausführbare Handelsangebote bleiben sichtbar und erhalten einen verständlichen Hinweis auf den jeweiligen Grund.
+- **Aus bisherigen Antwortmustern abgeleitet:** Bei Handelsangeboten werden Aktualität und Verlässlichkeit der angezeigten Marktdaten erkennbar gemacht, soweit diese Informationen verfügbar sind.
 
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
@@ -1477,4 +1481,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Inventartransaktionen und Stapelverwaltung konkretisiert:** Gegenstände können per Mehrfachauswahl einzelner Objekte oder ganzer Kategorien bzw. Stapel verschoben werden. Stapel lassen sich per Mengenfeld oder Schieberegler aufteilen. Gleichartige Gegenstände werden beim Einlagern automatisch zusammengeführt, können aber getrennt abgelegt werden. Bei unzureichender Lagerkapazität wählen Spieler vor der Übertragung, wie mit dem Überschuss verfahren werden soll.
 - **2026-12-29 – Stationshandel und Marktübersicht konkretisiert:** Handelsangebote erscheinen in einer Gesamtübersicht sowie getrennt nach Kauf- und Verkaufsangeboten. Kategorien und Filter für Preis, Menge und Gegenstandsart erleichtern die Suche. Ausgewählte Angebote besitzen eine Detailansicht; Handelsvorgänge werden in einer separaten Maske mit Bestätigung von Menge und Preis abgeschlossen.
 - **2026-12-29 – Handelsabschluss und Transaktionsinformationen festgelegt:** Gebühren und Steuern sind im Gesamtpreis enthalten. Erfolgreiche Vorgänge werden kurz in der Handelsansicht bestätigt. Fehlendes Guthaben oder Waren werden mit einer verständlichen Fehlermeldung und konkretem Fehlbetrag bzw. Fehlmenge angezeigt. Eigene frühere Vorgänge sind in einer chronologischen Transaktionsliste einsehbar.
+- **2026-12-29 – Handelsoberfläche anhand bisheriger Antwortmuster ergänzt:** Als vorläufige, aus den bisherigen UI-Entscheidungen abgeleitete Festlegungen werden Aktualität und Verlässlichkeit von Marktdaten kenntlich gemacht, nicht verfügbare Angebote mit Gründen versehen, Übersichten kompakt mit vollständigen Detailansichten kombiniert und relevante Marktänderungen automatisch aktualisiert.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
