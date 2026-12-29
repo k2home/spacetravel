@@ -576,14 +576,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - **Beschlossen:** Crews können ohne festes Mitgliederlimit wachsen. Sie unterstützen frei benennbare Ränge mit frei definierbarer Reihenfolge sowie zusätzliche, unabhängig vom Rang vergebbare Rollen; Untergruppen sind nicht vorgesehen.
 - **Beschlossen:** Jeder Spieler kann jederzeit kostenlos eine Crew gründen.
-- **Beschlossen:** Crew-Beitritt ist über Einladung oder öffentliche Bewerbung möglich; Bewerbungen müssen von der Crew angenommen werden.
+- **Beschlossen:** Crew-Beitritt ist über Einladung oder öffentliche Bewerbung möglich; über Bewerbungen entscheidet jedes Mitglied mit entsprechender Berechtigung. Crews dürfen keine zusätzlichen Aufnahmebedingungen festlegen; die Aufnahmeentscheidung bleibt dennoch erforderlich.
+- **Beschlossen:** Bewerber dürfen Crew-Mitglieder vor der Aufnahme über private Nachrichten kontaktieren und mit ihnen kommunizieren.
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
 - **Beschlossen:** Jedes Crew-Mitglied darf Geld in die Crew-Kasse einzahlen. Auszahlungen sind einzelnen Mitgliedern entsprechend ihrer individuellen Berechtigungen und Limits erlaubt.
 - **Beschlossen:** Der aktuelle Kontostand der Crew-Kasse ist für alle Crew-Mitglieder sichtbar; einzelne Transaktionen sind nur für Mitglieder mit entsprechender Berechtigung einsehbar.
 - **Beschlossen:** Für größere Ausgaben gibt es keine zusätzliche Freigabe oder verpflichtende Abstimmung; die konfigurierten Berechtigungen und Limits reichen aus.
 - **Beschlossen:** Mit Mitteln der Crew erworbene Gegenstände, Schiffe, Gebäude und sonstige Vermögenswerte gehören grundsätzlich der Crew.
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
-- **Beschlossen:** Aufnahme und Einladung neuer Mitglieder sowie Ausschlüsse werden über konfigurierbare Crew-Rollen, Berechtigungen und Verfahrensregeln gesteuert.
+- **Beschlossen:** Einladungen und Aufnahmeentscheidungen sowie Ausschlüsse werden über individuelle Crew-Berechtigungen gesteuert. Zusätzliche Aufnahmebedingungen oder frei konfigurierbare Zulassungskriterien gibt es nicht.
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
 - **Beschlossen:** Jedes Crew-Mitglied kann jederzeit und ohne Einschränkungen freiwillig aus der Crew austreten.
 - **Beschlossen:** Aufgaben und Aufträge, die ein austretendes oder ausgeschlossenes Mitglied für die Crew übernommen hat, werden sofort abgebrochen.
@@ -781,7 +782,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
-- [ ] Aufnahme, Einladungen und Ausschlüsse über konfigurierbare Rollen, Berechtigungen und Verfahrensregeln steuern.
+- [ ] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
+- [ ] Crew-Aufnahmen ohne zusätzliche, von der Crew festgelegte Zulassungsbedingungen ermöglichen.
+- [ ] Bewerbern ermöglichen, Crew-Mitglieder vor der Aufnahme über private Nachrichten zu kontaktieren.
+- [ ] Abgelehnte Bewerbungen unmittelbar nach der Entscheidung löschen.
 - [ ] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen.
 - [ ] Freiwilligen Crew-Austritt jederzeit ohne zusätzliche Bedingungen ermöglichen und Crew-Zugriffe sofort entziehen.
 - [ ] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen.
@@ -1120,4 +1124,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Aktionsprotokolle festgelegt:** Alle wichtigen Aktionen in den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung werden protokolliert; Einsicht nur für Berechtigte; Aufbewahrung 30 Tage; Einträge sind unveränderlich und unlöschbar; Anzeige ausschließlich in der zentralen Ereignisübersicht.
 - **2026-12-29 – Persönliche Beiträge innerhalb der Crew geregelt:** Keine individuelle Leistungsbewertung; finanzielle Beiträge und Einzahlungen werden separat erfasst; keine persönlichen Auszeichnungen; Ränge und Rechte unabhängig von Beiträgen; eigene Übersicht für jedes Mitglied, fremde Übersichten nur für Berechtigte.
 - **2026-12-29 – Crew-Ränge und Zusatzrollen präzisiert:** Ränge dienen nur Hierarchie und Berechtigungen; zusätzliche Rollen werden von Berechtigten vergeben, sind beliebig kombinierbar und bleiben bis zur Änderung bestehen; vollständige Zuständigkeiten sind für alle Crew-Mitglieder sichtbar.
+- **2026-12-29 – Crew-Aufnahmeverfahren präzisiert:** Keine zusätzlichen Aufnahmebedingungen; Aufnahmeentscheidungen durch jedes entsprechend berechtigte Mitglied; Bewerber können Crew-Mitglieder vorab per privater Nachricht kontaktieren; abgelehnte Bewerbungen werden sofort gelöscht; ehemalige Mitglieder können jederzeit per neuer Einladung zurückkehren.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
