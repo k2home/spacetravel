@@ -19,15 +19,16 @@ jobs:
     name: Quality checks
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout pull request branch
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
           persist-credentials: true
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Resolve compatible dependency updates and create lockfile
         run: |
           npm install --package-lock-only --ignore-scripts
