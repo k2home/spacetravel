@@ -163,7 +163,11 @@ export async function readJsonBody<T>(
   if (rawLength !== undefined) {
     const declaredLength = Number(rawLength);
     if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
-      throw new AppError("Invalid Content-Length", 400, "INVALID_CONTENT_LENGTH");
+      throw new AppError(
+        "Invalid Content-Length",
+        400,
+        "INVALID_CONTENT_LENGTH",
+      );
     }
     if (declaredLength > maxBytes) {
       throw new AppError("Request body too large", 413, "PAYLOAD_TOO_LARGE");
