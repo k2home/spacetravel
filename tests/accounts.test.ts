@@ -323,9 +323,9 @@ integration("Phase 4 account and session flows", () => {
       .at(-1)!;
     const resetUrl = new URL(resetDelivery.actionUrl);
     expect(resetUrl.hash).toContain("#/password/reset?");
-    const resetToken = new URLSearchParams(
-      resetUrl.hash.slice(resetUrl.hash.indexOf("?") + 1),
-    ).get("token")!;
+    const resetToken = new URLSearchParams(resetUrl.hash.slice(resetUrl.hash.indexOf("?") + 1)).get(
+      "token",
+    )!;
     const reset = await fetch(baseUrl + "/api/auth/password/reset", {
       method: "POST",
       headers: { "content-type": "application/json" },
