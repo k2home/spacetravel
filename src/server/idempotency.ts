@@ -156,7 +156,11 @@ export class IdempotencyService<T> {
       );
     }
     if (serialized === undefined) {
-      throw new AppError("Input must be JSON serializable", 400, "INVALID_INPUT");
+      throw new AppError(
+        "Input must be JSON serializable",
+        400,
+        "INVALID_INPUT",
+      );
     }
 
     const fingerprint = createHash("sha256")
