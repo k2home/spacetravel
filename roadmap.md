@@ -803,6 +803,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 **Vorher verstehen:** Abschnitte 2, 6, 7, 8, 9, 10, 11, 12, 14 und 17.
 
 ---
+- **Beschlossen:** Handelsvorgänge werden über eine separate Handelsmaske gestartet, in der Spieler Menge und Preis bestätigen.
+- **Beschlossen:** Zu einem ausgewählten Handelsangebot steht zusätzlich zur Übersicht eine Detailansicht mit weiterführenden Informationen zur Verfügung.
+- **Beschlossen:** Handelsangebote können über Kategorien und kombinierbare Filter für Preis, Menge und Gegenstandsart durchsucht werden.
+- **Beschlossen:** Stationsangebote werden sowohl in einer Gesamtübersicht als auch getrennt nach Kauf- und Verkaufsangeboten über Registerkarten dargestellt.
 
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
@@ -1467,4 +1471,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Schiffstatus und Zustandsinformationen konkretisiert:** Betriebsressourcen werden mit grafischen Balken und Zahlenwerten angezeigt. Schäden erscheinen markiert auf einer grafischen Schiffsdarstellung. Laufende Aktivitäten zeigen Status und Fortschritt; kritische Zustände bieten Warnmeldungen mit direkt erreichbaren passenden Aktionen.
 - **2026-12-29 – Schiffsausrüstung und Modulverwaltung konkretisiert:** Installierte Module werden grafisch und als Liste dargestellt; freie und belegte Plätze erscheinen schematisch. Module werden direkt über den jeweiligen Platz installiert oder ausgetauscht. Alle Module bleiben sichtbar, ihre Kompatibilität wird mit Symbolen und Hinweisen kenntlich gemacht.
 - **2026-12-29 – Inventartransaktionen und Stapelverwaltung konkretisiert:** Gegenstände können per Mehrfachauswahl einzelner Objekte oder ganzer Kategorien bzw. Stapel verschoben werden. Stapel lassen sich per Mengenfeld oder Schieberegler aufteilen. Gleichartige Gegenstände werden beim Einlagern automatisch zusammengeführt, können aber getrennt abgelegt werden. Bei unzureichender Lagerkapazität wählen Spieler vor der Übertragung, wie mit dem Überschuss verfahren werden soll.
+- **2026-12-29 – Stationshandel und Marktübersicht konkretisiert:** Handelsangebote erscheinen in einer Gesamtübersicht sowie getrennt nach Kauf- und Verkaufsangeboten. Kategorien und Filter für Preis, Menge und Gegenstandsart erleichtern die Suche. Ausgewählte Angebote besitzen eine Detailansicht; Handelsvorgänge werden in einer separaten Maske mit Bestätigung von Menge und Preis abgeschlossen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
