@@ -733,6 +733,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Nicht verfügbare Einrichtungen werden deutlich ausgegraut und sind nicht auswählbar.
 - **Beschlossen:** Besondere Aktivitäten und Vorgänge an Einrichtungen werden durch farbliche Markierungen und Symbole kenntlich gemacht.
 - **Beschlossen:** Die Auswahl bzw. Detailansicht einer Einrichtung wird über eine eigene Zurück- oder Schließen-Schaltfläche verlassen.
+- **Beschlossen:** Einrichtungsdetails werden als Seitenleiste neben der Ortsansicht geöffnet.
+- **Beschlossen:** Umfangreiche Informationen in Einrichtungsdetails werden über Registerkarten gegliedert.
+- **Beschlossen:** Verfügbare Aktionen einer Einrichtung werden als klar erkennbare Aktionsschaltflächen angeboten.
+- **Beschlossen:** Geöffnete Einrichtungsdetails aktualisieren sich bei Änderungen automatisch, ohne die Ansicht zu schließen.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
 - [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
@@ -1406,4 +1410,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Lokale Ortsansichten konkretisiert:** Lokale Orte öffnen eine eigene Detailansicht anstelle der Systemansicht. Im Mittelpunkt steht eine grafische Ortsübersicht; Gebäude und Einrichtungen sind über Grafik und Liste auswählbar. Detailinformationen werden nach einzeln aufrufbaren Kategorien gegliedert.
 - **2026-12-29 – Bedienung lokaler Ortsansichten festgelegt:** Lokale Ansichten verwenden eine feste Draufsicht, lassen sich per Maus oder Finger verschieben und bieten feste Zoomstufen mit Schaltflächen. Wichtige Gebäude und Einrichtungen sind dauerhaft beschriftet.
 - **2026-12-29 – Interaktion mit lokalen Einrichtungen festgelegt:** Einrichtungen öffnen per einfachem Klick ihre Detailansicht. Nicht verfügbare Einrichtungen sind ausgegraut und nicht auswählbar; besondere Aktivitäten werden farblich und mit Symbolen markiert. Zurück bzw. Schließen erfolgt über eine eigene Schaltfläche.
+- **2026-12-29 – Aufbau der Einrichtungsdetails festgelegt:** Detailansichten erscheinen als Seitenleiste neben der Ortsansicht, gliedern Informationen über Registerkarten und bieten Aktionen als Schaltflächen. Änderungen werden automatisch aktualisiert, ohne die Ansicht zu schließen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
