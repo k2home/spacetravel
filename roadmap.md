@@ -363,6 +363,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Eine Abweichung eines Flottenschiffs vom gemeinsamen Reiseverlauf wird nur durch eine Meldung bei tatsächlicher Abweichung kenntlich gemacht.
 - **Beschlossen:** Änderungen an einer gemeinsamen Flottenroute werden durch einen vergleichenden Blick auf alte und neue Route dargestellt.
 - **Beschlossen:** Die Flottenübersicht zeigt für jedes Schiff die wichtigsten Statusinformationen zum Reisezustand.
+- **Beschlossen:** Schiffe können auf der Sternkarte sowohl direkt über ihren Kartenmarker als auch über eine separate Schiffsliste ausgewählt werden.
+- **Beschlossen:** Die Sternkarte zentriert sich auf ein ausgewähltes Schiff nur auf ausdrücklichen Befehl des Spielers.
+- **Beschlossen:** Laufende Reisen werden auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel dargestellt.
+- **Beschlossen:** Eine neue Reise wird von der Sternkarte aus gestartet, indem der Spieler zunächst ein Ziel auswählt und anschließend einen separaten Reisebefehl bestätigt.
+- **Beschlossen:** Spieler können auf der Karte direkt ein einzelnes Schiff oder eine Flotte auswählen und dadurch zwischen Einzel- und Flottenansicht wechseln.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -427,6 +432,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Abweichungen einzelner Flottenschiffe vom gemeinsamen Reiseverlauf durch Meldungen bei tatsächlichem Auftreten anzeigen.
 - [ ] Änderungen gemeinsamer Flottenrouten durch vergleichende Darstellung der alten und neuen Route sichtbar machen.
 - [ ] In der Flottenübersicht die wichtigsten Statusinformationen zum Reisezustand jedes Schiffs anzeigen.
+- [ ] Schiffe sowohl über Kartenmarker als auch über eine separate Schiffsliste auf der Sternkarte auswählbar machen.
+- [ ] Das Zentrieren der Sternkarte auf ein ausgewähltes Schiff nur auf ausdrücklichen Spielerbefehl ausführen.
+- [ ] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
+- [ ] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
+- [ ] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1352,4 +1362,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Flottenorganisation und Zusammensetzung festgelegt:** Schiffe werden manuell einer Flotte zugeordnet. Die Flottenzusammensetzung kann während einer Reise bei geeigneter Situation geändert werden. Es gibt keine individuellen Schiffrollen. Das größte oder stärkste Schiff übernimmt automatisch die Führung. Flotten bleiben bis zur manuellen Änderung dauerhaft bestehen.
 - **2026-12-29 – Flottenverwaltung und gemeinsame Ressourcen festgelegt:** Treibstoffkosten gemeinsamer Reisen richten sich danach, ob Schiffe privat oder einer Crew gehören. Jede Flotte hat gemeinsame Vorräte; Schiffe können bei Bedarf und ausreichenden Vorräten automatisch Ressourcen untereinander übertragen. Schiffe können sich mit geeigneter Ausrüstung gegenseitig reparaturseitig unterstützen. Kosten und Ressourcenverbrauch werden als Gesamtsumme und pro Schiff detailliert dargestellt.
 - **2026-12-29 – Flottennavigation und Reiseübersicht konkretisiert:** Auf der Sternkarte wird nur die Position des Führungsschiffs angezeigt; die gemeinsame Ankunftszeit richtet sich nach dem langsamsten Schiff. Abweichungen werden erst bei tatsächlichem Auftreten gemeldet. Routenänderungen werden durch Vergleich von alter und neuer Route dargestellt. Die Flottenübersicht zeigt die wichtigsten Statusinformationen jedes Schiffs.
+- **2026-12-29 – Sternkarteninteraktion konkretisiert:** Schiffe sind über Kartenmarker und Schiffsliste auswählbar; die Kartenansicht zentriert sich nur auf ausdrücklichen Befehl. Laufende Reisen werden als durchgehende Linie zwischen Start und Ziel dargestellt. Neue Reisen erfordern nach der Zielauswahl einen separaten Reisebefehl. Einzelne Schiffe und Flotten können direkt auf der Karte ausgewählt werden.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
