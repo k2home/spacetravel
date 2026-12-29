@@ -16,7 +16,9 @@ export function AppShell() {
     <div className="app-shell">
       <aside className="sidebar" aria-label="Hauptnavigation">
         <NavLink className="brand" to="/" end>
-          <span className="brand-mark" aria-hidden="true">✦</span>
+          <span className="brand-mark" aria-hidden="true">
+            ✦
+          </span>
           <span>
             <strong>SPACETRAVEL</strong>
             <small>EXPLORATION NETWORK</small>
@@ -29,9 +31,11 @@ export function AppShell() {
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
+              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
             >
-              <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+              <span className="nav-icon" aria-hidden="true">
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </NavLink>
           ))}
@@ -48,7 +52,9 @@ export function AppShell() {
             <span className="eyebrow">PERSÖNLICHES KOMMANDOZENTRUM</span>
             <span className="connection-state">Verbindungsstatus wird vorbereitet</span>
           </div>
-          <NavLink className="account-link" to="/login">Anmeldung</NavLink>
+          <NavLink className="account-link" to="/login">
+            Anmeldung
+          </NavLink>
         </header>
         <main className="content" id="main-content">
           <Outlet />

@@ -16,16 +16,16 @@ eingesetzt werden.
 
 Voraussetzungen sind die in CONTRIBUTING.md festgelegten Node.js- und npm-Versionen.
 
-~~~sh
+```sh
 npm ci
 npm run dev
-~~~
+```
 
 In einem zweiten Terminal:
 
-~~~sh
+```sh
 npm run dev:client
-~~~
+```
 
 Vite läuft standardmäßig auf http://127.0.0.1:5173. Die Systemendpunkte /health,
 /ready und /time werden zum lokalen Backend auf Port 3000 weitergeleitet.

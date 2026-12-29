@@ -1,6 +1,6 @@
 # Repository-Struktur
 
-~~~text
+```text
 .
 ├── .github/workflows/       # CI und GitHub-Pages-Deployment
 ├── docs/architecture/       # Architekturübersicht und ADRs
@@ -16,7 +16,7 @@
 ├── vite.config.ts           # Client-Entwicklung und Build
 ├── package.json             # Skripte und Entwicklungswerkzeuge
 └── roadmap.md               # verbindliche Produkt- und Technik-Roadmap
-~~~
+```
 
 ## Verantwortlichkeiten
 

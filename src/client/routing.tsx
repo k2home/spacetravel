@@ -13,31 +13,66 @@ export const appRoutes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       {
         path: "galaxy",
-        element: <SectionPage title="Sternenkarte" description="Die Galaxie und ihre Sternensysteme werden hier erkundbar." />,
+        element: (
+          <SectionPage
+            title="Sternenkarte"
+            description="Die Galaxie und ihre Sternensysteme werden hier erkundbar."
+          />
+        ),
       },
       {
         path: "ships",
-        element: <SectionPage title="Schiffe und Flotten" description="Schiffsstatus, Ausrüstung und Flottenverwaltung." />,
+        element: (
+          <SectionPage
+            title="Schiffe und Flotten"
+            description="Schiffsstatus, Ausrüstung und Flottenverwaltung."
+          />
+        ),
       },
       {
         path: "inventory",
-        element: <SectionPage title="Inventar und Lager" description="Gegenstände, Fracht und verfügbare Lagerkapazitäten." />,
+        element: (
+          <SectionPage
+            title="Inventar und Lager"
+            description="Gegenstände, Fracht und verfügbare Lagerkapazitäten."
+          />
+        ),
       },
       {
         path: "market",
-        element: <SectionPage title="Handel und Märkte" description="Regionale Angebote und Handelsaktivitäten." />,
+        element: (
+          <SectionPage
+            title="Handel und Märkte"
+            description="Regionale Angebote und Handelsaktivitäten."
+          />
+        ),
       },
       {
         path: "missions",
-        element: <SectionPage title="Missionen und Ereignisse" description="Aufträge, Fraktionen und wichtige Ereignisse." />,
+        element: (
+          <SectionPage
+            title="Missionen und Ereignisse"
+            description="Aufträge, Fraktionen und wichtige Ereignisse."
+          />
+        ),
       },
       {
         path: "crew",
-        element: <SectionPage title="Crew und Kommunikation" description="Crew-Verwaltung und soziale Funktionen." />,
+        element: (
+          <SectionPage
+            title="Crew und Kommunikation"
+            description="Crew-Verwaltung und soziale Funktionen."
+          />
+        ),
       },
       {
         path: "stations",
-        element: <SectionPage title="Stationen und Basen" description="Eigene Standorte und ihre Verwaltung." />,
+        element: (
+          <SectionPage
+            title="Stationen und Basen"
+            description="Eigene Standorte und ihre Verwaltung."
+          />
+        ),
       },
     ],
   },
