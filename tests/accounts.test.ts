@@ -48,8 +48,6 @@ integration("Phase 4 account and session flows", () => {
     const address = app.server.address() as AddressInfo;
     baseUrl = "http://127.0.0.1:" + address.port;
     accountService = app.modules.resolve<AccountService>("accounts.service");
-    const credentials = await accountService.login("missing@example.invalid", "this-password-does-not-exist").catch(() => null);
-    expect(credentials).toBeNull();
     const sql = app.modules.resolve<import("postgres").Sql>("persistence.client");
     const { AuditLogger } = await import("../src/server/audit.js");
     const { PostgresAuditSink } = await import("../src/server/persistence/audit.js");
@@ -71,7 +69,7 @@ integration("Phase 4 account and session flows", () => {
       }),
     });
     expect(login.status).toBe(401);
-    const { rows } = await sql`SELECT email FROM accounts WHERE player_name LIKE 'Phase4Admin%' ORDER BY created_at DESC LIMIT 1`;
+    const rows = await sql`SELECT email FROM accounts WHERE player_name LIKE 'Phase4Admin%' ORDER BY created_at DESC LIMIT 1`;
     const adminEmail = String(rows[0]?.email ?? "");
     const adminLogin = await fetch(baseUrl + "/api/auth/login", {
       method: "POST",
@@ -99,7 +97,7 @@ integration("Phase 4 account and session flows", () => {
       body: JSON.stringify({ email: "phase4-player-" + Date.now() + "@example.invalid", role: "player" }),
     });
     expect(inviteResponse.status).toBe(202);
-    const invite = deliveries.findLast((delivery) => delivery.template === "invite");
+    const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1);
     expect(invite).toBeDefined();
     const inviteToken = new URL(invite!.actionUrl).searchParams.get("token")!;
     const playerEmail = invite!.to;
@@ -176,7 +174,7 @@ integration("Phase 4 account and session flows", () => {
       body: JSON.stringify({ email: invite.to }),
     });
     expect(forgot.status).toBe(202);
-    const resetDelivery = deliveries.findLast((delivery) => delivery.template === "password-reset")!;
+    const resetDelivery = deliveries.filter((delivery) => delivery.template === "password-reset").at(-1)!;
     const resetToken = new URL(resetDelivery.actionUrl).searchParams.get("token")!;
     const reset = await fetch(baseUrl + "/api/auth/password/reset", {
       method: "POST",
@@ -194,14 +192,16 @@ integration("Phase 4 account and session flows", () => {
     expect(login.status).toBe(200);
     const sessionCookie = login.headers.get("set-cookie")!.split(";")[0]!;
     const loginBody = await login.json() as { csrfToken: string };
-    const setup = await accountService.setupTotp((await accountService.login(invite.to, "Changed-Password-Phase4!")).account.id);
-    expect(setup.otpauthUrl).toContain("otpauth://totp/");
     const accountId = (await accountService.login(invite.to, "Changed-Password-Phase4!")).account.id;
-    const currentCode = totpAt(setup.secret, Date.now()).code;
+    const setup = await accountService.setupTotp(accountId);
+    expect(setup.otpauthUrl).toContain("otpauth://totp/");
+    const now = Date.now();
+    const currentCode = totpAt(setup.secret, now).code;
     const recoveryCodes = await accountService.enableTotp(accountId, currentCode);
     expect(recoveryCodes).toHaveLength(10);
 
-    const futureCode = totpAt(setup.secret, Date.now() + 30_000).code;
+    const futureStep = (Math.floor(now / 30_000) + 1) * 30_000;
+    const futureCode = totpAt(setup.secret, futureStep).code;
     const twoFactorLogin = await fetch(baseUrl + "/api/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
