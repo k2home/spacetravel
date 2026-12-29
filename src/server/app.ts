@@ -7,6 +7,7 @@ import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
 import { rateLimit, type HttpContext } from "./security.js";
 import { createPersistenceModule } from "./persistence/module.js";
+import { createAccountModule } from "./accounts/module.js";
 
 export interface Application {
   server: Server;
@@ -22,6 +23,8 @@ function send(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
   });
   response.end(JSON.stringify(body));
 }
@@ -88,7 +91,10 @@ export function createApplication(config: ServerConfig): Application {
     scheduler,
     router,
     async listen() {
-      if (config.databaseUrl) await modules.register(createPersistenceModule(config.databaseUrl));
+      if (config.databaseUrl) {
+        await modules.register(createPersistenceModule(config.databaseUrl));
+        await modules.register(createAccountModule(config, router));
+      }
       await modules.start();
       try {
         await new Promise<void>((resolve, reject) => {

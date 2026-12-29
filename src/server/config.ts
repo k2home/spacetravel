@@ -5,6 +5,10 @@ export interface ServerConfig {
   shutdownTimeoutMs: number;
   jobConcurrency: number;
   databaseUrl?: string;
+  mailWebhookUrl?: string;
+  mailWebhookToken?: string;
+  publicAppUrl?: string;
+  totpEncryptionKey?: string;
 }
 
 function positiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -42,6 +46,24 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     }
   }
 
+  const mailWebhookUrl = env.MAIL_WEBHOOK_URL;
+  const mailWebhookToken = env.MAIL_WEBHOOK_TOKEN;
+  const publicAppUrl = env.PUBLIC_APP_URL;
+  const totpEncryptionKey = env.TOTP_ENCRYPTION_KEY;
+  if (nodeEnv === "production" && databaseUrl && (!mailWebhookUrl || !mailWebhookToken || !publicAppUrl || !totpEncryptionKey)) {
+    throw new Error("MAIL_WEBHOOK_URL, MAIL_WEBHOOK_TOKEN, PUBLIC_APP_URL and TOTP_ENCRYPTION_KEY are required in production");
+  }
+  if (mailWebhookUrl) {
+    const mailUrl = new URL(mailWebhookUrl);
+    if (mailUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(mailUrl.hostname)) throw new Error("MAIL_WEBHOOK_URL must use HTTPS");
+  }
+  if (mailWebhookToken && mailWebhookToken.length < 24) throw new Error("MAIL_WEBHOOK_TOKEN must contain at least 24 characters");
+  if (publicAppUrl) {
+    const appUrl = new URL(publicAppUrl);
+    if (appUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(appUrl.hostname)) throw new Error("PUBLIC_APP_URL must use HTTPS");
+  }
+  if (totpEncryptionKey && Buffer.byteLength(totpEncryptionKey) < 32) throw new Error("TOTP_ENCRYPTION_KEY must contain at least 32 bytes");
+
   const port = positiveInteger(env.PORT, 3000, "PORT");
   if (port > 65_535) throw new Error("Invalid PORT: expected 1 through 65535");
 
@@ -52,5 +74,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     shutdownTimeoutMs: positiveInteger(env.SHUTDOWN_TIMEOUT_MS, 10_000, "SHUTDOWN_TIMEOUT_MS"),
     jobConcurrency: positiveInteger(env.JOB_CONCURRENCY, 2, "JOB_CONCURRENCY"),
     ...(databaseUrl ? { databaseUrl } : {}),
+    ...(mailWebhookUrl ? { mailWebhookUrl } : {}),
+    ...(mailWebhookToken ? { mailWebhookToken } : {}),
+    ...(publicAppUrl ? { publicAppUrl } : {}),
+    ...(totpEncryptionKey ? { totpEncryptionKey } : {}),
   };
 }

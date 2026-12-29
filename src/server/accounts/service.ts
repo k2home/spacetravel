@@ -94,10 +94,10 @@ export class AccountService {
     private readonly clock: Clock = systemClock,
   ) {}
 
-  private async profile(accountId: string): Promise<AccountProfile> {
-    const [account] = await this.sql`SELECT id, player_name, status, totp_enabled_at FROM accounts WHERE id = ${accountId}::uuid`;
+  private async profileWith(executor: Sql, accountId: string): Promise<AccountProfile> {
+    const [account] = await executor`SELECT id, player_name, status, totp_enabled_at FROM accounts WHERE id = ${accountId}::uuid`;
     if (!account) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
-    const roles = roleList(await this.sql`SELECT role FROM account_roles WHERE account_id = ${accountId}::uuid ORDER BY role`);
+    const roles = roleList(await executor`SELECT role FROM account_roles WHERE account_id = ${accountId}::uuid ORDER BY role`);
     return {
       id: account.id as string,
       playerName: account.player_name as string,
@@ -105,6 +105,10 @@ export class AccountService {
       roles,
       twoFactorEnabled: account.totp_enabled_at !== null,
     };
+  }
+
+  private async profile(accountId: string): Promise<AccountProfile> {
+    return this.profileWith(this.sql, accountId);
   }
 
   private async createSession(executor: Sql, accountId: string): Promise<SessionCredentials> {
@@ -116,11 +120,14 @@ export class AccountService {
       INSERT INTO account_sessions (id, account_id, token_hash, csrf_hash, created_at, last_seen_at, expires_at)
       VALUES (${randomUUID()}::uuid, ${accountId}::uuid, ${tokenHash(sessionToken)}, ${tokenHash(csrfToken)}, ${now}, ${now}, ${expiresAt})
     `;
-    return { sessionToken, csrfToken, expiresAt, account: await this.profile(accountId) };
+    return { sessionToken, csrfToken, expiresAt, account: await this.profileWith(executor, accountId) };
   }
 
   async issueInvite(emailInput: string, role: AccountRole, createdBy: string): Promise<{ token: string; expiresAt: Date }> {
     const email = normalizeEmail(emailInput);
+    if (!this.mailer || !this.publicAppUrl) throw new AppError("Invitation email delivery is not configured", 503, "MAIL_DELIVERY_UNAVAILABLE");
+    const existing = await this.sql`SELECT id FROM accounts WHERE lower(email) = ${email}`;
+    if (existing.length > 0) throw new AppError("An account already exists for this email", 409, "ACCOUNT_EXISTS");
     if (!["player", "moderator", "admin"].includes(role)) {
       throw new AppError("Invalid account role", 400, "INVALID_ROLE");
     }
@@ -133,12 +140,13 @@ export class AccountService {
         VALUES (${randomUUID()}::uuid, ${email}, ${role}, ${tokenHash(token)}, ${createdBy}::uuid, ${this.clock.now()}, ${expiresAt})
       `;
     });
-    if (this.mailer && this.publicAppUrl) {
-      const url = new URL("/invite/accept", this.publicAppUrl);
-      url.searchParams.set("token", token);
+    const url = new URL("/invite/accept", this.publicAppUrl);
+    url.searchParams.set("token", token);
+    try {
       await this.mailer.sendInvite({ to: email, url: url.toString(), expiresAt });
-    } else {
-      throw new AppError("Invitation email delivery is not configured", 503, "MAIL_DELIVERY_UNAVAILABLE");
+    } catch (error) {
+      await this.sql`UPDATE account_invites SET revoked_at = ${this.clock.now()} WHERE token_hash = ${tokenHash(token)} AND used_at IS NULL`;
+      throw error;
     }
     await this.audit.record(createdBy, "account.invite.created", "account-invite", tokenHash(token), { role });
     return { token, expiresAt };
@@ -256,7 +264,7 @@ export class AccountService {
     try {
       await this.sql`UPDATE accounts SET player_name = ${playerName}, updated_at = ${this.clock.now()} WHERE id = ${accountId}::uuid`;
     } catch (error) {
-      if (String(error).includes("accounts_player_name_lower_uq")) {
+      if (typeof error === "object" && error !== null && "constraint" in error && error.constraint === "accounts_player_name_lower_uq") {
         throw new AppError("Player name is already in use", 409, "PLAYER_NAME_TAKEN");
       }
       throw error;
@@ -300,7 +308,12 @@ export class AccountService {
     });
     const url = new URL("/password/reset", this.publicAppUrl);
     url.searchParams.set("token", token);
-    await this.mailer.sendPasswordReset({ to: email, url: url.toString(), expiresAt });
+    try {
+      await this.mailer.sendPasswordReset({ to: email, url: url.toString(), expiresAt });
+    } catch (error) {
+      await this.sql`UPDATE password_reset_tokens SET used_at = ${this.clock.now()} WHERE token_hash = ${tokenHash(token)} AND used_at IS NULL`;
+      throw error;
+    }
     await this.audit.record(account.id as string, "account.password_reset.requested", "account", account.id as string, {});
   }
 
