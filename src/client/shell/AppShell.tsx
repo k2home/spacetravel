@@ -30,7 +30,7 @@ export function AppShell() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.end}
+              end={item.end ?? false}
               className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
             >
               <span className="nav-icon" aria-hidden="true">
