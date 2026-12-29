@@ -637,10 +637,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bei dauerhafter Nichtverfügbarkeit der Crew-Leitung, etwa durch Kontolöschung oder dauerhafte Sperre, übernimmt ein zuvor bestimmter Stellvertreter.
 - **Beschlossen:** Abstimmungen sind konfigurierbar. Wahlberechtigte Gruppen, erforderliche Mehrheiten und Abstimmungsarten können je nach Entscheidungsgegenstand unterschiedlich festgelegt werden.
 - **Beschlossen:** Die Auflösung einer Crew kann ausschließlich durch die Crew-Leitung beschlossen werden; eine Zustimmung oder Abstimmung der übrigen Mitglieder ist dafür nicht erforderlich.
+- **Beschlossen:** Die Crew-Auflösung wird unmittelbar nach der Entscheidung wirksam und die Abwicklung erfolgt automatisch durch das Spielsystem.
 - **Beschlossen:** Das verbleibende Guthaben der Crew-Kasse wird nach Rang oder individuell festgelegten Anteilen an die Mitglieder verteilt.
 - **Beschlossen:** Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte werden bei der Crew-Auflösung verkauft; der Erlös wird an die Mitglieder verteilt.
 - **Beschlossen:** Gemeinsame Lagerbestände und Ressourcen werden bei der Crew-Auflösung verkauft; der Erlös wird an die Mitglieder verteilt.
-- **Beschlossen:** Laufende Projekte und Aufträge werden mit der Auflösung sofort abgebrochen. Offene Verpflichtungen und Verbindlichkeiten werden im Rahmen der Auflösung abgewickelt.
+- **Beschlossen:** Laufende Projekte und Aufträge werden mit der Auflösung sofort abgebrochen. Offene Verpflichtungen und Verbindlichkeiten werden mit dem verfügbaren Crew-Vermögen anteilig erfüllt.
+- **Beschlossen:** Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten werden bereits investierte Ressourcen anteilig erstattet.
+- **Beschlossen:** Ehemalige Crew-Mitglieder erhalten Zugriff auf das vollständige abschließende Abwicklungsprotokoll.
 - **Beschlossen:** Persönliches Eigentum der Mitglieder bleibt von der Crew-Auflösung unberührt.
 - **Beschlossen:** Die Mitgliedschaft in einer Crew bleibt bei längerer Inaktivität dauerhaft bestehen; es gibt keine automatische Entfernung allein aufgrund von Inaktivität.
 - **Beschlossen:** Die letzte Aktivität bzw. Inaktivität eines Crew-Mitglieds ist für alle Crew-Mitglieder sichtbar.
@@ -815,10 +818,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei dauerhafter Nichtverfügbarkeit der Leitung die Übergabe an einen zuvor bestimmten Stellvertreter ermöglichen.
 - [ ] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [ ] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
+- [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
 - [ ] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
 - [ ] Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte verkaufen und den Erlös verteilen.
 - [ ] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
-- [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten abwickeln; persönliche Vermögenswerte unangetastet lassen.
+- [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
+- [ ] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
+- [ ] Ehemaligen Crew-Mitgliedern das vollständige abschließende Abwicklungsprotokoll zugänglich machen.
 - [ ] Persönliche Beitragsübersichten ohne individuelle Leistungsbewertung gemeinsamer Crew-Ergebnisse bereitstellen.
 - [ ] Finanzielle Beiträge und Einzahlungen pro Mitglied erfassen und in der persönlichen Beitragsübersicht darstellen; keine individuelle Auswertung anderer Tätigkeitsbereiche vornehmen.
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
@@ -1136,4 +1142,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Aufnahmeverfahren präzisiert:** Keine zusätzlichen Aufnahmebedingungen; Aufnahmeentscheidungen durch jedes entsprechend berechtigte Mitglied; Bewerber können Crew-Mitglieder vorab per privater Nachricht kontaktieren; abgelehnte Bewerbungen werden sofort gelöscht; ehemalige Mitglieder können jederzeit per neuer Einladung zurückkehren.
 - **2026-12-29 – Crew-Austritt und Ausschluss präzisiert:** Freiwilliger Austritt nach einfacher Bestätigung; Ausschlussentscheidung ohne verpflichtende Anhörung durch Berechtigte und stets mit Mitteilung des Ausschlussgrundes; persönliche Gegenstände werden automatisch an einen sicheren persönlichen Lagerort übertragen; Crew-Aufgaben enden, private Geschäfte und persönliche Aufträge laufen unverändert weiter.
 - **2026-12-29 – Crew-Konflikte und Missbrauchsschutz geregelt:** Einsprüche gegen Ausschlüsse werden einmalig und endgültig von der Crew-Leitung entschieden; keine neutrale Überprüfung, keine Blockade von Leitungsentscheidungen, keine zusätzlichen Kassen-Schutzmechanismen über individuelle Berechtigungen und Limits hinaus, kein gesondertes internes Meldesystem und keine besondere Sperrung von Leitungsrechten außerhalb der regulären Nachfolgeregeln.
+- **2026-12-29 – Crew-Auflösung und Vermögensabwicklung präzisiert:** Die Auflösung wird sofort wirksam und automatisch durch das Spielsystem abgewickelt; offene Verpflichtungen werden mit dem verfügbaren Crew-Vermögen anteilig erfüllt. Bei abgebrochenen Forschungs- und Bauprojekten werden bereits investierte Ressourcen anteilig erstattet. Ehemalige Mitglieder erhalten Zugriff auf das vollständige Abwicklungsprotokoll.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
