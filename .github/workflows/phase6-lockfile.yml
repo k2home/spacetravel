@@ -9,7 +9,7 @@ on:
       - ".github/workflows/phase6-lockfile.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   client-bootstrap:
@@ -20,7 +20,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
-          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -41,5 +40,14 @@ jobs:
             "docs/client-architecture.md" \
             "docs/architecture/adr/0009-browser-client-foundation.md" \
             "docs/architecture/repository-structure.md"
+      - name: Commit formatted client files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/client tests/client-routing.test.ts vite.config.ts tsconfig.json tsconfig.build.json package.json eslint.config.js docs/client-architecture.md docs/architecture/adr/0009-browser-client-foundation.md docs/architecture/repository-structure.md
+          if ! git diff --cached --quiet; then
+            git commit -m "style(client): apply Prettier formatting"
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
+          fi
       - name: Run project quality checks
         run: npm run check
