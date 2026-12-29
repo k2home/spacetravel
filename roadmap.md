@@ -574,7 +574,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 17. Kommunikation und soziale Multiplayer-Funktionen
 
-- **Beschlossen:** Crews sind auf große Gruppen ausgelegt und unterstützen Rollen, Ränge und Untergruppen; konkrete Größenlimits und Berechtigungsdetails bleiben festzulegen.
+- **Beschlossen:** Crews können ohne festes Mitgliederlimit wachsen. Sie unterstützen frei benennbare Ränge mit frei definierbarer Reihenfolge sowie zusätzliche, unabhängig vom Rang vergebbare Rollen; Untergruppen sind nicht vorgesehen.
 - **Beschlossen:** Jeder Spieler kann jederzeit kostenlos eine Crew gründen.
 - **Beschlossen:** Crew-Beitritt ist über Einladung oder öffentliche Bewerbung möglich; Bewerbungen müssen von der Crew angenommen werden.
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
@@ -584,9 +584,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
 - **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
 - **Beschlossen:** Neue Mitglieder erhalten entsprechend ihrer zugewiesenen Rolle sofort die vorgesehenen Rechte; eine verpflichtende Probezeit gibt es nicht.
-- **Beschlossen:** Die maximale Crew-Größe ist eine feste Obergrenze; der konkrete Zahlenwert ist noch festzulegen.
+- **Beschlossen:** Für Crews gibt es kein festes Mitgliederlimit.
 - **Beschlossen:** Crews verwenden keine Untergruppen oder verschachtelten Organisationsbereiche.
-- **Beschlossen:** Crew-Ränge und deren Berechtigungen sind individuell konfigurierbar.
+- **Beschlossen:** Crew-Ränge können frei benannt und in ihrer Reihenfolge frei festgelegt werden.
+- **Beschlossen:** Berechtigungen werden als einzelne Rechte je Funktion konfiguriert, insbesondere für Schiffe, Lager, Geld, Gebäude, Forschung und Personal.
+- **Beschlossen:** Zusätzliche Rollen können unabhängig von Rängen vergeben und mit Rangrechten kombiniert werden.
+- **Beschlossen:** Änderungen an Rängen, Rollen und Berechtigungen werden sofort wirksam.
 - **Beschlossen:** Untergruppenleitungen und Untergruppenverwaltung entfallen, da keine Untergruppen vorgesehen sind; die Crew-Leitung verwaltet die Crew-Struktur.
 - **Beschlossen:** Neben der Mitgliederverwaltung unterstützt die Crew einfache Aufgaben- und Rollenverteilung.
 - **Beschlossen:** Jede Crew verfügt über einen gemeinsamen Textchat; separate oder frei erstellbare Unterkanäle sind nicht vorgesehen.
@@ -623,7 +626,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Gemeinsame Crew-Ressourcen und Infrastruktur bestehen neben persönlichen Vermögenswerten und Besitzständen.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Zugriff auf gemeinsame Crew-Schiffe und das Erteilen von Aufträgen ist auf die Crew-Leitung und ausdrücklich berechtigte Ränge beschränkt.
-- [ ] Rollen und Berechtigungen innerhalb einer Crew über ein Rangsystem definieren.
+- [ ] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
+- [ ] Einzelne Crew-Berechtigungen je Funktion (u. a. Schiffe, Lager, Geld, Gebäude, Forschung und Personal) konfigurierbar machen.
+- [ ] Zusätzliche Rollen unabhängig von Rängen unterstützen und mit Rangrechten kombinieren.
+- [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln.
 - [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
@@ -791,7 +797,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Regeln für Bergung verlorener Fracht (Bergungsfenster, Eigentums-/Zugriffsrechte, Gefahren und Verfall) festlegen.
 - [ ] Konkrete Simulationsstrategie für unbegrenzt weiterlaufende Offline-Aktivitäten bei erfüllten Voraussetzungen: zeitbasierte Berechnung, Ereignisverarbeitung, Kapazitätsgrenzen, Ressourcenverbrauch und Wartung.
-- [ ] Crew-Größen, Rechte und Chatkanäle.
+
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
 - [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
 - [ ] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen.
@@ -853,6 +859,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Größe, Rangstruktur und Berechtigungen festgelegt:** Crews haben kein festes Mitgliederlimit; Ränge sind frei benennbar und frei sortierbar; Funktionsberechtigungen werden einzeln konfiguriert; zusätzliche Rollen sind mit Rangrechten kombinierbar; Änderungen werden sofort wirksam.
 - **2026-12-29 – Stationsmärkte und Handelsangebote festgelegt:** Spieler rufen Angebote direkt an einzelnen Stationsmärkten ab, ohne zentrale galaktische Handelssuche. Angebote zeigen Preis, verfügbare Menge, Standort und Entfernung. Spieler bestimmen Preis und Menge selbst; jedes Angebot bezieht sich auf eine einzelne Warenart mit frei wählbarer Menge. Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte Angebote; die Verantwortung liegt bei den Spielern.
 - **2026-12-29 – Spielwelt, Zeit und Ereignisse festgelegt:** Zentrale Ereignisübersicht und Markierungen betroffener Orte auf der Sternenkarte; keine gesonderte Teilnahmefunktion, Ereignisse wirken automatisch auf die Welt; offene Ereignisentwicklungen ohne festgelegten Endzeitpunkt; Einfluss durch individuelle Spieleraktionen und gemeinsame Fortschrittsziele; keine besondere Ereignis- oder Weltchronik.
 - **2026-12-29 – Spielstart und Einführung festgelegt:** Überspringbare Einführung für alle zentralen Spielbereiche; jederzeit aufrufbares Nachschlagewerk; persönliche Aufgabenliste mit empfohlenen nächsten Schritten; Tutorial-Fortschritt bleibt optional und beeinflusst keine Spielinhalte.
@@ -877,7 +884,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 - **2026-12-29 – Crew-Kommunikation und Benachrichtigungen festgelegt:** Ein gemeinsamer Crew-Textchat ohne zusätzliche Kanäle; Ingame-Benachrichtigungen und persönliches Benachrichtigungszentrum; Anpinnen wichtiger Chatnachrichten durch die Crew-Leitung; keine separate Crew-Aktivitätsübersicht; frei wählbarer Mitgliederstatus mit kurzer Statusnachricht.
 
-- **2026-12-29 – Crew-Struktur und interne Organisation festgelegt:** Feste maximale Crew-Größe (konkreter Wert noch offen); keine Untergruppen; individuell konfigurierbare Ränge und Berechtigungen; Crew-Struktur wird durch die Crew-Leitung verwaltet; einfache Aufgaben- und Rollenverteilung zusätzlich zur Mitgliederverwaltung.
+- **2026-12-29 – Crew-Struktur und interne Organisation festgelegt:** Kein festes Mitgliederlimit; keine Untergruppen; frei benennbare Ränge mit frei definierbarer Reihenfolge; einzeln konfigurierbare Funktionsrechte; zusätzliche Rollen unabhängig von Rängen; Änderungen werden sofort wirksam; einfache Aufgaben- und Rollenverteilung zusätzlich zur Mitgliederverwaltung.
 
 - **2026-12-29 – Crew-Mitgliedschaft und Ausschlussregeln präzisiert:** Aufnahme, Einladungen und Ausschlüsse folgen konfigurierbaren Rollen und Verfahren; ausgeschlossene Mitglieder erhalten einen einmaligen Einspruch bei der Crew-Leitung. Persönliche Gegenstände sind von gemeinsamen Crew-Lagern ausgeschlossen. Neue Mitglieder erhalten ihre Rollenrechte ohne verpflichtende Probezeit.
 - **2026-12-29 – Crew-Nachfolge und Stellvertretung präzisiert:** Eine ernannte Nachfolge übernimmt sofort; freiwilliger Rücktritt nur mit Nachfolgebestimmung. Verlässt die Leitung die Crew ohne Nachfolge, übernimmt der ranghöchste berechtigte Stellvertreter. Vorübergehende Stellvertretungen mit zeitlich begrenzten erweiterten Rechten sind möglich; bei dauerhafter Nichtverfügbarkeit übernimmt ein zuvor bestimmter Stellvertreter.
