@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { deriveSectorSeed, generateSector, getSectorGenerator } from "../src/server/world/generator.js";
+import {
+  deriveSectorSeed,
+  generateSector,
+  getSectorGenerator,
+} from "../src/server/world/generator.js";
 const seed = "test-galaxy-seed-that-is-long-enough",
   coords = { x: 12, y: -4, z: 2 };
 describe("procedural galaxy generator", () => {

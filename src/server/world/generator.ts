@@ -126,7 +126,11 @@ function generateSectorV1(rootSeed: string, c: SectorCoordinates): GeneratedSect
       localX: Math.round((r() - 0.5) * 240000),
       localY: Math.round((r() - 0.5) * 240000),
       localZ: Math.round((r() - 0.5) * 60000),
-      star: { generatorVersion: version, type: starType, luminosity: Number((0.2 + r() * 8).toFixed(4)) },
+      star: {
+        generatorVersion: version,
+        type: starType,
+        luminosity: Number((0.2 + r() * 8).toFixed(4)),
+      },
       planets,
       locations,
       npcPresence: r() > (region === "sparse" ? 0.08 : 0.015),
@@ -149,6 +153,10 @@ export function getSectorGenerator(version: number): SectorGenerator {
   if (!generator) throw new Error("Unsupported world generator version: " + version);
   return generator;
 }
-export function generateSector(rootSeed: string, coordinates: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
+export function generateSector(
+  rootSeed: string,
+  coordinates: SectorCoordinates,
+  version = CURRENT_GENERATOR_VERSION,
+): GeneratedSector {
   return getSectorGenerator(version)(rootSeed, coordinates);
 }
