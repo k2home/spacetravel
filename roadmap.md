@@ -1306,7 +1306,6 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
-- [ ] Konkrete Deployment-/Hosting-Architektur (Linuxserver ist festgelegt; Containerisierung, Prozessverwaltung und mögliche spätere Serveraufteilung bleiben offen).
 - [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
@@ -1327,6 +1326,9 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 
 ---
 
+- **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
+- **Abgeleitet und festgelegt:** Die Anwendung wird containerisiert und mit Docker Compose betrieben. Backend, React-Client-Auslieferung und PostgreSQL werden als klar getrennte Container/Dienste verwaltet; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen.
+- **Abgeleitet und festgelegt:** Persistente Datenbank- und Konfigurationsdaten liegen außerhalb kurzlebiger Container-Schichten. Updates müssen wiederholbar sein, Daten und Konfiguration schützen sowie vor und nach Änderungen Sicherungen und Integritätsprüfungen ermöglichen.
 ## 24. Empfohlene Entwicklungsreihenfolge
 
 Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzigen linearen Release. Fachbereiche können parallel entwickelt werden, wenn ihre Schnittstellen stabil und abgestimmt sind.
@@ -1537,4 +1539,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – 2D-Projektion der Galaxie festgelegt (Runde 107):** Die X-/Y-Koordinaten bestimmen die Grundposition auf der Sternenkarte; die Z-Höhe wird durch eine zusätzliche Verschiebung in fester Richtung als schräge Projektion sichtbar.
 - **2026-12-29 – Räumliches Koordinatenmodell als geklärt markiert:** Kartesisches X-/Y-/Z-System, galaktischer Ursprung, regelmäßige würfelförmige Sektoren und schräge 2D-Projektion sind durch die Runden 106 und 107 festgelegt. Der entsprechende offene Koordinatenpunkt wurde entfernt; konkrete Sektorgrößen und Dichteparameter bleiben separat offen.
 - **2026-12-29 – Reisegeschwindigkeit und Treibstoffmodell konkretisiert (Runde 108):** Kontinuierliche Geschwindigkeitsberechnung anhand von Antriebsleistung, Schiffsmasse, Ausrüstung und Reisebedingungen; Treibstoffverbrauch anhand tatsächlicher Strecke und Reisezeit, Antriebsleistung und gewählter Geschwindigkeit mit überproportionalem Mehrverbrauch bei hoher Geschwindigkeit. Antriebe erhalten eigene Leistungs- und Effizienzkennwerte, die durch Module nachvollziehbar verändert werden.
+- **2026-12-29 – Deployment-Grundarchitektur abgeleitet:** Für den Start wird der modulare Monolith auf einem einzelnen Linux-Server betrieben. Docker Compose verwaltet getrennte Dienste/Container für Anwendung und PostgreSQL; ein Reverse Proxy übernimmt HTTPS sowie REST-/WebSocket-Weiterleitung. Persistenz, wiederholbare Updates, Backups und Integritätsprüfungen sind verbindliche Betriebsanforderungen. Eine spätere Aufteilung erfolgt nur bei nachgewiesenem Bedarf. Diese Festlegung ist aus dem gewählten modularen Monolithen und dem anfänglichen Skalierungsziel abgeleitet.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
