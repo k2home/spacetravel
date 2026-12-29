@@ -294,6 +294,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ---
 
+- **Beschlossen (Runde 106):** Die Galaxie verwendet ein kartesisches dreidimensionales X-/Y-/Z-Koordinatensystem; das galaktische Zentrum liegt im Ursprung.
+- **Beschlossen (Runde 106):** Sektoren bilden ein regelmäßiges dreidimensionales Raster aus gleich großen würfelförmigen Zellen.
+- **Beschlossen (Runde 106):** Die 2D-Sternkarte verwendet eine Draufsicht, in der die Z-Höhe zusätzlich visuell in die Kartenposition projiziert wird.
 ## 8. Navigation, Raumflug und Reisen
 
 - **Beschlossen:** Die Sternkarte zeigt abhängig vom Zoomlevel alle für diese Kartenebene vorgesehenen verfügbaren Informationen. Es gibt keine zusätzlichen vom Spieler konfigurierbaren Kartenfilter.
@@ -1526,4 +1529,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Persönliche Aufgabenliste anhand bisheriger Entscheidungen abgeleitet:** Empfehlungen werden nach Spielbereichen gegliedert, zeigen Ziel, Erklärung und Erledigungsstatus und verlinken möglichst direkt zur passenden Ansicht oder Aktion. Aufgaben bleiben überspringbar und Empfehlungen passen sich dem Spielfortschritt an, ohne Inhalte zu sperren.
 - **2026-12-29 – Nachschlagewerk anhand bisheriger UI-Muster abgeleitet:** Das jederzeit verfügbare Nachschlagewerk wird nach Spielbereichen gegliedert, durchsuchbar und mit vollständigen Artikeln, Querverweisen sowie direkten Verweisen auf passende Spielbereiche ausgestattet.
 - **2026-12-29 – Backend- und Clienttechnologien festgelegt (Runde 105):** Fastify als Backend-Framework, Vite als React-Build-System sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse.
+- **2026-12-29 – Räumliches Galaxie- und Sektormodell festgelegt (Runde 106):** Kartesische X-/Y-/Z-Koordinaten mit dem galaktischen Zentrum als Ursprung, regelmäßige würfelförmige 3D-Sektoren gleicher Größe und eine 2D-Draufsicht mit visueller Projektion der Z-Höhe.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
