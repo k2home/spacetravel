@@ -26,7 +26,12 @@ describe("procedural galaxy generator", () => {
     expect(getSectorGenerator(1)).toBeTypeOf("function");
     expect(getSectorGenerator(2)).toBeTypeOf("function");
     expect(() => generateSector(seed, coords, 3)).toThrow(/unsupported/i);
-    expect(generateSector(seed, coords, 1).systems[0]?.id).toMatch(/^sys_[a-f0-9]{32}$/);
+    expect(generateSector(seed, coords, 1).seed).toBe(
+      "83e30cb0f7633b397f3f09c38418ee553deecc7efd341bf2e51aaf60db87fa68",
+    );
+    expect(generateSector(seed, coords, 1).systems[0]?.id).toBe(
+      "sys_29b3664d68d239bf6e9f2aa0d6fb0545",
+    );
     expect(generateSector(seed, coords, 2).systems[0]?.id).not.toBe(
       generateSector(seed, coords, 1).systems[0]?.id,
     );
