@@ -178,15 +178,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 4. Backend-Grundsystem und Serverlaufzeit
 
-- [ ] Backend-Anwendungsstart und kontrolliertes Herunterfahren implementieren.
-- [ ] Konfigurationsvalidierung beim Start implementieren.
-- [ ] Modulregistrierung und Abhängigkeitsverwaltung definieren.
-- [ ] Zentrale Fehlerbehandlung und einheitliches API-Fehlerformat einführen.
+- [x] Backend-Anwendungsstart und kontrolliertes Herunterfahren implementieren.
+- [x] Konfigurationsvalidierung beim Start implementieren.
+- [x] Modulregistrierung und Abhängigkeitsverwaltung definieren.
+- [x] Zentrale Fehlerbehandlung und einheitliches API-Fehlerformat einführen.
 - [ ] Authentifizierungs- und Autorisierungsmiddleware bereitstellen.
 - [ ] Request-/Command-Validierung zentral und konsistent gestalten.
-- [ ] Health- und Readiness-Endpunkte bereitstellen.
-- [ ] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen.
-- [ ] Scheduler für zeitbasierte Spielprozesse bereitstellen.
+- [x] Health- und Readiness-Endpunkte bereitstellen.
+- [x] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen.
+- [x] Scheduler für zeitbasierte Spielprozesse bereitstellen.
 - **Beschlossen:** Zeitbasierte Offline-Aufträge laufen unbegrenzt weiter, solange alle Voraussetzungen erfüllt sind. Es gibt kein pauschales Laufzeitlimit; tatsächliche Ressourcen-, Lager-, Treibstoff-, Wartungs- und Kapazitätsgrenzen gelten weiterhin.
 - [ ] Serverzeit als maßgebliche Zeitquelle definieren.
 - [ ] Idempotenzmechanismus für kritische Commands bereitstellen.
