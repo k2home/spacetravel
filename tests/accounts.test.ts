@@ -26,6 +26,7 @@ integration("Phase 4 account and session flows", () => {
   let baseUrl = "";
   let adminCookie = "";
   let adminCsrf = "";
+  let adminAccountId = "";
   let accountService!: AccountService;
 
   beforeAll(async () => {
@@ -78,7 +79,9 @@ integration("Phase 4 account and session flows", () => {
     });
     expect(adminLogin.status).toBe(200);
     adminCookie = adminLogin.headers.get("set-cookie")!.split(";")[0]!;
-    adminCsrf = (await adminLogin.json() as { csrfToken: string }).csrfToken;
+    const adminBody = await adminLogin.json() as { csrfToken: string; account: { id: string } };
+    adminCsrf = adminBody.csrfToken;
+    adminAccountId = adminBody.account.id;
   });
 
   afterAll(async () => {
@@ -216,5 +219,7 @@ integration("Phase 4 account and session flows", () => {
     expect(replay.status).toBe(401);
     expect(sessionCookie).toContain("st_session=");
     expect(loginBody.csrfToken.length).toBeGreaterThan(20);
+    await accountService.setAccountStatus(adminAccountId, accountId, "suspended");
+    expect((await fetch(baseUrl + "/api/account/me", { headers: { cookie: sessionCookie } })).status).toBe(401);
   });
 });
