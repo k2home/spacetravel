@@ -1,6 +1,109 @@
-export interface BackgroundJob { name: string; run(signal: AbortSignal): Promise<void>; }
-export class JobRunner { private controller=new AbortController(); private active=new Set<Promise<void>>(); private closed=false; constructor(private options={concurrency:2,retries:2,retryDelayMs:250}) { if(options.concurrency<1) throw new Error('concurrency must be positive'); }
-async run(job:BackgroundJob):Promise<void>{if(this.closed) throw new Error('Job runner is closed'); while(this.active.size>=this.options.concurrency) await Promise.race(this.active); const task=this.execute(job).finally(()=>this.active.delete(task)); this.active.add(task); await task;}
-private async execute(job:BackgroundJob):Promise<void>{for(let attempt=0;;attempt++){try{await job.run(this.controller.signal);return;}catch(error){if(this.controller.signal.aborted||attempt>=this.options.retries)throw error;await new Promise(resolve=>setTimeout(resolve,this.options.retryDelayMs*(attempt+1)));}}}
-async close(timeoutMs:number):Promise<void>{this.closed=true;this.controller.abort();if(this.active.size===0)return;await Promise.race([Promise.allSettled([...this.active]),new Promise<void>(resolve=>setTimeout(resolve,timeoutMs))]);}}
-export class Scheduler { private timers=new Set<NodeJS.Timeout>(); schedule(intervalMs:number,job:BackgroundJob,runner:JobRunner):void{if(!Number.isSafeInteger(intervalMs)||intervalMs<=0)throw new Error('intervalMs must be positive');const timer=setInterval(()=>{void runner.run(job).catch(error=>process.stderr.write('Scheduled job '+job.name+' failed: '+String(error)+'\n'));},intervalMs);timer.unref();this.timers.add(timer);} close():void{for(const timer of this.timers)clearInterval(timer);this.timers.clear();}}
+export interface BackgroundJob {
+  name: string;
+  run(signal: AbortSignal): Promise<void>;
+}
+
+export interface JobOptions {
+  concurrency?: number;
+  retries?: number;
+  retryDelayMs?: number;
+}
+
+export class JobRunner {
+  private readonly controller = new AbortController();
+  private readonly active = new Set<Promise<void>>();
+  private closed = false;
+  private readonly options: Required<JobOptions>;
+
+  constructor(options: JobOptions = {}) {
+    this.options = {
+      concurrency: options.concurrency ?? 2,
+      retries: options.retries ?? 2,
+      retryDelayMs: options.retryDelayMs ?? 250,
+    };
+    if (
+      !Number.isSafeInteger(this.options.concurrency) ||
+      this.options.concurrency < 1 ||
+      !Number.isSafeInteger(this.options.retries) ||
+      this.options.retries < 0 ||
+      !Number.isSafeInteger(this.options.retryDelayMs) ||
+      this.options.retryDelayMs < 0
+    ) {
+      throw new Error("Invalid job runner options");
+    }
+  }
+
+  async run(job: BackgroundJob): Promise<void> {
+    if (this.closed) throw new Error("Job runner is closed");
+    while (this.active.size >= this.options.concurrency) {
+      await Promise.race(this.active);
+      if (this.closed) throw new Error("Job runner is closed");
+    }
+
+    const task = this.execute(job).finally(() => this.active.delete(task));
+    this.active.add(task);
+    await task;
+  }
+
+  private async execute(job: BackgroundJob): Promise<void> {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await job.run(this.controller.signal);
+        return;
+      } catch (error) {
+        if (this.controller.signal.aborted || attempt >= this.options.retries) {
+          throw error;
+        }
+        await new Promise((resolve) =>
+          setTimeout(resolve, this.options.retryDelayMs * (attempt + 1)),
+        );
+      }
+    }
+  }
+
+  async close(timeoutMs: number): Promise<void> {
+    this.closed = true;
+    this.controller.abort();
+    if (this.active.size === 0) return;
+
+    let timeout: NodeJS.Timeout | undefined;
+    try {
+      await Promise.race([
+        Promise.allSettled([...this.active]),
+        new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, timeoutMs);
+        }),
+      ]);
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+}
+
+export class Scheduler {
+  private readonly timers = new Set<NodeJS.Timeout>();
+
+  schedule(
+    intervalMs: number,
+    job: BackgroundJob,
+    runner: JobRunner,
+  ): void {
+    if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) {
+      throw new Error("intervalMs must be a positive integer");
+    }
+    const timer = setInterval(() => {
+      void runner.run(job).catch((error: unknown) => {
+        process.stderr.write(
+          "Scheduled job " + job.name + " failed: " + String(error) + "\n",
+        );
+      });
+    }, intervalMs);
+    timer.unref();
+    this.timers.add(timer);
+  }
+
+  close(): void {
+    for (const timer of this.timers) clearInterval(timer);
+    this.timers.clear();
+  }
+}
