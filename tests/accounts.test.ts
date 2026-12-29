@@ -37,7 +37,7 @@ integration("Phase 4 account and session flows", () => {
       nodeEnv: "test",
       shutdownTimeoutMs: 2_000,
       jobConcurrency: 1,
-      databaseUrl,
+      ...(databaseUrl ? { databaseUrl } : {}),
       mailWebhookUrl: "http://127.0.0.1:" + mailAddress.port + "/send",
       mailWebhookToken: "test-mail-webhook-token-with-32-characters",
       publicAppUrl: "http://127.0.0.1:3000",

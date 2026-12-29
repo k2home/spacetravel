@@ -294,9 +294,9 @@ export class AccountService {
 
   async requestPasswordReset(emailInput: string): Promise<void> {
     const email = normalizeEmail(emailInput);
+    if (!this.mailer || !this.publicAppUrl) throw new AppError("Password reset delivery is unavailable", 503, "MAIL_DELIVERY_UNAVAILABLE");
     const [account] = await this.sql`SELECT id FROM accounts WHERE lower(email) = ${email} AND status = 'active'`;
     if (!account) return;
-    if (!this.mailer || !this.publicAppUrl) throw new AppError("Password reset delivery is unavailable", 503, "MAIL_DELIVERY_UNAVAILABLE");
     const token = randomToken();
     const expiresAt = new Date(this.clock.now().getTime() + RESET_LIFETIME_MS);
     await this.sql.begin(async (tx) => {
@@ -336,6 +336,9 @@ export class AccountService {
 
   async setupTotp(accountId: string): Promise<{ secret: string; otpauthUrl: string }> {
     if (!this.totpEncryptionKey) throw new AppError("Two-factor authentication is not configured", 503, "TOTP_UNAVAILABLE");
+    const [existing] = await this.sql`SELECT totp_enabled_at FROM accounts WHERE id = ${accountId}::uuid`;
+    if (!existing) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
+    if (existing.totp_enabled_at) throw new AppError("Disable two-factor authentication before reconfiguring it", 409, "TOTP_ALREADY_ENABLED");
     const secret = generateTotpSecret();
     await this.sql`UPDATE accounts SET totp_secret_encrypted = ${encryptSecret(secret, this.totpEncryptionKey)}, totp_enabled_at = NULL, last_totp_step = NULL WHERE id = ${accountId}::uuid`;
     const [row] = await this.sql`SELECT email FROM accounts WHERE id = ${accountId}::uuid`;
@@ -377,7 +380,8 @@ export class AccountService {
       throw new AppError("Invalid credentials or verification code", 401, "INVALID_CREDENTIALS");
     }
     await this.sql.begin(async (tx) => {
-      await tx`UPDATE accounts SET totp_secret_encrypted = NULL, totp_enabled_at = NULL, last_totp_step = NULL WHERE id = ${accountId}::uuid`;
+      const updated = await tx`UPDATE accounts SET totp_secret_encrypted = NULL, totp_enabled_at = NULL, last_totp_step = NULL WHERE id = ${accountId}::uuid AND totp_enabled_at IS NOT NULL AND (last_totp_step IS NULL OR last_totp_step < ${step}) RETURNING id`;
+      if (updated.length !== 1) throw new AppError("Verification code was already used", 401, "INVALID_CREDENTIALS");
       await tx`DELETE FROM account_recovery_codes WHERE account_id = ${accountId}::uuid`;
     });
     await this.audit.record(accountId, "account.2fa.disabled", "account", accountId, {});
