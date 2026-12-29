@@ -695,6 +695,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Interne Crew-Regeln und organisatorische Einstellungen dürfen von Mitgliedern mit entsprechender individueller Berechtigung verändert werden.
 - **Beschlossen:** Wichtige organisatorische Entscheidungen werden automatisch in einem für alle Crew-Mitglieder sichtbaren Crew-Protokoll dokumentiert. Dieses Entscheidungsprotokoll ist von den bereits festgelegten internen Aktionsprotokollen zu unterscheiden, deren Einsicht der Crew-Leitung vorbehalten ist.
 - **Beschlossen:** Crew-Mitglieder dürfen interne Aufgaben und Erinnerungen für sich selbst erstellen sowie Aufgaben für andere Mitglieder mit deren Zustimmung anlegen.
+- **Beschlossen:** Jede Crew besitzt einen gemeinsamen Kalender, der für alle Crew-Mitglieder sichtbar ist.
+- **Beschlossen:** Der Crew-Kalender enthält automatisch erkannte Crew-Termine und zusätzlich manuell erstellte Termine.
+- **Beschlossen:** Gemeinsame Crew-Kalendertermine dürfen ausschließlich von Mitgliedern mit entsprechender individueller Berechtigung erstellt und bearbeitet werden.
+- **Beschlossen:** Crew-Mitglieder können für jeden Kalendereintrag freiwillig ihre Teilnahme zu- oder absagen.
+- **Beschlossen:** Für alle von ihnen betroffenen Mitglieder werden automatisch Erinnerungen an gemeinsame Crew-Termine ausgelöst.
 - **Beschlossen:** Gemeinsame Crew-Expeditionen und Flotteneinsätze dürfen von Mitgliedern mit entsprechender individueller Berechtigung gestartet werden.
 - **Beschlossen:** Die Teilnahme an gemeinsamen Crew-Einsätzen wird sowohl automatisch anhand von Rolle und Verfügbarkeit berücksichtigt als auch über eine freiwillige offene Beitrittsmöglichkeit ermöglicht.
 - **Beschlossen:** Schiffe und Besatzungen für gemeinsame Crew-Einsätze dürfen von Mitgliedern mit entsprechender individueller Berechtigung zusammengestellt werden.
@@ -848,6 +853,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
 - [ ] Crew-Chat implementieren.
+- [ ] Gemeinsamen, für alle Crew-Mitglieder sichtbaren Kalender bereitstellen.
+- [ ] Automatisch erkannte Crew-Termine und manuell erstellte Termine im Crew-Kalender unterstützen.
+- [ ] Erstellen und Bearbeiten von Crew-Kalenderterminen anhand individueller Berechtigungen autorisieren.
+- [ ] Freiwillige Zu- und Absagen der Mitglieder je Crew-Termin erfassen und anzeigen.
+- [ ] Betroffene Crew-Mitglieder automatisch an gemeinsame Termine erinnern.
 - [ ] Private Nachrichten implementieren.
 - [ ] Freundesliste und Online-Status unterstützen.
 - [ ] Nachrichten serverseitig autorisieren und nur flüchtig für die notwendige Zustellung bzw. kurze Chat-Anzeige vorhalten; keine dauerhafte Nachrichtenpersistenz.
@@ -1156,4 +1166,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Identität und öffentliche Darstellung präzisiert:** Der Crew-Name ist jederzeit durch die Crew-Leitung änderbar; Logos/Wappen werden aus einer festen Symbolauswahl gewählt; öffentliche Crew-Beschreibungen sind durch Berechtigte frei bearbeitbar. Eine separate Archivierung von Crews ist nicht vorgesehen. Die spätere Reaktivierung archivierter Crews bleibt mangels Auswahl offen.
 - **2026-12-29 – Crew-Reputation ausgeschlossen:** Crews besitzen keine eigene Reputation; maßgeblich bleiben ausschließlich persönliche Reputationen ihrer Mitglieder. Fragen zu Entwicklung, Auswirkungen und öffentlicher Anzeige eines Crew-Rufs entfallen.
 - **2026-12-29 – Öffentliche Crew-Auszeichnungen ausgeschlossen:** Crews erhalten keine öffentlichen Auszeichnungen oder Titel für besondere Leistungen.
+- **2026-12-29 – Crew-Kalender und gemeinsame Terminplanung festgelegt:** Jede Crew erhält einen für alle Mitglieder sichtbaren Kalender mit automatisch erkannten und manuell erstellten Terminen. Erstellung und Bearbeitung sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Mitglieder können je Termin freiwillig zu- oder absagen; betroffene Mitglieder erhalten automatische Erinnerungen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
