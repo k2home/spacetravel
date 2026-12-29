@@ -135,7 +135,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** PostgreSQL als persistente Datenbank und Drizzle als Datenzugriffsschicht/ORM.
 - **Beschlossen:** Linuxserver als Zielplattform für den Spielserver.
 - [ ] Konkretes Frontend-Build-System und UI-/Styling-/Datenabgleich-Bibliotheken festlegen.
-- [ ] Backend-Laufzeitdetails und Framework festlegen.
+- [x] Backend-Laufzeitdetails und Framework festlegen.
 - [ ] Echtzeitkommunikation und Transportprotokoll festlegen.
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
