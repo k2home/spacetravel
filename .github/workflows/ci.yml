@@ -49,10 +49,7 @@ jobs:
       - name: Apply database migrations
         run: npm run db:migrate
       - name: Run quality checks
-        run: |
-          npx prettier --write tests/accounts.test.ts tests/world-generator.test.ts
-          git diff -- tests/accounts.test.ts tests/world-generator.test.ts
-          npm run check
+        run: npm run check
       - name: Run persistence diagnostics
         run: npm run db:diagnose
       - name: Audit dependencies
