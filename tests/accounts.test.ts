@@ -119,7 +119,9 @@ integration("Phase 4 account and session flows", () => {
     expect(invite).toBeDefined();
     const inviteUrl = new URL(invite!.actionUrl);
     expect(inviteUrl.hash).toContain("#/invite/accept?");
-    const inviteToken = new URLSearchParams(inviteUrl.hash.slice(inviteUrl.hash.indexOf("?") + 1)).get("token")!;
+    const inviteToken = new URLSearchParams(
+      inviteUrl.hash.slice(inviteUrl.hash.indexOf("?") + 1),
+    ).get("token")!;
     expect(inviteToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
     const playerEmail = invite!.to;
 
