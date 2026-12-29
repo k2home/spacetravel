@@ -10,7 +10,7 @@ export interface AuditEvent {
 }
 
 export interface AuditSink {
-  /** Implementations must append; updates and deletes are not part of this contract. */
+  /** Implementations append only; updates and deletes are not supported. */
   append(event: AuditEvent): Promise<void>;
 }
 
