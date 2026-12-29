@@ -627,7 +627,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Eine vorübergehende Stellvertretung mit zeitlich begrenzten erweiterten Leitungsrechten ist möglich; Umfang und Dauer werden festgelegt.
 - **Beschlossen:** Bei dauerhafter Nichtverfügbarkeit der Crew-Leitung, etwa durch Kontolöschung oder dauerhafte Sperre, übernimmt ein zuvor bestimmter Stellvertreter.
 - **Beschlossen:** Abstimmungen sind konfigurierbar. Wahlberechtigte Gruppen, erforderliche Mehrheiten und Abstimmungsarten können je nach Entscheidungsgegenstand unterschiedlich festgelegt werden.
-- **Beschlossen:** Die Crew-Auflösung erfordert die Zustimmung der Mitglieder nach festzulegenden Abstimmungsregeln. Gemeinsame Vermögenswerte werden nach vorab definierten Regeln abgewickelt; persönliche Vermögenswerte bleiben unberührt.
+- **Beschlossen:** Die Auflösung einer Crew kann ausschließlich durch die Crew-Leitung beschlossen werden; eine Zustimmung oder Abstimmung der übrigen Mitglieder ist dafür nicht erforderlich.
+- **Beschlossen:** Das verbleibende Guthaben der Crew-Kasse wird nach Rang oder individuell festgelegten Anteilen an die Mitglieder verteilt.
+- **Beschlossen:** Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte werden bei der Crew-Auflösung verkauft; der Erlös wird an die Mitglieder verteilt.
+- **Beschlossen:** Gemeinsame Lagerbestände und Ressourcen werden bei der Crew-Auflösung verkauft; der Erlös wird an die Mitglieder verteilt.
+- **Beschlossen:** Laufende Projekte und Aufträge werden mit der Auflösung sofort abgebrochen. Offene Verpflichtungen und Verbindlichkeiten werden im Rahmen der Auflösung abgewickelt.
+- **Beschlossen:** Persönliches Eigentum der Mitglieder bleibt von der Crew-Auflösung unberührt.
 - **Beschlossen:** Wichtige Crew-Aktionen werden protokolliert. Die Protokolle sind für die Crew-Leitung einsehbar; Umfang, Aufbewahrung und feinere Zugriffsrechte sind noch festzulegen.
 - **Beschlossen:** Kooperation umfasst gemeinsame Expeditionen, Flottenoperationen, Forschungsprojekte und Großbauprojekte.
 - **Beschlossen:** Gemeinsame Crew-Infrastruktur kann Flotten, Produktionsketten, Handelsnetzwerke und Forschungsanlagen umfassen, zusätzlich zu gemeinsamen Schiffen, Basen, Stationen und Lagern.
@@ -663,7 +668,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Zeitlich begrenzte Stellvertretungen mit erweiterten, konfigurierbaren Leitungsrechten unterstützen.
 - [ ] Bei dauerhafter Nichtverfügbarkeit der Leitung die Übergabe an einen zuvor bestimmten Stellvertreter ermöglichen.
 - [ ] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
-- [ ] Crew-Auflösung an eine gültige Mitgliederzustimmung und eine regelbasierte Abwicklung gemeinsamer Vermögenswerte binden.
+- [ ] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
+- [ ] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
+- [ ] Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte verkaufen und den Erlös verteilen.
+- [ ] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
+- [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten abwickeln; persönliche Vermögenswerte unangetastet lassen.
 - [ ] Wichtige Crew-Aktionen nachvollziehbar protokollieren und Protokollzugriff für die Crew-Leitung bereitstellen.
 - [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
@@ -875,6 +884,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Crew-Auflösung und Vermögensverteilung festgelegt:** Ausschließlich die Crew-Leitung beschließt die Auflösung. Kassenvermögen wird nach Rang oder individuellen Anteilen verteilt; gemeinsame Vermögenswerte und Lagerbestände werden verkauft und die Erlöse verteilt. Laufende Projekte/Aufträge werden abgebrochen, offene Verpflichtungen abgewickelt; persönliches Eigentum bleibt unberührt.
 - **2026-12-29 – Crew-Lager präzisiert:** Jede Crew erhält ein kleines, von überall erreichbares gemeinsames Lager mit begrenzter, erweiterbarer Kapazität. Weitere getrennte Lager können standortgebunden in eigenen Basen oder Stationen errichtet werden.
 - **2026-12-29 – Crew-Lager und gemeinsame Ressourcen festgelegt:** Lagerzugriff nur mit individueller Berechtigung; Entnahmen innerhalb der Rechte frei. Lagerrechte werden getrennt für Lagerplätze, Kapazität und Warenverwaltung vergeben. Ein gemeinsames Crew-Lagersystem kann mehrere Lager an unterschiedlichen Standorten umfassen. Alle Mitglieder sehen Bestände, Lagerbewegungen nur Berechtigte.
 - **2026-12-29 – Crew-Kasse und gemeinsames Vermögen festgelegt:** Alle Crew-Mitglieder dürfen einzahlen; Auszahlungen richten sich nach individuellen Berechtigungen und Limits. Der Kontostand ist für alle sichtbar, Transaktionsdetails nur für Berechtigte. Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben. Mit Crew-Mitteln erworbene Vermögenswerte gehören grundsätzlich der Crew.
