@@ -585,6 +585,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Beim Austritt oder Ausschluss bleiben persönliche Besitztümer geschützt und Zugriffsrechte auf Crew-Ressourcen enden sofort. Leitungswechsel und Ausschlüsse benötigen klare Regeln und Schutz vor Missbrauch.
 - **Beschlossen:** Aufnahme und Einladung neuer Mitglieder sowie Ausschlüsse werden über konfigurierbare Crew-Rollen, Berechtigungen und Verfahrensregeln gesteuert.
 - **Beschlossen:** Ausgeschlossene Mitglieder können einmalig bei der Crew-Leitung Einspruch einlegen.
+- **Beschlossen:** Jedes Crew-Mitglied kann jederzeit und ohne Einschränkungen freiwillig aus der Crew austreten.
+- **Beschlossen:** Aufgaben und Aufträge, die ein austretendes oder ausgeschlossenes Mitglied für die Crew übernommen hat, werden sofort abgebrochen.
+- **Beschlossen:** Persönliche Schiffe, Gegenstände und sonstige persönliche Vermögenswerte, die sich an Crew-Standorten oder in Crew-Einrichtungen befinden, werden beim Austritt oder Ausschluss automatisch an einen sicheren persönlichen Lagerort übertragen.
+- **Beschlossen:** Ein Ausschluss wird unmittelbar wirksam, sobald eine dafür berechtigte Person die Ausschlussentscheidung trifft; der Entzug der Crew-Zugriffe erfolgt sofort.
+- **Beschlossen:** Ehemalige Mitglieder können jederzeit über eine neue Einladung wieder in dieselbe Crew aufgenommen werden.
 - **Beschlossen:** Persönliche Gegenstände dürfen nicht in gemeinsamen Crew-Lagern abgelegt werden; Crew-Lager dienen ausschließlich gemeinsamem Crew-Eigentum.
 - **Beschlossen:** Der Zugriff auf Crew-Lager setzt eine entsprechende individuelle Lagerberechtigung voraus. Berechtigte Mitglieder dürfen Waren innerhalb ihrer Rechte frei entnehmen.
 - **Beschlossen:** Lagerberechtigungen werden getrennt für Lagerplätze, Lagerkapazität und Warenverwaltung konfiguriert.
@@ -660,6 +665,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Mitglieder und Einladungen verwalten.
 - [ ] Aufnahme, Einladungen und Ausschlüsse über konfigurierbare Rollen, Berechtigungen und Verfahrensregeln steuern.
 - [ ] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen.
+- [ ] Freiwilligen Crew-Austritt jederzeit ohne zusätzliche Bedingungen ermöglichen und Crew-Zugriffe sofort entziehen.
+- [ ] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen.
+- [ ] Persönliche Vermögenswerte an Crew-Standorten beim Austritt/Ausschluss automatisch und sicher in persönliche Lager übertragen.
+- [ ] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen.
+- [ ] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
 - [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
 - [ ] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
 - [ ] Lagerberechtigungen getrennt für Lagerplätze, Kapazität und Warenverwaltung abbilden.
@@ -888,6 +898,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Austritt und Ausschluss präzisiert:** Freiwilliger Austritt ist jederzeit ohne Einschränkungen möglich; übernommene Crew-Aufgaben und -Aufträge werden sofort abgebrochen. Persönliche Vermögenswerte an Crew-Standorten werden automatisch an einen sicheren persönlichen Lagerort übertragen. Ausschlüsse werden unmittelbar durch eine berechtigte Person wirksam; ein Wiedereintritt ist jederzeit über eine neue Einladung möglich.
 
 - **2026-12-29 – Crew-Aktivität und Inaktivität festgelegt:** Crew-Mitgliedschaften bleiben unabhängig von Inaktivität bestehen; die letzte Aktivität ist für alle Crew-Mitglieder sichtbar. Berechtigungen bleiben unverändert, auch bei inaktiven Funktionsträgern. Inaktivität löst keine zusätzlichen Maßnahmen gegen die Crew-Leitung aus und hat keinerlei Auswirkungen auf Eigentum oder Vermögensanteile.
 
