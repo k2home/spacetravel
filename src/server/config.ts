@@ -30,9 +30,12 @@ export function loadConfig(
   const host = env.HOST ?? "127.0.0.1";
   if (!host.trim()) throw new Error("HOST must not be empty");
 
+  const port = positiveInteger(env.PORT, 3000, "PORT");
+  if (port > 65_535) throw new Error("Invalid PORT: expected 1 through 65535");
+
   return {
     host,
-    port: positiveInteger(env.PORT, 3000, "PORT"),
+    port,
     nodeEnv: nodeEnv as ServerConfig["nodeEnv"],
     shutdownTimeoutMs: positiveInteger(
       env.SHUTDOWN_TIMEOUT_MS,
