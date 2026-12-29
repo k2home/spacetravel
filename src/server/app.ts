@@ -109,7 +109,6 @@ export function createApplication(config: ServerConfig): Application {
     async close() {
       ready = false;
       scheduler.close();
-      await jobs.close(config.shutdownTimeoutMs);
       await new Promise<void>((resolve, reject) => {
         if (!server.listening) {
           resolve();
@@ -117,6 +116,7 @@ export function createApplication(config: ServerConfig): Application {
         }
         server.close((error) => (error ? reject(error) : resolve()));
       });
+      await jobs.close(config.shutdownTimeoutMs);
       await modules.close();
     },
   };
