@@ -312,6 +312,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Während einer Reise können Spieler andere Schiffe und Aufgaben uneingeschränkt parallel verwalten.
 - **Beschlossen:** Bei Logout oder Verbindungsabbruch läuft eine begonnene Reise vollständig automatisch und unverändert weiter.
 - **Beschlossen:** Wichtige Ereignisse während einer Reise werden im Spiel über das Benachrichtigungszentrum mitgeteilt.
+- **Beschlossen:** Ob und wie eine laufende Reise abgebrochen werden kann, hängt vom jeweiligen Schiff und der aktuellen Reisesituation ab.
+- **Beschlossen:** Bei einem Reiseabbruch richtet sich der Treibstoffverbrauch nach der tatsächlich zurückgelegten Strecke.
+- **Beschlossen:** Für eine Rückkehr kann der Spieler ein beliebiges neues Ziel festlegen; die Rückkehr ist nicht auf den ursprünglichen Ausgangspunkt beschränkt.
+- **Beschlossen:** Bei unzureichendem Treibstoff versucht das Schiff eine erreichbare Versorgungsstation anzusteuern; zusätzlich kann ein Notruf abgesetzt werden, um kostenpflichtige Hilfe anzufordern.
+- **Beschlossen:** Automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen erfolgt nur, wenn der Spieler dies vor Reisebeginn ausdrücklich festgelegt hat.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -326,6 +331,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
 - [ ] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
 - [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen.
+- [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln.
+- [ ] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
+- [ ] Freie Wahl eines neuen Rückkehrziels unterstützen.
+- [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
+- [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1240,5 +1250,6 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Sternkarte und Kartenebenen konkretisiert:** Alle für den jeweiligen Zoom vorgesehenen verfügbaren Informationen werden ohne zusätzliche Spielerfilter angezeigt; unerforschte Bereiche zeigen grobe, durch Erkundung vervollständigte Informationen; Systemdetails passen sich an die Bildschirmgröße an und umfassen alle bekannten Handels-, NPC- und Erkundungsdaten; Ebenenwechsel erfolgt über Zoom, Kartenauswahl und separate Ebenenauswahl.
 - **2026-12-29 – Routenplanung und Reiseziele präzisiert:** Alle bekannten Orte einschließlich lokaler Landezonen sind als Ziele auswählbar; die Planung bietet mehrere Routenalternativen und beliebig viele manuelle Zwischenziele. Nicht direkt erreichbare Ziele werden automatisch über erreichbare Zwischenstationen geroutet. Vor Reisebeginn gibt es eine vollständige, durch Schiffcomputer-Upgrades in Umfang und Detailtiefe bestimmte Informationsvorschau. Die Qualität der Routenberechnungen richtet sich nach Navigationssystem-Upgrades; relevante Änderungen lösen stets eine automatische Neuberechnung aus.
 - **2026-12-29 – Reiseablauf und Schiffsverhalten festgelegt:** Während laufender Reisen können Kurs und Zwischenziele geändert werden; bei Hindernissen oder Gefahren hält das Schiff an und wartet auf eine Spielerentscheidung. Andere Schiffe und Aufgaben können uneingeschränkt parallel verwaltet werden. Bei Logout oder Verbindungsabbruch läuft die Reise vollständig automatisch und unverändert weiter. Wichtige Reiseereignisse werden über das Benachrichtigungszentrum angezeigt.
+- **2026-12-29 – Reiseabbrüche, Rückkehr und Notfallversorgung festgelegt:** Reiseabbrüche richten sich nach Schiff und Reisesituation; Treibstoffkosten werden anhand der tatsächlich zurückgelegten Strecke berechnet. Für die Rückkehr kann ein beliebiges neues Ziel gewählt werden. Bei Treibstoffmangel steuert das Schiff nach Möglichkeit eine erreichbare Versorgungsstation an; zusätzlich ist kostenpflichtige Hilfe per Notruf möglich. Automatische Versorgung an Zwischenstationen erfolgt nur nach ausdrücklicher vorheriger Festlegung durch den Spieler.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
