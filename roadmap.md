@@ -737,6 +737,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Umfangreiche Informationen in Einrichtungsdetails werden über Registerkarten gegliedert.
 - **Beschlossen:** Verfügbare Aktionen einer Einrichtung werden als klar erkennbare Aktionsschaltflächen angeboten.
 - **Beschlossen:** Geöffnete Einrichtungsdetails aktualisieren sich bei Änderungen automatisch, ohne die Ansicht zu schließen.
+- **Beschlossen:** Auf kleineren Bildschirmen wird die Detailansicht als vollständige Überlagerung der Ortsansicht dargestellt.
+- **Beschlossen:** Die Ortsansicht passt sich automatisch an Hoch- und Querformat auf Smartphones und Tablets an.
+- **Beschlossen:** Bedienelemente für Touch-Geräte werden automatisch anhand von Bildschirm und Eingabemethode angepasst.
+- **Beschlossen:** Bei knappem Platz wird die Ortsansicht entsprechend verkleinert, wenn die Detailseitenleiste geöffnet ist.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
 - [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
@@ -1411,4 +1415,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Bedienung lokaler Ortsansichten festgelegt:** Lokale Ansichten verwenden eine feste Draufsicht, lassen sich per Maus oder Finger verschieben und bieten feste Zoomstufen mit Schaltflächen. Wichtige Gebäude und Einrichtungen sind dauerhaft beschriftet.
 - **2026-12-29 – Interaktion mit lokalen Einrichtungen festgelegt:** Einrichtungen öffnen per einfachem Klick ihre Detailansicht. Nicht verfügbare Einrichtungen sind ausgegraut und nicht auswählbar; besondere Aktivitäten werden farblich und mit Symbolen markiert. Zurück bzw. Schließen erfolgt über eine eigene Schaltfläche.
 - **2026-12-29 – Aufbau der Einrichtungsdetails festgelegt:** Detailansichten erscheinen als Seitenleiste neben der Ortsansicht, gliedern Informationen über Registerkarten und bieten Aktionen als Schaltflächen. Änderungen werden automatisch aktualisiert, ohne die Ansicht zu schließen.
+- **2026-12-29 – Responsive Ortsansichten festgelegt:** Auf kleinen Bildschirmen überlagert die Detailansicht die Ortsansicht vollständig. Die Ortsansicht passt sich automatisch an Hoch- und Querformat an; Touch-Bedienelemente richten sich nach Bildschirm und Eingabemethode. Bei geöffnetem Detailbereich wird die Ortsansicht bei Platzmangel verkleinert.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
