@@ -761,6 +761,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Schäden und technische Probleme werden auf einer grafischen Schiffsdarstellung durch Markierungen der betroffenen Bereiche sichtbar gemacht.
 - **Beschlossen:** Laufende Schiffsaktivitäten werden mit der aktuellen Aktivität, ihrem Status und Fortschritt angezeigt.
 - **Beschlossen:** Kritische Schiffszustände lösen Warnmeldungen aus; passende Aktionen sind direkt aus der Warnung erreichbar.
+- **Beschlossen:** Installierte Schiffsmodule werden sowohl in einer grafischen Modulübersicht als auch in einer ergänzenden Liste dargestellt.
+- **Beschlossen:** Freie und belegte Modulplätze werden in einer schematischen Darstellung des Schiffs erkennbar gemacht.
+- **Beschlossen:** Module werden direkt über den jeweiligen Modulplatz installiert oder ausgetauscht.
+- **Beschlossen:** Alle Module bleiben in der Auswahl sichtbar; ihre Kompatibilität mit dem jeweiligen Schiff wird durch Symbole und Hinweise kenntlich gemacht.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
@@ -1431,4 +1435,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Schiffsübersicht und Schiffsverwaltung konkretisiert:** Eigene Schiffe werden in einer kompakten Statusliste dargestellt; getrennte Registerkarten trennen Schiffe und Flotten. Der Informationsumfang passt sich automatisch an Platz und Ansicht an. Ein Klick auf einen Schiffseintrag öffnet direkt dessen Detailverwaltung.
 - **2026-12-29 – Schiff-Detailverwaltung festgelegt:** Die Schiffdetails erscheinen als Seitenleiste neben der aktuellen Spielansicht. Informationen werden in Registerkarten für Status, Ausrüstung, Ladung und weitere Bereiche gegliedert. Wichtige Zustände erhalten farbliche Statusanzeigen und Symbole; Änderungen werden automatisch aktualisiert.
 - **2026-12-29 – Schiffstatus und Zustandsinformationen konkretisiert:** Betriebsressourcen werden mit grafischen Balken und Zahlenwerten angezeigt. Schäden erscheinen markiert auf einer grafischen Schiffsdarstellung. Laufende Aktivitäten zeigen Status und Fortschritt; kritische Zustände bieten Warnmeldungen mit direkt erreichbaren passenden Aktionen.
+- **2026-12-29 – Schiffsausrüstung und Modulverwaltung konkretisiert:** Installierte Module werden grafisch und als Liste dargestellt; freie und belegte Plätze erscheinen schematisch. Module werden direkt über den jeweiligen Platz installiert oder ausgetauscht. Alle Module bleiben sichtbar, ihre Kompatibilität wird mit Symbolen und Hinweisen kenntlich gemacht.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
