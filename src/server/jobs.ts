@@ -36,7 +36,9 @@ export class JobRunner {
   async run(job: BackgroundJob): Promise<void> {
     if (this.closed) throw new Error("Job runner is closed");
     while (this.active.size >= this.options.concurrency) {
-      await Promise.race(this.active);
+      await Promise.race(
+        [...this.active].map((task) => task.catch(() => undefined)),
+      );
       if (this.closed) throw new Error("Job runner is closed");
     }
 
