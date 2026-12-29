@@ -729,6 +729,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Ansicht eines lokalen Ortes kann durch Ziehen mit Maus oder Finger frei verschoben werden.
 - **Beschlossen:** Das Zoomen innerhalb lokaler Ortsansichten erfolgt über feste Zoomstufen und Schaltflächen.
 - **Beschlossen:** Wichtige Gebäude und Einrichtungen erhalten dauerhaft sichtbare Beschriftungen.
+- **Beschlossen:** Ein Klick auf ein Gebäude oder eine Einrichtung öffnet direkt deren Detailansicht.
+- **Beschlossen:** Nicht verfügbare Einrichtungen werden deutlich ausgegraut und sind nicht auswählbar.
+- **Beschlossen:** Besondere Aktivitäten und Vorgänge an Einrichtungen werden durch farbliche Markierungen und Symbole kenntlich gemacht.
+- **Beschlossen:** Die Auswahl bzw. Detailansicht einer Einrichtung wird über eine eigene Zurück- oder Schließen-Schaltfläche verlassen.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
 - [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
@@ -1401,4 +1405,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Bedienung der Sternkarte festgelegt:** Desktop-Zoom erfolgt über Mausrad und Schaltflächen, Touch-Zoom über Zwei-Finger-Gesten und Schaltflächen. Das Verschieben erfolgt am Desktop durch Ziehen mit linker Maustaste und auf Touch-Geräten durch Ziehen mit einem Finger auf freier Kartenfläche.
 - **2026-12-29 – Lokale Ortsansichten konkretisiert:** Lokale Orte öffnen eine eigene Detailansicht anstelle der Systemansicht. Im Mittelpunkt steht eine grafische Ortsübersicht; Gebäude und Einrichtungen sind über Grafik und Liste auswählbar. Detailinformationen werden nach einzeln aufrufbaren Kategorien gegliedert.
 - **2026-12-29 – Bedienung lokaler Ortsansichten festgelegt:** Lokale Ansichten verwenden eine feste Draufsicht, lassen sich per Maus oder Finger verschieben und bieten feste Zoomstufen mit Schaltflächen. Wichtige Gebäude und Einrichtungen sind dauerhaft beschriftet.
+- **2026-12-29 – Interaktion mit lokalen Einrichtungen festgelegt:** Einrichtungen öffnen per einfachem Klick ihre Detailansicht. Nicht verfügbare Einrichtungen sind ausgegraut und nicht auswählbar; besondere Aktivitäten werden farblich und mit Symbolen markiert. Zurück bzw. Schließen erfolgt über eine eigene Schaltfläche.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
