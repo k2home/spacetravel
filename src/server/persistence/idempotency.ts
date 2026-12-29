@@ -72,7 +72,11 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
     try {
       serialized = JSON.stringify(record.value);
     } catch {
-      throw new AppError("Idempotency result must be JSON serializable", 500, "INVALID_IDEMPOTENCY_RESULT");
+      throw new AppError(
+        "Idempotency result must be JSON serializable",
+        500,
+        "INVALID_IDEMPOTENCY_RESULT",
+      );
     }
     if (serialized === undefined) {
       throw new AppError("Idempotency result must be JSON serializable", 500, "INVALID_IDEMPOTENCY_RESULT");
