@@ -861,6 +861,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Lokalisierbare Texte von Code und Spieldaten trennen.
 - [ ] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
 
+**Phase-6-Entscheidungsstand:** Die fachlichen und technischen Grundentscheidungen für Client-Grundstruktur, Sternkartenebenen und -projektion, Systemauswahl, Routenalternativen sowie serverseitigen Reisebeginn und Client-Synchronisierung sind ausreichend festgelegt, um Phase 6 zu implementieren. Numerische Reise-Balancingwerte bleiben konfigurierbare Kalibrierungsparameter und blockieren den ersten funktionsfähigen Navigationsablauf nicht. Dies ist eine Feststellung der Umsetzungsreife der Spezifikation, keine Behauptung, dass die Implementierungsaufgaben bereits erledigt sind.
+
 **Vorher verstehen:** Abschnitte 2, 6, 7, 8, 9, 10, 11, 12, 14 und 17.
 
 ---
