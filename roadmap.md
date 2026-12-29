@@ -371,6 +371,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Detailansicht eines Sternsystems öffnet sich als eigene Ansicht und ersetzt die Sternkarte vorübergehend vollständig.
 - **Beschlossen:** Lokale Orte und Landezonen können in der Systemansicht sowohl direkt auf der Karte als auch über eine entsprechende Liste ausgewählt werden.
 - **Beschlossen:** Eine Zurück-Funktion führt aus einer Detailansicht zur vorherigen Kartenansicht einschließlich des zuvor angezeigten Kartenausschnitts zurück.
+- **Beschlossen:** Planeten und Monde werden auf der Systemkarte schematisch mit gut erkennbaren Abständen angeordnet; die Darstellung bildet tatsächliche Entfernungsverhältnisse nicht maßstabsgetreu ab.
+- **Beschlossen:** Alle bekannten Umlaufbahnen von Planeten und Monden werden auf der Systemkarte angezeigt.
+- **Beschlossen:** Planeten- und Mondpositionen werden nicht sichtbar animiert; sie werden nur bei Bedarf aktualisiert.
+- **Beschlossen:** Die Systemkarte lässt sich frei verschieben und drehen, damit Spieler ihre räumliche Orientierung innerhalb des Sternensystems anpassen können.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -443,6 +447,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
 - [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen.
 - [ ] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
+- [ ] Planeten und Monde auf Systemkarten schematisch mit gut erkennbaren, nicht maßstabsgetreuen Abständen anordnen.
+- [ ] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen.
+- [ ] Himmelskörperpositionen ohne sichtbare Bewegungsanimation nur bei Bedarf aktualisieren.
+- [ ] Frei verschiebbare und drehbare Systemkarten zur räumlichen Orientierung implementieren.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1370,4 +1378,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Flottennavigation und Reiseübersicht konkretisiert:** Auf der Sternkarte wird nur die Position des Führungsschiffs angezeigt; die gemeinsame Ankunftszeit richtet sich nach dem langsamsten Schiff. Abweichungen werden erst bei tatsächlichem Auftreten gemeldet. Routenänderungen werden durch Vergleich von alter und neuer Route dargestellt. Die Flottenübersicht zeigt die wichtigsten Statusinformationen jedes Schiffs.
 - **2026-12-29 – Sternkarteninteraktion konkretisiert:** Schiffe sind über Kartenmarker und Schiffsliste auswählbar; die Kartenansicht zentriert sich nur auf ausdrücklichen Befehl. Laufende Reisen werden als durchgehende Linie zwischen Start und Ziel dargestellt. Neue Reisen erfordern nach der Zielauswahl einen separaten Reisebefehl. Einzelne Schiffe und Flotten können direkt auf der Karte ausgewählt werden.
 - **2026-12-29 – Systemansicht und lokale Orte konkretisiert:** Sternsystemdetails öffnen als eigene Ansicht und ersetzen die Sternkarte vorübergehend. Lokale Orte und Landezonen sind per Kartenauswahl oder Liste auswählbar. Die Zurück-Funktion stellt die vorherige Kartenansicht samt Kartenausschnitt wieder her.
+- **2026-12-29 – Darstellung von Sternensystemen konkretisiert:** Planeten und Monde werden mit schematischen, gut erkennbaren Abständen dargestellt; alle bekannten Umlaufbahnen sind sichtbar. Himmelskörper werden nicht animiert, sondern nur bei Bedarf positionsaktualisiert. Die Systemkarte ist frei verschiebbar und drehbar.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
