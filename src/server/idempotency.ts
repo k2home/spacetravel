@@ -25,11 +25,7 @@ export interface IdempotencyStore<T> {
     leaseExpiresAt: number,
     now: number,
   ): Promise<IdempotencyClaim<T>>;
-  complete(
-    key: string,
-    leaseToken: string,
-    record: IdempotencyRecord<T>,
-  ): Promise<void>;
+  complete(key: string, leaseToken: string, record: IdempotencyRecord<T>): Promise<void>;
   release(key: string, leaseToken: string): Promise<void>;
 }
 
@@ -83,32 +79,21 @@ export class InMemoryIdempotencyStore<T> implements IdempotencyStore<T> {
     return { status: "claimed", leaseToken };
   }
 
-  async complete(
-    key: string,
-    leaseToken: string,
-    record: IdempotencyRecord<T>,
-  ): Promise<void> {
+  async complete(key: string, leaseToken: string, record: IdempotencyRecord<T>): Promise<void> {
     const current = this.records.get(key);
     if (
       current?.status !== "pending" ||
       current.leaseToken !== leaseToken ||
       current.fingerprint !== record.fingerprint
     ) {
-      throw new AppError(
-        "Idempotency lease was lost",
-        409,
-        "IDEMPOTENCY_LEASE_LOST",
-      );
+      throw new AppError("Idempotency lease was lost", 409, "IDEMPOTENCY_LEASE_LOST");
     }
     this.records.set(key, { status: "completed", record });
   }
 
   async release(key: string, leaseToken: string): Promise<void> {
     const current = this.records.get(key);
-    if (
-      current?.status === "pending" &&
-      current.leaseToken === leaseToken
-    ) {
+    if (current?.status === "pending" && current.leaseToken === leaseToken) {
       this.records.delete(key);
     }
   }
@@ -138,22 +123,14 @@ export class IdempotencyService<T> {
     operation: () => Promise<T>,
   ): Promise<T> {
     if (!scope.trim() || !/^[A-Za-z0-9._:-]{8,128}$/.test(key)) {
-      throw new AppError(
-        "A valid Idempotency-Key is required",
-        400,
-        "INVALID_IDEMPOTENCY_KEY",
-      );
+      throw new AppError("A valid Idempotency-Key is required", 400, "INVALID_IDEMPOTENCY_KEY");
     }
 
     let serialized: string | undefined;
     try {
       serialized = JSON.stringify(input);
     } catch {
-      throw new AppError(
-        "Input must be JSON serializable",
-        400,
-        "INVALID_INPUT",
-      );
+      throw new AppError("Input must be JSON serializable", 400, "INVALID_INPUT");
     }
     if (serialized === undefined) {
       throw new AppError(
@@ -163,17 +140,10 @@ export class IdempotencyService<T> {
       );
     }
 
-    const fingerprint = createHash("sha256")
-      .update(serialized)
-      .digest("hex");
+    const fingerprint = createHash("sha256").update(serialized).digest("hex");
     const storageKey = scope + ":" + key;
     const now = this.clock.nowMs();
-    const claim = await this.store.claim(
-      storageKey,
-      fingerprint,
-      now + this.leaseMs,
-      now,
-    );
+    const claim = await this.store.claim(storageKey, fingerprint, now + this.leaseMs, now);
 
     if (claim.status === "completed") return claim.record.value;
     if (claim.status === "conflict") {
