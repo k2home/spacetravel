@@ -161,7 +161,9 @@ export class AccountService {
     }
     const passwordHash = await hashPassword(input.password);
     let accountId = "";
-    const session = await this.sql.begin(async (tx) => {
+    let session: SessionCredentials;
+    try {
+      session = await this.sql.begin(async (tx) => {
       const [invite] = await tx`
         SELECT id, email, role, expires_at, used_at, revoked_at
         FROM account_invites WHERE token_hash = ${tokenHash(input.inviteToken)} FOR UPDATE
@@ -177,14 +179,22 @@ export class AccountService {
       await tx`INSERT INTO account_roles (account_id, role) VALUES (${accountId}::uuid, ${invite.role as string})`;
       await tx`UPDATE account_invites SET used_at = ${this.clock.now()} WHERE id = ${invite.id}::uuid`;
       return this.createSession(tx as unknown as Sql, accountId);
-    });
+      });
+    } catch (error) {
+      const constraint = typeof error === "object" && error !== null && "constraint" in error ? error.constraint : undefined;
+      if (constraint === "accounts_email_lower_uq") throw new AppError("An account already exists for this email", 409, "ACCOUNT_EXISTS");
+      if (constraint === "accounts_player_name_lower_uq") throw new AppError("Player name is already in use", 409, "PLAYER_NAME_TAKEN");
+      throw error;
+    }
     await this.audit.record(accountId, "account.registered", "account", accountId, {});
     return session;
   }
 
   async login(emailInput: string, password: string, totpCode?: string): Promise<SessionCredentials> {
     const email = normalizeEmail(emailInput);
-    const result = await this.sql.begin(async (tx) => {
+    let result: { accountId: string; credentials: SessionCredentials };
+    try {
+      result = await this.sql.begin(async (tx) => {
       const [account] = await tx`
         SELECT id, password_hash, status, totp_secret_encrypted, totp_enabled_at, last_totp_step
         FROM accounts WHERE lower(email) = ${email} FOR UPDATE
@@ -228,7 +238,13 @@ export class AccountService {
       }
       const accountId = account.id as string;
       return { accountId, credentials: await this.createSession(tx as unknown as Sql, accountId) };
-    });
+      });
+    } catch (error) {
+      if (error instanceof AppError && error.code === "INVALID_CREDENTIALS") {
+        await this.audit.record("anonymous", "account.login.failed", "account-email-hash", tokenHash(email), {});
+      }
+      throw error;
+    }
     await this.audit.record(result.accountId, "account.login", "account", result.accountId, {});
     return result.credentials;
   }
