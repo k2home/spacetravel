@@ -1304,7 +1304,6 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete Deployment-/Hosting-Architektur (Linuxserver ist festgelegt; Containerisierung, Prozessverwaltung und mögliche spätere Serveraufteilung bleiben offen).
 - [ ] Konkretes Weltkoordinaten- und Galaxie-Hierarchiemodell innerhalb des beschlossenen 3D-Koordinatenmodells.
 - [ ] Konkrete Sektorabmessungen, Systemdichte und Projektions-/Zoomregeln für die 2D-Karte.
-- [ ] Definition von „bevölkert“ für die Erstentdecker-Mechanik.
 - [ ] Konkrete Reiseformeln, Treibstoffkosten, Beschleunigungsoptionen und Reiseabbruchregeln.
 - [ ] Konkrete gebietsabhängige Wahrscheinlichkeiten für vollständigen Schiffsverlust sowie genaue Regeln für Sonderfracht und sonstige Güter.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
@@ -1530,4 +1529,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Nachschlagewerk anhand bisheriger UI-Muster abgeleitet:** Das jederzeit verfügbare Nachschlagewerk wird nach Spielbereichen gegliedert, durchsuchbar und mit vollständigen Artikeln, Querverweisen sowie direkten Verweisen auf passende Spielbereiche ausgestattet.
 - **2026-12-29 – Backend- und Clienttechnologien festgelegt (Runde 105):** Fastify als Backend-Framework, Vite als React-Build-System sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse.
 - **2026-12-29 – Räumliches Galaxie- und Sektormodell festgelegt (Runde 106):** Kartesische X-/Y-/Z-Koordinaten mit dem galaktischen Zentrum als Ursprung, regelmäßige würfelförmige 3D-Sektoren gleicher Größe und eine 2D-Draufsicht mit visueller Projektion der Z-Höhe.
+- **2026-12-29 – Erstentdecker-Definition bereinigt:** Die Definition eines zuvor „bevölkerten“ Systems ist bereits festgelegt: Für die Erstentdecker-Auszeichnung muss zuvor keine dauerhafte NPC- oder Fraktionspräsenz bestanden haben. Der redundante offene Eintrag wurde entfernt.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
