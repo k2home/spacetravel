@@ -60,7 +60,7 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
       }
       await transaction`
         UPDATE idempotency_records SET fingerprint = ${fingerprint}, status = 'pending',
-          lease_token = ${token}, lease_expires_at = ${new Date(leaseExpiresAt)}, result = NULL, expires_at = NULL
+          lease_token = ${token}, lease_expires_at = ${new Date(leaseExpiresAt).toISOString()}, result = NULL, expires_at = NULL
         WHERE idempotency_key = ${key}
       `;
       return { status: "claimed", leaseToken: token };
@@ -86,7 +86,7 @@ export class PostgresIdempotencyStore<T> implements IdempotencyStore<T> {
       );
     }
     const updated = await this.client`
-      UPDATE idempotency_records SET status = 'completed', result = ${JSON.parse(serialized)},
+      UPDATE idempotency_records SET status = 'completed', result = ${JSON.parse(serialized) as never},
         expires_at = ${new Date(record.expiresAt).toISOString()}, lease_token = NULL, lease_expires_at = NULL
       WHERE idempotency_key = ${key} AND lease_token = ${leaseToken}
         AND status = 'pending' AND fingerprint = ${record.fingerprint}
