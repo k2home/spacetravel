@@ -352,6 +352,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Flotten unterstützen keine individuellen Schiffrollen; alle Schiffe haben dieselbe Funktion.
 - **Beschlossen:** Das größte oder stärkste Schiff übernimmt automatisch die Führung einer Flotte.
 - **Beschlossen:** Flotten bleiben dauerhaft bestehen und können bis zu einer manuellen Änderung erneut verwendet werden.
+- **Beschlossen:** Die Bezahlung der Treibstoffkosten gemeinsamer Flottenreisen richtet sich danach, ob die Schiffe privat oder einer Crew gehören.
+- **Beschlossen:** Jede Flotte verfügt über einen gemeinsamen Vorrat.
+- **Beschlossen:** Flottenschiffe können bei Bedarf und ausreichenden Vorräten automatisch Treibstoff und andere Ressourcen untereinander übertragen.
+- **Beschlossen:** Andere Flottenschiffe können ein beschädigtes Schiff während einer gemeinsamen Reise mit geeigneter Ausrüstung reparaturseitig unterstützen.
+- **Beschlossen:** Kosten und Ressourcenverbrauch einer Flotte werden sowohl als Gesamtsumme als auch detailliert für jedes einzelne Schiff dargestellt.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -406,6 +411,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Keine individuellen Schiffrollen innerhalb von Flotten vorsehen.
 - [ ] Das größte oder stärkste Schiff automatisch als Führungsschiff bestimmen.
 - [ ] Flotten dauerhaft speichern und bis zur manuellen Änderung wiederverwendbar halten.
+- [ ] Treibstoffkosten gemeinsamer Flottenreisen abhängig von privatem oder Crew-Eigentum der Schiffe abrechnen.
+- [ ] Gemeinsame Vorräte für jede Flotte bereitstellen und verwalten.
+- [ ] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen.
+- [ ] Reparaturunterstützung zwischen Flottenschiffen mit geeigneter Ausrüstung ermöglichen.
+- [ ] Kosten und Ressourcenverbrauch sowohl als Flottengesamtsumme als auch aufgeschlüsselt pro Schiff anzeigen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1329,4 +1339,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Schiffssteuerung und Flottenreisen festgelegt:** Mehrere reisende Schiffe werden in Gruppen und Flotten über gemeinsame Reisebefehle verwaltet. Flotten erhalten dauerhaft gespeicherte Reiseprioritäten und Regeln. Probleme werden gesammelt mit Details pro Schiff gemeldet. Schiffe können bei geeigneter Situation jederzeit während der Reise aus einer Flotte gelöst werden. Gemeinsame Flottenbefehle starten und bewegen alle Schiffe gleichzeitig.
 - **2026-12-29 – Navigation und Flugsteuerung von Flotten festgelegt:** Die gemeinsame Reisegeschwindigkeit richtet sich nach dem langsamsten Schiff. Bei Ausfall eines Flottenschiffs hält die gesamte Flotte an. Bei Gefahren halten alle Schiffe an und warten auf eine Spielerentscheidung. Einzelne Schiffe können jederzeit individuelle Ziele erhalten. Flottenschiffe bleiben während der Reise möglichst eng zusammen.
 - **2026-12-29 – Flottenorganisation und Zusammensetzung festgelegt:** Schiffe werden manuell einer Flotte zugeordnet. Die Flottenzusammensetzung kann während einer Reise bei geeigneter Situation geändert werden. Es gibt keine individuellen Schiffrollen. Das größte oder stärkste Schiff übernimmt automatisch die Führung. Flotten bleiben bis zur manuellen Änderung dauerhaft bestehen.
+- **2026-12-29 – Flottenverwaltung und gemeinsame Ressourcen festgelegt:** Treibstoffkosten gemeinsamer Reisen richten sich danach, ob Schiffe privat oder einer Crew gehören. Jede Flotte hat gemeinsame Vorräte; Schiffe können bei Bedarf und ausreichenden Vorräten automatisch Ressourcen untereinander übertragen. Schiffe können sich mit geeigneter Ausrüstung gegenseitig reparaturseitig unterstützen. Kosten und Ressourcenverbrauch werden als Gesamtsumme und pro Schiff detailliert dargestellt.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
