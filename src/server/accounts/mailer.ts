@@ -11,10 +11,16 @@ export class WebhookAccountMailer implements AccountMailer {
     if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
       throw new Error("MAIL_WEBHOOK_URL must use HTTPS");
     }
-    if (bearerToken.length < 24) throw new Error("MAIL_WEBHOOK_TOKEN must contain at least 24 characters");
+    if (bearerToken.length < 24)
+      throw new Error("MAIL_WEBHOOK_TOKEN must contain at least 24 characters");
   }
 
-  private async deliver(input: { to: string; template: "invite" | "password-reset"; url: string; expiresAt: Date }): Promise<void> {
+  private async deliver(input: {
+    to: string;
+    template: "invite" | "password-reset";
+    url: string;
+    expiresAt: Date;
+  }): Promise<void> {
     let response: Response;
     try {
       response = await this.fetcher(this.endpoint, {

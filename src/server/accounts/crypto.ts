@@ -10,10 +10,16 @@ import {
 
 const scrypt = (password: string, salt: Buffer, length: number): Promise<Buffer> =>
   new Promise((resolve, reject) => {
-    scryptCallback(password, salt, length, { N: 32_768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (error, key) => {
-      if (error) reject(error);
-      else resolve(key as Buffer);
-    });
+    scryptCallback(
+      password,
+      salt,
+      length,
+      { N: 32_768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+      (error, key) => {
+        if (error) reject(error);
+        else resolve(key as Buffer);
+      },
+    );
   });
 
 export function randomToken(bytes = 32): string {
@@ -51,7 +57,8 @@ export async function verifyPassword(password: string, encoded: string): Promise
 }
 
 function encryptionKey(secret: string): Buffer {
-  if (Buffer.byteLength(secret) < 32) throw new Error("TOTP_ENCRYPTION_KEY must contain at least 32 bytes");
+  if (Buffer.byteLength(secret) < 32)
+    throw new Error("TOTP_ENCRYPTION_KEY must contain at least 32 bytes");
   return createHash("sha256").update(secret).digest();
 }
 
@@ -65,9 +72,16 @@ export function encryptSecret(value: string, key: string): string {
 export function decryptSecret(value: string, key: string): string {
   const [ivText, tagText, bodyText] = value.split(".");
   if (!ivText || !tagText || !bodyText) throw new Error("Invalid encrypted TOTP secret");
-  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(key), Buffer.from(ivText, "base64url"));
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    encryptionKey(key),
+    Buffer.from(ivText, "base64url"),
+  );
   decipher.setAuthTag(Buffer.from(tagText, "base64url"));
-  return Buffer.concat([decipher.update(Buffer.from(bodyText, "base64url")), decipher.final()]).toString("utf8");
+  return Buffer.concat([
+    decipher.update(Buffer.from(bodyText, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
 }
 
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -112,7 +126,8 @@ export function totpAt(secret: string, timeMs: number): { code: string; step: nu
   counter.writeBigUInt64BE(BigInt(step));
   const digest = createHmac("sha1", decodeBase32(secret)).update(counter).digest();
   const offset = digest[digest.length - 1]! & 15;
-  const binary = ((digest[offset]! & 127) << 24) |
+  const binary =
+    ((digest[offset]! & 127) << 24) |
     ((digest[offset + 1]! & 255) << 16) |
     ((digest[offset + 2]! & 255) << 8) |
     (digest[offset + 3]! & 255);

@@ -73,7 +73,6 @@ export const auditEvents = pgTable("audit_events", {
   metadata: jsonb("metadata").$type<Record<string, string | number | boolean>>().notNull(),
 });
 
-
 export const accounts = pgTable("accounts", {
   id: uuid("id").primaryKey(),
   email: text("email").notNull(),
@@ -91,7 +90,9 @@ export const accounts = pgTable("accounts", {
 export const accountRoles = pgTable(
   "account_roles",
   {
-    accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
     role: text("role").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
@@ -103,7 +104,9 @@ export const accountInvites = pgTable("account_invites", {
   email: text("email").notNull(),
   role: text("role").notNull(),
   tokenHash: text("token_hash").notNull().unique(),
-  createdBy: uuid("created_by").notNull().references(() => accounts.id),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => accounts.id),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
@@ -112,7 +115,9 @@ export const accountInvites = pgTable("account_invites", {
 
 export const accountSessions = pgTable("account_sessions", {
   id: uuid("id").primaryKey(),
-  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  accountId: uuid("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull().unique(),
   csrfHash: text("csrf_hash").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
@@ -123,7 +128,9 @@ export const accountSessions = pgTable("account_sessions", {
 
 export const passwordResetTokens = pgTable("password_reset_tokens", {
   id: uuid("id").primaryKey(),
-  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  accountId: uuid("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
@@ -133,7 +140,9 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
 export const accountRecoveryCodes = pgTable(
   "account_recovery_codes",
   {
-    accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
     codeHash: text("code_hash").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
     usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),

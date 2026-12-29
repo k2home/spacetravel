@@ -15,9 +15,10 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
     register(context: ModuleContext) {
       const sql = context.resolve<Sql>("persistence.client");
       const audit = new AuditLogger(new PostgresAuditSink(sql), systemClock);
-      const mailer = config.mailWebhookUrl && config.mailWebhookToken
-        ? new WebhookAccountMailer(config.mailWebhookUrl, config.mailWebhookToken)
-        : undefined;
+      const mailer =
+        config.mailWebhookUrl && config.mailWebhookToken
+          ? new WebhookAccountMailer(config.mailWebhookUrl, config.mailWebhookToken)
+          : undefined;
       const service = new AccountService(
         sql,
         audit,

@@ -50,19 +50,29 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const mailWebhookToken = env.MAIL_WEBHOOK_TOKEN;
   const publicAppUrl = env.PUBLIC_APP_URL;
   const totpEncryptionKey = env.TOTP_ENCRYPTION_KEY;
-  if (nodeEnv === "production" && databaseUrl && (!mailWebhookUrl || !mailWebhookToken || !publicAppUrl || !totpEncryptionKey)) {
-    throw new Error("MAIL_WEBHOOK_URL, MAIL_WEBHOOK_TOKEN, PUBLIC_APP_URL and TOTP_ENCRYPTION_KEY are required in production");
+  if (
+    nodeEnv === "production" &&
+    databaseUrl &&
+    (!mailWebhookUrl || !mailWebhookToken || !publicAppUrl || !totpEncryptionKey)
+  ) {
+    throw new Error(
+      "MAIL_WEBHOOK_URL, MAIL_WEBHOOK_TOKEN, PUBLIC_APP_URL and TOTP_ENCRYPTION_KEY are required in production",
+    );
   }
   if (mailWebhookUrl) {
     const mailUrl = new URL(mailWebhookUrl);
-    if (mailUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(mailUrl.hostname)) throw new Error("MAIL_WEBHOOK_URL must use HTTPS");
+    if (mailUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(mailUrl.hostname))
+      throw new Error("MAIL_WEBHOOK_URL must use HTTPS");
   }
-  if (mailWebhookToken && mailWebhookToken.length < 24) throw new Error("MAIL_WEBHOOK_TOKEN must contain at least 24 characters");
+  if (mailWebhookToken && mailWebhookToken.length < 24)
+    throw new Error("MAIL_WEBHOOK_TOKEN must contain at least 24 characters");
   if (publicAppUrl) {
     const appUrl = new URL(publicAppUrl);
-    if (appUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(appUrl.hostname)) throw new Error("PUBLIC_APP_URL must use HTTPS");
+    if (appUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(appUrl.hostname))
+      throw new Error("PUBLIC_APP_URL must use HTTPS");
   }
-  if (totpEncryptionKey && Buffer.byteLength(totpEncryptionKey) < 32) throw new Error("TOTP_ENCRYPTION_KEY must contain at least 32 bytes");
+  if (totpEncryptionKey && Buffer.byteLength(totpEncryptionKey) < 32)
+    throw new Error("TOTP_ENCRYPTION_KEY must contain at least 32 bytes");
 
   const port = positiveInteger(env.PORT, 3000, "PORT");
   if (port > 65_535) throw new Error("Invalid PORT: expected 1 through 65535");
