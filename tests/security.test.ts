@@ -25,7 +25,9 @@ function context(headers: Record<string, string> = {}): HttpContext {
 }
 
 describe("Phase 2 security foundations", () => {
-  it("authenticates bearer tokens through an injected credential provider", async () => {
+  it(
+    "authenticates bearer tokens through an injected credential provider",
+    async () => {
     const middleware = authentication(async (token) =>
       token === "valid-token"
         ? { subject: "player-1", permissions: new Set(["ship:read"]) }
@@ -104,7 +106,9 @@ describe("Phase 2 security foundations", () => {
     ).rejects.toMatchObject({ statusCode: 413 });
   });
 
-  it("replays idempotent results and rejects key reuse with different input", async () => {
+  it(
+    "replays idempotent results and rejects key reuse with different input",
+    async () => {
     const service = new IdempotencyService(
       new InMemoryIdempotencyStore<string>(),
       systemClock,
@@ -133,7 +137,9 @@ describe("Phase 2 security foundations", () => {
     ).rejects.toBeInstanceOf(AppError);
   });
 
-  it("rejects simultaneous duplicate commands while the first is running", async () => {
+  it(
+    "rejects simultaneous duplicate commands while the first is running",
+    async () => {
     const service = new IdempotencyService(
       new InMemoryIdempotencyStore<string>(),
       systemClock,
