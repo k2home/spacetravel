@@ -459,6 +459,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Überlappende und dicht beieinanderliegende Kartenmarker situations- und zoomabhängig übersichtlich anordnen.
 - [ ] Kartenobjektarten durch kombinierte Symbol-, Form- und Farbgestaltung unterscheiden.
 - [ ] Ausgewählte Kartenobjekte durch einen deutlich sichtbaren Rahmen oder eine Markierung hervorheben.
+- **Beschlossen:** Die Sternkarte kann auf Desktop-Geräten sowohl mit dem Mausrad als auch über Zoom-Schaltflächen vergrößert und verkleinert werden; auf Touch-Geräten stehen sowohl Zwei-Finger-Zoomgesten als auch Zoom-Schaltflächen zur Verfügung.
+- **Beschlossen:** Auf Desktop-Geräten wird die Sternkarte durch Ziehen mit gedrückter linker Maustaste auf einer freien Kartenfläche verschoben; auf Touch-Geräten erfolgt das Verschieben durch Ziehen mit einem Finger auf einer freien Kartenfläche.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1388,4 +1390,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Systemansicht und lokale Orte konkretisiert:** Sternsystemdetails öffnen als eigene Ansicht und ersetzen die Sternkarte vorübergehend. Lokale Orte und Landezonen sind per Kartenauswahl oder Liste auswählbar. Die Zurück-Funktion stellt die vorherige Kartenansicht samt Kartenausschnitt wieder her.
 - **2026-12-29 – Darstellung von Sternensystemen konkretisiert:** Planeten und Monde werden mit schematischen, gut erkennbaren Abständen dargestellt; alle bekannten Umlaufbahnen sind sichtbar. Himmelskörper werden nicht animiert, sondern nur bei Bedarf positionsaktualisiert. Die Systemkarte ist frei verschiebbar und drehbar.
 - **2026-12-29 – Kartenmarker und Beschriftungen konkretisiert:** Kartenbeschriftungen und dichte Markeranordnungen werden automatisch anhand von Zoomlevel und Situation angepasst. Kartenobjektarten erhalten kombinierte Symbol-, Form- und Farbkennzeichnungen; ausgewählte Objekte werden deutlich markiert.
+- **2026-12-29 – Bedienung der Sternkarte festgelegt:** Desktop-Zoom erfolgt über Mausrad und Schaltflächen, Touch-Zoom über Zwei-Finger-Gesten und Schaltflächen. Das Verschieben erfolgt am Desktop durch Ziehen mit linker Maustaste und auf Touch-Geräten durch Ziehen mit einem Finger auf freier Kartenfläche.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
