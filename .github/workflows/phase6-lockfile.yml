@@ -7,7 +7,6 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/phase6-lockfile.yml"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,11 +14,13 @@ permissions:
 jobs:
   lockfile:
     name: Generate and commit npm lockfile
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout pull request branch
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -34,7 +35,7 @@ jobs:
           git add package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update npm lockfile for browser client"
-            git push origin HEAD:${{ github.event.pull_request.head.ref }}
+            git push
           fi
       - name: Upload generated lockfile
         uses: actions/upload-artifact@v6
