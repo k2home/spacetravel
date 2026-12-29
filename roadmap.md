@@ -695,6 +695,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Interne Crew-Regeln und organisatorische Einstellungen dürfen von Mitgliedern mit entsprechender individueller Berechtigung verändert werden.
 - **Beschlossen:** Wichtige organisatorische Entscheidungen werden automatisch in einem für alle Crew-Mitglieder sichtbaren Crew-Protokoll dokumentiert. Dieses Entscheidungsprotokoll ist von den bereits festgelegten internen Aktionsprotokollen zu unterscheiden, deren Einsicht der Crew-Leitung vorbehalten ist.
 - **Beschlossen:** Crew-Mitglieder dürfen interne Aufgaben und Erinnerungen für sich selbst erstellen sowie Aufgaben für andere Mitglieder mit deren Zustimmung anlegen.
+- **Beschlossen:** Für offizielle Crew-Mitteilungen gibt es keinen zusätzlichen dauerhaften Mitteilungsbereich; der Crew-Chat und das bestehende, für alle sichtbare Entscheidungsprotokoll reichen aus.
+- **Beschlossen:** Das Lesen oder die Kenntnisnahme offizieller Crew-Mitteilungen muss nicht bestätigt werden.
+- **Beschlossen:** Crew-Mitteilungen werden nicht in Kategorien unterteilt.
+- **Beschlossen:** Offizielle Crew-Mitteilungen richten sich grundsätzlich an die gesamte Crew; gezielte Mitteilungen an einzelne Mitglieder oder bestimmte Rollen sind nicht vorgesehen.
+- **Beschlossen:** Veröffentlichte offizielle Crew-Mitteilungen bleiben unverändert bestehen und können nachträglich weder bearbeitet noch zurückgezogen werden.
 - **Beschlossen:** Jede Crew besitzt einen gemeinsamen Kalender, der für alle Crew-Mitglieder sichtbar ist.
 - **Beschlossen:** Der Crew-Kalender enthält automatisch erkannte Crew-Termine und zusätzlich manuell erstellte Termine.
 - **Beschlossen:** Gemeinsame Crew-Kalendertermine dürfen ausschließlich von Mitgliedern mit entsprechender individueller Berechtigung erstellt und bearbeitet werden.
@@ -853,6 +858,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
 - [ ] Crew-Chat implementieren.
+- Nicht vorgesehen: Ein zusätzlicher dauerhafter Mitteilungsbereich neben Crew-Chat und Entscheidungsprotokoll.
+- Nicht vorgesehen: Lesebestätigungen oder Kenntnisnahmebestätigungen für offizielle Crew-Mitteilungen.
+- Nicht vorgesehen: Kategorien für Crew-Mitteilungen.
+- Nicht vorgesehen: Zielgruppenauswahl für offizielle Crew-Mitteilungen; sie richten sich an die gesamte Crew.
+- Nicht vorgesehen: Nachträgliches Bearbeiten oder Zurückziehen veröffentlichter offizieller Crew-Mitteilungen.
 - [ ] Gemeinsamen, für alle Crew-Mitglieder sichtbaren Kalender bereitstellen.
 - [ ] Automatisch erkannte Crew-Termine und manuell erstellte Termine im Crew-Kalender unterstützen.
 - [ ] Erstellen und Bearbeiten von Crew-Kalenderterminen anhand individueller Berechtigungen autorisieren.
@@ -1167,4 +1177,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Reputation ausgeschlossen:** Crews besitzen keine eigene Reputation; maßgeblich bleiben ausschließlich persönliche Reputationen ihrer Mitglieder. Fragen zu Entwicklung, Auswirkungen und öffentlicher Anzeige eines Crew-Rufs entfallen.
 - **2026-12-29 – Öffentliche Crew-Auszeichnungen ausgeschlossen:** Crews erhalten keine öffentlichen Auszeichnungen oder Titel für besondere Leistungen.
 - **2026-12-29 – Crew-Kalender und gemeinsame Terminplanung festgelegt:** Jede Crew erhält einen für alle Mitglieder sichtbaren Kalender mit automatisch erkannten und manuell erstellten Terminen. Erstellung und Bearbeitung sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Mitglieder können je Termin freiwillig zu- oder absagen; betroffene Mitglieder erhalten automatische Erinnerungen.
+- **2026-12-29 – Crew-Mitteilungen präzisiert:** Der Crew-Chat und das bestehende Entscheidungsprotokoll reichen aus; ein zusätzlicher Mitteilungsbereich, Lesebestätigungen, Kategorien und gezielte Empfängergruppen sind nicht vorgesehen. Offizielle Mitteilungen richten sich an die gesamte Crew und bleiben nach Veröffentlichung unverändert und dauerhaft bestehen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
