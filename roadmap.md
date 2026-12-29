@@ -1322,13 +1322,14 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Audio- und Grafikstil sowie Asset-Pipeline.
 - [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende.
 
+- **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
+- **Abgeleitet und festgelegt:** Die Anwendung wird containerisiert und mit Docker Compose betrieben. Backend, React-Client-Auslieferung und PostgreSQL werden als klar getrennte Container/Dienste verwaltet; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen.
+- **Abgeleitet und festgelegt:** Persistente Datenbank- und Konfigurationsdaten liegen außerhalb kurzlebiger Container-Schichten. Updates müssen wiederholbar sein, Daten und Konfiguration schützen sowie vor und nach Änderungen Sicherungen und Integritätsprüfungen ermöglichen.
+
 **Vorher verstehen:** Abschnitte 1 und 2 sowie der jeweils betroffene Fachbereich.
 
 ---
 
-- **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
-- **Abgeleitet und festgelegt:** Die Anwendung wird containerisiert und mit Docker Compose betrieben. Backend, React-Client-Auslieferung und PostgreSQL werden als klar getrennte Container/Dienste verwaltet; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen.
-- **Abgeleitet und festgelegt:** Persistente Datenbank- und Konfigurationsdaten liegen außerhalb kurzlebiger Container-Schichten. Updates müssen wiederholbar sein, Daten und Konfiguration schützen sowie vor und nach Änderungen Sicherungen und Integritätsprüfungen ermöglichen.
 ## 24. Empfohlene Entwicklungsreihenfolge
 
 Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzigen linearen Release. Fachbereiche können parallel entwickelt werden, wenn ihre Schnittstellen stabil und abgestimmt sind.
