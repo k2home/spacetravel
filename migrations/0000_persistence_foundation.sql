@@ -52,3 +52,17 @@ CREATE TABLE IF NOT EXISTS audit_events (
 CREATE INDEX IF NOT EXISTS audit_events_time_idx ON audit_events (occurred_at DESC);
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS audit_events_target_idx ON audit_events (target_type, target_id, occurred_at DESC);
+
+--> statement-breakpoint
+CREATE OR REPLACE FUNCTION reject_audit_event_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'audit_events is append-only';
+END;
+$$;
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS audit_events_append_only ON audit_events;
+--> statement-breakpoint
+CREATE TRIGGER audit_events_append_only
+BEFORE UPDATE OR DELETE ON audit_events
+FOR EACH ROW EXECUTE FUNCTION reject_audit_event_mutation();

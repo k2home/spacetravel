@@ -29,7 +29,7 @@ export class PlayerStateRepository {
       throw new AppError("Player state was concurrently created", 409, "PERSISTENCE_CONFLICT");
     }
     const [updated] = await this.connection.db.update(playerStates)
-      .set({ state, version: sql`${playerStates.version} + 1`, updatedAt: new Date() })
+      .set({ state, updatedAt: sql`now()`, version: sql`${playerStates.version} + 1`, updatedAt: new Date() })
       .where(and(eq(playerStates.playerId, playerId), eq(playerStates.version, expectedVersion))).returning();
     if (!updated) throw new AppError("Player state version is stale", 409, "PERSISTENCE_CONFLICT");
     return updated;
@@ -83,7 +83,7 @@ export class OwnershipRepository {
   async transfer(entityType: string, entityId: string, expectedOwnerType: string, expectedOwnerId: string,
     nextOwnerType: string, nextOwnerId: string): Promise<boolean> {
     const updated = await this.connection.db.update(entityOwnership)
-      .set({ ownerType: nextOwnerType, ownerId: nextOwnerId, createdAt: new Date() })
+      .set({ ownerType: nextOwnerType, ownerId: nextOwnerId })
       .where(and(eq(entityOwnership.entityType, entityType), eq(entityOwnership.entityId, entityId),
         eq(entityOwnership.ownerType, expectedOwnerType), eq(entityOwnership.ownerId, expectedOwnerId)))
       .returning({ entityId: entityOwnership.entityId });

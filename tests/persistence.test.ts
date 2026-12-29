@@ -84,6 +84,8 @@ integration("PostgreSQL persistence", () => {
     const rows = await connection.db.select().from(auditEvents).where(eq(auditEvents.actorId, actorId));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.metadata.safe).toBe(true);
+    await expect(raw!`UPDATE audit_events SET action = 'tampered' WHERE actor_id = ${actorId}`).rejects.toThrow(/append-only/);
+    await expect(raw!`DELETE FROM audit_events WHERE actor_id = ${actorId}`).rejects.toThrow(/append-only/);
   });
 
   it("rolls back failed transactional writes", async () => {
