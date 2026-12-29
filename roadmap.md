@@ -576,6 +576,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - **Beschlossen:** Crews können ohne festes Mitgliederlimit wachsen. Sie unterstützen frei benennbare Ränge mit frei definierbarer Reihenfolge sowie zusätzliche, unabhängig vom Rang vergebbare Rollen; Untergruppen sind nicht vorgesehen.
 - **Beschlossen:** Jeder Spieler kann jederzeit kostenlos eine Crew gründen.
+- **Beschlossen:** Der Crew-Name kann jederzeit ausschließlich durch die Crew-Leitung geändert werden.
+- **Beschlossen:** Crews können ein eigenes Logo bzw. Wappen aus einer festen Auswahl vorgefertigter Symbole auswählen; freie Gestaltung eigener Grafiken ist damit nicht festgelegt.
+- **Beschlossen:** Jede Crew besitzt eine eigene öffentliche Beschreibung bzw. Vorstellung, die von Mitgliedern mit entsprechender Berechtigung frei bearbeitet werden kann.
+- **Nicht vorgesehen:** Eine Crew kann nicht separat archiviert werden; sie bleibt aktiv oder wird vollständig aufgelöst.
 - **Beschlossen:** Crew-Beitritt ist über Einladung oder öffentliche Bewerbung möglich; über Bewerbungen entscheidet jedes Mitglied mit entsprechender Berechtigung. Crews dürfen keine zusätzlichen Aufnahmebedingungen festlegen; die Aufnahmeentscheidung bleibt dennoch erforderlich.
 - **Beschlossen:** Bewerber dürfen Crew-Mitglieder vor der Aufnahme über private Nachrichten kontaktieren und mit ihnen kommunizieren.
 - **Beschlossen:** Crews verwenden ein umfassendes Rollen- und Berechtigungssystem für Schiffe, Lager, Geld, Gebäude, Forschung und Personalverwaltung.
@@ -720,6 +724,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Zusätzliche Rollen bleiben unbegrenzt bestehen, bis sie ausdrücklich geändert oder entzogen werden; ein automatischer zeitlicher Ablauf ist nicht vorgesehen.
 - **Beschlossen:** Die vollständigen Zuständigkeiten und Rollen aller Crew-Mitglieder sind für sämtliche Crew-Mitglieder sichtbar.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
+- [ ] Crew-Namensänderungen ausschließlich der Crew-Leitung ermöglichen.
+- [ ] Crew-Logos/Wappen aus einer festen Auswahl vorgefertigter Symbole auswählbar machen.
+- [ ] Öffentliche Crew-Beschreibungen bereitstellen und ihre Bearbeitung anhand individueller Berechtigungen autorisieren.
+- Nicht vorgesehen: Crew-Archivierung als separater Zustand zwischen aktivem Betrieb und vollständiger Auflösung.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
 - [ ] Crew-Schiffe als gemeinschaftlich verfügbaren Bestand verwalten; keine dauerhafte persönliche Zuweisung voraussetzen.
@@ -1143,4 +1151,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Crew-Austritt und Ausschluss präzisiert:** Freiwilliger Austritt nach einfacher Bestätigung; Ausschlussentscheidung ohne verpflichtende Anhörung durch Berechtigte und stets mit Mitteilung des Ausschlussgrundes; persönliche Gegenstände werden automatisch an einen sicheren persönlichen Lagerort übertragen; Crew-Aufgaben enden, private Geschäfte und persönliche Aufträge laufen unverändert weiter.
 - **2026-12-29 – Crew-Konflikte und Missbrauchsschutz geregelt:** Einsprüche gegen Ausschlüsse werden einmalig und endgültig von der Crew-Leitung entschieden; keine neutrale Überprüfung, keine Blockade von Leitungsentscheidungen, keine zusätzlichen Kassen-Schutzmechanismen über individuelle Berechtigungen und Limits hinaus, kein gesondertes internes Meldesystem und keine besondere Sperrung von Leitungsrechten außerhalb der regulären Nachfolgeregeln.
 - **2026-12-29 – Crew-Auflösung und Vermögensabwicklung präzisiert:** Die Auflösung wird sofort wirksam und automatisch durch das Spielsystem abgewickelt; offene Verpflichtungen werden mit dem verfügbaren Crew-Vermögen anteilig erfüllt. Bei abgebrochenen Forschungs- und Bauprojekten werden bereits investierte Ressourcen anteilig erstattet. Ehemalige Mitglieder erhalten Zugriff auf das vollständige Abwicklungsprotokoll.
+- **2026-12-29 – Crew-Identität und öffentliche Darstellung präzisiert:** Der Crew-Name ist jederzeit durch die Crew-Leitung änderbar; Logos/Wappen werden aus einer festen Symbolauswahl gewählt; öffentliche Crew-Beschreibungen sind durch Berechtigte frei bearbeitbar. Eine separate Archivierung von Crews ist nicht vorgesehen. Die spätere Reaktivierung archivierter Crews bleibt mangels Auswahl offen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
