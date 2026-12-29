@@ -476,6 +476,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Missionsbelohnungen transaktionssicher vergeben.
 - [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
 - **Beschlossen:** Gemeinschaftliche Ereignisse und größere Herausforderungen sind freiwillig; Spieler können sich zur gemeinsamen Bewältigung zusammenschließen, eine Teilnahme oder Crew-Mitgliedschaft ist keine Voraussetzung.
+- **Beschlossen:** Galaktische und regionale Ereignisse werden in einer zentralen Ereignisübersicht dargestellt und zusätzlich an den betroffenen Orten auf der Sternenkarte markiert.
+- **Beschlossen:** Es gibt kein separates Anmelde- oder Teilnahmesystem für Welt- und Systemereignisse. Ereignisse wirken automatisch auf die Spielwelt.
+- **Beschlossen:** Größere Ereignisse können als offene Entwicklungen ohne festgelegten Endzeitpunkt ablaufen.
+- **Beschlossen:** Spieler können Ereignisse durch individuelle Aktionen und Beiträge beeinflussen; zusätzlich können gemeinsame Fortschrittsziele für Beiträge vieler Spieler vorgesehen werden.
+- **Beschlossen:** Es gibt keine gesonderte Chronik oder historische Ereignisübersicht für die Galaxie, einzelne Regionen, Spieler oder Crews.
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
 - [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
@@ -521,6 +526,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Hauptmenü und Spielnavigation implementieren.
 - **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
 - **Beschlossen:** Benachrichtigungen decken wichtige Ereignisse und abgeschlossene Aktionen in den Bereichen Reisen, Produktion, Handel, Crew und galaktische Ereignisse ab.
+- **Beschlossen:** Galaktische und regionale Ereignisse erhalten eine zentrale Übersicht; betroffene Orte werden zusätzlich direkt auf der Sternenkarte markiert.
+- **Beschlossen:** Es gibt keine gesonderte Chronik oder historische Ereignisübersicht.
 - **Beschlossen:** Übersichten zeigen kompakte Informationen; weiterführende Details können bei Bedarf aufgeklappt oder geöffnet werden.
 - **Beschlossen:** Die Bedienung ist vollständig auf Maus und Touch ausgelegt; ein eigenes umfangreiches Tastaturkürzel- oder Schnellaktionssystem ist nicht vorgesehen.
 - **Beschlossen:** Neben der Desktop-Oberfläche gibt es eine speziell für mobile Geräte optimierte Bedienoberfläche; die Darstellung passt sich an unterschiedliche Bildschirmgrößen an.
@@ -529,7 +536,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Es gibt keine gesonderten Einstellungen zur Reduzierung oder individuellen Anpassung von Animationen und visuellen Effekten.
 - **Beschlossen:** Wichtige Audioinformationen müssen nicht zusätzlich visuell dargestellt oder durch visuelle Hinweise ersetzbar sein.
 - **Beschlossen:** Es gibt keine zusätzlichen Einstellungen für größere Bedienelemente, größere Abstände oder eine umfassend anpassbare Bedienoberfläche.
-- [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen.
+- [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
+- [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
 - [ ] Systemansicht und lokale Landezonenansicht implementieren.
 - [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
 - [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
@@ -840,6 +848,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 ## 26. Änderungsprotokoll
 
+- **2026-12-29 – Spielwelt, Zeit und Ereignisse festgelegt:** Zentrale Ereignisübersicht und Markierungen betroffener Orte auf der Sternenkarte; keine gesonderte Teilnahmefunktion, Ereignisse wirken automatisch auf die Welt; offene Ereignisentwicklungen ohne festgelegten Endzeitpunkt; Einfluss durch individuelle Spieleraktionen und gemeinsame Fortschrittsziele; keine besondere Ereignis- oder Weltchronik.
 - **2026-12-29 – Spielstart und Einführung festgelegt:** Überspringbare Einführung für alle zentralen Spielbereiche; jederzeit aufrufbares Nachschlagewerk; persönliche Aufgabenliste mit empfohlenen nächsten Schritten; Tutorial-Fortschritt bleibt optional und beeinflusst keine Spielinhalte.
 
 - **2026-12-29 – Barrierefreiheit und Zugänglichkeit festgelegt:** Einstellbare Schriftgröße; keine zusätzlichen Farbprofile, besonderen Anpassungen für Farbsehschwächen, Optionen zur Reduzierung/Individualisierung visueller Effekte, visuellen Ersatzhinweise für Audioinformationen oder erweiterten Anpassungen der Bedienelemente.
