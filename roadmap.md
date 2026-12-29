@@ -776,6 +776,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Gegenstandsdetails zeigen alle verfügbaren Informationen, einschließlich Handelswert, Anforderungen und besonderer Eigenschaften.
 - **Beschlossen:** Mögliche Aktionen für Gegenstände werden über das Kontextmenü am jeweiligen Gegenstand angeboten.
 - **Beschlossen:** Nicht verfügbare Gegenstandsaktionen bleiben sichtbar und werden mit einem Hinweis auf den jeweiligen Grund versehen.
+- **Beschlossen:** Mehrere Gegenstände können sowohl durch Mehrfachauswahl einzelner Gegenstände als auch durch Auswahl ganzer Kategorien oder Stapel gleichzeitig verschoben werden.
+- **Beschlossen:** Gegenstandsstapel können sowohl durch Eingabe der gewünschten Menge als auch über einen Schieberegler aufgeteilt werden.
+- **Beschlossen:** Gleichartige Gegenstände werden beim Einlagern automatisch zu vorhandenen Stapeln zusammengeführt; eine getrennte Ablage muss weiterhin möglich sein.
+- **Beschlossen:** Reicht die Kapazität des Ziellagers nicht aus, erhalten Spieler vor der Übertragung eine Auswahl, wie mit dem Überschuss verfahren werden soll.
 - **Beschlossen:** Installation und Austausch erfordern eine separate Bestätigung, die Kosten und Auswirkungen ausweist.
 - **Beschlossen:** Änderungen an der Schiffskonfiguration werden sofort nach bestätigtem Einbau oder Austausch wirksam.
 - **Beschlossen:** Module können auch direkt an Bord eines Schiffs installiert oder ausgetauscht werden, sofern passende Werkzeuge und Einrichtungen vorhanden sind.
@@ -1317,6 +1321,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+- **2026-12-29 – Inventartransaktionen und Stapelverwaltung konkretisiert:** Mehrfachverschiebungen unterstützen die Auswahl einzelner Gegenstände sowie ganzer Kategorien oder Stapel. Stapel lassen sich per Mengenfeld oder Schieberegler aufteilen. Gleichartige Gegenstände werden standardmäßig zusammengeführt, können aber getrennt abgelegt werden. Bei unzureichender Zielkapazität entscheidet der Spieler vor der Übertragung über den Überschuss.
+
 - **2026-12-29 – Gegenstandsdetails und Inventaraktionen konkretisiert:** Gegenstandsdetails und mögliche Aktionen werden über das jeweilige Kontextmenü aufgerufen. Die Detailansicht enthält alle verfügbaren Angaben einschließlich Handelswert, Anforderungen und besonderer Eigenschaften. Nicht verfügbare Aktionen bleiben sichtbar und erläutern den Grund ihrer Nichtverfügbarkeit.
 
 - **2026-12-29 – Inventar- und Lageroberflächen konkretisiert:** Persönliche Inventare kombinieren Liste und Raster abhängig von Ansicht und Bildschirmgröße. Gegenstände lassen sich per Direktauswahl oder Drag-and-drop zwischen Schiff, persönlichem Inventar und Lagern verschieben. Lager werden automatisch sortiert und bieten individuelle Sortier- und Filtermöglichkeiten; belegter und freier Lagerplatz werden angezeigt.
