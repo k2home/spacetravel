@@ -672,6 +672,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Kosten gemeinsamer Crew-Projekte werden automatisch vollständig aus der Crew-Kasse bezahlt.
 - **Beschlossen:** Der Fortschritt gemeinsamer Crew-Projekte ist für alle Crew-Mitglieder vollständig sichtbar.
 - **Beschlossen:** Verlässt ein für ein gemeinsames Crew-Projekt verantwortliches Mitglied die Crew oder wird es ausgeschlossen, läuft das Projekt unverändert weiter; die Verantwortung fällt an die Crew zurück.
+- **Beschlossen:** Warenkäufe und -verkäufe für die Crew dürfen von Mitgliedern mit entsprechender individueller Berechtigung durchgeführt werden.
+- **Beschlossen:** Gemeinsame Handelsrouten und automatische Handelsaufträge dürfen von Mitgliedern mit entsprechender individueller Berechtigung eingerichtet und verändert werden.
+- **Beschlossen:** Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten werden automatisch vollständig aus der Crew-Kasse bezahlt.
+- **Beschlossen:** Gemeinsame Handelsbestände und Handelsangebote dürfen von Mitgliedern mit entsprechender individueller Berechtigung verwaltet werden.
+- **Beschlossen:** Verlässt ein für eine gemeinsame Handelsroute oder einen Handelsauftrag verantwortliches Mitglied die Crew oder wird es ausgeschlossen, laufen Route bzw. Auftrag unverändert weiter und gehen in die Verantwortung der Crew über.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -707,6 +712,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Kosten gemeinsamer Crew-Projekte automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Fortschritt gemeinsamer Crew-Projekte für alle Crew-Mitglieder vollständig sichtbar machen.
 - [ ] Bei Austritt oder Ausschluss eines Projektverantwortlichen laufende Projekte unverändert fortsetzen und die Verantwortung an die Crew zurückgeben.
+- [ ] Käufe und Verkäufe gemeinsamer Crew-Waren anhand individueller Berechtigungen autorisieren.
+- [ ] Einrichtung und Änderung gemeinsamer Handelsrouten und automatischer Handelsaufträge anhand individueller Berechtigungen autorisieren.
+- [ ] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
+- [ ] Verwaltung gemeinsamer Handelsbestände und Handelsangebote anhand individueller Berechtigungen autorisieren.
+- [ ] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -947,6 +957,10 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Handel und Handelsnetzwerke festgelegt:** Warenkäufe/-verkäufe, Handelsrouten, automatische Handelsaufträge sowie die Verwaltung gemeinsamer Bestände und Angebote sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Handelsinvestitionen und laufende Ausgaben werden vollständig aus der Crew-Kasse bezahlt. Beim Austritt oder Ausschluss eines Verantwortlichen laufen Routen und Aufträge unverändert weiter und gehen in die Verantwortung der Crew über.
+
+
 
 - **2026-12-29 – Crew-Aufträge und gemeinsame Projekte festgelegt:** Projektstart sowie Aufgabenverteilung und -änderungen sind entsprechend berechtigten Mitgliedern vorbehalten. Projektkosten werden vollständig aus der Crew-Kasse bezahlt, der Fortschritt ist für alle Mitglieder sichtbar. Beim Austritt oder Ausschluss eines Projektverantwortlichen läuft das Projekt unverändert weiter; die Verantwortung fällt an die Crew zurück.
 
