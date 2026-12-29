@@ -757,6 +757,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Informationen in der Schiff-Detailverwaltung werden über Registerkarten für Status, Ausrüstung, Ladung und weitere Bereiche gegliedert.
 - **Beschlossen:** Wichtige Schiffszustände werden durch farbliche Statusanzeigen und Symbole hervorgehoben.
 - **Beschlossen:** Geöffnete Schiff-Detailverwaltungen aktualisieren sich bei Änderungen automatisch, ohne die Ansicht zu schließen.
+- **Beschlossen:** Energie, Treibstoff und andere wichtige Betriebsressourcen werden als grafische Balken mit ergänzenden Zahlenwerten dargestellt.
+- **Beschlossen:** Schäden und technische Probleme werden auf einer grafischen Schiffsdarstellung durch Markierungen der betroffenen Bereiche sichtbar gemacht.
+- **Beschlossen:** Laufende Schiffsaktivitäten werden mit der aktuellen Aktivität, ihrem Status und Fortschritt angezeigt.
+- **Beschlossen:** Kritische Schiffszustände lösen Warnmeldungen aus; passende Aktionen sind direkt aus der Warnung erreichbar.
 - [ ] Inventar- und Lageroberflächen erstellen.
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
@@ -1426,4 +1430,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Responsive Ortsansichten festgelegt:** Auf kleinen Bildschirmen überlagert die Detailansicht die Ortsansicht vollständig. Die Ortsansicht passt sich automatisch an Hoch- und Querformat an; Touch-Bedienelemente richten sich nach Bildschirm und Eingabemethode. Bei geöffnetem Detailbereich wird die Ortsansicht bei Platzmangel verkleinert.
 - **2026-12-29 – Schiffsübersicht und Schiffsverwaltung konkretisiert:** Eigene Schiffe werden in einer kompakten Statusliste dargestellt; getrennte Registerkarten trennen Schiffe und Flotten. Der Informationsumfang passt sich automatisch an Platz und Ansicht an. Ein Klick auf einen Schiffseintrag öffnet direkt dessen Detailverwaltung.
 - **2026-12-29 – Schiff-Detailverwaltung festgelegt:** Die Schiffdetails erscheinen als Seitenleiste neben der aktuellen Spielansicht. Informationen werden in Registerkarten für Status, Ausrüstung, Ladung und weitere Bereiche gegliedert. Wichtige Zustände erhalten farbliche Statusanzeigen und Symbole; Änderungen werden automatisch aktualisiert.
+- **2026-12-29 – Schiffstatus und Zustandsinformationen konkretisiert:** Betriebsressourcen werden mit grafischen Balken und Zahlenwerten angezeigt. Schäden erscheinen markiert auf einer grafischen Schiffsdarstellung. Laufende Aktivitäten zeigen Status und Fortschritt; kritische Zustände bieten Warnmeldungen mit direkt erreichbaren passenden Aktionen.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
