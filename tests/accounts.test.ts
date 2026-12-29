@@ -136,7 +136,10 @@ integration("Phase 4 account and session flows", () => {
       }),
     });
     if (!registration.ok) {
-      throw new Error("Invitation registration failed: " + JSON.stringify(await registration.clone().json()));
+      throw new Error(
+        "Invitation registration failed: " +
+          JSON.stringify(await registration.clone().json()),
+      );
     }
     expect(registration.status).toBe(201);
     const playerCookie = registration.headers.get("set-cookie")!.split(";")[0]!;
