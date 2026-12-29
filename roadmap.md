@@ -307,6 +307,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Vor Reisebeginn wird eine vollständige Vorschau aller bekannten Reiseinformationen angezeigt. Welche Informationen dabei sichtbar und wie detailliert sie sind, hängt von den Upgrades des Schiffcomputers ab.
 - **Beschlossen:** Routenberechnungen und deren Genauigkeit/Detailgrad hängen von den Upgrades des Navigationssystems ab.
 - **Beschlossen:** Ändern sich während der Planung oder vor Reisebeginn relevante Bedingungen, wird die Route immer automatisch neu berechnet.
+- **Beschlossen:** Während einer laufenden Reise können Spieler den Kurs und die Zwischenziele ändern.
+- **Beschlossen:** Trifft ein Schiff während der Reise auf ein Hindernis oder eine Gefahr, hält es an und wartet auf eine Entscheidung des Spielers; eine automatische Umgehung erfolgt nicht eigenständig.
+- **Beschlossen:** Während einer Reise können Spieler andere Schiffe und Aufgaben uneingeschränkt parallel verwalten.
+- **Beschlossen:** Bei Logout oder Verbindungsabbruch läuft eine begonnene Reise vollständig automatisch und unverändert weiter.
+- **Beschlossen:** Wichtige Ereignisse während einer Reise werden im Spiel über das Benachrichtigungszentrum mitgeteilt.
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
@@ -316,6 +321,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
 - [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
 - [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
+- [ ] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen.
+- [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen.
+- [ ] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
+- [ ] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
+- [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1229,5 +1239,6 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Kontoschutz und Accountlöschung festgelegt:** Optionale Zwei-Faktor-Authentifizierung für alle Spieler; inaktive Accounts bleiben unbegrenzt bestehen. Spieler können ihren Account jederzeit nach ausdrücklicher Bestätigung löschen lassen; dabei werden sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig gelöscht. Eine eigene Kontodaten-Ansicht oder Exportfunktion ist nicht vorgesehen.
 - **2026-12-29 – Sternkarte und Kartenebenen konkretisiert:** Alle für den jeweiligen Zoom vorgesehenen verfügbaren Informationen werden ohne zusätzliche Spielerfilter angezeigt; unerforschte Bereiche zeigen grobe, durch Erkundung vervollständigte Informationen; Systemdetails passen sich an die Bildschirmgröße an und umfassen alle bekannten Handels-, NPC- und Erkundungsdaten; Ebenenwechsel erfolgt über Zoom, Kartenauswahl und separate Ebenenauswahl.
 - **2026-12-29 – Routenplanung und Reiseziele präzisiert:** Alle bekannten Orte einschließlich lokaler Landezonen sind als Ziele auswählbar; die Planung bietet mehrere Routenalternativen und beliebig viele manuelle Zwischenziele. Nicht direkt erreichbare Ziele werden automatisch über erreichbare Zwischenstationen geroutet. Vor Reisebeginn gibt es eine vollständige, durch Schiffcomputer-Upgrades in Umfang und Detailtiefe bestimmte Informationsvorschau. Die Qualität der Routenberechnungen richtet sich nach Navigationssystem-Upgrades; relevante Änderungen lösen stets eine automatische Neuberechnung aus.
+- **2026-12-29 – Reiseablauf und Schiffsverhalten festgelegt:** Während laufender Reisen können Kurs und Zwischenziele geändert werden; bei Hindernissen oder Gefahren hält das Schiff an und wartet auf eine Spielerentscheidung. Andere Schiffe und Aufgaben können uneingeschränkt parallel verwaltet werden. Bei Logout oder Verbindungsabbruch läuft die Reise vollständig automatisch und unverändert weiter. Wichtige Reiseereignisse werden über das Benachrichtigungszentrum angezeigt.
 - **2026-12-29 – Benachrichtigungen und Ereigniszustellung festgelegt:** Automatische Benachrichtigungen erfolgen nur bei besonders wichtigen Ereignissen und werden auch während der Offline-Zeit gesammelt und beim nächsten Login vollständig zugestellt. Die Anzeige erfolgt ausschließlich im Benachrichtigungszentrum. Gelesen-Markierung und Archivierung durch Spieler entfallen; Verwaltung und Aufbewahrungsdauer erfolgen automatisch und abhängig von der Benachrichtigungsart.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
