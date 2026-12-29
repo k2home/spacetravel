@@ -652,6 +652,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Crew-Schiffe bleiben grundsätzlich gemeinschaftlich verfügbar. Berechtigte Mitglieder können sie nutzen, ohne dass sie dauerhaft einzelnen Mitgliedern zugewiesen werden müssen.
 - **Beschlossen:** Flotten dürfen von Mitgliedern zusammengestellt und verändert werden, wenn sie über die entsprechende Berechtigung verfügen.
 - **Beschlossen:** Verlässt ein Mitglied die Crew oder wird es ausgeschlossen, wird ein von ihm gerade gesteuertes Crew-Schiff sofort automatisch an die Crew zurückgegeben und steht anschließend wieder dem berechtigten Crew-Pool zur Verfügung.
+- **Beschlossen:** Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen dürfen Mitglieder mit der entsprechenden individuellen Berechtigung durchführen.
+- **Beschlossen:** Module, Gebäude und Einrichtungen gemeinsamer Crew-Basen und -Stationen dürfen Mitglieder mit der entsprechenden individuellen Berechtigung verändern oder entfernen.
+- **Beschlossen:** Produktion und sonstige Betriebsabläufe gemeinsamer Crew-Basen und -Stationen werden von Mitgliedern mit entsprechender individueller Berechtigung verwaltet.
+- **Beschlossen:** Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen werden automatisch vollständig aus der Crew-Kasse bezahlt.
+- **Beschlossen:** Crew-Basen und -Stationen bleiben auch beim Austritt oder Ausschluss einzelner Mitglieder unverändert im Eigentum der Crew.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -670,6 +675,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
 - [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
 - [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
+- [ ] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
+- [ ] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
+- [ ] Produktion und Betriebsabläufe gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen verwalten.
+- [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
+- [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [ ] Crew-Mitglieder und Einladungen verwalten.
 - [ ] Aufnahme, Einladungen und Ausschlüsse über konfigurierbare Rollen, Berechtigungen und Verfahrensregeln steuern.
@@ -907,6 +917,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Basen und -Stationen präzisiert:** Bau, Erweiterung, Umbau/Entfernung von Modulen sowie Produktions- und Betriebsverwaltung setzen individuelle Berechtigungen voraus. Laufende Betriebskosten werden automatisch vollständig aus der Crew-Kasse bezahlt. Gemeinsame Basen und Stationen bleiben bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum.
 
 - **2026-12-29 – Crew-Schiffe und Flottenverwaltung festgelegt:** Steuerung/Nutzung sowie Kauf/Verkauf von Crew-Schiffen und Flottenverwaltung setzen jeweils individuelle Berechtigungen voraus. Crew-Schiffe bleiben gemeinschaftlich verfügbar und werden nicht dauerhaft einzelnen Mitgliedern zugewiesen. Beim Austritt oder Ausschluss wird ein gerade gesteuertes Crew-Schiff sofort automatisch an die Crew zurückgegeben.
 
