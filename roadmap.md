@@ -144,7 +144,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 2.3 Betrieb und Installation
 
-- [ ] Deployment- und Hosting-Architektur bleibt offen; zunächst wird kein bestimmtes Container- oder Multi-Server-Modell festgeschrieben.
+- [x] Deployment- und Hosting-Architektur festgelegt: modularer Monolith auf einem Linux-Server, containerisiert mit Docker Compose; Backend, Client-Auslieferung und PostgreSQL als getrennte Dienste, Reverse Proxy für HTTPS sowie REST/WebSocket. Skalierung auf mehrere Anwendungsserver erst bei nachgewiesenem Bedarf.
 - [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert.
 - [ ] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft.
 - [ ] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
@@ -318,6 +318,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ist ein Ziel nicht direkt erreichbar, sucht das Spiel automatisch eine Route über erreichbare Zwischenstationen.
 - **Beschlossen:** Vor Reisebeginn wird eine vollständige Vorschau aller bekannten Reiseinformationen angezeigt. Welche Informationen dabei sichtbar und wie detailliert sie sind, hängt von den Upgrades des Schiffcomputers ab.
 - **Beschlossen:** Routenberechnungen und deren Genauigkeit/Detailgrad hängen von den Upgrades des Navigationssystems ab.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 113):** Die Routenberechnung behandelt Reisezeit, Treibstoffbedarf, Gefahrenexposition und Erreichbarkeit als getrennte Bewertungskriterien. Sie verwendet keine einzige undurchsichtige Gesamtpunktzahl, die Zielkonflikte verdeckt.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 113):** Die Routenauswahl zeigt mehrere nachvollziehbar unterschiedliche Alternativen, insbesondere schnellste, treibstoffsparende und risikoärmere Routen, sofern diese tatsächlich verfügbar sind. Weitere nicht dominierte Alternativen können ergänzt werden.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 113):** Routen werden serverseitig anhand des aktuellen Welt- und Schiffsstatus berechnet und vor Reisebeginn erneut validiert. Eine veraltete oder nicht mehr erreichbare Route wird nicht gestartet; der Client erhält aktualisierte Alternativen.
+- **Aus bisherigen Antwortmustern abgeleitet (Runde 113):** Ein Reisebefehl wird idempotent verarbeitet. Der Server bestätigt den Start erst nach erfolgreicher Validierung und persistenter Anlage des Reisevorgangs; erst dann zeigt der Client die Reise als gestartet an.
 - **Beschlossen:** Ändern sich während der Planung oder vor Reisebeginn relevante Bedingungen, wird die Route immer automatisch neu berechnet.
 - **Beschlossen:** Während einer laufenden Reise können Spieler den Kurs und die Zwischenziele ändern.
 - **Beschlossen:** Trifft ein Schiff während der Reise auf ein Hindernis oder eine Gefahr, hält es an und wartet auf eine Entscheidung des Spielers; eine automatische Umgehung erfolgt nicht eigenständig.
@@ -1323,7 +1327,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
-- [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen.
+- [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen. Diese Kalibrierung ist kein Blocker für den ersten Navigations- und Reiseablauf, sofern alle Werte zentral konfigurierbar und testbar sind.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
