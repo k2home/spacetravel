@@ -135,7 +135,10 @@ integration("Phase 4 account and session flows", () => {
         password: "Player-Password-Phase4!",
       }),
     });
-    expect(registration.status, JSON.stringify(await registration.clone().json())).toBe(201);
+    if (!registration.ok) {
+      throw new Error("Invitation registration failed: " + JSON.stringify(await registration.clone().json()));
+    }
+    expect(registration.status).toBe(201);
     const playerCookie = registration.headers.get("set-cookie")!.split(";")[0]!;
     const registrationBody = (await registration.json()) as {
       csrfToken: string;
