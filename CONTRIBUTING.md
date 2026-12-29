@@ -10,8 +10,11 @@
 ```bash
 npm ci
 npm run check
-npm run dev
 ```
+
+`npm run dev` startet derzeit nur den TypeScript-Watch-Modus für den Platzhalter-Einstiegspunkt.
+Da die Anwendungs- und Serverlaufzeit noch nicht implementiert ist, startet damit noch kein Spiel
+oder Server. Ein ausführbarer Entwicklungs- und Startablauf folgt mit Phase 2.
 
 `npm run check` muss vor einem Pull Request erfolgreich sein. Neue Logik benötigt passende
 automatisierte Tests. Tests dürfen keine Secrets oder Produktionsdaten enthalten.
