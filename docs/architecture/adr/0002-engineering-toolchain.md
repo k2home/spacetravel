@@ -15,9 +15,14 @@ nicht vorweggenommen werden.
 - TypeScript wird im strikten Modus mit NodeNext-Modulauflösung verwendet.
 - ESLint mit typescript-eslint prüft TypeScript-Regeln.
 - Prettier übernimmt Formatierung.
-- Vitest stellt den Test-Runner bereit.
+- Vitest 5 stellt den Test-Runner bereit.
 - Die Werkzeuge werden über npm-Skripte ausgeführt; `npm run check` ist der gemeinsame
   Qualitätslauf.
+- `package-lock.json` wird versioniert; Installationen erfolgen reproduzierbar mit
+  `npm ci`.
+- Dependabot überwacht npm-Abhängigkeiten und GitHub-Actions-Versionen wöchentlich.
+- CI erzeugt bzw. aktualisiert das Lockfile, wendet kompatible Audit-Fixes an und blockiert
+  Builds bei verbleibenden High-/Critical-Schwachstellen.
 
 ## Alternativen und Abgrenzung
 
@@ -26,6 +31,6 @@ festgelegt. Diese Entscheidungen bleiben in den dafür vorgesehenen Roadmap-Absc
 
 ## Konsequenzen
 
-Direkte Entwicklungsabhängigkeiten sind in `package.json` exakt versioniert. Nach dem ersten
-lokalen `npm install` ist die erzeugte `package-lock.json` einzuchecken; CI verwendet
-anschließend `npm ci`. Änderungen an der Toolchain erfolgen bewusst und werden dokumentiert.
+Toolchain-Versionen werden in `package.json` durch kompatible Versionsbereiche und im
+`package-lock.json` durch exakte aufgelöste Versionen festgelegt. Änderungen an der Toolchain
+erfolgen bewusst, werden dokumentiert und müssen den vollständigen Qualitätslauf bestehen.
