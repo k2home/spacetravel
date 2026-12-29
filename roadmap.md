@@ -358,6 +358,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Andere Flottenschiffe können ein beschädigtes Schiff während einer gemeinsamen Reise mit geeigneter Ausrüstung reparaturseitig unterstützen.
 - **Beschlossen:** Kosten und Ressourcenverbrauch einer Flotte werden sowohl als Gesamtsumme als auch detailliert für jedes einzelne Schiff dargestellt.
 
+- **Beschlossen:** Auf der Sternkarte wird während einer Flottenreise nur die Position des Führungsschiffs angezeigt.
+- **Beschlossen:** Die voraussichtliche Ankunftszeit einer Flotte wird anhand des langsamsten Schiffs für die gesamte Flotte berechnet.
+- **Beschlossen:** Eine Abweichung eines Flottenschiffs vom gemeinsamen Reiseverlauf wird nur durch eine Meldung bei tatsächlicher Abweichung kenntlich gemacht.
+- **Beschlossen:** Änderungen an einer gemeinsamen Flottenroute werden durch einen vergleichenden Blick auf alte und neue Route dargestellt.
+- **Beschlossen:** Die Flottenübersicht zeigt für jedes Schiff die wichtigsten Statusinformationen zum Reisezustand.
+
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
 - [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen.
@@ -416,6 +422,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen.
 - [ ] Reparaturunterstützung zwischen Flottenschiffen mit geeigneter Ausrüstung ermöglichen.
 - [ ] Kosten und Ressourcenverbrauch sowohl als Flottengesamtsumme als auch aufgeschlüsselt pro Schiff anzeigen.
+- [ ] Während einer Flottenreise auf der Sternkarte nur die Position des Führungsschiffs anzeigen.
+- [ ] Die voraussichtliche Ankunftszeit der Flotte anhand des langsamsten Schiffs berechnen und anzeigen.
+- [ ] Abweichungen einzelner Flottenschiffe vom gemeinsamen Reiseverlauf durch Meldungen bei tatsächlichem Auftreten anzeigen.
+- [ ] Änderungen gemeinsamer Flottenrouten durch vergleichende Darstellung der alten und neuen Route sichtbar machen.
+- [ ] In der Flottenübersicht die wichtigsten Statusinformationen zum Reisezustand jedes Schiffs anzeigen.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [ ] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
@@ -1340,4 +1351,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Navigation und Flugsteuerung von Flotten festgelegt:** Die gemeinsame Reisegeschwindigkeit richtet sich nach dem langsamsten Schiff. Bei Ausfall eines Flottenschiffs hält die gesamte Flotte an. Bei Gefahren halten alle Schiffe an und warten auf eine Spielerentscheidung. Einzelne Schiffe können jederzeit individuelle Ziele erhalten. Flottenschiffe bleiben während der Reise möglichst eng zusammen.
 - **2026-12-29 – Flottenorganisation und Zusammensetzung festgelegt:** Schiffe werden manuell einer Flotte zugeordnet. Die Flottenzusammensetzung kann während einer Reise bei geeigneter Situation geändert werden. Es gibt keine individuellen Schiffrollen. Das größte oder stärkste Schiff übernimmt automatisch die Führung. Flotten bleiben bis zur manuellen Änderung dauerhaft bestehen.
 - **2026-12-29 – Flottenverwaltung und gemeinsame Ressourcen festgelegt:** Treibstoffkosten gemeinsamer Reisen richten sich danach, ob Schiffe privat oder einer Crew gehören. Jede Flotte hat gemeinsame Vorräte; Schiffe können bei Bedarf und ausreichenden Vorräten automatisch Ressourcen untereinander übertragen. Schiffe können sich mit geeigneter Ausrüstung gegenseitig reparaturseitig unterstützen. Kosten und Ressourcenverbrauch werden als Gesamtsumme und pro Schiff detailliert dargestellt.
+- **2026-12-29 – Flottennavigation und Reiseübersicht konkretisiert:** Auf der Sternkarte wird nur die Position des Führungsschiffs angezeigt; die gemeinsame Ankunftszeit richtet sich nach dem langsamsten Schiff. Abweichungen werden erst bei tatsächlichem Auftreten gemeldet. Routenänderungen werden durch Vergleich von alter und neuer Route dargestellt. Die Flottenübersicht zeigt die wichtigsten Statusinformationen jedes Schiffs.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
