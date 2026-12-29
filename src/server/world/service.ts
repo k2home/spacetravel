@@ -1,0 +1,29 @@
+import type {Sql} from "postgres";
+import {CURRENT_GENERATOR_VERSION,generateSector,type SectorCoordinates,type GeneratedSector} from "./generator.js";
+export interface SystemDiscovery{readonly systemId:string;readonly sectorId:string;readonly discovererId:string;readonly discoveredAt:string;readonly firstDiscoverer:boolean;readonly alreadyDiscovered:boolean}
+export class GalaxyWorldService{
+ constructor(private readonly sql:Sql,private readonly rootSeed:string){}
+ previewSector(c:SectorCoordinates):GeneratedSector{return generateSector(this.rootSeed,c,CURRENT_GENERATOR_VERSION)}
+ async discoverSystem(c:SectorCoordinates,systemId:string,discovererId:string):Promise<SystemDiscovery>{
+  if(!discovererId.trim()||discovererId.length>128)throw new Error("Invalid discoverer identity");
+  const sector=this.previewSector(c),system=sector.systems.find(s=>s.id===systemId);
+  if(!system)throw new Error("System does not belong to the requested sector");
+  return this.sql.begin(async tx=>{
+   const now=new Date().toISOString();
+   await tx.unsafe("INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(x,y,z) DO NOTHING",[c.x,c.y,c.z,sector.seed,sector.generatorVersion,tx.json(sector),now]);
+   const rows=await tx.unsafe("SELECT seed,generator_version FROM world_sectors WHERE x=$1 AND y=$2 AND z=$3 FOR SHARE",[c.x,c.y,c.z]);
+   const stored=rows[0] as {seed:string;generator_version:number}|undefined;
+   if(!stored||stored.seed!==sector.seed||Number(stored.generator_version)!==sector.generatorVersion)throw new Error("Sector already exists with a different seed or generator version");
+   await tx.unsafe("INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(system_id) DO NOTHING",[system.id,c.x,c.y,c.z,system.seed,system.generatorVersion,tx.json(system),now]);
+   const sr=await tx.unsafe("SELECT seed,generator_version FROM world_systems WHERE system_id=$1 FOR SHARE",[system.id]);
+   const ss=sr[0] as {seed:string;generator_version:number}|undefined;
+   if(!ss||ss.seed!==system.seed||Number(ss.generator_version)!==system.generatorVersion)throw new Error("System identity conflicts with persisted world data");
+   const inserted=await tx.unsafe("INSERT INTO system_discoveries(system_id,sector_x,sector_y,sector_z,discoverer_id,discovered_at,first_discoverer) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(system_id) DO NOTHING RETURNING system_id",[system.id,c.x,c.y,c.z,discovererId,now,!system.npcPresence]);
+   if(inserted.length===1)await tx.unsafe("INSERT INTO world_events(aggregate_type,aggregate_id,event_type,payload,idempotency_key,occurred_at) VALUES('system',$1,'system.discovered',$2,$3,$4) ON CONFLICT(idempotency_key) DO NOTHING",[system.id,tx.json({discovererId,firstDiscoverer:!system.npcPresence}),"system-discovered:"+system.id,now]);
+   const dr=await tx.unsafe("SELECT system_id,discoverer_id,discovered_at,first_discoverer FROM system_discoveries WHERE system_id=$1",[system.id]);
+   const d=dr[0] as {system_id:string;discoverer_id:string;discovered_at:Date|string;first_discoverer:boolean}|undefined;
+   if(!d)throw new Error("Discovery record was not persisted");
+   return{systemId:d.system_id,sectorId:sector.id,discovererId:d.discoverer_id,discoveredAt:new Date(d.discovered_at).toISOString(),firstDiscoverer:d.first_discoverer,alreadyDiscovered:inserted.length===0};
+  });
+ }
+}
