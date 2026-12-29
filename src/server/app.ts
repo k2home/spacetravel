@@ -54,9 +54,10 @@ export function createApplication(config: ServerConfig): Application {
         return;
       }
       if (request.method === "GET" && request.url === "/time") {
+        const now = systemClock.now();
         send(response, 200, {
-          iso: systemClock.now().toISOString(),
-          unixMs: systemClock.nowMs(),
+          iso: now.toISOString(),
+          unixMs: now.getTime(),
         });
         return;
       }
@@ -91,14 +92,18 @@ export function createApplication(config: ServerConfig): Application {
     router,
     async listen() {
       await modules.start();
-      await new Promise<void>((resolve, reject) => {
+      try {
+        await new Promise<void>((resolve, reject) => {
         server.once("error", reject);
         server.listen(config.port, config.host, () => {
           server.off("error", reject);
           ready = true;
           resolve();
         });
-      });
+      } catch (error) {
+        await modules.close();
+        throw error;
+      }
     },
     async close() {
       ready = false;
