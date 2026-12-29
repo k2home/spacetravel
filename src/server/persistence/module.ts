@@ -1,5 +1,6 @@
 import type { ModuleContext, ServerModule } from "../modules.js";
 import { createPersistenceConnection } from "./client.js";
+import { GalaxyWorldService } from "../world/service.js";
 import { PostgresAuditSink } from "./audit.js";
 import { PostgresIdempotencyStore } from "./idempotency.js";
 import {
@@ -9,7 +10,7 @@ import {
   WorldSectorRepository,
 } from "./repositories.js";
 
-export function createPersistenceModule(connectionString: string): ServerModule {
+export function createPersistenceModule(connectionString: string, galaxySeed: string): ServerModule {
   let close: (() => Promise<void>) | undefined;
   return {
     name: "postgres-persistence",
@@ -34,6 +35,7 @@ export function createPersistenceModule(connectionString: string): ServerModule 
         new PostgresIdempotencyStore<unknown>(connection.client),
       );
       context.provide("persistence.auditSink", new PostgresAuditSink(connection.client));
+      context.provide("world.galaxy", new GalaxyWorldService(connection.client, galaxySeed));
     },
     async close() {
       await close?.();

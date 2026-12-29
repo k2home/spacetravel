@@ -1,5 +1,6 @@
 import {
   bigserial,
+  boolean,
   bigint,
   integer,
   jsonb,
@@ -150,9 +151,22 @@ export const accountRecoveryCodes = pgTable(
   (table) => [primaryKey({ columns: [table.accountId, table.codeHash] })],
 );
 
+export const worldSystems = pgTable("world_systems", {
+ systemId:text("system_id").primaryKey(),sectorX:integer("sector_x").notNull(),sectorY:integer("sector_y").notNull(),sectorZ:integer("sector_z").notNull(),
+ seed:text("seed").notNull(),generatorVersion:integer("generator_version").notNull(),state:jsonb("state").$type<Record<string,unknown>>().notNull(),
+ materializedAt:timestamp("materialized_at",{withTimezone:true,mode:"date"}).notNull(),
+});
+export const systemDiscoveries = pgTable("system_discoveries", {
+ systemId:text("system_id").primaryKey().references(()=>worldSystems.systemId,{onDelete:"restrict"}),
+ sectorX:integer("sector_x").notNull(),sectorY:integer("sector_y").notNull(),sectorZ:integer("sector_z").notNull(),
+ discovererId:text("discoverer_id").notNull(),discoveredAt:timestamp("discovered_at",{withTimezone:true,mode:"date"}).notNull(),
+ firstDiscoverer:boolean("first_discoverer").notNull().default(false),
+});
 export const schema = {
   playerStates,
   worldSectors,
+  worldSystems,
+  systemDiscoveries,
   worldEvents,
   entityOwnership,
   idempotencyRecords,
