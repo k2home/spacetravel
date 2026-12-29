@@ -6,6 +6,7 @@ import { createApplication } from "../src/server/app.js";
 import type { ServerConfig } from "../src/server/config.js";
 import { totpAt } from "../src/server/accounts/crypto.js";
 import type { AccountService } from "../src/server/accounts/service.js";
+import type { GalaxyWorldService } from "../src/server/world/service.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const integration = databaseUrl ? describe : describe.skip;
@@ -144,7 +145,7 @@ integration("Phase 4 account and session flows", () => {
     expect(profileBody.account).toHaveProperty("playerName");
 
     const galaxy =
-      app.modules.resolve<import("../src/server/world/service.js").GalaxyWorldService>(
+      app.modules.resolve<GalaxyWorldService>(
         "world.galaxy",
       );
     const coordinates = { x: 3401, y: -912, z: 8 };
