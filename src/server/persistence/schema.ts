@@ -1,5 +1,6 @@
 import {
   bigserial,
+  bigint,
   integer,
   jsonb,
   pgTable,
@@ -72,6 +73,83 @@ export const auditEvents = pgTable("audit_events", {
   metadata: jsonb("metadata").$type<Record<string, string | number | boolean>>().notNull(),
 });
 
+export const accounts = pgTable("accounts", {
+  id: uuid("id").primaryKey(),
+  email: text("email").notNull(),
+  playerName: text("player_name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  status: text("status").notNull(),
+  totpSecretEncrypted: text("totp_secret_encrypted"),
+  totpEnabledAt: timestamp("totp_enabled_at", { withTimezone: true, mode: "date" }),
+  lastTotpStep: bigint("last_totp_step", { mode: "number" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull(),
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true, mode: "date" }),
+});
+
+export const accountRoles = pgTable(
+  "account_roles",
+  {
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.role] })],
+);
+
+export const accountInvites = pgTable("account_invites", {
+  id: uuid("id").primaryKey(),
+  email: text("email").notNull(),
+  role: text("role").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => accounts.id),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+});
+
+export const accountSessions = pgTable("account_sessions", {
+  id: uuid("id").primaryKey(),
+  accountId: uuid("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  csrfHash: text("csrf_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true, mode: "date" }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+});
+
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: uuid("id").primaryKey(),
+  accountId: uuid("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+});
+
+export const accountRecoveryCodes = pgTable(
+  "account_recovery_codes",
+  {
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.codeHash] })],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -79,4 +157,10 @@ export const schema = {
   entityOwnership,
   idempotencyRecords,
   auditEvents,
+  accounts,
+  accountRoles,
+  accountInvites,
+  accountSessions,
+  passwordResetTokens,
+  accountRecoveryCodes,
 };

@@ -11,6 +11,7 @@ export interface HttpContext {
   readonly request: IncomingMessage;
   readonly response: ServerResponse;
   principal?: Principal;
+  accountSession?: { readonly token: string; readonly sessionId: string };
   body?: unknown;
 }
 

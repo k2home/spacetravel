@@ -1,0 +1,357 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { AppError } from "../errors.js";
+import type { HttpRouter } from "../router.js";
+import {
+  readJsonBody,
+  rateLimit,
+  type HttpContext,
+  type JsonSchema,
+  type Middleware,
+} from "../security.js";
+import type { AccountRole, AccountService } from "./service.js";
+
+const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
+  parse(value) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new Error("Expected object");
+    }
+    return parse(value as Record<string, unknown>);
+  },
+});
+
+function stringField(value: unknown, name: string, max = 4096): string {
+  if (typeof value !== "string" || value.length === 0 || value.length > max) {
+    throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
+  }
+  return value;
+}
+
+function send(response: ServerResponse, status: number, body: unknown): void {
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  });
+  response.end(JSON.stringify(body));
+}
+
+function cookieValue(request: IncomingMessage, name: string): string | null {
+  const header = request.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === name) return part.slice(separator + 1).trim();
+  }
+  return null;
+}
+
+function setSessionCookie(
+  response: ServerResponse,
+  name: string,
+  token: string,
+  expiresAt: Date,
+  secure: boolean,
+): void {
+  const maxAge = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+  response.setHeader(
+    "set-cookie",
+    name +
+      "=" +
+      token +
+      "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" +
+      maxAge +
+      (secure ? "; Secure" : ""),
+  );
+}
+
+function clearSessionCookie(response: ServerResponse, name: string, secure: boolean): void {
+  response.setHeader(
+    "set-cookie",
+    name + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : ""),
+  );
+}
+
+export function registerAccountRoutes(
+  router: HttpRouter,
+  service: AccountService,
+  options: { secureCookies: boolean },
+): void {
+  const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
+  const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
+  const authenticated: Middleware = async (context, next) => {
+    const token = cookieValue(context.request, cookieName);
+    if (!token) throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
+    const session = await service.authenticateSession(token);
+    if (!session) throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");
+    context.principal = { subject: session.accountId, permissions: session.permissions };
+    context.accountSession = { token, sessionId: session.sessionId };
+    const method = (context.request.method ?? "GET").toUpperCase();
+    if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+      const csrf = context.request.headers["x-csrf-token"];
+      if (Array.isArray(csrf) || !(await service.verifyCsrf(token, csrf))) {
+        throw new AppError("CSRF validation failed", 403, "CSRF_INVALID");
+      }
+    }
+    await next();
+  };
+  const requirePermission =
+    (permission: string): Middleware =>
+    async (context, next) => {
+      if (!context.principal?.permissions.has(permission)) {
+        throw new AppError("Insufficient permissions", 403, "FORBIDDEN");
+      }
+      await next();
+    };
+  const readBody = <T>(context: HttpContext, schema: JsonSchema<T>) =>
+    readJsonBody(context.request, schema, 16_384);
+
+  router.add(
+    "POST",
+    "/api/auth/register",
+    async ({ request, response }) => {
+      const input = await readJsonBody(
+        request,
+        objectSchema((value) => ({
+          inviteToken: stringField(value.inviteToken, "inviteToken", 128),
+          email: stringField(value.email, "email", 254),
+          password: stringField(value.password, "password", 128),
+          playerName: stringField(value.playerName, "playerName", 64),
+        })),
+        16_384,
+      );
+      const credentials = await service.register(input);
+      setSessionCookie(
+        response,
+        cookieName,
+        credentials.sessionToken,
+        credentials.expiresAt,
+        options.secureCookies,
+      );
+      send(response, 201, {
+        account: credentials.account,
+        csrfToken: credentials.csrfToken,
+        expiresAt: credentials.expiresAt,
+      });
+    },
+    [credentialRateLimit],
+  );
+
+  router.add(
+    "POST",
+    "/api/auth/login",
+    async ({ request, response }) => {
+      const input = await readJsonBody(
+        request,
+        objectSchema((value) => ({
+          email: stringField(value.email, "email", 254),
+          password: stringField(value.password, "password", 128),
+          ...(value.totpCode === undefined
+            ? {}
+            : { totpCode: stringField(value.totpCode, "totpCode", 32) }),
+        })),
+        16_384,
+      );
+      const credentials = await service.login(input.email, input.password, input.totpCode);
+      setSessionCookie(
+        response,
+        cookieName,
+        credentials.sessionToken,
+        credentials.expiresAt,
+        options.secureCookies,
+      );
+      send(response, 200, {
+        account: credentials.account,
+        csrfToken: credentials.csrfToken,
+        expiresAt: credentials.expiresAt,
+      });
+    },
+    [credentialRateLimit],
+  );
+
+  router.add(
+    "POST",
+    "/api/auth/logout",
+    async ({ response, accountSession, principal }) => {
+      if (!accountSession || !principal)
+        throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
+      await service.logout(accountSession.token, principal.subject);
+      clearSessionCookie(response, cookieName, options.secureCookies);
+      send(response, 200, { status: "signed_out" });
+    },
+    [authenticated],
+  );
+
+  router.add(
+    "POST",
+    "/api/auth/password/forgot",
+    async ({ request, response }) => {
+      const input = await readJsonBody(
+        request,
+        objectSchema((value) => ({
+          email: stringField(value.email, "email", 254),
+        })),
+        4096,
+      );
+      await service.requestPasswordReset(input.email);
+      send(response, 202, { status: "if_account_exists_email_sent" });
+    },
+    [credentialRateLimit],
+  );
+
+  router.add(
+    "POST",
+    "/api/auth/password/reset",
+    async ({ request, response }) => {
+      const input = await readJsonBody(
+        request,
+        objectSchema((value) => ({
+          token: stringField(value.token, "token", 128),
+          password: stringField(value.password, "password", 128),
+        })),
+        4096,
+      );
+      await service.resetPassword(input.token, input.password);
+      send(response, 200, { status: "password_reset" });
+    },
+    [credentialRateLimit],
+  );
+
+  router.add(
+    "POST",
+    "/api/admin/invites",
+    async (context) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => {
+          const role = stringField(value.role, "role", 16);
+          if (!["player", "moderator", "admin"].includes(role))
+            throw new AppError("Invalid role", 400, "INVALID_ROLE");
+          return { email: stringField(value.email, "email", 254), role: role as AccountRole };
+        }),
+      );
+      const result = await service.issueInvite(input.email, input.role, context.principal!.subject);
+      send(context.response, 202, { status: "invitation_sent", expiresAt: result.expiresAt });
+    },
+    [authenticated, credentialRateLimit, requirePermission("invite:create")],
+  );
+
+  router.add(
+    "GET",
+    "/api/account/me",
+    async ({ response, principal }) => {
+      send(response, 200, { account: await service.getProfile(principal!.subject) });
+    },
+    [authenticated, requirePermission("profile:read")],
+  );
+
+  router.add(
+    "PATCH",
+    "/api/account/profile",
+    async (context) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => ({
+          playerName: stringField(value.playerName, "playerName", 64),
+        })),
+      );
+      send(context.response, 200, {
+        account: await service.updatePlayerName(context.principal!.subject, input.playerName),
+      });
+    },
+    [authenticated, requirePermission("profile:write")],
+  );
+
+  router.add(
+    "GET",
+    "/api/account/sessions",
+    async ({ response, principal }) => {
+      send(response, 200, { sessions: await service.listSessions(principal!.subject) });
+    },
+    [authenticated, requirePermission("session:read")],
+  );
+
+  router.add(
+    "DELETE",
+    "/api/account/sessions/revoke",
+    async (context) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => ({
+          sessionId: stringField(value.sessionId, "sessionId", 64),
+        })),
+      );
+      await service.revokeSession(context.principal!.subject, input.sessionId);
+      if (context.accountSession?.sessionId === input.sessionId)
+        clearSessionCookie(context.response, cookieName, options.secureCookies);
+      send(context.response, 200, { status: "session_revoked" });
+    },
+    [authenticated, requirePermission("session:revoke")],
+  );
+
+  router.add(
+    "POST",
+    "/api/account/2fa/setup",
+    async ({ response, principal }) => {
+      send(response, 200, await service.setupTotp(principal!.subject));
+    },
+    [authenticated, requirePermission("profile:write")],
+  );
+
+  router.add(
+    "POST",
+    "/api/account/2fa/enable",
+    async (context) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => ({
+          code: stringField(value.code, "code", 32),
+        })),
+      );
+      const recoveryCodes = await service.enableTotp(context.principal!.subject, input.code);
+      send(context.response, 200, { status: "enabled", recoveryCodes });
+    },
+    [authenticated, credentialRateLimit, requirePermission("profile:write")],
+  );
+
+  router.add(
+    "POST",
+    "/api/account/2fa/disable",
+    async (context) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => ({
+          password: stringField(value.password, "password", 128),
+          code: stringField(value.code, "code", 32),
+        })),
+      );
+      await service.disableTotp(context.principal!.subject, input.password, input.code);
+      send(context.response, 200, { status: "disabled" });
+    },
+    [authenticated, credentialRateLimit, requirePermission("profile:write")],
+  );
+
+  router.add(
+    "PATCH",
+    "/api/admin/accounts/status",
+    async (context) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => {
+          const status = stringField(value.status, "status", 16);
+          if (!["active", "suspended", "disabled"].includes(status))
+            throw new AppError("Invalid status", 400, "INVALID_ACCOUNT_STATUS");
+          return {
+            accountId: stringField(value.accountId, "accountId", 64),
+            status: status as "active" | "suspended" | "disabled",
+          };
+        }),
+      );
+      await service.setAccountStatus(context.principal!.subject, input.accountId, input.status);
+      send(context.response, 200, { status: input.status });
+    },
+    [authenticated, requirePermission("account:suspend")],
+  );
+}

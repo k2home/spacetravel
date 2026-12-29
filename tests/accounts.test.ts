@@ -1,0 +1,271 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import type { Sql } from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApplication } from "../src/server/app.js";
+import type { ServerConfig } from "../src/server/config.js";
+import { totpAt } from "../src/server/accounts/crypto.js";
+import type { AccountService } from "../src/server/accounts/service.js";
+
+const databaseUrl = process.env.DATABASE_URL;
+const integration = databaseUrl ? describe : describe.skip;
+const encryptionKey = "test-only-totp-encryption-key-with-at-least-32-bytes";
+
+integration("Phase 4 account and session flows", () => {
+  const deliveries: Array<{ to: string; template: string; actionUrl: string }> = [];
+  const mailServer = createServer(async (request, response) => {
+    const chunks: Buffer[] = [];
+    for await (const chunk of request) chunks.push(Buffer.from(chunk));
+    const message = JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
+      to: string;
+      template: string;
+      actionUrl: string;
+    };
+    deliveries.push(message);
+    response.writeHead(202);
+    response.end();
+  });
+  let app: ReturnType<typeof createApplication>;
+  let baseUrl = "";
+  let adminCookie = "";
+  let adminCsrf = "";
+  let adminAccountId = "";
+  let accountService!: AccountService;
+
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => mailServer.listen(0, "127.0.0.1", resolve));
+    const mailAddress = mailServer.address() as AddressInfo;
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 0,
+      nodeEnv: "test",
+      shutdownTimeoutMs: 2_000,
+      jobConcurrency: 1,
+      ...(databaseUrl ? { databaseUrl } : {}),
+      mailWebhookUrl: "http://127.0.0.1:" + mailAddress.port + "/send",
+      mailWebhookToken: "test-mail-webhook-token-with-32-characters",
+      publicAppUrl: "http://127.0.0.1:3000",
+      totpEncryptionKey: encryptionKey,
+    };
+    app = createApplication(config);
+    await app.listen();
+    const address = app.server.address() as AddressInfo;
+    baseUrl = "http://127.0.0.1:" + address.port;
+    accountService = app.modules.resolve<AccountService>("accounts.service");
+    const sql = app.modules.resolve<Sql>("persistence.client");
+    const { AuditLogger } = await import("../src/server/audit.js");
+    const { PostgresAuditSink } = await import("../src/server/persistence/audit.js");
+    const { systemClock } = await import("../src/server/clock.js");
+    const { bootstrapFirstAdmin } = await import("../src/server/accounts/service.js");
+    await bootstrapFirstAdmin(
+      sql,
+      "phase4-admin-" + Date.now() + "@example.invalid",
+      "Phase4Admin" + String(Date.now()).slice(-6),
+      "Admin-Password-For-Phase4-Only!",
+      new AuditLogger(new PostgresAuditSink(sql), systemClock),
+    );
+    const login = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "phase4-missing@example.invalid",
+        password: "Admin-Password-For-Phase4-Only!",
+      }),
+    });
+    expect(login.status).toBe(401);
+    const rows =
+      await sql`SELECT email FROM accounts WHERE player_name LIKE 'Phase4Admin%' ORDER BY created_at DESC LIMIT 1`;
+    const adminEmail = String(rows[0]?.email ?? "");
+    const directCredentials = await accountService.login(
+      adminEmail,
+      "Admin-Password-For-Phase4-Only!",
+    );
+    expect(directCredentials.account.roles).toContain("admin");
+    const adminLogin = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: adminEmail, password: "Admin-Password-For-Phase4-Only!" }),
+    });
+    expect(adminLogin.status).toBe(200);
+    adminCookie = adminLogin.headers.get("set-cookie")!.split(";")[0]!;
+    const adminBody = (await adminLogin.json()) as { csrfToken: string; account: { id: string } };
+    adminCsrf = adminBody.csrfToken;
+    adminAccountId = adminBody.account.id;
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await new Promise<void>((resolve, reject) =>
+      mailServer.close((error) => (error ? reject(error) : resolve())),
+    );
+  });
+
+  it("supports invite-only registration, private profiles, CSRF and session revocation", async () => {
+    const inviteResponse = await fetch(baseUrl + "/api/admin/invites", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: adminCookie,
+        "x-csrf-token": adminCsrf,
+      },
+      body: JSON.stringify({
+        email: "phase4-player-" + Date.now() + "@example.invalid",
+        role: "player",
+      }),
+    });
+    expect(inviteResponse.status).toBe(202);
+    const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1);
+    expect(invite).toBeDefined();
+    const inviteToken = new URL(invite!.actionUrl).searchParams.get("token")!;
+    const playerEmail = invite!.to;
+
+    const registration = await fetch(baseUrl + "/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        inviteToken,
+        email: playerEmail,
+        playerName: "Pilot" + String(Date.now()).slice(-8),
+        password: "Player-Password-Phase4!",
+      }),
+    });
+    expect(registration.status).toBe(201);
+    const playerCookie = registration.headers.get("set-cookie")!.split(";")[0]!;
+    const registrationBody = (await registration.json()) as {
+      csrfToken: string;
+      account: { id: string; roles: string[] };
+    };
+    expect(registrationBody.account.roles).toEqual(["player"]);
+
+    const profile = await fetch(baseUrl + "/api/account/me", { headers: { cookie: playerCookie } });
+    expect(profile.status).toBe(200);
+    const profileBody = (await profile.json()) as { account: Record<string, unknown> };
+    expect(profileBody.account).not.toHaveProperty("email");
+    expect(profileBody.account).toHaveProperty("playerName");
+
+    const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie: playerCookie },
+      body: JSON.stringify({ playerName: "PilotRenamed" }),
+    });
+    expect(csrfDenied.status).toBe(403);
+
+    const logout = await fetch(baseUrl + "/api/auth/logout", {
+      method: "POST",
+      headers: { cookie: playerCookie, "x-csrf-token": registrationBody.csrfToken },
+    });
+    expect(logout.status).toBe(200);
+    const afterLogout = await fetch(baseUrl + "/api/account/me", {
+      headers: { cookie: playerCookie },
+    });
+    expect(afterLogout.status).toBe(401);
+
+    const replay = await fetch(baseUrl + "/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        inviteToken,
+        email: playerEmail,
+        playerName: "SecondPilot",
+        password: "Player-Password-Phase4!",
+      }),
+    });
+    expect(replay.status).toBe(400);
+  });
+
+  it("resets passwords, revokes old sessions and enforces TOTP including replay protection", async () => {
+    const inviteResponse = await fetch(baseUrl + "/api/admin/invites", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: adminCookie,
+        "x-csrf-token": adminCsrf,
+      },
+      body: JSON.stringify({
+        email: "phase4-security-" + Date.now() + "@example.invalid",
+        role: "player",
+      }),
+    });
+    expect(inviteResponse.status).toBe(202);
+    const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1)!;
+    const inviteToken = new URL(invite.actionUrl).searchParams.get("token")!;
+    const registration = await fetch(baseUrl + "/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        inviteToken,
+        email: invite.to,
+        playerName: "SecurePilot" + String(Date.now()).slice(-6),
+        password: "Original-Password-Phase4!",
+      }),
+    });
+    expect(registration.status).toBe(201);
+    const oldCookie = registration.headers.get("set-cookie")!.split(";")[0]!;
+
+    const forgot = await fetch(baseUrl + "/api/auth/password/forgot", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: invite.to }),
+    });
+    expect(forgot.status).toBe(202);
+    const resetDelivery = deliveries
+      .filter((delivery) => delivery.template === "password-reset")
+      .at(-1)!;
+    const resetToken = new URL(resetDelivery.actionUrl).searchParams.get("token")!;
+    const reset = await fetch(baseUrl + "/api/auth/password/reset", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: resetToken, password: "Changed-Password-Phase4!" }),
+    });
+    expect(reset.status).toBe(200);
+    expect(
+      (await fetch(baseUrl + "/api/account/me", { headers: { cookie: oldCookie } })).status,
+    ).toBe(401);
+
+    const login = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: invite.to, password: "Changed-Password-Phase4!" }),
+    });
+    expect(login.status).toBe(200);
+    const sessionCookie = login.headers.get("set-cookie")!.split(";")[0]!;
+    const loginBody = (await login.json()) as { csrfToken: string };
+    const accountId = (await accountService.login(invite.to, "Changed-Password-Phase4!")).account
+      .id;
+    const setup = await accountService.setupTotp(accountId);
+    expect(setup.otpauthUrl).toContain("otpauth://totp/");
+    const now = Date.now();
+    const currentCode = totpAt(setup.secret, now).code;
+    const recoveryCodes = await accountService.enableTotp(accountId, currentCode);
+    expect(recoveryCodes).toHaveLength(10);
+
+    const futureStep = (Math.floor(now / 30_000) + 1) * 30_000;
+    const futureCode = totpAt(setup.secret, futureStep).code;
+    const twoFactorLogin = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: invite.to,
+        password: "Changed-Password-Phase4!",
+        totpCode: futureCode,
+      }),
+    });
+    expect(twoFactorLogin.status).toBe(200);
+    const replay = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: invite.to,
+        password: "Changed-Password-Phase4!",
+        totpCode: futureCode,
+      }),
+    });
+    expect(replay.status).toBe(401);
+    expect(sessionCookie).toContain("st_session=");
+    expect(loginBody.csrfToken.length).toBeGreaterThan(20);
+    await accountService.setAccountStatus(adminAccountId, accountId, "suspended");
+    expect(
+      (await fetch(baseUrl + "/api/account/me", { headers: { cookie: sessionCookie } })).status,
+    ).toBe(401);
+  });
+});

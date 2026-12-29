@@ -1,0 +1,36 @@
+import type { Sql } from "postgres";
+import { AuditLogger } from "../audit.js";
+import { systemClock } from "../clock.js";
+import type { ModuleContext, ServerModule } from "../modules.js";
+import type { ServerConfig } from "../config.js";
+import type { HttpRouter } from "../router.js";
+import { PostgresAuditSink } from "../persistence/audit.js";
+import { AccountService } from "./service.js";
+import { WebhookAccountMailer } from "./mailer.js";
+import { registerAccountRoutes } from "./routes.js";
+
+export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
+  return {
+    name: "accounts-and-sessions",
+    register(context: ModuleContext) {
+      const sql = context.resolve<Sql>("persistence.client");
+      const audit = new AuditLogger(new PostgresAuditSink(sql), systemClock);
+      const mailer =
+        config.mailWebhookUrl && config.mailWebhookToken
+          ? new WebhookAccountMailer(config.mailWebhookUrl, config.mailWebhookToken)
+          : undefined;
+      const service = new AccountService(
+        sql,
+        audit,
+        mailer,
+        config.publicAppUrl,
+        config.totpEncryptionKey,
+      );
+      context.provide("accounts.service", service);
+      registerAccountRoutes(router, service, { secureCookies: config.nodeEnv === "production" });
+    },
+    close() {
+      // The PostgreSQL module owns and closes the shared connection.
+    },
+  };
+}
