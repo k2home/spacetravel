@@ -667,6 +667,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Zuweisung von NPC-Personal zu Schiffen, Basen, Stationen und Projekten erfolgt durch Mitglieder mit entsprechender individueller Berechtigung.
 - **Beschlossen:** Gehälter und laufende Kosten des gemeinsamen Crew-Personals werden automatisch vollständig aus der Crew-Kasse bezahlt.
 - **Beschlossen:** Gemeinsames NPC-Personal bleibt beim Austritt oder Ausschluss eines Mitglieds unverändert bei der Crew.
+- **Beschlossen:** Gemeinsame Crew-Projekte dürfen von Mitgliedern gestartet werden, die dafür eine entsprechende individuelle Berechtigung besitzen.
+- **Beschlossen:** Aufgaben innerhalb gemeinsamer Crew-Projekte dürfen von Mitgliedern mit entsprechender individueller Berechtigung verteilt und verändert werden.
+- **Beschlossen:** Die Kosten gemeinsamer Crew-Projekte werden automatisch vollständig aus der Crew-Kasse bezahlt.
+- **Beschlossen:** Der Fortschritt gemeinsamer Crew-Projekte ist für alle Crew-Mitglieder vollständig sichtbar.
+- **Beschlossen:** Verlässt ein für ein gemeinsames Crew-Projekt verantwortliches Mitglied die Crew oder wird es ausgeschlossen, läuft das Projekt unverändert weiter; die Verantwortung fällt an die Crew zurück.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -697,6 +702,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Zuweisung von NPC-Personal zu Schiffen, Basen, Stationen und Projekten anhand individueller Berechtigungen autorisieren.
 - [ ] Gehälter und laufende Kosten des gemeinsamen Crew-Personals automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Gemeinsames NPC-Personal bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Bestand belassen.
+- [ ] Start gemeinsamer Crew-Projekte anhand individueller Berechtigungen autorisieren.
+- [ ] Verteilung und Änderung von Aufgaben innerhalb gemeinsamer Crew-Projekte anhand individueller Berechtigungen autorisieren.
+- [ ] Kosten gemeinsamer Crew-Projekte automatisch vollständig aus der Crew-Kasse bezahlen.
+- [ ] Fortschritt gemeinsamer Crew-Projekte für alle Crew-Mitglieder vollständig sichtbar machen.
+- [ ] Bei Austritt oder Ausschluss eines Projektverantwortlichen laufende Projekte unverändert fortsetzen und die Verantwortung an die Crew zurückgeben.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -937,6 +947,10 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Änderungsprotokoll
+
+- **2026-12-29 – Crew-Aufträge und gemeinsame Projekte festgelegt:** Projektstart sowie Aufgabenverteilung und -änderungen sind entsprechend berechtigten Mitgliedern vorbehalten. Projektkosten werden vollständig aus der Crew-Kasse bezahlt, der Fortschritt ist für alle Mitglieder sichtbar. Beim Austritt oder Ausschluss eines Projektverantwortlichen läuft das Projekt unverändert weiter; die Verantwortung fällt an die Crew zurück.
+
+
 
 - **2026-12-29 – Crew-Personal und NPC-Verwaltung festgelegt:** Einstellung, Entlassung und Zuweisung von gemeinsamem NPC-Personal sind Mitgliedern mit entsprechender individueller Berechtigung vorbehalten. Gehälter und laufende Personalkosten werden automatisch vollständig aus der Crew-Kasse bezahlt. Gemeinsames Personal bleibt beim Austritt oder Ausschluss eines Mitglieds unverändert bei der Crew.
 
