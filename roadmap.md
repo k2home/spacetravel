@@ -260,6 +260,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Seed-Format und reproduzierbare Seed-Ableitung definieren.
 - [x] Generatorversion als Bestandteil jedes generierten Objekts speichern.
 - [x] Deterministische Generierung unabhängig von Reihenfolge und paralleler Ausführung gewährleisten.
+- [x] Generatorversionen additiv betreiben und die unveränderte Rekonstruktion älterer Sektoren automatisiert testen.
+- [x] Die vertikale Dichteverteilung der 3D-Galaxie in einer neuen Generatorversion berücksichtigen und statistisch/regressiv absichern.
 - [x] Generatoren in klar getrennte, testbare Module aufteilen.
 - [x] Grenzen, Dichte und Verteilung der generierten Objekte definieren.
 - [x] Konsistente IDs aus stabilen Identitäten/Seeds ableiten oder dauerhaft zuweisen.
@@ -281,6 +283,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Erkundungsstatus pro System serverseitig verwalten.
 - [x] Erstentdecker nur für Systeme vergeben, in denen zuvor keine dauerhafte NPC-/Fraktionspräsenz existierte. Da solche Systeme selten sind, ist die Auszeichnung entsprechend selten. Spielerbeanspruchung und Erstentdeckung sind getrennte Zustände.
 - [x] Gleichzeitige Entdeckungsversuche transaktionssicher auflösen.
+- [x] HTTP-Integrationstests für Authentifizierung, ungültige System-IDs und parallele Entdeckungsanfragen bereitstellen.
 - [x] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
 - [x] Entdeckungen im Spiel sichtbar machen, ohne versteckte Weltzustände preiszugeben.
 
