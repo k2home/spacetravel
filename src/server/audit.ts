@@ -10,6 +10,7 @@ export interface AuditEvent {
 }
 
 export interface AuditSink {
+  /** Implementations must append; updates and deletes are not part of this contract. */
   append(event: AuditEvent): Promise<void>;
 }
 
@@ -29,14 +30,16 @@ export class AuditLogger {
     if (![actorId, action, targetType, targetId].every((value) => value.trim())) {
       throw new Error("Audit identity fields must not be empty");
     }
-    await this.sink.append(Object.freeze({
-      occurredAt: this.clock.now().toISOString(),
-      actorId,
-      action,
-      targetType,
-      targetId,
-      metadata: Object.freeze({ ...metadata }),
-    }));
+    await this.sink.append(
+      Object.freeze({
+        occurredAt: this.clock.now().toISOString(),
+        actorId,
+        action,
+        targetType,
+        targetId,
+        metadata: Object.freeze({ ...metadata }),
+      }),
+    );
   }
 }
 
