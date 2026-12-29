@@ -144,13 +144,21 @@ integration("Phase 4 account and session flows", () => {
     expect(profileBody.account).not.toHaveProperty("email");
     expect(profileBody.account).toHaveProperty("playerName");
 
-    const galaxy =
-      app.modules.resolve<GalaxyWorldService>(
-        "world.galaxy",
-      );
+    const galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
     const coordinates = { x: 3401, y: -912, z: 8 };
     const generated = galaxy.previewSector(coordinates);
     const targetSystem = generated.systems[0]!;
+    const unauthenticatedDiscovery = await fetch(baseUrl + "/api/world/systems/discover", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...coordinates, systemId: targetSystem.id }),
+    });
+    expect(unauthenticatedDiscovery.status).toBe(401);
+    const invalidPublicDiscovery = await fetch(
+      baseUrl + "/api/world/systems/discovery?systemId=invalid",
+    );
+    expect(invalidPublicDiscovery.status).toBe(400);
+
     const discoveryResponse = await fetch(baseUrl + "/api/world/systems/discover", {
       method: "POST",
       headers: {
@@ -167,6 +175,32 @@ integration("Phase 4 account and session flows", () => {
     };
     expect(discoveryResult.systemId).toBe(targetSystem.id);
     expect(typeof discoveryResult.firstDiscoverer).toBe("boolean");
+
+    const concurrentSystem = generated.systems[1]!;
+    const concurrentDiscoveries = await Promise.all(
+      Array.from({ length: 2 }, () =>
+        fetch(baseUrl + "/api/world/systems/discover", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            cookie: playerCookie,
+            "x-csrf-token": registrationBody.csrfToken,
+          },
+          body: JSON.stringify({ ...coordinates, systemId: concurrentSystem.id }),
+        }),
+      ),
+    );
+    expect(concurrentDiscoveries.map((response) => response.status)).toEqual([200, 200]);
+    const concurrentResults = await Promise.all(
+      concurrentDiscoveries.map((response) =>
+        response.json() as Promise<{ alreadyDiscovered: boolean }>,
+      ),
+    );
+    expect(concurrentResults.map((result) => result.alreadyDiscovered).sort()).toEqual([
+      false,
+      true,
+    ]);
+
     const publicDiscoveryResponse = await fetch(
       baseUrl + "/api/world/systems/discovery?systemId=" + targetSystem.id,
     );
