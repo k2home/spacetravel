@@ -5,8 +5,6 @@ import { AppError } from "./errors.js";
 export type RouteHandler = (context: HttpContext) => Promise<void> | void;
 
 interface Route {
-  readonly method: string;
-  readonly path: string;
   readonly middleware: Middleware;
   readonly handler: RouteHandler;
 }
@@ -32,8 +30,6 @@ export class HttpRouter {
       throw new Error("Route already registered: " + key);
     }
     this.routes.set(key, {
-      method: normalizedMethod,
-      path,
       middleware: compose(middleware),
       handler,
     });
@@ -41,11 +37,14 @@ export class HttpRouter {
 
   async handle(context: HttpContext): Promise<void> {
     const requestUrl = new URL(context.request.url ?? "/", "http://localhost");
-    const key = (context.request.method ?? "GET").toUpperCase() + " " + requestUrl.pathname;
+    const method = (context.request.method ?? "GET").toUpperCase();
+    const key = method + " " + requestUrl.pathname;
     const route = this.routes.get(key);
     if (!route) {
       throw new AppError("Route not found", 404, "NOT_FOUND");
     }
-    await route.middleware(context, () => Promise.resolve(route.handler(context)));
+    await route.middleware(context, async () => {
+      await route.handler(context);
+    });
   }
 }
