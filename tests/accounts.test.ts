@@ -220,8 +220,8 @@ integration("Phase 4 account and session flows", () => {
     );
     expect(concurrentDiscoveries.map((response) => response.status)).toEqual([200, 200]);
     const concurrentResults = await Promise.all(
-      concurrentDiscoveries.map((response) =>
-        response.json() as Promise<{ alreadyDiscovered: boolean }>,
+      concurrentDiscoveries.map(
+        (response) => response.json() as Promise<{ alreadyDiscovered: boolean }>,
       ),
     );
     expect(concurrentResults.map((result) => result.alreadyDiscovered).sort()).toEqual([
