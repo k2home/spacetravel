@@ -682,6 +682,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Interne Crew-Regeln und organisatorische Einstellungen dürfen von Mitgliedern mit entsprechender individueller Berechtigung verändert werden.
 - **Beschlossen:** Wichtige organisatorische Entscheidungen werden automatisch in einem für alle Crew-Mitglieder sichtbaren Crew-Protokoll dokumentiert. Dieses Entscheidungsprotokoll ist von den bereits festgelegten internen Aktionsprotokollen zu unterscheiden, deren Einsicht der Crew-Leitung vorbehalten ist.
 - **Beschlossen:** Crew-Mitglieder dürfen interne Aufgaben und Erinnerungen für sich selbst erstellen sowie Aufgaben für andere Mitglieder mit deren Zustimmung anlegen.
+- **Beschlossen:** Gemeinsame Crew-Expeditionen und Flotteneinsätze dürfen von Mitgliedern mit entsprechender individueller Berechtigung gestartet werden.
+- **Beschlossen:** Die Teilnahme an gemeinsamen Crew-Einsätzen wird sowohl automatisch anhand von Rolle und Verfügbarkeit berücksichtigt als auch über eine freiwillige offene Beitrittsmöglichkeit ermöglicht.
+- **Beschlossen:** Schiffe und Besatzungen für gemeinsame Crew-Einsätze dürfen von Mitgliedern mit entsprechender individueller Berechtigung zusammengestellt werden.
+- **Beschlossen:** Kosten gemeinsamer Expeditionen und Flotteneinsätze werden automatisch vollständig aus der Crew-Kasse bezahlt.
+- **Beschlossen:** Belohnungen und Fundgüter aus gemeinsamen Crew-Einsätzen gehen vollständig in den Crew-Besitz über.
 - [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
@@ -727,6 +732,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
 - [ ] Wichtige organisatorische Entscheidungen automatisch in einem für alle Crew-Mitglieder sichtbaren Entscheidungsprotokoll dokumentieren.
 - [ ] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
+- [ ] Start gemeinsamer Crew-Expeditionen und Flotteneinsätze anhand individueller Berechtigungen autorisieren.
+- [ ] Teilnahme an gemeinsamen Crew-Einsätzen anhand von Rolle und Verfügbarkeit automatisch berücksichtigen und zugleich einen freiwilligen offenen Beitritt ermöglichen.
+- [ ] Zusammenstellung der Schiffe und Besatzungen für gemeinsame Einsätze anhand individueller Berechtigungen autorisieren.
+- [ ] Kosten gemeinsamer Expeditionen und Flotteneinsätze automatisch vollständig aus der Crew-Kasse bezahlen.
+- [ ] Belohnungen und Fundgüter gemeinsamer Einsätze vollständig als Crew-Eigentum verbuchen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
@@ -1056,4 +1066,5 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 - **2026-12-29 – Wirtschafts-, Ressourcen- und NPC-Regeln präzisiert:** Regionale zyklische Wirtschaft; Spieler-Shops an Stationen und Direkthandel nur im selben Sternensystem; automatischer Modul-gestützter Ressourcenabbau mit Erschöpfung und Regeneration; Crafting mit festen Rezepten und Qualitäts-/Attributvarianten; dynamische Fraktionen mit Kriegen und Eroberungen; prozedurale Transport-, Gefahren-, Fraktions- und Eventmissionen; eigenständig wirtschaftende NPCs sowie gebietsabhängige Piraten und schützendes Militär.
 - **2026-12-29 – Basen, Besitz, Crews, Kommunikation und Administration präzisiert:** Planetare und orbitale modulare Basen/Stationen; Beanspruchung einzelner Planeten oder Monde auch durch Crews; gemeinsame Crew-Kasse, Schiffe/Flotten und Infrastruktur neben persönlichem Besitz; Crew-Rangberechtigungen; globaler (administrativ verwalteter), System- und Crew-Chat, private Nachrichten, Freundesliste und Online-Status; vollständiger Umfang des Adminpanels.
 - **2026-12-29 – Crew-Kommunikation und interne Organisation präzisiert:** Offizielle Crew-Ankündigungen und Änderungen interner Regeln/organisatorischer Einstellungen sind Mitgliedern mit entsprechender Berechtigung vorbehalten; berechtigte Mitglieder können wichtige Chatnachrichten anheften. Wichtige organisatorische Entscheidungen werden automatisch in einem für alle sichtbaren Crew-Protokoll dokumentiert. Mitglieder können Aufgaben und Erinnerungen für sich selbst sowie mit Zustimmung für andere erstellen.
+- **2026-12-29 – Gemeinsame Crew-Expeditionen und Flotteneinsätze festgelegt:** Start und Zusammenstellung von Schiffen/Besatzungen nur durch entsprechend berechtigte Mitglieder; Teilnahme wird nach Rolle und Verfügbarkeit berücksichtigt und ist zusätzlich freiwillig offen möglich; Kosten trägt vollständig die Crew-Kasse; Belohnungen und Fundgüter werden Crew-Eigentum.
 - Änderungen an verbindlichen Produktentscheidungen müssen hier mit Datum, Begründung und Auswirkung ergänzt werden.
