@@ -49,6 +49,9 @@ export class JobRunner {
 
   private async execute(job: BackgroundJob): Promise<void> {
     for (let attempt = 0; ; attempt += 1) {
+      if (this.controller.signal.aborted) {
+        throw new Error("Job runner is shutting down");
+      }
       try {
         await job.run(this.controller.signal);
         return;
@@ -90,7 +93,11 @@ export class Scheduler {
     job: BackgroundJob,
     runner: JobRunner,
   ): void {
-    if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) {
+    if (
+      !Number.isSafeInteger(intervalMs) ||
+      intervalMs <= 0 ||
+      intervalMs > 2_147_483_647
+    ) {
       throw new Error("intervalMs must be a positive integer");
     }
     const timer = setInterval(() => {
