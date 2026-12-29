@@ -45,7 +45,6 @@ export class PlayerStateRepository {
         state,
         updatedAt: sql`now()`,
         version: sql`${playerStates.version} + 1`,
-        updatedAt: new Date(),
       })
       .where(and(eq(playerStates.playerId, playerId), eq(playerStates.version, expectedVersion)))
       .returning();
