@@ -26,7 +26,7 @@ integration("Phase 4 account and session flows", () => {
   let baseUrl = "";
   let adminCookie = "";
   let adminCsrf = "";
-  let accountService: AccountService;
+  let accountService!: AccountService;
 
   beforeAll(async () => {
     await new Promise<void>((resolve) => mailServer.listen(0, "127.0.0.1", resolve));
@@ -158,7 +158,7 @@ integration("Phase 4 account and session flows", () => {
       body: JSON.stringify({ email: "phase4-security-" + Date.now() + "@example.invalid", role: "player" }),
     });
     expect(inviteResponse.status).toBe(202);
-    const invite = deliveries.findLast((delivery) => delivery.template === "invite")!;
+    const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1)!;
     const inviteToken = new URL(invite.actionUrl).searchParams.get("token")!;
     const registration = await fetch(baseUrl + "/api/auth/register", {
       method: "POST",
