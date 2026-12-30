@@ -28,10 +28,18 @@ export function InventoryPage() {
           <p>{t("Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.")}</p>
         </div>
         <div className="inventory-heading-actions" role="group" aria-label={t("Darstellung")}>
-          <button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
+          <button
+            type="button"
+            aria-pressed={layout === "list"}
+            onClick={() => setLayout("list")}
+          >
             {t("Liste")}
           </button>
-          <button type="button" aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}>
+          <button
+            type="button"
+            aria-pressed={layout === "grid"}
+            onClick={() => setLayout("grid")}
+          >
             {t("Raster")}
           </button>
         </div>
@@ -41,7 +49,9 @@ export function InventoryPage() {
       {error ? (
         <div className="inventory-error" role="alert">
           <span>{error.message}</span>
-          <button type="button" onClick={() => void reload()}>{t("Erneut versuchen")}</button>
+          <button type="button" onClick={() => void reload()}>
+            {t("Erneut versuchen")}
+          </button>
         </div>
       ) : null}
 
@@ -50,7 +60,9 @@ export function InventoryPage() {
           <section className="inventory-summary" aria-label={t("Frachtübersicht")}>
             <div>
               <span>{t("Belegte Frachtkapazität")}</span>
-              <strong>{totals.used} / {totals.capacity}</strong>
+              <strong>
+                {totals.used} / {totals.capacity}
+              </strong>
             </div>
             <div>
               <span>{t("Verwaltete Schiffe")}</span>
@@ -62,7 +74,12 @@ export function InventoryPage() {
             </div>
           </section>
 
-          <section className={"inventory-cargo-list " + (layout === "grid" ? "grid-layout" : "list-layout")} aria-label={t("Schiffsfracht")}>
+          <section
+            className={
+              "inventory-cargo-list " + (layout === "grid" ? "grid-layout" : "list-layout")
+            }
+            aria-label={t("Schiffsfracht")}
+          >
             {ships.map((ship) => {
               const percent = capacityPercent(ship.cargoUsed, ship.cargoCapacity);
               return (
@@ -75,7 +92,9 @@ export function InventoryPage() {
                     <Link to="/ships">{t("Schiff öffnen")} ↗</Link>
                   </div>
                   <div className="inventory-capacity-label">
-                    <strong>{ship.cargoUsed} / {ship.cargoCapacity}</strong>
+                    <strong>
+                      {ship.cargoUsed} / {ship.cargoCapacity}
+                    </strong>
                     <span>{t("Frachtkapazität")}</span>
                   </div>
                   <div
@@ -94,14 +113,22 @@ export function InventoryPage() {
                 </article>
               );
             })}
-            {ships.length === 0 ? <p className="inventory-empty">{t("Es sind noch keine Schiffe mit Frachtkapazität vorhanden.")}</p> : null}
+            {ships.length === 0 ? (
+              <p className="inventory-empty">
+                {t("Es sind noch keine Schiffe mit Frachtkapazität vorhanden.")}
+              </p>
+            ) : null}
           </section>
         </>
       ) : null}
 
       <aside className="inventory-scope-note">
         <strong>{t("Gegenstandsverwaltung noch nicht verfügbar")}</strong>
-        <p>{t("Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.")}</p>
+        <p>
+          {t(
+            "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.",
+          )}
+        </p>
       </aside>
     </section>
   );
