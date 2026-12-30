@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest } from "../src/client/api/http.js";
+import { ApiError, apiRequest, isRetryableApiError } from "../src/client/api/http.js";
 
 describe("client API transport", () => {
   it("sends cookies, JSON and the in-memory CSRF token", async () => {
@@ -50,6 +50,16 @@ describe("client API transport", () => {
       status: 0,
       code: "NETWORK_ERROR",
     });
+  });
+
+  it("offers retries only for transient transport and server failures", () => {
+    expect(isRetryableApiError(new ApiError("Offline", 0, "NETWORK_ERROR"))).toBe(true);
+    expect(isRetryableApiError(new ApiError("Timed out", 408))).toBe(true);
+    expect(isRetryableApiError(new ApiError("Rate limited", 429))).toBe(true);
+    expect(isRetryableApiError(new ApiError("Unavailable", 503))).toBe(true);
+    expect(isRetryableApiError(new ApiError("Invalid input", 400))).toBe(false);
+    expect(isRetryableApiError(new ApiError("Unauthorized", 401))).toBe(false);
+    expect(isRetryableApiError(new Error("Unexpected failure"))).toBe(false);
   });
 
   it("does not convert an intentional abort into a network failure", async () => {
