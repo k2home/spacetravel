@@ -72,7 +72,8 @@ export function createApplication(config: ServerConfig): Application {
 
       if (request.method === "GET" || request.method === "HEAD") {
         const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-        const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
+        const relative =
+          pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
         const root = resolve(process.cwd(), "dist/client");
         const file = resolve(root, relative);
         if ((file === root || file.startsWith(root + sep)) && !relative.split("/").includes("..")) {
@@ -93,13 +94,18 @@ export function createApplication(config: ServerConfig): Application {
               "content-type": types[extname(file)] ?? "application/octet-stream",
               "x-content-type-options": "nosniff",
               "referrer-policy": "strict-origin-when-cross-origin",
-              "cache-control": relative === "index.html" ? "no-cache" : "public, max-age=31536000, immutable",
+              "cache-control":
+                relative === "index.html" ? "no-cache" : "public, max-age=31536000, immutable",
             });
             response.end(request.method === "HEAD" ? undefined : content);
             return;
           } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-            if (!pathname.startsWith("/api/") && !pathname.startsWith("/setup") && !extname(pathname)) {
+            if (
+              !pathname.startsWith("/api/") &&
+              !pathname.startsWith("/setup") &&
+              !extname(pathname)
+            ) {
               try {
                 const index = await readFile(resolve(root, "index.html"));
                 response.writeHead(200, {
