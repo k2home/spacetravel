@@ -270,6 +270,9 @@ export class InventoryService {
     safeInteger(capacityVolumeCm3, "Volume capacity");
     await this.sql.begin(async (tx) => {
       const container = await this.authorize(tx, containerId, actor, "deposit", true);
+      if (container.owner_type !== actor.type || container.owner_id !== actor.id) {
+        throw new AppError("Only the inventory owner can resize storage", 403, "FORBIDDEN");
+      }
       const [used] = await tx`SELECT
         COALESCE(SUM(s.quantity::numeric * d.unit_weight_grams::numeric),0)::text AS weight,
         COALESCE(SUM(s.quantity::numeric * d.unit_volume_cm3::numeric),0)::text AS volume
