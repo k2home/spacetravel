@@ -2294,3 +2294,63 @@ button:disabled {
 .mining-panel button:disabled {
   opacity: 0.55;
 }
+.market-page {
+  display: grid;
+  gap: 16px;
+}
+.market-page > * {
+  margin: 0;
+}
+.market-station {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #101e2e;
+  font-size: 13px;
+}
+.market-station h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.market-station ul {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.market-station li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.market-station li > div {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 3px;
+}
+.market-station label {
+  display: grid;
+  gap: 4px;
+}
+.market-station input,
+.market-station select,
+.market-station button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+  font-size: 13px;
+}
+.market-station input {
+  width: 110px;
+}
+.market-station button:disabled {
+  opacity: 0.55;
+}

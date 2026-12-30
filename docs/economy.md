@@ -35,8 +35,7 @@ Währungsumrechnung festgelegt.
 
 ## Bewusste Grenzen
 
-- Es gibt noch keine Startgutschrift, Geldschöpfung oder Treasury-Finanzierung.
-- Es gibt noch keine öffentlichen Konto-, Transfer-, Kauf- oder Verkaufsendpunkte.
-- Preise, Steuern, Gebühren, Marktbestände, Shops und NPC-Handel sind Folgearbeit.
+- Startgutschrift, Treasury und Handel an Stationen beschreibt [Stationsmärkte](market.md).
+- Freie Überweisungen zwischen Spielern, Steuern und Gebühren sind Folgearbeit.
 - Konten werden intern bereitgestellt; Berechtigungen für öffentliche Transfers werden erst mit
   den konkreten Handels- und Eigentumsregeln exponiert.

@@ -1,4 +1,4 @@
-import type { Sql } from "postgres";
+import type { Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 import { generatePlanetSurface, type PlanetSurface } from "./surface.js";
 import {
@@ -223,6 +223,67 @@ export class GalaxyWorldService {
       firstDiscoverer: Boolean(row.first_discoverer),
     }));
   }
+  /** Persists a generated system without marking it as discovered by anyone. */
+  async materializeSystem(c: SectorCoordinates, systemId: string): Promise<void> {
+    const system = this.getSystem(c, systemId);
+    await this.sql.begin((tx) =>
+      this.persistSystem(tx, this.previewSector(c), system, new Date().toISOString()),
+    );
+  }
+  private async persistSystem(
+    tx: TransactionSql,
+    sector: GeneratedSector,
+    system: GeneratedSector["systems"][number],
+    now: string,
+  ): Promise<void> {
+    const c = sector.coordinates;
+    await tx.unsafe(
+      "INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(x,y,z) DO NOTHING",
+      [
+        c.x,
+        c.y,
+        c.z,
+        sector.seed,
+        sector.generatorVersion,
+        JSON.stringify({
+          id: sector.id,
+          galacticRegion: sector.galacticRegion,
+          systemCount: sector.systems.length,
+        }),
+        now,
+      ],
+    );
+    const rows = await tx.unsafe(
+      "SELECT seed,generator_version FROM world_sectors WHERE x=$1 AND y=$2 AND z=$3 FOR SHARE",
+      [c.x, c.y, c.z],
+    );
+    const stored = rows[0] as { seed: string; generator_version: number } | undefined;
+    if (
+      !stored ||
+      stored.seed !== sector.seed ||
+      Number(stored.generator_version) !== sector.generatorVersion
+    )
+      throw new AppError(
+        "Sector already exists with a different seed or generator version",
+        409,
+        "WORLD_SEED_CONFLICT",
+      );
+    await tx.unsafe(
+      "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(system_id) DO NOTHING",
+      [system.id, c.x, c.y, c.z, system.seed, system.generatorVersion, JSON.stringify(system), now],
+    );
+    const sr = await tx.unsafe(
+      "SELECT seed,generator_version FROM world_systems WHERE system_id=$1 FOR SHARE",
+      [system.id],
+    );
+    const ss = sr[0] as { seed: string; generator_version: number } | undefined;
+    if (!ss || ss.seed !== system.seed || Number(ss.generator_version) !== system.generatorVersion)
+      throw new AppError(
+        "System identity conflicts with persisted world data",
+        409,
+        "WORLD_IDENTITY_CONFLICT",
+      );
+  }
   async discoverSystem(
     c: SectorCoordinates,
     systemId: string,
@@ -252,65 +313,7 @@ export class GalaxyWorldService {
       );
     return this.sql.begin(async (tx) => {
       const now = new Date().toISOString();
-      await tx.unsafe(
-        "INSERT INTO world_sectors(x,y,z,seed,generator_version,state,generated_at) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(x,y,z) DO NOTHING",
-        [
-          c.x,
-          c.y,
-          c.z,
-          sector.seed,
-          sector.generatorVersion,
-          JSON.stringify({
-            id: sector.id,
-            galacticRegion: sector.galacticRegion,
-            systemCount: sector.systems.length,
-          }),
-          now,
-        ],
-      );
-      const rows = await tx.unsafe(
-        "SELECT seed,generator_version FROM world_sectors WHERE x=$1 AND y=$2 AND z=$3 FOR SHARE",
-        [c.x, c.y, c.z],
-      );
-      const stored = rows[0] as { seed: string; generator_version: number } | undefined;
-      if (
-        !stored ||
-        stored.seed !== sector.seed ||
-        Number(stored.generator_version) !== sector.generatorVersion
-      )
-        throw new AppError(
-          "Sector already exists with a different seed or generator version",
-          409,
-          "WORLD_SEED_CONFLICT",
-        );
-      await tx.unsafe(
-        "INSERT INTO world_systems(system_id,sector_x,sector_y,sector_z,seed,generator_version,state,materialized_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(system_id) DO NOTHING",
-        [
-          system.id,
-          c.x,
-          c.y,
-          c.z,
-          system.seed,
-          system.generatorVersion,
-          JSON.stringify(system),
-          now,
-        ],
-      );
-      const sr = await tx.unsafe(
-        "SELECT seed,generator_version FROM world_systems WHERE system_id=$1 FOR SHARE",
-        [system.id],
-      );
-      const ss = sr[0] as { seed: string; generator_version: number } | undefined;
-      if (
-        !ss ||
-        ss.seed !== system.seed ||
-        Number(ss.generator_version) !== system.generatorVersion
-      )
-        throw new AppError(
-          "System identity conflicts with persisted world data",
-          409,
-          "WORLD_IDENTITY_CONFLICT",
-        );
+      await this.persistSystem(tx, sector, system, now);
       const inserted = await tx.unsafe(
         "INSERT INTO system_discoveries(system_id,sector_x,sector_y,sector_z,discoverer_id,discovered_at,first_discoverer) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(system_id) DO NOTHING RETURNING system_id",
         [system.id, c.x, c.y, c.z, discovererId, now, !system.npcPresence],

@@ -11,6 +11,7 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
+import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import { shipModules } from "../ships/service.js";
 import type { TravelService } from "../navigation/travel.js";
@@ -150,6 +151,7 @@ export function registerAccountRoutes(
     stations?: StationService;
     travel?: TravelService;
     mining?: MiningService;
+    trade?: TradeService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -861,6 +863,99 @@ export function registerAccountRoutes(
         );
         await travel.refuel(playerId, input.shipId);
         send(context.response, 200, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.trade) {
+    const trade = options.trade;
+    router.add(
+      "GET",
+      "/api/market",
+      async ({ response, principal }) => {
+        send(response, 200, await trade.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/market/station-sale",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            stationId: uuidField(value.stationId, "stationId"),
+            containerId: uuidField(value.containerId, "containerId"),
+            stackId: uuidField(value.stackId, "stackId"),
+
+            quantity: quantityField(value.quantity),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await trade.sellToStation({ playerId, ...input });
+        send(context.response, 200, await trade.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/market/offers",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            stationId: uuidField(value.stationId, "stationId"),
+            containerId: uuidField(value.containerId, "containerId"),
+            stackId: uuidField(value.stackId, "stackId"),
+            unitPriceMinorUnits: stringField(value.unitPriceMinorUnits, "unitPriceMinorUnits", 19),
+            quantity: quantityField(value.quantity),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await trade.createOffer({ playerId, ...input });
+        send(context.response, 200, await trade.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/market/purchase",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            offerId: uuidField(value.offerId, "offerId"),
+            containerId: uuidField(value.containerId, "containerId"),
+
+            quantity: quantityField(value.quantity),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await trade.purchase({ playerId, ...input });
+        send(context.response, 200, await trade.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/market/offers/cancel",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            offerId: uuidField(value.offerId, "offerId"),
+            containerId: uuidField(value.containerId, "containerId"),
+
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await trade.cancelOffer({ playerId, ...input });
+        send(context.response, 200, await trade.overview(playerId));
       },
       [authenticated],
     );
