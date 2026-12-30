@@ -3,8 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # Validate client, server, persistence, procedural surfaces, locale coverage and planetary views on active phase branches.
   push:
-    branches: [main]
+    branches: [main, "phase-6/**"]
   workflow_dispatch:
 
 permissions:
@@ -18,6 +19,7 @@ jobs:
   quality:
     name: Quality checks
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:17-alpine
@@ -46,6 +48,28 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Validate installer and host update agent
+        run: |
+          bash -n scripts/install.sh scripts/update.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
+          python3 -m py_compile scripts/update-agent.py scripts/test-update-agent.py
+          python3 scripts/test-update-agent.py
+          POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose config --quiet
+          POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose build app
+      - name: Smoke test production compose stack and first admin
+        env:
+          POSTGRES_PASSWORD: integration-db-password
+          GALAXY_SEED: spacetravel-integration-seed-2026
+          MAIL_WEBHOOK_URL: http://localhost:8025/send
+          MAIL_WEBHOOK_TOKEN: integration-mail-token-0123456789
+          PUBLIC_APP_URL: http://localhost:3000
+          TOTP_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+          UPDATE_AGENT_TOKEN: 0123456789abcdef0123456789abcdef0123456789abcdef
+          SECURE_COOKIES: "false"
+          BIND_ADDRESS: 127.0.0.1
+          APP_PORT: "3000"
+        run: bash scripts/test-production-stack.sh
+      - name: Test Ubuntu installer and systemd update agent
+        run: bash scripts/test-ubuntu-install.sh
       - name: Apply database migrations
         run: npm run db:migrate
       - name: Run quality checks

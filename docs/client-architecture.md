@@ -1,0 +1,124 @@
+# Browser-Client
+
+## Technologie und Grenzen
+
+Der Browserclient verwendet React und React Router. Vite stellt den Entwicklungsserver bereit
+und erzeugt den statischen Client-Build unter dist/client. Die serverseitige TypeScript-Ausgabe
+bleibt unter dist/server.
+
+PixiJS 8 übernimmt die spezialisierte 2D-Szenendarstellung der Sternenkarte
+(Hintergrund, Sternenleuchten, Entdeckungsmarkierungen und Zoom-/Pan-Transformation). Eine
+semantische SVG-Interaktion liegt darüber, damit Systemauswahl und Tastaturbedienung auch bei
+nicht verfügbarem WebGL-Renderer erhalten bleiben.
+Der Client ist eine Präsentations- und Interaktionsschicht. Er ist niemals maßgeblich für
+Spielzustände, Besitz, Inventare, Ressourcen, Preise, Reisezeiten oder Ergebnisse. Solche Daten
+werden erst nach Anbindung der jeweiligen serverseitigen APIs dargestellt. Eine optimistische
+Darstellung darf erst nach Implementierung eines sicheren Rollbacks und anschließenden Abgleichs
+eingesetzt werden.
+
+## Lokale Entwicklung
+
+Voraussetzungen sind die in CONTRIBUTING.md festgelegten Node.js- und npm-Versionen.
+
+```sh
+npm ci
+npm run dev
+```
+
+In einem zweiten Terminal:
+
+```sh
+npm run dev:client
+```
+
+Vite läuft standardmäßig auf http://127.0.0.1:5173. Die Systemendpunkte /health,
+/ready und /time werden zum lokalen Backend auf Port 3000 weitergeleitet.
+
+## Routing und Kontozugang
+
+Einladungs- und Passwort-Reset-Mails verweisen auf die Hash-Routen `#/invite/accept` und
+`#/password/reset`. Ihre Einmal-Tokens werden als Queryparameter innerhalb des URL-Fragments
+übergeben und nicht in dauerhaften Browser-Speichern abgelegt.
+
+Der Client stellt Login inklusive optionalem TOTP-Code, Einladungsregistrierung,
+Passwortanforderung und Passwortzurücksetzung bereit. Die Kontoseite zeigt das öffentliche
+Profil und aktive Sitzungen; Administratoren können dort Einladungen mit den serverseitig
+zulässigen Rollen ausstellen. Alle Berechtigungen und Aktionen werden weiterhin serverseitig
+geprüft.
+
+Der Session-Cookie bleibt HttpOnly. Der vom Server bei Login/Registrierung ausgegebene
+CSRF-Token liegt ausschließlich im Arbeitsspeicher. Nach einem vollständigen Neuladen kann
+`GET /api/account/me` das Konto über das Cookie wiederherstellen, aber den CSRF-Token nicht
+erneut ausgeben. Schreibende Kontoaktionen bleiben deshalb deaktiviert, bis sich der Spieler
+erneut anmeldet. Der Client speichert den Token ausdrücklich nicht in localStorage oder
+sessionStorage.
+
+Die Client-Routen werden derzeit mit Hash-Routing verwaltet. Das ist eine bewusste
+Übergangslösung, solange der bestehende HTTP-Server keine statische Client-Auslieferung mit
+History-Fallback bereitstellt. Der Einstieg ist src/client/routing.tsx; die Shell und
+Ansichten liegen unter src/client/shell und src/client/views. API-Transport und Authentifizierung
+liegen unter src/client/api und src/client/auth.
+
+## Qualitätsprüfungen und Build
+
+- npm run typecheck prüft Client- und Server-TypeScript gemeinsam.
+- npm test prüft Client-Routen und den sicheren API-Transport.
+- npm run build baut zuerst den Server und danach den Browserclient.
+- npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
+  gestartet.
+
+Das Nachschlagewerk besitzt eine sprachabhängige Volltextsuche über Titel, Kurzbeschreibungen und Detailtexte.
+Die Oberfläche und die automatisierten Übersetzungstests verwenden denselben reinen Lookup für Sprachtexte.
+Die Übersetzungsprüfungen decken die Einführungstexte sowie zentrale Konto-, Welt-, System- und Oberflächenbeschriftungen in Deutsch und Englisch ab.
+Die lokale Planetenansicht rendert ein serverseitig generiertes 48×32-Terrainraster mit PixiJS und stellt generierte Landestellen als auswählbare Erkundungsmarkierungen dar. Landung, Bau und Besitz bleiben bis zur Implementierung der Spielsysteme deaktiviert.
+Die Systemdetailseite lädt ein ausgewähltes System erneut über Sektorkoordinaten und System-ID. Sie bietet getrennte Tabs für Übersicht, Planeten und generierte Orte; das API-DTO lässt interne NPC-Präsenzdaten aus.
+Die Ereignisübersicht konsumiert das öffentliche Ereignisjournal und zeigt aktuell
+Systementdeckungen mit Systemname, Sektorkoordinaten, Zeit und Entdecker an. Die Sternenkarte
+markiert diese Entdeckungen direkt an den betroffenen Systempositionen.
+Die optionale Einführung deckt die neun beschlossenen Themenbereiche ab und kann jederzeit
+übersprungen oder erneut geöffnet werden. Das Nachschlagewerk stellt dieselben Grundlagen
+dauerhaft bereit. Die persönliche Aufgabenliste enthält empfohlene Einstiegsschritte; ihr
+lokaler Hakenstatus ist ausdrücklich kein serverseitiger Spielfortschritt.
+Die Einstellungsansicht bietet Deutsch/Englisch, eine einstellbare Schriftgröße sowie
+grundlegende Soundsteuerung mit Lautstärke und Testton. Diese nicht sensiblen Präferenzen werden
+lokal im Browser gespeichert; Authentifizierungs- und Sitzungstokens gehören ausdrücklich nicht
+zu diesen Einstellungen.
+Die Sternenkarte ist die erste angebundene Spielansicht. Sie lädt Sektorvorschauen
+über die öffentliche Welt-API, rendert generierte Sternensysteme als interaktive 2D-Karte und
+zeigt Stern-, Planeten- und Ortsdaten in der Systemdetailansicht. Eine Entdeckung wird nur über
+die authentifizierte Serverroute ausgelöst; die Karte kann den Zustand nicht selbst festlegen.
+
+Die Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
+Spielsystemen, die noch nicht implementiert sind.
+
+## Wiederherstellung nach Verbindungs- und Tab-Wechseln
+
+Servergestützte Leseansichten werden nach Rückkehr der Netzwerkverbindung (online), erneutem
+Fensterfokus (focus), Wiederherstellung einer Seite aus dem Back-forward-Cache (pageshow)
+und Sichtbarwerden eines zuvor versteckten Tabs (visibilitychange) erneut geladen. Im
+Hintergrund werden keine unnötigen Aktualisierungen ausgelöst. Die gemeinsame Subscription
+liegt in src/client/api/subscribeToResumeEvents.ts; API-Ressourcen und die Sternenkarte
+verwenden sie. Jede Ansicht behält ihre eigene Abbruch- und Generationserkennung, sodass eine
+veraltete Antwort keine neueren Daten überschreiben kann. Die Ereignis- und Cleanup-Semantik
+wird durch tests/client-resume-events.test.ts regressionsgeprüft.
+
+## Bestätigte Zustände und fehlgeschlagene Änderungen
+
+Der Browserclient zeigt serverautoritative Spieländerungen erst nach einer erfolgreichen
+Serverantwort als bestätigt an. Es werden derzeit keine optimistischen Änderungen an Besitz,
+Inventar, Ressourcen, Reisen oder anderen Spielzuständen vorgenommen. Lade- und Fehlerzustände
+bleiben sichtbar; bei fehlgeschlagenen Lesevorgängen kann die Ansicht erneut laden. Wenn später
+optimistische Mutationen eingeführt werden, müssen sie den letzten bestätigten Zustand sichern,
+bei Fehlern vollständig zurückrollen und anschließend den autoritativen Serverzustand erneut
+einlesen. Ressourcen- oder Besitzaktionen dürfen nicht automatisch wiederholt werden.
+
+## Lade-, Leer- und Fehlerzustände
+
+API-Leseansichten verwenden den gemeinsamen Ressourcenlebenszyklus: initiales Laden wird als
+Status angekündigt, gültige Daten bleiben bei einer Aktualisierung derselben Ressource sichtbar,
+und ein Wechsel des Ressourcenpfads verwirft nicht mehr passende Daten. Leere Ergebnisse werden
+als eigener Zustand statt als Fehler dargestellt. Fehler erscheinen im betroffenen Inhaltsbereich.
+Ein erneuter Versuch wird nur bei transienten Transport-, Timeout-, Rate-Limit- und Serverfehlern
+angeboten; fachliche 4xx-Fehler werden nicht mit einem sinnlosen Retry versehen. Die Sternenkarte
+wendet dieselbe Regel an und behält bei einem fehlgeschlagenen Refresh des gleichen Sektors die
+zuletzt bestätigte Sektordarstellung und Entdeckungen bei.

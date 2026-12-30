@@ -6,6 +6,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 
 - [**Implementation Dashboard öffnen**](https://k2home.github.io/spacetravel/implementation-dashboard.html) – Phasen, Arbeitspakete und Umsetzungsfortschritt verfolgen.
 - [Roadmap](roadmap.md) – verbindliche Produkt- und Technikentscheidungen sowie fachliche Anforderungen.
+- [Browser-Client](docs/client-architecture.md) – Clientstruktur, Routing, lokale Entwicklung und Build.
 - [Backend-Laufzeit](docs/backend-runtime.md) – Serverstart, Endpunkte, Middleware und Produktionsgrenzen.
 - [Persistenz und Datenbetrieb](docs/persistence.md) – PostgreSQL, Migrationen, Transaktionen, Backups und Diagnose.
 - [Benutzerkonten und Sitzungen](docs/accounts-and-sessions.md) – Einladungen, Anmeldung, Rollen, 2FA, Passwort-Reset und Sitzungsbetrieb.
@@ -13,6 +14,116 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)
 
 > **Statuspflege:** Die Roadmap ist die fachliche Quelle der Wahrheit. Jede abgeschlossene Umsetzung wird in derselben Änderung sowohl in `roadmap.md` als auch im Dashboard-Quelltext dokumentiert. Browserseitige Filter und lokale Ansichten werden nicht nach GitHub synchronisiert.
+
+## Installation (Ubuntu / Debian)
+
+SpaceTravel can be installed on a fresh Ubuntu or Debian server with Docker Engine and the Docker Compose v2 plugin. The installer installs missing prerequisites, creates protected secrets, starts PostgreSQL and the application, and registers the host update agent as a systemd service.
+
+### Voraussetzungen
+
+- Ubuntu or Debian server with internet access and a working DNS configuration.
+- A user with `sudo` privileges (the installer requests root privileges).
+- At least 2 GB RAM and sufficient disk space for Docker images and PostgreSQL data.
+- TCP port **3000** reachable from the client computers on the local network. The update agent uses the Docker bridge gateway on port 8765 and does not need to be exposed to the LAN.
+
+### Installation
+
+Run the following command on the server:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/k2home/spacetravel/main/scripts/install.sh | sudo bash
+```
+
+The installer:
+
+1. Installs `curl`, `git`, `openssl` and Docker Engine (if missing).
+2. Clones the `main` branch into `/opt/spacetravel` (or updates an existing checkout).
+3. Creates `/opt/spacetravel/.env` with cryptographically random database, world, TOTP and update-agent secrets. The file is restricted to the root user (`0600`).
+4. Builds and starts the app and PostgreSQL using Docker Compose.
+5. Waits for the health endpoint and installs/enables the token-protected update agent through systemd.
+
+When the script finishes, open the following address from a computer on the same network:
+
+```text
+http://<SERVER-IP>:3000/setup
+```
+
+Replace `<SERVER-IP>` with the server's LAN IP address. The setup wizard creates the first administrator account. The first-admin endpoint is automatically disabled once an account exists; no installation password or setup secret is required. After setup, sign in through the application.
+
+### Firewall and network
+
+Allow inbound TCP port **3000** from the trusted LAN (for example with UFW):
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
+```
+
+Adjust the subnet to match your LAN. Do not expose the update-agent port 8765 publicly. The installer binds that agent to the Docker bridge gateway and authenticates requests with a randomly generated bearer token.
+
+### Configuration
+
+The installer creates `.env` automatically. Do not commit or share this file. To edit configuration:
+
+```bash
+cd /opt/spacetravel
+sudoedit .env
+```
+
+Useful settings:
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_PORT` | Host port for the web app (default `3000`). |
+| `BIND_ADDRESS` | Host bind address (default `0.0.0.0`). |
+| `PUBLIC_APP_URL` | Public base URL used when generating links. |
+| `MAIL_WEBHOOK_URL` | Mail delivery webhook endpoint. Configure a real reachable provider before using email-based account recovery/invitations. |
+| `MAIL_WEBHOOK_TOKEN` | Bearer token for the mail webhook. |
+| `SECURE_COOKIES` | Keep `false` for initial LAN access over HTTP. Set to `true` when HTTPS is correctly configured. |
+
+After changing environment settings, recreate the app container:
+
+```bash
+cd /opt/spacetravel
+sudo docker compose up -d --build
+```
+
+### Updates and operations
+
+Administrators can start an update from the application administration area. The host update agent runs the fixed update script, creates a PostgreSQL backup under `/opt/spacetravel/backups/`, fast-forwards the configured Git branch, rebuilds the containers and checks server health. The update agent does not accept arbitrary shell commands.
+
+For manual maintenance:
+
+```bash
+cd /opt/spacetravel
+sudo docker compose ps
+sudo docker compose logs -f app
+sudo docker compose logs -f database
+sudo docker compose restart
+```
+
+The update script can also be run directly:
+
+```bash
+cd /opt/spacetravel
+sudo bash scripts/update.sh
+```
+
+Backups are stored in `/opt/spacetravel/backups/`; copy them to separate storage regularly. The PostgreSQL Docker volume persists across ordinary container rebuilds. **Do not use** `docker compose down -v` on a production installation because it deletes the database volume.
+
+### HTTPS and production exposure
+
+The initial setup is intended for a trusted LAN and uses HTTP with `SECURE_COOKIES=false`. Before exposing SpaceTravel to the internet, put it behind a correctly configured HTTPS reverse proxy, set `PUBLIC_APP_URL` to the HTTPS origin and set `SECURE_COOKIES=true`. Restrict access to the server and keep the `.env` file and database backups private.
+
+### Uninstall
+
+To stop and remove the containers while preserving the database volume:
+
+```bash
+cd /opt/spacetravel
+sudo docker compose down
+```
+
+This does not delete the checkout, `.env`, backups or PostgreSQL volume. Removing the volume is destructive and should only be done intentionally after a verified backup.
 
 ## Entwicklungsprinzip
 

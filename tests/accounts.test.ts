@@ -117,7 +117,12 @@ integration("Phase 4 account and session flows", () => {
     expect(inviteResponse.status).toBe(202);
     const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1);
     expect(invite).toBeDefined();
-    const inviteToken = new URL(invite!.actionUrl).searchParams.get("token")!;
+    const inviteUrl = new URL(invite!.actionUrl);
+    expect(inviteUrl.hash).toContain("#/invite/accept?");
+    const inviteToken = new URLSearchParams(
+      inviteUrl.hash.slice(inviteUrl.hash.indexOf("?") + 1),
+    ).get("token")!;
+    expect(inviteToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
     const playerEmail = invite!.to;
 
     const registration = await fetch(baseUrl + "/api/auth/register", {
@@ -244,6 +249,146 @@ integration("Phase 4 account and session flows", () => {
     expect(publicDiscovery.discovery).not.toHaveProperty("seed");
     expect(publicDiscovery.discovery).not.toHaveProperty("npcPresence");
 
+    const bulkDiscoveriesResponse = await fetch(
+      baseUrl + "/api/world/systems/discoveries?ids=" + targetSystem.id + "," + concurrentSystem.id,
+    );
+    expect(bulkDiscoveriesResponse.status).toBe(200);
+    const bulkDiscoveries = (await bulkDiscoveriesResponse.json()) as {
+      discoveries: Array<{ systemId: string; firstDiscoverer: boolean }>;
+    };
+    expect(bulkDiscoveries.discoveries.map((entry) => entry.systemId).sort()).toEqual(
+      [targetSystem.id, concurrentSystem.id].sort(),
+    );
+    const invalidBulkDiscoveries = await fetch(
+      baseUrl + "/api/world/systems/discoveries?ids=invalid",
+    );
+    expect(invalidBulkDiscoveries.status).toBe(400);
+
+    const recentEventsResponse = await fetch(baseUrl + "/api/world/events/recent?limit=10");
+    expect(recentEventsResponse.status).toBe(200);
+    const recentEvents = (await recentEventsResponse.json()) as {
+      events: Array<{
+        systemId: string;
+        systemName: string;
+        sector: { x: number; y: number; z: number };
+        discovererName: string | null;
+      }>;
+    };
+    const targetEvent = recentEvents.events.find((event) => event.systemId === targetSystem.id);
+    expect(targetEvent).toMatchObject({
+      systemId: targetSystem.id,
+      systemName: targetSystem.name,
+      sector: { x: coordinates.x, y: coordinates.y, z: coordinates.z },
+      discovererName: expect.any(String),
+    });
+    const invalidEventLimit = await fetch(baseUrl + "/api/world/events/recent?limit=0");
+    expect(invalidEventLimit.status).toBe(400);
+
+    const systemDetailResponse = await fetch(
+      baseUrl +
+        "/api/world/systems/detail?x=" +
+        coordinates.x +
+        "&y=" +
+        coordinates.y +
+        "&z=" +
+        coordinates.z +
+        "&systemId=" +
+        targetSystem.id,
+    );
+    expect(systemDetailResponse.status).toBe(200);
+    const systemDetail = (await systemDetailResponse.json()) as {
+      system: Record<string, unknown>;
+    };
+    expect(systemDetail.system).toMatchObject({
+      id: targetSystem.id,
+      name: targetSystem.name,
+    });
+    expect(systemDetail.system).not.toHaveProperty("npcPresence");
+    expect(systemDetail.system).not.toHaveProperty("seed");
+    const unknownSystemDetail = await fetch(
+      baseUrl +
+        "/api/world/systems/detail?x=" +
+        coordinates.x +
+        "&y=" +
+        coordinates.y +
+        "&z=" +
+        coordinates.z +
+        "&systemId=sys_00000000000000000000000000000000",
+    );
+    expect(unknownSystemDetail.status).toBe(404);
+
+    const targetPlanet = targetSystem.planets[0]!;
+    const surfaceResponse = await fetch(
+      baseUrl +
+        "/api/world/planets/surface?x=" +
+        coordinates.x +
+        "&y=" +
+        coordinates.y +
+        "&z=" +
+        coordinates.z +
+        "&systemId=" +
+        targetSystem.id +
+        "&planetId=" +
+        targetPlanet.id,
+    );
+    expect(surfaceResponse.status).toBe(200);
+    const surfacePayload = (await surfaceResponse.json()) as {
+      surface: { planetId: string; width: number; height: number; terrain: unknown[] };
+    };
+    expect(surfacePayload.surface.planetId).toBe(targetPlanet.id);
+    expect(surfacePayload.surface.terrain).toHaveLength(
+      surfacePayload.surface.width * surfacePayload.surface.height,
+    );
+    expect(surfacePayload.surface).not.toHaveProperty("seed");
+
+    const unauthenticatedShip = await fetch(baseUrl + "/api/ships/personal");
+    expect(unauthenticatedShip.status).toBe(401);
+    const personalShipResponse = await fetch(baseUrl + "/api/ships/personal", {
+      headers: { cookie: playerCookie },
+    });
+    expect(personalShipResponse.status).toBe(200);
+    const personalShipPayload = (await personalShipResponse.json()) as {
+      ship: { id: string; name: string; hull: number; fuel: number };
+    };
+    expect(personalShipPayload.ship).toMatchObject({
+      id: expect.stringMatching(/^ship_[a-f0-9]{24}$/),
+      name: "Pioneer",
+      hull: 100,
+      fuel: 100,
+    });
+    const shipRenameWithoutCsrf = await fetch(baseUrl + "/api/ships/personal/name", {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie: playerCookie },
+      body: JSON.stringify({ name: "Wayfarer" }),
+    });
+    expect(shipRenameWithoutCsrf.status).toBe(403);
+    const shipRename = await fetch(baseUrl + "/api/ships/personal/name", {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ name: "Wayfarer" }),
+    });
+    expect(shipRename.status).toBe(200);
+    const renamedShip = (await shipRename.json()) as { ship: { name: string; hull: number } };
+    expect(renamedShip.ship).toMatchObject({ name: "Wayfarer", hull: 100 });
+    const shipReload = await fetch(baseUrl + "/api/ships/personal", {
+      headers: { cookie: playerCookie },
+    });
+    expect((await shipReload.json()).ship.name).toBe("Wayfarer");
+    const invalidShipName = await fetch(baseUrl + "/api/ships/personal/name", {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ name: " " }),
+    });
+    expect(invalidShipName.status).toBe(400);
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
@@ -274,6 +419,80 @@ integration("Phase 4 account and session flows", () => {
     expect(replay.status).toBe(400);
   });
 
+  it("restores CSRF tokens and persists the authenticated notification watermark", async () => {
+    const previousCsrf = adminCsrf;
+    const csrfResponse = await fetch(baseUrl + "/api/account/csrf", {
+      headers: { cookie: adminCookie },
+    });
+    expect(csrfResponse.status).toBe(200);
+    const csrfBody = (await csrfResponse.json()) as { csrfToken: string };
+    expect(csrfBody.csrfToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+    expect(csrfBody.csrfToken).toBe(previousCsrf);
+    const repeatedCsrfResponse = await fetch(baseUrl + "/api/account/csrf", {
+      headers: { cookie: adminCookie },
+    });
+    const repeatedCsrfBody = (await repeatedCsrfResponse.json()) as { csrfToken: string };
+    expect(repeatedCsrfBody.csrfToken).toBe(csrfBody.csrfToken);
+    adminCsrf = csrfBody.csrfToken;
+
+    const feed = await fetch(baseUrl + "/api/notifications?limit=5", {
+      headers: { cookie: adminCookie },
+    });
+    expect(feed.status).toBe(200);
+    expect(await feed.json()).toMatchObject({
+      notifications: expect.any(Array),
+      unreadCount: expect.any(Number),
+      latestEventId: expect.any(Number),
+    });
+
+    const markedRead = await fetch(baseUrl + "/api/notifications/read", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: adminCookie,
+        "x-csrf-token": csrfBody.csrfToken,
+      },
+      body: JSON.stringify({ throughEventId: 0 }),
+    });
+    expect(markedRead.status).toBe(200);
+    expect(await markedRead.json()).toMatchObject({ unreadCount: expect.any(Number) });
+  });
+
+  it("serves deterministic public sector previews without exposing generator seeds", async () => {
+    const preview = await fetch(baseUrl + "/api/world/sectors/preview?x=3401&y=-912&z=8");
+    expect(preview.status).toBe(200);
+    const body = (await preview.json()) as {
+      sector: {
+        id: string;
+        coordinates: { x: number; y: number; z: number };
+        generatorVersion: number;
+        galacticRegion: string;
+        systems: Array<{
+          id: string;
+          name: string;
+          star: { type: string; luminosity: number };
+          planets: Array<{ id: string; type: string; orbitalIndex: number }>;
+          locations: Array<{ id: string; type: string }>;
+        }>;
+      };
+    };
+    expect(body.sector.coordinates).toEqual({ x: 3401, y: -912, z: 8 });
+    expect(body.sector.systems.length).toBeGreaterThanOrEqual(24);
+    expect(body.sector.systems.length).toBeLessThanOrEqual(96);
+    expect(body.sector.systems[0]).toMatchObject({
+      id: expect.stringMatching(/^sys_[a-f0-9]{32}$/),
+      name: expect.any(String),
+      star: { type: expect.any(String), luminosity: expect.any(Number) },
+    });
+    expect(body.sector.systems[0]).not.toHaveProperty("seed");
+    expect(body.sector).not.toHaveProperty("seed");
+
+    const invalid = await fetch(baseUrl + "/api/world/sectors/preview?x=1.5&y=0&z=0");
+    expect(invalid.status).toBe(400);
+    const nonDecimal = await fetch(baseUrl + "/api/world/sectors/preview?x=1e2&y=0&z=0");
+    expect(nonDecimal.status).toBe(400);
+  });
+
   it("resets passwords, revokes old sessions and enforces TOTP including replay protection", async () => {
     const inviteResponse = await fetch(baseUrl + "/api/admin/invites", {
       method: "POST",
@@ -289,7 +508,11 @@ integration("Phase 4 account and session flows", () => {
     });
     expect(inviteResponse.status).toBe(202);
     const invite = deliveries.filter((delivery) => delivery.template === "invite").at(-1)!;
-    const inviteToken = new URL(invite.actionUrl).searchParams.get("token")!;
+    const inviteUrl = new URL(invite.actionUrl);
+    expect(inviteUrl.hash).toContain("#/invite/accept?");
+    const inviteToken = new URLSearchParams(
+      inviteUrl.hash.slice(inviteUrl.hash.indexOf("?") + 1),
+    ).get("token")!;
     const registration = await fetch(baseUrl + "/api/auth/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -312,7 +535,11 @@ integration("Phase 4 account and session flows", () => {
     const resetDelivery = deliveries
       .filter((delivery) => delivery.template === "password-reset")
       .at(-1)!;
-    const resetToken = new URL(resetDelivery.actionUrl).searchParams.get("token")!;
+    const resetUrl = new URL(resetDelivery.actionUrl);
+    expect(resetUrl.hash).toContain("#/password/reset?");
+    const resetToken = new URLSearchParams(resetUrl.hash.slice(resetUrl.hash.indexOf("?") + 1)).get(
+      "token",
+    )!;
     const reset = await fetch(baseUrl + "/api/auth/password/reset", {
       method: "POST",
       headers: { "content-type": "application/json" },

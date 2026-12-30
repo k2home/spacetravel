@@ -1,4 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
 import { systemClock } from "./clock.js";
 import type { ServerConfig } from "./config.js";
 import { errorResponse } from "./errors.js";
@@ -66,6 +68,59 @@ export function createApplication(config: ServerConfig): Application {
           status: ready ? "ready" : "not_ready",
         });
         return;
+      }
+
+      if (request.method === "GET" || request.method === "HEAD") {
+        const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+        const relative =
+          pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
+        const root = resolve(process.cwd(), "dist/client");
+        const file = resolve(root, relative);
+        if ((file === root || file.startsWith(root + sep)) && !relative.split("/").includes("..")) {
+          try {
+            const content = await readFile(file);
+            const types: Record<string, string> = {
+              ".html": "text/html; charset=utf-8",
+              ".js": "text/javascript; charset=utf-8",
+              ".css": "text/css; charset=utf-8",
+              ".svg": "image/svg+xml",
+              ".png": "image/png",
+              ".jpg": "image/jpeg",
+              ".webp": "image/webp",
+              ".ico": "image/x-icon",
+              ".woff2": "font/woff2",
+            };
+            response.writeHead(200, {
+              "content-type": types[extname(file)] ?? "application/octet-stream",
+              "x-content-type-options": "nosniff",
+              "referrer-policy": "strict-origin-when-cross-origin",
+              "cache-control":
+                relative === "index.html" ? "no-cache" : "public, max-age=31536000, immutable",
+            });
+            response.end(request.method === "HEAD" ? undefined : content);
+            return;
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+            if (
+              !pathname.startsWith("/api/") &&
+              !pathname.startsWith("/setup") &&
+              !extname(pathname)
+            ) {
+              try {
+                const index = await readFile(resolve(root, "index.html"));
+                response.writeHead(200, {
+                  "content-type": "text/html; charset=utf-8",
+                  "cache-control": "no-cache",
+                  "x-content-type-options": "nosniff",
+                });
+                response.end(request.method === "HEAD" ? undefined : index);
+                return;
+              } catch (indexError) {
+                if ((indexError as NodeJS.ErrnoException).code !== "ENOENT") throw indexError;
+              }
+            }
+          }
+        }
       }
 
       const context: HttpContext = { request, response };

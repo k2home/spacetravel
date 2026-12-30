@@ -38,6 +38,7 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "audit:read",
     "invite:create",
     "account:manage",
+    "server:update",
     "world:discover",
   ],
 };
@@ -144,7 +145,7 @@ export class AccountService {
 
   private async createSession(executor: Sql, accountId: string): Promise<SessionCredentials> {
     const sessionToken = randomToken();
-    const csrfToken = randomToken(24);
+    const csrfToken = tokenHash("spacetravel-csrf-v1:" + sessionToken);
     const now = this.clock.now();
     const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_MS);
     await executor`
@@ -186,8 +187,8 @@ export class AccountService {
         VALUES (${randomUUID()}::uuid, ${email}, ${role}, ${tokenHash(token)}, ${createdBy}::uuid, ${this.clock.now().toISOString()}, ${expiresAt.toISOString()})
       `;
     });
-    const url = new URL("/invite/accept", this.publicAppUrl);
-    url.searchParams.set("token", token);
+    const url = new URL(this.publicAppUrl);
+    url.hash = "/invite/accept?token=" + encodeURIComponent(token);
     try {
       await this.mailer.sendInvite({ to: email, url: url.toString(), expiresAt });
     } catch (error) {
@@ -384,6 +385,26 @@ export class AccountService {
     };
   }
 
+  async issueCsrfToken(sessionToken: string, accountId: string): Promise<string> {
+    if (!/^[A-Za-z0-9_-]{32,64}$/.test(sessionToken)) {
+      throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");
+    }
+    const csrfToken = tokenHash("spacetravel-csrf-v1:" + sessionToken);
+    const updated = await this.sql`
+      UPDATE account_sessions
+      SET csrf_hash = ${tokenHash(csrfToken)}
+      WHERE token_hash = ${tokenHash(sessionToken)}
+        AND account_id = ${accountId}::uuid
+        AND revoked_at IS NULL
+        AND expires_at > ${this.clock.now().toISOString()}
+      RETURNING id
+    `;
+    if (updated.length !== 1) {
+      throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");
+    }
+    return csrfToken;
+  }
+
   async verifyCsrf(sessionToken: string, csrfToken: string | undefined): Promise<boolean> {
     if (!csrfToken || csrfToken.length < 24 || csrfToken.length > 128) return false;
     const [row] = await this
@@ -467,8 +488,8 @@ export class AccountService {
         VALUES (${randomUUID()}::uuid, ${account.id}::uuid, ${tokenHash(token)}, ${this.clock.now().toISOString()}, ${expiresAt.toISOString()})
       `;
     });
-    const url = new URL("/password/reset", this.publicAppUrl);
-    url.searchParams.set("token", token);
+    const url = new URL(this.publicAppUrl);
+    url.hash = "/password/reset?token=" + encodeURIComponent(token);
     try {
       await this.mailer.sendPasswordReset({ to: email, url: url.toString(), expiresAt });
     } catch (error) {
@@ -617,6 +638,18 @@ export class AccountService {
         await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()} WHERE account_id = ${targetId}::uuid AND revoked_at IS NULL`;
     });
     await this.audit.record(actorId, "account.status.changed", "account", targetId, { status });
+  }
+  async bootstrapAdmin(input: {
+    email: string;
+    playerName: string;
+    password: string;
+  }): Promise<string> {
+    return bootstrapFirstAdmin(this.sql, input.email, input.playerName, input.password, this.audit);
+  }
+
+  async getSetupStatus(): Promise<{ setupRequired: boolean }> {
+    const rows = await this.sql`SELECT count(*)::integer AS count FROM accounts`;
+    return { setupRequired: Number(rows[0]?.count ?? 0) === 0 };
   }
 }
 

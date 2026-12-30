@@ -10,6 +10,7 @@ import {
 } from "../security.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import type { PersonalShipService } from "../ships/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -78,7 +79,13 @@ function clearSessionCookie(response: ServerResponse, name: string, secure: bool
 export function registerAccountRoutes(
   router: HttpRouter,
   service: AccountService,
-  options: { secureCookies: boolean; galaxy?: GalaxyWorldService },
+  options: {
+    secureCookies: boolean;
+    galaxy?: GalaxyWorldService;
+    ships?: PersonalShipService;
+    updateAgentUrl?: string;
+    updateAgentToken?: string;
+  },
 ): void {
   const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
   const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
@@ -108,6 +115,106 @@ export function registerAccountRoutes(
     };
   const readBody = <T>(context: HttpContext, schema: JsonSchema<T>) =>
     readJsonBody(context.request, schema, 16_384);
+
+  router.add("GET", "/setup", async ({ response }) => {
+    const status = await service.getSetupStatus();
+    response.writeHead(200, {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "content-security-policy":
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    });
+    response.end(
+      status.setupRequired
+        ? `<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceTravel – Ersteinrichtung</title>
+<style>body{font:16px system-ui;background:#0b1220;color:#e8eefc;max-width:560px;margin:10vh auto;padding:24px}main{background:#172238;padding:28px;border-radius:16px}label{display:block;margin:16px 0}input{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #52627d}button{padding:12px 20px;background:#65b5ff;border:0;border-radius:8px;font-weight:bold}#message{white-space:pre-wrap}</style>
+<main><h1>SpaceTravel einrichten</h1><p>Lege das erste Administratorkonto an. Die Einrichtung ist nur möglich, solange noch kein Konto existiert.</p>
+<form id="setup"><label>E-Mail<input name="email" type="email" required maxlength="254"></label><label>Anzeigename<input name="playerName" required minlength="3" maxlength="24"></label><label>Passwort<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><button>Administrator anlegen</button></form><p id="message" role="status"></p></main>
+<script>document.querySelector('#setup').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const m=document.querySelector('#message');const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/api/setup/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Einrichtung fehlgeschlagen');m.textContent='Administrator angelegt. Bitte melde dich über die Spieloberfläche an.';e.target.remove()}catch(err){m.textContent=err.message;b.disabled=false}});</script></html>`
+        : "<!doctype html><meta charset=utf-8><title>SpaceTravel</title><p>Die Ersteinrichtung wurde bereits abgeschlossen. <a href='/'>Zur Anwendung</a></p>",
+    );
+  });
+
+  router.add(
+    "POST",
+    "/api/admin/update",
+    async ({ response }) => {
+      if (!options.updateAgentUrl || !options.updateAgentToken)
+        throw new AppError("Host update agent is not configured", 503, "UPDATE_AGENT_UNAVAILABLE");
+      let result: Response;
+      try {
+        result = await fetch(options.updateAgentUrl + "/update", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + options.updateAgentToken },
+          signal: AbortSignal.timeout(5_000),
+        });
+      } catch {
+        throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
+      }
+      const payload = (await result.json().catch(() => ({}))) as unknown as {
+        status?: string;
+        message?: string;
+      };
+      if (!result.ok)
+        throw new AppError(
+          payload.message ?? "Update request was rejected",
+          result.status,
+          "UPDATE_REJECTED",
+        );
+      send(response, 202, payload);
+    },
+    [authenticated, requirePermission("server:update")],
+  );
+
+  router.add(
+    "GET",
+    "/api/admin/update/status",
+    async ({ response }) => {
+      if (!options.updateAgentUrl || !options.updateAgentToken)
+        throw new AppError("Host update agent is not configured", 503, "UPDATE_AGENT_UNAVAILABLE");
+      let result: Response;
+      try {
+        result = await fetch(options.updateAgentUrl + "/status", {
+          headers: { Authorization: "Bearer " + options.updateAgentToken },
+          signal: AbortSignal.timeout(5_000),
+        });
+      } catch {
+        throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
+      }
+      const payload = (await result.json().catch(() => ({}))) as unknown;
+      if (!result.ok)
+        throw new AppError("Could not read update status", 503, "UPDATE_AGENT_UNAVAILABLE");
+      send(response, 200, payload);
+    },
+    [authenticated, requirePermission("server:update")],
+  );
+
+  router.add("GET", "/api/setup/status", async ({ response }) => {
+    const status = await service.getSetupStatus();
+    send(response, 200, status);
+  });
+
+  router.add(
+    "POST",
+    "/api/setup/admin",
+    async ({ request, response }) => {
+      const input = await readJsonBody(
+        request,
+        objectSchema((value) => ({
+          email: stringField(value.email, "email", 254),
+          playerName: stringField(value.playerName, "playerName", 64),
+          password: stringField(value.password, "password", 128),
+        })),
+        16_384,
+      );
+      const accountId = await service.bootstrapAdmin(input);
+      send(response, 201, { status: "admin_created", accountId });
+    },
+    [credentialRateLimit],
+  );
 
   router.add(
     "POST",
@@ -240,6 +347,152 @@ export function registerAccountRoutes(
   );
 
   if (options.galaxy) {
+    router.add("GET", "/api/world/events/recent", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const rawLimit = url.searchParams.get("limit");
+      const limit = rawLimit === null ? 20 : Number(rawLimit);
+      const events = await options.galaxy!.getRecentDiscoveries(limit);
+      send(response, 200, { events });
+    });
+    router.add(
+      "GET",
+      "/api/notifications",
+      async ({ request, response, principal }) => {
+        const url = new URL(request.url ?? "/", "http://localhost");
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 20 : Number(rawLimit);
+        const feed = await options.galaxy!.getNotificationFeed(principal!.subject, limit);
+        send(response, 200, feed);
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/notifications/read",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const throughEventId = value.throughEventId;
+            if (
+              typeof throughEventId !== "number" ||
+              !Number.isSafeInteger(throughEventId) ||
+              throughEventId < 0
+            ) {
+              throw new AppError("Invalid notification read position", 400, "VALIDATION_FAILED");
+            }
+            return { throughEventId };
+          }),
+        );
+        const unreadCount = await options.galaxy!.markNotificationsRead(
+          context.principal!.subject,
+          input.throughEventId,
+        );
+        send(context.response, 200, { unreadCount });
+      },
+      [authenticated],
+    );
+
+    router.add("GET", "/api/world/systems/discoveries", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const rawIds = url.searchParams.get("ids") ?? "";
+      const ids = rawIds === "" ? [] : rawIds.split(",");
+      const discoveries = await options.galaxy!.getPublicDiscoveries(ids);
+      send(response, 200, { discoveries });
+    });
+    router.add("GET", "/api/world/sectors/preview", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const coordinates = (["x", "y", "z"] as const).reduce(
+        (result, key) => {
+          const raw = url.searchParams.get(key);
+          const value = raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+          if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+            throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+          }
+          result[key] = value;
+          return result;
+        },
+        { x: 0, y: 0, z: 0 },
+      );
+      const sector = options.galaxy!.previewSector(coordinates);
+      send(response, 200, {
+        sector: {
+          id: sector.id,
+          coordinates: sector.coordinates,
+          generatorVersion: sector.generatorVersion,
+          galacticRegion: sector.galacticRegion,
+          systems: sector.systems.map((system) => ({
+            id: system.id,
+            name: system.name,
+            localX: system.localX,
+            localY: system.localY,
+            localZ: system.localZ,
+            star: system.star,
+            planets: system.planets.map(({ id, type, orbitalIndex }) => ({
+              id,
+              type,
+              orbitalIndex,
+            })),
+            locations: system.locations.map(({ id, type }) => ({ id, type })),
+          })),
+        },
+      });
+    });
+
+    router.add("GET", "/api/world/planets/surface", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const coordinates = (["x", "y", "z"] as const).reduce(
+        (result, key) => {
+          const raw = url.searchParams.get(key);
+          const value = raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+          if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+            throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+          }
+          result[key] = value;
+          return result;
+        },
+        { x: 0, y: 0, z: 0 },
+      );
+      const systemId = url.searchParams.get("systemId") ?? "";
+      const planetId = url.searchParams.get("planetId") ?? "";
+      const surface = options.galaxy!.getPlanetSurface(coordinates, systemId, planetId);
+      send(response, 200, { surface });
+    });
+
+    router.add("GET", "/api/world/systems/detail", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const coordinates = (["x", "y", "z"] as const).reduce(
+        (result, key) => {
+          const raw = url.searchParams.get(key);
+          const value = raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+          if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+            throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+          }
+          result[key] = value;
+          return result;
+        },
+        { x: 0, y: 0, z: 0 },
+      );
+      const systemId = url.searchParams.get("systemId") ?? "";
+      const system = options.galaxy!.getSystem(coordinates, systemId);
+      send(response, 200, {
+        system: {
+          id: system.id,
+          name: system.name,
+          localX: system.localX,
+          localY: system.localY,
+          localZ: system.localZ,
+          star: system.star,
+          planets: system.planets.map(({ id, type, orbitalIndex }) => ({
+            id,
+            type,
+            orbitalIndex,
+          })),
+          locations: system.locations.map(({ id, type }) => ({ id, type })),
+        },
+      });
+    });
+
     router.add(
       "POST",
       "/api/world/systems/discover",
@@ -275,6 +528,15 @@ export function registerAccountRoutes(
       },
       [authenticated, requirePermission("world:discover")],
     );
+    router.add(
+      "GET",
+      "/api/world/discoveries/mine",
+      async ({ response, principal }) => {
+        const discoveries = await options.galaxy!.getPlayerDiscoveries(principal!.subject);
+        send(response, 200, { discoveries });
+      },
+      [authenticated],
+    );
     router.add("GET", "/api/world/systems/discovery", async ({ request, response }) => {
       const systemId =
         new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
@@ -282,6 +544,45 @@ export function registerAccountRoutes(
       send(response, 200, { discovery });
     });
   }
+
+  if (options.ships) {
+    router.add(
+      "GET",
+      "/api/ships/personal",
+      async ({ response, principal }) => {
+        send(response, 200, { ship: await options.ships!.get(principal!.subject) });
+      },
+      [authenticated],
+    );
+    router.add(
+      "PATCH",
+      "/api/ships/personal/name",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ name: stringField(value.name, "name", 64) })),
+        );
+        send(context.response, 200, {
+          ship: await options.ships!.rename(context.principal!.subject, input.name),
+        });
+      },
+      [authenticated],
+    );
+  }
+
+  router.add(
+    "GET",
+    "/api/account/csrf",
+    async ({ response, principal, accountSession }) => {
+      if (!principal || !accountSession) {
+        throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
+      }
+      send(response, 200, {
+        csrfToken: await service.issueCsrfToken(accountSession.token, principal.subject),
+      });
+    },
+    [authenticated],
+  );
 
   router.add(
     "GET",

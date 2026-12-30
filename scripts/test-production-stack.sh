@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+: "${GALAXY_SEED:?GALAXY_SEED is required}"
+: "${MAIL_WEBHOOK_TOKEN:?MAIL_WEBHOOK_TOKEN is required}"
+: "${TOTP_ENCRYPTION_KEY:?TOTP_ENCRYPTION_KEY is required}"
+: "${UPDATE_AGENT_TOKEN:?UPDATE_AGENT_TOKEN is required}"
+
+cleanup() {
+  docker compose down --volumes --remove-orphans
+}
+trap cleanup EXIT
+
+docker compose up -d
+healthy=false
+for _ in $(seq 1 60); do
+  if curl --fail --silent http://127.0.0.1:3000/health >/dev/null; then
+    healthy=true
+    break
+  fi
+  sleep 2
+done
+[[ "$healthy" == true ]] || {
+  docker compose logs --no-color
+  echo "Production container did not become healthy." >&2
+  exit 1
+}
+
+curl --fail --silent --output /tmp/spacetravel-setup.html http://127.0.0.1:3000/setup
+grep -q "SpaceTravel" /tmp/spacetravel-setup.html
+curl --fail --silent --output /tmp/spacetravel-setup-status.json http://127.0.0.1:3000/api/setup/status
+grep -q '"setupRequired":true' /tmp/spacetravel-setup-status.json
+status_code="$(curl --silent --show-error --output /tmp/spacetravel-setup-result.json --write-out '%{http_code}' \
+  --request POST \
+  --header 'content-type: application/json' \
+  --data '{"email":"admin@example.com","playerName":"IntegrationAdmin","password":"Test-Password-12345"}' \
+  http://127.0.0.1:3000/api/setup/admin)"
+[[ "$status_code" == "201" ]] || {
+  cat /tmp/spacetravel-setup-result.json >&2
+  echo "First administrator bootstrap returned HTTP $status_code." >&2
+  exit 1
+}
+curl --fail --silent --output /tmp/spacetravel-setup-status.json http://127.0.0.1:3000/api/setup/status
+grep -q '"setupRequired":false' /tmp/spacetravel-setup-status.json
+curl --fail --silent --output /tmp/spacetravel-index.html http://127.0.0.1:3000/
+grep -q '<script' /tmp/spacetravel-index.html
+echo "Production container, static client, and first-admin setup smoke test passed."

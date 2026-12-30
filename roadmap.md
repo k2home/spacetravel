@@ -735,8 +735,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 16. Browser-Client, UI und Darstellung
 
-- [ ] Client-Grundstruktur und Routing implementieren.
-- [ ] Login-, Einladungs- und Sitzungsoberflächen erstellen.
+### 16.1 Client-Grundstruktur, Navigation und Einstieg
+
+- [x] Client-Grundstruktur und Routing implementieren.
+- [x] Login-, Einladungs- und Sitzungsoberflächen erstellen.
 - **Beschlossen:** Neue Spieler erhalten eine Einführung, die jederzeit übersprungen werden kann.
 - **Beschlossen:** Die Einführung deckt Schiffe, Module und Ausrüstung, Reisen und Sternenkarte, Ressourcenabbau und Crafting, Handel und Wirtschaft, Missionen und Fraktionen, Crews und soziale Funktionen, Basenbau und Besitz sowie Automatisierung und selbstständige Schiffe ab.
 - **Beschlossen:** Es gibt ein jederzeit aufrufbares Nachschlagewerk für Spielsysteme und grundlegende Abläufe; weitere Tutorial-Formen wie geführte Schritt-für-Schritt-Aufgaben, kontextuelle Hinweise oder Übungsbereiche sind nicht festgelegt.
@@ -746,7 +748,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Navigation verwendet auf großen Bildschirmen eine dauerhaft sichtbare Navigationsleiste und passt sich auf kleinen Bildschirmen an eine platzsparende mobile Navigation an.
 - **Aus bisherigen Antwortmustern abgeleitet:** Häufig benötigte Bereiche und aktuelle wichtige Vorgänge sind zusätzlich über das zentrale Dashboard direkt erreichbar; die Schnellzugriffe ersetzen nicht die vollständige Hauptnavigation.
 - **Aus bisherigen Antwortmustern abgeleitet:** Beim Wechsel zwischen Detailansichten und übergeordneten Ansichten bleibt der vorherige Kontext soweit sinnvoll erhalten; Zurück-Navigation stellt die vorherige Ansicht einschließlich ihres Auswahl- bzw. Kartenkontexts wieder her.
-- [ ] Hauptmenü und Spielnavigation implementieren.
+- [x] Hauptmenü und Spielnavigation implementieren.
+- [x] Direkteinstiege auf geschützte Ansichten leiten nicht angemeldete Spieler nach dem Login sicher zum ursprünglichen Ziel zurück.
+- [x] Sternkarten-Sektor, Auswahl, Zoom und Kartenausschnitt bleiben beim Öffnen und Verlassen einer Systemdetailansicht erhalten; URL-Zustand ist gegen ungültige Werte abgesichert.
+- [x] Aufgabenliste gleicht persönliche Systementdeckungen über einen authentifizierten, serverseitigen Kontofortschritt-Endpunkt ab; weitere persönliche Ziele bleiben manuell verwaltbar.
+- [x] Automatisierte Tests und vollständige CI-Prüfung für Arbeitspaket 16.1 erfolgreich abschließen.
 - **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
 - **Beschlossen:** Automatische Benachrichtigungen werden ausschließlich für besonders wichtige Ereignisse ausgelöst; weniger wichtige Vorgänge lösen keine Benachrichtigung aus.
 - **Beschlossen:** Benachrichtigungen zu besonders wichtigen Ereignissen werden auch während der Offline-Zeit vollständig gesammelt und dem Spieler beim nächsten Login nachträglich zugestellt.
@@ -763,9 +769,31 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Es gibt keine gesonderten Einstellungen zur Reduzierung oder individuellen Anpassung von Animationen und visuellen Effekten.
 - **Beschlossen:** Wichtige Audioinformationen müssen nicht zusätzlich visuell dargestellt oder durch visuelle Hinweise ersetzbar sein.
 - **Beschlossen:** Es gibt keine zusätzlichen Einstellungen für größere Bedienelemente, größere Abstände oder eine umfassend anpassbare Bedienoberfläche.
-- [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
-- [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
-- [ ] Systemansicht und lokale Landezonenansicht implementieren.
+### 16.2 Galaxie, Sternkarte, Sternensysteme und lokale Orte
+
+- [x] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
+  - [x] Prozedurale Sternensysteme anhand der Sektorkoordinaten reproduzierbar laden und anzeigen.
+  - [x] Sternensysteme über Maus, Touch und Tastatur auswählen; Systemdetails direkt aus der Karte öffnen.
+  - [x] Entdeckte Systeme durch einen eigenen Kartenring kennzeichnen.
+  - [x] Jüngste serverseitig gespeicherte Entdeckungsereignisse am jeweils betroffenen System markieren und in dessen Detailbereich anzeigen.
+  - [x] Ereignisübersicht öffnet die Sternkarte mit dem betroffenen Sektor und vorselektierten System.
+  - [x] Kartenereignisse werden nur Systemen des geladenen Sektors zugeordnet; fremde Sektoren und unbekannte System-IDs werden nicht markiert.
+  - [x] Ereignis-Markierungen und Sektorzuordnung automatisiert testen.
+### 16.3 Dashboard, Benachrichtigungen und Ereignisübersicht
+
+- [x] Zentrale Dashboard- und Ereignisübersicht für verfügbare galaktische und regionale Ereignisse implementieren.
+  - [x] Dashboard zeigt die jüngsten serverseitigen Ereignisse und den aktuellen Stand ungelesener Meldungen.
+  - [x] Zentrale Ereignisübersicht mit Lade-, Leer-, Fehler- und Wiederholungszuständen bereitstellen.
+  - [x] Systementdeckungen mit Systemname, Entdecker, Zeitpunkt, Galaxieregion und Sektorkoordinaten darstellen.
+  - [x] Ereignisse aus der Übersicht direkt am betroffenen Sektor und System in der Sternenkarte öffnen.
+  - [x] Ungelesene Ereignisse in der globalen Navigation mit Zähler anzeigen.
+  - [x] Gelesen-Status pro Konto dauerhaft in PostgreSQL speichern; Lese-Wasserstände monoton und gegen nicht existierende Ereignis-IDs begrenzen.
+  - [x] Gelesen-Status über eine authentifizierte, CSRF-geschützte Aktion aktualisieren.
+  - [x] CSRF-Berechtigung für wiederhergestellte Sitzungen sicher erneuern, ohne Sitzungstoken im Browser-Speicher abzulegen.
+  - [x] Ereignisfeed bei erneutem Fokus bzw. wiederhergestellter Verbindung aktualisieren und Fehler mit sicherem Retry behandeln.
+  - [x] Benachrichtigungs-API, regionale Zuordnung, Lese-Wasserstände und CSRF-Rotation automatisiert testen.
+  - **Umfang:** Derzeit werden Systementdeckungen als tatsächlich erzeugter Ereignistyp angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
+- [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
 - **Beschlossen:** Gebäude und Einrichtungen können sowohl direkt über ihre grafische Darstellung als auch über eine separate Liste ausgewählt werden.
@@ -786,13 +814,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Ortsansicht passt sich automatisch an Hoch- und Querformat auf Smartphones und Tablets an.
 - **Beschlossen:** Bedienelemente für Touch-Geräte werden automatisch anhand von Bildschirm und Eingabemethode angepasst.
 - **Beschlossen:** Bei knappem Platz wird die Ortsansicht entsprechend verkleinert, wenn die Detailseitenleiste geöffnet ist.
-- [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
-- [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
+### 16.4 Prozedurale Grafik und visuelle Darstellung
+
+- [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
+- [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (getestete perspektivische Upgrade-Deck-Referenz).
+- [x] Sternensysteme grafisch darstellen: Zentralstern nach Sterntyp, alle bekannten Planeten mit eigenen visuellen Typmerkmalen sowie eine schematische Umlaufbahn je Planet; die Darstellung bleibt bei bis zu zehn generierten Planeten innerhalb des Ansichtsbereichs.
+- [x] Planetenoberflächen mit reproduzierbaren, planeten- und kachelgebundenen Geländedetails darstellen; Farbvariationen und Texturen verändern keine serverseitigen Terrain- oder Landestellendaten.
+- [x] Landestellen in der Oberflächengrafik als klar erkennbare Zielmarker darstellen und fehlerhafte bzw. außerhalb der Oberfläche liegende Koordinaten aus der Darstellung ausschließen.
+- [x] Grafische Ansichten mit responsiven Vektor-/Canvas-Flächen, beschreibenden Alternativtexten bzw. zugänglichen Textinformationen und nutzbaren Fallbacks bei nicht verfügbarem Renderer ergänzen.
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
 - **Beschlossen:** Galaxie- und Sternensystemkarten verbinden eine räumlich nachvollziehbare, realistische Darstellung mit stilisierten Spielelementen.
 - **Beschlossen:** Schiffe und Stationen werden als detaillierte 2D-Grafiken aus der Draufsicht dargestellt; unterschiedliche automatische Detailstufen je nach Zoom sind nicht festgelegt.
 - **Beschlossen:** Planeten und Landezonen erhalten stilisierte Landschaften mit erkennbaren Orten.
 - **Beschlossen:** Die visuelle Atmosphäre nutzt zurückhaltende, realistische Farben und situationsabhängige Beleuchtung; ein System frei wählbarer Design-Themes ist nicht vorgesehen.
+
+### 16.5 Schiffe, Ausrüstung und Flottenverwaltung
+
 - [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
 - **Beschlossen:** Die zentrale Schiffsübersicht stellt mehrere eigene Schiffe als kompakte Liste mit den wichtigsten Statusinformationen dar.
 - **Beschlossen:** In der Schiffsverwaltung wird über getrennte Registerkarten zwischen einzelnen Schiffen und Flotten gewechselt.
@@ -830,7 +867,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Module können auch direkt an Bord eines Schiffs installiert oder ausgetauscht werden, sofern passende Werkzeuge und Einrichtungen vorhanden sind.
 - **Beschlossen:** Ausgebaute Module werden automatisch in das Schiffs- oder Stationslager gelegt.
 - **Beschlossen:** Bestimmte einfache Moduländerungen sind auch während einer Reise möglich, sofern Ausrüstung und aktuelle Situation dies erlauben.
+### 16.6 Inventar, Gegenstände und Lager
+
 - [ ] Inventar- und Lageroberflächen erstellen.
+### 16.7 Märkte, Handel und Wirtschaft
+
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fraktionen werden in einer zentralen Übersicht mit den wichtigsten Informationen zu Name, Kontrolle, Beziehungen und persönlichem Ruf dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Fraktionsübersicht bietet kompakte Einträge und eine vollständige Detailansicht mit bekannten Systemen, Stationen, Beziehungen, Konflikten, Ruf und verfügbaren Diensten.
@@ -838,7 +879,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Das persönliche Logbuch wird chronologisch geführt und nach Eintragsarten wie Reisen, Erkundungen, Missionen, Handel und wichtigen Ereignissen gegliedert.
 - **Aus bisherigen Antwortmustern abgeleitet:** Logbucheinträge können nach Zeitraum und Eintragsart gefiltert werden; ein ausgewählter Eintrag öffnet alle dazu gespeicherten verfügbaren Details.
 - **Aus bisherigen Antwortmustern abgeleitet:** Neue wichtige Logbucheinträge werden automatisch ergänzt; bestehende Einträge bleiben unverändert nachvollziehbar.
+### 16.8 Missionen, Fraktionen und persönliches Logbuch
+
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
+### 16.9 Crews, Kommunikation und soziale Funktionen
+
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Eigene Stationen, Basen und Außenposten werden in einer zentralen Verwaltungsübersicht als kompakte Liste mit Standort, Typ, Zustand und wichtigsten Betriebsdaten dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Verwaltungsübersicht trennt eigene Standorte von fremden bzw. öffentlichen Stationen und erlaubt die Auswahl eines Standorts für seine Detailverwaltung.
@@ -847,28 +892,34 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Betriebszustände, Ressourcen, Lagerkapazität, laufende Bau- und Produktionsvorgänge sowie Kosten werden mit kompakten Statusanzeigen und bei Bedarf aufrufbaren Details dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Standortdetails und Betriebsdaten aktualisieren sich bei relevanten Änderungen automatisch, ohne die Detailansicht zu schließen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bau-, Erweiterungs- und Verwaltungsaktionen zeigen vor der Bestätigung die erforderlichen Ressourcen, Kosten und Auswirkungen; erfolgreiche Aktionen erhalten eine kurze Bestätigung.
+### 16.10 Stationen, Basen und Außenposten
+
 - [ ] Stations- und Basenverwaltung erstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ladezustände werden direkt im jeweils betroffenen Inhaltsbereich angezeigt; bereits geladene, weiterhin gültige Informationen bleiben während einer Aktualisierung sichtbar.
 - **Aus bisherigen Antwortmustern abgeleitet:** Leere Ansichten erklären kurz, warum noch keine Einträge vorhanden sind, und bieten – sofern möglich – eine passende nächste Aktion an.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fehler werden verständlich im betroffenen Bereich angezeigt und unterscheiden zwischen vorübergehenden Verbindungs-/Serverproblemen und dauerhaft nicht verfügbaren Aktionen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bei vorübergehenden Fehlern wird eine erneute Ausführung angeboten; Aktionen mit möglicher Auswirkung auf Ressourcen oder Besitz werden nicht unbemerkt automatisch wiederholt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bei fehlgeschlagenen Änderungen bleiben bereits bestätigte Serverdaten maßgeblich; die Oberfläche gleicht ihren Zustand mit dem autoritativen Serverzustand ab und zeigt nicht bestätigte Änderungen nicht als erfolgreich an.
-- [ ] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
+### 16.11 Bedienqualität, Zustandsdarstellung und Fehlertoleranz
+
+- [x] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist nach Spielbereichen und Themen gegliedert und bietet eine Suche nach Begriffen und Inhalten.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ein ausgewählter Nachschlageeintrag öffnet eine Detailansicht mit vollständiger Erklärung und Verweisen auf verwandte Themen sowie passende Spielbereiche.
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist unabhängig vom Tutorial jederzeit erreichbar; seine Inhalte können ohne Beeinflussung des laufenden Spiels geöffnet und wieder geschlossen werden.
-- [ ] Überspringbare Spieleinführung und jederzeit aufrufbares Nachschlagewerk für alle festgelegten Kernthemen bereitstellen.
+- [x] Überspringbare Spieleinführung und jederzeit aufrufbares Nachschlagewerk für alle festgelegten Kernthemen bereitstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die persönliche Aufgabenliste ist nach Spielbereichen gegliedert und zeigt pro Eintrag Ziel, kurze Erklärung und den aktuellen Erledigungsstatus.
 - **Aus bisherigen Antwortmustern abgeleitet:** Aufgaben bieten, sofern möglich, einen direkten Einstieg in die passende Spielansicht oder Aktion.
 - **Aus bisherigen Antwortmustern abgeleitet:** Spieler können empfohlene Aufgaben überspringen oder ignorieren; daraus entstehen keine Nachteile und es werden keine Spielinhalte gesperrt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Aufgabenliste passt ihre Empfehlungen an den aktuellen Spielfortschritt und bereits erledigte Aufgaben an.
-- [ ] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
-- [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
-- [ ] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
-- [ ] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
-- [ ] Deutsch und Englisch vollständig unterstützen.
-- [ ] Lokalisierbare Texte von Code und Spieldaten trennen.
-- [ ] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
+- [x] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
+### 16.12 Synchronisierung, Sicherheit, Barrierefreiheit und Lokalisierung
+
+- [x] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen (bis dahin ausschließlich serverbestätigte Zustandsänderungen).
+- [x] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
+- [x] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
+- [x] Deutsch und Englisch vollständig unterstützen.
+- [x] Lokalisierbare Texte von Code und Spieldaten trennen.
+- [x] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
 
 **Phase-6-Entscheidungsstand:** Die fachlichen und technischen Grundentscheidungen für Client-Grundstruktur, Sternkartenebenen und -projektion, Systemauswahl, Routenalternativen sowie serverseitigen Reisebeginn und Client-Synchronisierung sind ausreichend festgelegt, um Phase 6 zu implementieren. Numerische Reise-Balancingwerte bleiben konfigurierbare Kalibrierungsparameter und blockieren den ersten funktionsfähigen Navigationsablauf nicht. Dies ist eine Feststellung der Umsetzungsreife der Spezifikation, keine Behauptung, dass die Implementierungsaufgaben bereits erledigt sind.
 

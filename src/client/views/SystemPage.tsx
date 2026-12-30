@@ -1,0 +1,209 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { isRetryableApiError } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
+import { SystemOrbitMap } from "../components/SystemOrbitMap.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
+
+type SystemDetails = {
+  id: string;
+  name: string;
+  localX: number;
+  localY: number;
+  localZ: number;
+  star: { type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron"; luminosity: number };
+  planets: Array<{
+    id: string;
+    type: "rocky" | "gas-giant" | "ice" | "ocean";
+    orbitalIndex: number;
+  }>;
+  locations: Array<{ id: string; type: string }>;
+};
+
+type SystemTab = "overview" | "planets" | "locations";
+
+export function SystemPage() {
+  const t = useTranslation();
+  const [searchParams] = useSearchParams();
+  const systemId = searchParams.get("systemId") ?? "";
+  const x = searchParams.get("x") ?? "";
+  const y = searchParams.get("y") ?? "";
+  const z = searchParams.get("z") ?? "";
+  const requestPath =
+    systemId && x && y && z
+      ? "/api/world/systems/detail?" + new URLSearchParams({ systemId, x, y, z }).toString()
+      : null;
+  const {
+    data,
+    loading,
+    error: resourceError,
+    reload,
+  } = useApiResource<{ system: SystemDetails }>(requestPath);
+  const system = data?.system ?? null;
+  const error = resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
+  const [tab, setTab] = useState<SystemTab>("overview");
+
+  return (
+    <section className="system-page">
+      <div className="eyebrow">{t("SYSTEMNAVIGATION")}</div>
+      {loading ? (
+        <div className="system-state" role="status">
+          {t("Systemdaten werden geladen …")}
+        </div>
+      ) : null}
+      {error ? (
+        <div className="system-state system-error" role="alert">
+          <p>{error}</p>
+          {requestPath && resourceError && isRetryableApiError(resourceError) ? (
+            <button type="button" className="secondary-button" onClick={() => void reload()}>
+              {t("Erneut versuchen")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {system ? (
+        <>
+          <header className="system-heading">
+            <div>
+              <h1>{system.name}</h1>
+              <p>
+                {t("Sektor ")}
+                {x} / {y} / {z}
+              </p>
+            </div>
+            <Link
+              className="text-link"
+              to={
+                "/galaxy?" +
+                new URLSearchParams({
+                  x,
+                  y,
+                  z,
+                  systemId,
+                  ...(searchParams.get("zoom") ? { zoom: searchParams.get("zoom")! } : {}),
+                  ...(searchParams.get("panX") ? { panX: searchParams.get("panX")! } : {}),
+                  ...(searchParams.get("panY") ? { panY: searchParams.get("panY")! } : {}),
+                }).toString()
+              }
+            >
+              {t("Zur Sternenkarte")}
+            </Link>
+          </header>
+          <nav className="system-tabs" aria-label={t("Systembereiche")}>
+            <button
+              type="button"
+              className={tab === "overview" ? "active" : ""}
+              aria-pressed={tab === "overview"}
+              onClick={() => setTab("overview")}
+            >
+              {t("Übersicht")}
+            </button>
+            <button
+              type="button"
+              className={tab === "planets" ? "active" : ""}
+              aria-pressed={tab === "planets"}
+              onClick={() => setTab("planets")}
+            >
+              {t("Planeten")}
+            </button>
+            <button
+              type="button"
+              className={tab === "locations" ? "active" : ""}
+              aria-pressed={tab === "locations"}
+              onClick={() => setTab("locations")}
+            >
+              {t("Orte")}
+            </button>
+          </nav>
+          {tab === "overview" ? (
+            <>
+              <section
+                className="system-visual-section"
+                aria-label={t("Grafische Systemübersicht")}
+              >
+                <div className="eyebrow">{t("ORBITALE SYSTEMANSICHT")}</div>
+                <SystemOrbitMap
+                  starType={system.star.type}
+                  planets={system.planets}
+                  label={t("Schematische Systemansicht mit Zentralstern und Planetenorbits")}
+                  starLabel={t("Zentralstern")}
+                  orbitLabel={t("Orbit")}
+                />
+                <p>
+                  {t(
+                    "Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.",
+                  )}
+                </p>
+              </section>
+              <div className="system-overview-grid">
+                <article className="system-info-card">
+                  <div className="eyebrow">{t("ZENTRALSTERN")}</div>
+                  <h2>{t(system.star.type)}</h2>
+                  <p>
+                    {t("Leuchtkraft ")}
+                    {system.star.luminosity.toFixed(2)}
+                  </p>
+                </article>
+                <article className="system-info-card">
+                  <div className="eyebrow">{t("SYSTEMDATEN")}</div>
+                  <p>
+                    {t("System-ID")}: <span className="system-id">{system.id}</span>
+                  </p>
+                  <p>
+                    {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
+                  </p>
+                  <p>
+                    {system.planets.length} {t("Planeten")}
+                  </p>
+                  <p>
+                    {system.locations.length} {t("Orte")}
+                  </p>
+                </article>
+              </div>
+            </>
+          ) : null}
+          {tab === "planets" ? (
+            <div className="system-detail-list">
+              {system.planets.length === 0 ? (
+                <p className="system-state">{t("Keine Planeten in diesem System generiert.")}</p>
+              ) : (
+                system.planets.map((planet) => (
+                  <article className="system-info-card" key={planet.id}>
+                    <h2>{t(planet.type)}</h2>
+                    <p>
+                      {t("Orbit ")}
+                      {planet.orbitalIndex + 1}
+                    </p>
+                    <small>{planet.id}</small>
+                    <Link
+                      className="text-link"
+                      to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}
+                    >
+                      {t("Oberfläche ansehen")}
+                    </Link>
+                  </article>
+                ))
+              )}
+            </div>
+          ) : null}
+          {tab === "locations" ? (
+            <div className="system-detail-list">
+              {system.locations.length === 0 ? (
+                <p className="system-state">
+                  {t("Keine besonderen Orte in diesem System generiert.")}
+                </p>
+              ) : (
+                system.locations.map((location) => (
+                  <article className="system-info-card" key={location.id}>
+                    <h2>{t(location.type)}</h2>
+                    <small>{location.id}</small>
+                  </article>
+                ))
+              )}
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </section>
+  );
+}

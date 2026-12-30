@@ -1,5 +1,6 @@
 import type { Sql } from "postgres";
 import { AppError } from "../errors.js";
+import { generatePlanetSurface, type PlanetSurface } from "./surface.js";
 import {
   CURRENT_GENERATOR_VERSION,
   generateSector,
@@ -28,6 +29,26 @@ export class GalaxyWorldService {
   previewSector(c: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
     return generateSector(this.rootSeed, c, version);
   }
+  getSystem(c: SectorCoordinates, systemId: string): GeneratedSector["systems"][number] {
+    if (!/^sys_[a-f0-9]{32}$/.test(systemId)) {
+      throw new AppError("Invalid system identity", 400, "VALIDATION_FAILED");
+    }
+    const system = this.previewSector(c).systems.find((entry) => entry.id === systemId);
+    if (!system) throw new AppError("System not found in sector", 404, "NOT_FOUND");
+    return system;
+  }
+
+  getPlanetSurface(
+    coordinates: SectorCoordinates,
+    systemId: string,
+    planetId: string,
+  ): PlanetSurface {
+    const system = this.getSystem(coordinates, systemId);
+    const planet = system.planets.find((entry) => entry.id === planetId);
+    if (!planet) throw new AppError("Planet not found in system", 404, "NOT_FOUND");
+    return generatePlanetSurface(planet.id, planet.type);
+  }
+
   async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {
     if (!/^sys_[a-f0-9]{32}$/.test(systemId))
       throw new AppError("Invalid system identity", 400, "VALIDATION_FAILED");
@@ -50,6 +71,157 @@ export class GalaxyWorldService {
       discovererName: row.player_name,
       firstDiscoverer: row.first_discoverer,
     };
+  }
+  async getNotificationFeed(
+    accountId: string,
+    limit: number,
+  ): Promise<{
+    notifications: Array<{
+      id: number;
+      type: "system.discovered";
+      systemId: string;
+      systemName: string;
+      regionName: string;
+      sector: SectorCoordinates;
+      occurredAt: string;
+      discovererName: string | null;
+      firstDiscoverer: boolean;
+      read: boolean;
+    }>;
+    unreadCount: number;
+    latestEventId: number;
+  }> {
+    if (!accountId.trim() || accountId.length > 128) {
+      throw new AppError("Invalid account identity", 400, "VALIDATION_FAILED");
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw new AppError("Invalid notification page size", 400, "VALIDATION_FAILED");
+    }
+    const [state] = await this.sql.unsafe(
+      "SELECT last_seen_event_id FROM account_notification_state WHERE account_id=$1::uuid",
+      [accountId],
+    );
+    const lastSeenEventId = Number(state?.last_seen_event_id ?? 0);
+    const [summary] = await this.sql.unsafe(
+      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$1) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered'",
+      [lastSeenEventId],
+    );
+    const rows = await this.sql.unsafe(
+      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,sec.state->>'galacticRegion' AS region_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id<=$2) AS is_read FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id JOIN world_sectors sec ON sec.x=ws.sector_x AND sec.y=ws.sector_y AND sec.z=ws.sector_z LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
+      [limit, lastSeenEventId],
+    );
+    return {
+      notifications: rows.map((row) => ({
+        id: Number(row.id),
+        type: "system.discovered" as const,
+        systemId: String(row.aggregate_id),
+        systemName: String(row.system_name ?? row.aggregate_id),
+        regionName: String(row.region_name ?? "Unknown region"),
+        sector: {
+          x: Number(row.sector_x),
+          y: Number(row.sector_y),
+          z: Number(row.sector_z),
+        },
+        occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
+        discovererName: row.player_name === null ? null : String(row.player_name),
+        firstDiscoverer: String(row.first_discoverer) === "true",
+        read: Boolean(row.is_read),
+      })),
+      unreadCount: Number(summary?.unread_count ?? 0),
+      latestEventId: Number(summary?.latest_event_id ?? 0),
+    };
+  }
+
+  async markNotificationsRead(accountId: string, throughEventId: number): Promise<number> {
+    if (
+      !accountId.trim() ||
+      accountId.length > 128 ||
+      !Number.isSafeInteger(throughEventId) ||
+      throughEventId < 0
+    ) {
+      throw new AppError("Invalid notification read position", 400, "VALIDATION_FAILED");
+    }
+    const [latest] = await this.sql.unsafe(
+      "SELECT COALESCE(MAX(id),0) AS latest_event_id FROM world_events WHERE aggregate_type='system' AND event_type='system.discovered'",
+    );
+    const safeEventId = Math.min(throughEventId, Number(latest?.latest_event_id ?? 0));
+    await this.sql.unsafe(
+      "INSERT INTO account_notification_state(account_id,last_seen_event_id,updated_at) VALUES($1::uuid,$2,now()) ON CONFLICT(account_id) DO UPDATE SET last_seen_event_id=GREATEST(account_notification_state.last_seen_event_id,EXCLUDED.last_seen_event_id),updated_at=now()",
+      [accountId, safeEventId],
+    );
+    const [summary] = await this.sql.unsafe(
+      "SELECT COUNT(*) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered' AND e.id>(SELECT last_seen_event_id FROM account_notification_state WHERE account_id=$1::uuid)",
+      [accountId],
+    );
+    return Number(summary?.unread_count ?? 0);
+  }
+
+  async getRecentDiscoveries(limit: number): Promise<
+    Array<{
+      id: number;
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      occurredAt: string;
+      discovererName: string | null;
+      firstDiscoverer: boolean;
+    }>
+  > {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw new AppError("Invalid event page size", 400, "VALIDATION_FAILED");
+    }
+    const rows = await this.sql.unsafe(
+      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,e.payload->>'discovererId' AS discoverer_id,ws.state->>'name' AS system_name,ws.sector_x,ws.sector_y,ws.sector_z,a.player_name FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
+      [limit],
+    );
+    return rows.map((row) => ({
+      id: Number(row.id),
+      systemId: String(row.aggregate_id),
+      systemName: String(row.system_name ?? row.aggregate_id),
+      sector: {
+        x: Number(row.sector_x),
+        y: Number(row.sector_y),
+        z: Number(row.sector_z),
+      },
+      occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
+      discovererName: row.player_name === null ? null : String(row.player_name),
+      firstDiscoverer: String(row.first_discoverer) === "true",
+    }));
+  }
+
+  async getPublicDiscoveries(systemIds: readonly string[]): Promise<PublicSystemDiscovery[]> {
+    if (
+      systemIds.length > 96 ||
+      systemIds.some((systemId) => !/^sys_[a-f0-9]{32}$/.test(systemId))
+    ) {
+      throw new AppError("Invalid system identities", 400, "VALIDATION_FAILED");
+    }
+    if (systemIds.length === 0) return [];
+    const rows = await this.sql.unsafe(
+      "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.system_id = ANY($1::text[])",
+      [[...new Set(systemIds)]],
+    );
+    return rows.map((row) => ({
+      systemId: String(row.system_id),
+      discoveredAt: new Date(row.discovered_at as Date | string).toISOString(),
+      discovererName: row.player_name === null ? null : String(row.player_name),
+      firstDiscoverer: Boolean(row.first_discoverer),
+    }));
+  }
+  async getPlayerDiscoveries(discovererId: string): Promise<PublicSystemDiscovery[]> {
+    if (!discovererId.trim() || discovererId.length > 128) {
+      throw new AppError("Invalid discoverer identity", 400, "VALIDATION_FAILED");
+    }
+    const rows = await this.sql.unsafe(
+      "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.discoverer_id=$1 ORDER BY d.discovered_at DESC,d.system_id",
+      [discovererId],
+    );
+    return rows.map((row) => ({
+      systemId: String(row.system_id),
+      discoveredAt: new Date(row.discovered_at as Date | string).toISOString(),
+      discovererName: row.player_name === null ? null : String(row.player_name),
+      firstDiscoverer: Boolean(row.first_discoverer),
+    }));
   }
   async discoverSystem(
     c: SectorCoordinates,

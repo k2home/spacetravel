@@ -1,0 +1,127 @@
+.ship-schematic {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.ship-schematic-stars {
+  fill: #91b9d8;
+  opacity: 0.65;
+}
+.ship-wing {
+  fill: #263f58;
+  stroke: #8ca9c4;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ship-hull {
+  stroke: #d3e2ef;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ship-cockpit {
+  fill: #70c4df;
+  stroke: #d7f6ff;
+  stroke-width: 2;
+}
+.ship-keel,
+.ship-detail {
+  fill: none;
+  stroke: #b7cde0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+.ship-engine-ring {
+  fill: #172b40;
+  stroke: #7aa4c7;
+  stroke-width: 2;
+}
+.ship-engine-core {
+  stroke: #b9f4ff;
+  stroke-width: 1;
+}
+.ship-damage {
+  fill: #ef6c67;
+  fill-opacity: 0.52;
+  stroke: #ffaaa1;
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+.ship-design-label {
+  fill: #a9bfd5;
+  font:
+    10px ui-monospace,
+    monospace;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.ships-page {
+  display: grid;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.ships-heading h1 {
+  margin: 7px 0;
+  font-size: clamp(28px, 4vw, 40px);
+}
+.ships-heading p,
+.ships-schematic-intro p,
+.ships-schematic-card p,
+.ships-upgrade-preview p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.ships-schematic-intro,
+.ships-schematic-card,
+.ships-upgrade-preview {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #101c2c;
+}
+.ships-schematic-intro h2,
+.ships-schematic-card h2,
+.ships-upgrade-preview h2 {
+  margin: 7px 0;
+  font-size: 15px;
+}
+.ships-schematic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ships-schematic-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.ships-schematic-card p {
+  min-height: 36px;
+  margin: 0;
+}
+.ships-data-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: #b6c8dc;
+  background: #101c2c;
+  font-size: 11px;
+  line-height: 1.6;
+}
+@media (max-width: 800px) {
+  .ships-schematic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .ships-schematic-grid {
+    grid-template-columns: 1fr;
+  }
+}

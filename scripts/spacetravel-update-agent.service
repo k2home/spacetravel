@@ -1,0 +1,21 @@
+[Unit]
+Description=SpaceTravel restricted update agent
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/spacetravel/update-agent.env
+ExecStart=/usr/bin/python3 /opt/spacetravel/scripts/update-agent.py
+Restart=on-failure
+RestartSec=3
+User=root
+Group=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/spacetravel /var/lib/spacetravel /var/run/docker.sock
+
+[Install]
+WantedBy=multi-user.target

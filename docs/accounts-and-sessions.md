@@ -47,6 +47,10 @@ Einladungstoken wird nur gehasht gespeichert, läuft nach sieben Tagen ab und is
 einlösbar. Eine neue Einladung widerruft offene Einladungen derselben Adresse. Nach erfolgreicher
 E-Mail-Zustellung enthält die Antwort keinen Einladungstoken.
 
+Einladungslinks führen zur Client-Route `/#/invite/accept?token=…`; Passwort-Reset-Links führen zu
+`/#/password/reset?token=…`. Die Tokens stehen ausschließlich im einmaligen URL-Fragment und
+werden vom Client nicht dauerhaft gespeichert.
+
 Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
 `password-reset`), `actionUrl` und `expiresAt`. Er wird mit einem Bearer-Token authentifiziert.
 Er muss die Nachricht innerhalb von zehn Sekunden mit einem 2xx-Status bestätigen und die URL als vertraulichen Einmal-Link behandeln. Der Server wiederholt fehlgeschlagene Zustellungen nicht automatisch; eine neue Einladung bzw. Reset-Anforderung erzeugt einen neuen Token. Bei
@@ -83,11 +87,11 @@ eine eigene Sitzung.
 
 Rollen werden serverseitig zu Berechtigungen aufgelöst:
 
-| Rolle | Berechtigungen |
-| --- | --- |
-| player | Profil lesen/ändern, eigene Sitzungen lesen/widerrufen |
-| moderator | Spielerrechte plus Konten sperren/deaktivieren und Audit lesen |
-| admin | Moderatorrechte plus Einladungen ausstellen und Konten verwalten |
+| Rolle     | Berechtigungen                                                   |
+| --------- | ---------------------------------------------------------------- |
+| player    | Profil lesen/ändern, eigene Sitzungen lesen/widerrufen           |
+| moderator | Spielerrechte plus Konten sperren/deaktivieren und Audit lesen   |
+| admin     | Moderatorrechte plus Einladungen ausstellen und Konten verwalten |
 
 Jede geschützte Route verlangt sowohl eine gültige Sitzung als auch die erforderliche
 Berechtigung. Kontostatus `active`, `suspended` und `disabled` wird serverseitig geprüft.
@@ -133,22 +137,22 @@ Audit-Metadaten erscheinen.
 
 ## API-Übersicht
 
-| Methode | Pfad | Zweck |
-| --- | --- | --- |
-| POST | `/api/auth/register` | Einladung einlösen und Konto anlegen |
-| POST | `/api/auth/login` | Anmelden (bei aktiviertem 2FA mit `totpCode`) |
-| POST | `/api/auth/logout` | Aktuelle Sitzung widerrufen |
-| POST | `/api/auth/password/forgot` | Reset-Link anfordern |
-| POST | `/api/auth/password/reset` | Passwort mit Einmal-Token ändern |
-| POST | `/api/admin/invites` | Einladung ausstellen (admin) |
-| GET | `/api/account/me` | Eigenes öffentliches Profil und Rollen laden |
-| PATCH | `/api/account/profile` | Spielernamen ändern |
-| GET | `/api/account/sessions` | Eigene aktive Sitzungen anzeigen |
-| DELETE | `/api/account/sessions/revoke` | Eigene Sitzung widerrufen |
-| POST | `/api/account/2fa/setup` | TOTP-Einrichtung beginnen |
-| POST | `/api/account/2fa/enable` | TOTP aktivieren und Recovery-Codes erzeugen |
-| POST | `/api/account/2fa/disable` | TOTP mit Passwort und frischem Code deaktivieren |
-| PATCH | `/api/admin/accounts/status` | Konto sperren/aktivieren/deaktivieren |
+| Methode | Pfad                           | Zweck                                            |
+| ------- | ------------------------------ | ------------------------------------------------ |
+| POST    | `/api/auth/register`           | Einladung einlösen und Konto anlegen             |
+| POST    | `/api/auth/login`              | Anmelden (bei aktiviertem 2FA mit `totpCode`)    |
+| POST    | `/api/auth/logout`             | Aktuelle Sitzung widerrufen                      |
+| POST    | `/api/auth/password/forgot`    | Reset-Link anfordern                             |
+| POST    | `/api/auth/password/reset`     | Passwort mit Einmal-Token ändern                 |
+| POST    | `/api/admin/invites`           | Einladung ausstellen (admin)                     |
+| GET     | `/api/account/me`              | Eigenes öffentliches Profil und Rollen laden     |
+| PATCH   | `/api/account/profile`         | Spielernamen ändern                              |
+| GET     | `/api/account/sessions`        | Eigene aktive Sitzungen anzeigen                 |
+| DELETE  | `/api/account/sessions/revoke` | Eigene Sitzung widerrufen                        |
+| POST    | `/api/account/2fa/setup`       | TOTP-Einrichtung beginnen                        |
+| POST    | `/api/account/2fa/enable`      | TOTP aktivieren und Recovery-Codes erzeugen      |
+| POST    | `/api/account/2fa/disable`     | TOTP mit Passwort und frischem Code deaktivieren |
+| PATCH   | `/api/admin/accounts/status`   | Konto sperren/aktivieren/deaktivieren            |
 
 Die konkrete Wartefrist und technische Abwicklung der Account-Löschung bleiben gemäß Roadmap eine
 offene Produkt-/Datenschutzentscheidung und sind nicht als unbegründeter Standardwert umgesetzt.
