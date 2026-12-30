@@ -281,7 +281,6 @@ export function registerAccountRoutes(
               orbitalIndex,
             })),
             locations: system.locations.map(({ id, type }) => ({ id, type })),
-            npcPresence: system.npcPresence,
           })),
         },
       });
