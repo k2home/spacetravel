@@ -186,5 +186,9 @@ const englishOverrides: Record<string, string> = {
 };
 export function useTranslation() {
   const {language}=usePreferences();
-  return useCallback((key: string) => {\n    const translated = messages[language][key as keyof typeof messages.de];\n    if (translated) return translated;\n    return language === "en" ? englishOverrides[key] ?? key : key;\n  }, [language]);
+  return useCallback((key: string) => {
+    const translated = messages[language][key as keyof typeof messages.de];
+    if (translated) return translated;
+    return language === "en" ? englishOverrides[key] ?? key : key;
+  }, [language]);
 }
