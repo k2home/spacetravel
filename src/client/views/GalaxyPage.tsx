@@ -270,7 +270,7 @@ export function GalaxyPage() {
             <section className="galaxy-map-wrap" aria-label=t("Interaktive Sternenkarte")>
               <div className="galaxy-map-toolbar">
                 <span>
-                  Sektor {sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}
+                  {t("Sektor ")}{sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}
                 </span>
                 <div>
                   <button
