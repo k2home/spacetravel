@@ -13,7 +13,7 @@ import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { PixiStarField } from "../components/PixiStarField.js";
-import { readGalaxyCoordinate } from "./galaxyViewState.js";
+import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
   id: string;
@@ -34,6 +34,15 @@ type Sector = {
 type Discovery = {
   systemId: string;
   discoveredAt: string;
+  discovererName: string | null;
+  firstDiscoverer: boolean;
+};
+type WorldEvent = {
+  id: number;
+  systemId: string;
+  systemName: string;
+  sector: { x: number; y: number; z: number };
+  occurredAt: string;
   discovererName: string | null;
   firstDiscoverer: boolean;
 };
@@ -86,6 +95,7 @@ export function GalaxyPage() {
   const sectorRequest = useRef(0);
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
+  const [recentEvents, setRecentEvents] = useState<WorldEvent[]>([]);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState("");
   const [notice, setNotice] = useState("");
@@ -94,6 +104,27 @@ export function GalaxyPage() {
     [sector, selectedId],
   );
   const discoveredIds = useMemo(() => discoveries.map((entry) => entry.systemId), [discoveries]);
+  const recentEventSystemIds = useMemo(
+    () =>
+      getSectorEventSystemIds(
+        recentEvents,
+        sector?.coordinates,
+        sector?.systems.map((system) => system.id) ?? [],
+      ),
+    [recentEvents, sector],
+  );
+  const selectedEvents = useMemo(
+    () =>
+      recentEvents.filter(
+        (event) =>
+          event.systemId === selectedId &&
+          sector &&
+          event.sector.x === sector.coordinates.x &&
+          event.sector.y === sector.coordinates.y &&
+          event.sector.z === sector.coordinates.z,
+      ),
+    [recentEvents, selectedId, sector],
+  );
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
     const requestId = ++sectorRequest.current;
     const sameSector =
@@ -109,6 +140,7 @@ export function GalaxyPage() {
       if (hasLoadedSector.current) setSelectedId(null);
       setDiscovery(null);
       setDiscoveries([]);
+      setRecentEvents([]);
       setSector(null);
       if (hasLoadedSector.current) setPan({ x: 0, y: 0 });
     }
@@ -128,6 +160,12 @@ export function GalaxyPage() {
         if (requestId === sectorRequest.current) setDiscoveries(bulk.discoveries);
       } catch {
         if (requestId === sectorRequest.current && !sameSector) setDiscoveries([]);
+      }
+      try {
+        const activity = await apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50");
+        if (requestId === sectorRequest.current) setRecentEvents(activity.events);
+      } catch {
+        if (requestId === sectorRequest.current && !sameSector) setRecentEvents([]);
       }
     } catch (cause) {
       if (requestId !== sectorRequest.current) return;
@@ -446,9 +484,24 @@ export function GalaxyPage() {
                               ", " +
                               system.planets.length +
                               " " +
-                              t("Planeten")
+                              t("Planeten") +
+                              (recentEventSystemIds.has(system.id)
+                                ? ", " + t("Jüngstes Ereignis")
+                                : "")
                             }
                           />
+                          {recentEventSystemIds.has(system.id) ? (
+                            <circle
+                              cx={sx}
+                              cy={sy}
+                              r={radius + 12}
+                              fill="none"
+                              stroke="#ffb36b"
+                              strokeWidth="1.8"
+                              strokeDasharray="3 2"
+                              pointerEvents="none"
+                            />
+                          ) : null}
 
                           {!pixiReady && (
                             <>
@@ -513,6 +566,9 @@ export function GalaxyPage() {
                 </span>
                 <span>
                   <i className="legend-ring" /> {t("Entdeckt")}
+                </span>
+                <span>
+                  <i className="legend-event-ring" /> {t("Jüngstes Ereignis")}
                 </span>
               </div>
             </section>
@@ -584,6 +640,25 @@ export function GalaxyPage() {
                 >
                   {t("Systemansicht öffnen")}
                 </Link>
+                {selectedEvents.length > 0 ? (
+                  <section className="system-recent-events" aria-label={t("Jüngste Ereignisse")}>
+                    <h3>{t("Jüngste Ereignisse")}</h3>
+                    {selectedEvents.map((event) => (
+                      <p key={event.id}>
+                        <strong>{event.firstDiscoverer ? t("Erstentdeckung") : t("System entdeckt")}</strong>
+                        <span>
+                          {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(new Date(event.occurredAt))}
+                        </span>
+                        {event.discovererName ? (
+                          <small>{t("Entdecker")}: {event.discovererName}</small>
+                        ) : null}
+                      </p>
+                    ))}
+                  </section>
+                ) : null}
                 <div className="discovery-status">
                   {discovery ? (
                     <>
