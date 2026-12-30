@@ -76,30 +76,36 @@ integration("inventory domain", () => {
       await service.grantAccess(targetId, targetOwner, {
         principal: owner, canView: true, canDeposit: true, canWithdraw: true,
       });
-      await service.add(sourceId, owner, itemId, 8, { quality: "standard" });
-      await service.add(sourceId, owner, itemId, 5, { quality: "standard" });
+      await service.add(sourceId, owner, itemId, 8, "add-operation-0001", { quality: "standard" });
+      await service.add(sourceId, owner, itemId, 8, "add-operation-0001", { quality: "standard" });
+      await service.add(sourceId, owner, itemId, 5, "add-operation-0002", { quality: "standard" });
       const before = await service.get(sourceId, owner);
       expect(before.stacks.map((stack) => stack.quantity)).toEqual([10, 3]);
       await expect(service.get(targetId, outsider)).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 5)).rejects.toMatchObject({
         code: "CAPACITY_EXCEEDED",
       });
-      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4);
+      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, "transfer-operation-2");
+      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, "transfer-operation-2");
       const target = await service.get(targetId, owner);
       expect(target.usedWeightGrams).toBe(400);
       expect(target.usedVolumeCm3).toBe(200);
       expect(target.stacks).toHaveLength(1);
       expect(target.stacks[0]?.quantity).toBe(4);
-      const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1);
+      const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1, "split-operation-01");
       expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity).sort()).toEqual([1, 3]);
-      await service.consume(targetId, owner, splitId, 1);
+      await service.consume(targetId, owner, splitId, 1, "consume-operation-01");
       expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([3]);
-      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4)).rejects.toMatchObject({
+      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4, "consume-operation-02")).rejects.toMatchObject({
         code: "INSUFFICIENT_ITEMS",
       });
       await service.resize(targetId, targetOwner, 500, 500);
       await service.revokeAccess(targetId, targetOwner, owner);
       await expect(service.get(targetId, owner)).rejects.toMatchObject({ code: "FORBIDDEN" });
+      const events = await raw`SELECT event_type FROM inventory_events WHERE container_id IN (${sourceId}, ${targetId})`;
+      expect(events.filter((event) => event.event_type === "items.added")).toHaveLength(2);
+      expect(events.filter((event) => event.event_type === "items.transferred.out")).toHaveLength(1);
+      await expect(raw`UPDATE inventory_events SET event_type='tampered' WHERE container_id=${sourceId}`).rejects.toThrow(/append-only/);
     } finally {
       await raw`DELETE FROM inventory_containers WHERE id IN (${sourceId}, ${targetId})`;
       await raw`DELETE FROM item_definitions WHERE item_id=${itemId}`;
@@ -115,7 +121,7 @@ integration("inventory domain", () => {
       capacityWeightGrams: 1, capacityVolumeCm3: 1,
     });
     try {
-      await expect(service.add(containerId, owner, "unknown.item", 0)).rejects.toMatchObject({
+      await expect(service.add(containerId, owner, "unknown.item", 0, "invalid-add-0001")).rejects.toMatchObject({
         code: "INVALID_INVENTORY_VALUE",
       });
     } finally {
