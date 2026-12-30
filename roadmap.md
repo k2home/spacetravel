@@ -809,11 +809,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
 - [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (getestete perspektivische Upgrade-Deck-Referenz).
+- [x] Sternensysteme grafisch darstellen: Zentralstern nach Sterntyp, alle bekannten Planeten mit eigenen visuellen Typmerkmalen sowie eine schematische Umlaufbahn je Planet; die Darstellung bleibt bei bis zu zehn generierten Planeten innerhalb des Ansichtsbereichs.
+- [x] Planetenoberflächen mit reproduzierbaren, planeten- und kachelgebundenen Geländedetails darstellen; Farbvariationen und Texturen verändern keine serverseitigen Terrain- oder Landestellendaten.
+- [x] Landestellen in der Oberflächengrafik als klar erkennbare Zielmarker darstellen und fehlerhafte bzw. außerhalb der Oberfläche liegende Koordinaten aus der Darstellung ausschließen.
+- [x] Grafische Ansichten mit responsiven Vektor-/Canvas-Flächen, beschreibenden Alternativtexten bzw. zugänglichen Textinformationen und nutzbaren Fallbacks bei nicht verfügbarem Renderer ergänzen.
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
 - **Beschlossen:** Galaxie- und Sternensystemkarten verbinden eine räumlich nachvollziehbare, realistische Darstellung mit stilisierten Spielelementen.
 - **Beschlossen:** Schiffe und Stationen werden als detaillierte 2D-Grafiken aus der Draufsicht dargestellt; unterschiedliche automatische Detailstufen je nach Zoom sind nicht festgelegt.
 - **Beschlossen:** Planeten und Landezonen erhalten stilisierte Landschaften mit erkennbaren Orten.
 - **Beschlossen:** Die visuelle Atmosphäre nutzt zurückhaltende, realistische Farben und situationsabhängige Beleuchtung; ein System frei wählbarer Design-Themes ist nicht vorgesehen.
+
 ### 16.5 Schiffe, Ausrüstung und Flottenverwaltung
 
 - [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
