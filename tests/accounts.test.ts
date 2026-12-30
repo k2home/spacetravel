@@ -341,6 +341,54 @@ integration("Phase 4 account and session flows", () => {
     );
     expect(surfacePayload.surface).not.toHaveProperty("seed");
 
+    const unauthenticatedShip = await fetch(baseUrl + "/api/ships/personal");
+    expect(unauthenticatedShip.status).toBe(401);
+    const personalShipResponse = await fetch(baseUrl + "/api/ships/personal", {
+      headers: { cookie: playerCookie },
+    });
+    expect(personalShipResponse.status).toBe(200);
+    const personalShipPayload = (await personalShipResponse.json()) as {
+      ship: { id: string; name: string; hull: number; fuel: number };
+    };
+    expect(personalShipPayload.ship).toMatchObject({
+      id: expect.stringMatching(/^ship_[a-f0-9]{24}$/),
+      name: "Pioneer",
+      hull: 100,
+      fuel: 100,
+    });
+    const shipRenameWithoutCsrf = await fetch(baseUrl + "/api/ships/personal/name", {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie: playerCookie },
+      body: JSON.stringify({ name: "Wayfarer" }),
+    });
+    expect(shipRenameWithoutCsrf.status).toBe(403);
+    const shipRename = await fetch(baseUrl + "/api/ships/personal/name", {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ name: "Wayfarer" }),
+    });
+    expect(shipRename.status).toBe(200);
+    const renamedShip = (await shipRename.json()) as { ship: { name: string; hull: number } };
+    expect(renamedShip.ship).toMatchObject({ name: "Wayfarer", hull: 100 });
+    const shipReload = await fetch(baseUrl + "/api/ships/personal", {
+      headers: { cookie: playerCookie },
+    });
+    expect((await shipReload.json()).ship.name).toBe("Wayfarer");
+    const invalidShipName = await fetch(baseUrl + "/api/ships/personal/name", {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ name: " " }),
+    });
+    expect(invalidShipName.status).toBe(400);
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
