@@ -19,6 +19,7 @@ import type { MoneyService } from "../economy/service.js";
 import type { MarketService } from "../market/service.js";
 import { TradeService } from "../market/trade.js";
 import { CraftingService } from "../crafting/service.js";
+import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { ShipyardService } from "../ships/shipyard.js";
 import type { StationService } from "../stations/service.js";
@@ -52,6 +53,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       const storage = context.resolve<PlayerStorageService>("inventory.storage");
       const mining = new MiningService(sql, galaxy, ships, travel, inventory, storage);
       context.provide("resources.mining", mining);
+      const factions = new FactionService(sql, galaxy, travel);
+      context.provide("factions.service", factions);
       const trade = new TradeService(
         sql,
         galaxy,
@@ -61,6 +64,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         stations,
         context.resolve<MoneyService>("money.service"),
         context.resolve<MarketService>("market.service"),
+        factions,
       );
       context.provide("market.trade", trade);
       const shipyard = new ShipyardService(
@@ -84,6 +88,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         inventory,
         trade,
         context.resolve<MoneyService>("money.service"),
+        factions,
       );
       context.provide("missions.service", missions);
       registerAccountRoutes(router, service, {
@@ -97,6 +102,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         shipyard,
         crafting,
         missions,
+        factions,
         inventory,
         storage,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),

@@ -973,10 +973,41 @@ const englishOverrides: Record<string, string> = {
   "Reise nach der Annahme mit einem Schiff zum Ziel.":
     "Travel to the target with a ship after accepting.",
   "Bereit zum Abschließen.": "Ready to complete.",
-  "Abbrechen entfernt die Missionsfracht. Das Angebot kommt nicht zurück.":
-    "Cancelling removes the mission cargo. The offer does not come back.",
+  "Abbrechen entfernt die Missionsfracht und kostet Ruf. Das Angebot kommt nicht zurück.":
+    "Cancelling removes the mission cargo and costs reputation. The offer does not come back.",
   Frachtcontainer: "Cargo container",
   "Missionen werden geladen …": "Loading missions …",
+  Fraktion: "Faction",
+  "Fraktionen und Ruf": "Factions and reputation",
+  FRAKTIONEN: "FACTIONS",
+  "Nur bei gutem Ruf": "Only with a good reputation",
+  "Missionen und Verkäufe an Stationen verbessern deinen Ruf bei der Fraktion, der das System gehört.":
+    "Missions and sales to stations improve your reputation with the faction that controls the system.",
+  Verbündet: "Allied",
+  Befreundet: "Friendly",
+  Neutral: "Neutral",
+  Unfreundlich: "Unfriendly",
+  Feindlich: "Hostile",
+  Ruf: "Reputation",
+  "Nächste Stufe ab": "Next level from",
+  "Stationspreise und Missionslohn": "Station prices and mission rewards",
+  "Verbündete Fraktion": "Allied faction",
+  Rivale: "Rival",
+  "Bekannte Systeme": "Known systems",
+  "Keine Systeme in der Nähe deiner Schiffe.": "No systems near your ships.",
+  "Fraktionen werden geladen …": "Loading factions …",
+  "Zu den Missionen": "To the missions",
+  Handelsliga: "Trade League",
+  Forschungsunion: "Science Union",
+  Bergbaugilde: "Miners' Guild",
+  Grenzallianz: "Frontier Alliance",
+  "Händler und Reedereien, die offene Handelswege sichern.":
+    "Traders and shipping companies that keep trade routes open.",
+  "Wissenschaftler, die unbekannte Systeme erforschen.": "Scientists who explore unknown systems.",
+  "Bergleute und Hüttenbetriebe mit eigenen Stationen.":
+    "Miners and smelters with their own stations.",
+  "Siedler, die abgelegene Systeme gemeinsam verwalten.":
+    "Settlers who run remote systems together.",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

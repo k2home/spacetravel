@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
+import { adjustedPay, controllingFaction, reputationConfig } from "../factions/factions.js";
+import type { FactionService } from "../factions/service.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
@@ -29,6 +31,7 @@ interface MissionBase {
 export interface MissionOfferView extends MissionBase {
   readonly key: string;
   readonly distance: number;
+  readonly trustedOnly: boolean;
 }
 
 export interface MissionView extends MissionBase {
@@ -47,6 +50,7 @@ export interface MissionOverview {
   readonly stations: ReadonlyArray<{
     readonly id: string;
     readonly name: string;
+    readonly factionName: string;
     readonly ships: ReadonlyArray<{ readonly id: string; readonly name: string }>;
     readonly offers: readonly MissionOfferView[];
   }>;
@@ -85,6 +89,7 @@ export class MissionService {
     private readonly inventory: InventoryService,
     private readonly trade: TradeService,
     private readonly money: MoneyService,
+    private readonly factions: FactionService,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -95,7 +100,8 @@ export class MissionService {
       FROM missions WHERE player_id = ${playerId}
       ORDER BY (status = 'active') DESC, COALESCE(finished_at, accepted_at) DESC, id LIMIT 25`;
     const window = missionWindow(this.now());
-    const offers = stations.map((station) => this.offers(station.location, window));
+    const reputations = await this.factions.reputations(playerId);
+    const offers = stations.map((station) => this.offers(station.location, window, reputations));
     const taken = await this.sql<Array<{ offer_key: string }>>`SELECT offer_key FROM missions
       WHERE player_id = ${playerId}
         AND offer_key = ANY(${offers.flat().map((offer) => offer.key)}::text[])`;
@@ -130,6 +136,7 @@ export class MissionService {
       stations: stations.map((station, index) => ({
         id: station.id,
         name: station.name,
+        factionName: controllingFaction(station.location).name,
         ships: station.ships,
         offers: offers[index]!.filter(
           (offer) => !taken.some((entry) => entry.offer_key === offer.key),
@@ -161,8 +168,9 @@ export class MissionService {
     if (!station?.ships.some((ship) => ship.id === shipId)) throw notDocked();
     const window = missionWindow(this.now());
     // An offer stays valid for one more window, so it cannot vanish while a player reads it.
+    const reputations = await this.factions.reputations(playerId);
     const offer = [window, window - 1]
-      .flatMap((entry) => this.offers(station.location, entry))
+      .flatMap((entry) => this.offers(station.location, entry, reputations))
       .find((entry) => entry.key === offerKey);
     if (!offer) throw new AppError("Mission offer has expired", 409, "MISSION_EXPIRED");
     const holdId = await this.hold(playerId, shipId);
@@ -263,6 +271,7 @@ export class MissionService {
         mission.reward,
         `mission:${mission.id}:reward`,
       );
+      await this.factions.missionCompleted(tx, playerId, mission.origin);
       await this.finish(tx, mission.id, "completed");
     });
   }
@@ -296,11 +305,18 @@ export class MissionService {
           if (taken) remaining -= quantity;
         }
       }
+      await this.factions.missionCancelled(tx, playerId, mission.origin);
       await this.finish(tx, mission.id, "cancelled");
     });
   }
 
-  private offers(origin: SystemLocation, window: number): MissionOffer[] {
+  /** Rewards depend on the reputation at the station's faction and are fixed when accepting. */
+  private offers(
+    origin: SystemLocation,
+    window: number,
+    reputations: ReadonlyMap<string, number>,
+  ): MissionOffer[] {
+    const points = reputations.get(controllingFaction(origin).id) ?? 0;
     const { systems } = this.galaxy.previewSector(origin.sector, origin.generatorVersion);
     return stationOffers(
       origin,
@@ -317,7 +333,12 @@ export class MissionService {
         },
       })),
       window,
-    );
+    )
+      .filter((offer) => !offer.trustedOnly || points >= reputationConfig.trustedFrom)
+      .map((offer) => ({
+        ...offer,
+        rewardMinorUnits: adjustedPay(offer.rewardMinorUnits, points),
+      }));
   }
 
   /** NPC stations at which the player's ships are docked right now. */

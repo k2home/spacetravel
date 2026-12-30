@@ -616,6 +616,17 @@ export const missions = pgTable(
   ],
 );
 
+export const playerReputations = pgTable(
+  "player_reputations",
+  {
+    playerId: text("player_id").notNull(),
+    factionId: text("faction_id").notNull(),
+    points: integer("points").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.factionId] })],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -656,4 +667,5 @@ export const schema = {
   miningOperations,
   craftingJobs,
   missions,
+  playerReputations,
 };

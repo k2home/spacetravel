@@ -76,7 +76,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten.
 - [ ] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten.
 - [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern.
-- [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen.
+- [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
@@ -599,7 +599,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
 - [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
 - [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
-- [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation; Fraktionsstationen fehlen.
+- [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation, die der Fraktion des Gebiets gehört; eigene Stationsarten der Fraktionen fehlen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 9, 10, 12 und 14.
 
@@ -681,15 +681,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Piraten führen zufällige Angriffe auf Spieler und NPCs in gefährlichen Gebieten durch. Es gibt keine Kopfgelder oder dynamischen Fahndungen; Militär- und Sicherheits-NPCs schützen weiterhin Gebiete und können Piraten bekämpfen.
 - [ ] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
 - **Beschlossen:** NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben und in eigenständige Handels-, Produktions- und Transportnetzwerke eingebunden sein.
-- [ ] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
-- [ ] Ruf-/Reputationssystem implementieren; Spielerhandlungen, insbesondere Missionen und Handel, beeinflussen den Ruf.
+- [x] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
+- [x] Ruf-/Reputationssystem implementieren; Spielerhandlungen, insbesondere Missionen und Handel, beeinflussen den Ruf.
 - [ ] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
 - [ ] Fraktionskriege und territoriale Eroberungen als mögliche Weltzustände unterstützen.
-- [ ] Fraktionsabhängige Missionen und Services unterstützen.
+- [ ] Fraktionsabhängige Missionen und Services unterstützen. **Überarbeiten:** Stationspreise, Missionslohn und ein Zusatzauftrag hängen vom Ruf ab; weitere Dienste fehlen.
 - [ ] Missionsangebote kombinieren feste NPC-Auftraggeber, ein galaktisches Auftragsnetzwerk und dynamische Ereignis-/Spieleraktionsmissionen. **Überarbeiten:** Feste NPC-Auftraggeber sind umgesetzt; Auftragsnetzwerk und dynamische Missionen fehlen.
 - [x] Prozedural generierte Transport-, Erkundungs-, Sammel- und Liefermissionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
 - [ ] Gefährliche Missionen mit Piraten, Eskorten und automatischen PvE-Kämpfen unterstützen.
-- [ ] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen.
+- [ ] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen. **Überarbeiten:** Auswirkungen auf den Ruf sind umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
 - [ ] Dynamische, gemeinsam von Spielern beeinflussbare Welt- und Systemereignisse als Missions-/Aufgabenanlässe unterstützen.
 - [x] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
 - [x] Missionsbelohnungen transaktionssicher vergeben.
@@ -881,7 +881,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Neue wichtige Logbucheinträge werden automatisch ergänzt; bestehende Einträge bleiben unverändert nachvollziehbar.
 ### 16.8 Missionen, Fraktionen und persönliches Logbuch
 
-- [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen. **Überarbeiten:** Die Missionsansicht ist umgesetzt; Fraktionen und Logbuch fehlen.
+- [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen. **Überarbeiten:** Missions- und Fraktionsansicht sind umgesetzt; das Logbuch fehlt.
 ### 16.9 Crews, Kommunikation und soziale Funktionen
 
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Fraktionen und Ruf:** Vier Fraktionen teilen sich die bewohnten Systeme. Missionen und Verkäufe verändern den persönlichen Ruf, der Stationspreise, Missionslohn und einen Zusatzauftrag bestimmt. Eine Übersicht zeigt Ruf, Beziehungen und Systeme. Namen und Werte sind vorläufig; Fraktionsentwicklung und Kriege bleiben offen.
 - **2026-12-30 – Missionen von NPC-Stationen:** Stationen vergeben wechselnde Liefer-, Transport- und Erkundungsaufträge. Annahme, Fortschritt, Abschluss und Abbruch prüft der Server, Belohnungen werden genau einmal ausgezahlt. Alle Werte sind vorläufig. Ruf, Fraktions- und Kampfmissionen bleiben offen. Außerdem behoben: Gleichzeitige erste Marktaufrufe auf einem neuen Server und Lagerzugriffe während eines Schiffsverkaufs konnten mit einem Fehler enden.
 - **2026-12-30 – Herstellung mit festen Rezepten:** Spieler stellen Bauteile und Module aus Rohstoffen her, an Stationen mit Werkstatt oder langsamer mit einer Bordwerkstatt. Aufträge laufen in Echtzeit und auch offline weiter. Rezepte und Zeiten sind vorläufig; Qualitätsstufen, Baupläne und Forschung bleiben offen.
 - **2026-12-30 – Kaufgesuche und Schiffsverkauf:** Spieler stellen Kaufgesuche mit reserviertem Geld ein, andere liefern gegen sofortige Zahlung, und die Ware wartet an der Station. Schiffe lassen sich mit ihren Modulen an Handelsstationen verkaufen; das letzte Schiff bleibt erhalten. Der Wiederverkaufswert ist vorläufig.

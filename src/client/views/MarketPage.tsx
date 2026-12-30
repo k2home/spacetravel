@@ -22,6 +22,7 @@ type Station = {
   id: string;
   name: string;
   systemName: string;
+  factionName: string;
   containerIds: string[];
   purchasePrices: Record<string, string>;
   offers: Offer[];
@@ -451,6 +452,9 @@ export function MarketPage() {
             return (
               <article className="market-station" key={station.id}>
                 <h2>{station.name}</h2>
+                <p>
+                  {t("Fraktion")}: <Link to="/factions">{t(station.factionName)}</Link>
+                </p>
                 <h3>{t("Deine Waren an dieser Station")}</h3>
                 {goods.length ? (
                   <ul>

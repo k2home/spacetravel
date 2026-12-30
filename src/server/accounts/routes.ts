@@ -15,6 +15,7 @@ import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
+import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
 import type { TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
@@ -157,6 +158,7 @@ export function registerAccountRoutes(
     shipyard?: ShipyardService;
     crafting?: CraftingService;
     missions?: MissionService;
+    factions?: FactionService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1099,6 +1101,18 @@ export function registerAccountRoutes(
         );
         await crafting.start({ playerId, ...input });
         send(context.response, 200, await crafting.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.factions) {
+    const factions = options.factions;
+    router.add(
+      "GET",
+      "/api/factions",
+      async ({ response, principal }) => {
+        send(response, 200, await factions.overview(principal!.subject));
       },
       [authenticated],
     );
