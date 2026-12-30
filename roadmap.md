@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können. **Überarbeiten:** Transport, Erkundung und Sammeln sind umgesetzt; gefährliche Einsätze und gemeinsame Ereignisse fehlen.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler. **Überarbeiten:** Reisen, Abbau, Herstellung, Basen und Fristen laufen offline weiter; NPCs, Märkte und Fraktionen entwickeln sich noch nicht.
-- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen und Auflösung sind umgesetzt; gemeinsame Schiffe und Projekte fehlen noch.
+- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen und Auflösung sind umgesetzt; gemeinsame Projekte fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen. **Überarbeiten:** Schiffe, Basen und Crews haben ausbaubare Lager; Lager in NPC-Stationen fehlen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos. **Überarbeiten:** Frachtverlust und Bergung sind umgesetzt; der vollständige Schiffsverlust fehlt.
@@ -1115,26 +1115,26 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Crew-Logos/Wappen aus einer festen Auswahl vorgefertigter Symbole auswählbar machen.
 - [x] Öffentliche Crew-Beschreibungen bereitstellen und ihre Bearbeitung anhand individueller Berechtigungen autorisieren.
 - Nicht vorgesehen: Crew-Archivierung als separater Zustand zwischen aktivem Betrieb und vollständiger Auflösung.
-- [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
-- [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
-- [ ] Crew-Schiffe als gemeinschaftlich verfügbaren Bestand verwalten; keine dauerhafte persönliche Zuweisung voraussetzen.
+- [x] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
+- [x] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
+- [x] Crew-Schiffe als gemeinschaftlich verfügbaren Bestand verwalten; keine dauerhafte persönliche Zuweisung voraussetzen.
 - [ ] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
-- [ ] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
+- [x] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [x] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
-- [ ] **Überarbeiten:** Einzelrechte für Personal, Kasse, Mitteilungen und Protokolle sind umgesetzt; Rechte für Schiffe, Lager, Gebäude und Forschung folgen mit diesen Funktionen.
+- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen und Protokolle sind umgesetzt; Rechte für Personal, Handel und Forschung folgen mit diesen Funktionen.
 - [x] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
 - [x] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
 - [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
 - [x] Zusätzliche Rollen bis zu einer ausdrücklichen Änderung oder einem Entzug dauerhaft bestehen lassen.
 - [x] Vollständige Rollen und Zuständigkeiten für alle Crew-Mitglieder sichtbar darstellen.
-- [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln. **Überarbeiten:** Rechte wirken bei jeder Aktion sofort, laufende Vorgänge enden wie begonnen; für Schiffe und Projekte steht das noch aus.
+- [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln. **Überarbeiten:** Rechte wirken bei jeder Aktion sofort, und Crew-Schiffe kehren beim Verlust des Rechts zurück; für Projekte steht das noch aus.
 - [x] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
 - [x] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
 - [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
-- [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern. **Überarbeiten:** Umgesetzt für Lager, Planeten und Basen; Schiffe fehlen.
-- [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
+- [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern. **Überarbeiten:** Umgesetzt für Lager, Planeten, Basen und Schiffe; Fracht an Bord eines Crew-Schiffs kann die steuernde Person noch auf eigene Rechnung verkaufen.
+- [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen. **Überarbeiten:** Gemeinsame Schiffe sind umgesetzt; gemeinsame Flotten fehlen.
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
-- [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
+- [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen. **Überarbeiten:** Reparaturen zahlt die Crew-Kasse, in die alle einzahlen können; eine Wiederherstellung gibt es noch nicht.
 - [x] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [x] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
 - [x] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
@@ -1181,7 +1181,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [x] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [x] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
-- [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen. **Überarbeiten:** Umgesetzt für Kasse, Lager und Basen; Schiffe und Flotten fehlen.
+- [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Basen und Schiffe; Flotten fehlen.
 - [x] Crew-Mitglieder und Einladungen verwalten.
 - [x] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
 - [x] Crew-Aufnahmen ohne zusätzliche, von der Crew festgelegte Zulassungsbedingungen ermöglichen.
@@ -1213,9 +1213,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] **Überarbeiten:** Bei dauerhaft deaktiviertem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. Eine Regel für gelöschte Konten fehlt noch, da es keine Kontolöschung gibt.
 - [x] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
-- [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Planeten und Basen; Schiffe und Projekte fehlen noch.
+- [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Planeten, Basen und Schiffe; Projekte fehlen noch.
 - [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
-- [ ] **Überarbeiten:** Planeten, Basen und Lagerbestände werden verkauft und der Erlös verteilt; gemeinsame Schiffe folgen, sobald es sie gibt.
+- [x] Planeten, Basen, Schiffe und Lagerbestände bei der Auflösung verkaufen und den Erlös verteilen.
 - [x] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
 - [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
 - [ ] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
@@ -1225,7 +1225,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
 - [x] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
 - [x] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
-- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager und Gebäude; die übrigen Bereiche folgen mit ihren Funktionen.
+- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager, Gebäude und Schiffe; die übrigen Bereiche folgen mit ihren Funktionen.
 - [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
 - [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
 - [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
@@ -1459,8 +1459,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 21 | Herstellung in eigenen Basen | 7 | Umgesetzt (PR 52) |
 | 22 | Aufgaben, Termine und Abstimmungen für Crews | 11 | Umgesetzt (PR 53) |
 | 23 | Roadmap abgeglichen, Dashboard aus der Roadmap erzeugt | 1 | Umgesetzt |
-| 24 | Gemeinsame Schiffe für Crews | 11 | Als Nächstes |
-| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Geplant |
+| 24 | Gemeinsame Schiffe für Crews | 11 | Umgesetzt (PR 55) |
+| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Als Nächstes |
 | 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Geplant |
 | 27 | Direkthandel, Shops und Lager an Stationen | 8 | Geplant |
 | 28 | Regionale Preise und NPC-Wirtschaft | 8 | Geplant |
@@ -1531,6 +1531,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Gemeinsame Schiffe für Crews:** Crews kaufen, reparieren und verkaufen Schiffe über die Kasse. Berechtigte Mitglieder übernehmen freie Schiffe und steuern sie wie eigene. Endet Mitgliedschaft oder Recht, kehrt das Schiff samt Fracht zurück, laufende Reisen gehen weiter. Bei der Auflösung wird es verkauft. Höchstzahl und der Umgang mit Fracht sind vorläufig; gemeinsame Flotten und der vollständige Verlust von Schiffen bleiben offen.
 - **2026-12-30 – Bearbeitungsstand abgeglichen:** Alle offenen Punkte wurden mit dem Code verglichen und als umgesetzt oder teilweise umgesetzt markiert. Abschnitt 24 führt jetzt die Arbeitspakete mit ihrem Stand. Das Implementation-Dashboard wird vollständig aus der Roadmap erzeugt und zeigt keine nur im Browser gespeicherten Häkchen mehr.
 - **2026-12-30 – Planung für Crews:** Crews haben einen gemeinsamen Kalender mit Zu- und Absagen und Erinnerungen; Bauten und Herstellung erscheinen dort automatisch. Aufgaben für andere gelten erst nach deren Zustimmung. Abstimmungen kennen wählbare Wahlberechtigte und drei Mehrheitsregeln, ihr Ergebnis ist eine Empfehlung. Die Leitung kann Rechte auf Zeit verleihen, ausgenommen Auszahlungen. Fristen und Obergrenzen sind vorläufig.
 - **2026-12-30 – Herstellung in Basen:** Ein neues Fabrikmodul stellt Waren aus dem Lager der Basis her, auch ohne Schiff vor Ort. Betriebskosten richten sich nach der Dauer. Bei Crew-Basen zahlt die Kasse, und das Recht für den Betrieb entscheidet. Module lassen sich abreißen, ihr Material ist verloren. Kosten und Zeiten sind vorläufig; Automatisierung und Produktionsketten bleiben offen.

@@ -236,6 +236,9 @@ export class CraftingService {
     const due = await this.sql<Array<{ id: string; player_id: string; ship_id: string }>>`
       SELECT id, player_id, ship_id FROM crafting_jobs
       WHERE status = 'running' AND finishes_at <= ${this.now().toISOString()}
+        -- Goods aboard a crew ship without a pilot wait for the next one.
+        AND NOT EXISTS (SELECT 1 FROM crew_ships crew_ship
+          WHERE crew_ship.ship_id = crafting_jobs.ship_id AND crew_ship.pilot_id IS NULL)
         ${playerId === undefined ? this.sql`` : this.sql`AND player_id = ${playerId}`}
       ORDER BY finishes_at, id`;
     for (const job of due) await this.deliver(job.id, job.player_id, job.ship_id);
@@ -246,7 +249,7 @@ export class CraftingService {
     if (!holdId) return;
     await this.sql.begin(async (tx) => {
       const [job] = await tx<JobRow[]>`SELECT * FROM crafting_jobs
-        WHERE id = ${id}::uuid AND status = 'running' FOR UPDATE`;
+        WHERE id = ${id}::uuid AND player_id = ${playerId} AND status = 'running' FOR UPDATE`;
       if (!job) return;
       const stored = await this.inventory.addFitting(tx, {
         containerId: holdId,
