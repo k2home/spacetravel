@@ -7,7 +7,10 @@ import { storageConfig, usedCargoUnits } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { sellBases } from "../bases/sale.js";
 import { reclaimShips, sellShips } from "./fleet.js";
+import { notifyCrew } from "./notices.js";
 import { clearStock } from "./salvage.js";
+import { developmentConfig, facilityLevel } from "./technology.js";
+import { cancelDevelopment } from "./windup.js";
 
 /** Rights are granted by ranks and additional roles. The leader always has all of them. */
 export const crewRights = [
@@ -26,6 +29,12 @@ export const crewRights = [
   "ships_trade",
   "calendar",
   "polls",
+  "research",
+  "staff_hire",
+  "staff_dismiss",
+  "staff_assign",
+  "projects_start",
+  "projects_tasks",
   "description",
   "announce",
   "pin",
@@ -55,6 +64,8 @@ export interface CrewPositionInput {
   readonly name: string;
   readonly rights: readonly string[];
   readonly dailyLimitMinorUnits: string;
+  /** What one member may spend on research within a day. */
+  readonly researchLimitMinorUnits?: string;
   readonly share: number;
 }
 
@@ -74,6 +85,7 @@ interface PositionRow {
   sort_order: number;
   rights: CrewRight[];
   daily_limit: string;
+  research_limit: string;
   share: number;
 }
 export interface CrewRow {
@@ -103,6 +115,7 @@ export interface CrewActor {
   readonly permanentRights: ReadonlySet<CrewRight>;
   readonly rankOrder: number;
   readonly dailyLimit: bigint;
+  readonly researchLimit: bigint;
 }
 
 export class CrewService {
@@ -143,9 +156,11 @@ export class CrewService {
         goods: string;
         bases: string;
         ships: string;
+        projects: string;
       }>
     >`SELECT *, goods_minor_units::text AS goods,
-        bases_minor_units::text AS bases, ships_minor_units::text AS ships FROM crew_settlements
+        bases_minor_units::text AS bases, ships_minor_units::text AS ships,
+        projects_minor_units::text AS projects FROM crew_settlements
       WHERE payouts @> ${JSON.stringify([{ playerId }])}::text::jsonb
       ORDER BY dissolved_at DESC LIMIT 5`;
     return {
@@ -166,6 +181,7 @@ export class CrewService {
         goodsMinorUnits: row.goods,
         basesMinorUnits: row.bases,
         shipsMinorUnits: row.ships,
+        projectsMinorUnits: row.projects,
         payouts: row.payouts as Array<{
           playerId: string;
           playerName: string;
@@ -461,8 +477,10 @@ export class CrewService {
     if (rights.some((right) => !(crewRights as readonly string[]).includes(right))) {
       throw new AppError("Unknown right", 400, "VALIDATION_FAILED");
     }
+    const researchLimit = input.researchLimitMinorUnits ?? "0";
     if (
       !/^\d{1,15}$/.test(input.dailyLimitMinorUnits) ||
+      !/^\d{1,15}$/.test(researchLimit) ||
       !Number.isInteger(input.share) ||
       input.share < 0 ||
       input.share > 100
@@ -475,7 +493,8 @@ export class CrewService {
       const limit = input.dailyLimitMinorUnits;
       if (id) {
         const updated = await tx`UPDATE crew_positions SET name = ${name},
-            rights = ${rights}::text[], daily_limit_minor_units = ${limit}, share = ${input.share}
+            rights = ${rights}::text[], daily_limit_minor_units = ${limit}, share = ${input.share},
+            research_limit_minor_units = ${researchLimit}
           WHERE id = ${id}::uuid AND crew_id = ${crewId}::uuid AND kind = ${kind} RETURNING id`;
         if (updated.length === 0) {
           throw new AppError("Rank or role not found", 404, "POSITION_NOT_FOUND");
@@ -487,9 +506,10 @@ export class CrewService {
         }
         const order = Math.max(-1, ...positions.map((entry) => entry.sort_order)) + 1;
         await tx`INSERT INTO crew_positions
-          (id, crew_id, kind, name, sort_order, rights, daily_limit_minor_units, share)
+          (id, crew_id, kind, name, sort_order, rights, daily_limit_minor_units, share,
+            research_limit_minor_units)
           VALUES (${randomUUID()}::uuid, ${crewId}::uuid, ${kind}, ${name}, ${order},
-            ${rights}::text[], ${limit}, ${input.share})`;
+            ${rights}::text[], ${limit}, ${input.share}, ${researchLimit})`;
       }
       await this.log(tx, crewId, "decision", "position.saved", actor.name, name);
     });
@@ -591,7 +611,7 @@ export class CrewService {
       const storage = await this.inventory.getWithin(tx, storageId, { type: "crew", id: crewId });
       const units = capacityUnits(storage);
       if (units !== fromUnits) return;
-      const next = nextExtension(units);
+      const next = nextExtension(units, await this.depotUnits(tx, crewId));
       if (!next) throw new AppError("The storage has its full size", 409, "STORAGE_LIMIT");
       await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now(),
           capacity_weight_grams = ${String(next.units * storageConfig.cargoUnitWeightGrams)},
@@ -614,10 +634,11 @@ export class CrewService {
       const members = await this.members(tx, crew.id);
       const positions = await this.positions(tx, crew.id);
       const storageId = await this.storageId(tx, crew.id);
+      const projects = await cancelDevelopment(tx, crew.id, this.now());
       const sale = await sellBases(tx, crew.id);
       const fleet = await sellShips(tx, crew.id, this.now());
       const goods = sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
-      const proceeds = sale.bases + fleet.ships + goods;
+      const proceeds = sale.bases + fleet.ships + goods + projects;
       // All accounts at once and in order, so parallel trades of members cannot deadlock.
       const accounts = await tx<
         Array<{ id: string; owner_type: string; owner_id: string; balance: string }>
@@ -661,9 +682,9 @@ export class CrewService {
       }
       await tx`INSERT INTO crew_settlements
         (id, crew_name, dissolved_at, goods_minor_units, bases_minor_units,
-          ships_minor_units, payouts)
+          ships_minor_units, projects_minor_units, payouts)
         VALUES (${crew.id}::uuid, ${crew.name}, ${this.now().toISOString()}, ${goods.toString()},
-          ${sale.bases.toString()}, ${fleet.ships.toString()},
+          ${sale.bases.toString()}, ${fleet.ships.toString()}, ${projects.toString()},
           ${JSON.stringify(
             members.map((member) => ({
               playerId: member.player_id,
@@ -711,15 +732,16 @@ export class CrewService {
   async pay(
     tx: TransactionSql,
     crewId: string,
-    playerId: string,
+    /** Empty for salaries, which nobody in particular pays. */
+    playerId: string | null,
     amountMinorUnits: string,
     key: string,
-    kind: "storage" | "base" | "ship",
+    kind: "storage" | "base" | "ship" | "research" | "staff" | "project",
   ): Promise<void> {
     const refund = amountMinorUnits.startsWith("-");
     const amount = amountMinorUnits.replace("-", "");
-    const accounts = await tx<Array<{ id: string; owner_type: string }>>`
-      SELECT id, owner_type FROM currency_accounts
+    const accounts = await tx<Array<{ id: string; owner_type: string; balance: string }>>`
+      SELECT id, owner_type, balance_minor_units::text AS balance FROM currency_accounts
       WHERE currency_code = ${tradeConfig.currency.code}
         AND ((owner_type = 'crew' AND owner_id = ${crewId})
           OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId}))`;
@@ -735,6 +757,17 @@ export class CrewService {
       (id, crew_id, player_id, amount_minor_units, created_at, kind)
       VALUES (${randomUUID()}::uuid, ${crewId}::uuid, ${playerId}::uuid,
         ${refund ? amount : "-" + amount}, ${this.now().toISOString()}, ${kind})`;
+    const { credits, share } = developmentConfig.highExpense;
+    const scale = 10 ** tradeConfig.currency.fractionDigits;
+    if (
+      !refund &&
+      playerId !== null &&
+      Number(amount) >= credits * scale &&
+      Number(amount) >= Number(crew.balance) * share
+    ) {
+      const subject = `${Math.round(Number(amount) / scale)} ${tradeConfig.currency.name}`;
+      await notifyCrew(tx, crewId, "crew.expense", subject, this.now());
+    }
   }
 
   async sweep(): Promise<void> {
@@ -763,14 +796,14 @@ export class CrewService {
         ? await tx<
             Array<{
               id: string;
-              player_name: string;
+              player_name: string | null;
               amount: string;
               created_at: Date | string;
               kind: string;
             }>
           >`SELECT entry.id, entry.kind, account.player_name, entry.amount_minor_units::text AS amount,
               entry.created_at
-            FROM crew_transactions entry JOIN accounts account ON account.id = entry.player_id
+            FROM crew_transactions entry LEFT JOIN accounts account ON account.id = entry.player_id
             WHERE entry.crew_id = ${crew.id}::uuid
             ORDER BY entry.created_at DESC LIMIT ${crewConfig.logSize}`
         : [];
@@ -837,7 +870,7 @@ export class CrewService {
         storage: {
           capacityUnits: units,
           usedUnits: usedCargoUnits(storage),
-          extension: nextExtension(units),
+          extension: nextExtension(units, await this.depotUnits(tx, crew.id)),
           stacks: storage.stacks,
           movements: movements.map((entry) => ({
             id: entry.id,
@@ -855,6 +888,7 @@ export class CrewService {
           name: position.name,
           rights: position.rights,
           dailyLimitMinorUnits: position.daily_limit,
+          researchLimitMinorUnits: position.research_limit,
           share: position.share,
         })),
         members: members.map((member) => {
@@ -932,12 +966,8 @@ export class CrewService {
           rights: new Set([...permanent, ...(deputy?.rights ?? [])]),
           permanentRights: new Set(permanent),
           rankOrder: rank.sort_order,
-          dailyLimit: held
-            .filter((entry) => entry.rights.includes("treasury_withdraw"))
-            .reduce((max, entry) => {
-              const limit = BigInt(entry.daily_limit);
-              return limit > max ? limit : max;
-            }, 0n),
+          dailyLimit: highest(held, "treasury_withdraw", "daily_limit"),
+          researchLimit: highest(held, "research", "research_limit"),
         }),
       };
     });
@@ -1123,6 +1153,10 @@ export class CrewService {
     });
   }
 
+  private async depotUnits(tx: TransactionSql, crewId: string): Promise<number> {
+    return (await facilityLevel(tx, crewId, "depot")) * developmentConfig.depotUnits;
+  }
+
   private async storageId(tx: TransactionSql, crewId: string): Promise<string> {
     const [container] = await tx<Array<{ id: string }>>`SELECT id FROM inventory_containers
       WHERE owner_type = 'crew' AND owner_id = ${crewId}`;
@@ -1143,7 +1177,8 @@ export class CrewService {
 
   private async positions(tx: TransactionSql, crewId: string): Promise<PositionRow[]> {
     return tx<PositionRow[]>`SELECT id, kind, name, sort_order, rights, share,
-        daily_limit_minor_units::text AS daily_limit
+        daily_limit_minor_units::text AS daily_limit,
+        research_limit_minor_units::text AS research_limit
       FROM crew_positions WHERE crew_id = ${crewId}::uuid ORDER BY sort_order, id`;
   }
 
@@ -1187,15 +1222,27 @@ export class CrewService {
 const capacityUnits = (storage: { readonly capacityWeightGrams: number }) =>
   Math.round(storage.capacityWeightGrams / storageConfig.cargoUnitWeightGrams);
 
-function nextExtension(units: number) {
+/** Space from projects neither makes extensions more expensive nor counts against the limit. */
+function nextExtension(units: number, depotUnits: number) {
   const { startUnits, stepUnits, maxUnits, stepCostMinorUnits } = crewConfig.storage;
-  if (units >= maxUnits) return null;
-  const step = Math.floor((units - startUnits) / stepUnits) + 1;
+  const own = units - depotUnits;
+  if (own >= maxUnits) return null;
+  const step = Math.floor((own - startUnits) / stepUnits) + 1;
   return {
-    units: Math.min(maxUnits, units + stepUnits),
+    units: Math.min(maxUnits, own + stepUnits) + depotUnits,
     costMinorUnits: String(step * stepCostMinorUnits),
   };
 }
+
+/** Of all ranks and roles that include the right, the most generous limit counts. */
+const highest = (
+  held: readonly PositionRow[],
+  right: CrewRight,
+  limit: "daily_limit" | "research_limit",
+): bigint =>
+  held
+    .filter((entry) => entry.rights.includes(right))
+    .reduce((max, entry) => (BigInt(entry[limit]) > max ? BigInt(entry[limit]) : max), 0n);
 
 /** Divides by weight. What cannot be divided goes to the leader, so nothing is lost. */
 export function shareOut(
@@ -1220,7 +1267,8 @@ function assertCovers(actor: CrewActor, position: PositionRow): void {
   const limit = position.rights.includes("treasury_withdraw") ? BigInt(position.daily_limit) : 0n;
   if (
     position.rights.some((right) => !actor.permanentRights.has(right)) ||
-    limit > actor.dailyLimit
+    limit > actor.dailyLimit ||
+    (position.rights.includes("research") && BigInt(position.research_limit) > actor.researchLimit)
   ) {
     throw forbidden();
   }

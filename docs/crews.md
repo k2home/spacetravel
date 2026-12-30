@@ -84,5 +84,6 @@ laufen über `POST /api/crew/<aktion>` und antworten mit dem neuen Stand: `found
 
 ## Noch nicht enthalten
 
-- Forschung, Personal und gemeinsame Projekte. Gemeinsame Standorte beschreibt [Planeten und Basen](bases.md),
-  gemeinsame Schiffe [Schiffe der Crew](crew-ships.md).
+- Gemeinsame Flotten, Expeditionen, Handel und Verteidigung. Gemeinsame Standorte beschreibt
+  [Planeten und Basen](bases.md), gemeinsame Schiffe [Schiffe der Crew](crew-ships.md), alles Weitere
+  [Forschung, Personal und Projekte](crew-development.md).

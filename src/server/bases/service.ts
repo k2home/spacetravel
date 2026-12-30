@@ -2,6 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { craftingConfig, recipes } from "../crafting/recipes.js";
 import type { CrewRight, CrewService } from "../crews/service.js";
+import {
+  developmentConfig,
+  quicker,
+  richer,
+  staffAt,
+  staffFactor,
+  technologyLevels,
+} from "../crews/technology.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService, InventoryStackView } from "../inventory/service.js";
@@ -106,6 +114,8 @@ export interface BaseView {
     readonly delivered: number;
     readonly finishesAt: string;
   }>;
+  /** Share of the usual time that the factories need. */
+  readonly jobDurationFactor: number;
   readonly production: {
     readonly itemName: string;
     readonly unitsPerHour: number;
@@ -228,6 +238,7 @@ export class BaseService {
         }),
       });
     }
+    const levels = await technologyLevels(this.sql, { type: "player", id: playerId });
     const cost = (value: BuildCost): CostView => ({
       creditsMinorUnits: minorUnits(value.credits),
       seconds: value.seconds,
@@ -237,6 +248,8 @@ export class BaseService {
         quantity,
       })),
     });
+    const build = (value: BuildCost) =>
+      cost({ ...value, seconds: quicker(value.seconds, levels.construction) });
     return {
       serverTime: this.now().toISOString(),
       currency: tradeConfig.currency,
@@ -244,23 +257,27 @@ export class BaseService {
       claimSeconds: baseConfig.claimSeconds,
       maxModules: baseConfig.maxModules,
       costs: {
-        surface: cost(baseCosts.surface),
-        orbital: cost(baseCosts.orbital),
-        storage: cost(moduleCosts.storage),
-        extractor: cost(moduleCosts.extractor),
-        factory: cost(moduleCosts.factory),
+        surface: build(baseCosts.surface),
+        orbital: build(baseCosts.orbital),
+        storage: build(moduleCosts.storage),
+        extractor: build(moduleCosts.extractor),
+        factory: build(moduleCosts.factory),
+        lab: build(moduleCosts.lab),
       },
       maxRuns: craftingConfig.maxRuns,
       /** Costs apply to one run. */
-      recipes: recipes.map((recipe) => ({
-        id: recipe.id,
-        itemName: names.get(recipe.itemId) ?? recipe.itemId,
-        output: recipe.output,
-        cost: {
-          ...cost({ credits: 0, materials: recipe.materials, seconds: recipe.seconds }),
-          creditsMinorUnits: jobCost(recipe.seconds, 1),
-        },
-      })),
+      recipes: recipes.map((recipe) => {
+        const seconds = quicker(recipe.seconds, levels.materials);
+        return {
+          id: recipe.id,
+          itemName: names.get(recipe.itemId) ?? recipe.itemId,
+          output: recipe.output,
+          cost: {
+            ...cost({ credits: 0, materials: recipe.materials, seconds }),
+            creditsMinorUnits: jobCost(seconds, 1),
+          },
+        };
+      }),
       crew: crew
         ? {
             name: crew.name,
@@ -362,7 +379,7 @@ export class BaseService {
       await this.assertPresent(tx, playerId, claim.system_id, input.shipId);
       const id = randomUUID();
       const startedAt = this.now();
-      const cost = baseCosts[site.kind];
+      const cost = await this.buildCost(tx, party, baseCosts[site.kind]);
       await tx`INSERT INTO bases (id, planet_id, site, site_kind, name, settled_at, created_at)
         VALUES (${id}::uuid, ${claim.planet_id}, ${site.id}, ${site.kind}, ${name},
           ${later(startedAt, cost.seconds)}, ${startedAt.toISOString()})`;
@@ -384,13 +401,16 @@ export class BaseService {
       readonly kind: string;
     },
   ): Promise<void> {
-    if (input.kind !== "storage" && input.kind !== "extractor" && input.kind !== "factory") {
+    if (input.kind === "core" || !Object.hasOwn(moduleCosts, input.kind)) {
       throw new AppError("Unknown module", 400, "VALIDATION_FAILED");
     }
-    const kind = input.kind;
+    const kind = input.kind as keyof typeof moduleCosts;
     await this.settle(playerId);
     const holdId = await this.hold(playerId, input.shipId);
     const type = await this.ownerType(input);
+    if (kind === "lab" && type !== "crew") {
+      throw new AppError("Only bases of a crew have laboratories", 409, "CREW_REQUIRED");
+    }
     await this.as(playerId, type, "bases_build", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
       const { base, claim } = await this.ownBase(tx, party, input.baseId);
@@ -407,7 +427,7 @@ export class BaseService {
         throw new AppError("The base has no room for more modules", 409, "MODULE_LIMIT");
       }
       await this.assertPresent(tx, playerId, claim.system_id, input.shipId);
-      const cost = moduleCosts[kind];
+      const cost = await this.buildCost(tx, party, moduleCosts[kind]);
       await this.construct(tx, party, holdId, input.baseId, input.id, kind, cost, this.now());
       await this.log(tx, party, "base.extended", base.name);
     });
@@ -431,6 +451,11 @@ export class BaseService {
       const jobs = await this.openJobs(tx, [baseId]);
       if (jobs.length > rest.filter((entry) => entry.kind === "factory").length) {
         throw new AppError("The factory is still working", 409, "BASE_BUSY");
+      }
+      const [research] = await tx<Array<{ count: number }>>`SELECT count(*)::int AS count
+        FROM crew_research WHERE base_id = ${baseId}::uuid AND NOT completed`;
+      if (research!.count > rest.filter((entry) => entry.kind === "lab").length) {
+        throw new AppError("The laboratory is still in use", 409, "BASE_BUSY");
       }
       const stock = await this.inventory.getWithin(tx, await this.container(tx, baseId), {
         type: "base",
@@ -498,13 +523,17 @@ export class BaseService {
           throw new AppError("The storage of the base lacks materials", 409, "INSUFFICIENT_ITEMS");
         }
       }
-      await this.charge(tx, party, jobCost(recipe.seconds, runs), `base-job:${id}:cost`);
+      const levels = await technologyLevels(tx, party);
+      const seconds = quicker(recipe.seconds, levels.materials);
+      const engineers = await staffAt(tx, "engineer", "base_id", [baseId]);
+      const factor = jobDurationFactor(levels.automation, engineers.get(baseId));
+      await this.charge(tx, party, jobCost(seconds, runs), `base-job:${id}:cost`);
       const startedAt = this.now();
       await tx`INSERT INTO base_jobs
         (id, base_id, recipe_id, item_id, runs, quantity, started_at, finishes_at)
         VALUES (${id}::uuid, ${baseId}::uuid, ${recipe.id}, ${recipe.itemId}, ${runs},
           ${recipe.output * runs}, ${startedAt.toISOString()},
-          ${later(startedAt, recipe.seconds * runs)})`;
+          ${later(startedAt, Math.ceil(seconds * runs * factor))})`;
       await this.log(tx, party, "base.produced", base.name);
     });
   }
@@ -718,12 +747,13 @@ export class BaseService {
     const wallet = accounts.find((account) => account.owner_type === claim.owner_type);
     if (!treasury || !wallet) throw new Error("Money accounts are missing");
     const { resource, unitsPerHour } = baseConfig.planets[claim.planet_type];
+    const { geology } = await technologyLevels(tx, { type: claim.owner_type, id: claim.owner_id });
     const from = new Date(base.settled_at);
     const result = produce({
       fromMs: from.getTime(),
       toMs: now.getTime(),
       extractorsReadyMs: extractors.map((module) => new Date(module.finishes_at).getTime()),
-      unitsPerHour,
+      unitsPerHour: richer(unitsPerHour, geology),
       hourlyCost: BigInt(minorUnits(baseConfig.extractorHourlyCredits)),
       balance: BigInt(wallet.balance),
     });
@@ -827,6 +857,13 @@ export class BaseService {
       this.sql,
       rows.map((row) => row.id),
     );
+    const levels = await technologyLevels(this.sql, { type: claim.owner_type, id: claim.owner_id });
+    const engineers = await staffAt(
+      this.sql,
+      "engineer",
+      "base_id",
+      rows.map((row) => row.id),
+    );
     const bases: BaseView[] = [];
     for (const row of rows) {
       const own = modules.filter((module) => module.base_id === row.id);
@@ -862,10 +899,12 @@ export class BaseService {
             delivered: job.delivered,
             finishesAt: iso(job.finishes_at),
           })),
+        jobDurationFactor: jobDurationFactor(levels.automation, engineers.get(row.id)),
         production: extractors.length
           ? {
               itemName: names.get(resource) ?? resource,
-              unitsPerHour: extractors.length * unitsPerHour,
+              unitsPerHour:
+                Math.round(richer(extractors.length * unitsPerHour, levels.geology) * 10) / 10,
               hourlyCostMinorUnits: minorUnits(
                 extractors.length * baseConfig.extractorHourlyCredits,
               ),
@@ -939,6 +978,11 @@ export class BaseService {
       }
       await action(tx, { type, id: actor.crew.id, playerId, playerName: actor.name });
     });
+  }
+
+  private async buildCost(tx: TransactionSql, party: Party, cost: BuildCost): Promise<BuildCost> {
+    const { construction } = await technologyLevels(tx, party);
+    return { ...cost, seconds: quicker(cost.seconds, construction) };
   }
 
   private async charge(
@@ -1054,6 +1098,9 @@ export function sitesOf(planetId: string, type: PlanetType): SiteView[] {
 /** Operating costs of a job, rounded up to the smallest unit of the currency. */
 const jobCost = (seconds: number, runs: number) =>
   String(Math.ceil((Number(minorUnits(baseConfig.factoryHourlyCredits)) * seconds * runs) / 3_600));
+
+const jobDurationFactor = (automation: number, engineers = 0): number =>
+  staffFactor(engineers) / (1 + automation * developmentConfig.technologyBonus);
 
 function capacityUnits(completed: readonly ModuleRow[]): number {
   if (!completed.some((module) => module.kind === "core")) return 0;

@@ -6,6 +6,7 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import type { ModuleKind } from "../views/basesModel.js";
+import { useDevelopmentLabels } from "../views/developmentModel.js";
 import { useIncidentTitles, type IncidentKind } from "../views/incidentsModel.js";
 import { formatMoney } from "../views/marketModel.js";
 
@@ -40,7 +41,13 @@ type PlanningNotification = {
     | "crew.event"
     | "crew.poll"
     | "crew.deputy"
-    | "crew.ship";
+    | "crew.ship"
+    | "crew.research"
+    | "crew.project"
+    | "crew.project.task"
+    | "crew.staff.resting"
+    | "crew.finance"
+    | "crew.expense";
   crewName: string;
   subject: string;
 };
@@ -107,6 +114,7 @@ function NotificationText({ notification }: { notification: Notification }) {
   const t = useTranslation();
   const { language } = usePreferences();
   const incidentTitle = useIncidentTitles();
+  const development = useDevelopmentLabels();
   if ("stationName" in notification) {
     return (
       <>
@@ -129,12 +137,18 @@ function NotificationText({ notification }: { notification: Notification }) {
       "crew.poll": t("Neue Abstimmung"),
       "crew.deputy": t("Vorübergehende Stellvertretung übernommen"),
       "crew.ship": t("Crew-Schiff zurückgeholt"),
+      "crew.research": t("Forschung der Crew abgeschlossen"),
+      "crew.project": t("Projekt der Crew abgeschlossen"),
+      "crew.project.task": t("Aufgabe in einem Crew-Projekt für dich"),
+      "crew.staff.resting": t("Crew-Personal ruht, weil Geld fehlt"),
+      "crew.finance": t("Crew-Kasse reicht keinen Tag mehr"),
+      "crew.expense": t("Hohe Ausgabe der Crew"),
     };
     return (
       <>
         <strong>{titles[notification.type]}</strong>
         <p>
-          {notification.subject ? `${notification.subject} · ` : ""}
+          {notification.subject ? `${development.subject(notification.subject)} · ` : ""}
           {notification.crewName}
         </p>
       </>
@@ -295,6 +309,7 @@ function NotificationText({ notification }: { notification: Notification }) {
       storage: t("Lagermodul"),
       extractor: t("Förderanlage"),
       factory: t("Fabrik"),
+      lab: t("Labor"),
     };
     return (
       <>

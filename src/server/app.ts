@@ -21,6 +21,8 @@ import { travelConfig, type TravelService } from "./navigation/travel.js";
 import { baseConfig } from "./bases/rules.js";
 import type { BaseService } from "./bases/service.js";
 import { crewShipConfig, type CrewShipService } from "./crews/ships.js";
+import type { CrewDevelopmentService } from "./crews/development.js";
+import { developmentConfig } from "./crews/technology.js";
 import { planningConfig, type CrewPlanningService } from "./crews/planning.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
 import { socialConfig, type SocialService } from "./social/service.js";
@@ -219,6 +221,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           crewShipConfig.sweepMs,
           { name: "crew-ships", run: () => crewShips.settle() },
+          jobs,
+        );
+        const development = modules.resolve<CrewDevelopmentService>("crews.development");
+        scheduler.schedule(
+          developmentConfig.sweepMs,
+          { name: "crew-development", run: () => development.settle() },
           jobs,
         );
         const planning = modules.resolve<CrewPlanningService>("crews.planning");

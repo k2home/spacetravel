@@ -909,6 +909,9 @@ export const crews = pgTable("crews", {
     .notNull()
     .references(() => accounts.id),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  payrollAt: timestamp("payroll_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  staffResting: boolean("staff_resting").notNull().default(false),
+  financeWarned: boolean("finance_warned").notNull().default(false),
 });
 
 export const crewPositions = pgTable("crew_positions", {
@@ -921,6 +924,9 @@ export const crewPositions = pgTable("crew_positions", {
   sortOrder: integer("sort_order").notNull(),
   rights: text("rights").array().notNull().default([]),
   dailyLimitMinorUnits: bigint("daily_limit_minor_units", { mode: "bigint" }).notNull(),
+  researchLimitMinorUnits: bigint("research_limit_minor_units", { mode: "bigint" })
+    .notNull()
+    .default(0n),
   share: integer("share").notNull().default(1),
 });
 
@@ -992,9 +998,7 @@ export const crewTransactions = pgTable("crew_transactions", {
   crewId: uuid("crew_id")
     .notNull()
     .references(() => crews.id, { onDelete: "cascade" }),
-  playerId: uuid("player_id")
-    .notNull()
-    .references(() => accounts.id, { onDelete: "cascade" }),
+  playerId: uuid("player_id").references(() => accounts.id, { onDelete: "cascade" }),
   amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
   kind: text("kind").notNull().default("cash"),
@@ -1020,6 +1024,7 @@ export const crewSettlements = pgTable("crew_settlements", {
   goodsMinorUnits: bigint("goods_minor_units", { mode: "bigint" }).notNull().default(0n),
   basesMinorUnits: bigint("bases_minor_units", { mode: "bigint" }).notNull().default(0n),
   shipsMinorUnits: bigint("ships_minor_units", { mode: "bigint" }).notNull().default(0n),
+  projectsMinorUnits: bigint("projects_minor_units", { mode: "bigint" }).notNull().default(0n),
 });
 
 export const crewTasks = pgTable("crew_tasks", {
@@ -1035,6 +1040,63 @@ export const crewTasks = pgTable("crew_tasks", {
   reminded: boolean("reminded").notNull().default(false),
   status: text("status").notNull(),
   changedAt: timestamp("changed_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const crewResearch = pgTable("crew_research", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  technology: text("technology").notNull(),
+  level: integer("level").notNull(),
+  baseId: uuid("base_id").references(() => bases.id, { onDelete: "set null" }),
+  costMinorUnits: bigint("cost_minor_units", { mode: "bigint" }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
+  completed: boolean("completed").notNull().default(false),
+});
+
+export const crewProjects = pgTable("crew_projects", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  level: integer("level").notNull(),
+  managerId: uuid("manager_id"),
+  costMinorUnits: bigint("cost_minor_units", { mode: "bigint" }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }),
+  finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }),
+  completed: boolean("completed").notNull().default(false),
+});
+
+export const crewProjectTasks = pgTable(
+  "crew_project_tasks",
+  {
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => crewProjects.id, { onDelete: "cascade" }),
+    crewId: uuid("crew_id").notNull(),
+    itemId: text("item_id").notNull(),
+    required: integer("required").notNull(),
+    delivered: integer("delivered").notNull().default(0),
+    assigneeId: uuid("assignee_id"),
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.itemId] })],
+);
+
+export const crewStaff = pgTable("crew_staff", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  name: text("name").notNull(),
+  hiredAt: timestamp("hired_at", { withTimezone: true, mode: "date" }).notNull(),
+  baseId: uuid("base_id").references(() => bases.id, { onDelete: "set null" }),
+  shipId: text("ship_id").references(() => crewShips.shipId, { onDelete: "set null" }),
+  projectId: uuid("project_id").references(() => crewProjects.id, { onDelete: "set null" }),
 });
 
 export const crewEvents = pgTable("crew_events", {
@@ -1190,6 +1252,10 @@ export const schema = {
   crewLog,
   crewSettlements,
   crewTasks,
+  crewResearch,
+  crewProjects,
+  crewProjectTasks,
+  crewStaff,
   crewEvents,
   crewEventAnswers,
   crewPolls,

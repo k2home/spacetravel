@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { richer, technologyLevels } from "../crews/technology.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
@@ -108,6 +109,7 @@ export class MiningService {
     await this.settle(playerId);
     const { ships } = await this.ships.overview(playerId);
     const located = await this.travel.overview(playerId);
+    const { mining } = await technologyLevels(this.sql, { type: "player", id: playerId });
     const operations = await this.sql<OperationRow[]>`SELECT DISTINCT ON (ship_id) *
       FROM mining_operations WHERE player_id = ${playerId}
       ORDER BY ship_id, (status = 'running') DESC, started_at DESC`;
@@ -122,7 +124,7 @@ export class MiningService {
           systemName: position.location.name,
           inTransit: position.trip !== null,
           operation: operation ? toView(operation) : null,
-          deposits: position.trip ? [] : await this.deposits(position.location, ship),
+          deposits: position.trip ? [] : await this.deposits(position.location, ship, mining),
         };
       }),
     );
@@ -144,6 +146,7 @@ export class MiningService {
     // Provides positions and completes due trips before the ship is locked.
     await this.travel.overview(playerId);
     const now = this.now().toISOString();
+    const { mining } = await technologyLevels(this.sql, { type: "player", id: playerId });
     await this.sql.begin(async (tx) => {
       // Journeys lock the same row, so a ship can never travel and mine at once.
       const [player] = await tx<Array<{ state: { ships: ManagedShip[] } }>>`
@@ -194,7 +197,7 @@ export class MiningService {
         (id, idempotency_key, player_id, ship_id, planet_id, resource_id, units_per_hour,
          capacity, regeneration_per_hour, started_at, settled_at)
         VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${playerId}, ${shipId}, ${planetId},
-          ${resourceId}, ${deposit.resource.unitsPerHour}, ${deposit.capacity},
+          ${resourceId}, ${richer(deposit.resource.unitsPerHour, mining)}, ${deposit.capacity},
           ${deposit.regenerationPerHour}, ${now}, ${now})`;
     });
   }
@@ -314,7 +317,11 @@ export class MiningService {
     return system ? systemDeposits(system, sector.galacticRegion) : [];
   }
 
-  private async deposits(location: SystemLocation, ship: ManagedShip): Promise<DepositView[]> {
+  private async deposits(
+    location: SystemLocation,
+    ship: ManagedShip,
+    level: number,
+  ): Promise<DepositView[]> {
     const deposits = this.generatedDeposits(location);
     const planetIds = [...new Set(deposits.map((deposit) => deposit.planetId))];
     const used = await this.sql<DepositRow[]>`SELECT * FROM resource_deposits
@@ -335,7 +342,7 @@ export class MiningService {
           row ? regenerated(row.available, deposit, now - time(row.updated_at)) : deposit.capacity,
         ),
         capacity: deposit.capacity,
-        unitsPerHour: deposit.resource.unitsPerHour,
+        unitsPerHour: Math.round(richer(deposit.resource.unitsPerHour, level) * 10) / 10,
         requiredModule: deposit.resource.moduleId,
         moduleInstalled: hasModule(ship, deposit.resource.moduleId),
       };
