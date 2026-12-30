@@ -509,6 +509,12 @@ export function GalaxyPage() {
                     <li key={location.id}>{t(location.type)}</li>
                   ))}
                 </ul>
+                <Link
+                  className="text-link system-detail-link"
+                  to={`/system?x=${sector.coordinates.x}&y=${sector.coordinates.y}&z=${sector.coordinates.z}&systemId=${selected.id}`}
+                >
+                  {t("Systemansicht öffnen")}
+                </Link>
                 <div className="discovery-status">
                   {discovery ? (
                     <>
