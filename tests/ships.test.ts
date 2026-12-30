@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+Z import { describe, expect, it } from "vitest";
 import { AppError } from "../src/server/errors.js";
 import { PersonalShipService, type PlayerStateStore } from "../src/server/ships/service.js";
 
@@ -68,7 +68,10 @@ describe("personal ship service", () => {
 describe("multi-ship and fleet management", () => {
   it("initializes the starter ship safely when requests race", async () => {
     const service = new PersonalShipService(memoryStore());
-    const [first, second] = await Promise.all([service.get("player-race"), service.get("player-race")]);
+    const [first, second] = await Promise.all([
+      service.get("player-race"),
+      service.get("player-race"),
+    ]);
     expect(first.id).toBe(second.id);
     expect((await service.overview("player-race")).ships).toHaveLength(1);
   });
