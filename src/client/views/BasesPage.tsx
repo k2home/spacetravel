@@ -6,6 +6,7 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import {
+  costOfRuns,
   missingFor,
   type Base,
   type Bases,
@@ -83,6 +84,107 @@ function BuildButton({
   );
 }
 
+/** Recipes for the factories of a base. Materials and goods stay in its storage. */
+function Factories({
+  base,
+  planet,
+  data,
+  now,
+  run,
+}: {
+  base: Base;
+  planet: OwnPlanet;
+  data: Bases;
+  now: number;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const money = useMoney(data);
+  const [recipeId, setRecipeId] = useState(data.recipes[0]!.id);
+  const [requested, setRequested] = useState(1);
+  const pending = useRef<{ request: string; id: string } | null>(null);
+  const factories = base.modules.filter((entry) => entry.kind === "factory" && entry.completed);
+  if (factories.length === 0) return null;
+  const recipe = data.recipes.find((entry) => entry.id === recipeId) ?? data.recipes[0]!;
+  const runs = Math.min(Math.max(1, Math.trunc(requested)), data.maxRuns);
+  const cost = costOfRuns(recipe.cost, runs);
+  const missing = missingFor(cost, base.stacks, planet.balanceMinorUnits);
+  async function start() {
+    const body = { baseId: base.id, recipeId: recipe.id, runs };
+    const request = JSON.stringify(body);
+    // The same request keeps its id until the server has confirmed it.
+    if (pending.current?.request !== request)
+      pending.current = { request, id: crypto.randomUUID() };
+    const done = await run(
+      "produce",
+      { ...body, id: pending.current.id },
+      t("Herstellung begonnen."),
+    );
+    if (done) pending.current = null;
+  }
+  return (
+    <>
+      {base.jobs.map((job) => (
+        <p key={job.id} role="status">
+          {t("Fabrik")}: {job.quantity} × {t(job.itemName)},{" "}
+          {Date.parse(job.finishesAt) > now
+            ? `${t("noch")} ${formatDuration((Date.parse(job.finishesAt) - now) / 1_000)}`
+            : t("fertig, sobald im Lager Platz ist")}
+        </p>
+      ))}
+      {!planet.rights.operate ? null : base.jobs.length >= factories.length ? null : (
+        <details>
+          <summary>{t("Waren herstellen")}</summary>
+          <form
+            className="crew-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void start();
+            }}
+          >
+            <label>
+              {t("Rezept")}
+              <select value={recipe.id} onChange={(event) => setRecipeId(event.target.value)}>
+                {data.recipes.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.output} × {t(entry.itemName)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Durchläufe")}
+              <input
+                type="number"
+                min={1}
+                max={data.maxRuns}
+                value={runs}
+                onChange={(event) => setRequested(event.target.valueAsNumber || 1)}
+              />
+            </label>
+            <button type="submit" disabled={missing.money || missing.materials.length > 0}>
+              {t("Herstellen")}
+            </button>
+          </form>
+          <small>
+            {cost.materials.map((entry) => `${entry.quantity} × ${t(entry.name)}`).join(", ")},{" "}
+            {money(cost.creditsMinorUnits)}, {formatDuration(cost.seconds)}
+            {missing.materials.length ? (
+              <>
+                {" · "}
+                {t("Im Lager fehlen")}:{" "}
+                {missing.materials
+                  .map((entry) => `${entry.quantity} × ${t(entry.name)}`)
+                  .join(", ")}
+              </>
+            ) : null}
+          </small>
+        </details>
+      )}
+    </>
+  );
+}
+
 function BaseCard({
   base,
   planet,
@@ -106,15 +208,17 @@ function BaseCard({
     core: t("Basis"),
     storage: t("Lagermodul"),
     extractor: t("Förderanlage"),
+    factory: t("Fabrik"),
   };
   const construction = base.modules.find((module) => !module.completed);
   const extensions = base.modules.filter((module) => module.kind !== "core");
+  const demolishable = extensions.filter((module) => module.completed);
   const ready = base.modules.some((module) => module.kind === "core" && module.completed);
   const near = data.containers.filter((container) => container.systemId === planet.systemId);
   const label = (container: Container) => container.name ?? t("Persönliches Inventar");
   const line = (stack: Container["stacks"][number]) => `${stack.quantity} × ${t(stack.name)}`;
   const goods: Run = (action, body, success) => run(action, { ...body, baseId: base.id }, success);
-  async function extend(kind: "storage" | "extractor", shipId: string) {
+  async function extend(kind: "storage" | "extractor" | "factory", shipId: string) {
     // The same request keeps its id until the server has confirmed it.
     if (pending.current?.kind !== kind) pending.current = { kind, id: crypto.randomUUID() };
     const body = { id: pending.current.id, baseId: base.id, shipId, kind };
@@ -163,6 +267,7 @@ function BaseCard({
               {base.operating ? null : <> {t("Die Förderung ruht und kostet nichts.")}</>}
             </p>
           ) : null}
+          <Factories base={base} planet={planet} data={data} now={now} run={run} />
           {base.stacks.length ? (
             <ul>
               {base.stacks.map((stack) => (
@@ -230,6 +335,15 @@ function BaseCard({
                     disabled={construction !== undefined}
                     onBuild={(shipId) => void extend("extractor", shipId)}
                   />
+                  <BuildButton
+                    label={t("Fabrik bauen")}
+                    cost={data.costs.factory}
+                    ship={ship}
+                    planet={planet}
+                    data={data}
+                    disabled={construction !== undefined}
+                    onBuild={(shipId) => void extend("factory", shipId)}
+                  />
                 </>
               ) : (
                 <p>{t("Diese Basis ist voll ausgebaut.")}</p>
@@ -253,6 +367,31 @@ function BaseCard({
                   {t("Umbenennen")}
                 </button>
               </form>
+              {demolishable.length ? (
+                <details>
+                  <summary>{t("Module abreißen")}</summary>
+                  <p>{t("Das Material geht verloren.")}</p>
+                  <ul>
+                    {demolishable.map((module) => (
+                      <li key={module.id}>
+                        <span>{moduleNames[module.kind]}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void run(
+                              "demolish",
+                              { baseId: base.id, moduleId: module.id },
+                              t("Modul abgerissen."),
+                            )
+                          }
+                        >
+                          {t("Abreißen")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
             </details>
           ) : null}
         </>
@@ -477,6 +616,7 @@ export function BasesPage() {
           .filter((module) => !module.completed)
           .map((module) => Date.parse(module.finishesAt)),
       ),
+      ...planet.bases.flatMap((base) => base.jobs.map((job) => Date.parse(job.finishesAt))),
     ]);
     const wait = Math.min(...ends) - Date.parse(data.serverTime) + 500;
     const timer = Number.isFinite(wait)

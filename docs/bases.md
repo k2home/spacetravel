@@ -25,6 +25,10 @@ Jeder Spieler hat höchstens eine Reservierung gleichzeitig, damit niemand Plane
 | Kernmodul    | kleines Lager                                   |
 | Lagermodul   | mehr Kapazität                                  |
 | Förderanlage | fördert stündlich den Rohstoff des Planetentyps |
+| Fabrik       | stellt Waren aus dem Lager der Basis her        |
+
+Fertige Module außer dem Kernmodul lassen sich abreißen. Ihr Material ist verloren. Ein Lagermodul bleibt, solange
+sein Platz gebraucht wird, eine Fabrik, solange sie arbeitet.
 
 ## Betrieb
 
@@ -36,17 +40,24 @@ jedem Fall erhalten. Spieler können die Förderung auch selbst anhalten.
 Waren lassen sich nur ein- und ausladen, wenn ein Schiff im System steht. Die allgemeine Inventar-API lehnt
 Zugriffe auf Basislager ab.
 
+## Herstellung
+
+Eine Fabrik nutzt dieselben Rezepte wie eine Station (siehe [Herstellung](crafting.md)). Material kommt aus dem
+Lager der Basis, fertige Waren gehen dorthin zurück. Ein Schiff muss nicht vor Ort sein. Jede Fabrik bearbeitet
+einen Auftrag. Die Betriebskosten richten sich nach der Dauer und werden beim Start bezahlt. Ist das Lager voll,
+wartet der Rest, bis Platz ist.
+
 ## Basen einer Crew
 
 Mitglieder mit dem Recht `bases_build` beanspruchen Planeten für die Crew und bauen dort. Die Crew-Kasse bezahlt
 Gebühr, Bau und Betrieb. Besitzbake und Material kommen aus dem Schiff des Mitglieds und gehen an die Crew über.
 
-| Recht           | Erlaubt                                    |
-| --------------- | ------------------------------------------ |
-| `bases_build`   | beanspruchen, bauen, ausbauen, umbenennen  |
-| `bases_operate` | Förderung anhalten und fortsetzen          |
-| `storage_goods` | Waren ein- und ausladen, wie im Crew-Lager |
-| `storage_log`   | Lagerbewegungen sehen, auch die der Basen  |
+| Recht           | Erlaubt                                             |
+| --------------- | --------------------------------------------------- |
+| `bases_build`   | beanspruchen, bauen, ausbauen, abreißen, umbenennen |
+| `bases_operate` | Förderung steuern, Waren herstellen                 |
+| `storage_goods` | Waren ein- und ausladen, wie im Crew-Lager          |
+| `storage_log`   | Lagerbewegungen sehen, auch die der Basen           |
 
 Alle Mitglieder sehen Standorte, Bestand und Betriebskosten und erhalten die Mitteilungen. Austritt und
 Ausschluss ändern nichts am Besitz. Eine Crew hat ebenfalls höchstens eine Reservierung gleichzeitig, unabhängig
@@ -54,17 +65,18 @@ von denen ihrer Mitglieder.
 
 Bei der Auflösung verkauft das Spiel alle Planeten und Basen unter ihrem Aufwand, dazu die eingelagerten Waren.
 Der Erlös wird mit der Kasse verteilt, die Planeten sind wieder frei. Offene Reservierungen erstatten die volle
-Gebühr. Die Bewertung steht in `src/server/bases/sale.ts`.
+Gebühr, laufende Aufträge der Fabriken den Wert ihres Materials. Die Bewertung steht in `src/server/bases/sale.ts`.
 
 ## Schnittstellen
 
-| Route                               | Zweck                                                   |
-| ----------------------------------- | ------------------------------------------------------- |
-| `GET /api/bases`                    | eigene Planeten und Basen, Planeten in der Nähe, Kosten |
-| `POST /api/bases/claim`             | Planet reservieren, mit `forCrew` für die Crew          |
-| `POST /api/bases/build`, `extend`   | Basis oder Modul bauen                                  |
-| `POST /api/bases/operate`, `rename` | Förderung schalten, Basis umbenennen                    |
-| `POST /api/bases/store`, `take`     | Waren ein- und ausladen                                 |
+| Route                                 | Zweck                                                   |
+| ------------------------------------- | ------------------------------------------------------- |
+| `GET /api/bases`                      | eigene Planeten und Basen, Planeten in der Nähe, Kosten |
+| `POST /api/bases/claim`               | Planet reservieren, mit `forCrew` für die Crew          |
+| `POST /api/bases/build`, `extend`     | Basis oder Modul bauen                                  |
+| `POST /api/bases/operate`, `rename`   | Förderung schalten, Basis umbenennen                    |
+| `POST /api/bases/produce`, `demolish` | Waren herstellen, Modul abreißen                        |
+| `POST /api/bases/store`, `take`       | Waren ein- und ausladen                                 |
 
 ## Konsistenz
 
@@ -76,5 +88,5 @@ Gebühr. Die Bewertung steht in `src/server/bases/sale.ts`.
 ## Offen
 
 - Monde, da die Galaxie noch keine erzeugt.
-- Herstellung, Handel und Verteidigung in Basen, Abriss und Übertragung.
+- Handel und Verteidigung in Basen, Abriss ganzer Basen und Übertragung.
 - Laufende Betriebskosten erscheinen auf der Seite der Basen, aber nicht einzeln im Kassenbuch der Crew.

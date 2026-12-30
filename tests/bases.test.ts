@@ -8,6 +8,7 @@ import { baseConfig, baseCosts, moduleCosts, produce } from "../src/server/bases
 import { buildValue } from "../src/server/bases/sale.js";
 import { BaseService, sitesOf } from "../src/server/bases/service.js";
 import { recipes } from "../src/server/crafting/recipes.js";
+import { salvagePrice } from "../src/server/crews/salvage.js";
 import { CrewService } from "../src/server/crews/service.js";
 import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
@@ -19,7 +20,7 @@ import { mineableResources } from "../src/server/resources/deposits.js";
 import type { PersonalShipService } from "../src/server/ships/service.js";
 import type { StarSystem } from "../src/server/world/generator.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
-import { missingFor } from "../src/client/views/basesModel.js";
+import { costOfRuns, missingFor } from "../src/client/views/basesModel.js";
 
 const hour = 3_600_000;
 
@@ -94,6 +95,11 @@ describe("base rules", () => {
     expect(missingFor(cost, hold, "499")).toEqual({
       materials: [{ name: "A", quantity: 2 }],
       money: true,
+    });
+    expect(costOfRuns(cost, 3)).toEqual({
+      creditsMinorUnits: "1500",
+      seconds: 3,
+      materials: [{ itemId: "a", name: "A", quantity: 15 }],
     });
   });
 });
@@ -459,6 +465,138 @@ describe.skipIf(!databaseUrl)("bases", () => {
     expect(await balance(playerId)).toBe(rest);
   });
 
+  /** Puts goods straight into the storage of a base. */
+  async function stock(baseId: string, itemId: string, quantity: number) {
+    await sql`INSERT INTO inventory_stacks
+      (id, container_id, item_id, definition_version, quantity, attributes)
+      SELECT gen_random_uuid(), id, ${itemId}, 1, ${quantity}, '{}'::jsonb
+      FROM inventory_containers WHERE owner_type = 'base' AND owner_id = ${baseId}`;
+  }
+  async function extendWith(
+    owner: { playerId: string; shipId: string; baseId: string },
+    kind: "storage" | "factory",
+  ) {
+    const { playerId, shipId, baseId } = owner;
+    await give(playerId, moduleCosts[kind].materials);
+    await bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind });
+    pass(moduleCosts[kind].seconds);
+    await bases.settle(playerId);
+  }
+
+  it("make goods from their own storage without a ship on site", async () => {
+    const owner = await withBase(nextSystem(rocky));
+    const { playerId, baseId } = owner;
+    const recipe = recipes.find((entry) => entry.id === "metal-plate")!;
+    const job = () => ({ id: randomUUID(), baseId, recipeId: recipe.id, runs: 3 });
+    await stock(baseId, "resource.iron-ore", 40);
+    await expect(bases.produce(playerId, job())).rejects.toMatchObject({
+      code: "MODULE_REQUIRED",
+    });
+    await extendWith(owner, "factory");
+    await moveTo(playerId, nextSystem());
+    const before = await balance(playerId);
+    const first = job();
+    await Promise.all([bases.produce(playerId, first), bases.produce(playerId, first)]);
+    await expect(bases.produce(playerId, job())).rejects.toMatchObject({ code: "BASE_BUSY" });
+    const base = await only(playerId);
+    expect(base.jobs).toMatchObject([{ quantity: 3, delivered: 0 }]);
+    expect(base.stacks).toMatchObject([{ itemId: "resource.iron-ore", quantity: 25 }]);
+    const fee = BigInt(
+      Math.ceil((baseConfig.factoryHourlyCredits * 100 * recipe.seconds * 3) / 3_600),
+    );
+    expect(before - (await balance(playerId))).toBe(fee);
+    const factory = base.modules.find((module) => module.kind === "factory")!;
+    await expect(bases.demolish(playerId, baseId, factory.id)).rejects.toMatchObject({
+      code: "BASE_BUSY",
+    });
+
+    pass(recipe.seconds * 3);
+    await Promise.all([bases.settle(), bases.settle(playerId)]);
+    const done = await only(playerId);
+    expect(done.jobs).toEqual([]);
+    expect(done.stacks.find((entry) => entry.itemId === recipe.itemId)!.quantity).toBe(3);
+    const { notifications } = await galaxy.getNotificationFeed(playerId, 3);
+    expect(notifications[0]).toMatchObject({
+      type: "production.finished",
+      baseName: "Neu Hafen",
+      quantity: 3,
+    });
+    await bases.produce(playerId, first);
+    expect((await only(playerId)).jobs).toEqual([]);
+
+    await expect(
+      bases.produce(playerId, { ...job(), recipeId: "titanium-alloy" }),
+    ).rejects.toMatchObject({ code: "INSUFFICIENT_ITEMS" });
+    await setBalance(playerId, 0);
+    await expect(bases.produce(playerId, job())).rejects.toMatchObject({
+      code: "INSUFFICIENT_FUNDS",
+    });
+    expect(
+      (await only(playerId)).stacks.find((entry) => entry.itemId === "resource.iron-ore")!.quantity,
+    ).toBe(25);
+    const stranger = await pilotAt(nextSystem());
+    await expect(bases.produce(stranger.playerId, job())).rejects.toMatchObject({
+      code: "BASE_NOT_FOUND",
+    });
+    await expect(bases.demolish(stranger.playerId, baseId, factory.id)).rejects.toMatchObject({
+      code: "BASE_NOT_FOUND",
+    });
+  });
+
+  it("keep finished goods until the storage has room", async () => {
+    const owner = await withBase(nextSystem(rocky));
+    const { playerId, baseId } = owner;
+    await extendWith(owner, "factory");
+    await stock(baseId, "resource.iron-ore", 15);
+    // A single factory takes one of several simultaneous jobs.
+    const results = await Promise.allSettled(
+      [1, 2, 3].map(() =>
+        bases.produce(playerId, { id: randomUUID(), baseId, recipeId: "metal-plate", runs: 1 }),
+      ),
+    );
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    await sql`DELETE FROM inventory_stacks WHERE item_id = 'resource.iron-ore' AND container_id =
+      (SELECT id FROM inventory_containers WHERE owner_type = 'base' AND owner_id = ${baseId})`;
+    const { capacityUnits } = await only(playerId);
+    // Beacons weigh exactly one cargo unit each.
+    await stock(baseId, baseConfig.beaconItemId, capacityUnits);
+    pass(3_600);
+    expect((await only(playerId)).jobs).toMatchObject([{ delivered: 0 }]);
+    await sql`UPDATE inventory_stacks SET quantity = quantity - 1
+      WHERE item_id = ${baseConfig.beaconItemId} AND container_id =
+        (SELECT id FROM inventory_containers WHERE owner_type = 'base' AND owner_id = ${baseId})`;
+    const base = await only(playerId);
+    expect(base.jobs).toEqual([]);
+    expect(base.stacks.some((entry) => entry.itemId === "component.metal-plate")).toBe(true);
+  });
+
+  it("lose a module only if the storage still holds everything", async () => {
+    const owner = await withBase(nextSystem(rocky));
+    const { playerId, baseId } = owner;
+    await extendWith(owner, "storage");
+    const { modules } = await only(playerId);
+    const [core, storageModule] = ["core", "storage"].map(
+      (kind) => modules.find((module) => module.kind === kind)!.id,
+    ) as [string, string];
+    await expect(bases.demolish(playerId, baseId, core)).rejects.toMatchObject({
+      code: "MODULE_REQUIRED",
+    });
+    await stock(baseId, baseConfig.beaconItemId, baseConfig.coreStorageUnits + 1);
+    await expect(bases.demolish(playerId, baseId, storageModule)).rejects.toMatchObject({
+      code: "CAPACITY_EXCEEDED",
+    });
+    await sql`UPDATE inventory_stacks SET quantity = ${baseConfig.coreStorageUnits}
+      WHERE item_id = ${baseConfig.beaconItemId} AND container_id =
+        (SELECT id FROM inventory_containers WHERE owner_type = 'base' AND owner_id = ${baseId})`;
+    await Promise.all([
+      bases.demolish(playerId, baseId, storageModule),
+      bases.demolish(playerId, baseId, storageModule),
+    ]);
+    const base = await only(playerId);
+    expect(base.capacityUnits).toBe(baseConfig.coreStorageUnits);
+    expect(base.modules).toHaveLength(1);
+  });
+
   it("have a limited number of modules", async () => {
     const { playerId, shipId, baseId } = await withBase(nextSystem(rocky));
     for (let index = 0; index < baseConfig.maxModules; index += 1) {
@@ -625,7 +763,15 @@ describe.skipIf(!databaseUrl)("bases", () => {
       name: "Gemeinsam",
     });
     pass(baseCosts.surface.seconds);
-    await bases.settle();
+    const base = await only(leader.playerId);
+    await extendWith({ ...leader, baseId: base.id }, "factory");
+    await stock(base.id, "resource.iron-ore", 10);
+    await bases.produce(leader.playerId, {
+      id: randomUUID(),
+      baseId: base.id,
+      recipeId: "metal-plate",
+      runs: 2,
+    });
     const rest = await treasury();
     const [leaderBefore, memberBefore] = [
       await balance(leader.playerId),
@@ -636,9 +782,12 @@ describe.skipIf(!databaseUrl)("bases", () => {
     const [settlement] = (await crews.overview(member.playerId)).settlements;
     const value = BigInt(settlement!.basesMinorUnits);
     const fee = BigInt(baseConfig.planets.rocky.claimCredits * 100);
-    expect(value).toBe(fee / 2n + buildValue(baseCosts.surface));
+    expect(value).toBe(fee / 2n + buildValue(baseCosts.surface) + buildValue(moduleCosts.factory));
+    // The cancelled job returns what its materials are worth.
+    const goods = BigInt(settlement!.goodsMinorUnits);
+    expect(goods).toBe(10n * salvagePrice("resource.iron-ore"));
     expect((await balance(leader.playerId)) + (await balance(member.playerId))).toBe(
-      leaderBefore + memberBefore + rest + value,
+      leaderBefore + memberBefore + rest + value + goods,
     );
     const [left] = await sql<Array<{ count: number }>>`SELECT count(*)::int AS count
       FROM planet_claims WHERE owner_id = ${id}`;

@@ -154,6 +154,8 @@ function useLabels() {
     "base.claimed": t("Planet beansprucht"),
     "base.built": t("Bau einer Basis begonnen"),
     "base.extended": t("Ausbau einer Basis begonnen"),
+    "base.demolished": t("Modul einer Basis abgerissen"),
+    "base.produced": t("Herstellung in einer Basis begonnen"),
     "base.started": t("Förderung fortgesetzt"),
     "base.stopped": t("Förderung angehalten"),
     announcement: t("Mitteilung"),

@@ -638,10 +638,12 @@ export class InventoryService {
       readonly operationKey: string;
       readonly eventType: string;
       readonly metadata: Record<string, unknown>;
+      /** The owner of the storage, if it is not the actor. */
+      readonly authorizedAs?: InventoryParty;
     },
   ): Promise<boolean> {
     const { containerId, actor, itemId, quantity, operationKey, eventType } = input;
-    await this.authorize(tx, containerId, actor, "withdraw", true);
+    await this.authorize(tx, containerId, input.authorizedAs ?? actor, "withdraw", true);
     const stacks = await tx`SELECT id, quantity FROM inventory_stacks
       WHERE container_id=${containerId} AND item_id=${itemId} AND attributes = '{}'::jsonb
       ORDER BY quantity, created_at, id FOR UPDATE`;
