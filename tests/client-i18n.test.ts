@@ -21,6 +21,9 @@ describe("client localization", () => {
       "Planetenoberfläche",
       "Zum Inhalt springen",
       "Einstellungen",
+      "Top-Down-Schemata",
+      "Aufklärer",
+      "Fregatte",
     ];
     for (const label of labels) {
       expect(translateMessage("en", label), label).not.toBe(label);
