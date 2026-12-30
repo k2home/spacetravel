@@ -236,13 +236,22 @@ export class InventoryService {
         WHERE s.id=${stackId} AND s.container_id=${sourceId} FOR UPDATE OF s`;
       if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
       if (quantity > stack.quantity) throw new AppError("Transfer quantity exceeds stack quantity", 409, "INSUFFICIENT_ITEMS");
-      await this.assertCapacity(tx, target, stack, quantity);
+      const definition: DefinitionRow = {
+        item_id: stack.item_id,
+        version: stack.definition_version,
+        display_name: stack.display_name,
+        category: stack.category,
+        stack_limit: stack.stack_limit,
+        unit_weight_grams: stack.unit_weight_grams,
+        unit_volume_cm3: stack.unit_volume_cm3,
+      };
+      await this.assertCapacity(tx, target, definition, quantity);
       if (quantity === stack.quantity) {
         await tx`DELETE FROM inventory_stacks WHERE id=${stackId}`;
       } else {
         await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
       }
-      await this.addStacks(tx, targetId, stack, quantity, stack.attributes);
+      await this.addStacks(tx, targetId, definition, quantity, stack.attributes);
       await this.touch(tx, sourceId);
       await this.touch(tx, targetId);
       await this.recordEvent(tx, idempotencyKey, "items.transferred.out", sourceId, actor, stack.item_id, quantity, { targetId, stackId }, "source");
