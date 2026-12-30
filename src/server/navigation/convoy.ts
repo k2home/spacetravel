@@ -32,7 +32,18 @@ export async function resumeTrips(
     started_at = ${new Date(now.getTime() - progress * duration).toISOString()},
     arrives_at = ${new Date(now.getTime() + (1 - progress) * duration).toISOString()}
     WHERE id = ANY(${trips.map((trip) => trip.id)}::uuid[])`;
+  // What still lies ahead keeps its place on the route.
+  const begin = now.getTime() - progress * duration;
+  const ids = trips.map((trip) => trip.id);
+  const moved = (column: TransactionSqlFragment) => tx`${new Date(begin).toISOString()}::timestamptz
+    + (${column} - ${new Date(started).toISOString()}::timestamptz) * ${factor}::float8`;
+  await tx`UPDATE ship_encounters SET starts_at = ${moved(tx`starts_at`)}
+    WHERE trip_id = ANY(${ids}::uuid[]) AND status = 'pending'`;
+  await tx`UPDATE trip_events SET happens_at = ${moved(tx`happens_at`)}
+    WHERE trip_id = ANY(${ids}::uuid[]) AND status = 'planned'`;
 }
+
+type TransactionSqlFragment = ReturnType<TransactionSql>;
 
 export function lockConvoy(tx: TransactionSql, convoyId: string) {
   return tx<ConvoyTrip[]>`SELECT * FROM ship_trips
@@ -40,8 +51,8 @@ export function lockConvoy(tx: TransactionSql, convoyId: string) {
     ORDER BY id FOR UPDATE`;
 }
 
-/** An attack that nobody has seen yet hits another ship of the convoy instead. */
-export async function passOnAttack(
+/** What lies ahead of leaving ships happens to the rest of the convoy instead. */
+export async function passOnEvents(
   tx: TransactionSql,
   leavingTripIds: readonly string[],
   remaining: Pick<ConvoyTrip, "id" | "ship_id"> | undefined,
@@ -50,10 +61,18 @@ export async function passOnAttack(
     await tx`UPDATE ship_encounters SET trip_id = ${remaining.id}::uuid,
       ship_id = ${remaining.ship_id}
       WHERE trip_id = ANY(${leavingTripIds}::uuid[]) AND status = 'pending'`;
+    await tx`UPDATE trip_events SET trip_id = ${remaining.id}::uuid
+      WHERE trip_id = ANY(${leavingTripIds}::uuid[]) AND status IN ('planned', 'waiting')`;
   } else {
     await tx`DELETE FROM ship_encounters
       WHERE trip_id = ANY(${leavingTripIds}::uuid[]) AND status = 'pending'`;
+    await dropEvents(tx, leavingTripIds);
   }
+}
+
+export async function dropEvents(tx: TransactionSql, tripIds: readonly string[]): Promise<void> {
+  await tx`UPDATE trip_events SET status = 'skipped'
+    WHERE trip_id = ANY(${tripIds}::uuid[]) AND status IN ('planned', 'waiting')`;
 }
 
 /**
@@ -74,7 +93,8 @@ export async function leaveConvoy(
     : [];
   const [fight] = await tx`SELECT 1 FROM ship_encounters
     WHERE trip_id = ${trip.id}::uuid AND status = 'waiting'`;
-  if (others.length > 0) await passOnAttack(tx, [trip.id], others[0]);
+  if (others.length > 0) await passOnEvents(tx, [trip.id], others[0]);
+  else if (!keepStops) await dropEvents(tx, [trip.id]);
   await tx`UPDATE ship_trips SET convoy_id = NULL, fleet_id = NULL,
     stops = ${keepStops ? tx`stops` : tx`'[]'::jsonb`} WHERE id = ${trip.id}::uuid`;
   if (trip.status !== "paused") return;

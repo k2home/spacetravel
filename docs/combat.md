@@ -10,7 +10,20 @@ System vom nächsten Zentrum entfernt liegt, desto gefährlicher ist es: gesiche
 gefährlich. Unbewohnte Systeme sind immer gefährlich. Für eine Reise zählt die Gefahr am Ziel.
 
 Die Wahrscheinlichkeit eines Angriffs steigt mit Gefahr, Entfernung und beladenem Frachtraum. In
-gesicherten Gebieten beträgt sie null. Die Reisevorschau nennt Gefahr und Wahrscheinlichkeit.
+gesicherten Gebieten beträgt sie null. Starke Bewaffnung schreckt Piraten ab, bei Flotten zählen alle
+Schiffe zusammen. Die Reisevorschau nennt Gefahr und Wahrscheinlichkeit.
+
+## Sicherheitskräfte
+
+In teilweise gesicherten Gebieten können Sicherheitskräfte ab der zweiten Kampfrunde eingreifen und die
+Angreifer vertreiben (`rescued`, ohne Beute). Nach einem Angriff verfolgen sie dort sechs Stunden lang
+Piraten. Für diese Zeit halbiert sich das Risiko im ganzen Sektor, und die Reisevorschau weist darauf hin.
+Grundlage sind die gespeicherten Angriffe aller Spieler, deshalb gilt das auch nach einer Abwesenheit.
+
+## Kampfdrohnen
+
+In gefährlichen Gebieten greift statt Piraten manchmal eine Kampfdrohne an. Sie trifft härter,
+nimmt keine Fracht als Lösegeld und hinterlässt Schaltkreise.
 
 ## Ablauf
 
@@ -66,5 +79,5 @@ Alle Werte, die Gefahrenzonen und die Bergungsgebühr gelten, bis Abschnitt 23 d
 
 - Vollständiger Schiffsverlust in besonders gefährlichen Gebieten.
 - Bergung verlorener Fracht durch Besitzer oder andere Spieler.
-- Angriffe auf NPCs, Basen und Lager sowie eingreifende Militärschiffe.
+- Angriffe auf NPCs, Basen und Lager.
 - Flottenkämpfe, weitere Waffenarten und Ausfälle von Sensoren und Lebenserhaltung.

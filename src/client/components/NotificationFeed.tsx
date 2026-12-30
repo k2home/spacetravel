@@ -55,6 +55,7 @@ type WorldNotification = {
   | { type: "trip.completed"; shipName: string }
   | { type: "encounter.started"; shipName: string }
   | { type: "trip.halted"; shipName: string }
+  | { type: "trip.decision"; shipName: string }
   | { type: "fleet.halted"; shipName: string; fleetName: string }
   | { type: "fleet.deviation"; shipName: string; fleetName: string }
   | {
@@ -154,6 +155,19 @@ function NotificationText({ notification }: { notification: Notification }) {
       </>
     );
   }
+  if (notification.type === "trip.decision") {
+    return (
+      <>
+        <strong>
+          {t("Entscheidung nötig")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("Das Schiff wartet auf deine Entscheidung. Die Reise ruht so lange.")} {t("Ziel")}:{" "}
+          {notification.systemName}
+        </p>
+      </>
+    );
+  }
   if (notification.type === "fleet.halted") {
     return (
       <>
@@ -182,7 +196,7 @@ function NotificationText({ notification }: { notification: Notification }) {
     return (
       <>
         <strong>
-          {t("Piratenangriff")}: {notification.shipName}
+          {t("Angriff")}: {notification.shipName}
         </strong>
         <p>
           {t("Das Schiff wartet auf deine Entscheidung. Die Reise ruht so lange.")} {t("Ziel")}:{" "}

@@ -25,6 +25,7 @@ import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
+import { eventChoices, type TripEventChoice } from "../navigation/events.js";
 import { travelConfig, type TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates, StarSystem } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -965,6 +966,28 @@ export function registerAccountRoutes(
         );
         const { replayed } = await travel.start({ playerId, ...input });
         send(context.response, replayed ? 200 : 201, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/navigation/event",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const eventId = stringField(value.eventId, "eventId", 36);
+            const choice = stringField(value.choice, "choice", 16);
+            const choices: readonly TripEventChoice[] = Object.values(eventChoices).flat();
+            if (!/^[a-f0-9-]{36}$/.test(eventId) || !choices.some((entry) => entry === choice)) {
+              throw new AppError("Invalid decision", 400, "VALIDATION_FAILED");
+            }
+            return { eventId, choice: choice as TripEventChoice };
+          }),
+        );
+        await travel.decide(playerId, input.eventId, input.choice);
+        send(context.response, 200, await travel.overview(playerId));
       },
       [authenticated],
     );
