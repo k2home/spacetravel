@@ -63,6 +63,10 @@ liegen unter src/client/api und src/client/auth.
 - npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
   gestartet.
 
+Die optionale Einführung deckt die neun beschlossenen Themenbereiche ab und kann jederzeit
+übersprungen oder erneut geöffnet werden. Das Nachschlagewerk stellt dieselben Grundlagen
+dauerhaft bereit. Die persönliche Aufgabenliste enthält empfohlene Einstiegsschritte; ihr
+lokaler Hakenstatus ist ausdrücklich kein serverseitiger Spielfortschritt.
 Die Einstellungsansicht bietet Deutsch/Englisch, eine einstellbare Schriftgröße sowie
 grundlegende Soundsteuerung mit Lautstärke und Testton. Diese nicht sensiblen Präferenzen werden
 lokal im Browser gespeichert; Authentifizierungs- und Sitzungstokens gehören ausdrücklich nicht
