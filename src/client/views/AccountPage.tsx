@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
 
