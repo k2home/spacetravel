@@ -491,16 +491,7 @@ export function ShipsPage() {
                           <strong>{installed?.name ?? t("Freier Modulplatz")}</strong>
                           <small>{installed ? t("Belegt") : t("Frei")}</small>
                           {installed ? (
-                            <button
-                              type="button"
-                              disabled={!csrfToken || saving}
-                              onClick={() =>
-                                void perform("/api/ships/module", "DELETE", {
-                                  shipId: selectedShip.id,
-                                  slot,
-                                })
-                              }
-                            >
+                            <button type="button" disabled>
                               {t("Ausbauen")}
                             </button>
                           ) : null}
@@ -571,6 +562,11 @@ export function ShipsPage() {
                       )}
                     </p>
                     <p>
+                      {t(
+                        "Moduländerungen sind bis zur Anbindung von Inventar und Wirtschaft deaktiviert.",
+                      )}
+                    </p>
+                    <p>
                       {t("Kompatibilität")}:{" "}
                       {selectedModule.compatibleClasses.includes(selectedShip.class)
                         ? t("Kompatibel")
@@ -587,20 +583,7 @@ export function ShipsPage() {
                         </div>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      disabled={
-                        !csrfToken ||
-                        saving ||
-                        !selectedModule.compatibleClasses.includes(selectedShip.class)
-                      }
-                      onClick={() =>
-                        void perform("/api/ships/module", "PUT", {
-                          shipId: selectedShip.id,
-                          moduleId: selectedModule.id,
-                        })
-                      }
-                    >
+                    <button type="button" disabled>
                       {saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}
                     </button>
                     <button
