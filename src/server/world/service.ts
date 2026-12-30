@@ -51,7 +51,13 @@ export interface PlanningNotificationView {
   readonly id: number;
   readonly occurredAt: string;
   readonly read: boolean;
-  readonly type: "crew.task.offered" | "crew.task.due" | "crew.event" | "crew.poll" | "crew.deputy";
+  readonly type:
+    | "crew.task.offered"
+    | "crew.task.due"
+    | "crew.event"
+    | "crew.poll"
+    | "crew.deputy"
+    | "crew.ship";
   readonly crewName: string;
   readonly subject: string;
 }
@@ -448,9 +454,10 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     row.event_type === "crew.task.due" ||
     row.event_type === "crew.event" ||
     row.event_type === "crew.poll" ||
-    row.event_type === "crew.deputy"
+    row.event_type === "crew.deputy" ||
+    row.event_type === "crew.ship"
   ) {
-    // Written by CrewPlanningService.
+    // Written by CrewPlanningService and notifyPilot.
     const { crewName, subject } = row.payload as { crewName: string; subject: string };
     return { ...base, type: row.event_type, crewName, subject };
   }

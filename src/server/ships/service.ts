@@ -30,6 +30,8 @@ export interface ManagedShip extends PersonalShip {
     readonly progress: number;
   } | null;
   readonly modules: Readonly<Record<ShipSlot, string | null>>;
+  /** Set while a member controls a ship of this crew. Such a ship cannot be sold or stripped. */
+  readonly crewId?: string;
 }
 
 export interface Fleet {

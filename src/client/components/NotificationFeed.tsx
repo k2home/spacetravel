@@ -26,7 +26,13 @@ type PlanningNotification = {
   id: number;
   occurredAt: string;
   read: boolean;
-  type: "crew.task.offered" | "crew.task.due" | "crew.event" | "crew.poll" | "crew.deputy";
+  type:
+    | "crew.task.offered"
+    | "crew.task.due"
+    | "crew.event"
+    | "crew.poll"
+    | "crew.deputy"
+    | "crew.ship";
   crewName: string;
   subject: string;
 };
@@ -80,6 +86,7 @@ function NotificationText({ notification }: { notification: Notification }) {
       "crew.event": t("Crew-Termin beginnt bald"),
       "crew.poll": t("Neue Abstimmung"),
       "crew.deputy": t("Vorübergehende Stellvertretung übernommen"),
+      "crew.ship": t("Crew-Schiff zurückgeholt"),
     };
     return (
       <>

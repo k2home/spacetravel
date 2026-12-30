@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
@@ -34,6 +35,7 @@ type ManagedShip = {
   damageZones: ShipDamageZone[];
   activity: { label: string; status: "idle" | "in_progress"; progress: number } | null;
   modules: Record<ShipSlot, string | null>;
+  crewId?: string;
 };
 type Fleet = {
   id: string;
@@ -88,6 +90,7 @@ export function ShipsPage() {
   const shipyard = useApiResource<Shipyard>("/api/shipyard");
   const { data, loading, error, reload } = useApiResource<Overview>("/api/ships");
   const ships = data?.ships ?? [];
+  const ownShips = ships.filter((ship) => !ship.crewId).length;
   const fleets = data?.fleets ?? [];
   const modules = data?.modules ?? [];
   const [section, setSection] = useState<"ships" | "fleets">("ships");
@@ -280,6 +283,7 @@ export function ShipsPage() {
                               : "Fregatte",
                         )}{" "}
                         · {ship.hull}/{ship.maxHull} {t("Hülle")}
+                        {ship.crewId ? ` · ${t("Crew")}` : ""}
                       </small>
                     </span>
                     <span className="ship-list-chevron" aria-hidden="true">
@@ -582,7 +586,12 @@ export function ShipsPage() {
                     <span>{t("Keine laufende Aktivität")}</span>
                   )}
                 </div>
-                {shipyard.data && ships.length > 1 ? (
+                {selectedShip.crewId ? (
+                  <p>
+                    <Link to="/crew/ships">{t("Dieses Schiff gehört deiner Crew.")}</Link>
+                  </p>
+                ) : null}
+                {shipyard.data && !selectedShip.crewId && ownShips > 1 ? (
                   <div className="ship-sale">
                     {sellingShipId === selectedShip.id ? (
                       <>
@@ -656,7 +665,7 @@ export function ShipsPage() {
                           </span>
                           <strong>{installed ? t(installed.name) : t("Freier Modulplatz")}</strong>
                           <small>{installed ? t("Belegt") : t("Frei")}</small>
-                          {installed ? (
+                          {installed && !selectedShip.crewId ? (
                             <button
                               type="button"
                               disabled={!csrfToken || saving}

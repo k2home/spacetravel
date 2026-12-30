@@ -22,6 +22,7 @@ import { CraftingService } from "../crafting/service.js";
 import { CombatService } from "../combat/service.js";
 import { BaseService } from "../bases/service.js";
 import { CrewPlanningService } from "../crews/planning.js";
+import { CrewShipService } from "../crews/ships.js";
 import { CrewService } from "../crews/service.js";
 import { ExplorationService } from "../exploration/service.js";
 import { LiveHub } from "../live/hub.js";
@@ -143,6 +144,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       context.provide("crews.service", crews);
       const planning = new CrewPlanningService(sql, crews);
       context.provide("crews.planning", planning);
+      const crewShips = new CrewShipService(sql, crews, ships, shipyard);
+      context.provide("crews.ships", crewShips);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
       const handshakeLimit = rateLimit({ capacity: 60, refillPerSecond: 1 });
       context.provide(
@@ -174,6 +177,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         exploration,
         bases,
         planning,
+        crewShips,
         social,
         crews,
         inventory,
