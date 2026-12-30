@@ -221,6 +221,10 @@ const messages = {
 const englishOverrides: Record<string, string> = {
   "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.":
     "Manage ships, equipment and shared fleets.",
+  Schilde: "Shields",
+  Treibstoff: "Fuel",
+  Energie: "Energy",
+  Schiffsklassen: "Ship classes",
   Wertevergleich: "Stat comparison",
   Kritisch: "Critical",
   Beschädigt: "Damaged",
