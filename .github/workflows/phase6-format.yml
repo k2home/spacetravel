@@ -1,4 +1,4 @@
-name: Phase 6 formatting
+name: Phase 6 formatting - surface view
 on:
   push:
     branches: [phase-6/client-foundation]
