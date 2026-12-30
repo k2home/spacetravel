@@ -389,6 +389,58 @@ integration("Phase 4 account and session flows", () => {
     });
     expect(invalidShipName.status).toBe(400);
 
+    const shipOverview = await fetch(baseUrl + "/api/ships", {
+      headers: { cookie: playerCookie },
+    });
+    expect(shipOverview.status).toBe(200);
+    const shipOverviewBody = (await shipOverview.json()) as {
+      ships: Array<{ id: string; name: string }>;
+      fleets: Array<{ id: string; shipIds: string[]; leaderShipId: string | null }>;
+      modules: Array<{ id: string }>;
+    };
+    expect(shipOverviewBody.ships).toHaveLength(1);
+    expect(shipOverviewBody.ships[0]?.name).toBe("Wayfarer");
+    expect(shipOverviewBody.modules.length).toBeGreaterThan(0);
+
+    const fleetWithoutCsrf = await fetch(baseUrl + "/api/fleets", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: playerCookie },
+      body: JSON.stringify({ name: "Explorers" }),
+    });
+    expect(fleetWithoutCsrf.status).toBe(403);
+    const fleetCreate = await fetch(baseUrl + "/api/fleets", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ name: "Explorers" }),
+    });
+    expect(fleetCreate.status).toBe(201);
+    const fleetCreated = (await fleetCreate.json()) as {
+      fleet: { id: string; shipIds: string[]; leaderShipId: string | null };
+    };
+    const fleetAssign = await fetch(baseUrl + "/api/fleets/membership", {
+      method: "PUT",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({
+        fleetId: fleetCreated.fleet.id,
+        shipId: shipOverviewBody.ships[0]?.id,
+        assigned: true,
+      }),
+    });
+    expect(fleetAssign.status).toBe(200);
+    const fleetAssigned = (await fleetAssign.json()) as {
+      fleet: { shipIds: string[]; leaderShipId: string | null };
+    };
+    expect(fleetAssigned.fleet.shipIds).toEqual([shipOverviewBody.ships[0]?.id]);
+    expect(fleetAssigned.fleet.leaderShipId).toBe(shipOverviewBody.ships[0]?.id);
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
