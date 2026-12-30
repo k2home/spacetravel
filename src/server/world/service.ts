@@ -72,6 +72,88 @@ export class GalaxyWorldService {
       firstDiscoverer: row.first_discoverer,
     };
   }
+  async getNotificationFeed(
+    accountId: string,
+    limit: number,
+  ): Promise<{
+    notifications: Array<{
+      id: number;
+      type: "system.discovered";
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      occurredAt: string;
+      discovererName: string | null;
+      firstDiscoverer: boolean;
+      read: boolean;
+    }>;
+    unreadCount: number;
+    latestEventId: number;
+  }> {
+    if (!accountId.trim() || accountId.length > 128) {
+      throw new AppError("Invalid account identity", 400, "VALIDATION_FAILED");
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw new AppError("Invalid notification page size", 400, "VALIDATION_FAILED");
+    }
+    const [state] = await this.sql.unsafe(
+      "SELECT last_seen_event_id FROM account_notification_state WHERE account_id=$1::uuid",
+      [accountId],
+    );
+    const lastSeenEventId = Number(state?.last_seen_event_id ?? 0);
+    const [summary] = await this.sql.unsafe(
+      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$2) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered'",
+      [accountId, lastSeenEventId],
+    );
+    const rows = await this.sql.unsafe(
+      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id>$2) AS is_read FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
+      [limit, lastSeenEventId],
+    );
+    return {
+      notifications: rows.map((row) => ({
+        id: Number(row.id),
+        type: "system.discovered" as const,
+        systemId: String(row.aggregate_id),
+        systemName: String(row.system_name ?? row.aggregate_id),
+        sector: {
+          x: Number(row.sector_x),
+          y: Number(row.sector_y),
+          z: Number(row.sector_z),
+        },
+        occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
+        discovererName: row.player_name === null ? null : String(row.player_name),
+        firstDiscoverer: String(row.first_discoverer) === "true",
+        read: Boolean(row.is_read),
+      })),
+      unreadCount: Number(summary?.unread_count ?? 0),
+      latestEventId: Number(summary?.latest_event_id ?? 0),
+    };
+  }
+
+  async markNotificationsRead(accountId: string, throughEventId: number): Promise<number> {
+    if (
+      !accountId.trim() ||
+      accountId.length > 128 ||
+      !Number.isSafeInteger(throughEventId) ||
+      throughEventId < 0
+    ) {
+      throw new AppError("Invalid notification read position", 400, "VALIDATION_FAILED");
+    }
+    const [latest] = await this.sql.unsafe(
+      "SELECT COALESCE(MAX(id),0) AS latest_event_id FROM world_events WHERE aggregate_type='system' AND event_type='system.discovered'",
+    );
+    const safeEventId = Math.min(throughEventId, Number(latest?.latest_event_id ?? 0));
+    await this.sql.unsafe(
+      "INSERT INTO account_notification_state(account_id,last_seen_event_id,updated_at) VALUES($1::uuid,$2,now()) ON CONFLICT(account_id) DO UPDATE SET last_seen_event_id=GREATEST(account_notification_state.last_seen_event_id,EXCLUDED.last_seen_event_id),updated_at=now()",
+      [accountId, safeEventId],
+    );
+    const [summary] = await this.sql.unsafe(
+      "SELECT COUNT(*) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered' AND e.id>(SELECT last_seen_event_id FROM account_notification_state WHERE account_id=$1::uuid)",
+      [accountId],
+    );
+    return Number(summary?.unread_count ?? 0);
+  }
+
   async getRecentDiscoveries(limit: number): Promise<
     Array<{
       id: number;
