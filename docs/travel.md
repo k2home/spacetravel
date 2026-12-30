@@ -26,7 +26,42 @@ Raum. Beides geschieht in einer Transaktion.
 - Die beendete Reise kostet nur Treibstoff für die tatsächlich zurückgelegte Strecke. Der Rest steht
   der neuen Reise zur Verfügung.
 - Reicht der Treibstoff für das neue Ziel nicht, bleibt die bisherige Reise unverändert.
-- Ein Schiff kann nicht im freien Raum stehen bleiben. Es hat immer ein erreichbares Ziel.
+- Ein Schiff kann nicht freiwillig im freien Raum stehen bleiben. Es hat immer ein erreichbares Ziel.
+
+## Routen mit Zwischenzielen
+
+Eine Route kann bis zu 20 Ziele enthalten. Jeder Abschnitt ist eine eigene Zeile in `ship_trips`; die
+restlichen Ziele stehen in `stops`. Der nächste Abschnitt beginnt genau zur Ankunftszeit des vorigen,
+auch wenn der Server in dieser Zeit nicht lief. Gemeldet wird nur die Ankunft am letzten Ziel.
+
+- Treibstoff wird je Abschnitt abgebucht. Aufgetankt wird unterwegs nur, wenn der Spieler das vor
+  dem Start festlegt.
+- Reicht der Treibstoff an einem Zwischenziel nicht mehr, endet die Reise dort mit der Meldung
+  `trip.halted`.
+- Ist ein Ziel zu weit entfernt, schlägt die Vorschau in `suggestion` eine Route über bewohnte Systeme
+  mit Tankstopps vor. Der Spieler übernimmt sie ausdrücklich.
+- Zwischenziele lassen sich während der Reise durch eine Kursänderung ersetzen.
+
+## Flottenreisen
+
+Ein Befehl mit `fleetId` bewegt alle Schiffe einer Flotte. Sie müssen im selben System liegen oder
+bereits gemeinsam fliegen, sonst antwortet der Server mit `FLEET_SCATTERED`. Die Schiffe teilen
+Start, Ziel, Zeiten und `convoy_id`.
+
+- Das langsamste Schiff bestimmt das Tempo. Schnellere Schiffe zahlen keinen Aufschlag, solange sie
+  unter ihrer normalen Geschwindigkeit bleiben.
+- Die Reiseregeln der Flotte (`PUT /api/fleets/rules`) speichern Tempo, Auftanken an Zwischenzielen und
+  das Teilen von Treibstoff. Beim Teilen gleichen Schiffe mit Reserven fehlenden Treibstoff aus.
+- Piraten treffen das Führungsschiff und halten alle Schiffe an. Nach dem Kampf fliegen alle weiter.
+- Fällt das Schiff aus, bleiben die übrigen angehalten (`halted`), bis der Spieler sie mit
+  `POST /api/navigation/resume` weiterschickt oder ein neues Ziel wählt.
+- Ein Schiff verlässt den Verband durch einen eigenen Reisebefehl oder wenn es aus der Flotte
+  entfernt wird, aber nicht während eines Angriffs. Das meldet `fleet.deviation`. Entfernte Schiffe
+  behalten ihre Route.
+- Gibt ein Pilot ein Crew-Schiff zurück, endet dessen Reise am nächsten Zwischenziel.
+
+Die Sternkarte zeigt für einen Verband nur das Führungsschiff. Schiffe und Flotten lassen sich über den
+Kartenmarker oder die Liste auswählen.
 
 ## Benachrichtigungen
 
@@ -41,8 +76,10 @@ wie die Ankunft oder das Abbauende. Der Zähler in der Kopfzeile aktualisiert si
 | Methode und Pfad | Zweck |
 | --- | --- |
 | `GET /api/navigation` | Schiffe mit Standort und laufender Reise, letzte 20 Reisen, Serverzeit |
-| `GET /api/navigation/preview` | Vorschau für `shipId`, Sektor `x`, `y`, `z` und `systemId` |
-| `POST /api/navigation/start` | Reise mit `speedFactor`, `graphRevision` und `idempotencyKey` starten oder Kurs ändern |
+| `GET /api/navigation/preview` | Vorschau für `shipId` oder `fleetId`, Sektor `x`, `y`, `z` und `systemId`, dazu `refuel` und je Zwischenziel ein `stop=x,y,z,systemId` |
+| `POST /api/navigation/start` | Reise mit `speedFactor`, `graphRevision` und `idempotencyKey` starten oder Kurs ändern, optional mit `stops` und `refuel` |
+| `POST /api/navigation/resume` | Angehaltene Schiffe weiterfliegen lassen |
+| `PUT /api/fleets/rules` | Reiseregeln einer Flotte speichern |
 | `POST /api/navigation/refuel` | Schiff auftanken |
 
 Alle Aufrufe benötigen eine Sitzung, schreibende zusätzlich ein CSRF-Token. Wiederholt ein Client
@@ -50,7 +87,7 @@ den Start mit demselben Schlüssel, erhält er die bereits gestartete Reise.
 
 ## Vorläufige Werte
 
-Alle Balancingwerte stehen in `travelConfig` in `src/server/navigation/travel.ts`: Entfernungsmaß,
+Alle Balancingwerte stehen in `travelConfig` in `src/server/navigation/space.ts`: Entfernungsmaß,
 Grundgeschwindigkeit, Verbrauch, Geschwindigkeitsstufen und Notreserve. Sie sind Annahmen, bis
 Abschnitt 23 der Roadmap sie festlegt. Auftanken ist bis zur Einführung von Preisen kostenlos.
 Bewohnte Systeme füllen den Tank, unbewohnte nur bis zur Notreserve, damit kein Schiff strandet.
@@ -63,8 +100,8 @@ Transaktion; ein genau gleichzeitig startendes Schiff kann sie knapp überholen.
 
 ## Noch nicht enthalten
 
-- Anhalten im freien Raum sowie Einschränkungen des Kurswechsels durch Schiff oder Gefahren.
-- Zwischenziele, automatische Zwischenstationen und lokale Orte als Ziel.
-- Gefahren, Reiseereignisse und Scans.
-- Gemeinsame Reisen von Flotten und der Einfluss der Schiffsmasse.
+- Freiwilliges Anhalten im freien Raum sowie Einschränkungen des Kurswechsels durch Schiff oder Gefahren.
+- Lokale Orte als Ziel und risikoärmere Routen.
+- Weitere Gefahren, Reiseereignisse und Scans.
+- Gemeinsame Vorräte und Reparaturhilfe in Flotten, Crew-Flotten und der Einfluss der Schiffsmasse.
 - Anwesenheit als Voraussetzung für Entdeckungen.

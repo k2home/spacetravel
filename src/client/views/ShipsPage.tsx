@@ -6,6 +6,7 @@ import { CraftingPanel } from "./CraftingPanel.js";
 import { MiningPanel } from "./MiningPanel.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
+import type { FleetRules } from "./travelModel.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import {
   ShipSchematic,
@@ -43,6 +44,7 @@ type Fleet = {
   shipIds: string[];
   leaderShipId: string | null;
   createdAt: string;
+  rules?: FleetRules;
 };
 type ShipModule = {
   id: string;
@@ -159,6 +161,14 @@ export function ShipsPage() {
       setSaving(false);
     }
   }
+
+  const fleetRules = selectedFleet?.rules ?? { speedFactor: 1, refuel: false, shareFuel: true };
+  const saveRules = (change: Partial<FleetRules>) =>
+    perform("/api/fleets/rules", "PUT", {
+      fleetId: selectedFleet!.id,
+      ...fleetRules,
+      ...change,
+    });
 
   async function createFleet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -411,12 +421,66 @@ export function ShipsPage() {
                           }
                         />
                         <span>{ship.name}</span>
-                        {ship.id === selectedFleet.leaderShipId ? (
-                          <small>{t("Führungsschiff")}</small>
-                        ) : null}
+                        <small>
+                          {[
+                            ship.id === selectedFleet.leaderShipId ? t("Führungsschiff") : "",
+                            assigned
+                              ? ship.activity
+                                ? `${t(ship.activity.label)} ${ship.activity.progress} %`
+                                : t("Bereit")
+                              : "",
+                            assigned
+                              ? `${t("Treibstoff")} ${Math.round(ship.fuel)} / ${ship.maxFuel}`
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
                       </label>
                     );
                   })}
+                  <div className="fleet-rules">
+                    <h3>{t("Reiseregeln")}</h3>
+                    <label>
+                      {t("Geschwindigkeit")}
+                      <select
+                        value={fleetRules.speedFactor}
+                        disabled={!csrfToken || saving}
+                        onChange={(event) =>
+                          void saveRules({ speedFactor: Number(event.target.value) })
+                        }
+                      >
+                        {[1, 1.25, 1.5].map((factor) => (
+                          <option key={factor} value={factor}>
+                            {Math.round(factor * 100)} %
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={fleetRules.refuel}
+                        disabled={!csrfToken || saving}
+                        onChange={(event) => void saveRules({ refuel: event.target.checked })}
+                      />
+                      {t("An Zwischenzielen auftanken")}
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={fleetRules.shareFuel}
+                        disabled={!csrfToken || saving}
+                        onChange={(event) => void saveRules({ shareFuel: event.target.checked })}
+                      />
+                      {t("Treibstoff untereinander teilen")}
+                    </label>
+                    <p>
+                      {t(
+                        "Die Flotte fliegt mit dem Tempo des langsamsten Schiffs. Reisen startest du auf der Sternkarte.",
+                      )}
+                    </p>
+                  </div>
                 </div>
               ) : null}
             </>

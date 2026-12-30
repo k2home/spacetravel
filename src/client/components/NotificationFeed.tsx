@@ -54,6 +54,9 @@ type WorldNotification = {
     }
   | { type: "trip.completed"; shipName: string }
   | { type: "encounter.started"; shipName: string }
+  | { type: "trip.halted"; shipName: string }
+  | { type: "fleet.halted"; shipName: string; fleetName: string }
+  | { type: "fleet.deviation"; shipName: string; fleetName: string }
   | {
       type: "mining.finished";
       shipName: string;
@@ -134,6 +137,43 @@ function NotificationText({ notification }: { notification: Notification }) {
         </strong>
         <p>
           {t("System")}: {notification.systemName} · {place}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "trip.halted") {
+    return (
+      <>
+        <strong>
+          {t("Reise unterbrochen")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("Der Treibstoff reicht nicht bis zum nächsten Ziel.")} {t("Standort")}:{" "}
+          {notification.systemName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "fleet.halted") {
+    return (
+      <>
+        <strong>
+          {t("Flotte hält an")}: {notification.fleetName}
+        </strong>
+        <p>
+          {t("Ausgefallenes Schiff")}: {notification.shipName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "fleet.deviation") {
+    return (
+      <>
+        <strong>
+          {t("Schiff verlässt die Flotte")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("Flotte")}: {notification.fleetName}
         </p>
       </>
     );

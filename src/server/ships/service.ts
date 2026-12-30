@@ -34,7 +34,19 @@ export interface ManagedShip extends PersonalShip {
   readonly crewId?: string;
 }
 
+/** Standing orders for common journeys of a fleet. */
+export interface FleetRules {
+  readonly speedFactor: number;
+  /** Refuel at stops on the way. */
+  readonly refuel: boolean;
+  /** Ships give fuel to others that would not reach the destination. */
+  readonly shareFuel: boolean;
+}
+
+export const defaultFleetRules: FleetRules = { speedFactor: 1, refuel: false, shareFuel: true };
+
 export interface Fleet {
+  readonly rules?: FleetRules;
   readonly id: string;
   readonly name: string;
   readonly shipIds: readonly string[];
@@ -571,6 +583,16 @@ export class PersonalShipService {
           .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]
           ?.id ?? null;
       const updated: Fleet = { ...fleet, shipIds, leaderShipId };
+      fleets[index] = updated;
+      return updated;
+    });
+  }
+
+  async setFleetRules(playerId: string, fleetId: string, rules: FleetRules): Promise<Fleet> {
+    return this.mutate(playerId, (_ships, fleets) => {
+      const index = fleets.findIndex((entry) => entry.id === fleetId);
+      if (index < 0) throw new AppError("Fleet not found", 404, "FLEET_NOT_FOUND");
+      const updated: Fleet = { ...fleets[index]!, rules };
       fleets[index] = updated;
       return updated;
     });

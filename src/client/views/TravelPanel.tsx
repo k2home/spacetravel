@@ -6,14 +6,17 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { EncounterPanel } from "./EncounterPanel.js";
 import {
+  finalStop,
   formatDuration,
+  groupShips,
   mapPoint,
   startsInOpenSpace,
   tripProgress,
   type SystemLocation,
   type Trip,
   type TravelState,
-  type TravelingShip,
+  type RoutePlan,
+  type TravelUnit,
 } from "./travelModel.js";
 
 type Preview = {
@@ -26,8 +29,41 @@ type Preview = {
     durationSeconds: number;
     fuelRequired: number;
     affordable: boolean;
+    ships: Array<{ shipId: string; fuelRequired: number }>;
+    legs: Array<{ name: string; distance: number; durationSeconds: number }>;
   }>;
+  suggestion: SystemLocation[] | null;
 };
+
+const previewPath = (
+  unit: TravelUnit,
+  route: ReadonlyArray<Pick<SystemLocation, "sector" | "systemId">>,
+  refuel: boolean,
+) => {
+  const { sector, systemId } = route.at(-1)!;
+  const query = new URLSearchParams({
+    [unit.kind === "fleet" ? "fleetId" : "shipId"]: unit.id,
+    x: String(sector.x),
+    y: String(sector.y),
+    z: String(sector.z),
+    systemId,
+    refuel: String(refuel),
+  });
+  for (const stop of route.slice(0, -1)) {
+    query.append("stop", [stop.sector.x, stop.sector.y, stop.sector.z, stop.systemId].join());
+  }
+  return "/api/navigation/preview?" + query.toString();
+};
+
+const startBody = (
+  unit: TravelUnit,
+  route: ReadonlyArray<Pick<SystemLocation, "sector" | "systemId">>,
+) => ({
+  ...(unit.kind === "fleet" ? { fleetId: unit.id } : { shipId: unit.id }),
+  ...route.at(-1)!.sector,
+  systemId: route.at(-1)!.systemId,
+  stops: route.slice(0, -1).map((stop) => ({ ...stop.sector, systemId: stop.systemId })),
+});
 
 /** Server time that advances every second while a ship is travelling. */
 function useServerTime(travel: TravelState): number {
@@ -43,47 +79,58 @@ function useServerTime(travel: TravelState): number {
   return now;
 }
 
-/** Destination panel: pick a ship, compare speeds, then confirm the journey separately. */
+/** Destination panel: pick a ship or fleet, add stops, compare speeds, then confirm separately. */
 export function TravelPanel({
   travel,
   destination,
+  plan,
+  onPlan,
   onChanged,
 }: {
   travel: TravelState;
-  destination: { sector: { x: number; y: number; z: number }; systemId: string };
+  destination: SystemLocation;
+  plan: RoutePlan;
+  onPlan: (plan: RoutePlan) => void;
   onChanged: () => Promise<void>;
 }) {
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
-  const [shipId, setShipId] = useState("");
-  const [speedFactor, setSpeedFactor] = useState(1);
+  const [chosenSpeed, setChosenSpeed] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   // Kept after an unanswered request so that a manual retry cannot start a second journey.
   const [pending, setPending] = useState<{ fingerprint: string; key: string } | null>(null);
-  const ship =
-    travel.ships.find((entry) => entry.shipId === shipId) ??
+  const fleets = travel.fleets.filter((entry) => entry.shipIds.length > 0);
+  const fleet =
+    plan.unit?.kind === "fleet" ? fleets.find((entry) => entry.id === plan.unit?.id) : undefined;
+  const single =
+    travel.ships.find((entry) => plan.unit?.kind === "ship" && entry.shipId === plan.unit.id) ??
     travel.ships.find((entry) => !entry.trip) ??
     travel.ships[0];
-  const here = ship && !ship.trip && ship.location.systemId === destination.systemId;
-  const target = {
-    shipId: ship?.shipId ?? "",
-    x: destination.sector.x,
-    y: destination.sector.y,
-    z: destination.sector.z,
-    systemId: destination.systemId,
-  };
-  const preview = useApiResource<Preview>(
-    ship && !here
-      ? "/api/navigation/preview?" +
-          new URLSearchParams(
-            Object.entries(target).map(([key, value]) => [key, String(value)]),
-          ).toString()
-      : null,
-  );
+  const ships = fleet
+    ? travel.ships.filter((entry) => fleet.shipIds.includes(entry.shipId))
+    : single
+      ? [single]
+      : [];
+  const ship = ships.find((entry) => entry.shipId === fleet?.leaderShipId) ?? ships[0];
+  const unit: TravelUnit = fleet
+    ? { kind: "fleet", id: fleet.id }
+    : { kind: "ship", id: ship?.shipId ?? "" };
+  // The last journey of the ship or the rules of the fleet are the starting point.
+  const last = ship?.trip ?? travel.log.find((trip) => trip.shipId === ship?.shipId);
+  const speedFactor = chosenSpeed ?? fleet?.rules.speedFactor ?? last?.speedFactor ?? 1;
+  const refuel = plan.refuel ?? fleet?.rules.refuel ?? last?.refuel ?? false;
+  const route =
+    plan.stops.at(-1)?.systemId === destination.systemId
+      ? plan.stops
+      : [...plan.stops, destination];
+  const here = ship && !ship.trip && route[0]!.systemId === ship.location.systemId;
+  const preview = useApiResource<Preview>(ship && !here ? previewPath(unit, route, refuel) : null);
   // Refuelling, departure and arrival change the options.
-  const condition = `${ship?.shipId}:${ship?.fuel}:${ship?.trip?.id}`;
+  const condition = ships
+    .map((entry) => `${entry.shipId}:${entry.fuel}:${entry.trip?.id}:${entry.trip?.pausedAt}`)
+    .join();
   const { reload } = preview;
   const previewed = useRef(condition);
   useEffect(() => {
@@ -98,10 +145,21 @@ export function TravelPanel({
     dangerous: t("Gefährlich"),
   };
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
+  const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
+  const amount = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
+  const moveUp = (index: number) =>
+    plan.stops.map((stop, place) =>
+      place === index - 1 ? plan.stops[index]! : place === index ? plan.stops[index - 1]! : stop,
+    );
 
   async function start() {
     if (!csrfToken || saving || !preview.data) return;
-    const body = { ...target, speedFactor, graphRevision: preview.data.graphRevision };
+    const body = {
+      ...startBody(unit, route),
+      refuel,
+      speedFactor,
+      graphRevision: preview.data.graphRevision,
+    };
     const fingerprint = JSON.stringify(body);
     const key = pending?.fingerprint === fingerprint ? pending.key : createIdempotencyKey();
     setPending({ fingerprint, key });
@@ -114,6 +172,7 @@ export function TravelPanel({
         body: { ...body, idempotencyKey: key },
       });
       setPending(null);
+      onPlan({ unit, stops: [], refuel: null });
     } catch (cause) {
       if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500) {
         setPending(null);
@@ -130,19 +189,88 @@ export function TravelPanel({
     <section className="travel-panel" aria-label={t("Reise planen")}>
       <h3>{t("Reise planen")}</h3>
       <label>
-        {t("Schiff")}
-        <select value={ship.shipId} onChange={(event) => setShipId(event.target.value)}>
+        {t("Schiff oder Flotte")}
+        <select
+          value={unit.kind + ":" + unit.id}
+          onChange={(event) => {
+            const [kind, id] = event.target.value.split(/:(.*)/s);
+            setChosenSpeed(null);
+            onPlan({
+              ...plan,
+              unit: { kind: kind === "fleet" ? "fleet" : "ship", id: id! },
+              refuel: null,
+            });
+          }}
+        >
           {travel.ships.map((entry) => (
-            <option key={entry.shipId} value={entry.shipId}>
+            <option key={entry.shipId} value={"ship:" + entry.shipId}>
               {entry.name} ({entry.trip ? t("Unterwegs") : entry.location.name})
+            </option>
+          ))}
+          {fleets.map((entry) => (
+            <option key={entry.id} value={"fleet:" + entry.id}>
+              {t("Flotte")} {entry.name} ({entry.shipIds.length} {t("Schiffe")})
             </option>
           ))}
         </select>
       </label>
-      {ship.trip && !ship.trip.pausedAt ? (
+      {plan.stops.length > 0 ? (
+        <div>
+          <strong>{t("Zwischenziele")}</strong>
+          <ol className="travel-stops">
+            {plan.stops.map((stop, index) => (
+              <li key={stop.systemId + index}>
+                <span>{stop.name}</span>
+                {index > 0 ? (
+                  <button
+                    type="button"
+                    className="map-control"
+                    aria-label={stop.name + ": " + t("Nach oben")}
+                    onClick={() => onPlan({ ...plan, stops: moveUp(index) })}
+                  >
+                    ↑
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="map-control"
+                  aria-label={stop.name + ": " + t("Zwischenziel entfernen")}
+                  onClick={() =>
+                    onPlan({ ...plan, stops: plan.stops.filter((_, place) => place !== index) })
+                  }
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+      {route === plan.stops ? (
+        <p>{t("Wähle auf der Karte das nächste System oder starte die Reise bis hierher.")}</p>
+      ) : (
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => onPlan({ ...plan, unit, stops: [...plan.stops, destination] })}
+        >
+          {t("Als Zwischenziel merken")}
+        </button>
+      )}
+      {route.length > 1 ? (
+        <label className="travel-check">
+          <input
+            type="checkbox"
+            checked={refuel}
+            onChange={(event) => onPlan({ ...plan, refuel: event.target.checked })}
+          />
+          {t("An Zwischenzielen auftanken")}
+        </label>
+      ) : null}
+      {ship.trip && (!ship.trip.pausedAt || ship.trip.halted) ? (
         <p>
           {t(
-            "Dieses Schiff ist unterwegs. Eine neue Reise beginnt an seiner aktuellen Position, unverbrauchter Treibstoff bleibt erhalten.",
+            "Bereits unterwegs. Eine neue Reise beginnt an der aktuellen Position, unverbrauchter Treibstoff bleibt erhalten.",
           )}
         </p>
       ) : null}
@@ -162,7 +290,10 @@ export function TravelPanel({
           <p>
             {t("Gefahr am Ziel")}: <strong>{dangers[preview.data.risk.danger]}</strong>,{" "}
             {t("Risiko eines Angriffs")}{" "}
-            {preview.data.risk.attackChance.toLocaleString(language, { style: "percent" })}
+            {preview.data.risk.attackChance.toLocaleString(language, {
+              style: "percent",
+              maximumFractionDigits: 1,
+            })}
           </p>
           <fieldset>
             <legend>{t("Geschwindigkeit")}</legend>
@@ -172,17 +303,74 @@ export function TravelPanel({
                   type="radio"
                   name="travel-speed"
                   checked={entry.speedFactor === speedFactor}
-                  onChange={() => setSpeedFactor(entry.speedFactor)}
+                  onChange={() => setChosenSpeed(entry.speedFactor)}
                 />
                 <span>
                   <strong>{Math.round(entry.speedFactor * 100)} %</strong>{" "}
                   {formatDuration(entry.durationSeconds)}, {t("Treibstoff")}{" "}
-                  {entry.fuelRequired.toLocaleString(language, { maximumFractionDigits: 1 })}
+                  {amount(entry.fuelRequired)}
                   {entry.affordable ? "" : " (" + t("reicht nicht") + ")"}
                 </span>
               </label>
             ))}
           </fieldset>
+          {option && (option.legs.length > 1 || ships.length > 1) ? (
+            <details>
+              <summary>{t("Abschnitte und Verbrauch")}</summary>
+              <ul>
+                {option.legs.length > 1
+                  ? option.legs.map((leg, index) => (
+                      <li key={"leg" + index}>
+                        {t("bis")} {leg.name}: {amount(leg.distance)} {t("LE")},{" "}
+                        {formatDuration(leg.durationSeconds)}
+                      </li>
+                    ))
+                  : null}
+                {ships.length > 1
+                  ? option.ships.map((entry) => {
+                      const member = ships.find((other) => other.shipId === entry.shipId);
+                      return (
+                        <li key={entry.shipId}>
+                          {member?.name}: {t("Treibstoff")} {amount(entry.fuelRequired)} /{" "}
+                          {amount(member?.fuel ?? 0)}
+                        </li>
+                      );
+                    })
+                  : null}
+              </ul>
+            </details>
+          ) : null}
+          {preview.data.suggestion ? (
+            <div className="travel-suggestion">
+              <p>
+                {t("Der Treibstoff reicht nicht. Vorschlag mit Tankstopps:")}{" "}
+                {preview.data.suggestion.map((stop) => stop.name).join(", ")}
+              </p>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() =>
+                  onPlan({ unit, stops: preview.data!.suggestion!.slice(0, -1), refuel: true })
+                }
+              >
+                {t("Vorschlag übernehmen")}
+              </button>
+            </div>
+          ) : null}
+          {ship.trip && option ? (
+            <p>
+              {t("Bisher")}: {finalStop(ship.trip).name}
+              {ship.trip.halted
+                ? ""
+                : ", " +
+                  time.format(new Date(ship.trip.finalArrivesAt ?? ship.trip.arrivesAt))}{" "}
+              <br />
+              {t("Neu")}: {route.at(-1)!.name},{" "}
+              {time.format(
+                new Date(Date.parse(travel.serverTime) + option.durationSeconds * 1_000),
+              )}
+            </p>
+          ) : null}
           <button
             type="button"
             className="primary-button"
@@ -209,7 +397,7 @@ export function ShipLocations({
   onChanged,
 }: {
   travel: TravelState;
-  onShow: (location: SystemLocation) => void;
+  onShow: (location: SystemLocation, unit: TravelUnit) => void;
   onChanged: () => Promise<void>;
 }) {
   const t = useTranslation();
@@ -225,49 +413,32 @@ export function ShipLocations({
   const originName = (trip: Trip) =>
     startsInOpenSpace(trip) ? t("freiem Raum") : trip.origin.name;
 
-  /** Course change back to the last visited system at normal speed. */
-  async function turnBack(ship: TravelingShip) {
+  async function perform(action: () => Promise<unknown>, failure: string) {
     if (!csrfToken || saving) return;
     setSaving(true);
     setError("");
-    const { sector, systemId } = ship.location;
-    const target = { shipId: ship.shipId, ...sector, systemId };
-    const query = new URLSearchParams(
-      Object.entries(target).map(([key, value]) => [key, String(value)]),
-    );
     try {
-      const { graphRevision } = await apiRequest<Preview>(
-        "/api/navigation/preview?" + query.toString(),
-      );
-      await apiRequest("/api/navigation/start", {
-        method: "POST",
-        csrfToken,
-        body: { ...target, speedFactor: 1, graphRevision, idempotencyKey: createIdempotencyKey() },
-      });
+      await action();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Umkehren fehlgeschlagen."));
+      setError(cause instanceof Error ? cause.message : failure);
     } finally {
       await onChanged();
       setSaving(false);
     }
   }
 
-  async function refuel(ship: TravelingShip) {
-    if (!csrfToken || saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      await apiRequest("/api/navigation/refuel", {
-        method: "POST",
-        csrfToken,
-        body: { shipId: ship.shipId },
-      });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Auftanken fehlgeschlagen."));
-    } finally {
-      await onChanged();
-      setSaving(false);
-    }
+  const post = (path: string, body: unknown) =>
+    apiRequest(path, { method: "POST", csrfToken: csrfToken!, body });
+
+  /** Course change back to the last visited system at normal speed. */
+  async function turnBack(unit: TravelUnit, location: SystemLocation) {
+    const { graphRevision } = await apiRequest<Preview>(previewPath(unit, [location], false));
+    await post("/api/navigation/start", {
+      ...startBody(unit, [location]),
+      speedFactor: 1,
+      graphRevision,
+      idempotencyKey: createIdempotencyKey(),
+    });
   }
 
   return (
@@ -283,76 +454,121 @@ export function ShipLocations({
         </p>
       ) : null}
       <ul>
-        {travel.ships.map((ship) => (
-          <li key={ship.shipId}>
-            <div>
-              <strong>{ship.name}</strong>
-              {ship.trip ? (
-                <>
+        {groupShips(travel).map(({ fleet, ships }) => {
+          const ship = ships[0]!;
+          const { trip } = ship;
+          const unit: TravelUnit = fleet
+            ? { kind: "fleet", id: fleet.id }
+            : { kind: "ship", id: ship.shipId };
+          const further = trip?.stops ?? [];
+          return (
+            <li key={ship.shipId}>
+              <div>
+                <strong>{fleet ? t("Flotte") + " " + fleet.name : ship.name}</strong>
+                {trip ? (
+                  <>
+                    <span>
+                      {t("Unterwegs von")} {originName(trip)} {t("nach")}{" "}
+                      {[trip.destination, ...further].map((stop) => stop.name).join(", ")}
+                    </span>
+                    <progress
+                      value={tripProgress(trip, now)}
+                      max={1}
+                      aria-label={t("Reisefortschritt")}
+                    />
+                    <span>
+                      {trip.halted ? (
+                        <strong>
+                          {t("Angehalten, weil ein Schiff der Flotte ausgefallen ist")}
+                        </strong>
+                      ) : trip.pausedAt ? (
+                        <strong>{t("Von Piraten angehalten")}</strong>
+                      ) : (
+                        <>
+                          {t("Ankunft in")}{" "}
+                          {formatDuration((Date.parse(trip.arrivesAt) - now) / 1_000)} (
+                          {time.format(new Date(trip.arrivesAt))})
+                          {further.length > 0 && trip.finalArrivesAt
+                            ? `, ${t("am letzten Ziel")} ${time.format(new Date(trip.finalArrivesAt))}`
+                            : ""}
+                        </>
+                      )}
+                    </span>
+                  </>
+                ) : (
                   <span>
-                    {t("Unterwegs von")} {originName(ship.trip)} {t("nach")}{" "}
-                    {ship.trip.destination.name}
+                    {t("Standort")}: {ship.location.name}
                   </span>
-                  <progress
-                    value={tripProgress(ship.trip, now)}
-                    max={1}
-                    aria-label={t("Reisefortschritt")}
-                  />
-                  <span>
-                    {ship.trip.pausedAt ? (
-                      <strong>{t("Von Piraten angehalten")}</strong>
-                    ) : (
-                      <>
-                        {t("Ankunft in")}{" "}
-                        {formatDuration((Date.parse(ship.trip.arrivesAt) - now) / 1_000)} (
-                        {time.format(new Date(ship.trip.arrivesAt))})
-                      </>
-                    )}
+                )}
+                {ships.map((member) => (
+                  <span key={member.shipId}>
+                    {fleet ? member.name + ", " : ""}
+                    {t("Treibstoff")}:{" "}
+                    {member.fuel.toLocaleString(language, { maximumFractionDigits: 1 })} /{" "}
+                    {member.maxFuel}
                   </span>
-                </>
-              ) : (
-                <span>
-                  {t("Standort")}: {ship.location.name}
-                </span>
-              )}
-              <span>
-                {t("Treibstoff")}:{" "}
-                {ship.fuel.toLocaleString(language, { maximumFractionDigits: 1 })} / {ship.maxFuel}
-              </span>
-            </div>
-            <div className="ship-location-actions">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => onShow(ship.trip?.destination ?? ship.location)}
-              >
-                {ship.trip ? t("Ziel auf Karte zeigen") : t("Auf Karte zeigen")}
-              </button>
-              {ship.trip ? (
-                ship.trip.pausedAt ||
-                ship.trip.destination.systemId === ship.location.systemId ? null : (
+                ))}
+              </div>
+              <div className="ship-location-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => onShow(trip?.destination ?? ship.location, unit)}
+                >
+                  {trip ? t("Ziel auf Karte zeigen") : t("Auf Karte zeigen")}
+                </button>
+                {trip?.halted ? (
                   <button
                     type="button"
                     className="secondary-button"
                     disabled={saving || !csrfToken}
-                    onClick={() => void turnBack(ship)}
+                    onClick={() =>
+                      void perform(
+                        () => post("/api/navigation/resume", { shipId: ship.shipId }),
+                        t("Weiterflug fehlgeschlagen."),
+                      )
+                    }
                   >
-                    {t("Umkehren nach")} {ship.location.name}
+                    {t("Weiterfliegen")}
                   </button>
-                )
-              ) : (
-                <button
-                  type="button"
-                  className="secondary-button"
-                  disabled={saving || !csrfToken || ship.fuel >= ship.maxFuel}
-                  onClick={() => void refuel(ship)}
-                >
-                  {t("Auftanken")}
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
+                ) : null}
+                {trip ? (
+                  (trip.pausedAt && !trip.halted) ||
+                  (trip.destination.systemId === ship.location.systemId &&
+                    further.length === 0) ? null : (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      disabled={saving || !csrfToken}
+                      onClick={() =>
+                        void perform(
+                          () => turnBack(unit, ship.location),
+                          t("Umkehren fehlgeschlagen."),
+                        )
+                      }
+                    >
+                      {t("Umkehren nach")} {ship.location.name}
+                    </button>
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={saving || !csrfToken || ship.fuel >= ship.maxFuel}
+                    onClick={() =>
+                      void perform(
+                        () => post("/api/navigation/refuel", { shipId: ship.shipId }),
+                        t("Auftanken fehlgeschlagen."),
+                      )
+                    }
+                  >
+                    {t("Auftanken")}
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
       <details>
         <summary>
@@ -380,32 +596,62 @@ export function ShipLocations({
   );
 }
 
-/** Routes and ship markers on the map of the viewed sector. */
+/** Routes and markers on the map of the viewed sector. A fleet shows only its leading ship. */
 export function TravelMapLayer({
   travel,
   viewed,
+  selected,
+  onSelect,
 }: {
   travel: TravelState;
   viewed: { x: number; y: number; z: number };
+  selected: TravelUnit | null;
+  onSelect: (unit: TravelUnit) => void;
 }) {
+  const t = useTranslation();
   const now = useServerTime(travel);
   return (
-    <g className="travel-layer" pointerEvents="none">
-      {travel.ships.map((ship) => {
+    <g className="travel-layer">
+      {groupShips(travel).map(({ fleet, ships }) => {
+        const ship = ships[0]!;
         const { trip } = ship;
-        const from = trip?.origin ?? ship.location;
-        const to = trip?.destination ?? ship.location;
-        if (from.sector.z !== viewed.z && to.sector.z !== viewed.z) return null;
-        const start = mapPoint(from, viewed);
-        const end = mapPoint(to, viewed);
+        const route = trip
+          ? [trip.origin, trip.destination, ...(trip.stops ?? [])]
+          : [ship.location];
+        if (route.every((stop) => stop.sector.z !== viewed.z)) return null;
+        const points = route.map((stop) => mapPoint(stop, viewed));
+        const [start, end = start] = points;
         const progress = trip ? tripProgress(trip, now) : 0;
-        const x = start.x + (end.x - start.x) * progress;
-        const y = start.y + (end.y - start.y) * progress;
+        const x = start!.x + (end!.x - start!.x) * progress;
+        const y = start!.y + (end!.y - start!.y) * progress;
+        const unit: TravelUnit = fleet
+          ? { kind: "fleet", id: fleet.id }
+          : { kind: "ship", id: ship.shipId };
+        const active = selected?.kind === unit.kind && selected.id === unit.id;
+        const label = fleet ? t("Flotte") + " " + fleet.name : ship.name;
         return (
           <g key={ship.shipId}>
-            {trip ? <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} /> : null}
-            <path d={`M${x} ${y - 9}l5 -9h-10z`}>
-              <title>{ship.name}</title>
+            {trip ? (
+              <polyline
+                points={points.map((point) => `${point.x},${point.y}`).join(" ")}
+                pointerEvents="none"
+              />
+            ) : null}
+            <path
+              d={`M${x} ${y - 9}l5 -9h-10z`}
+              className={active ? "selected" : ""}
+              role="button"
+              tabIndex={0}
+              aria-pressed={active}
+              aria-label={label}
+              onClick={() => onSelect(unit)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                onSelect(unit);
+              }}
+            >
+              <title>{label}</title>
             </path>
           </g>
         );

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 import { tradeConfig } from "../market/trade.js";
+import { leaveConvoy } from "../navigation/convoy.js";
 import type { ManagedShip } from "../ships/service.js";
 import { resaleValue } from "../ships/shipyard.js";
 import { clearStock } from "./salvage.js";
@@ -75,6 +76,8 @@ export async function reclaimShips(
       WHERE ship_id = ${ship.id}`;
     await tx`UPDATE mining_operations SET status = 'finished', finish_reason = 'stopped',
       finished_at = ${now.toISOString()} WHERE ship_id = ${ship.id} AND status = 'running'`;
+    // Without a pilot nobody can give commands, so the journey ends at the next stop.
+    await leaveConvoy(tx, ship.id, now, false);
     await handOverShip(tx, ship.id, crewId);
     await tx`DELETE FROM inventory_access access USING inventory_containers container
       WHERE access.container_id = container.id AND container.owner_type = 'ship'
@@ -125,7 +128,7 @@ export async function sellShips(
   await tx`DELETE FROM crafting_jobs WHERE ship_id = ANY(${ids}::text[]) AND status = 'running'`;
   await tx`DELETE FROM ship_encounters
     WHERE ship_id = ANY(${ids}::text[]) AND status IN ('pending', 'waiting')`;
-  await tx`UPDATE ship_trips SET status = 'cancelled', paused_at = NULL,
+  await tx`UPDATE ship_trips SET status = 'cancelled', paused_at = NULL, halted = false,
     finished_at = GREATEST(started_at, ${now.toISOString()}::timestamptz)
     WHERE ship_id = ANY(${ids}::text[]) AND status IN ('running', 'paused')`;
   const holds = await tx<Array<{ id: string }>>`SELECT id FROM inventory_containers

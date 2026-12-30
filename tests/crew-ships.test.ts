@@ -410,6 +410,45 @@ describe.skipIf(!databaseUrl)("crew ships", () => {
     expect(await own(anna)).toHaveLength(1);
   });
 
+  it("takes a ship out of the fleet of its pilot when it returns in flight", async () => {
+    const { leader } = await crewWith(0);
+    const shipId = await buy(leader);
+    const [first] = await own(leader);
+    await fleet.takeControl(leader, shipId);
+    const { id: fleetId } = await ships.createFleet(leader, "Verband");
+    for (const id of [first!.id, shipId]) await travel.changeFleet(leader, fleetId, id, true);
+    const { location } = (await travel.overview(leader)).ships[0]!;
+    const [stop, target] = galaxy
+      .previewSector(location.sector)
+      .systems.filter((system) => system.id !== location.systemId);
+    const route = {
+      fleetId,
+      stops: [{ sector: location.sector, systemId: stop!.id }],
+      refuel: true,
+    };
+    const preview = await travel.preview(leader, "", location.sector, target!.id, route);
+    await travel.start({
+      playerId: leader,
+      shipId: "",
+      sector: location.sector,
+      systemId: target!.id,
+      ...route,
+      speedFactor: 1,
+      graphRevision: preview.graphRevision,
+      idempotencyKey: randomUUID(),
+    });
+    clock = new Date(clock.getTime() + 1_000);
+    await fleet.release(leader, shipId);
+    clock = new Date(clock.getTime() + 24 * hour);
+    await travel.settleArrivals();
+    // The returned ship ends its journey at the next stop, the rest of the fleet goes on.
+    const places = await sql<Array<{ ship_id: string; system: string }>>`SELECT ship_id,
+      location->>'systemId' AS system FROM ship_positions
+      WHERE ship_id = ANY(${[first!.id, shipId]}::text[])`;
+    expect(places.find((place) => place.ship_id === shipId)!.system).toBe(stop!.id);
+    expect(places.find((place) => place.ship_id === first!.id)!.system).toBe(target!.id);
+  });
+
   it("are served over HTTP", async () => {
     const { leader } = await crewWith(0);
     const login = await fetch(baseUrl + "/api/auth/login", {

@@ -237,7 +237,7 @@ export class CrewShipService {
         UNION ALL SELECT 1 FROM crafting_jobs WHERE ship_id = ${shipId} AND status = 'running'`;
       if (task) throw new AppError("Finish mining and crafting first", 409, "SHIP_BUSY");
       const [attack] = await tx`SELECT 1 FROM ship_trips
-        WHERE ship_id = ${shipId} AND status = 'paused'`;
+        WHERE ship_id = ${shipId} AND status = 'paused' AND NOT halted`;
       if (attack) throw new AppError("Pirates have stopped the ship", 409, "SHIP_UNDER_ATTACK");
       const [ship] = await reclaimShips(tx, crewId, pilotId, this.now(), shipId);
       await this.crews.log(tx, crewId, "action", "ship.returned", actor.name, ship!.name);

@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatDuration, mapPoint, tripProgress } from "../src/client/views/travelModel.js";
+import {
+  formatDuration,
+  groupShips,
+  mapPoint,
+  tripProgress,
+  type TravelState,
+} from "../src/client/views/travelModel.js";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
@@ -41,6 +47,22 @@ describe("travel calculations", () => {
     expect(middle).toMatchObject({ systemId: "trip:id", sector: { x: 1, y: 0, z: 0 } });
     expect(distanceBetween(from, middle)).toBeCloseTo(30);
     expect(distanceBetween(middle, to)).toBeCloseTo(10);
+  });
+
+  it("shows ships that travel together as one entry with the leader first", () => {
+    const ship = (shipId: string, convoyId: string | null) => ({
+      shipId,
+      trip: convoyId ? { convoyId, fleetId: "fleet" } : null,
+    });
+    const travel = {
+      ships: [ship("a", "convoy"), ship("b", null), ship("c", "convoy"), ship("d", null)],
+      fleets: [{ id: "fleet", leaderShipId: "c", shipIds: ["a", "c", "d"] }],
+    } as unknown as TravelState;
+    expect(groupShips(travel).map((group) => group.ships.map((entry) => entry.shipId))).toEqual([
+      ["c", "a"],
+      ["b"],
+      ["d"],
+    ]);
   });
 
   it("keeps progress in range and joins neighbouring sectors on the map", () => {

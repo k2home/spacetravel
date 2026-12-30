@@ -407,22 +407,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
-- [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen. **Überarbeiten:** Drei Geschwindigkeitsstufen mit Dauer und Treibstoff sind vergleichbar; räumlich verschiedene und risikoärmere Routen fehlen.
-- [ ] Manuelle Routen mit beliebig vielen Zwischenzielen unterstützen.
-- [ ] Automatische Routensuche über erreichbare Zwischenstationen für nicht direkt erreichbare Ziele implementieren.
+- [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen. **Überarbeiten:** Drei Geschwindigkeitsstufen und ein Vorschlag mit Tankstopps sind vergleichbar; risikoärmere Routen fehlen.
+- [x] Manuelle Routen mit beliebig vielen Zwischenzielen unterstützen.
+- [x] Automatische Routensuche über erreichbare Zwischenstationen für nicht direkt erreichbare Ziele implementieren.
 - [ ] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
 - [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
 - [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
-- [ ] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen. **Überarbeiten:** Kursänderungen sind umgesetzt; Zwischenziele fehlen.
+- [x] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen.
 - [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen. **Überarbeiten:** Piraten halten Schiffe an und verlangen eine Entscheidung; Hindernisse gibt es noch nicht.
 - [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
 - [x] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
-- [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen. **Überarbeiten:** Ankünfte und beendeter Abbau werden gemeldet; weitere Reiseereignisse gibt es noch nicht.
+- [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen. **Überarbeiten:** Ankünfte, Angriffe, Treibstoffmangel, angehaltene Flotten und beendeter Abbau werden gemeldet; weitere Reiseereignisse gibt es noch nicht.
 - [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln. **Überarbeiten:** Umkehren und Kurswechsel hängen vom Treibstoff ab; Einschränkungen durch Schiff und Gefahren fehlen.
 - [x] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
 - [x] Freie Wahl eines neuen Rückkehrziels unterstützen.
-- [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
-- [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
+- [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen. **Überarbeiten:** Die Vorschau schlägt Routen mit Tankstopps vor; kostenpflichtige Notrufhilfe fehlt.
+- [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen. **Überarbeiten:** Treibstoff ist umgesetzt; andere Vorräte gibt es noch nicht.
 - [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antriebsmodul, Heckschaden und Stufenwahl wirken; Schiffsmasse und Reisesituation fehlen.
 - [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen. **Überarbeiten:** Der Mehrverbrauch und ein sparsamer Antrieb wirken; weitere Ausrüstung hat noch keinen Einfluss.
 - [x] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
@@ -442,37 +442,37 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren.
 - [ ] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
 - [x] Anschlussreisen nur nach manuellem Start durch den Spieler ausführen.
-- [ ] Nach Reiseabschluss automatisch sinnvolle Reiseeinstellungen für die nächste Reise übernehmen.
-- [ ] Mehrere gleichzeitig reisende Schiffe über Gruppen und Flotten mit gemeinsamen Reisebefehlen verwalten.
-- [ ] Dauerhaft gespeicherte Reiseprioritäten und Regeln für Flotten unterstützen.
-- [ ] Probleme bei mehreren gleichzeitig reisenden Schiffen zusammengefasst mit schiffsbezogenen Details anzeigen.
-- [ ] Schiffe während einer Reise bei geeigneter Situation aus einer Flotte herauslösen können.
-- [ ] Gemeinsame Flottenreisebefehle für den gleichzeitigen Start und die gleichzeitige Reise aller Flottenschiffe umsetzen.
-- [ ] Bei gemeinsamen Flottenreisen die Geschwindigkeit am langsamsten Schiff ausrichten.
-- [ ] Bei Ausfall eines Flottenschiffs die gesamte Flotte anhalten.
-- [ ] Bei Gefahren während einer Flottenreise alle Schiffe anhalten und eine Spielerentscheidung abwarten.
-- [ ] Individuelle Zielbefehle für einzelne Schiffe während einer Flottenreise jederzeit ermöglichen.
-- [ ] Flottenschiffe während der Reise möglichst eng zusammenhalten.
+- [x] Nach Reiseabschluss automatisch sinnvolle Reiseeinstellungen für die nächste Reise übernehmen.
+- [x] Mehrere gleichzeitig reisende Schiffe über Gruppen und Flotten mit gemeinsamen Reisebefehlen verwalten.
+- [x] Dauerhaft gespeicherte Reiseprioritäten und Regeln für Flotten unterstützen.
+- [ ] Probleme bei mehreren gleichzeitig reisenden Schiffen zusammengefasst mit schiffsbezogenen Details anzeigen. **Überarbeiten:** Meldungen einer Flotte sind zusammengefasst; Details für mehrere betroffene Schiffe fehlen.
+- [x] Schiffe während einer Reise bei geeigneter Situation aus einer Flotte herauslösen können.
+- [x] Gemeinsame Flottenreisebefehle für den gleichzeitigen Start und die gleichzeitige Reise aller Flottenschiffe umsetzen.
+- [x] Bei gemeinsamen Flottenreisen die Geschwindigkeit am langsamsten Schiff ausrichten.
+- [x] Bei Ausfall eines Flottenschiffs die gesamte Flotte anhalten.
+- [x] Bei Gefahren während einer Flottenreise alle Schiffe anhalten und eine Spielerentscheidung abwarten.
+- [x] Individuelle Zielbefehle für einzelne Schiffe während einer Flottenreise jederzeit ermöglichen.
+- [x] Flottenschiffe während der Reise möglichst eng zusammenhalten.
 - [x] Die Zuordnung von Schiffen zu Flotten ausschließlich manuell durch Spieler ermöglichen.
-- [ ] Änderungen der Flottenzusammensetzung während einer Reise ermöglichen, sofern die Situation es erlaubt.
+- [x] Änderungen der Flottenzusammensetzung während einer Reise ermöglichen, sofern die Situation es erlaubt.
 - [x] Keine individuellen Schiffrollen innerhalb von Flotten vorsehen.
 - [x] Das größte oder stärkste Schiff automatisch als Führungsschiff bestimmen.
 - [x] Flotten dauerhaft speichern und bis zur manuellen Änderung wiederverwendbar halten.
 - [ ] Treibstoffkosten gemeinsamer Flottenreisen abhängig von privatem oder Crew-Eigentum der Schiffe abrechnen.
 - [ ] Gemeinsame Vorräte für jede Flotte bereitstellen und verwalten.
-- [ ] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen.
+- [ ] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen. **Überarbeiten:** Treibstoff wird geteilt; andere Ressourcen fehlen.
 - [ ] Reparaturunterstützung zwischen Flottenschiffen mit geeigneter Ausrüstung ermöglichen.
-- [ ] Kosten und Ressourcenverbrauch sowohl als Flottengesamtsumme als auch aufgeschlüsselt pro Schiff anzeigen.
-- [ ] Während einer Flottenreise auf der Sternkarte nur die Position des Führungsschiffs anzeigen.
-- [ ] Die voraussichtliche Ankunftszeit der Flotte anhand des langsamsten Schiffs berechnen und anzeigen.
-- [ ] Abweichungen einzelner Flottenschiffe vom gemeinsamen Reiseverlauf durch Meldungen bei tatsächlichem Auftreten anzeigen.
-- [ ] Änderungen gemeinsamer Flottenrouten durch vergleichende Darstellung der alten und neuen Route sichtbar machen.
-- [ ] In der Flottenübersicht die wichtigsten Statusinformationen zum Reisezustand jedes Schiffs anzeigen.
-- [ ] Schiffe sowohl über Kartenmarker als auch über eine separate Schiffsliste auf der Sternkarte auswählbar machen. **Überarbeiten:** Die Schiffsliste ist vorhanden; Marker sind sichtbar, aber nicht auswählbar.
+- [ ] Kosten und Ressourcenverbrauch sowohl als Flottengesamtsumme als auch aufgeschlüsselt pro Schiff anzeigen. **Überarbeiten:** Treibstoff wird als Summe und je Schiff angezeigt; Kosten in Credits gibt es noch nicht.
+- [x] Während einer Flottenreise auf der Sternkarte nur die Position des Führungsschiffs anzeigen.
+- [x] Die voraussichtliche Ankunftszeit der Flotte anhand des langsamsten Schiffs berechnen und anzeigen.
+- [x] Abweichungen einzelner Flottenschiffe vom gemeinsamen Reiseverlauf durch Meldungen bei tatsächlichem Auftreten anzeigen.
+- [x] Änderungen gemeinsamer Flottenrouten durch vergleichende Darstellung der alten und neuen Route sichtbar machen.
+- [x] In der Flottenübersicht die wichtigsten Statusinformationen zum Reisezustand jedes Schiffs anzeigen.
+- [x] Schiffe sowohl über Kartenmarker als auch über eine separate Schiffsliste auf der Sternkarte auswählbar machen.
 - [x] Das Zentrieren der Sternkarte auf ein ausgewähltes Schiff nur auf ausdrücklichen Spielerbefehl ausführen.
 - [x] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
 - [x] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
-- [ ] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
+- [x] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
 - [x] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
 - [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen. **Überarbeiten:** Die Liste ist vorhanden; die Auswahl auf der Karte fehlt.
 - [x] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
@@ -1460,8 +1460,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 22 | Aufgaben, Termine und Abstimmungen für Crews | 11 | Umgesetzt (PR 53) |
 | 23 | Roadmap abgeglichen, Dashboard aus der Roadmap erzeugt | 1 | Umgesetzt |
 | 24 | Gemeinsame Schiffe für Crews | 11 | Umgesetzt (PR 55) |
-| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Als Nächstes |
-| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Geplant |
+| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Umgesetzt |
+| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Als Nächstes |
 | 27 | Direkthandel, Shops und Lager an Stationen | 8 | Geplant |
 | 28 | Regionale Preise und NPC-Wirtschaft | 8 | Geplant |
 | 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Geplant |
@@ -1531,6 +1531,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Flottenreisen und Routen mit Zwischenzielen:** Schiffe und Flotten fliegen Routen mit bis zu 20 Zielen, auf Wunsch mit Auftanken unterwegs; für zu weite Ziele schlägt die Vorschau Tankstopps vor. Flotten reisen gemeinsam im Tempo des langsamsten Schiffs, teilen Treibstoff und speichern Reiseregeln. Ein Angriff hält alle an, nach einem Ausfall wartet die Flotte auf einen Befehl. Schiffe und Flotten sind auf der Karte auswählbar. Die technische Höchstzahl der Ziele ist vorläufig; gemeinsame Vorräte, Reparaturhilfe und Crew-Flotten bleiben offen.
 - **2026-12-30 – Gemeinsame Schiffe für Crews:** Crews kaufen, reparieren und verkaufen Schiffe über die Kasse. Berechtigte Mitglieder übernehmen freie Schiffe und steuern sie wie eigene. Endet Mitgliedschaft oder Recht, kehrt das Schiff samt Fracht zurück, laufende Reisen gehen weiter. Bei der Auflösung wird es verkauft. Höchstzahl und der Umgang mit Fracht sind vorläufig; gemeinsame Flotten und der vollständige Verlust von Schiffen bleiben offen.
 - **2026-12-30 – Bearbeitungsstand abgeglichen:** Alle offenen Punkte wurden mit dem Code verglichen und als umgesetzt oder teilweise umgesetzt markiert. Abschnitt 24 führt jetzt die Arbeitspakete mit ihrem Stand. Das Implementation-Dashboard wird vollständig aus der Roadmap erzeugt und zeigt keine nur im Browser gespeicherten Häkchen mehr.
 - **2026-12-30 – Planung für Crews:** Crews haben einen gemeinsamen Kalender mit Zu- und Absagen und Erinnerungen; Bauten und Herstellung erscheinen dort automatisch. Aufgaben für andere gelten erst nach deren Zustimmung. Abstimmungen kennen wählbare Wahlberechtigte und drei Mehrheitsregeln, ihr Ergebnis ist eine Empfehlung. Die Leitung kann Rechte auf Zeit verleihen, ausgenommen Auszahlungen. Fristen und Obergrenzen sind vorläufig.
