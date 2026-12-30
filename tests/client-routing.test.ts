@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { matchRoutes } from "react-router-dom";
 import { appRoutes } from "../src/client/routing.js";
 import { getSafeReturnTo } from "../src/client/auth/returnTo.js";
-import { getSectorEventSystemIds, readGalaxyCoordinate } from "../src/client/views/galaxyViewState.js";
+import {
+  getSectorEventSystemIds,
+  readGalaxyCoordinate,
+} from "../src/client/views/galaxyViewState.js";
 
 describe("browser client routes", () => {
   it.each([
@@ -82,9 +85,7 @@ describe("galaxy event markers", () => {
   ];
 
   it("marks only events for systems in the currently displayed sector", () => {
-    expect(getSectorEventSystemIds(events, sector, ["sys-a", "sys-b"])).toEqual(
-      new Set(["sys-a"]),
-    );
+    expect(getSectorEventSystemIds(events, sector, ["sys-a", "sys-b"])).toEqual(new Set(["sys-a"]));
   });
 
   it("returns no markers when the sector is not loaded", () => {
