@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { getTerrainVisualSeed, shadeTerrainColor } from "../src/client/components/planetSurfaceVisuals.js";
+import {
+  getTerrainVisualSeed,
+  shadeTerrainColor,
+} from "../src/client/components/planetSurfaceVisuals.js";
 
 describe("deterministic planet surface visual details", () => {
   it("derives repeatable tile details from planet identity and tile index", () => {
     expect(getTerrainVisualSeed("pln_example", 42)).toBe(getTerrainVisualSeed("pln_example", 42));
-    expect(getTerrainVisualSeed("pln_example", 42)).not.toBe(getTerrainVisualSeed("pln_example", 43));
+    expect(getTerrainVisualSeed("pln_example", 42)).not.toBe(
+      getTerrainVisualSeed("pln_example", 43),
+    );
     expect(getTerrainVisualSeed("pln_example", 42)).not.toBe(getTerrainVisualSeed("pln_other", 42));
   });
 
