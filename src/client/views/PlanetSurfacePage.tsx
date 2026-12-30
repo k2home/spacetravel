@@ -63,7 +63,7 @@ export function PlanetSurfacePage() {
         <PixiPlanetSurface surface={surface} onReady={setPixiReady}/>
         {!pixiReady ? <div className="surface-render-fallback">{t("2D-Renderer wird vorbereitet oder ist nicht verfügbar. Landestellen und Geländedaten bleiben unten zugänglich.")}</div> : null}
       </div>
-      <section className="surface-sites"><div className="eyebrow">{t("LANDestellen")}</div><h2>{t("Generierte Landestellen")}</h2>
+      <section className="surface-sites"><div className="eyebrow">{t("LANDESTELLEN")}</div><h2>{t("Generierte Landestellen")}</h2>
         {!surface.canLand?<p className="surface-state">{t("Dieser Planet besitzt keine stabile Oberfläche für eine Landung.")}</p>:<div className="surface-site-list">{surface.landingZones.map((zone,index)=><button type="button" className={selectedZoneId===zone.id?"surface-site active":"surface-site"} key={zone.id} aria-pressed={selectedZoneId===zone.id} onClick={()=>setSelectedZoneId(zone.id)}><strong>{t("Landestelle")} {index+1}</strong><span>{t("Gelände")}: {t(zone.terrain)}</span><small>{zone.x}, {zone.y}</small></button>)}</div>}
         {selectedZone?<div className="surface-selection"><strong>{t("Ausgewählte Landestelle")}</strong><span>{selectedZone.x}, {selectedZone.y} · {t(selectedZone.terrain)}</span><small>{selectedZone.id}</small></div>:null}
       </section>
