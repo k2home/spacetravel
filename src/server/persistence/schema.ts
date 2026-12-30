@@ -429,6 +429,90 @@ export const currencyExchangeRates = pgTable(
   ],
 );
 
+export const marketShops = pgTable("market_shops", {
+  id: uuid("id").primaryKey(),
+  stationId: uuid("station_id")
+    .notNull()
+    .references(() => stations.id, { onDelete: "restrict" }),
+  ownerType: text("owner_type").notNull(),
+  ownerId: text("owner_id").notNull(),
+  shopName: text("shop_name").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const marketOperations = pgTable("market_operations", {
+  idempotencyKey: text("idempotency_key").primaryKey(),
+  fingerprint: text("fingerprint").notNull(),
+  action: text("action").notNull(),
+  actorType: text("actor_type").notNull(),
+  actorId: text("actor_id").notNull(),
+  result: jsonb("result").$type<Record<string, unknown>>(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const marketOffers = pgTable(
+  "market_offers",
+  {
+    id: uuid("id").primaryKey(),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => marketShops.id, { onDelete: "restrict" }),
+    offerSide: text("offer_side").notNull(),
+    itemId: text("item_id").notNull(),
+    definitionVersion: integer("definition_version").notNull(),
+    currencyCode: text("currency_code")
+      .notNull()
+      .references(() => currencies.currencyCode, { onDelete: "restrict" }),
+    unitPriceMinorUnits: bigint("unit_price_minor_units", { mode: "bigint" }).notNull(),
+    initialQuantity: integer("initial_quantity").notNull(),
+    remainingQuantity: integer("remaining_quantity").notNull(),
+    status: text("status").notNull().default("open"),
+    revision: bigint("revision", { mode: "bigint" }).notNull().default(1n),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.itemId, table.definitionVersion],
+      foreignColumns: [itemDefinitions.itemId, itemDefinitions.version],
+    }),
+  ],
+);
+
+export const marketOfferEscrow = pgTable("market_offer_escrow", {
+  offerId: uuid("offer_id")
+    .primaryKey()
+    .references(() => marketOffers.id, { onDelete: "restrict" }),
+  attributes: jsonb("attributes").$type<Record<string, unknown>>().notNull().default({}),
+  quantity: integer("quantity").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const marketTransactions = pgTable("market_transactions", {
+  id: uuid("id").primaryKey(),
+  idempotencyKey: text("idempotency_key")
+    .notNull()
+    .unique()
+    .references(() => marketOperations.idempotencyKey, { onDelete: "restrict" }),
+  offerId: uuid("offer_id")
+    .notNull()
+    .references(() => marketOffers.id, { onDelete: "restrict" }),
+  buyerType: text("buyer_type").notNull(),
+  buyerId: text("buyer_id").notNull(),
+  sellerType: text("seller_type").notNull(),
+  sellerId: text("seller_id").notNull(),
+  itemId: text("item_id").notNull(),
+  quantity: integer("quantity").notNull(),
+  currencyCode: text("currency_code")
+    .notNull()
+    .references(() => currencies.currencyCode, { onDelete: "restrict" }),
+  unitPriceMinorUnits: bigint("unit_price_minor_units", { mode: "bigint" }).notNull(),
+  totalPriceMinorUnits: bigint("total_price_minor_units", { mode: "bigint" }).notNull(),
+  occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -458,4 +542,9 @@ export const schema = {
   moneyOperations,
   moneyLedgerEntries,
   currencyExchangeRates,
+  marketShops,
+  marketOperations,
+  marketOffers,
+  marketOfferEscrow,
+  marketTransactions,
 };
