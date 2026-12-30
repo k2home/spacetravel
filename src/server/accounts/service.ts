@@ -618,6 +618,14 @@ export class AccountService {
     });
     await this.audit.record(actorId, "account.status.changed", "account", targetId, { status });
   }
+  async bootstrapAdmin(input: { email: string; playerName: string; password: string }): Promise<string> {
+    return bootstrapFirstAdmin(this.sql, input.email, input.playerName, input.password, this.audit);
+  }
+
+  async getSetupStatus(): Promise<{ setupRequired: boolean }> {
+    const rows = await this.sql`SELECT count(*)::integer AS count FROM accounts`;
+    return { setupRequired: Number(rows[0]?.count ?? 0) === 0 };
+  }
 }
 
 export async function bootstrapFirstAdmin(
