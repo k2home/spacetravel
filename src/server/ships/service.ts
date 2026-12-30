@@ -50,7 +50,11 @@ function isPersonalShip(value: unknown): value is PersonalShip {
 }
 
 function createStartingShip(playerId: string): PersonalShip {
-  const identity = createHash("sha256").update("spacetravel:starter-ship:").update(playerId).digest("hex").slice(0, 24);
+  const identity = createHash("sha256")
+    .update("spacetravel:starter-ship:")
+    .update(playerId)
+    .digest("hex")
+    .slice(0, 24);
   return {
     id: "ship_" + identity,
     name: "Pioneer",
@@ -99,7 +103,11 @@ export class PersonalShipService {
   async rename(playerId: string, requestedName: string): Promise<PersonalShip> {
     const name = requestedName.trim();
     if (name.length < 2 || name.length > 32 || /[\u0000-\u001f\u007f]/.test(name)) {
-      throw new AppError("Ship name must contain 2 to 32 printable characters", 400, "INVALID_SHIP_NAME");
+      throw new AppError(
+        "Ship name must contain 2 to 32 printable characters",
+        400,
+        "INVALID_SHIP_NAME",
+      );
     }
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -125,6 +133,10 @@ export class PersonalShipService {
         }
       }
     }
-    throw new AppError("Ship state changed concurrently; please retry", 409, "PERSISTENCE_CONFLICT");
+    throw new AppError(
+      "Ship state changed concurrently; please retry",
+      409,
+      "PERSISTENCE_CONFLICT",
+    );
   }
 }
