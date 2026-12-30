@@ -26,6 +26,21 @@ describe("client API transport", () => {
     expect(init?.body).toBe(JSON.stringify({ playerName: "Pilot" }));
   });
 
+  it("supports PUT mutations through the shared API transport", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    await apiRequest(
+      "/api/fleets/membership",
+      { method: "PUT", body: { fleetId: "fleet-a", shipId: "ship-a", assigned: true } },
+      fetcher,
+    );
+    expect(fetcher.mock.calls[0]?.[1]?.method).toBe("PUT");
+  });
+
   it("converts structured server errors into ApiError", async () => {
     const fetcher = vi
       .fn<typeof fetch>()

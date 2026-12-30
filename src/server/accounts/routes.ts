@@ -568,6 +568,69 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
+
+    router.add(
+      "GET",
+      "/api/ships",
+      async ({ response, principal }) => {
+        send(response, 200, await options.ships!.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "PATCH",
+      "/api/ships/name",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            name: stringField(value.name, "name", 64),
+          })),
+        );
+        send(context.response, 200, {
+          ship: await options.ships!.renameShip(
+            context.principal!.subject,
+            input.shipId,
+            input.name,
+          ),
+        });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/fleets",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ name: stringField(value.name, "name", 64) })),
+        );
+        send(context.response, 201, {
+          fleet: await options.ships!.createFleet(context.principal!.subject, input.name),
+        });
+      },
+      [authenticated],
+    );
+    router.add(
+      "PUT",
+      "/api/fleets/membership",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            fleetId: stringField(value.fleetId, "fleetId", 64),
+            shipId: stringField(value.shipId, "shipId", 64),
+            assigned: value.assigned === true,
+          })),
+        );
+        const fleet = input.assigned
+          ? await options.ships!.assign(context.principal!.subject, input.fleetId, input.shipId)
+          : await options.ships!.unassign(context.principal!.subject, input.fleetId, input.shipId);
+        send(context.response, 200, { fleet });
+      },
+      [authenticated],
+    );
   }
 
   router.add(
