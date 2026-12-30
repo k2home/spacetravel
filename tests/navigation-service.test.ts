@@ -219,6 +219,28 @@ describe("server-authoritative navigation service", () => {
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
+  it("does not start a journey when idempotency lookup is unavailable", async () => {
+    const store: TravelStore = {
+      async findByIdempotencyKey() {
+        throw new Error("database unavailable");
+      },
+      async createOrGet() {
+        throw new Error("must not be called");
+      },
+    };
+    const service = new NavigationService(new FakeContexts(), store);
+    await expect(
+      service.start({
+        actorId: "player-1",
+        shipId: "ship-1",
+        destinationNodeId: "D",
+        priority: "fastest",
+        graphRevision: "world-revision-1",
+        idempotencyKey: "journey-key-0001",
+      }),
+    ).rejects.toMatchObject({ code: "TRAVEL_PERSISTENCE_UNAVAILABLE" });
+  });
+
   it("does not claim success when persistence fails", async () => {
     const store: TravelStore = {
       async findByIdempotencyKey() {

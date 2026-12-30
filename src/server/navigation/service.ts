@@ -122,10 +122,20 @@ export class NavigationService {
       speedFactor: input.speedFactor ?? 1,
       graphRevision: input.graphRevision,
     });
-    const previous = await this.store.findByIdempotencyKey(
-      input.idempotencyKey,
-      requestFingerprint,
-    );
+    let previous: PersistedTravel | null;
+    try {
+      previous = await this.store.findByIdempotencyKey(
+        input.idempotencyKey,
+        requestFingerprint,
+      );
+    } catch (cause) {
+      if (cause instanceof AppError) throw cause;
+      throw new AppError(
+        "Journey status could not be verified; no start was confirmed",
+        503,
+        "TRAVEL_PERSISTENCE_UNAVAILABLE",
+      );
+    }
     if (previous) return { trip: previous, replayed: true };
     const context = await this.contexts.getContext(input.actorId, input.shipId);
     if (context.graphRevision !== input.graphRevision) {
