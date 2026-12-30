@@ -130,9 +130,7 @@ function minorUnits(value: string, field = "amount"): string {
 
 function accountId(value: string, field: string): string {
   const id = requiredText(value, field, 64);
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
-  ) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     throw new AppError("Invalid " + field, 400, "VALIDATION_FAILED");
   }
   return id;
@@ -277,8 +275,12 @@ export class MoneyService {
         const entries = await tx<LedgerEntryRow[]>`SELECT account_id, entry_type,
           amount_minor_units::text, currency_code, balance_after_minor_units::text
           FROM money_ledger_entries WHERE operation_key = ${idempotencyKey}`;
-        const debit = entries.find((entry) => entry.account_id === sourceId && entry.entry_type === "debit");
-        const credit = entries.find((entry) => entry.account_id === targetId && entry.entry_type === "credit");
+        const debit = entries.find(
+          (entry) => entry.account_id === sourceId && entry.entry_type === "debit",
+        );
+        const credit = entries.find(
+          (entry) => entry.account_id === targetId && entry.entry_type === "credit",
+        );
         if (!debit || !credit) {
           throw new AppError("Money operation is incomplete", 500, "MONEY_LEDGER_INCONSISTENT");
         }
@@ -383,12 +385,18 @@ export class MoneyService {
       (source_currency_code, target_currency_code, numerator, denominator, effective_from, created_by)
       VALUES (${source}, ${target}, ${numerator}, ${denominator}, ${effectiveFrom}, ${createdBy})
       ON CONFLICT (source_currency_code, target_currency_code, effective_from) DO NOTHING`;
-    const [row] = await this.sql<ExchangeRateRow[]>`SELECT source_currency_code, target_currency_code,
+    const [row] = await this.sql<
+      ExchangeRateRow[]
+    >`SELECT source_currency_code, target_currency_code,
       numerator::text, denominator::text, effective_from FROM currency_exchange_rates
       WHERE source_currency_code = ${source} AND target_currency_code = ${target}
         AND effective_from = ${effectiveFrom}`;
     if (!row || row.numerator !== numerator || row.denominator !== denominator) {
-      throw new AppError("An exchange rate already exists for that effective date", 409, "EXCHANGE_RATE_EXISTS");
+      throw new AppError(
+        "An exchange rate already exists for that effective date",
+        409,
+        "EXCHANGE_RATE_EXISTS",
+      );
     }
     return {
       sourceCurrencyCode: row.source_currency_code,

@@ -61,7 +61,13 @@ integration("money ledger domain", () => {
       code: "IDEMPOTENCY_CONFLICT",
     });
     await expect(
-      service.transfer(source.id, target.id, { type: "player", id: randomUUID() }, "1", key + "-unauth"),
+      service.transfer(
+        source.id,
+        target.id,
+        { type: "player", id: randomUUID() },
+        "1",
+        key + "-unauth",
+      ),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(
       service.transfer(source.id, target.id, actor, "400", key + "-insufficient"),
@@ -106,9 +112,9 @@ integration("money ledger domain", () => {
       service.getAccount(targetOne.id),
       service.getAccount(targetTwo.id),
     ]);
-    expect(targetBalances.reduce((sum, account) => sum + BigInt(account.balanceMinorUnits), 0n)).toBe(
-      80n,
-    );
+    expect(
+      targetBalances.reduce((sum, account) => sum + BigInt(account.balanceMinorUnits), 0n),
+    ).toBe(80n);
   });
 
   it("stores versioned exchange rates as exact rational values", async () => {
@@ -146,9 +152,9 @@ integration("money ledger domain", () => {
     expect(
       await service.getExchangeRate("GALACTIC", regionalCode, new Date("2026-02-01T00:00:00.000Z")),
     ).toMatchObject({ numerator: "3", denominator: "2" });
-    await expect(
-      service.setExchangeRate({ ...input, numerator: "4" }),
-    ).rejects.toMatchObject({ code: "EXCHANGE_RATE_EXISTS" });
+    await expect(service.setExchangeRate({ ...input, numerator: "4" })).rejects.toMatchObject({
+      code: "EXCHANGE_RATE_EXISTS",
+    });
     await expect(
       service.getExchangeRate("GALACTIC", regionalCode, new Date("2025-01-01T00:00:00.000Z")),
     ).rejects.toMatchObject({ code: "EXCHANGE_RATE_NOT_FOUND" });

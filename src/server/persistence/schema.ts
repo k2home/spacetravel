@@ -313,7 +313,6 @@ export const inventoryEvents = pgTable("inventory_events", {
   occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
-
 export const currencies = pgTable("currencies", {
   currencyCode: text("currency_code").primaryKey(),
   displayName: text("display_name").notNull(),
@@ -370,7 +369,9 @@ export const moneyLedgerEntries = pgTable(
     amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
     balanceAfterMinorUnits: bigint("balance_after_minor_units", { mode: "bigint" }).notNull(),
     metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
-    occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     foreignKey({
