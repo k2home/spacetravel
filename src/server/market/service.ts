@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 
 export interface MarketActor {
@@ -146,8 +147,15 @@ function validateActor(actor: MarketActor): MarketActor {
   return { type: actor.type, id: requiredText(actor.id, "actorId") };
 }
 
+/** Holds the money of open buy offers. */
+export const marketEscrowId = "market-escrow";
+
 export class MarketService {
-  constructor(private readonly sql: Sql) {}
+  private readonly money: MoneyService;
+
+  constructor(private readonly sql: Sql) {
+    this.money = new MoneyService(sql);
+  }
 
   async createShop(
     stationIdInput: string,
@@ -291,7 +299,10 @@ export class MarketService {
     });
   }
 
-  async listOffers(stationIdInput: string): Promise<MarketOfferView[]> {
+  async listOffers(
+    stationIdInput: string,
+    side: "sell" | "buy" = "sell",
+  ): Promise<MarketOfferView[]> {
     const stationId = uuid(stationIdInput, "stationId");
     const rows = await this.sql<
       Array<{
@@ -317,7 +328,7 @@ export class MarketService {
         AND service.service_type = 'trade' AND service.enabled = true
       JOIN item_definitions definition
         ON definition.item_id = offer.item_id AND definition.version = offer.definition_version
-      WHERE shop.station_id = ${stationId}::uuid AND offer.offer_side = 'sell'
+      WHERE shop.station_id = ${stationId}::uuid AND offer.offer_side = ${side}
         AND offer.status = 'open'
       ORDER BY offer.created_at, offer.id`;
     return rows.map((row) => ({
@@ -562,6 +573,292 @@ export class MarketService {
       await this.saveOperation(tx, input.idempotencyKey, result);
       return result;
     });
+  }
+
+  /** Reserves the full price, so that every delivery to this offer is certain to be paid. */
+  async createBuyOffer(input: {
+    readonly shopId: string;
+    readonly itemId: string;
+    readonly quantity: number;
+    readonly currencyCode: string;
+    readonly unitPriceMinorUnits: string;
+    readonly actor: MarketActor;
+    readonly idempotencyKey: string;
+  }): Promise<{ id: string }> {
+    const shopId = uuid(input.shopId, "shopId");
+    const itemId = requiredText(input.itemId, "itemId");
+    const quantity = positiveInteger(input.quantity, "quantity");
+    const unitPrice = minorUnits(input.unitPriceMinorUnits);
+    const total = BigInt(unitPrice) * BigInt(quantity);
+    if (total > maxMinorUnits) {
+      throw new AppError("Offer total exceeds supported range", 400, "MONEY_OVERFLOW");
+    }
+    const { currencyCode, idempotencyKey } = input;
+    const actor = validateActor(input.actor);
+    const escrow = await this.money.createAccount("system", marketEscrowId, currencyCode);
+    return this.sql.begin(async (tx) => {
+      const action = "market.buy_offer.create";
+      const claim = await this.claimOperation(tx, idempotencyKey, action, actor, {
+        shopId,
+        itemId,
+        quantity,
+        currencyCode,
+        unitPrice,
+      });
+      if (claim.replay) return claim.result as unknown as { id: string };
+      const [shop] = await tx<ShopRow[]>`SELECT id, station_id, owner_type, owner_id, shop_name
+        FROM market_shops WHERE id = ${shopId}::uuid FOR UPDATE`;
+      if (!shop) throw new AppError("Shop not found", 404, "SHOP_NOT_FOUND");
+      if (shop.owner_type !== actor.type || shop.owner_id !== actor.id) {
+        throw new AppError("Only the shop owner can request items", 403, "FORBIDDEN");
+      }
+      await this.assertStationTrade(tx, shop.station_id);
+      const [definition] = await tx<Array<{ version: number }>>`SELECT version
+        FROM item_definitions WHERE item_id = ${itemId} ORDER BY version DESC LIMIT 1`;
+      if (!definition) throw new AppError("Item not found", 404, "ITEM_NOT_FOUND");
+      const [account] = await tx<Array<{ id: string }>>`SELECT id FROM currency_accounts
+        WHERE owner_type = ${actor.type} AND owner_id = ${actor.id}
+          AND currency_code = ${currencyCode}`;
+      if (!account) {
+        throw new AppError("Buyer money account not found", 404, "MONEY_ACCOUNT_NOT_FOUND");
+      }
+      const key = "market:" + idempotencyKey;
+      await this.money.transferWithin(tx, account.id, escrow.id, actor, total.toString(), key);
+      const result = { id: randomUUID() };
+      await tx`INSERT INTO market_offers
+        (id, shop_id, offer_side, item_id, definition_version, currency_code,
+         unit_price_minor_units, initial_quantity, remaining_quantity, status)
+        VALUES (${result.id}::uuid, ${shopId}::uuid, 'buy', ${itemId}, ${definition.version},
+          ${currencyCode}, ${unitPrice}, ${quantity}, ${quantity}, 'open')`;
+      await this.saveOperation(tx, idempotencyKey, result);
+      return result;
+    });
+  }
+
+  /** Delivers items to a buy offer. The seller is paid at once, the buyer collects the items. */
+  async fulfilBuyOffer(input: {
+    readonly offerId: string;
+    readonly inventoryContainerId: string;
+    readonly stackId: string;
+    readonly quantity: number;
+    readonly actor: MarketActor;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const offerId = uuid(input.offerId, "offerId");
+    const containerId = uuid(input.inventoryContainerId, "inventoryContainerId");
+    const stackId = uuid(input.stackId, "stackId");
+    const quantity = positiveInteger(input.quantity, "quantity");
+    const actor = validateActor(input.actor);
+    const { idempotencyKey } = input;
+    const action = "market.buy_offer.fulfil";
+    await this.sql.begin(async (tx) => {
+      const claim = await this.claimOperation(tx, idempotencyKey, action, actor, {
+        offerId,
+        containerId,
+        stackId,
+        quantity,
+      });
+      if (claim.replay) return;
+      const offer = await this.lockBuyOffer(tx, offerId);
+      if (offer.status !== "open") {
+        throw new AppError("Market offer is not available", 409, "OFFER_UNAVAILABLE");
+      }
+      if (offer.owner_type === actor.type && offer.owner_id === actor.id) {
+        throw new AppError("You cannot deliver to your own offer", 409, "OWN_OFFER");
+      }
+      if (quantity > offer.remaining_quantity) {
+        throw new AppError(
+          "Delivery quantity exceeds requested quantity",
+          409,
+          "OFFER_QUANTITY_EXCEEDED",
+        );
+      }
+      await this.assertStationTrade(tx, offer.station_id);
+      await this.authorizeInventory(tx, containerId, actor, "withdraw");
+      const [stack] = await tx<InventoryStackRow[]>`
+        SELECT id, quantity, item_id, definition_version, attributes
+        FROM inventory_stacks WHERE id = ${stackId}::uuid AND container_id = ${containerId}::uuid
+        FOR UPDATE`;
+      if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
+      // Items with individual attributes are not interchangeable and need a sell offer.
+      if (
+        stack.item_id !== offer.item_id ||
+        stack.definition_version !== offer.definition_version ||
+        Object.keys(stack.attributes).length > 0
+      ) {
+        throw new AppError("The offer requests a different item", 409, "ITEM_NOT_WANTED");
+      }
+      if (quantity > stack.quantity) {
+        throw new AppError("Delivery quantity exceeds available items", 409, "INSUFFICIENT_ITEMS");
+      }
+      if (quantity === stack.quantity) {
+        await tx`DELETE FROM inventory_stacks WHERE id = ${stackId}::uuid`;
+      } else {
+        await tx`UPDATE inventory_stacks SET quantity = quantity - ${quantity}, updated_at = now()
+          WHERE id = ${stackId}::uuid`;
+      }
+      await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now()
+        WHERE id = ${containerId}::uuid`;
+      const total = (BigInt(offer.unit_price_minor_units) * BigInt(quantity)).toString();
+      await this.payFromEscrow(tx, offer, actor, total, idempotencyKey);
+      const remaining = offer.remaining_quantity - quantity;
+      await tx`UPDATE market_offers SET remaining_quantity = ${remaining},
+        status = ${remaining === 0 ? "closed" : "open"}, revision = revision + 1, updated_at = now()
+        WHERE id = ${offerId}::uuid`;
+      await tx`INSERT INTO market_offer_escrow (offer_id, quantity)
+        VALUES (${offerId}::uuid, ${quantity})
+        ON CONFLICT (offer_id) DO UPDATE
+          SET quantity = market_offer_escrow.quantity + EXCLUDED.quantity, updated_at = now()`;
+      await this.recordInventoryEvent(
+        tx,
+        idempotencyKey,
+        action,
+        actor,
+        containerId,
+        offer.item_id,
+        quantity,
+        { offerId, totalPriceMinorUnits: total },
+      );
+      await tx`INSERT INTO market_transactions
+        (id, idempotency_key, offer_id, buyer_type, buyer_id, seller_type, seller_id,
+         item_id, quantity, currency_code, unit_price_minor_units, total_price_minor_units)
+        VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${offerId}::uuid,
+          ${offer.owner_type}, ${offer.owner_id}, ${actor.type}, ${actor.id},
+          ${offer.item_id}, ${quantity}, ${offer.currency_code},
+          ${offer.unit_price_minor_units}, ${total})`;
+      await this.saveOperation(tx, idempotencyKey, { offerId, quantity });
+    });
+  }
+
+  /** Hands delivered items to the owner of a buy offer, also after it was closed. */
+  async collectBuyOffer(input: {
+    readonly offerId: string;
+    readonly destinationInventoryId: string;
+    readonly quantity: number;
+    readonly actor: MarketActor;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const offerId = uuid(input.offerId, "offerId");
+    const destinationId = uuid(input.destinationInventoryId, "destinationInventoryId");
+    const quantity = positiveInteger(input.quantity, "quantity");
+    const actor = validateActor(input.actor);
+    const { idempotencyKey } = input;
+    const action = "market.buy_offer.collect";
+    await this.sql.begin(async (tx) => {
+      const claim = await this.claimOperation(tx, idempotencyKey, action, actor, {
+        offerId,
+        destinationId,
+        quantity,
+      });
+      if (claim.replay) return;
+      const offer = await this.lockBuyOffer(tx, offerId, actor);
+      const [delivered] = await tx<Array<{ quantity: number }>>`
+        SELECT quantity FROM market_offer_escrow WHERE offer_id = ${offerId}::uuid FOR UPDATE`;
+      if (!delivered || quantity > delivered.quantity) {
+        throw new AppError(
+          "Collection quantity exceeds delivered items",
+          409,
+          "INSUFFICIENT_ITEMS",
+        );
+      }
+      const container = await this.authorizeInventory(tx, destinationId, actor, "deposit");
+      const [definition] = await tx<ItemDefinitionRow[]>`SELECT item_id, version, display_name,
+        stack_limit, unit_weight_grams::text, unit_volume_cm3::text
+        FROM item_definitions
+        WHERE item_id = ${offer.item_id} AND version = ${offer.definition_version}`;
+      if (!definition) {
+        throw new AppError("Item definition not found", 500, "ITEM_DEFINITION_NOT_FOUND");
+      }
+      await this.addInventoryItems(tx, container, definition, {}, quantity);
+      if (quantity === delivered.quantity) {
+        await tx`DELETE FROM market_offer_escrow WHERE offer_id = ${offerId}::uuid`;
+      } else {
+        await tx`UPDATE market_offer_escrow SET quantity = quantity - ${quantity},
+          updated_at = now() WHERE offer_id = ${offerId}::uuid`;
+      }
+      await this.recordInventoryEvent(
+        tx,
+        idempotencyKey,
+        action,
+        actor,
+        destinationId,
+        offer.item_id,
+        quantity,
+        { offerId },
+      );
+      await this.saveOperation(tx, idempotencyKey, { offerId, quantity });
+    });
+  }
+
+  /** Refunds the money for everything not delivered yet. Delivered items stay collectable. */
+  async cancelBuyOffer(input: {
+    readonly offerId: string;
+    readonly actor: MarketActor;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const offerId = uuid(input.offerId, "offerId");
+    const actor = validateActor(input.actor);
+    const { idempotencyKey } = input;
+    await this.sql.begin(async (tx) => {
+      const action = "market.buy_offer.cancel";
+      const claim = await this.claimOperation(tx, idempotencyKey, action, actor, { offerId });
+      if (claim.replay) return;
+      const offer = await this.lockBuyOffer(tx, offerId, actor);
+      if (offer.status !== "open") {
+        throw new AppError("Market offer is not available", 409, "OFFER_UNAVAILABLE");
+      }
+      const refund = BigInt(offer.unit_price_minor_units) * BigInt(offer.remaining_quantity);
+      await this.payFromEscrow(tx, offer, actor, refund.toString(), idempotencyKey);
+      await tx`UPDATE market_offers SET remaining_quantity = 0, status = 'cancelled',
+        revision = revision + 1, updated_at = now() WHERE id = ${offerId}::uuid`;
+      await this.saveOperation(tx, idempotencyKey, { offerId });
+    });
+  }
+
+  private async lockBuyOffer(
+    tx: TransactionSql,
+    offerId: string,
+    owner?: MarketActor,
+  ): Promise<OfferRow> {
+    const [offer] = await tx<OfferRow[]>`SELECT offer.id, offer.shop_id, shop.station_id,
+      shop.owner_type, shop.owner_id, shop.shop_name, offer.offer_side, offer.item_id,
+      offer.definition_version, offer.currency_code, offer.unit_price_minor_units::text,
+      offer.initial_quantity, offer.remaining_quantity, offer.status
+      FROM market_offers offer
+      JOIN market_shops shop ON shop.id = offer.shop_id
+      WHERE offer.id = ${offerId}::uuid AND offer.offer_side = 'buy'
+      FOR UPDATE OF offer, shop`;
+    if (!offer) throw new AppError("Market offer not found", 404, "OFFER_NOT_FOUND");
+    if (owner && (offer.owner_type !== owner.type || offer.owner_id !== owner.id)) {
+      throw new AppError("Only the buyer can manage this offer", 403, "FORBIDDEN");
+    }
+    return offer;
+  }
+
+  private async payFromEscrow(
+    tx: TransactionSql,
+    offer: OfferRow,
+    recipient: MarketActor,
+    amount: string,
+    idempotencyKey: string,
+  ): Promise<void> {
+    const accounts = await tx<Array<{ id: string; owner_type: string }>>`
+      SELECT id, owner_type FROM currency_accounts WHERE currency_code = ${offer.currency_code}
+        AND ((owner_type = 'system' AND owner_id = ${marketEscrowId})
+          OR (owner_type = ${recipient.type} AND owner_id = ${recipient.id}))`;
+    const escrow = accounts.find((account) => account.owner_type === "system");
+    const target = accounts.find((account) => account.owner_type !== "system");
+    if (!escrow || !target) {
+      throw new AppError("Money account not found", 404, "MONEY_ACCOUNT_NOT_FOUND");
+    }
+    await this.money.transferWithin(
+      tx,
+      escrow.id,
+      target.id,
+      { type: "system", id: marketEscrowId },
+      amount,
+      "market:" + idempotencyKey,
+    );
   }
 
   /**

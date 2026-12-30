@@ -962,6 +962,67 @@ export function registerAccountRoutes(
     );
   }
 
+  if (options.trade) {
+    const trade = options.trade;
+    const add = <T extends object>(
+      path: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (input: T & { playerId: string; idempotencyKey: string }) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        path,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          const input = await readBody(
+            context,
+            objectSchema((value) => ({
+              ...parse(value),
+              playerId,
+              idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+            })),
+          );
+          await run(input);
+          send(context.response, 200, await trade.overview(playerId));
+        },
+        [authenticated],
+      );
+    add(
+      "/api/market/requests",
+      (value) => ({
+        stationId: uuidField(value.stationId, "stationId"),
+        itemId: stringField(value.itemId, "itemId", 128),
+        quantity: quantityField(value.quantity),
+        unitPriceMinorUnits: stringField(value.unitPriceMinorUnits, "unitPriceMinorUnits", 19),
+      }),
+      (input) => trade.createRequest(input),
+    );
+    add(
+      "/api/market/requests/fulfil",
+      (value) => ({
+        offerId: uuidField(value.offerId, "offerId"),
+        containerId: uuidField(value.containerId, "containerId"),
+        stackId: uuidField(value.stackId, "stackId"),
+        quantity: quantityField(value.quantity),
+      }),
+      (input) => trade.fulfilRequest(input),
+    );
+    add(
+      "/api/market/requests/collect",
+      (value) => ({
+        offerId: uuidField(value.offerId, "offerId"),
+        containerId: uuidField(value.containerId, "containerId"),
+        quantity: quantityField(value.quantity),
+      }),
+      (input) => trade.collectRequest(input),
+    );
+    add(
+      "/api/market/requests/cancel",
+      (value) => ({ offerId: uuidField(value.offerId, "offerId") }),
+      (input) => trade.cancelRequest(input),
+    );
+  }
+
   if (options.mining) {
     const mining = options.mining;
     const sendOverview = async (response: ServerResponse, status: number, playerId: string) =>
@@ -1032,6 +1093,23 @@ export function registerAccountRoutes(
           })),
         );
         await shipyard.buyShip({ playerId, ...input });
+        send(context.response, 200, await shipyard.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/shipyard/ships/sale",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await shipyard.sellShip({ playerId, ...input });
         send(context.response, 200, await shipyard.overview(playerId));
       },
       [authenticated],

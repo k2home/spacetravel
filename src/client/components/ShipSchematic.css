@@ -397,6 +397,31 @@
   border-radius: 8px;
   font-size: 11px;
 }
+.ship-sale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+}
+.ship-sale p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+.ship-sale button {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid #4d86ad;
+  border-radius: 6px;
+  color: #eaf6ff;
+  background: #214766;
+  cursor: pointer;
+}
+.ship-sale button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .ship-activity span {
   color: var(--muted);
 }

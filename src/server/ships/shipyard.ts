@@ -23,6 +23,18 @@ export const shipPrices: Readonly<Record<ShipClass, number>> = {
   frigate: 18_000,
 };
 
+/** Provisional share of the purchase price paid for a used ship and its modules. */
+export const resaleShare = 0.5;
+
+/** Credits paid for a ship including installed modules. */
+export function resaleValue(ship: Pick<ManagedShip, "class" | "modules">): number {
+  const modules = Object.values(ship.modules).reduce(
+    (sum, id) => sum + (shipModules.find((module) => module.id === id)?.cost ?? 0),
+    0,
+  );
+  return Math.floor((shipPrices[ship.class] + modules) * resaleShare);
+}
+
 const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo"];
 const itemOf = (moduleId: string) => "module." + moduleId;
 const minorUnits = (credits: number) =>
@@ -32,6 +44,8 @@ export interface ShipyardOverview {
   readonly balanceMinorUnits: string;
   readonly currency: { code: string; name: string; fractionDigits: number };
   readonly shipPrices: Readonly<Record<ShipClass, number>>;
+  /** Credits paid for each ship including its installed modules. */
+  readonly resaleValues: Readonly<Record<string, number>>;
   /** Ships at a trading station. Purchases are delivered to one of them. */
   readonly dockedShipIds: readonly string[];
   /** Modules in the hold of each ship, ready for installation. */
@@ -53,11 +67,13 @@ export class ShipyardService {
   async overview(playerId: string): Promise<ShipyardOverview> {
     const market = await this.trade.overview(playerId);
     const holds = market.containers.filter((container) => container.ownerType === "ship");
+    const { ships } = await this.ships.overview(playerId);
     const docked = new Set(market.stations.flatMap((station) => station.containerIds));
     return {
       balanceMinorUnits: market.balanceMinorUnits,
       currency: market.currency,
       shipPrices,
+      resaleValues: Object.fromEntries(ships.map((ship) => [ship.id, resaleValue(ship)])),
       dockedShipIds: holds.filter((hold) => docked.has(hold.id)).map((hold) => hold.ownerId),
       storedModules: Object.fromEntries(
         holds.map((hold) => [
@@ -99,6 +115,69 @@ export class ShipyardService {
     });
   }
 
+  /** Sells a docked ship with an empty hold. The last ship cannot be sold. */
+  async sellShip(input: {
+    readonly playerId: string;
+    readonly shipId: string;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, shipId } = input;
+    const key = `${input.idempotencyKey}:ship-sale:${shipId}`;
+    const [completed] = await this.sql`SELECT 1 FROM money_operations
+      WHERE idempotency_key = ${key}`;
+    if (completed) return;
+    // Opens the wallet and the station of the system if this is the first visit.
+    await this.overview(playerId);
+    await this.mining.settle(playerId);
+    await this.sql.begin(async (tx) => {
+      const player = await this.lockPlayer(tx, playerId);
+      // A parallel copy of this command may have finished while we waited for the lock.
+      const [replayed] = await tx`SELECT 1 FROM money_operations WHERE idempotency_key = ${key}`;
+      if (replayed) return;
+      const ship = player.ships.find((entry) => entry.id === shipId);
+      if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      const remaining = player.ships.filter((entry) => entry.id !== shipId);
+      if (remaining.length === 0) {
+        throw new AppError("Your last ship cannot be sold", 409, "LAST_SHIP");
+      }
+      const [busy] = await tx`SELECT 1 FROM mining_operations
+        WHERE ship_id = ${shipId} AND status = 'running'`;
+      if (busy) throw new AppError("Stop mining before selling the ship", 409, "SHIP_BUSY");
+      const docked = await tx<Array<{ ship_id: string; system_id: string }>>`
+        SELECT position.ship_id, position.location->>'systemId' AS system_id
+        FROM ship_positions position
+        WHERE position.player_id = ${playerId}
+          AND NOT EXISTS (SELECT 1 FROM ship_trips trip
+            WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))`;
+      const systemOf = (id: string) => docked.find((entry) => entry.ship_id === id)?.system_id;
+      const here = systemOf(shipId);
+      const [station] = await tx`SELECT 1 FROM stations station
+        JOIN station_services service ON service.station_id = station.id
+        WHERE station.system_id = ${here ?? ""} AND station.status = 'operational'
+          AND service.service_type = 'trade' AND service.enabled`;
+      if (!station) throw notDocked();
+      // The personal inventory travels with the first ship and must not jump between systems.
+      if (player.ships[0]!.id === shipId && systemOf(remaining[0]!.id) !== here) {
+        throw new AppError(
+          "Your next ship must be in the same system to take over the personal inventory",
+          409,
+          "NOT_CO_LOCATED",
+        );
+      }
+      const [hold] = await tx<Array<{ id: string }>>`SELECT id FROM inventory_containers
+        WHERE owner_type = 'ship' AND owner_id = ${shipId} FOR UPDATE`;
+      if (hold) {
+        const [cargo] = await tx`SELECT 1 FROM inventory_stacks
+          WHERE container_id = ${hold.id}::uuid LIMIT 1`;
+        if (cargo) throw new AppError("The ship's hold must be empty", 409, "HOLD_NOT_EMPTY");
+        await tx`DELETE FROM inventory_access WHERE container_id = ${hold.id}::uuid`;
+      }
+      // Position and journeys stay as history, because the journey log refers to them.
+      await this.pay(tx, playerId, resaleValue(ship), key, "to-player");
+      await this.saveShips(tx, playerId, player.state, remaining);
+    });
+  }
+
   /** Delivers the module into the hold of the given ship. */
   async buyModule(input: {
     readonly playerId: string;
@@ -115,7 +194,10 @@ export class ShipyardService {
     await this.assertDocked(playerId, shipId);
     const holdId = await this.hold(playerId, shipId);
     await this.sql.begin(async (tx) => {
-      await this.lockPlayer(tx, playerId);
+      const player = await this.lockPlayer(tx, playerId);
+      if (!player.ships.some((ship) => ship.id === shipId)) {
+        throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      }
       // Same lock order as market purchases: storage first, then money.
       await tx`SELECT 1 FROM inventory_containers WHERE id = ${holdId}::uuid FOR UPDATE`;
       const key = `${input.idempotencyKey}:module:${moduleId}`;
@@ -219,6 +301,7 @@ export class ShipyardService {
     playerId: string,
     credits: number,
     key: string,
+    direction: "from-player" | "to-player" = "from-player",
   ): Promise<boolean> {
     const { code } = tradeConfig.currency;
     const accounts = await tx<Array<{ id: string; owner_type: string }>>`
@@ -231,9 +314,11 @@ export class ShipyardService {
     if (!player || !treasury) throw new Error("Money accounts are missing");
     const { replayed } = await this.money.transferWithin(
       tx,
-      player.id,
-      treasury.id,
-      { type: "player", id: playerId },
+      direction === "from-player" ? player.id : treasury.id,
+      direction === "from-player" ? treasury.id : player.id,
+      direction === "from-player"
+        ? { type: "player", id: playerId }
+        : { type: "system", id: tradeConfig.treasuryId },
       minorUnits(credits),
       key,
     );

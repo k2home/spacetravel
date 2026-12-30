@@ -61,7 +61,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
 - [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
-- [ ] Schiffe können gekauft und verkauft werden. **Überarbeiten:** Der Kauf ist umgesetzt; der Verkauf fehlt.
+- [x] Schiffe können gekauft und verkauft werden.
 - [ ] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
 - [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
 - [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
@@ -523,7 +523,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Eigene Schiffe können automatische Transportaufträge ausführen; Spieler können eigene Logistikflotten betreiben und zusätzlich NPC-Transportdienste gegen Gebühr nutzen.
 - [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
 - [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
-- [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren. **Überarbeiten:** Der Kauf ist umgesetzt; der Verkauf fehlt.
+- [x] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
 - [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
@@ -629,12 +629,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler legen Preis und Menge ihrer Kauf- und Verkaufsangebote vollständig selbst fest.
 - **Beschlossen:** Ein Handelsangebot bezieht sich jeweils auf eine einzelne Warenart; die angebotene Menge ist frei wählbar.
 - **Beschlossen:** Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte bzw. irreführende Angebote; Spieler tragen selbst die Verantwortung für ihre Handelsentscheidungen.
-- [ ] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen. **Überarbeiten:** Verkaufsangebote sind spielbar; Kaufgesuche fehlen.
+- [x] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen.
 - [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren. **Überarbeiten:** Die Ansicht zeigt nur Stationen, an denen ein eigenes Schiff liegt; Fernansicht und Entfernung fehlen.
 - [ ] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
 - [x] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
-- [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
+- [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt. **Überarbeiten:** Mehrere Kauf- und Verkaufsangebote je Station sind spielbar; eine eigene Shopverwaltung mit Lager fehlt.
 - [ ] Mehrere Shop-Standorte pro Spieler mit zentraler Verwaltung unterstützen.
 - [ ] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
 - [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Kaufgesuche und Schiffsverkauf:** Spieler stellen Kaufgesuche mit reserviertem Geld ein, andere liefern gegen sofortige Zahlung, und die Ware wartet an der Station. Schiffe lassen sich mit ihren Modulen an Handelsstationen verkaufen; das letzte Schiff bleibt erhalten. Der Wiederverkaufswert ist vorläufig.
 - **2026-12-30 – Kurs ändern und Benachrichtigungen:** Fliegende Schiffe können umkehren, ein neues Ziel oder eine andere Geschwindigkeit wählen; berechnet wird nur die zurückgelegte Strecke. Ankünfte und automatisch beendeter Abbau erscheinen auch nach Abwesenheit im persönlichen Benachrichtigungszentrum. Zwischenziele, Anhalten und Reiseereignisse bleiben offen.
 - **2026-12-30 – Schiffe und Module kaufen:** Spieler kaufen an Handelsstationen Schiffe und Module. Module liegen im Frachtraum und lassen sich ein-, um- und ausbauen; Fracht-, Schild- und Energiewerte folgen zentral daraus. Preise sind vorläufig. Schiffsverkauf, Waffenmodule und Betriebskosten bleiben offen.
 - **2026-12-30 – Handel an Stationen spielbar:** Spieler erhalten einmalig ein vorläufiges Startguthaben, verkaufen Rohstoffe an NPC-Stationen und handeln über eigene Angebote mit anderen Spielern. Voraussetzung ist ein Schiff vor Ort. Startguthaben und Ankaufspreise sind Annahmen und bleiben in Abschnitt 23 offen.

@@ -215,6 +215,90 @@ integration("trade at stations", () => {
     expect(supply!.total).toBe(tradeConfig.treasuryBalance);
   });
 
+  it("reserves money for a buy offer, pays deliveries and hands the goods over", async () => {
+    const [buyer, seller] = [await createPlayer(), await createPlayer()];
+    const { stationId, containerId, stackId } = await loaded(seller, 10);
+    const order = {
+      stationId,
+      itemId: ore,
+      quantity: 8,
+      unitPriceMinorUnits: "1000",
+      idempotencyKey: randomUUID().replaceAll("-", ""),
+    };
+    await market(buyer);
+    const placed = await Promise.all([
+      post(buyer, "/api/market/requests", order),
+      post(buyer, "/api/market/requests", order),
+    ]);
+    expect(placed.map((entry) => entry.status)).toEqual([200, 200]);
+    const own = await market(buyer);
+    expect(own.balanceMinorUnits).toBe("92000");
+    expect(own.ownRequests).toHaveLength(1);
+    const offerId = own.ownRequests[0]!.id;
+    expect(own.stations[0]!.offers.some((offer) => offer.id === offerId)).toBe(false);
+
+    const delivery = { offerId, containerId, stackId, quantity: 5 };
+    // Two deliveries of five compete for eight wanted units.
+    const deliveries = await Promise.all([
+      post(seller, "/api/market/requests/fulfil", delivery),
+      post(seller, "/api/market/requests/fulfil", delivery),
+    ]);
+    expect(deliveries.map((entry) => entry.status).sort()).toEqual([200, 409]);
+    expect((await market(seller)).balanceMinorUnits).toBe("105000");
+    expect(hold(await market(seller)).stacks[0]!.quantity).toBe(5);
+
+    const collection = { offerId, containerId: hold(own).id, quantity: 5 };
+    expect(
+      await post(seller, "/api/market/requests/collect", { ...collection, containerId }),
+    ).toMatchObject({ status: 403 });
+    expect(await post(seller, "/api/market/requests/cancel", { offerId })).toMatchObject({
+      status: 403,
+    });
+    const cancelled = await post(buyer, "/api/market/requests/cancel", { offerId });
+    expect(cancelled.result.balanceMinorUnits).toBe("95000");
+    expect(cancelled.result.ownRequests).toMatchObject([
+      { remainingQuantity: 0, deliveredQuantity: 5 },
+    ]);
+    expect(
+      await post(seller, "/api/market/requests/fulfil", { ...delivery, quantity: 1 }),
+    ).toMatchObject({ code: "OFFER_UNAVAILABLE" });
+    const collected = await post(buyer, "/api/market/requests/collect", collection);
+    expect(collected.status).toBe(200);
+    expect(hold(collected.result).stacks[0]).toMatchObject({ itemId: ore, quantity: 5 });
+    expect(collected.result.ownRequests).toEqual([]);
+    expect(await post(buyer, "/api/market/requests/collect", collection)).toMatchObject({
+      code: "INSUFFICIENT_ITEMS",
+    });
+    const [escrow] = await sql<Array<{ balance: string }>>`
+      SELECT balance_minor_units::text AS balance FROM currency_accounts
+      WHERE owner_type = 'system' AND owner_id = 'market-escrow'`;
+    expect(escrow!.balance).toBe("0");
+
+    // Unaffordable, unknown and unsuitable goods are refused.
+    const refused = { stationId, itemId: ore, quantity: 1, unitPriceMinorUnits: "100001" };
+    expect(await post(buyer, "/api/market/requests", refused)).toMatchObject({
+      code: "INSUFFICIENT_FUNDS",
+    });
+    expect(
+      await post(buyer, "/api/market/requests", { ...refused, itemId: "resource.none" }),
+    ).toMatchObject({ code: "ITEM_NOT_FOUND" });
+    const other = await post(buyer, "/api/market/requests", {
+      ...refused,
+      itemId: "resource.crystal",
+      unitPriceMinorUnits: "100",
+    });
+    const otherId = other.result.ownRequests[0]!.id;
+    expect(
+      await post(seller, "/api/market/requests/fulfil", {
+        offerId: otherId,
+        containerId,
+        stackId,
+        quantity: 1,
+      }),
+    ).toMatchObject({ code: "ITEM_NOT_WANTED" });
+    expect(hold(await market(seller)).stacks[0]!.quantity).toBe(5);
+  });
+
   it("requires a docked ship and own storage", async () => {
     const [player, other] = [await createPlayer(), await createPlayer()];
     const { stationId, containerId, stackId } = await loaded(player, 5);

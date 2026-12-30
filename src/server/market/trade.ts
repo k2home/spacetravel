@@ -44,6 +44,8 @@ export interface TradeStationView {
   readonly containerIds: readonly string[];
   readonly purchasePrices: Readonly<Record<string, string>>;
   readonly offers: readonly TradeOfferView[];
+  /** Open buy offers of players. */
+  readonly requests: readonly TradeOfferView[];
 }
 
 export interface OwnOfferView {
@@ -55,12 +57,21 @@ export interface OwnOfferView {
   readonly remainingQuantity: number;
 }
 
+export interface OwnRequestView extends OwnOfferView {
+  /** Delivered and paid items that wait at the station. */
+  readonly deliveredQuantity: number;
+}
+
 export interface TradeOverview {
   readonly currency: { code: string; name: string; fractionDigits: number };
   readonly balanceMinorUnits: string;
   readonly stations: readonly TradeStationView[];
   readonly containers: readonly PlayerStorageView[];
   readonly ownOffers: readonly OwnOfferView[];
+  /** Own buy offers that are open or still hold delivered items. */
+  readonly ownRequests: readonly OwnRequestView[];
+  /** Items that can be requested with a buy offer. */
+  readonly items: ReadonlyArray<{ readonly id: string; readonly name: string }>;
 }
 
 /** Stable purchase price of one station, or null if stations do not buy the item. */
@@ -89,7 +100,7 @@ export class TradeService {
   async overview(playerId: string): Promise<TradeOverview> {
     const { balance } = await this.wallet(playerId);
     const { containers, docked } = await this.docked(playerId);
-    const ownOffers = await this.sql<
+    const ownRows = await this.sql<
       Array<{
         id: string;
         station_id: string;
@@ -97,19 +108,38 @@ export class TradeService {
         item_name: string;
         unit_price: string;
         remaining_quantity: number;
+        side: "sell" | "buy";
+        delivered: number;
       }>
-    >`SELECT offer.id, shop.station_id, station.name AS station_name,
+    >`SELECT offer.id, offer.offer_side AS side, shop.station_id, station.name AS station_name,
         definition.display_name AS item_name, offer.unit_price_minor_units::text AS unit_price,
-        offer.remaining_quantity
+        offer.remaining_quantity, COALESCE(escrow.quantity, 0) AS delivered
       FROM market_offers offer
+      LEFT JOIN market_offer_escrow escrow ON escrow.offer_id = offer.id
       JOIN market_shops shop ON shop.id = offer.shop_id
       JOIN stations station ON station.id = shop.station_id
       JOIN item_definitions definition
         ON definition.item_id = offer.item_id AND definition.version = offer.definition_version
       WHERE shop.owner_type = 'player' AND shop.owner_id = ${playerId}
-        AND offer.offer_side = 'sell' AND offer.status = 'open'
+        AND (offer.status = 'open' OR (offer.offer_side = 'buy' AND escrow.quantity > 0))
       ORDER BY offer.created_at, offer.id`;
-    const own = new Set(ownOffers.map((offer) => offer.id));
+    const own = new Set(ownRows.map((offer) => offer.id));
+    const marked = async (stationId: string, side: "sell" | "buy") =>
+      (await this.market.listOffers(stationId, side)).map((offer) => ({
+        ...offer,
+        own: own.has(offer.id),
+      }));
+    const items = await this.sql<Array<{ id: string; name: string }>>`
+      SELECT DISTINCT ON (item_id) item_id AS id, display_name AS name
+      FROM item_definitions ORDER BY item_id, version DESC`;
+    const toOwn = (offer: (typeof ownRows)[number]): OwnOfferView => ({
+      id: offer.id,
+      stationId: offer.station_id,
+      stationName: offer.station_name,
+      itemName: offer.item_name,
+      unitPriceMinorUnits: offer.unit_price,
+      remainingQuantity: offer.remaining_quantity,
+    });
     const stations: TradeStationView[] = [];
     for (const { location, containerIds } of docked) {
       for (const station of await this.tradeStations(location)) {
@@ -119,10 +149,8 @@ export class TradeService {
           systemName: location.name,
           containerIds,
           purchasePrices: this.purchasePrices(station),
-          offers: (await this.market.listOffers(station.id)).map((offer) => ({
-            ...offer,
-            own: own.has(offer.id),
-          })),
+          offers: await marked(station.id, "sell"),
+          requests: await marked(station.id, "buy"),
         });
       }
     }
@@ -131,14 +159,11 @@ export class TradeService {
       balanceMinorUnits: balance,
       stations,
       containers,
-      ownOffers: ownOffers.map((offer) => ({
-        id: offer.id,
-        stationId: offer.station_id,
-        stationName: offer.station_name,
-        itemName: offer.item_name,
-        unitPriceMinorUnits: offer.unit_price,
-        remainingQuantity: offer.remaining_quantity,
-      })),
+      ownOffers: ownRows.filter((offer) => offer.side === "sell").map(toOwn),
+      ownRequests: ownRows
+        .filter((offer) => offer.side === "buy")
+        .map((offer) => ({ ...toOwn(offer), deliveredQuantity: offer.delivered })),
+      items: [...items],
     };
   }
 
@@ -224,6 +249,70 @@ export class TradeService {
       actor: { type: "player", id: input.playerId },
       idempotencyKey: input.idempotencyKey,
     });
+  }
+
+  /** Buy offers need a visit to the station, because they belong to its market. */
+  async createRequest(input: {
+    readonly playerId: string;
+    readonly stationId: string;
+    readonly itemId: string;
+    readonly quantity: number;
+    readonly unitPriceMinorUnits: string;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, stationId, ...offer } = input;
+    await this.wallet(playerId);
+    await this.assertDocked(playerId, stationId);
+    await this.market.createBuyOffer({
+      ...offer,
+      shopId: await this.ownShop(playerId, stationId),
+      currencyCode: tradeConfig.currency.code,
+      actor: { type: "player", id: playerId },
+    });
+  }
+
+  async fulfilRequest(input: {
+    readonly playerId: string;
+    readonly offerId: string;
+    readonly containerId: string;
+    readonly stackId: string;
+    readonly quantity: number;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, containerId, ...delivery } = input;
+    await this.wallet(playerId);
+    await this.assertDocked(playerId, await this.offerStation(input.offerId), containerId);
+    await this.market.fulfilBuyOffer({
+      ...delivery,
+      inventoryContainerId: containerId,
+      actor: { type: "player", id: playerId },
+    });
+  }
+
+  async collectRequest(input: {
+    readonly playerId: string;
+    readonly offerId: string;
+    readonly containerId: string;
+    readonly quantity: number;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, containerId, ...collection } = input;
+    await this.assertDocked(playerId, await this.offerStation(input.offerId), containerId);
+    await this.market.collectBuyOffer({
+      ...collection,
+      destinationInventoryId: containerId,
+      actor: { type: "player", id: playerId },
+    });
+  }
+
+  /** Works from everywhere, because only money moves. */
+  async cancelRequest(input: {
+    readonly playerId: string;
+    readonly offerId: string;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, ...offer } = input;
+    await this.market.cancelBuyOffer({ ...offer, actor: { type: "player", id: playerId } });
   }
 
   /** Opens the player's account on first use and pays the starting balance exactly once. */
@@ -334,12 +423,12 @@ export class TradeService {
   private async assertDocked(
     playerId: string,
     stationId: string,
-    containerId: string,
+    containerId?: string,
   ): Promise<StationView> {
     const station = await this.stations.get(stationId);
     const { docked } = await this.docked(playerId);
     const here = docked.find((entry) => entry.location.systemId === station.systemId);
-    if (!here?.containerIds.includes(containerId)) {
+    if (!here || (containerId !== undefined && !here.containerIds.includes(containerId))) {
       throw new AppError("Your ship must be docked at this station", 409, "NOT_DOCKED");
     }
     return station;
