@@ -10,7 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
-import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type Sector = {
   id: string;
@@ -50,6 +50,7 @@ const regionNames: Record<string, string> = {
 export function GalaxyPage() {
   const { account, csrfToken } = useAuth();
   const t = useTranslation();
+  const { language } = usePreferences();
   const [sector, setSector] = useState<Sector | null>(null);
   const [x, setX] = useState("0");
   const [y, setY] = useState("0");
@@ -204,15 +205,15 @@ export function GalaxyPage() {
             <>
               {" "}
               <span>{t(regionNames[sector.galacticRegion] ?? sector.galacticRegion)}</span>
-              <span>{sector.systems.length} Systeme</span>
-              <span>Generator v{sector.generatorVersion}</span>
+              <span>{sector.systems.length}{t(" Systeme")}</span>
+              <span>{t("Generator v")}{sector.generatorVersion}</span>
             </>
           ) : null}
         </div>
       </header>
       <form className="sector-controls" onSubmit={submitSector}>
         <div className="sector-coordinate">
-          <label htmlFor="sector-x">Sektor X</label>
+          <label htmlFor="sector-x">{t("Sektor X")}</label>
           <input
             id="sector-x"
             type="number"
@@ -225,7 +226,7 @@ export function GalaxyPage() {
           />
         </div>
         <div className="sector-coordinate">
-          <label htmlFor="sector-y">Sektor Y</label>
+          <label htmlFor="sector-y">{t("Sektor Y")}</label>
           <input
             id="sector-y"
             type="number"
@@ -238,7 +239,7 @@ export function GalaxyPage() {
           />
         </div>
         <div className="sector-coordinate">
-          <label htmlFor="sector-z">Sektor Z</label>
+          <label htmlFor="sector-z">{t("Sektor Z")}</label>
           <input
             id="sector-z"
             type="number"
@@ -448,8 +449,8 @@ export function GalaxyPage() {
                     style={{ background: starColors[selected.star.type] ?? "#d4e5f4" }}
                   />
                   <div>
-                    <strong>{selected.star.type}</strong>
-                    <span>Leuchtkraft {selected.star.luminosity.toFixed(2)}</span>
+                    <strong>{t(selected.star.type)}</strong>
+                    <span>{t("Leuchtkraft ")}{selected.star.luminosity.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="system-stats">
@@ -470,25 +471,25 @@ export function GalaxyPage() {
                 <ul className="system-list">
                   {selected.planets.map((planet) => (
                     <li key={planet.id}>
-                      <span>{planet.type}</span>
-                      <small>Orbit {planet.orbitalIndex + 1}</small>
+                      <span>{t(planet.type)}</span>
+                      <small>{t("Orbit ")}{planet.orbitalIndex + 1}</small>
                     </li>
                   ))}
                 </ul>
                 <h3>{t("Orte und Besonderheiten")}</h3>
                 <ul className="system-list">
                   {selected.locations.map((location) => (
-                    <li key={location.id}>{location.type}</li>
+                    <li key={location.id}>{t(location.type)}</li>
                   ))}
                 </ul>
                 <div className="discovery-status">
                   {discovery ? (
                     <>
                       Entdeckt am{" "}
-                      {new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(
+                      {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", { dateStyle: "medium" }).format(
                         new Date(discovery.discoveredAt),
                       )}
-                      {discovery.discovererName ? " von " + discovery.discovererName : ""}
+                      {discovery.discovererName ? " " + t("von ") + discovery.discovererName : ""}
                       {discovery.firstDiscoverer ? " · Erstentdeckung" : ""}
                     </>
                   ) : (
