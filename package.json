@@ -40,7 +40,7 @@
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "pixi.js": "8.24.0",
-    "postgres": "^3.4.7",
+    "postgres": "^4.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0"
