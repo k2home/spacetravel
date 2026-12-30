@@ -855,7 +855,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Aufgabenliste passt ihre Empfehlungen an den aktuellen Spielfortschritt und bereits erledigte Aufgaben an.
 - [x] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
 - [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
-- [ ] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
+- [x] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
 - [x] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
 - [ ] Deutsch und Englisch vollständig unterstützen.
 - [x] Lokalisierbare Texte von Code und Spieldaten trennen.
