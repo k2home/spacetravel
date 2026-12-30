@@ -2375,6 +2375,26 @@ button:disabled {
 .faction dd {
   margin: 0;
 }
+.encounters article {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #b4543f;
+  border-radius: 10px;
+}
+.encounters dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 12px 0;
+}
+.encounters dd {
+  margin: 0;
+}
+.encounter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .market-request-form {
   display: flex;
   flex-wrap: wrap;

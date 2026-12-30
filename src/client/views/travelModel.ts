@@ -16,6 +16,8 @@ export type Trip = {
   status: "running" | "paused" | "completed" | "cancelled";
   startedAt: string;
   arrivesAt: string;
+  /** Set while the ship waits for a decision about an attack. */
+  pausedAt?: string | null;
   finishedAt: string | null;
 };
 export type TravelingShip = {
@@ -36,7 +38,8 @@ export function tripProgress(trip: Trip, now: number): number {
   const start = Date.parse(trip.startedAt);
   const end = Date.parse(trip.arrivesAt);
   if (end <= start) return 1;
-  return Math.min(1, Math.max(0, (now - start) / (end - start)));
+  const at = trip.pausedAt ? Date.parse(trip.pausedAt) : now;
+  return Math.min(1, Math.max(0, (at - start) / (end - start)));
 }
 
 export function formatDuration(seconds: number): string {

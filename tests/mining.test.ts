@@ -143,7 +143,13 @@ integration("automatic mining", () => {
     ships = app.modules.resolve<PersonalShipService>("ships.personal");
     inventory = app.modules.resolve<InventoryService>("inventory.service");
     storage = app.modules.resolve<PlayerStorageService>("inventory.storage");
-    travel = new TravelService(sql, galaxy, ships, () => clock);
+    travel = new TravelService(
+      sql,
+      galaxy,
+      ships,
+      () => clock,
+      () => 1,
+    );
     mining = new MiningService(sql, galaxy, ships, travel, inventory, storage, () => clock);
   });
 

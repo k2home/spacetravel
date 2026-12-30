@@ -539,6 +539,8 @@ export const shipTrips = pgTable("ship_trips", {
   startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
   arrivesAt: timestamp("arrives_at", { withTimezone: true, mode: "date" }).notNull(),
   finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+  pausedAt: timestamp("paused_at", { withTimezone: true, mode: "date" }),
+  departedAt: timestamp("departed_at", { withTimezone: true, mode: "date" }),
 });
 
 export const resourceDeposits = pgTable(
@@ -627,6 +629,22 @@ export const playerReputations = pgTable(
   (table) => [primaryKey({ columns: [table.playerId, table.factionId] })],
 );
 
+export const shipEncounters = pgTable("ship_encounters", {
+  id: uuid("id").primaryKey(),
+  tripId: uuid("trip_id")
+    .notNull()
+    .unique()
+    .references(() => shipTrips.id, { onDelete: "cascade" }),
+  playerId: text("player_id").notNull(),
+  shipId: text("ship_id").notNull(),
+  danger: text("danger").notNull(),
+  status: text("status").notNull().default("pending"),
+  round: integer("round").notNull().default(0),
+  state: jsonb("state").notNull(),
+  startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+});
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -668,4 +686,5 @@ export const schema = {
   craftingJobs,
   missions,
   playerReputations,
+  shipEncounters,
 };

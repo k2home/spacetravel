@@ -106,6 +106,13 @@
       "when": 1798560014000,
       "tag": "0014_reputation",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798560015000,
+      "tag": "0015_combat",
+      "breakpoints": true
     }
   ]
 }

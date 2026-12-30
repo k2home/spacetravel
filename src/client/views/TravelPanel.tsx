@@ -4,6 +4,7 @@ import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { EncounterPanel } from "./EncounterPanel.js";
 import {
   formatDuration,
   mapPoint,
@@ -18,6 +19,7 @@ import {
 type Preview = {
   graphRevision: string;
   availableFuel: number;
+  risk: { danger: "secure" | "guarded" | "dangerous"; attackChance: number };
   options: Array<{
     speedFactor: number;
     distance: number;
@@ -90,6 +92,11 @@ export function TravelPanel({
     void reload();
   }, [condition, reload]);
   if (!ship) return null;
+  const dangers = {
+    secure: t("Gesichert"),
+    guarded: t("Teilweise gesichert"),
+    dangerous: t("Gefährlich"),
+  };
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
 
   async function start() {
@@ -132,7 +139,7 @@ export function TravelPanel({
           ))}
         </select>
       </label>
-      {ship.trip ? (
+      {ship.trip && !ship.trip.pausedAt ? (
         <p>
           {t(
             "Dieses Schiff ist unterwegs. Eine neue Reise beginnt an seiner aktuellen Position, unverbrauchter Treibstoff bleibt erhalten.",
@@ -151,6 +158,11 @@ export function TravelPanel({
           <p>
             {t("Entfernung")}: {preview.data.options[0]?.distance.toLocaleString(language)}{" "}
             {t("LE")}
+          </p>
+          <p>
+            {t("Gefahr am Ziel")}: <strong>{dangers[preview.data.risk.danger]}</strong>,{" "}
+            {t("Risiko eines Angriffs")}{" "}
+            {preview.data.risk.attackChance.toLocaleString(language, { style: "percent" })}
           </p>
           <fieldset>
             <legend>{t("Geschwindigkeit")}</legend>
@@ -260,6 +272,10 @@ export function ShipLocations({
 
   return (
     <section className="ship-locations" aria-label={t("Schiffe und Reisen")}>
+      <EncounterPanel
+        condition={travel.ships.map((ship) => ship.trip?.pausedAt ?? "").join()}
+        onChanged={onChanged}
+      />
       <h2>{t("Schiffe und Reisen")}</h2>
       {error ? (
         <p className="form-error" role="alert">
@@ -283,9 +299,15 @@ export function ShipLocations({
                     aria-label={t("Reisefortschritt")}
                   />
                   <span>
-                    {t("Ankunft in")}{" "}
-                    {formatDuration((Date.parse(ship.trip.arrivesAt) - now) / 1_000)} (
-                    {time.format(new Date(ship.trip.arrivesAt))})
+                    {ship.trip.pausedAt ? (
+                      <strong>{t("Von Piraten angehalten")}</strong>
+                    ) : (
+                      <>
+                        {t("Ankunft in")}{" "}
+                        {formatDuration((Date.parse(ship.trip.arrivesAt) - now) / 1_000)} (
+                        {time.format(new Date(ship.trip.arrivesAt))})
+                      </>
+                    )}
                   </span>
                 </>
               ) : (
@@ -307,6 +329,7 @@ export function ShipLocations({
                 {ship.trip ? t("Ziel auf Karte zeigen") : t("Auf Karte zeigen")}
               </button>
               {ship.trip ? (
+                ship.trip.pausedAt ||
                 ship.trip.destination.systemId === ship.location.systemId ? null : (
                   <button
                     type="button"

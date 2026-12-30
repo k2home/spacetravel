@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { travelConfig, type SystemLocation } from "../navigation/travel.js";
+import type { SystemLocation } from "../navigation/travel.js";
+import { SECTOR_EDGE_UNITS, SECTOR_HEIGHT_UNITS } from "../world/generator.js";
 
 export type ReputationLevel = "hostile" | "unfriendly" | "neutral" | "friendly" | "allied";
 
@@ -95,23 +96,28 @@ export function factionById(id: string): Faction {
  * Each sector is divided into connected territories. An inhabited system belongs to the faction
  * whose centre is closest. The result follows from the position, so nothing has to be stored.
  */
-export function controllingFaction(
+export function territoryOf(
   location: Pick<SystemLocation, "sector" | "localX" | "localY" | "localZ">,
-): Faction {
+): { readonly faction: Faction; readonly distanceShare: number } {
   const { x, y, z } = location.sector;
   const digest = createHash("sha256").update(`spacetravel/factions/v1/${x},${y},${z}`).digest();
   const first = digest.readUInt32BE(0) % factions.length;
   const centres = Array.from({ length: reputationConfig.territoriesPerSector }, (_, index) => {
-    const at = (axis: number) =>
-      (digest.readUInt16BE(4 + index * 6 + axis * 2) / 0xffff - 0.5) * travelConfig.sectorEdgeUnits;
+    const at = (axis: number, extent: number) =>
+      (digest.readUInt16BE(4 + index * 6 + axis * 2) / 0xffff - 0.5) * extent;
     return {
       faction: factions[(first + index) % factions.length]!,
-      distance: Math.hypot(
-        at(0) - location.localX,
-        at(1) - location.localY,
-        at(2) - location.localZ,
-      ),
+      distanceShare:
+        Math.hypot(
+          at(0, SECTOR_EDGE_UNITS) - location.localX,
+          at(1, SECTOR_EDGE_UNITS) - location.localY,
+          at(2, SECTOR_HEIGHT_UNITS) - location.localZ,
+        ) / SECTOR_EDGE_UNITS,
     };
   });
-  return centres.reduce((best, entry) => (entry.distance < best.distance ? entry : best)).faction;
+  return centres.reduce((best, entry) => (entry.distanceShare < best.distanceShare ? entry : best));
+}
+
+export function controllingFaction(location: Parameters<typeof territoryOf>[0]): Faction {
+  return territoryOf(location).faction;
 }

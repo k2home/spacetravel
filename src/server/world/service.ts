@@ -37,7 +37,7 @@ export type NotificationView = NotificationBase &
         readonly discovererName: string | null;
         readonly firstDiscoverer: boolean;
       }
-    | { readonly type: "trip.completed"; readonly shipName: string }
+    | { readonly type: "trip.completed" | "encounter.started"; readonly shipName: string }
     | {
         readonly type: "mining.finished";
         readonly shipName: string;
@@ -379,6 +379,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     read: Boolean(row.is_read),
   };
   if (
+    row.event_type === "encounter.started" ||
     row.event_type === "trip.completed" ||
     row.event_type === "mining.finished" ||
     row.event_type === "crafting.finished"
@@ -397,7 +398,9 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     };
     const { systemId, systemName, sector } = payload;
     const personal = { ...base, systemId, systemName, sector, shipName: payload.shipName ?? "" };
-    if (row.event_type === "trip.completed") return { ...personal, type: "trip.completed" };
+    if (row.event_type === "trip.completed" || row.event_type === "encounter.started") {
+      return { ...personal, type: row.event_type };
+    }
     if (row.event_type === "crafting.finished") {
       const { itemName, quantity } = payload;
       return { ...personal, type: "crafting.finished", itemName, quantity };

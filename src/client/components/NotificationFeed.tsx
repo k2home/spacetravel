@@ -20,6 +20,7 @@ type Notification = {
       firstDiscoverer: boolean;
     }
   | { type: "trip.completed"; shipName: string }
+  | { type: "encounter.started"; shipName: string }
   | {
       type: "mining.finished";
       shipName: string;
@@ -51,6 +52,19 @@ function NotificationText({ notification }: { notification: Notification }) {
         </strong>
         <p>
           {t("System")}: {notification.systemName} · {place}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "encounter.started") {
+    return (
+      <>
+        <strong>
+          {t("Piratenangriff")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("Das Schiff wartet auf deine Entscheidung. Die Reise ruht so lange.")} {t("Ziel")}:{" "}
+          {notification.systemName}
         </p>
       </>
     );
@@ -187,7 +201,7 @@ export function NotificationFeed({
       {!compact ? (
         <p className="notification-scope">
           {t(
-            "Hier findest du Ankünfte, beendeten Abbau und fertige Waren deiner Schiffe sowie Entdeckungen in der Galaxie.",
+            "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe sowie Entdeckungen in der Galaxie.",
           )}
         </p>
       ) : null}

@@ -11,7 +11,7 @@ import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
-import { TravelService } from "../navigation/travel.js";
+import { secureRandom, TravelService } from "../navigation/travel.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { MiningService } from "../resources/mining.js";
@@ -19,6 +19,7 @@ import type { MoneyService } from "../economy/service.js";
 import type { MarketService } from "../market/service.js";
 import { TradeService } from "../market/trade.js";
 import { CraftingService } from "../crafting/service.js";
+import { CombatService } from "../combat/service.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { ShipyardService } from "../ships/shipyard.js";
@@ -47,7 +48,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       const ships = new PersonalShipService(playerStates);
       const stations = context.resolve<StationService>("stations.service");
       context.provide("ships.personal", ships);
-      const travel = new TravelService(sql, galaxy, ships);
+      const random = config.random ?? secureRandom;
+      const travel = new TravelService(sql, galaxy, ships, undefined, random);
       context.provide("navigation.travel", travel);
       const inventory = context.resolve<InventoryService>("inventory.service");
       const storage = context.resolve<PlayerStorageService>("inventory.storage");
@@ -91,6 +93,16 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         factions,
       );
       context.provide("missions.service", missions);
+      const combat = new CombatService(
+        sql,
+        ships,
+        storage,
+        inventory,
+        trade,
+        context.resolve<MoneyService>("money.service"),
+        random,
+      );
+      context.provide("combat.service", combat);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
         galaxy,
@@ -103,6 +115,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         crafting,
         missions,
         factions,
+        combat,
         inventory,
         storage,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),

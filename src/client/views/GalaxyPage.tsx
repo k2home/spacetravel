@@ -133,17 +133,17 @@ export function GalaxyPage() {
   useEffect(() => {
     if (!travelState) return;
     const arrivals = travelState.ships.flatMap((ship) =>
-      ship.trip ? [Date.parse(ship.trip.arrivesAt)] : [],
+      ship.trip && !ship.trip.pausedAt ? [Date.parse(ship.trip.arrivesAt)] : [],
     );
     if (arrivals.length === 0) return;
     const wait = Math.min(...arrivals) - Date.parse(travelState.serverTime);
-    // Browsers limit timers to 2^31 ms; a long journey simply refreshes in between.
+    // Pirates may stop a ship at any time, so a journey refreshes in between.
     const timer = window.setTimeout(
       () => {
         void reloadTravel();
         window.dispatchEvent(new Event("spacetravel:notifications-updated"));
       },
-      Math.min(Math.max(wait, 0) + 500, 3_600_000),
+      Math.min(Math.max(wait, 0) + 500, 30_000),
     );
     return () => window.clearTimeout(timer);
   }, [travelState, reloadTravel]);

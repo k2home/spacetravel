@@ -10,6 +10,8 @@ export interface ServerConfig {
   publicAppUrl?: string;
   totpEncryptionKey?: string;
   galaxySeed?: string;
+  /** Replaces the source of chance for pirate attacks, so that tests are repeatable. */
+  random?: () => number;
   updateAgentUrl?: string;
   updateAgentToken?: string;
   secureCookies?: boolean;

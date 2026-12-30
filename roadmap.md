@@ -74,7 +74,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
 - [ ] Kein PvP zwischen Spielern.
 - [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten.
-- [ ] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten.
+- [ ] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten. **Überarbeiten:** Gebiet und Fracht bestimmen Angriffe, Gebietszentren sind geschützt; Schiffsstärke und verfolgende Militärschiffe fehlen.
 - [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern.
 - [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
@@ -653,22 +653,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 13. Kampf, Gefahren und Verteidigung
 
-- [ ] PvE-Kampfmodell definieren; PvP bleibt ausgeschlossen.
-- [ ] NPC-Piraten, NPC-Militär und weitere feindliche Begegnungen implementieren.
-- [ ] Angriffs- und Verteidigungswerte aus Schiffsmodulen berechnen.
-- [ ] Kampfauflösung serverseitig durchführen.
-- [ ] Kampfzustände und Ereignisse nachvollziehbar speichern.
+- [x] PvE-Kampfmodell definieren; PvP bleibt ausgeschlossen.
+- [ ] NPC-Piraten, NPC-Militär und weitere feindliche Begegnungen implementieren. **Überarbeiten:** Piraten greifen reisende Schiffe an; Militär und weitere Begegnungen fehlen.
+- [x] Angriffs- und Verteidigungswerte aus Schiffsmodulen berechnen.
+- [x] Kampfauflösung serverseitig durchführen.
+- [x] Kampfzustände und Ereignisse nachvollziehbar speichern.
 - **Beschlossen:** PvE-Kämpfe werden automatisch aufgelöst, erlauben dem Spieler aber taktische Entscheidungen während des Kampfes, insbesondere Rückzug, Zielwahl und Einsatz von Spezialfähigkeiten.
 - **Beschlossen:** Das Waffen- und Kampfsystem bietet eine umfangreiche Auswahl unterschiedlicher Waffen- und Modultypen.
 - **Beschlossen:** Schiffsschaden kann spezifische Ausfälle an Antrieb, Waffen, Schilden, Sensoren und Lebenserhaltung verursachen.
 - **Beschlossen:** Piraten greifen Spieler und NPCs in gefährlichen Gebieten zufällig an; ein Kopfgeld- oder Fahndungssystem ist nicht vorgesehen.
 - **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP.
-- [ ] Schadens-, Reparatur- und Ausfallregeln definieren.
-- [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
-- [ ] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
-- [ ] Standardverlust: Fracht geht verloren, Schiff und Upgrades bleiben erhalten. In besonders gefährlichen Gebieten kann das Schiff vollständig verloren gehen; Risiko ist je Gebiet festgelegt.
-- [ ] Kampfbelohnungen und Drops gegen Duplikation absichern.
-- [ ] Kampfereignisse für Client und Logs sicher aufbereiten.
+- [ ] Schadens-, Reparatur- und Ausfallregeln definieren. **Überarbeiten:** Hülle, Waffen und Antrieb sind umgesetzt; Ausfälle von Schilden, Sensoren und Lebenserhaltung fehlen.
+- [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades. **Überarbeiten:** Gefahrenzonen, Frachtverlust und Bergung sind umgesetzt; vollständiger Schiffsverlust fehlt.
+- [x] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
+- [ ] Standardverlust: Fracht geht verloren, Schiff und Upgrades bleiben erhalten. In besonders gefährlichen Gebieten kann das Schiff vollständig verloren gehen; Risiko ist je Gebiet festgelegt. **Überarbeiten:** Der Standardverlust ist umgesetzt; der vollständige Verlust fehlt.
+- [x] Kampfbelohnungen und Drops gegen Duplikation absichern.
+- [x] Kampfereignisse für Client und Logs sicher aufbereiten.
 
 **Vorher verstehen:** Abschnitte 5, 8, 9, 10, 12 und 14.
 
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Kampf und Piraten:** Piraten halten reisende Schiffe je nach Gefahr am Ziel, Strecke und Fracht an. Der Spieler entscheidet rundenweise über Angriff, Zielwahl, Schilde, Rückzug oder Frachtabgabe oder überlässt den Kampf dem Schiff. Hinzu kommen drei Waffen, Schäden, Reparaturen und die Bergung besiegter Schiffe. Alle Werte sind vorläufig; vollständiger Schiffsverlust, Frachtbergung und NPC-Militär bleiben offen.
 - **2026-12-30 – Fraktionen und Ruf:** Vier Fraktionen teilen sich die bewohnten Systeme. Missionen und Verkäufe verändern den persönlichen Ruf, der Stationspreise, Missionslohn und einen Zusatzauftrag bestimmt. Eine Übersicht zeigt Ruf, Beziehungen und Systeme. Namen und Werte sind vorläufig; Fraktionsentwicklung und Kriege bleiben offen.
 - **2026-12-30 – Missionen von NPC-Stationen:** Stationen vergeben wechselnde Liefer-, Transport- und Erkundungsaufträge. Annahme, Fortschritt, Abschluss und Abbruch prüft der Server, Belohnungen werden genau einmal ausgezahlt. Alle Werte sind vorläufig. Ruf, Fraktions- und Kampfmissionen bleiben offen. Außerdem behoben: Gleichzeitige erste Marktaufrufe auf einem neuen Server und Lagerzugriffe während eines Schiffsverkaufs konnten mit einem Fehler enden.
 - **2026-12-30 – Herstellung mit festen Rezepten:** Spieler stellen Bauteile und Module aus Rohstoffen her, an Stationen mit Werkstatt oder langsamer mit einer Bordwerkstatt. Aufträge laufen in Echtzeit und auch offline weiter. Rezepte und Zeiten sind vorläufig; Qualitätsstufen, Baupläne und Forschung bleiben offen.

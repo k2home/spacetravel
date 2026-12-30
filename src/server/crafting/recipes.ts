@@ -81,4 +81,25 @@ export const recipes: readonly Recipe[] = [
     materials: { [plate]: 8, [alloy]: 4, [circuit]: 6 },
     seconds: 1_200,
   },
+  {
+    id: "pulse-laser",
+    itemId: "module.pulse-laser",
+    output: 1,
+    materials: { [plate]: 5, [alloy]: 1, [circuit]: 4 },
+    seconds: 420,
+  },
+  {
+    id: "ion-cannon",
+    itemId: "module.ion-cannon",
+    output: 1,
+    materials: { [plate]: 4, [alloy]: 2, [circuit]: 6 },
+    seconds: 600,
+  },
+  {
+    id: "railgun",
+    itemId: "module.railgun",
+    output: 1,
+    materials: { [plate]: 12, [alloy]: 8, [circuit]: 6 },
+    seconds: 1_500,
+  },
 ];

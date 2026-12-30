@@ -1,0 +1,323 @@
+import type { Sql, TransactionSql } from "postgres";
+import type { MoneyService } from "../economy/service.js";
+import { AppError } from "../errors.js";
+import type { InventoryService } from "../inventory/service.js";
+import type { PlayerStorageService } from "../inventory/storage.js";
+import { tradeConfig, type TradeService } from "../market/trade.js";
+import { travelConfig, type SystemLocation } from "../navigation/travel.js";
+import type { ManagedShip, PersonalShipService } from "../ships/service.js";
+import {
+  attackValue,
+  automaticAction,
+  combatConfig,
+  resolveRound,
+  retreatChance,
+  shipStatus,
+  type CombatAction,
+  type CombatRound,
+  type CombatTarget,
+  type Danger,
+  type EncounterState,
+  type RoundOutcome,
+} from "./rules.js";
+
+export type EncounterAction = CombatAction | "auto" | "surrender";
+type EncounterStatus = "waiting" | "won" | "escaped" | "surrendered" | "defeated";
+
+export interface EncounterView {
+  readonly id: string;
+  readonly shipId: string;
+  readonly shipName: string;
+  readonly destinationName: string;
+  readonly danger: Danger;
+  readonly status: EncounterStatus;
+  readonly round: number;
+  readonly enemy: EncounterState["enemy"];
+  readonly shield: number;
+  readonly maxShield: number;
+  readonly hull: number;
+  readonly maxHull: number;
+  readonly attack: number;
+  readonly retreatChance: number;
+  readonly boostAvailable: boolean;
+  readonly rounds: readonly CombatRound[];
+  readonly loot: ReadonlyArray<{ readonly itemName: string; readonly quantity: number }>;
+  readonly recoveryCredits: number;
+  readonly startedAt: string;
+  readonly finishedAt: string | null;
+}
+
+interface EncounterRow {
+  id: string;
+  trip_id: string;
+  ship_id: string;
+  danger: Danger;
+  status: EncounterStatus;
+  round: number;
+  state: EncounterState;
+  starts_at: Date | string;
+  finished_at: Date | string | null;
+}
+
+interface PausedTrip {
+  id: string;
+  started_at: Date | string;
+  arrives_at: Date | string;
+  paused_at: Date | string;
+}
+
+/** Pirate attacks on travelling ships. The ship waits until its owner has decided. */
+export class CombatService {
+  constructor(
+    private readonly sql: Sql,
+    private readonly ships: PersonalShipService,
+    private readonly storage: PlayerStorageService,
+    private readonly inventory: InventoryService,
+    private readonly trade: TradeService,
+    private readonly money: MoneyService,
+    private readonly random: () => number,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
+
+  async overview(playerId: string): Promise<{ encounters: EncounterView[] }> {
+    // Also stops ships whose encounter is due.
+    await this.trade.overview(playerId);
+    const { ships } = await this.ships.overview(playerId);
+    const rows = await this.sql<Array<EncounterRow & { destination: SystemLocation }>>`
+      SELECT encounter.*, trip.destination FROM ship_encounters encounter
+      JOIN ship_trips trip ON trip.id = encounter.trip_id
+      WHERE encounter.player_id = ${playerId} AND encounter.status <> 'pending'
+      ORDER BY (encounter.status = 'waiting') DESC, encounter.starts_at DESC, encounter.id
+      LIMIT ${travelConfig.tripLogSize + combatConfig.historySize}`;
+    const items = await this.sql<Array<{ item_id: string; display_name: string }>>`
+      SELECT DISTINCT ON (item_id) item_id, display_name FROM item_definitions
+      ORDER BY item_id, version DESC`;
+    return {
+      encounters: rows.map((row) => {
+        const ship = ships.find((entry) => entry.id === row.ship_id);
+        return {
+          id: row.id,
+          shipId: row.ship_id,
+          shipName: ship?.name ?? "",
+          destinationName: row.destination.name,
+          danger: row.danger,
+          status: row.status,
+          round: row.round,
+          enemy: row.state.enemy,
+          shield: row.state.shield ?? ship?.maxShield ?? 0,
+          maxShield: ship?.maxShield ?? 0,
+          hull: ship?.hull ?? 0,
+          maxHull: ship?.maxHull ?? 0,
+          attack: ship ? attackValue(ship) : 0,
+          retreatChance: ship ? Math.min(1, retreatChance(ship, row.state)) : 0,
+          boostAvailable: !row.state.boostUsed,
+          rounds: row.state.rounds,
+          loot: row.state.loot.map(({ itemId, quantity }) => ({
+            itemName: items.find((item) => item.item_id === itemId)?.display_name ?? itemId,
+            quantity,
+          })),
+          recoveryCredits: row.state.recoveryCredits,
+          startedAt: new Date(row.starts_at).toISOString(),
+          finishedAt: row.finished_at === null ? null : new Date(row.finished_at).toISOString(),
+        };
+      }),
+    };
+  }
+
+  /** `round` names the round the player saw. A repeated or late request changes nothing. */
+  async act(input: {
+    readonly playerId: string;
+    readonly encounterId: string;
+    readonly round: number;
+    readonly action: EncounterAction;
+    readonly target: CombatTarget;
+  }): Promise<void> {
+    const { playerId, encounterId, action, target } = input;
+    if (
+      !["attack", "boost", "retreat", "auto", "surrender"].includes(action) ||
+      !["hull", "weapons", "drive"].includes(target)
+    ) {
+      throw new AppError("Invalid combat action", 400, "VALIDATION_FAILED");
+    }
+    // Opens the wallet and provides the holds before the transaction takes its locks.
+    await this.trade.overview(playerId);
+    const containers = await this.storage.list(
+      playerId,
+      (await this.ships.overview(playerId)).ships,
+    );
+    await this.sql.begin(async (tx) => {
+      const [player] = await tx<Array<{ state: Record<string, unknown> }>>`
+        SELECT state FROM player_states WHERE player_id = ${playerId} FOR UPDATE`;
+      const [encounter] = await tx<EncounterRow[]>`SELECT * FROM ship_encounters
+        WHERE id = ${encounterId}::uuid AND player_id = ${playerId} AND status <> 'pending'`;
+      if (!player || !encounter) {
+        throw new AppError("Encounter not found", 404, "ENCOUNTER_NOT_FOUND");
+      }
+      if (encounter.status !== "waiting" || encounter.round !== input.round) return;
+      const [trip] = await tx<PausedTrip[]>`SELECT id, started_at, arrives_at, paused_at
+        FROM ship_trips WHERE id = ${encounter.trip_id}::uuid AND status = 'paused' FOR UPDATE`;
+      const ships = player.state.ships as ManagedShip[];
+      const ship = ships.find((entry) => entry.id === encounter.ship_id);
+      const hold = containers.find(
+        (entry) => entry.ownerType === "ship" && entry.ownerId === encounter.ship_id,
+      );
+      if (!trip || !ship || !hold) throw new Error("The attacked ship is missing");
+      if (action === "boost" && encounter.state.boostUsed) {
+        throw new AppError("The shield boost is used up", 409, "BOOST_USED");
+      }
+
+      let current: { ship: ManagedShip; state: EncounterState; outcome: RoundOutcome } = {
+        ship,
+        state: encounter.state,
+        outcome: "waiting",
+      };
+      let status: EncounterStatus;
+      if (action === "surrender") {
+        if (!(await this.loseCargo(tx, playerId, hold.id, encounter.id))) {
+          throw new AppError("The pirates demand cargo, but the hold is empty", 409, "NO_CARGO");
+        }
+        status = "surrendered";
+      } else {
+        do {
+          current = resolveRound(
+            current.ship,
+            current.state,
+            action === "auto" ? automaticAction(current.ship) : action,
+            action === "auto" ? "hull" : target,
+            this.random,
+          );
+        } while (action === "auto" && current.outcome === "waiting");
+        status = current.outcome;
+      }
+
+      let state = current.state;
+      if (status === "won") {
+        state = { ...state, loot: await this.takeLoot(tx, playerId, hold.id, encounter) };
+      }
+      if (status === "defeated") {
+        await this.loseCargo(tx, playerId, hold.id, encounter.id);
+        current.ship = {
+          ...current.ship,
+          hull: Math.round(current.ship.maxHull * combatConfig.recoveredHullShare),
+        };
+        state = { ...state, recoveryCredits: await this.payRecovery(tx, playerId, encounter.id) };
+      }
+      const damaged = { ...current.ship, status: shipStatus(current.ship) };
+      await this.saveShip(tx, playerId, player.state, damaged);
+      const now = this.now();
+      if (status === "defeated") {
+        // The position still names the last visited system, where the ship is recovered.
+        await tx`UPDATE ship_trips SET status = 'cancelled', paused_at = NULL,
+          finished_at = ${now.toISOString()} WHERE id = ${trip.id}::uuid`;
+      } else if (status !== "waiting") {
+        const slowed = damaged.damageZones.includes("aft") && !ship.damageZones.includes("aft");
+        await this.resume(tx, trip, now, slowed ? 1 / (1 - travelConfig.damagedEngine) : 1);
+      }
+      await tx`UPDATE ship_encounters SET status = ${status}, round = ${state.rounds.length},
+        state = ${JSON.stringify(state)}::text::jsonb,
+        finished_at = ${status === "waiting" ? null : now.toISOString()}
+        WHERE id = ${encounter.id}::uuid`;
+    });
+  }
+
+  /** Continues at the same position. `factor` stretches the rest after damage to the drive. */
+  private async resume(tx: TransactionSql, trip: PausedTrip, now: Date, factor: number) {
+    const started = new Date(trip.started_at).getTime();
+    const total = Math.max(1, new Date(trip.arrives_at).getTime() - started);
+    const progress = Math.min(1, (new Date(trip.paused_at).getTime() - started) / total);
+    const duration = total * factor;
+    await tx`UPDATE ship_trips SET status = 'running', paused_at = NULL,
+      departed_at = COALESCE(departed_at, started_at),
+      started_at = ${new Date(now.getTime() - progress * duration).toISOString()},
+      arrives_at = ${new Date(now.getTime() + (1 - progress) * duration).toISOString()}
+      WHERE id = ${trip.id}::uuid`;
+  }
+
+  /** Empties the hold. The personal inventory is not affected. */
+  private async loseCargo(
+    tx: TransactionSql,
+    playerId: string,
+    holdId: string,
+    encounterId: string,
+  ): Promise<boolean> {
+    await tx`SELECT 1 FROM inventory_containers WHERE id = ${holdId}::uuid FOR UPDATE`;
+    const cargo = await tx<Array<{ item_id: string; quantity: number }>>`
+      SELECT item_id, sum(quantity)::int AS quantity FROM inventory_stacks
+      WHERE container_id = ${holdId}::uuid AND attributes = '{}'::jsonb
+      GROUP BY item_id ORDER BY item_id`;
+    for (const { item_id: itemId, quantity } of cargo) {
+      await this.inventory.take(tx, {
+        containerId: holdId,
+        actor: { type: "player", id: playerId },
+        itemId,
+        quantity,
+        operationKey: `encounter:${encounterId}:lost:${itemId}`,
+        eventType: "encounter.cargo_lost",
+        metadata: { encounterId },
+      });
+    }
+    return cargo.length > 0;
+  }
+
+  /** What does not fit into the hold stays behind. */
+  private async takeLoot(
+    tx: TransactionSql,
+    playerId: string,
+    holdId: string,
+    encounter: EncounterRow,
+  ) {
+    const taken: Array<{ itemId: string; quantity: number }> = [];
+    for (const { itemId, quantity } of combatConfig.loot[encounter.danger]) {
+      const stored = await this.inventory.addFitting(tx, {
+        containerId: holdId,
+        actor: { type: "player", id: playerId },
+        itemId,
+        quantity,
+        operationKey: `encounter:${encounter.id}:loot:${itemId}`,
+        eventType: "encounter.loot",
+        metadata: { encounterId: encounter.id },
+      });
+      if (stored > 0) taken.push({ itemId, quantity: stored });
+    }
+    return taken;
+  }
+
+  /** Returns the paid credits, zero if the player cannot afford the recovery. */
+  private async payRecovery(tx: TransactionSql, playerId: string, encounterId: string) {
+    const { code, fractionDigits } = tradeConfig.currency;
+    const fee = BigInt(combatConfig.recoveryCredits) * 10n ** BigInt(fractionDigits);
+    const accounts = await tx<Array<{ id: string; owner_type: string; balance: string }>>`
+      SELECT id, owner_type, balance_minor_units::text AS balance FROM currency_accounts
+      WHERE currency_code = ${code}
+        AND ((owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
+          OR (owner_type = 'player' AND owner_id = ${playerId}))
+      ORDER BY id FOR UPDATE`;
+    const wallet = accounts.find((account) => account.owner_type === "player");
+    const treasury = accounts.find((account) => account.owner_type === "treasury");
+    if (!wallet || !treasury) throw new Error("Money accounts are missing");
+    if (BigInt(wallet.balance) < fee) return 0;
+    await this.money.transferWithin(
+      tx,
+      wallet.id,
+      treasury.id,
+      { type: "player", id: playerId },
+      fee.toString(),
+      `encounter:${encounterId}:recovery`,
+    );
+    return combatConfig.recoveryCredits;
+  }
+
+  private async saveShip(
+    tx: TransactionSql,
+    playerId: string,
+    state: Record<string, unknown>,
+    changed: ManagedShip,
+  ): Promise<void> {
+    const ships = (state.ships as ManagedShip[]).map((ship) =>
+      ship.id === changed.id ? changed : ship,
+    );
+    await tx`UPDATE player_states
+      SET state = ${JSON.stringify({ ...state, ships, personalShip: ships[0] })}::text::jsonb,
+        version = version + 1, updated_at = now() WHERE player_id = ${playerId}`;
+  }
+}
