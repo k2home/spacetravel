@@ -101,3 +101,13 @@ liegt in src/client/api/subscribeToResumeEvents.ts; API-Ressourcen und die Stern
 verwenden sie. Jede Ansicht behält ihre eigene Abbruch- und Generationserkennung, sodass eine
 veraltete Antwort keine neueren Daten überschreiben kann. Die Ereignis- und Cleanup-Semantik
 wird durch tests/client-resume-events.test.ts regressionsgeprüft.
+
+## Bestätigte Zustände und fehlgeschlagene Änderungen
+
+Der Browserclient zeigt serverautoritative Spieländerungen erst nach einer erfolgreichen
+Serverantwort als bestätigt an. Es werden derzeit keine optimistischen Änderungen an Besitz,
+Inventar, Ressourcen, Reisen oder anderen Spielzuständen vorgenommen. Lade- und Fehlerzustände
+bleiben sichtbar; bei fehlgeschlagenen Lesevorgängen kann die Ansicht erneut laden. Wenn später
+optimistische Mutationen eingeführt werden, müssen sie den letzten bestätigten Zustand sichern,
+bei Fehlern vollständig zurückrollen und anschließend den autoritativen Serverzustand erneut
+einlesen. Ressourcen- oder Besitzaktionen dürfen nicht automatisch wiederholt werden.
