@@ -632,7 +632,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen.
 - [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren.
 - [ ] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
-- [ ] Marktpreise nicht vom Client übernehmen.
+- [x] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
 - [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
 - [ ] Mehrere Shop-Standorte pro Spieler mit zentraler Verwaltung unterstützen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Stationsmärkte (Verkaufsangebote):** Stationsgebundene Shops, Waren-Escrow, atomare Käufe mit doppelter Geldbuchung, Inventarzustellung, Stornierung und Konkurrenzschutz ergänzt. Buy Offers, Gebühren, Marktoberflächen und dynamische Preisbildung bleiben offen.
 - **2026-12-30 – Ressourcen-Katalogfundament:** Versionierte Ressourcendefinitionen mit stabilen IDs, Verknüpfung zu Gegenstandsdefinitionen, regionalen Tags, geeigneten Himmelskörpertypen und Extraktionsprofilen ergänzt. Konkrete Ressourcenverteilungen, Abbauprozesse, Erschöpfung und Regeneration bleiben offen.
 - **2026-12-30 – Wirtschaftliches Kontenfundament:** Währungstypen, Besitzerkonten, ganzzahlige Minor Units, ausgeglichene unveränderliche Ledger-Buchungen, idempotente Transfers, Konkurrenzschutz und versionierte rationale Wechselkurse ergänzt. Umrechnung, Finanzierung, Preise und Handel bleiben offen.
 - **2026-12-30 – Stationskern:** Stations-/Außenpostentypen, Stationsdienste und prozedurale grafische Landezonen sind implementiert und getestet. Stationspersistenz, Betreiberverwaltung und Lese-API sind als erster Backend-Schritt ergänzt; Bau, Besitz, lokale Interaktion und Wirtschaft bleiben offen.

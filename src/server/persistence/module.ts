@@ -4,6 +4,7 @@ import { InventoryService } from "../inventory/service.js";
 import { ResourceCatalogService } from "../resources/catalog.js";
 import { StationService } from "../stations/service.js";
 import { MoneyService } from "../economy/service.js";
+import { MarketService } from "../market/service.js";
 import { GalaxyWorldService } from "../world/service.js";
 import { PostgresAuditSink } from "./audit.js";
 import { PostgresIdempotencyStore } from "./idempotency.js";
@@ -38,6 +39,7 @@ export function createPersistenceModule(
       context.provide("resources.catalog", new ResourceCatalogService(connection.client));
       context.provide("stations.service", new StationService(connection.client));
       context.provide("money.service", new MoneyService(connection.client));
+      context.provide("market.service", new MarketService(connection.client));
       context.provide("persistence.worldSectors", new WorldSectorRepository(connection));
       context.provide("persistence.worldEvents", new WorldEventRepository(connection));
       context.provide("persistence.ownership", new OwnershipRepository(connection));
