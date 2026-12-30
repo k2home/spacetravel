@@ -72,6 +72,20 @@ jobs:
         run: bash scripts/test-ubuntu-install.sh
       - name: Apply database migrations
         run: npm run db:migrate
+      - name: Inspect canonical procedural graphics formatting
+        run: |
+          echo '--- PixiPlanetSurface.tsx ---'
+          npx prettier src/client/components/PixiPlanetSurface.tsx
+          echo '--- SystemOrbitMap.tsx ---'
+          npx prettier src/client/components/SystemOrbitMap.tsx
+          echo '--- SystemPage.tsx ---'
+          npx prettier src/client/views/SystemPage.tsx
+          echo '--- planet surface tests ---'
+          npx prettier tests/client-planet-surface-visuals.test.ts
+          echo '--- PreferencesProvider translation excerpt ---'
+          npx prettier src/client/preferences/PreferencesProvider.tsx | sed -n '/SYSTEMNAVIGATION:/,+12p'
+          echo '--- styles appended excerpt ---'
+          npx prettier src/client/styles.css | tail -n 65
       - name: Run quality checks
         run: npm run check
       - name: Run persistence diagnostics
