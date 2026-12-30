@@ -34,7 +34,9 @@
 }
 .upgrade-deck-slot text {
   fill: #e4f0fa;
-  font: 9px ui-monospace, monospace;
+  font:
+    9px ui-monospace,
+    monospace;
   text-anchor: middle;
   dominant-baseline: middle;
   letter-spacing: 0.4px;
