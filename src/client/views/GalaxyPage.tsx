@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { PixiStarField } from "../components/PixiStarField.js";
 
 type Sector = {
   id: string;
@@ -311,7 +312,11 @@ export function GalaxyPage() {
                   </button>
                 </div>
               </div>
-              <svg
+              <div className="galaxy-canvas-wrap">
+
+                <PixiStarField systems={sector.systems} selectedId={selectedId} discoveredIds={discoveries.map((entry) => entry.systemId)} zoom={zoom} pan={pan} />
+
+                <svg
                 className="galaxy-map"
                 viewBox="0 0 800 600"
                 role="group"
@@ -322,21 +327,7 @@ export function GalaxyPage() {
                 onPointerLeave={pointerUp}
                 onPointerCancel={pointerUp}
               >
-                <defs>
-                  <radialGradient id="galaxy-nebula">
-                    <stop offset="0" stopColor="#28547a" stopOpacity=".5" />
-                    <stop offset="1" stopColor="#0b1727" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <rect width="800" height="600" fill="#091421" />
-                <ellipse cx="400" cy="300" rx="340" ry="210" fill="url(#galaxy-nebula)" />
-                <g opacity=".18" stroke="#7094b4" strokeDasharray="3 8">
-                  <path d="M0 300H800M400 0V600" />
-                  <ellipse cx="400" cy="300" rx="200" ry="140" fill="none" />
-                  <ellipse cx="400" cy="300" rx="300" ry="210" fill="none" />
-                </g>
-                <g
-                  transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
+                <g transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
                 >
                   {sector.systems.map((system) => {
                     const sx = 400 + system.localX / 300,
@@ -345,8 +336,7 @@ export function GalaxyPage() {
                       2.5,
                       Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
                     );
-                    const isDiscovered = discoveries.some((entry) => entry.systemId === system.id);
-                    return (
+                                        return (
                       <g
                         key={system.id}
                         className={
@@ -377,35 +367,7 @@ export function GalaxyPage() {
                             " Planeten"
                           }
                         />
-                        <circle
-                          cx={sx}
-                          cy={sy}
-                          r={radius + 3}
-                          fill={starColors[system.star.type] ?? "#d4e5f4"}
-                          opacity=".12"
-                          pointerEvents="none"
-                        />
-                        {isDiscovered && (
-                          <circle
-                            cx={sx}
-                            cy={sy}
-                            r={radius + 7}
-                            fill="none"
-                            stroke="#78d8ac"
-                            strokeDasharray="2 3"
-                            strokeWidth="1.5"
-                            pointerEvents="none"
-                          />
-                        )}
-                        <circle
-                          cx={sx}
-                          cy={sy}
-                          r={radius}
-                          fill={starColors[system.star.type] ?? "#d4e5f4"}
-                          stroke={selectedId === system.id ? "#ffffff" : "#263c50"}
-                          strokeWidth={selectedId === system.id ? 2 : 1}
-                          pointerEvents="none"
-                        />
+                        
                         {(selectedId === system.id || zoom >= 2) && (
                           <text x={sx + 12} y={sy - 12} className="system-label">
                             {system.name}
@@ -416,6 +378,7 @@ export function GalaxyPage() {
                   })}
                 </g>
               </svg>
+              </div>
               <div className="galaxy-map-legend">
                 <span>
                   <i className="legend-dot red" /> {t("Roter Zwerg")}
