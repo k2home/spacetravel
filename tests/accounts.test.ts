@@ -279,6 +279,41 @@ integration("Phase 4 account and session flows", () => {
     expect(replay.status).toBe(400);
   });
 
+  it("serves deterministic public sector previews without exposing generator seeds", async () => {
+    const preview = await fetch(
+      baseUrl + "/api/world/sectors/preview?x=3401&y=-912&z=8",
+    );
+    expect(preview.status).toBe(200);
+    const body = (await preview.json()) as {
+      sector: {
+        id: string;
+        coordinates: { x: number; y: number; z: number };
+        generatorVersion: number;
+        galacticRegion: string;
+        systems: Array<{
+          id: string;
+          name: string;
+          star: { type: string; luminosity: number };
+          planets: Array<{ id: string; type: string; orbitalIndex: number }>;
+          locations: Array<{ id: string; type: string }>;
+        }>;
+      };
+    };
+    expect(body.sector.coordinates).toEqual({ x: 3401, y: -912, z: 8 });
+    expect(body.sector.systems.length).toBeGreaterThanOrEqual(24);
+    expect(body.sector.systems.length).toBeLessThanOrEqual(96);
+    expect(body.sector.systems[0]).toMatchObject({
+      id: expect.stringMatching(/^sys_[a-f0-9]{32}$/),
+      name: expect.any(String),
+      star: { type: expect.any(String), luminosity: expect.any(Number) },
+    });
+    expect(body.sector.systems[0]).not.toHaveProperty("seed");
+    expect(body.sector).not.toHaveProperty("seed");
+
+    const invalid = await fetch(baseUrl + "/api/world/sectors/preview?x=1.5&y=0&z=0");
+    expect(invalid.status).toBe(400);
+  });
+
   it("resets passwords, revokes old sessions and enforces TOTP including replay protection", async () => {
     const inviteResponse = await fetch(baseUrl + "/api/admin/invites", {
       method: "POST",
