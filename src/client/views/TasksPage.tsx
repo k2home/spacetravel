@@ -61,8 +61,12 @@ export function TasksPage() {
         const result = await apiRequest<{ discoveries: Array<{ systemId: string }> }>("/api/world/systems/discoveries?ids=" + ids.join(","));
         if (active && result.discoveries.length > 0) setVerified((previous) => ({ ...previous, discover: true }));
       })
-      .catch(() => { /* Keep the checklist usable while world data is unavailable. */ });
-    return () => { active = false; };
+      .catch(() => {
+        /* Keep the checklist usable while world data is unavailable. */
+      });
+    return () => {
+      active = false;
+    };
   }, []);
   useEffect(() => {
     try {
