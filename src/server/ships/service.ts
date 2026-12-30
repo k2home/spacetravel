@@ -120,13 +120,33 @@ function isShip(value: unknown): value is PersonalShip {
     typeof ship.name === "string" &&
     (ship.class === "scout" || ship.class === "courier" || ship.class === "frigate") &&
     typeof ship.hull === "number" &&
+    Number.isFinite(ship.hull) &&
     typeof ship.maxHull === "number" &&
+    Number.isFinite(ship.maxHull) &&
+    ship.maxHull > 0 &&
+    ship.hull >= 0 &&
+    ship.hull <= ship.maxHull &&
     typeof ship.shield === "number" &&
+    Number.isFinite(ship.shield) &&
     typeof ship.maxShield === "number" &&
+    Number.isFinite(ship.maxShield) &&
+    ship.maxShield > 0 &&
+    ship.shield >= 0 &&
+    ship.shield <= ship.maxShield &&
     typeof ship.fuel === "number" &&
+    Number.isFinite(ship.fuel) &&
     typeof ship.maxFuel === "number" &&
+    Number.isFinite(ship.maxFuel) &&
+    ship.maxFuel > 0 &&
+    ship.fuel >= 0 &&
+    ship.fuel <= ship.maxFuel &&
     typeof ship.cargoUsed === "number" &&
+    Number.isFinite(ship.cargoUsed) &&
     typeof ship.cargoCapacity === "number" &&
+    Number.isFinite(ship.cargoCapacity) &&
+    ship.cargoCapacity >= 0 &&
+    ship.cargoUsed >= 0 &&
+    ship.cargoUsed <= ship.cargoCapacity &&
     ["operational", "damaged", "critical"].includes(String(ship.status))
   );
 }
@@ -183,12 +203,35 @@ function isFleet(value: unknown): value is Fleet {
 function isManagedShip(value: unknown): value is ManagedShip {
   if (!isShip(value) || typeof value !== "object" || value === null) return false;
   const ship = value as unknown as Record<string, unknown>;
+  const validZones = ["bow", "port", "starboard", "aft"];
+  const modules = ship.modules;
+  const activity = ship.activity;
   return (
     typeof ship.energy === "number" &&
+    Number.isFinite(ship.energy) &&
     typeof ship.maxEnergy === "number" &&
+    Number.isFinite(ship.maxEnergy) &&
+    ship.maxEnergy > 0 &&
+    ship.energy >= 0 &&
+    ship.energy <= ship.maxEnergy &&
     Array.isArray(ship.damageZones) &&
-    ship.modules !== null &&
-    typeof ship.modules === "object"
+    ship.damageZones.every((zone) => validZones.includes(String(zone))) &&
+    (activity === null ||
+      (typeof activity === "object" &&
+        activity !== null &&
+        typeof (activity as Record<string, unknown>).label === "string" &&
+        ["idle", "in_progress"].includes(String((activity as Record<string, unknown>).status)) &&
+        typeof (activity as Record<string, unknown>).progress === "number" &&
+        Number.isFinite((activity as Record<string, unknown>).progress) &&
+        (activity as Record<string, unknown>).progress >= 0 &&
+        (activity as Record<string, unknown>).progress <= 100)) &&
+    modules !== null &&
+    typeof modules === "object" &&
+    !Array.isArray(modules) &&
+    ["drive", "reactor", "utility", "cargo"].every((slot) => {
+      const moduleId = (modules as Record<string, unknown>)[slot];
+      return moduleId === null || typeof moduleId === "string";
+    })
   );
 }
 
@@ -271,8 +314,21 @@ export class PersonalShipService {
       const { current, ships, fleets } = await this.read(playerId);
       const primary = ships[0];
       if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
-      if (current && Array.isArray(current.state.ships) && Array.isArray(current.state.fleets))
-        return primary;
+      const storedShips = current?.state.ships;
+      const storedFleets = current?.state.fleets;
+      const alreadyNormalized =
+        Array.isArray(storedShips) &&
+        storedShips.length === ships.length &&
+        storedShips.every(
+          (ship, index) => isManagedShip(ship) && ship.id === ships[index]?.id,
+        ) &&
+        Array.isArray(storedFleets) &&
+        storedFleets.length === fleets.length &&
+        storedFleets.every(
+          (fleet, index) =>
+            isFleet(fleet) && JSON.stringify(fleet) === JSON.stringify(fleets[index]),
+        );
+      if (alreadyNormalized) return primary;
       try {
         await this.states.save(
           playerId,
