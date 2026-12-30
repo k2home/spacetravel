@@ -772,7 +772,18 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
   - [x] Ereignis-Markierungen und Sektorzuordnung automatisiert testen.
 ### 16.3 Dashboard, Benachrichtigungen und Ereignisübersicht
 
-- [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
+- [x] Zentrale Dashboard- und Ereignisübersicht für verfügbare galaktische und regionale Ereignisse implementieren.
+  - [x] Dashboard zeigt die jüngsten serverseitigen Ereignisse und den aktuellen Stand ungelesener Meldungen.
+  - [x] Zentrale Ereignisübersicht mit Lade-, Leer-, Fehler- und Wiederholungszuständen bereitstellen.
+  - [x] Systementdeckungen mit Systemname, Entdecker, Zeitpunkt, Galaxieregion und Sektorkoordinaten darstellen.
+  - [x] Ereignisse aus der Übersicht direkt am betroffenen Sektor und System in der Sternenkarte öffnen.
+  - [x] Ungelesene Ereignisse in der globalen Navigation mit Zähler anzeigen.
+  - [x] Gelesen-Status pro Konto dauerhaft in PostgreSQL speichern; Lese-Wasserstände monoton und gegen nicht existierende Ereignis-IDs begrenzen.
+  - [x] Gelesen-Status über eine authentifizierte, CSRF-geschützte Aktion aktualisieren.
+  - [x] CSRF-Berechtigung für wiederhergestellte Sitzungen sicher erneuern, ohne Sitzungstoken im Browser-Speicher abzulegen.
+  - [x] Ereignisfeed bei erneutem Fokus bzw. wiederhergestellter Verbindung aktualisieren und Fehler mit sicherem Retry behandeln.
+  - [x] Benachrichtigungs-API, regionale Zuordnung, Lese-Wasserstände und CSRF-Rotation automatisiert testen.
+  - **Umfang:** Derzeit werden Systementdeckungen als tatsächlich erzeugter Ereignistyp angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
 - [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
