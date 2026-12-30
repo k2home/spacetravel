@@ -370,6 +370,40 @@ export function GalaxyPage() {
                           }
                         />
                         
+                        {!pixiReady && (
+                          <>
+                            <circle
+                              cx={sx}
+                              cy={sy}
+                              r={radius + 3}
+                              fill={starColors[system.star.type] ?? "#d4e5f4"}
+                              opacity=".12"
+                              pointerEvents="none"
+                            />
+                            {isDiscovered && (
+                              <circle
+                                cx={sx}
+                                cy={sy}
+                                r={radius + 7}
+                                fill="none"
+                                stroke="#78d8ac"
+                                strokeDasharray="2 3"
+                                strokeWidth="1.5"
+                                pointerEvents="none"
+                              />
+                            )}
+                            <circle
+                              cx={sx}
+                              cy={sy}
+                              r={radius}
+                              fill={starColors[system.star.type] ?? "#d4e5f4"}
+                              stroke={selectedId === system.id ? "#ffffff" : "#263c50"}
+                              strokeWidth={selectedId === system.id ? 2 : 1}
+                              pointerEvents="none"
+                            />
+                          </>
+                        )}
+
                         {(selectedId === system.id || zoom >= 2) && (
                           <text x={sx + 12} y={sy - 12} className="system-label">
                             {system.name}
