@@ -726,6 +726,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 16. Browser-Client, UI und Darstellung
 
+### 16.1 Client-Grundstruktur, Navigation und Einstieg
+
 - [x] Client-Grundstruktur und Routing implementieren.
 - [x] Login-, Einladungs- und Sitzungsoberflächen erstellen.
 - **Beschlossen:** Neue Spieler erhalten eine Einführung, die jederzeit übersprungen werden kann.
@@ -754,7 +756,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Es gibt keine gesonderten Einstellungen zur Reduzierung oder individuellen Anpassung von Animationen und visuellen Effekten.
 - **Beschlossen:** Wichtige Audioinformationen müssen nicht zusätzlich visuell dargestellt oder durch visuelle Hinweise ersetzbar sein.
 - **Beschlossen:** Es gibt keine zusätzlichen Einstellungen für größere Bedienelemente, größere Abstände oder eine umfassend anpassbare Bedienoberfläche.
+### 16.3 Galaxie, Sternkarte, Sternensysteme und lokale Orte
+
 - [x] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
+### 16.2 Dashboard, Benachrichtigungen und Ereignisübersicht
+
 - [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
 - [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
@@ -777,6 +783,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Ortsansicht passt sich automatisch an Hoch- und Querformat auf Smartphones und Tablets an.
 - **Beschlossen:** Bedienelemente für Touch-Geräte werden automatisch anhand von Bildschirm und Eingabemethode angepasst.
 - **Beschlossen:** Bei knappem Platz wird die Ortsansicht entsprechend verkleinert, wenn die Detailseitenleiste geöffnet ist.
+### 16.4 Prozedurale Grafik und visuelle Darstellung
+
 - [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
 - [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (getestete perspektivische Upgrade-Deck-Referenz).
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
@@ -784,6 +792,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Schiffe und Stationen werden als detaillierte 2D-Grafiken aus der Draufsicht dargestellt; unterschiedliche automatische Detailstufen je nach Zoom sind nicht festgelegt.
 - **Beschlossen:** Planeten und Landezonen erhalten stilisierte Landschaften mit erkennbaren Orten.
 - **Beschlossen:** Die visuelle Atmosphäre nutzt zurückhaltende, realistische Farben und situationsabhängige Beleuchtung; ein System frei wählbarer Design-Themes ist nicht vorgesehen.
+### 16.5 Schiffe, Ausrüstung und Flottenverwaltung
+
 - [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
 - **Beschlossen:** Die zentrale Schiffsübersicht stellt mehrere eigene Schiffe als kompakte Liste mit den wichtigsten Statusinformationen dar.
 - **Beschlossen:** In der Schiffsverwaltung wird über getrennte Registerkarten zwischen einzelnen Schiffen und Flotten gewechselt.
@@ -821,7 +831,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Module können auch direkt an Bord eines Schiffs installiert oder ausgetauscht werden, sofern passende Werkzeuge und Einrichtungen vorhanden sind.
 - **Beschlossen:** Ausgebaute Module werden automatisch in das Schiffs- oder Stationslager gelegt.
 - **Beschlossen:** Bestimmte einfache Moduländerungen sind auch während einer Reise möglich, sofern Ausrüstung und aktuelle Situation dies erlauben.
+### 16.6 Inventar, Gegenstände und Lager
+
 - [ ] Inventar- und Lageroberflächen erstellen.
+### 16.7 Märkte, Handel und Wirtschaft
+
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fraktionen werden in einer zentralen Übersicht mit den wichtigsten Informationen zu Name, Kontrolle, Beziehungen und persönlichem Ruf dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Fraktionsübersicht bietet kompakte Einträge und eine vollständige Detailansicht mit bekannten Systemen, Stationen, Beziehungen, Konflikten, Ruf und verfügbaren Diensten.
@@ -829,7 +843,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Das persönliche Logbuch wird chronologisch geführt und nach Eintragsarten wie Reisen, Erkundungen, Missionen, Handel und wichtigen Ereignissen gegliedert.
 - **Aus bisherigen Antwortmustern abgeleitet:** Logbucheinträge können nach Zeitraum und Eintragsart gefiltert werden; ein ausgewählter Eintrag öffnet alle dazu gespeicherten verfügbaren Details.
 - **Aus bisherigen Antwortmustern abgeleitet:** Neue wichtige Logbucheinträge werden automatisch ergänzt; bestehende Einträge bleiben unverändert nachvollziehbar.
+### 16.8 Missionen, Fraktionen und persönliches Logbuch
+
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
+### 16.9 Crews, Kommunikation und soziale Funktionen
+
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Eigene Stationen, Basen und Außenposten werden in einer zentralen Verwaltungsübersicht als kompakte Liste mit Standort, Typ, Zustand und wichtigsten Betriebsdaten dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Verwaltungsübersicht trennt eigene Standorte von fremden bzw. öffentlichen Stationen und erlaubt die Auswahl eines Standorts für seine Detailverwaltung.
@@ -838,12 +856,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Betriebszustände, Ressourcen, Lagerkapazität, laufende Bau- und Produktionsvorgänge sowie Kosten werden mit kompakten Statusanzeigen und bei Bedarf aufrufbaren Details dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Standortdetails und Betriebsdaten aktualisieren sich bei relevanten Änderungen automatisch, ohne die Detailansicht zu schließen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bau-, Erweiterungs- und Verwaltungsaktionen zeigen vor der Bestätigung die erforderlichen Ressourcen, Kosten und Auswirkungen; erfolgreiche Aktionen erhalten eine kurze Bestätigung.
+### 16.10 Stationen, Basen und Außenposten
+
 - [ ] Stations- und Basenverwaltung erstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ladezustände werden direkt im jeweils betroffenen Inhaltsbereich angezeigt; bereits geladene, weiterhin gültige Informationen bleiben während einer Aktualisierung sichtbar.
 - **Aus bisherigen Antwortmustern abgeleitet:** Leere Ansichten erklären kurz, warum noch keine Einträge vorhanden sind, und bieten – sofern möglich – eine passende nächste Aktion an.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fehler werden verständlich im betroffenen Bereich angezeigt und unterscheiden zwischen vorübergehenden Verbindungs-/Serverproblemen und dauerhaft nicht verfügbaren Aktionen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bei vorübergehenden Fehlern wird eine erneute Ausführung angeboten; Aktionen mit möglicher Auswirkung auf Ressourcen oder Besitz werden nicht unbemerkt automatisch wiederholt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bei fehlgeschlagenen Änderungen bleiben bereits bestätigte Serverdaten maßgeblich; die Oberfläche gleicht ihren Zustand mit dem autoritativen Serverzustand ab und zeigt nicht bestätigte Änderungen nicht als erfolgreich an.
+### 16.11 Bedienqualität, Zustandsdarstellung und Fehlertoleranz
+
 - [x] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist nach Spielbereichen und Themen gegliedert und bietet eine Suche nach Begriffen und Inhalten.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ein ausgewählter Nachschlageeintrag öffnet eine Detailansicht mit vollständiger Erklärung und Verweisen auf verwandte Themen sowie passende Spielbereiche.
@@ -854,6 +876,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Spieler können empfohlene Aufgaben überspringen oder ignorieren; daraus entstehen keine Nachteile und es werden keine Spielinhalte gesperrt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Aufgabenliste passt ihre Empfehlungen an den aktuellen Spielfortschritt und bereits erledigte Aufgaben an.
 - [x] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
+### 16.12 Synchronisierung, Sicherheit, Barrierefreiheit und Lokalisierung
+
 - [x] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen (bis dahin ausschließlich serverbestätigte Zustandsänderungen).
 - [x] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
 - [x] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
