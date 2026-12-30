@@ -22,6 +22,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<Preferences>(readPreferences);
   useEffect(() => {
     document.documentElement.style.zoom = String(preferences.fontScale);
+    document.documentElement.lang = preferences.language;
     try { window.localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* Preferences remain usable for this session. */ }
   }, [preferences]);
   const setLanguage = useCallback((language: Language) => setPreferences(value => ({...value,language})),[]);
