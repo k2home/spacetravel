@@ -10,6 +10,7 @@ import {
   text,
   timestamp,
   uuid,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const playerStates = pgTable("player_states", {
@@ -312,6 +313,96 @@ export const inventoryEvents = pgTable("inventory_events", {
   occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
+export const currencies = pgTable("currencies", {
+  currencyCode: text("currency_code").primaryKey(),
+  displayName: text("display_name").notNull(),
+  currencyKind: text("currency_kind").notNull(),
+  scopeId: text("scope_id"),
+  fractionDigits: integer("fraction_digits").notNull().default(2),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const currencyAccounts = pgTable(
+  "currency_accounts",
+  {
+    id: uuid("id").primaryKey(),
+    ownerType: text("owner_type").notNull(),
+    ownerId: text("owner_id").notNull(),
+    currencyCode: text("currency_code")
+      .notNull()
+      .references(() => currencies.currencyCode, { onDelete: "restrict" }),
+    balanceMinorUnits: bigint("balance_minor_units", { mode: "bigint" }).notNull().default(0n),
+    revision: bigint("revision", { mode: "bigint" }).notNull().default(1n),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("currency_accounts_owner_currency_uq").on(
+      table.ownerType,
+      table.ownerId,
+      table.currencyCode,
+    ),
+    uniqueIndex("currency_accounts_id_currency_uq").on(table.id, table.currencyCode),
+  ],
+);
+
+export const moneyOperations = pgTable("money_operations", {
+  idempotencyKey: text("idempotency_key").primaryKey(),
+  fingerprint: text("fingerprint").notNull(),
+  action: text("action").notNull(),
+  actorType: text("actor_type").notNull(),
+  actorId: text("actor_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const moneyLedgerEntries = pgTable(
+  "money_ledger_entries",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    operationKey: text("operation_key")
+      .notNull()
+      .references(() => moneyOperations.idempotencyKey, { onDelete: "restrict" }),
+    accountId: uuid("account_id").notNull(),
+    currencyCode: text("currency_code").notNull(),
+    entryType: text("entry_type").notNull(),
+    amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
+    balanceAfterMinorUnits: bigint("balance_after_minor_units", { mode: "bigint" }).notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.accountId, table.currencyCode],
+      foreignColumns: [currencyAccounts.id, currencyAccounts.currencyCode],
+    }),
+  ],
+);
+
+export const currencyExchangeRates = pgTable(
+  "currency_exchange_rates",
+  {
+    sourceCurrencyCode: text("source_currency_code")
+      .notNull()
+      .references(() => currencies.currencyCode, { onDelete: "restrict" }),
+    targetCurrencyCode: text("target_currency_code")
+      .notNull()
+      .references(() => currencies.currencyCode, { onDelete: "restrict" }),
+    numerator: bigint("numerator", { mode: "bigint" }).notNull(),
+    denominator: bigint("denominator", { mode: "bigint" }).notNull(),
+    effectiveFrom: timestamp("effective_from", { withTimezone: true, mode: "date" }).notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.sourceCurrencyCode, table.targetCurrencyCode, table.effectiveFrom],
+    }),
+  ],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -335,4 +426,9 @@ export const schema = {
   inventoryEvents,
   stations,
   stationServices,
+  currencies,
+  currencyAccounts,
+  moneyOperations,
+  moneyLedgerEntries,
+  currencyExchangeRates,
 };
