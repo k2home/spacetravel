@@ -354,6 +354,45 @@ export function registerAccountRoutes(
       const events = await options.galaxy!.getRecentDiscoveries(limit);
       send(response, 200, { events });
     });
+    router.add(
+      "GET",
+      "/api/notifications",
+      async ({ request, response, principal }) => {
+        const url = new URL(request.url ?? "/", "http://localhost");
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 20 : Number(rawLimit);
+        const feed = await options.galaxy!.getNotificationFeed(principal!.subject, limit);
+        send(response, 200, feed);
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/notifications/read",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const throughEventId = value.throughEventId;
+            if (
+              typeof throughEventId !== "number" ||
+              !Number.isSafeInteger(throughEventId) ||
+              throughEventId < 0
+            ) {
+              throw new AppError("Invalid notification read position", 400, "VALIDATION_FAILED");
+            }
+            return { throughEventId };
+          }),
+        );
+        const unreadCount = await options.galaxy!.markNotificationsRead(
+          context.principal!.subject,
+          input.throughEventId,
+        );
+        send(context.response, 200, { unreadCount });
+      },
+      [authenticated],
+    );
+
     router.add("GET", "/api/world/systems/discoveries", async ({ request, response }) => {
       const url = new URL(request.url ?? "/", "http://localhost");
       const rawIds = url.searchParams.get("ids") ?? "";
