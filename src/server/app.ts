@@ -8,6 +8,7 @@ import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
 import { rateLimit, type HttpContext } from "./security.js";
+import type { LiveHub } from "./live/hub.js";
 import { createPersistenceModule } from "./persistence/module.js";
 import { craftingConfig } from "./crafting/recipes.js";
 import type { CraftingService } from "./crafting/service.js";
@@ -51,6 +52,7 @@ export function createApplication(config: ServerConfig): Application {
     refillPerSecond: 2,
   });
   let ready = false;
+  let live: LiveHub | undefined;
 
   const handleRequest = async (
     request: IncomingMessage,
@@ -144,6 +146,10 @@ export function createApplication(config: ServerConfig): Application {
   const server = createServer((request, response) => {
     void handleRequest(request, response);
   });
+  server.on("upgrade", (request, socket, head) => {
+    if (live) void live.upgrade(request, socket, head);
+    else socket.destroy();
+  });
 
   return {
     server,
@@ -160,6 +166,8 @@ export function createApplication(config: ServerConfig): Application {
           ),
         );
         await modules.register(createAccountModule(config, router));
+        live = modules.resolve<LiveHub>("live.hub");
+        await live.start();
         const mining = modules.resolve<MiningService>("resources.mining");
         scheduler.schedule(
           miningSweepMs,
@@ -214,6 +222,7 @@ export function createApplication(config: ServerConfig): Application {
     async close() {
       ready = false;
       scheduler.close();
+      live?.close();
       await new Promise<void>((resolve, reject) => {
         if (!server.listening) {
           resolve();

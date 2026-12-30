@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest, isRetryableApiError } from "../api/http.js";
+import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
@@ -343,12 +344,11 @@ export function NotificationLink() {
   useEffect(() => {
     const refresh = () => void reload();
     window.addEventListener("spacetravel:notifications-updated", refresh);
-    const timer = window.setInterval(refresh, refreshMs);
     return () => {
       window.removeEventListener("spacetravel:notifications-updated", refresh);
-      window.clearInterval(timer);
     };
   }, [reload]);
+  useLiveReload(["events"], reload, refreshMs);
   return (
     <Link
       className="account-link notification-nav-link"

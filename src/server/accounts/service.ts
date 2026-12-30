@@ -386,6 +386,17 @@ export class AccountService {
     };
   }
 
+  /** The given sessions that are still valid. Unlike a request, this does not extend them. */
+  async activeSessions(sessionIds: readonly string[]): Promise<ReadonlySet<string>> {
+    const now = this.clock.now();
+    const rows = await this.sql<Array<{ id: string }>>`SELECT s.id
+      FROM account_sessions s JOIN accounts a ON a.id = s.account_id
+      WHERE s.id = ANY(${[...sessionIds]}::uuid[]) AND s.revoked_at IS NULL
+        AND a.status = 'active' AND s.expires_at > ${now.toISOString()}
+        AND s.last_seen_at > ${new Date(now.getTime() - SESSION_IDLE_MS).toISOString()}`;
+    return new Set(rows.map((row) => row.id));
+  }
+
   async issueCsrfToken(sessionToken: string, accountId: string): Promise<string> {
     if (!/^[A-Za-z0-9_-]{32,64}$/.test(sessionToken)) {
       throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");

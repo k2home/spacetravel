@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "../api/http.js";
+import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
@@ -57,12 +58,7 @@ export function Chat({
   const list = useRef<HTMLOListElement>(null);
   const latest = data?.messages.at(-1)?.id;
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void reload();
-    }, messageRefreshMs);
-    return () => window.clearInterval(timer);
-  }, [reload]);
+  useLiveReload([partner ? "social" : crew ? "crew" : "chat"], reload, messageRefreshMs);
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
     if (partner && latest) onRead?.();

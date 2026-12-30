@@ -32,7 +32,7 @@ npm run dev:client
 ```
 
 Vite läuft standardmäßig auf http://127.0.0.1:5173. Die Systemendpunkte /health,
-/ready und /time werden zum lokalen Backend auf Port 3000 weitergeleitet.
+/ready und /time sowie /api (einschließlich WebSocket) werden zum lokalen Backend auf Port 3000 weitergeleitet.
 
 ## Routing und Kontozugang
 
