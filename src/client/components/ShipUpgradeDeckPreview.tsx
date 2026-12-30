@@ -2,10 +2,34 @@ import { useId } from "react";
 import "./ShipUpgradeDeckPreview.css";
 
 export const shipUpgradeDeckSlots = [
-  { id: "drive", label: "Antrieb", points: "145,92 205,75 247,98 187,117", labelX: 196, labelY: 100 },
-  { id: "reactor", label: "Reaktor", points: "220,70 280,53 322,76 262,94", labelX: 271, labelY: 78 },
-  { id: "cargo", label: "Fracht", points: "185,125 245,108 287,131 227,150", labelX: 236, labelY: 133 },
-  { id: "utility", label: "Utility", points: "260,103 320,86 362,109 302,128", labelX: 311, labelY: 111 },
+  {
+    id: "drive",
+    label: "Antrieb",
+    points: "145,92 205,75 247,98 187,117",
+    labelX: 196,
+    labelY: 100,
+  },
+  {
+    id: "reactor",
+    label: "Reaktor",
+    points: "220,70 280,53 322,76 262,94",
+    labelX: 271,
+    labelY: 78,
+  },
+  {
+    id: "cargo",
+    label: "Fracht",
+    points: "185,125 245,108 287,131 227,150",
+    labelX: 236,
+    labelY: 133,
+  },
+  {
+    id: "utility",
+    label: "Utility",
+    points: "260,103 320,86 362,109 302,128",
+    labelX: 311,
+    labelY: 111,
+  },
 ] as const;
 
 export function ShipUpgradeDeckPreview({
