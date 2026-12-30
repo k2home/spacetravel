@@ -66,7 +66,21 @@ export function SystemPage() {
                 {x} / {y} / {z}
               </p>
             </div>
-            <Link className="text-link" to={"/galaxy?" + new URLSearchParams({ x, y, z, systemId, ...(searchParams.get("zoom") ? { zoom: searchParams.get("zoom")! } : {}), ...(searchParams.get("panX") ? { panX: searchParams.get("panX")! } : {}), ...(searchParams.get("panY") ? { panY: searchParams.get("panY")! } : {}) }).toString()}>
+            <Link
+              className="text-link"
+              to={
+                "/galaxy?" +
+                new URLSearchParams({
+                  x,
+                  y,
+                  z,
+                  systemId,
+                  ...(searchParams.get("zoom") ? { zoom: searchParams.get("zoom")! } : {}),
+                  ...(searchParams.get("panX") ? { panX: searchParams.get("panX")! } : {}),
+                  ...(searchParams.get("panY") ? { panY: searchParams.get("panY")! } : {}),
+                }).toString()
+              }
+            >
               {t("Zur Sternenkarte")}
             </Link>
           </header>
