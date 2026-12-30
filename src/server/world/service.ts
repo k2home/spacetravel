@@ -124,6 +124,21 @@ export class GalaxyWorldService {
       firstDiscoverer: Boolean(row.first_discoverer),
     }));
   }
+  async getPlayerDiscoveries(discovererId: string): Promise<PublicSystemDiscovery[]> {
+    if (!discovererId.trim() || discovererId.length > 128) {
+      throw new AppError("Invalid discoverer identity", 400, "VALIDATION_FAILED");
+    }
+    const rows = await this.sql.unsafe(
+      "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.discoverer_id=$1 ORDER BY d.discovered_at DESC,d.system_id",
+      [discovererId],
+    );
+    return rows.map((row) => ({
+      systemId: String(row.system_id),
+      discoveredAt: new Date(row.discovered_at as Date | string).toISOString(),
+      discovererName: row.player_name === null ? null : String(row.player_name),
+      firstDiscoverer: Boolean(row.first_discoverer),
+    }));
+  }
   async discoverSystem(
     c: SectorCoordinates,
     systemId: string,
