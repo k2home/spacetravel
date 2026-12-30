@@ -33,3 +33,10 @@ Authentifizierte Spieler entdecken Systeme über `POST /api/world/systems/discov
 `GET /api/world/systems/discovery?systemId=...` gibt ausschließlich den öffentlichen Entdeckungsstatus, Zeitpunkt, optional den Spielernamen und die Erstentdecker-Auszeichnung zurück; Seed, NPC-Status und interne Generatorwerte werden nicht offengelegt. Die Schreibroute verlangt die Berechtigung `world:discover`. Ungültige System-IDs werden als Validierungsfehler abgewiesen; Systeme außerhalb des angegebenen Sektors und Seed-/Versionskonflikte erhalten konflikt- bzw. ressourcenbezogene HTTP-Fehler.
 
 Die Integrationstests prüfen die Ereignisprojektion gegen tatsächlich registrierte Entdeckungen und validieren die Begrenzung der Abfragegröße.
+
+Die lokale Planetenoberfläche wird mit Generatorversion 1 deterministisch aus der Planeten-ID
+abgeleitet. Sie liefert ein 48×32-Geländeraster und bis zu vier geeignete Landestellen;
+Gasriesen erhalten keine Landestellen. Der interne Seed wird nicht ausgegeben. Der Endpunkt
+`GET /api/world/planets/surface?x=…&y=…&z=…&systemId=…&planetId=…` prüft die Zugehörigkeit
+des Planeten zum generierten System und liefert nur das öffentliche Oberflächenmodell.
+Landung, Gebäude, Besitz und Einrichtungen sind nicht Teil dieses Oberflächen-Datensatzes.
