@@ -1,0 +1,49 @@
+.ship-upgrade-deck {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.upgrade-deck-shadow {
+  fill: #070e18;
+  opacity: 0.7;
+  transform: translate(0, 9px);
+}
+.upgrade-deck-side {
+  fill: url("#upgrade-deck-side");
+  stroke: #6684a2;
+  stroke-width: 1.5;
+}
+.upgrade-deck-top {
+  fill: url("#upgrade-deck-top");
+  stroke: #c4d5e5;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.upgrade-deck-spine {
+  fill: none;
+  stroke: #d3e2ef;
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+.upgrade-deck-slot polygon {
+  fill: #152b40;
+  fill-opacity: 0.92;
+  stroke: #8eb6d3;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.upgrade-deck-slot text {
+  fill: #e4f0fa;
+  font: 9px ui-monospace, monospace;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  letter-spacing: 0.4px;
+}
+.upgrade-deck-nose {
+  fill: none;
+  stroke: #d8e6f4;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
