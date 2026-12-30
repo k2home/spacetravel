@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
 import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 type SurfaceTerrain =
@@ -34,41 +34,20 @@ export function PlanetSurfacePage() {
   const x = searchParams.get("x") ?? "";
   const y = searchParams.get("y") ?? "";
   const z = searchParams.get("z") ?? "";
-  const [surface, setSurface] = useState<PlanetSurfaceData | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [pixiReady, setPixiReady] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const loadSurface = useCallback(async () => {
-    if (!systemId || !planetId || !x || !y || !z) {
-      setSurface(null);
-      setError(t("Planetenparameter fehlen."));
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError("");
-    setSurface(null);
-    try {
-      const query = new URLSearchParams({ systemId, planetId, x, y, z });
-      const result = await apiRequest<{ surface: PlanetSurfaceData }>(
-        "/api/world/planets/surface?" + query.toString(),
-      );
-      setSurface(result.surface);
-      setSelectedZoneId(result.surface.landingZones[0]?.id ?? null);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : t("Planetenoberfläche konnte nicht geladen werden."),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [systemId, planetId, x, y, z, t]);
+  const requestPath =
+    systemId && planetId && x && y && z
+      ? "/api/world/planets/surface?" +
+        new URLSearchParams({ systemId, planetId, x, y, z }).toString()
+      : null;
+  const { data, loading, error: resourceError, reload } =
+    useApiResource<{ surface: PlanetSurfaceData }>(requestPath);
+  const surface = data?.surface ?? null;
+  const error = resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
   useEffect(() => {
-    void loadSurface();
-  }, [loadSurface]);
+    setSelectedZoneId(surface?.landingZones[0]?.id ?? null);
+  }, [surface]);
   const selectedZone = surface?.landingZones.find((zone) => zone.id === selectedZoneId) ?? null;
 
   return (

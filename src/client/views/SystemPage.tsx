@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 type SystemDetails = {
   id: string;
@@ -20,38 +20,15 @@ export function SystemPage() {
   const x = searchParams.get("x") ?? "";
   const y = searchParams.get("y") ?? "";
   const z = searchParams.get("z") ?? "";
-  const [system, setSystem] = useState<SystemDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const requestPath =
+    systemId && x && y && z
+      ? "/api/world/systems/detail?" + new URLSearchParams({ systemId, x, y, z }).toString()
+      : null;
+  const { data, loading, error: resourceError, reload } =
+    useApiResource<{ system: SystemDetails }>(requestPath);
+  const system = data?.system ?? null;
+  const error = resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
   const [tab, setTab] = useState<SystemTab>("overview");
-  const loadSystem = useCallback(async () => {
-    if (!systemId || !x || !y || !z) {
-      setSystem(null);
-      setError(t("Systemparameter fehlen."));
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError("");
-    setSystem(null);
-    try {
-      const query = new URLSearchParams({ systemId, x, y, z });
-      const result = await apiRequest<{ system: SystemDetails }>(
-        "/api/world/systems/detail?" + query.toString(),
-      );
-      setSystem(result.system);
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : t("Systemansicht konnte nicht geladen werden."),
-      );
-      setSystem(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [systemId, x, y, z, t]);
-  useEffect(() => {
-    void loadSystem();
-  }, [loadSystem]);
 
   return (
     <section className="system-page">
