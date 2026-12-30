@@ -58,11 +58,19 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
   }
 
   return (
-    <section className={compact ? "notification-panel notification-panel-compact" : "notification-panel"} aria-labelledby={compact ? undefined : "notification-feed-title"}>
+    <section
+      className={compact ? "notification-panel notification-panel-compact" : "notification-panel"}
+      aria-label={compact ? t("Benachrichtigungen") : undefined}
+      aria-labelledby={compact ? undefined : "notification-feed-title"}
+    >
       <header className="notification-panel-heading">
         <div>
-          {!compact && <div className="eyebrow">{t("KOMMANDOZENTRALE")}</div>}
-          <h2 id={compact ? undefined : "notification-feed-title"}>{t("Benachrichtigungen")}</h2>
+          {!compact && <div className="eyebrow">{t("GALAKTISCHE EREIGNISSE")}</div>}
+          {compact ? (
+            <h2>{t("Benachrichtigungen")}</h2>
+          ) : (
+            <h1 id="notification-feed-title">{t("Benachrichtigungen")}</h1>
+          )}
           <p>
             {data?.unreadCount
               ? t("Ungelesene Ereignisse: ") + data.unreadCount
