@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
-npm run db:migrate
+node dist/server/persistence/migrate.js
 exec node dist/server/main.js
