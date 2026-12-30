@@ -20,4 +20,11 @@ Migration: npm run db:migrate; Diagnose: npm run db:diagnose; Gesamtprüfung: np
 
 ## Öffentliche Entdeckungsansicht und API
 
+Der Browserclient lädt die nicht persistierte Sektorvorschau über
+`GET /api/world/sectors/preview?x=…&y=…&z=…`. Die Antwort enthält nur die für die
+Darstellung benötigten öffentlichen System-, Stern-, Planeten- und Ortsdaten; interne
+Sektor-/System-Seeds werden nicht ausgegeben. Koordinaten müssen ganzzahlig und innerhalb
+des festgelegten Koordinatenbereichs liegen. Eine Vorschau materialisiert keine Daten und
+erzeugt keine Entdeckung.
+
 Authentifizierte Spieler entdecken Systeme über `POST /api/world/systems/discover` mit `x`, `y`, `z` und `systemId`. Der Server prüft die Systemzugehörigkeit und verwendet die Account-ID der Session. `GET /api/world/systems/discovery?systemId=...` gibt ausschließlich den öffentlichen Entdeckungsstatus, Zeitpunkt, optional den Spielernamen und die Erstentdecker-Auszeichnung zurück; Seed, NPC-Status und interne Generatorwerte werden nicht offengelegt. Die Schreibroute verlangt die Berechtigung `world:discover`. Ungültige System-IDs werden als Validierungsfehler abgewiesen; Systeme außerhalb des angegebenen Sektors und Seed-/Versionskonflikte erhalten konflikt- bzw. ressourcenbezogene HTTP-Fehler.
