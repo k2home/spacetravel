@@ -112,7 +112,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 
 ## 2. Architektur- und Technologieentscheidungen
 
-Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer Monolith; React mit PixiJS für den Browserclient; PostgreSQL mit Drizzle als Datenbank und Datenzugriffsschicht. Die konkrete Betriebs-/Deployment-Architektur bleibt offen. Fastify ist als Backend-Framework, Vite als Build-System des React-Clients sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse festgelegt. Weitere ergänzende Bibliotheken werden anhand des Repository-Zustands und konkreter Anforderungen entschieden.
+Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer Monolith; React mit PixiJS für den Browserclient; PostgreSQL mit Drizzle als Datenbank und Datenzugriffsschicht. Die konkrete Betriebs-/Deployment-Architektur bleibt offen. **Backend-Framework: Klärungsbedarf:** ADR-0003 und die Implementierung verwenden `node:http`; eine spätere Runde-105-Notiz nennt dagegen Fastify. Diese widersprüchliche Festlegung ist bis zu einer expliziten Entscheidung nicht als abgeschlossen zu behandeln. Vite ist als Build-System des React-Clients sowie REST für reguläre Anfragen in Kombination mit WebSocket für Echtzeitereignisse festgelegt. Weitere ergänzende Bibliotheken werden anhand des Repository-Zustands und konkreter Anforderungen entschieden.
 
 ### 2.1 Architekturprinzipien
 
@@ -157,7 +157,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ---
 
-- **Beschlossen (Runde 105):** Fastify wird als Backend-Framework für den TypeScript-Modulmonolithen verwendet.
+- **Überarbeiten (Runde 105):** Die Festlegung „Fastify“ widerspricht ADR-0003 und dem Quellcode (`node:http`). Vor einer Framework-Änderung ist die verbindliche Entscheidung zu harmonisieren.
 - **Beschlossen (Runde 105):** Vite wird als Build-System für den React-Client verwendet.
 - **Beschlossen (Runde 105):** Die Client-Server-Kommunikation kombiniert REST für reguläre Anfragen und WebSocket für Echtzeitereignisse.
 ## 3. Repository und Engineering-Grundlagen
