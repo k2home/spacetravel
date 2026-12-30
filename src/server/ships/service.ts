@@ -222,9 +222,9 @@ function isManagedShip(value: unknown): value is ManagedShip {
         typeof (activity as Record<string, unknown>).label === "string" &&
         ["idle", "in_progress"].includes(String((activity as Record<string, unknown>).status)) &&
         typeof (activity as Record<string, unknown>).progress === "number" &&
-        Number.isFinite((activity as Record<string, unknown>).progress) &&
-        (activity as Record<string, unknown>).progress >= 0 &&
-        (activity as Record<string, unknown>).progress <= 100)) &&
+        Number.isFinite(Number((activity as Record<string, unknown>).progress)) &&
+        Number((activity as Record<string, unknown>).progress) >= 0 &&
+        Number((activity as Record<string, unknown>).progress) <= 100)) &&
     modules !== null &&
     typeof modules === "object" &&
     !Array.isArray(modules) &&
