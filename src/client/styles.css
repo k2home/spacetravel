@@ -1983,7 +1983,9 @@ button:disabled {
 .system-orbit-body text,
 .system-star-label {
   fill: #c5d6e7;
-  font: 9px ui-monospace, monospace;
+  font:
+    9px ui-monospace,
+    monospace;
   letter-spacing: 0.3px;
 }
 .system-planet-ring {
