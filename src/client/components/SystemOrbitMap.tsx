@@ -31,9 +31,7 @@ export type SystemOrbitPoint = SystemOrbitPlanet & {
   y: number;
 };
 
-export function getSystemOrbitLayout(
-  planets: readonly SystemOrbitPlanet[],
-): SystemOrbitPoint[] {
+export function getSystemOrbitLayout(planets: readonly SystemOrbitPlanet[]): SystemOrbitPoint[] {
   const ordered = [...planets].sort(
     (left, right) => left.orbitalIndex - right.orbitalIndex || left.id.localeCompare(right.id),
   );
@@ -67,6 +65,7 @@ export function SystemOrbitMap({
 }) {
   const layout = getSystemOrbitLayout(planets);
   const starColor = starColors[starType];
+  const instanceId = useId().replace(/:/g, "");
 
   return (
     <svg
@@ -109,7 +108,12 @@ export function SystemOrbitMap({
         />
       ))}
       <circle cx="380" cy="210" r="54" fill={"url(#system-star-glow-" + instanceId + ")"} />
-      <circle cx="380" cy="210" r={starType === "giant" ? 16 : starType === "neutron" ? 7 : 11} fill={"url(#system-star-core-" + instanceId + ")"} />
+      <circle
+        cx="380"
+        cy="210"
+        r={starType === "giant" ? 16 : starType === "neutron" ? 7 : 11}
+        fill={"url(#system-star-core-" + instanceId + ")"}
+      />
       {starType === "neutron" ? (
         <circle cx="380" cy="210" r="17" className="system-star-neutron-ring" />
       ) : null}
@@ -131,13 +135,7 @@ export function SystemOrbitMap({
             r={planet.type === "gas-giant" ? 9 : planet.type === "rocky" ? 6 : 7}
             fill={planetColors[planet.type]}
           />
-          <circle
-            cx={planet.x - 2}
-            cy={planet.y - 2}
-            r="2"
-            fill="#ffffff"
-            opacity="0.35"
-          />
+          <circle cx={planet.x - 2} cy={planet.y - 2} r="2" fill="#ffffff" opacity="0.35" />
           <text x={planet.x} y={planet.y + 22} textAnchor="middle">
             {orbitLabel} {planet.orbitalIndex + 1}
           </text>
