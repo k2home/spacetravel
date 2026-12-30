@@ -11,7 +11,13 @@ type SocialNotification = {
   id: number;
   occurredAt: string;
   read: boolean;
-  type: "friend.requested" | "friend.accepted" | "message.received";
+  type:
+    | "friend.requested"
+    | "friend.accepted"
+    | "message.received"
+    | "trade.proposed"
+    | "trade.accepted"
+    | "trade.declined";
   playerId: string;
   playerName: string;
 };
@@ -36,8 +42,21 @@ type PlanningNotification = {
   crewName: string;
   subject: string;
 };
+type MarketNotification = {
+  id: number;
+  occurredAt: string;
+  read: boolean;
+  type: "market.sold" | "market.delivered";
+  stationName: string;
+  itemName: string;
+  quantity: number;
+};
 type Notification =
-  SocialNotification | CrewNotification | PlanningNotification | WorldNotification;
+  | MarketNotification
+  | SocialNotification
+  | CrewNotification
+  | PlanningNotification
+  | WorldNotification;
 type WorldNotification = {
   id: number;
   systemId: string;
@@ -83,6 +102,20 @@ type NotificationFeedData = {
 
 function NotificationText({ notification }: { notification: Notification }) {
   const t = useTranslation();
+  if ("stationName" in notification) {
+    return (
+      <>
+        <strong>
+          {notification.type === "market.sold"
+            ? t("Angebot verkauft")
+            : t("Lieferung zu deinem Kaufgesuch")}
+        </strong>
+        <p>
+          {notification.quantity} × {t(notification.itemName)} · {notification.stationName}
+        </p>
+      </>
+    );
+  }
   if ("subject" in notification) {
     const titles = {
       "crew.task.offered": t("Aufgabe wartet auf deine Zustimmung"),
@@ -121,6 +154,9 @@ function NotificationText({ notification }: { notification: Notification }) {
       "friend.requested": t("Freundschaftsanfrage"),
       "friend.accepted": t("Freundschaft bestätigt"),
       "message.received": t("Neue private Nachricht"),
+      "trade.proposed": t("Neuer Tauschvorschlag"),
+      "trade.accepted": t("Tausch abgeschlossen"),
+      "trade.declined": t("Tauschvorschlag abgelehnt"),
     };
     return (
       <strong>

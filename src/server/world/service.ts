@@ -27,7 +27,13 @@ export interface SocialNotificationView {
   readonly id: number;
   readonly occurredAt: string;
   readonly read: boolean;
-  readonly type: "friend.requested" | "friend.accepted" | "message.received";
+  readonly type:
+    | "friend.requested"
+    | "friend.accepted"
+    | "message.received"
+    | "trade.proposed"
+    | "trade.accepted"
+    | "trade.declined";
   readonly playerId: string;
   readonly playerName: string;
 }
@@ -61,8 +67,22 @@ export interface PlanningNotificationView {
   readonly crewName: string;
   readonly subject: string;
 }
+/** What other players did at one of the player's shops. */
+interface MarketNotificationView extends Omit<
+  NotificationBase,
+  "systemId" | "systemName" | "sector"
+> {
+  readonly type: "market.sold" | "market.delivered";
+  readonly stationName: string;
+  readonly itemName: string;
+  readonly quantity: number;
+}
 export type NotificationView =
-  SocialNotificationView | CrewNotificationView | PlanningNotificationView | WorldNotificationView;
+  | MarketNotificationView
+  | SocialNotificationView
+  | CrewNotificationView
+  | PlanningNotificationView
+  | WorldNotificationView;
 type WorldNotificationView = NotificationBase &
   (
     | {
@@ -451,11 +471,23 @@ function toNotification(row: Record<string, unknown>): NotificationView {
   if (
     row.event_type === "friend.requested" ||
     row.event_type === "friend.accepted" ||
-    row.event_type === "message.received"
+    row.event_type === "message.received" ||
+    row.event_type === "trade.proposed" ||
+    row.event_type === "trade.accepted" ||
+    row.event_type === "trade.declined"
   ) {
-    // Written by SocialService.
+    // Written by SocialService and DirectTradeService.
     const { playerId, playerName } = row.payload as { playerId: string; playerName: string };
     return { ...base, type: row.event_type, playerId, playerName };
+  }
+  if (row.event_type === "market.sold" || row.event_type === "market.delivered") {
+    // Written by MarketService.
+    const { stationName, itemName, quantity } = row.payload as {
+      stationName: string;
+      itemName: string;
+      quantity: number;
+    };
+    return { ...base, type: row.event_type, stationName, itemName, quantity };
   }
   if (
     row.event_type === "crew.task.offered" ||

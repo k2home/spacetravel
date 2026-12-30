@@ -37,8 +37,8 @@ nicht austauschbar sind.
 
 ## Handel im Spiel
 
-`src/server/market/trade.ts` verbindet Markt, Reisen und Lager. Handeln kann nur, wer mit einem
-Schiff im System der Station liegt. Beteiligt sind die Frachträume der dort liegenden Schiffe und,
+`src/server/market/trade.ts` verbindet Markt, Reisen und Lager. Kaufen, liefern und an die Station
+verkaufen kann nur, wer mit einem Schiff im System der Station liegt. Beteiligt sind die Frachträume der dort liegenden Schiffe und,
 falls das erste Schiff dabei ist, das persönliche Inventar. Bewohnte Systeme erhalten beim ersten
 Anlegen eine NPC-Handelsstation. Das zählt nicht als Entdeckung des Systems.
 
@@ -53,21 +53,66 @@ Anlegen eine NPC-Handelsstation. Das zählt nicht als Entdeckung des Systems.
 | `POST /api/market/requests/fulfil` | Ware an ein Kaufgesuch liefern |
 | `POST /api/market/requests/collect` | Gelieferte Ware vor Ort abholen |
 | `POST /api/market/requests/cancel` | Kaufgesuch zurückziehen |
+| `POST /api/market/offers/price` | Preis eines eigenen Angebots ändern |
+| `POST /api/market/shops/rename` | Eigenen Shop umbenennen |
+| `POST /api/market/storage/open` | Eigenes Stationslager eröffnen |
+| `POST /api/market/storage/expand` | Stationslager erweitern, `expansions` nennt den bisherigen Ausbau |
+| `POST /api/market/storage/move` | Ware vor Ort zwischen Schiff und Stationslager umlagern |
+| `GET /api/market/remote` | Markt eines entfernten Systems mit `systemId`, `x`, `y`, `z` ansehen |
+| `GET /api/trades` | Mögliche Handelspartner und eigene Tauschvorschläge |
+| `POST /api/trades` | Tausch vorschlagen |
+| `POST /api/trades/accept` | Vorschlag annehmen |
+| `POST /api/trades/refuse` | Vorschlag ablehnen oder zurückziehen |
 
 Alle Aufrufe benötigen eine Sitzung, schreibende zusätzlich CSRF-Token und `idempotencyKey` mit
 höchstens 36 Zeichen. Beträge werden als Text in kleinsten Einheiten übertragen.
 
+## Eigene Shops und Stationslager
+
+Ein Shop entsteht mit dem ersten Angebot, Kaufgesuch oder Lager an einer Station. Die Handelsseite zeigt
+alle Shops eines Spielers mit Entfernung, Angeboten und Kaufgesuchen.
+
+An NPC-Stationen kann jeder Spieler ein eigenes Lager eröffnen (`stores.ts`, Tabelle `station_storages`).
+Eröffnung und Ausbau kosten einmalig Geld, eine laufende Miete gibt es nicht. Mit Lager lässt sich der Shop
+von überall verwalten: anbieten, zurückziehen, Kaufgesuche einstellen und Lieferungen einlagern. Ware
+zwischen Schiff und Lager bewegt nur, wer vor Ort ist.
+
+Beim Kauf sendet der Client den angezeigten Preis mit. Hat der Verkäufer ihn inzwischen geändert, bricht
+der Kauf mit `PRICE_CHANGED` ab. Der gebuchte Preis stammt immer aus dem gespeicherten Angebot.
+
+## Stationsgebühr
+
+NPC-Stationen behalten von Verkäufen zwischen Spielern einen Anteil, den der Verkäufer trägt. Er hängt
+vom Ruf des Verkäufers bei der Fraktion des Gebiets ab: 1 % verbündet, 2 % freundlich, 3 % neutral, 5 %
+unfreundlich, 8 % feindlich. Direkthandel ist gebührenfrei. `market_transactions` hält die Gebühr fest.
+
+## Direkthandel
+
+`direct.ts` tauscht zwischen zwei Spielern, deren Schiffe im selben System liegen. Jede Seite gibt höchstens
+eine Warenart, dazu zahlt höchstens eine Seite Geld. Ein Vorschlag gilt eine Stunde und reserviert nichts.
+Bei der Annahme sperrt der Server beide Spieler, prüft Ort, Ware, Platz und Guthaben erneut und bucht
+alles in einer Transaktion. Blockierte Spieler können einander nichts vorschlagen.
+
+## Benachrichtigungen
+
+Spieler erfahren von verkauften Angeboten (`market.sold`), Lieferungen (`market.delivered`) und von neuen,
+angenommenen oder abgelehnten Tauschvorschlägen (`trade.*`).
+
+## Markt in der Ferne
+
+Von der Systemansicht führt „Markt ansehen“ zum Markt dieses einen Systems, mit Preisen, Angeboten,
+Standort und Entfernung. Eine Suche über mehrere Systeme gibt es bewusst nicht.
+
 ## Vorläufige Annahmen
 
 Startguthaben (1.000 Credits), Ankaufspreise und Preisspanne je Station stehen zentral in
-`tradeConfig`. Sie sind keine Entscheidung aus Abschnitt 23 der Roadmap und dort weiterhin offen.
+`tradeConfig`, Lagergröße und Lagerpreise in `stationStorageConfig`, die Grenzen des Direkthandels in
+`directTradeConfig`. Sie sind keine Entscheidung aus Abschnitt 23 der Roadmap und dort weiterhin offen.
 Das Geld stammt aus einem Treasury-Konto mit fester Geldmenge. Jede Auszahlung ist eine doppelte
 Buchung, sodass die Gesamtmenge konstant bleibt. Stationen kaufen unbegrenzt zu festen Preisen.
 
 ## Noch nicht enthalten
 
-- Benachrichtigung über Lieferungen und verkaufte Angebote.
-- Shop-Miete, Standgebühren, Steuern und stationsabhängige Gebühren.
 - Dynamische Preise und Preisempfehlungen aus regionaler Nachfrage und Konkurrenz.
 - Verkauf von Waren durch NPC-Stationen, Fraktionsmärkte und Marktproduktion.
-- Direkthandel zwischen Spielern außerhalb von Stationsangeboten.
+- Shops und Stationslager für Crews.

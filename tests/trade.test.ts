@@ -212,7 +212,8 @@ integration("trade at stations", () => {
     expect(bought.status).toBe(200);
     expect(bought.result.balanceMinorUnits).toBe("95500");
     expect(hold(bought.result).stacks[0]).toMatchObject({ itemId: ore, quantity: 3 });
-    expect((await market(seller)).balanceMinorUnits).toBe("104500");
+    // The station keeps three percent of 45 credits.
+    expect((await market(seller)).balanceMinorUnits).toBe("104365");
 
     expect(await post(buyer, "/api/market/offers/cancel", purchase)).toMatchObject({
       status: 403,
@@ -256,7 +257,7 @@ integration("trade at stations", () => {
       post(seller, "/api/market/requests/fulfil", delivery),
     ]);
     expect(deliveries.map((entry) => entry.status).sort()).toEqual([200, 409]);
-    expect((await market(seller)).balanceMinorUnits).toBe("105000");
+    expect((await market(seller)).balanceMinorUnits).toBe("104850");
     expect(hold(await market(seller)).stacks[0]!.quantity).toBe(5);
 
     const collection = { offerId, containerId: hold(own).id, quantity: 5 };
