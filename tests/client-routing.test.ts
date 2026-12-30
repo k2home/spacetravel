@@ -17,6 +17,7 @@ describe("browser client routes", () => {
     "/invite/accept",
     "/password/forgot",
     "/password/reset",
+    "/settings",
   ])("matches the %s route", (pathname) => {
     expect(matchRoutes(appRoutes, pathname)).not.toBeNull();
   });
