@@ -1,0 +1,29 @@
+name: Phase 6 formatting
+on:
+  push:
+    branches: [phase-6/client-foundation]
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: phase-6/client-foundation
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Format Phase 6 source and tests
+        run: npx prettier --write "src/client/**/*.{ts,tsx,css}" src/server/accounts/routes.ts src/server/world/service.ts tests/accounts.test.ts tests/client-*.test.ts docs/client-architecture.md docs/procedural-galaxy.md docs/architecture/adr/0009-browser-client-foundation.md
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/client src/server/accounts/routes.ts src/server/world/service.ts tests/accounts.test.ts tests/client-*.test.ts docs/client-architecture.md docs/procedural-galaxy.md docs/architecture/adr/0009-browser-client-foundation.md
+          git commit -m "style(client): format event overview implementation"
+          git pull --rebase origin phase-6/client-foundation
+          git push origin phase-6/client-foundation
