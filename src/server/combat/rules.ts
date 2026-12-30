@@ -36,6 +36,8 @@ export interface EncounterState {
   readonly rounds: readonly CombatRound[];
   readonly loot: ReadonlyArray<{ readonly itemId: string; readonly quantity: number }>;
   readonly recoveryCredits: number;
+  /** The mission that led into this fight. */
+  readonly missionId?: string;
 }
 
 /** Provisional balancing values (roadmap section 23). All combat tuning belongs here. */
@@ -65,6 +67,9 @@ export const combatConfig = {
   patrolChance: 0.3,
   /** After an attack they chase the pirates of the sector for this time. */
   huntHours: 6,
+  /** Attacks in a sector are likelier while pirates raid it or factions are at war there. */
+  raidFactor: 1.5,
+  warFactor: 1.25,
   huntedFactor: 0.5,
   /** Attack of the built-in weapons, before weapon modules. */
   baseAttack: { scout: 8, courier: 10, frigate: 18 },

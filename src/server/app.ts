@@ -1,5 +1,7 @@
 import type { RegionService } from "./economy/regions.js";
 import { economyConfig } from "./economy/simulation.js";
+import type { IncidentService } from "./factions/incidents.js";
+import { politicsConfig } from "./factions/politics.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -193,6 +195,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           economyConfig.sweepMs,
           { name: "regional-economy", run: () => regions.settle() },
+          jobs,
+        );
+        const incidents = modules.resolve<IncidentService>("factions.incidents");
+        scheduler.schedule(
+          politicsConfig.sweepMs,
+          { name: "faction-politics", run: () => incidents.settle() },
           jobs,
         );
         const social = modules.resolve<SocialService>("social.service");

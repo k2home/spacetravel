@@ -15,10 +15,21 @@ nicht während des Lesens verfällt.
 | `collect` | Rohstoffe im Frachtraum zur Station bringen |
 | `transport` | Missionsfracht zu einer Station in einem anderen System bringen |
 | `explore` | Nach der Annahme mit einem Schiff in das Zielsystem reisen |
+| `hunt` | Auf dem Weg in ein unbewohntes System Piraten besiegen |
+| `escort` | Auf dem Weg zu einer anderen Station einen Angriff abwehren |
+
+Das vierte Angebot ist immer gefährlich. Bei `hunt` und `escort` greifen auf der Reise zum Ziel sicher Piraten
+an. Gewinnt der Spieler, auch mit Hilfe von Sicherheitskräften, lässt sich die Mission am Ziel abschließen.
+Nach einer Niederlage oder Flucht ist ein neuer Versuch möglich. Der Frachter ist nicht als eigenes Schiff sichtbar.
+Fehlt ein unbewohntes System im Sektor, führt die Jagd in ein bewohntes.
+
+Läuft im Sektor ein Piratenüberfall, gibt es zusätzlich einen Jagdauftrag, bei Krieg oder Krise einen
+Transport, jeweils mit höherem Lohn. Das **Auftragsnetzwerk** zeigt je Art die fünf bestbezahlten Angebote
+anderer Stationen in den Sektoren der eigenen Schiffe. Sie lassen sich aus der Ferne annehmen, außer Transporte.
 
 ## Ablauf
 
-1. **Annahme:** Das gewählte Schiff liegt an der Station. Transportfracht wird sofort eingeladen;
+1. **Annahme:** Vor Ort oder über das Netzwerk, bei Transporten nur mit einem Schiff an der Station. Transportfracht wird sofort eingeladen;
    passt sie nicht vollständig, bleibt alles unverändert. Höchstens fünf Missionen sind gleichzeitig
    aktiv.
 2. **Fortschritt:** Der Server leitet ihn aus Schiffsposition, Fracht und abgeschlossenen Reisen ab.
@@ -47,6 +58,4 @@ der Roadmap sie festlegt.
 
 ## Noch nicht enthalten
 
-- Eskort- und Kampfmissionen.
-- Galaktisches Auftragsnetzwerk sowie Missionen aus Ereignissen und Spieleraktionen.
 - Fristen und Vertragsstrafen.

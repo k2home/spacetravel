@@ -105,12 +105,13 @@ const territorySeed = (x: number, y: number, z: number) =>
   createHash("sha256").update(`spacetravel/factions/v1/${x},${y},${z}`).digest();
 
 /**
- * Each sector is divided into connected territories. An inhabited system belongs to the faction
- * whose centre is closest. The result follows from the position, so nothing has to be stored.
+ * Each sector is divided into connected territories around fixed centres. An inhabited system
+ * belongs to the owner of the closest one. Without `owners` these are the original factions.
  */
 export function territoryOf(
   location: Pick<SystemLocation, "sector" | "localX" | "localY" | "localZ">,
-): { readonly faction: Faction; readonly distanceShare: number } {
+  owners?: readonly string[] | null,
+): { readonly faction: Faction; readonly distanceShare: number; readonly territory: number } {
   const { x, y, z } = location.sector;
   const digest = territorySeed(x, y, z);
   const first = digest.readUInt32BE(0) % factions.length;
@@ -118,7 +119,10 @@ export function territoryOf(
     const at = (axis: number, extent: number) =>
       (digest.readUInt16BE(4 + index * 6 + axis * 2) / 0xffff - 0.5) * extent;
     return {
-      faction: factions[(first + index) % factions.length]!,
+      territory: index,
+      faction: owners?.[index]
+        ? factionById(owners[index])
+        : factions[(first + index) % factions.length]!,
       distanceShare:
         Math.hypot(
           at(0, SECTOR_EDGE_UNITS) - location.localX,
@@ -130,6 +134,14 @@ export function territoryOf(
   return centres.reduce((best, entry) => (entry.distanceShare < best.distanceShare ? entry : best));
 }
 
-export function controllingFaction(location: Parameters<typeof territoryOf>[0]): Faction {
-  return territoryOf(location).faction;
+/** Services ask `FactionService.controller` instead, which knows about conquests. */
+export function controllingFaction(
+  location: Parameters<typeof territoryOf>[0],
+  owners?: readonly string[] | null,
+): Faction {
+  return territoryOf(location, owners).faction;
 }
+
+/** Factor for repairs. Friends pay less by the share by which they earn more. */
+export const serviceFactor = (points: number) =>
+  Number((2 - standing(points).payFactor).toFixed(2));

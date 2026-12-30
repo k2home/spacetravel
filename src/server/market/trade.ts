@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import { controllingFaction, standing, type ReputationLevel } from "../factions/factions.js";
+import { standing, type ReputationLevel } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { MoneyService } from "../economy/service.js";
 import type { RegionService } from "../economy/regions.js";
@@ -240,8 +240,11 @@ export class TradeService {
     const reputations = await this.factions.reputations(playerId);
     const stores = await this.stores.list(playerId);
     const stations: TradeStationView[] = [];
+    const controller = await this.factions.territories(
+      docked.map((entry) => entry.location.sector),
+    );
     for (const { location, containerIds } of docked) {
-      const faction = controllingFaction(location);
+      const faction = controller(location);
       const points = reputations.get(faction.id) ?? 0;
       for (const station of await this.tradeStations(location)) {
         const store = stores.find((entry) => entry.stationId === station.id);
@@ -302,7 +305,7 @@ export class TradeService {
     }
     const location = toLocation(sector, system);
     const { docked } = await this.docked(playerId);
-    const faction = controllingFaction(location);
+    const faction = await this.factions.controller(location);
     const points = (await this.factions.reputations(playerId)).get(faction.id) ?? 0;
     // Looking does not create the station. It appears with the first visit.
     const known = (await this.stations.listInSystem(systemId)).filter(
@@ -699,7 +702,7 @@ export class TradeService {
       rows.map(async (row) => {
         const location = toLocation(row.sector, this.galaxy.getSystem(row.sector, row.system_id));
         const store = stores.find((entry) => entry.stationId === row.station_id);
-        const points = reputations.get(controllingFaction(location).id) ?? 0;
+        const points = reputations.get((await this.factions.controller(location)).id) ?? 0;
         const station = {
           id: row.station_id,
           systemId: row.system_id,
@@ -730,7 +733,8 @@ export class TradeService {
   }
 
   private async reputation(playerId: string, location: SystemLocation): Promise<number> {
-    return (await this.factions.reputations(playerId)).get(controllingFaction(location).id) ?? 0;
+    const { id } = await this.factions.controller(location);
+    return (await this.factions.reputations(playerId)).get(id) ?? 0;
   }
 
   /** Offers, regional economy and price suggestions of one station. */

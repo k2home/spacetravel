@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
-import { adjustedPay, controllingFaction, reputationConfig } from "../factions/factions.js";
+import { adjustedPay, reputationConfig } from "../factions/factions.js";
+import { systemsOf } from "../factions/incidents.js";
+import { sectorKey } from "../factions/politics.js";
 import type { FactionService } from "../factions/service.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
@@ -10,10 +12,12 @@ import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { PersonalShipService } from "../ships/service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import {
+  isDangerous,
   missionConfig,
   missionWindow,
   stationOffers,
   windowEnd,
+  type MissionOccasion,
   type MissionOffer,
   type MissionType,
 } from "./offers.js";
@@ -31,6 +35,7 @@ export interface MissionOfferView extends MissionBase {
   readonly key: string;
   readonly distance: number;
   readonly trustedOnly: boolean;
+  readonly event: boolean;
 }
 
 export interface MissionView extends MissionBase {
@@ -53,6 +58,8 @@ export interface MissionOverview {
     readonly ships: ReadonlyArray<{ readonly id: string; readonly name: string }>;
     readonly offers: readonly MissionOfferView[];
   }>;
+  /** Offers of other stations in the same sectors. They need no visit, only transports do. */
+  readonly network: ReadonlyArray<MissionOfferView & { readonly factionName: string }>;
   readonly missions: readonly MissionView[];
 }
 
@@ -69,6 +76,15 @@ interface MissionRow {
   accepted_at: Date | string;
   finished_at: Date | string | null;
 }
+
+interface Origin {
+  readonly key: string;
+  readonly controller: Awaited<ReturnType<FactionService["territories"]>>;
+  readonly systems: ReturnType<typeof systemsOf>;
+  readonly occasion: MissionOccasion;
+}
+const originOf = (origins: readonly Origin[], { sector }: SystemLocation) =>
+  origins.find((entry) => entry.key === sectorKey(sector));
 
 interface DockedStation {
   readonly id: string;
@@ -99,24 +115,49 @@ export class MissionService {
       ORDER BY (status = 'active') DESC, COALESCE(finished_at, accepted_at) DESC, id LIMIT 25`;
     const window = missionWindow(this.now());
     const reputations = await this.factions.reputations(playerId);
-    const offers = stations.map((station) => this.offers(station.location, window, reputations));
+    const { ships } = await this.travel.overview(playerId);
+    const origins = await this.origins(ships.map((ship) => ship.location));
+    const offers = stations.map((station) =>
+      this.offers(station.location, window, reputations, origins),
+    );
+    const distant = origins
+      .flatMap(({ controller, systems }) =>
+        systems
+          .filter(
+            ({ inhabited, location }) =>
+              inhabited &&
+              !stations.some((station) => station.location.systemId === location.systemId),
+          )
+          .flatMap(({ location }) =>
+            this.offers(location, window, reputations, origins)
+              .filter((offer) => offer.type !== "transport")
+              .map((offer) => ({ ...offer, factionName: controller(location).name })),
+          ),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.rewardMinorUnits) - Number(a.rewardMinorUnits) || (a.key < b.key ? -1 : 1),
+      );
     const taken = await this.sql<Array<{ offer_key: string }>>`SELECT offer_key FROM missions
       WHERE player_id = ${playerId}
-        AND offer_key = ANY(${offers.flat().map((offer) => offer.key)}::text[])`;
+        AND offer_key = ANY(${[...offers.flat(), ...distant].map((offer) => offer.key)}::text[])`;
     const items = await this.sql<Array<{ item_id: string; display_name: string }>>`
       SELECT DISTINCT ON (item_id) item_id, display_name FROM item_definitions
       ORDER BY item_id, version DESC`;
     const nameOf = (id: string | null) =>
       id === null ? null : (items.find((item) => item.item_id === id)?.display_name ?? id);
-    const { ships } = await this.travel.overview(playerId);
     const containers = await this.storage.list(
       playerId,
       (await this.ships.overview(playerId)).ships,
     );
     const explored = await this.exploredMissions(this.sql, playerId);
+    const fought = await this.foughtMissions(this.sql, playerId);
+    const open = (entries: readonly MissionOffer[]) =>
+      entries.filter((offer) => !taken.some((entry) => entry.offer_key === offer.key));
     const ready = (row: MissionRow) =>
       row.status === "active" &&
       (row.mission_type !== "explore" || explored.has(row.id)) &&
+      (!isDangerous(row.mission_type) || fought.has(row.id)) &&
       ships.some((ship) => {
         if (ship.trip || ship.location.systemId !== row.target.systemId) return false;
         const hold = containers.find(
@@ -134,12 +175,21 @@ export class MissionService {
       stations: stations.map((station, index) => ({
         id: station.id,
         name: station.name,
-        factionName: controllingFaction(station.location).name,
+        factionName: originOf(origins, station.location)!.controller(station.location).name,
         ships: station.ships,
-        offers: offers[index]!.filter(
-          (offer) => !taken.some((entry) => entry.offer_key === offer.key),
-        ).map(({ itemId, ...offer }) => ({ ...offer, itemName: nameOf(itemId) })),
+        offers: open(offers[index]!).map(({ itemId, ...offer }) => ({
+          ...offer,
+          itemName: nameOf(itemId),
+        })),
       })),
+      network: distant
+        .filter((offer) => !taken.some((entry) => entry.offer_key === offer.key))
+        .filter(
+          (offer, index, all) =>
+            all.slice(0, index).filter((entry) => entry.type === offer.type).length <
+            missionConfig.networkPerType,
+        )
+        .map(({ itemId, ...offer }) => ({ ...offer, itemName: nameOf(itemId) })),
       missions: rows.map((row) => ({
         id: row.id,
         type: row.mission_type,
@@ -162,16 +212,23 @@ export class MissionService {
       WHERE player_id = ${playerId} AND offer_key = ${offerKey}`;
     if (known) return;
     const stations = await this.dockedStations(playerId);
-    const station = stations.find((entry) => offerKey.startsWith(entry.location.systemId + ":"));
-    if (!station?.ships.some((ship) => ship.id === shipId)) throw notDocked();
+    const { ships } = await this.travel.overview(playerId);
+    const origins = await this.origins(ships.map((ship) => ship.location));
+    const origin = origins
+      .flatMap((entry) => entry.systems)
+      .find((entry) => entry.inhabited && offerKey.startsWith(entry.location.systemId + ":"));
+    if (!origin) throw notDocked();
+    const station = stations.find((entry) => entry.location.systemId === origin.location.systemId);
     const window = missionWindow(this.now());
     // An offer stays valid for one more window, so it cannot vanish while a player reads it.
     const reputations = await this.factions.reputations(playerId);
     const offer = [window, window - 1]
-      .flatMap((entry) => this.offers(station.location, entry, reputations))
+      .flatMap((entry) => this.offers(origin.location, entry, reputations, origins))
       .find((entry) => entry.key === offerKey);
     if (!offer) throw new AppError("Mission offer has expired", 409, "MISSION_EXPIRED");
-    const holdId = await this.hold(playerId, shipId);
+    const loads = offer.type === "transport";
+    if (loads && !station?.ships.some((ship) => ship.id === shipId)) throw notDocked();
+    const holdId = loads ? await this.hold(playerId, shipId) : null;
     await this.sql.begin(async (tx) => {
       await this.lockPlayer(tx, playerId);
       const [accepted] = await tx`SELECT 1 FROM missions
@@ -182,13 +239,12 @@ export class MissionService {
       if (active!.count >= missionConfig.maxActive) {
         throw new AppError("Too many active missions", 409, "MISSION_LIMIT");
       }
-      if (
-        !(await this.travel.shipsInSystem(tx, playerId, station.location.systemId)).includes(shipId)
-      ) {
-        throw notDocked();
-      }
       const id = randomUUID();
-      if (offer.type === "transport") {
+      if (holdId !== null) {
+        const { systemId } = origin.location;
+        if (!(await this.travel.shipsInSystem(tx, playerId, systemId)).includes(shipId)) {
+          throw notDocked();
+        }
         const loaded = await this.inventory.addFitting(tx, {
           containerId: holdId,
           actor: { type: "player", id: playerId },
@@ -233,6 +289,12 @@ export class MissionService {
         !(await this.exploredMissions(tx, playerId)).has(mission.id)
       ) {
         throw new AppError("The journey must begin after accepting", 409, "NOT_EXPLORED");
+      }
+      if (
+        isDangerous(mission.mission_type) &&
+        !(await this.foughtMissions(tx, playerId)).has(mission.id)
+      ) {
+        throw new AppError("The pirates are not defeated yet", 409, "NOT_FOUGHT");
       }
       if (mission.item_id !== null) {
         let delivered = false;
@@ -300,30 +362,34 @@ export class MissionService {
     origin: SystemLocation,
     window: number,
     reputations: ReadonlyMap<string, number>,
+    origins: readonly Origin[],
   ): MissionOffer[] {
-    const points = reputations.get(controllingFaction(origin).id) ?? 0;
-    const { systems } = this.galaxy.previewSector(origin.sector, origin.generatorVersion);
-    return stationOffers(
-      origin,
-      systems.map((system) => ({
-        inhabited: system.npcPresence,
-        location: {
-          systemId: system.id,
-          name: system.name,
-          generatorVersion: system.generatorVersion,
-          sector: origin.sector,
-          localX: system.localX,
-          localY: system.localY,
-          localZ: system.localZ,
-        },
-      })),
-      window,
-    )
+    const { controller, systems, occasion } = originOf(origins, origin)!;
+    const points = reputations.get(controller(origin).id) ?? 0;
+    return stationOffers(origin, systems, window, occasion)
       .filter((offer) => !offer.trustedOnly || points >= reputationConfig.trustedFrom)
       .map((offer) => ({
         ...offer,
         rewardMinorUnits: adjustedPay(offer.rewardMinorUnits, points),
       }));
+  }
+
+  /** Everything that offers in the sectors of these places depend on. */
+  private async origins(places: readonly SystemLocation[]): Promise<Origin[]> {
+    const sectors = new Map(places.map(({ sector }) => [sectorKey(sector), sector]));
+    const controller = await this.factions.territories([...sectors.values()]);
+    const incidents = await this.sql<Array<{ kind: string; x: number; y: number; z: number }>>`
+      SELECT kind, sector_x AS x, sector_y AS y, sector_z AS z FROM world_incidents
+      WHERE status = 'active'`;
+    return [...sectors].map(([key, sector]) => {
+      const kinds = incidents.filter((entry) => sectorKey(entry) === key).map(({ kind }) => kind);
+      return {
+        key,
+        controller,
+        systems: systemsOf(this.galaxy, sector),
+        occasion: { raid: kinds.includes("raid"), need: /war|aid/.test(kinds.join()) },
+      };
+    });
   }
 
   /** NPC stations at which the player's ships are docked right now. */
@@ -370,6 +436,14 @@ export class MissionService {
         AND EXISTS (SELECT 1 FROM ship_trips trip WHERE trip.player_id = mission.player_id
           AND trip.status = 'completed' AND COALESCE(trip.departed_at, trip.started_at) >= mission.accepted_at
           AND trip.destination->>'systemId' = mission.target->>'systemId')`;
+    return new Set(rows.map((row) => row.id));
+  }
+
+  /** Missions whose pirates have been defeated, alone or with the help of security forces. */
+  private async foughtMissions(sql: Sql | TransactionSql, playerId: string) {
+    const rows = await sql<Array<{ id: string }>>`SELECT DISTINCT state->>'missionId' AS id
+      FROM ship_encounters WHERE player_id = ${playerId} AND status IN ('won', 'rescued')
+        AND state ? 'missionId'`;
     return new Set(rows.map((row) => row.id));
   }
 

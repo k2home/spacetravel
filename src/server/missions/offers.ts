@@ -3,7 +3,13 @@ import { tradeConfig } from "../market/trade.js";
 import { distanceBetween, type SystemLocation } from "../navigation/travel.js";
 import { mineableResources } from "../resources/deposits.js";
 
-export type MissionType = "collect" | "transport" | "explore";
+export type MissionType = "collect" | "transport" | "explore" | "hunt" | "escort";
+/** What is going on in the sector and creates additional work. */
+export interface MissionOccasion {
+  readonly raid: boolean;
+  /** A war or a crisis, both need supplies. */
+  readonly need: boolean;
+}
 
 export interface MissionOffer {
   /** Station system, time window and position in the list. Identical for all players. */
@@ -17,6 +23,8 @@ export interface MissionOffer {
   readonly rewardMinorUnits: string;
   /** Only for players whom the station's faction trusts. */
   readonly trustedOnly: boolean;
+  /** Exists only because of an event in the sector. */
+  readonly event: boolean;
 }
 
 /** Provisional balancing values (roadmap section 23). All mission tuning belongs here. */
@@ -34,9 +42,17 @@ export const missionConfig = {
   baseCredits: 10,
   creditsPerCargoUnitAndDistance: 0.05,
   creditsPerExploredDistance: 0.3,
+  /** Dangerous work: the fight on the way is certain. */
+  hunt: { baseCredits: 150, creditsPerDistance: 0.4 },
+  escort: { baseCredits: 80, creditsPerDistance: 0.5 },
+  eventRewardFactor: 1.3,
+  /** Best paid offers of each type from other stations nearby. */
+  networkPerType: 5,
 } as const;
 
-const types: readonly MissionType[] = ["collect", "transport", "explore"];
+const peaceful: readonly MissionType[] = ["collect", "transport", "explore"];
+const dangerous: readonly MissionType[] = ["hunt", "escort"];
+export const isDangerous = (type: MissionType) => dangerous.includes(type);
 const minorPerCredit = 10 ** tradeConfig.currency.fractionDigits;
 
 export const missionWindow = (now: Date) =>
@@ -53,12 +69,20 @@ export function stationOffers(
   origin: SystemLocation,
   systems: ReadonlyArray<{ readonly location: SystemLocation; readonly inhabited: boolean }>,
   window: number,
+  occasion: MissionOccasion = { raid: false, need: false },
 ): MissionOffer[] {
   const others = systems.filter((entry) => entry.location.systemId !== origin.systemId);
-  return Array.from({ length: missionConfig.offersPerStation + 1 }, (_, slot) => {
+  const eventType = occasion.raid ? "hunt" : occasion.need ? "transport" : null;
+  const count = missionConfig.offersPerStation + (eventType ? 2 : 1);
+  return Array.from({ length: count }, (_, slot) => {
+    const event = slot > missionConfig.offersPerStation;
     const trustedOnly = slot === missionConfig.offersPerStation;
-    const factor = trustedOnly ? missionConfig.trustedRewardFactor : 1;
-    const key = `${origin.systemId}:${window}:${slot}`;
+    const factor = trustedOnly
+      ? missionConfig.trustedRewardFactor
+      : event
+        ? missionConfig.eventRewardFactor
+        : 1;
+    const key = `${origin.systemId}:${window}:${event ? eventType : slot}`;
     const digest = createHash("sha256").update(`spacetravel/mission/v1/${key}`).digest("hex");
     const fraction = (index: number) =>
       Number.parseInt(digest.slice(index * 8, index * 8 + 8), 16) / 0x100000000;
@@ -86,11 +110,29 @@ export function stationOffers(
           Math.max(1, Math.round(credits(distance) * factor * minorPerCredit)),
         ),
         trustedOnly,
+        event,
       };
     };
 
-    // The first offers differ in type, so a station never shows only one kind of work.
-    const type = types[slot] ?? pick(types, 0)!;
+    // The first offers differ in type, the fourth is always dangerous.
+    const type =
+      (event ? eventType : peaceful[slot]) ??
+      pick(trustedOnly ? [...peaceful, ...dangerous] : dangerous, 0)!;
+    if (type === "hunt" || type === "escort") {
+      const { baseCredits, creditsPerDistance } = missionConfig[type];
+      // Pirates hide in uninhabited systems, freighters go to stations.
+      const fitting = others.filter((entry) => entry.inhabited === (type === "escort"));
+      const target = pick(fitting.length > 0 || type === "escort" ? fitting : others, 1);
+      if (target) {
+        return offer(
+          type,
+          target.location,
+          null,
+          0,
+          (distance) => baseCredits + distance * creditsPerDistance,
+        );
+      }
+    }
     if (type === "transport") {
       const target = pick(
         others.filter((entry) => entry.inhabited),

@@ -322,6 +322,16 @@ const toTraveller = (ship: ManagedShip, unused = 0): Traveller => ({
   profile: shipProfile(ship),
 });
 
+interface JourneyRisk {
+  readonly danger: Danger;
+  readonly attackChance: number;
+  readonly patrols: boolean;
+  /** Pirates raid the sector or factions fight there. */
+  readonly unrest: boolean;
+  /** A mission leads into a certain fight. */
+  readonly mission: boolean;
+}
+
 /** Travel between star systems. Positions, fuel and arrival times are decided by the server only. */
 export class TravelService {
   constructor(
@@ -448,7 +458,7 @@ export class TravelService {
   ): Promise<{
     graphRevision: string;
     availableFuel: number;
-    risk: { danger: Danger; attackChance: number; patrols: boolean };
+    risk: JourneyRisk;
     options: TravelOption[];
     /** Route with added refuelling stops if the fuel does not suffice otherwise. */
     suggestion: SystemLocation[] | null;
@@ -492,7 +502,7 @@ export class TravelService {
     return {
       graphRevision: this.revision(departure, stops, travellers, refuel, shareFuel),
       availableFuel: roundFuel(travellers.reduce((sum, ship) => sum + ship.fuel, 0)),
-      risk: await this.routeRisk(ships, stops, plans[0]!.plan),
+      risk: await this.routeRisk(playerId, ships, stops, plans[0]!.plan),
       options: plans.map(({ speedFactor, plan }) => ({
         speedFactor,
         distance: Number(plan.legs.reduce((sum, leg) => sum + leg.distance, 0).toFixed(3)),
@@ -1213,30 +1223,36 @@ export class TravelService {
 
   /** The most dangerous stop and the chance of at least one attack. */
   private async routeRisk(
+    playerId: string,
     ships: readonly ManagedShip[],
     stops: readonly SystemLocation[],
     plan: JourneyPlan,
-  ): Promise<{ danger: Danger; attackChance: number; patrols: boolean }> {
+  ): Promise<JourneyRisk> {
     const order: Danger[] = ["secure", "guarded", "dangerous"];
     let danger: Danger = "secure";
     let safe = 1;
     let patrols = false;
+    let unrest = false;
+    let mission = false;
     for (const [index, stop] of stops.entries()) {
-      const risk = await this.risk(this.sql, ships, stop, plan.legs[index]!.distance);
+      const risk = await this.risk(this.sql, playerId, ships, stop, plan.legs[index]!.distance);
       if (order.indexOf(risk.danger) > order.indexOf(danger)) danger = risk.danger;
       safe *= 1 - risk.attackChance;
       patrols ||= risk.patrols;
+      unrest ||= risk.unrest;
+      mission ||= risk.missionId !== null;
     }
-    return { danger, attackChance: Number((1 - safe).toFixed(4)), patrols };
+    return { danger, attackChance: Number((1 - safe).toFixed(4)), patrols, unrest, mission };
   }
 
   /** Risk of the journey. It follows from the destination and from how much cargo is aboard. */
   private async risk(
     sql: Sql | TransactionSql,
+    playerId: string,
     ships: readonly ManagedShip[],
     destination: SystemLocation,
     distance: number,
-  ): Promise<{ danger: Danger; attackChance: number; patrols: boolean }> {
+  ): Promise<Omit<JourneyRisk, "mission"> & { readonly missionId: string | null }> {
     const danger = dangerOf(destination, this.isInhabited(destination));
     const [hold] = await sql<Array<{ share: number }>>`WITH hold AS (
         SELECT id, capacity_weight_grams FROM inventory_containers
@@ -1250,11 +1266,35 @@ export class TravelService {
       SELECT COALESCE((SELECT weight FROM cargo)
         / NULLIF((SELECT sum(capacity_weight_grams) FROM hold), 0), 0)::float8 AS share`;
     const patrols = await this.patrolsHunt(sql, destination, danger);
-    const chance = attackChance(danger, distance, hold?.share ?? 0, deterrence(ships));
+    const { sector, systemId } = destination;
+    const incidents = await sql<Array<{ kind: string }>>`SELECT kind FROM world_incidents
+      WHERE status = 'active' AND kind IN ('raid', 'war') AND sector_x = ${sector.x}
+        AND sector_y = ${sector.y} AND sector_z = ${sector.z}`;
+    const [mission] = await sql<Array<{ id: string; mission_type: string }>>`
+      SELECT id, mission_type FROM missions
+      WHERE player_id = ${playerId} AND status = 'active' AND mission_type IN ('hunt', 'escort')
+        AND target->>'systemId' = ${systemId}
+        AND NOT EXISTS (SELECT 1 FROM ship_encounters encounter
+          WHERE encounter.player_id = missions.player_id AND encounter.status IN ('won', 'rescued')
+            AND encounter.state->>'missionId' = missions.id::text)
+      ORDER BY accepted_at, id LIMIT 1`;
+    const chance =
+      attackChance(danger, distance, hold?.share ?? 0, deterrence(ships)) *
+      (patrols ? combatConfig.huntedFactor : 1) *
+      (incidents.some(({ kind }) => kind === "raid") ? combatConfig.raidFactor : 1) *
+      (incidents.some(({ kind }) => kind === "war") ? combatConfig.warFactor : 1);
     return {
-      danger,
-      attackChance: patrols ? chance * combatConfig.huntedFactor : chance,
+      danger: mission
+        ? mission.mission_type === "hunt"
+          ? "dangerous"
+          : danger === "secure"
+            ? "guarded"
+            : danger
+        : danger,
+      attackChance: mission ? 1 : Math.min(1, chance),
       patrols,
+      unrest: incidents.length > 0,
+      missionId: mission?.id ?? null,
     };
   }
 
@@ -1282,21 +1322,24 @@ export class TravelService {
     ships: readonly ManagedShip[],
   ): Promise<Danger> {
     const trip = trips[0]!;
-    const { danger, attackChance: chance } = await this.risk(
-      tx,
-      ships,
-      trip.destination,
-      trip.route.distance,
-    );
+    const {
+      danger,
+      attackChance: chance,
+      missionId,
+    } = await this.risk(tx, trip.player_id, ships, trip.destination, trip.route.distance);
     if (this.random() >= chance) return danger;
     const { attackFrom, attackTo } = combatConfig;
     const progress = attackFrom + this.random() * (attackTo - attackFrom);
     const start = new Date(trip.started_at).getTime();
     const duration = new Date(trip.arrives_at).getTime() - start;
+    // Missions are about pirates, never about drones.
+    const encounter = missionId
+      ? { ...createEncounter(danger), missionId }
+      : createEncounter(danger, this.random());
     await tx`INSERT INTO ship_encounters
       (id, trip_id, player_id, ship_id, danger, state, starts_at)
       VALUES (${randomUUID()}::uuid, ${trip.id}::uuid, ${trip.player_id}, ${trip.ship_id},
-        ${danger}, ${JSON.stringify(createEncounter(danger, this.random()))}::text::jsonb,
+        ${danger}, ${JSON.stringify(encounter)}::text::jsonb,
         ${new Date(start + duration * progress).toISOString()})`;
     return danger;
   }

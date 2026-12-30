@@ -31,6 +31,7 @@ import { CrewService } from "../crews/service.js";
 import { ExplorationService } from "../exploration/service.js";
 import { LiveHub } from "../live/hub.js";
 import { rateLimit } from "../security.js";
+import { IncidentService } from "../factions/incidents.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { ShipyardService } from "../ships/shipyard.js";
@@ -104,10 +105,23 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         mining,
         trade,
         context.resolve<MoneyService>("money.service"),
+        factions,
       );
       context.provide("ships.shipyard", shipyard);
       const crafting = new CraftingService(sql, ships, storage, inventory, trade);
       context.provide("crafting.service", crafting);
+      const incidents = new IncidentService(
+        sql,
+        galaxy,
+        ships,
+        travel,
+        storage,
+        inventory,
+        trade,
+        factions,
+        regions,
+      );
+      context.provide("factions.incidents", incidents);
       const missions = new MissionService(
         sql,
         galaxy,
@@ -193,6 +207,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         crafting,
         missions,
         factions,
+        incidents,
         combat,
         exploration,
         bases,

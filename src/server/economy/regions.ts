@@ -92,6 +92,23 @@ export class RegionService {
     return stock;
   }
 
+  /** Donated goods reach the market. `crisis` ends if enough have arrived. */
+  async relieve(
+    tx: TransactionSql,
+    sector: SectorCoordinates,
+    itemId: string,
+    quantity: number,
+    crisis: string | null,
+  ): Promise<void> {
+    await this.change(tx, sector, itemId, quantity);
+    if (crisis === null) return;
+    const { x, y, z } = sector;
+    await tx`UPDATE market_regions SET crises = (
+        SELECT COALESCE(jsonb_agg(entry), '[]'::jsonb) FROM jsonb_array_elements(crises) AS entry
+        WHERE entry->>'kind' <> ${crisis})
+      WHERE sector_x = ${x} AND sector_y = ${y} AND sector_z = ${z}`;
+  }
+
   private currentTick(): number {
     return Math.floor(this.now().getTime() / economyConfig.tickMs);
   }

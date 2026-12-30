@@ -791,6 +791,29 @@ button:disabled {
   border: 1.8px dashed #ffb36b;
   border-radius: 50%;
 }
+.legend-incident-ring {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2.4px solid #ff6b7d;
+  border-radius: 50%;
+}
+.incident progress,
+.incident meter {
+  display: block;
+  width: 100%;
+}
+.incident-note {
+  margin: 8px 0;
+  font-size: 0.85rem;
+}
+.incident-form {
+  display: grid;
+  gap: 10px;
+}
+.incidents {
+  margin-bottom: 28px;
+}
 .system-recent-events {
   display: grid;
   gap: 7px;
