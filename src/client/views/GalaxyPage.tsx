@@ -61,7 +61,6 @@ export function GalaxyPage() {
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
-  const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState("");
   const [notice, setNotice] = useState("");
@@ -80,15 +79,6 @@ export function GalaxyPage() {
         "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
       );
       setSector(result.sector);
-      try {
-        const ids = result.sector.systems.map((system) => system.id).join(",");
-        const bulk = await apiRequest<{ discoveries: Discovery[] }>(
-          "/api/world/systems/discoveries?ids=" + ids,
-        );
-        setDiscoveries(bulk.discoveries);
-      } catch {
-        setDiscoveries([]);
-      }
       try {
         const ids = result.sector.systems.map((system) => system.id).join(",");
         const bulk = await apiRequest<{ discoveries: Discovery[] }>(
@@ -166,12 +156,6 @@ export function GalaxyPage() {
         "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
       );
       setDiscovery(current.discovery);
-      if (current.discovery) {
-        setDiscoveries((previous) => [
-          ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),
-          current.discovery!,
-        ]);
-      }
       if (current.discovery) {
         setDiscoveries((previous) => [
           ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),
