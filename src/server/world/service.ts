@@ -81,6 +81,7 @@ export class GalaxyWorldService {
       type: "system.discovered";
       systemId: string;
       systemName: string;
+      regionName: string;
       sector: SectorCoordinates;
       occurredAt: string;
       discovererName: string | null;
@@ -106,7 +107,7 @@ export class GalaxyWorldService {
       [lastSeenEventId],
     );
     const rows = await this.sql.unsafe(
-      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id>$2) AS is_read FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
+      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,sec.state->>'galacticRegion' AS region_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id<=$2) AS is_read FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id JOIN world_sectors sec ON sec.x=ws.sector_x AND sec.y=ws.sector_y AND sec.z=ws.sector_z LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
       [limit, lastSeenEventId],
     );
     return {
@@ -115,6 +116,7 @@ export class GalaxyWorldService {
         type: "system.discovered" as const,
         systemId: String(row.aggregate_id),
         systemName: String(row.system_name ?? row.aggregate_id),
+        regionName: String(row.region_name ?? "Unknown region"),
         sector: {
           x: Number(row.sector_x),
           y: Number(row.sector_y),
