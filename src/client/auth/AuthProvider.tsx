@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { apiRequest } from "../api/http.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 export type AccountProfile = {
   id: string;
@@ -37,6 +38,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const t = useTranslation();
   const [account, setAccount] = useState<AccountProfile | null>(null);
   const [status, setStatus] = useState<AuthContextValue["status"]>("checking");
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
@@ -61,11 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setStatus("error");
         setError(
-          cause instanceof Error ? cause.message : "Sitzungsstatus konnte nicht geladen werden.",
+          t("Sitzungsstatus konnte nicht geladen werden."),
         );
       }
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void refreshAccount();
@@ -101,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    if (!csrfToken) throw new Error("Bitte erneut anmelden, um die Sitzung sicher zu beenden.");
+    if (!csrfToken) throw new Error(t("Bitte erneut anmelden, um die Sitzung sicher zu beenden."));
     await apiRequest<{ status: string }>("/api/auth/logout", {
       method: "POST",
       csrfToken,
@@ -110,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccount(null);
     setCsrfToken(null);
     setStatus("anonymous");
-  }, [csrfToken]);
+  }, [csrfToken, t]);
 
   const value = useMemo(
     () => ({ account, status, csrfToken, error, signIn, register, signOut, refreshAccount }),
