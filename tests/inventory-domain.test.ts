@@ -64,6 +64,7 @@ integration("inventory domain", () => {
     const owner: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const targetOwner: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const outsider: InventoryActor = { type: "player", id: "player-" + randomUUID() };
+    const operationPrefix = randomUUID();
     const sourceId = await service.createContainer({
       ownerType: "player", ownerId: owner.id,
       capacityWeightGrams: 5_000, capacityVolumeCm3: 5_000,
@@ -76,30 +77,30 @@ integration("inventory domain", () => {
       await service.grantAccess(targetId, targetOwner, {
         principal: owner, canView: true, canDeposit: true, canWithdraw: true,
       });
-      await service.add(sourceId, owner, itemId, 8, "add-operation-0001", { quality: "standard" });
-      await expect(service.add(sourceId, owner, itemId, 9, "add-operation-0001", { quality: "standard" })).rejects.toMatchObject({
+      await service.add(sourceId, owner, itemId, 8, operationPrefix + ":add-one", { quality: "standard" });
+      await expect(service.add(sourceId, owner, itemId, 9, operationPrefix + ":add-one", { quality: "standard" })).rejects.toMatchObject({
         code: "IDEMPOTENCY_CONFLICT",
       });
-      await service.add(sourceId, owner, itemId, 8, "add-operation-0001", { quality: "standard" });
-      await service.add(sourceId, owner, itemId, 5, "add-operation-0002", { quality: "standard" });
+      await service.add(sourceId, owner, itemId, 8, operationPrefix + ":add-one", { quality: "standard" });
+      await service.add(sourceId, owner, itemId, 5, operationPrefix + ":add-two", { quality: "standard" });
       const before = await service.get(sourceId, owner);
       expect(before.stacks.map((stack) => stack.quantity)).toEqual([10, 3]);
       await expect(service.get(targetId, outsider)).rejects.toMatchObject({ code: "FORBIDDEN" });
-      await expect(service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 5, "transfer-operation-1")).rejects.toMatchObject({
+      await expect(service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 5, operationPrefix + ":transfer-fail")).rejects.toMatchObject({
         code: "CAPACITY_EXCEEDED",
       });
-      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, "transfer-operation-2");
-      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, "transfer-operation-2");
+      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, operationPrefix + ":transfer");
+      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, operationPrefix + ":transfer");
       const target = await service.get(targetId, owner);
       expect(target.usedWeightGrams).toBe(400);
       expect(target.usedVolumeCm3).toBe(200);
       expect(target.stacks).toHaveLength(1);
       expect(target.stacks[0]?.quantity).toBe(4);
-      const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1, "split-operation-01");
+      const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1, operationPrefix + ":split");
       expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity).sort()).toEqual([1, 3]);
-      await service.consume(targetId, owner, splitId, 1, "consume-operation-01");
+      await service.consume(targetId, owner, splitId, 1, operationPrefix + ":consume-one");
       expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([3]);
-      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4, "consume-operation-02")).rejects.toMatchObject({
+      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4, operationPrefix + ":consume-two")).rejects.toMatchObject({
         code: "INSUFFICIENT_ITEMS",
       });
       await service.resize(targetId, targetOwner, 500, 500);
