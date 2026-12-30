@@ -142,7 +142,7 @@ export function registerAccountRoutes(
       } catch {
         throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
       }
-      const payload = (await result.json().catch(() => ({}))) as { status?: string; message?: string };
+      const payload = (await result.json().catch(() => ({}))) as unknown as { status?: string; message?: string };
       if (!result.ok)
         throw new AppError(payload.message ?? "Update request was rejected", result.status, "UPDATE_REJECTED");
       send(response, 202, payload);
@@ -165,7 +165,7 @@ export function registerAccountRoutes(
       } catch {
         throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
       }
-      const payload = await result.json().catch(() => ({}));
+      const payload = (await result.json().catch(() => ({}))) as unknown;
       if (!result.ok) throw new AppError("Could not read update status", 503, "UPDATE_AGENT_UNAVAILABLE");
       send(response, 200, payload);
     },
