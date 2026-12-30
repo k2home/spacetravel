@@ -40,6 +40,30 @@ describe("personal ship service", () => {
     expect(first.id).not.toBe(other.id);
   });
 
+  it("repairs malformed persisted collections instead of treating empty arrays as initialized", async () => {
+    let stored: { state: Record<string, unknown>; version: number } | null = {
+      state: { ships: [], fleets: [] },
+      version: 1,
+    };
+    const states: PlayerStateStore = {
+      async get() {
+        return stored;
+      },
+      async save(_playerId, state, expectedVersion) {
+        if ((stored?.version ?? 0) !== expectedVersion) {
+          throw new AppError("Player state version is stale", 409, "PERSISTENCE_CONFLICT");
+        }
+        stored = { state, version: expectedVersion + 1 };
+        return stored;
+      },
+    };
+    const service = new PersonalShipService(states);
+    const ship = await service.get("player-corrupt");
+    expect(ship.name).toBe("Pioneer");
+    expect(stored?.state.ships).toEqual([ship]);
+    expect(stored?.state.fleets).toEqual([]);
+  });
+
   it("renames a ship without allowing the client to change authoritative stats", async () => {
     const service = new PersonalShipService(memoryStore());
     const before = await service.get("player-a");
