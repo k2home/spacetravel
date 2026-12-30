@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 export function ForgotPasswordPage() {
+  const t = useTranslation();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -24,8 +26,8 @@ export function ForgotPasswordPage() {
   }
   return (
     <section className="section-placeholder auth-panel">
-      <div className="eyebrow">KONTO-WIEDERHERSTELLUNG</div>
-      <h1>Passwort zurücksetzen</h1>
+      <div className="eyebrow">{t("KONTO-WIEDERHERSTELLUNG")}</div>
+      <h1>{t("Passwort zurücksetzen")}</h1>
       {sent ? (
         <p role="status">
           Falls ein aktives Konto zu dieser Adresse existiert, wurde ein Link zum Zurücksetzen
@@ -33,9 +35,9 @@ export function ForgotPasswordPage() {
         </p>
       ) : (
         <>
-          <p>Die Antwort verrät aus Sicherheitsgründen nicht, ob ein Konto existiert.</p>
+          <p>{t("Die Antwort verrät aus Sicherheitsgründen nicht, ob ein Konto existiert.")}</p>
           <form className="auth-form" onSubmit={submit}>
-            <label htmlFor="forgot-email">E-Mail-Adresse</label>
+            <label htmlFor="forgot-email">{t("E-Mail-Adresse")}</label>
             <input
               id="forgot-email"
               type="email"
@@ -51,14 +53,14 @@ export function ForgotPasswordPage() {
               </p>
             )}
             <button className="primary-button" disabled={busy}>
-              {busy ? "Wird gesendet …" : "Reset-Link anfordern"}
+              {busy ? t("Wird gesendet …") : t("Reset-Link anfordern")}
             </button>
           </form>
         </>
       )}
       <p>
         <Link className="text-link" to="/login">
-          Zur Anmeldung
+          {t("Zur Anmeldung")}
         </Link>
       </p>
     </section>
