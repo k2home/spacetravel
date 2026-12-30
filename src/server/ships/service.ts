@@ -247,10 +247,10 @@ function normalizeShip(ship: PersonalShip): ManagedShip {
   };
 }
 
-function validateName(value: string, subject: string): string {
+function validateName(value: string, subject: string, code = "INVALID_NAME"): string {
   const name = value.trim();
   if (name.length < 2 || name.length > 32 || /[\u0000-\u001f\u007f]/.test(name))
-    throw new AppError(subject + " must contain 2 to 32 printable characters", 400, "INVALID_NAME");
+    throw new AppError(subject + " must contain 2 to 32 printable characters", 400, code);
   return name;
 }
 
@@ -365,7 +365,7 @@ export class PersonalShipService {
   }
 
   async renameShip(playerId: string, shipId: string, requestedName: string): Promise<ManagedShip> {
-    const name = validateName(requestedName, "Ship name");
+    const name = validateName(requestedName, "Ship name", "INVALID_SHIP_NAME");
     return this.mutate(playerId, (ships) => {
       const index = ships.findIndex((ship) => ship.id === shipId);
       if (index < 0) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
@@ -400,7 +400,7 @@ export class PersonalShipService {
   }
 
   async createFleet(playerId: string, requestedName: string): Promise<Fleet> {
-    const name = validateName(requestedName, "Fleet name");
+    const name = validateName(requestedName, "Fleet name", "INVALID_FLEET_NAME");
     return this.mutate(playerId, (_ships, fleets) => {
       if (fleets.length >= 20) throw new AppError("Fleet limit reached", 409, "FLEET_LIMIT");
       if (fleets.some((fleet) => fleet.name.toLowerCase() === name.toLowerCase()))

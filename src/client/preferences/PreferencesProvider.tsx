@@ -221,6 +221,10 @@ const messages = {
 const englishOverrides: Record<string, string> = {
   "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.":
     "Manage ships, equipment and shared fleets.",
+  Schilde: "Shields",
+  Treibstoff: "Fuel",
+  Energie: "Energy",
+  Schiffsklassen: "Ship classes",
   Wertevergleich: "Stat comparison",
   Kritisch: "Critical",
   Beschädigt: "Damaged",
@@ -772,10 +776,7 @@ const englishOverrides: Record<string, string> = {
   "PERSÖNLICHER SCHIFFSBESTAND": "PERSONAL SHIP INVENTORY",
   "Dein Schiff": "Your ship",
   "Schiffsdaten werden geladen …": "Loading ship data …",
-  Schiffsklasse: "Ship class",
-  Einsatzbereit: "Operational",
   Frachtraum: "Cargo hold",
-  Schiffsname: "Ship name",
   "Namen speichern": "Save name",
   "Bitte erneut anmelden, um Änderungen sicher zu speichern.":
     "Please sign in again to save changes securely.",

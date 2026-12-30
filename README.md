@@ -131,4 +131,4 @@ Die Umsetzung erfolgt in kleinen, überprüfbaren Arbeitspaketen. Ein Arbeitspak
 
 ## Entwicklung
 
-Voraussetzungen, lokale Befehle und Pull-Request-Regeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die Repository-Struktur ist unter [docs/architecture/repository-structure.md](docs/architecture/repository-structure.md) dokumentiert. Der gemeinsame Qualitätslauf ist `npm run check`.
+Voraussetzungen, lokale Befehle und Pull-Request-Regeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Die Repository-Struktur ist unter [docs/architecture/repository-structure.md](docs/architecture/repository-structure.md) dokumentiert. Der gemeinsame Qualitätslauf ist `npm run check`. Dieser Lauf prüft Formatierung, Linting, TypeScript, Tests und den Produktionsbuild; vor einem Push sollte er lokal erfolgreich sein.
