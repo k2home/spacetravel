@@ -63,6 +63,8 @@ export function GalaxyPage() {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const lastLoadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
+  const sectorRequest = useRef(0);
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
   const [discovering, setDiscovering] = useState(false);
@@ -74,6 +76,8 @@ export function GalaxyPage() {
   );
   const discoveredIds = useMemo(() => discoveries.map((entry) => entry.systemId), [discoveries]);
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
+    const requestId = ++sectorRequest.current;
+    lastLoadedCoordinates.current = coords;
     setLoading(true);
     setError("");
     setSelectedId(null);
@@ -84,17 +88,19 @@ export function GalaxyPage() {
       const result = await apiRequest<{ sector: Sector }>(
         "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
       );
+      if (requestId !== sectorRequest.current) return;
       setSector(result.sector);
       try {
         const ids = result.sector.systems.map((system) => system.id).join(",");
         const bulk = await apiRequest<{ discoveries: Discovery[] }>(
           "/api/world/systems/discoveries?ids=" + ids,
         );
-        setDiscoveries(bulk.discoveries);
+        if (requestId === sectorRequest.current) setDiscoveries(bulk.discoveries);
       } catch {
-        setDiscoveries([]);
+        if (requestId === sectorRequest.current) setDiscoveries([]);
       }
     } catch (cause) {
+      if (requestId !== sectorRequest.current) return;
       setSector(null);
       setError(
         cause instanceof ApiError && cause.status === 404
@@ -104,11 +110,25 @@ export function GalaxyPage() {
             : t("Sektor konnte nicht geladen werden."),
       );
     } finally {
-      setLoading(false);
+      if (requestId === sectorRequest.current) setLoading(false);
     }
   }, []);
   useEffect(() => {
     void loadSector({ x: 0, y: 0, z: 0 });
+  }, [loadSector]);
+  useEffect(() => {
+    const refreshWhenOnline = () => {
+      if (document.visibilityState === "visible") {
+        void loadSector(lastLoadedCoordinates.current);
+      }
+    };
+    window.addEventListener("online", refreshWhenOnline);
+    window.addEventListener("focus", refreshWhenOnline);
+    return () => {
+      sectorRequest.current++;
+      window.removeEventListener("online", refreshWhenOnline);
+      window.removeEventListener("focus", refreshWhenOnline);
+    };
   }, [loadSector]);
   async function submitSector(event: FormEvent) {
     event.preventDefault();
