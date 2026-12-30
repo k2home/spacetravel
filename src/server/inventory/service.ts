@@ -573,28 +573,44 @@ export class InventoryService {
     });
   }
 
-  /** Removes one unit of an item inside the caller's transaction; false if there is none. */
-  async takeOne(
+  /**
+   * Removes interchangeable items, across several stacks if needed, as part of the caller's
+   * transaction. Returns false and changes nothing if there are too few.
+   */
+  async take(
     tx: TransactionSql,
     input: {
       readonly containerId: string;
       readonly actor: InventoryActor;
       readonly itemId: string;
+      readonly quantity: number;
       readonly operationKey: string;
       readonly eventType: string;
       readonly metadata: Record<string, unknown>;
     },
   ): Promise<boolean> {
-    const { containerId, actor, itemId, operationKey, eventType } = input;
+    const { containerId, actor, itemId, quantity, operationKey, eventType } = input;
     await this.authorize(tx, containerId, actor, "withdraw", true);
-    const [stack] = await tx`SELECT id, quantity FROM inventory_stacks
-      WHERE container_id=${containerId} AND item_id=${itemId}
-      ORDER BY quantity, created_at, id LIMIT 1 FOR UPDATE`;
-    if (!stack) return false;
-    await this.claimOperation(tx, operationKey, eventType, actor, { containerId, itemId });
-    if (Number(stack.quantity) === 1) await tx`DELETE FROM inventory_stacks WHERE id=${stack.id}`;
-    else
-      await tx`UPDATE inventory_stacks SET quantity=quantity-1, updated_at=now() WHERE id=${stack.id}`;
+    const stacks = await tx`SELECT id, quantity FROM inventory_stacks
+      WHERE container_id=${containerId} AND item_id=${itemId} AND attributes = '{}'::jsonb
+      ORDER BY quantity, created_at, id FOR UPDATE`;
+    if (stacks.reduce((sum, stack) => sum + Number(stack.quantity), 0) < quantity) return false;
+    await this.claimOperation(tx, operationKey, eventType, actor, {
+      containerId,
+      itemId,
+      quantity,
+    });
+    let remaining = quantity;
+    for (const stack of stacks) {
+      if (remaining === 0) break;
+      const taken = Math.min(remaining, Number(stack.quantity));
+      if (taken === Number(stack.quantity))
+        await tx`DELETE FROM inventory_stacks WHERE id=${stack.id}`;
+      else
+        await tx`UPDATE inventory_stacks SET quantity=quantity-${taken}, updated_at=now()
+          WHERE id=${stack.id}`;
+      remaining -= taken;
+    }
     await this.touch(tx, containerId);
     await this.recordEvent(
       tx,
@@ -603,7 +619,7 @@ export class InventoryService {
       containerId,
       actor,
       itemId,
-      1,
+      quantity,
       input.metadata,
     );
     return true;

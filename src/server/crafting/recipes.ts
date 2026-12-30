@@ -1,0 +1,84 @@
+export interface Recipe {
+  readonly id: string;
+  readonly itemId: string;
+  /** Units produced by one run. */
+  readonly output: number;
+  readonly materials: Readonly<Record<string, number>>;
+  /** Duration of one run at a station. */
+  readonly seconds: number;
+}
+
+const ore = "resource.iron-ore";
+const plate = "component.metal-plate";
+const alloy = "component.titanium-alloy";
+const circuit = "component.circuit";
+
+/** Provisional balancing values (roadmap section 23). All crafting tuning belongs here. */
+export const craftingConfig = {
+  maxRuns: 20,
+  /** The workshop aboard a ship is slower than a station. */
+  shipDurationFactor: 2,
+  workshopModuleId: "fabricator",
+  sweepMs: 15_000,
+} as const;
+
+/** Fixed recipes. The materials of a module cost about half of its price at a station. */
+export const recipes: readonly Recipe[] = [
+  { id: "metal-plate", itemId: plate, output: 1, materials: { [ore]: 5 }, seconds: 20 },
+  {
+    id: "titanium-alloy",
+    itemId: alloy,
+    output: 1,
+    materials: { "resource.titanium-ore": 3, [ore]: 2 },
+    seconds: 40,
+  },
+  {
+    id: "circuit",
+    itemId: circuit,
+    output: 2,
+    materials: { "resource.crystal": 1, [ore]: 2 },
+    seconds: 60,
+  },
+  {
+    id: "ion-drive",
+    itemId: "module.ion-drive",
+    output: 1,
+    materials: { [plate]: 5, [circuit]: 1 },
+    seconds: 300,
+  },
+  {
+    id: "compact-reactor",
+    itemId: "module.compact-reactor",
+    output: 1,
+    materials: { [plate]: 6, [alloy]: 1, [circuit]: 1 },
+    seconds: 360,
+  },
+  {
+    id: "cargo-expander",
+    itemId: "module.cargo-expander",
+    output: 1,
+    materials: { [plate]: 7, [alloy]: 1 },
+    seconds: 360,
+  },
+  {
+    id: "shield-booster",
+    itemId: "module.shield-booster",
+    output: 1,
+    materials: { [plate]: 3, [circuit]: 4 },
+    seconds: 420,
+  },
+  {
+    id: "fusion-drive",
+    itemId: "module.fusion-drive",
+    output: 1,
+    materials: { [plate]: 5, [alloy]: 5, [circuit]: 2 },
+    seconds: 900,
+  },
+  {
+    id: "fabricator",
+    itemId: "module.fabricator",
+    output: 1,
+    materials: { [plate]: 8, [alloy]: 4, [circuit]: 6 },
+    seconds: 1_200,
+  },
+];

@@ -427,8 +427,33 @@ const englishOverrides: Record<string, string> = {
     "The 2.5D graphic complements the interactive module slot overview as a spatial layout reference.",
   KOMMANDOZENTRALE: "COMMAND CENTER",
   "Benachrichtigungen konnten nicht aktualisiert werden.": "Notifications could not be updated.",
-  "Hier findest du Ankünfte und beendeten Abbau deiner Schiffe sowie Entdeckungen in der Galaxie.":
-    "Arrivals and finished mining of your ships as well as discoveries in the galaxy appear here.",
+  "Hier findest du Ankünfte, beendeten Abbau und fertige Waren deiner Schiffe sowie Entdeckungen in der Galaxie.":
+    "Arrivals, finished mining and crafted goods of your ships as well as discoveries in the galaxy appear here.",
+  "Herstellung beendet": "Crafting finished",
+  "Rezepte werden geladen …": "Loading recipes …",
+  Herstellung: "Crafting",
+  Herstellen: "Craft",
+  "In Arbeit": "In progress",
+  "Zuletzt hergestellt": "Last crafted",
+  "Fertig in": "Finished in",
+  "Fertig. Der Frachtraum hat nicht genug Platz für alles.":
+    "Finished. The hold does not have enough room for everything.",
+  Station: "Station",
+  Werkstatt: "Workshop",
+  Bordwerkstatt: "Onboard workshop",
+  Metallplatte: "Metal plate",
+  Titanlegierung: "Titanium alloy",
+  Schaltkreis: "Circuit",
+  Durchläufe: "Runs",
+  Dauer: "Duration",
+  "Bis zur Fertigstellung bleibt das Schiff an der Station.":
+    "The ship stays at the station until the job is finished.",
+  "An Bord dauert es länger, dafür kann das Schiff weiterreisen.":
+    "Crafting aboard takes longer, but the ship can keep travelling.",
+  "Zum Herstellen muss das Schiff an einer Station mit Werkstatt liegen oder eine Bordwerkstatt besitzen.":
+    "To craft, the ship must be docked at a station with a workshop or have an onboard workshop.",
+  "Materialien und fertige Waren liegen im Frachtraum dieses Schiffs.":
+    "Materials and finished goods are kept in this ship's hold.",
   System: "System",
   "Schiff angekommen": "Ship arrived",
   "Abbau beendet": "Mining finished",
@@ -930,6 +955,8 @@ const germanOverrides: Record<string, string> = {
   "Shield booster": "Schildverstärker",
   "Cargo expander": "Frachtraumerweiterung",
   "Mining laser": "Bergbaulaser",
+  Workshop: "Bordwerkstatt",
+  "Crafts items aboard the ship.": "Stellt Gegenstände an Bord her.",
   "Gas collector": "Gassammler",
   "Efficient standard propulsion.": "Sparsamer Standardantrieb.",
   "High-output propulsion with greater fuel demand.":

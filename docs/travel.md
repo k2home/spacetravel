@@ -30,8 +30,8 @@ Raum. Beides geschieht in einer Transaktion.
 
 ## Benachrichtigungen
 
-Ankünfte (`trip.completed`) und automatisch beendeter Abbau (`mining.finished`) erscheinen im
-Benachrichtigungszentrum, auch wenn sie während der Abwesenheit eintreten. Selbst ausgelöste
+Ankünfte (`trip.completed`), automatisch beendeter Abbau (`mining.finished`) und fertige Waren
+(`crafting.finished`) erscheinen im Benachrichtigungszentrum, auch wenn sie während der Abwesenheit eintreten. Selbst ausgelöste
 Vorgänge wie Kursänderungen werden nicht gemeldet. Die Ereignisse liegen in `world_events` mit dem Typ
 `player` und der Konto-ID; nur dieses Konto kann sie lesen. Sie entstehen in derselben Transaktion
 wie die Ankunft oder das Abbauende. Der Zähler in der Kopfzeile aktualisiert sich alle 30 Sekunden.

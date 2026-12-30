@@ -27,6 +27,7 @@ type Notification = {
       minedUnits: number;
       reason: "cargo_full" | "depleted" | "module_missing";
     }
+  | { type: "crafting.finished"; shipName: string; itemName: string; quantity: number }
 );
 
 /** Arrivals and finished mining happen on the server without any action on this page. */
@@ -50,6 +51,18 @@ function NotificationText({ notification }: { notification: Notification }) {
         </strong>
         <p>
           {t("System")}: {notification.systemName} · {place}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "crafting.finished") {
+    return (
+      <>
+        <strong>
+          {t("Herstellung beendet")}: {notification.shipName}
+        </strong>
+        <p>
+          {notification.quantity} × {t(notification.itemName)} · {notification.systemName}
         </p>
       </>
     );
@@ -174,7 +187,7 @@ export function NotificationFeed({
       {!compact ? (
         <p className="notification-scope">
           {t(
-            "Hier findest du Ankünfte und beendeten Abbau deiner Schiffe sowie Entdeckungen in der Galaxie.",
+            "Hier findest du Ankünfte, beendeten Abbau und fertige Waren deiner Schiffe sowie Entdeckungen in der Galaxie.",
           )}
         </p>
       ) : null}

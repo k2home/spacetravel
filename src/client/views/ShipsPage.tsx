@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
+import { CraftingPanel } from "./CraftingPanel.js";
 import { MiningPanel } from "./MiningPanel.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -89,7 +90,9 @@ export function ShipsPage() {
   const modules = data?.modules ?? [];
   const [section, setSection] = useState<"ships" | "fleets">("ships");
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
-  const [detailTab, setDetailTab] = useState<"status" | "equipment" | "cargo" | "mining">("status");
+  const [detailTab, setDetailTab] = useState<
+    "status" | "equipment" | "cargo" | "mining" | "crafting"
+  >("status");
   const [shipName, setShipName] = useState("");
   const [fleetName, setFleetName] = useState("");
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
@@ -508,6 +511,15 @@ export function ShipsPage() {
               >
                 {t("Abbau")}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={detailTab === "crafting"}
+                className={detailTab === "crafting" ? "active" : ""}
+                onClick={() => setDetailTab("crafting")}
+              >
+                {t("Herstellung")}
+              </button>
             </div>
             {detailTab === "status" ? (
               <>
@@ -775,6 +787,15 @@ export function ShipsPage() {
                   </div>
                 ) : null}
               </div>
+            ) : null}
+            {detailTab === "crafting" ? (
+              <CraftingPanel
+                key={selectedShip.id}
+                shipId={selectedShip.id}
+                onChanged={async () => {
+                  await Promise.all([reload(), shipyard.reload()]);
+                }}
+              />
             ) : null}
             {detailTab === "mining" ? (
               <MiningPanel key={selectedShip.id} shipId={selectedShip.id} onChanged={reload} />
