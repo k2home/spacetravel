@@ -12,7 +12,7 @@ export interface ServerConfig {
   galaxySeed?: string;
   updateAgentUrl?: string;
   updateAgentToken?: string;
-  secureCookies: boolean;
+  secureCookies?: boolean;
 }
 
 function positiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -26,8 +26,16 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const nodeEnv = env.NODE_ENV ?? "development";
-  const secureCookies = env.SECURE_COOKIES === undefined ? nodeEnv === "production" : env.SECURE_COOKIES === "true";
-  if (env.SECURE_COOKIES !== undefined && !["true", "false"].includes(env.SECURE_COOKIES)) throw new Error("SECURE_COOKIES must be true or false");
+  const secureCookies =
+    env.SECURE_COOKIES === undefined
+      ? nodeEnv === "production"
+      : env.SECURE_COOKIES === "true";
+  if (
+    env.SECURE_COOKIES !== undefined &&
+    !["true", "false"].includes(env.SECURE_COOKIES)
+  ) {
+    throw new Error("SECURE_COOKIES must be true or false");
+  }
   if (!["development", "test", "production"].includes(nodeEnv)) throw new Error("Invalid NODE_ENV");
 
   const host = env.HOST ?? "127.0.0.1";
@@ -60,10 +68,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const updateAgentToken = env.UPDATE_AGENT_TOKEN;
   if (updateAgentUrl) {
     const parsedAgentUrl = new URL(updateAgentUrl);
-    if (parsedAgentUrl.protocol !== "http:" || !["localhost", "127.0.0.1", "host.docker.internal"].includes(parsedAgentUrl.hostname))
+    if (
+      parsedAgentUrl.protocol !== "http:" ||
+      !["localhost", "127.0.0.1", "host.docker.internal"].includes(parsedAgentUrl.hostname)
+    ) {
       throw new Error("UPDATE_AGENT_URL must use the local Docker host gateway");
+    }
   }
-  if (updateAgentToken && updateAgentToken.length < 48) throw new Error("UPDATE_AGENT_TOKEN must contain at least 48 characters");
+  if (updateAgentToken && updateAgentToken.length < 48) {
+    throw new Error("UPDATE_AGENT_TOKEN must contain at least 48 characters");
+  }
   const galaxySeed =
     env.GALAXY_SEED ?? (nodeEnv === "production" ? undefined : "spacetravel-development-seed-v1");
   if (nodeEnv === "production" && !galaxySeed)
