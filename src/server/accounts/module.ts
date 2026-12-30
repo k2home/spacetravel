@@ -11,6 +11,7 @@ import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
+import { StationService } from "../stations/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
   return {
@@ -33,11 +34,13 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       const galaxy = context.resolve<GalaxyWorldService>("world.galaxy");
       const playerStates = context.resolve<PlayerStateRepository>("persistence.playerStates");
       const ships = new PersonalShipService(playerStates);
+      const stations = context.resolve<StationService>("stations.service");
       context.provide("ships.personal", ships);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
         galaxy,
         ships,
+        stations,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),
         ...(config.updateAgentToken ? { updateAgentToken: config.updateAgentToken } : {}),
       });

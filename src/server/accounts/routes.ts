@@ -11,6 +11,7 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
+import type { StationService } from "../stations/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -83,6 +84,7 @@ export function registerAccountRoutes(
     secureCookies: boolean;
     galaxy?: GalaxyWorldService;
     ships?: PersonalShipService;
+    stations?: StationService;
     updateAgentUrl?: string;
     updateAgentToken?: string;
   },
@@ -542,6 +544,17 @@ export function registerAccountRoutes(
         new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
       const discovery = await options.galaxy!.getPublicDiscovery(systemId);
       send(response, 200, { discovery });
+    });
+  }
+
+  if (options.stations) {
+    router.add("GET", "/api/world/systems/stations", async ({ request, response }) => {
+      const systemId = new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
+      send(response, 200, { stations: await options.stations!.listInSystem(systemId) });
+    });
+    router.add("GET", "/api/stations/detail", async ({ request, response }) => {
+      const id = new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
+      send(response, 200, { station: await options.stations!.get(id) });
     });
   }
 

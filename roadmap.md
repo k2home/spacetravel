@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Stations-Backend begonnen:** Persistente Stationsinstanzen, Betreiber-/Statusmodell, Dienstkatalog und öffentliche Lese-API als erster Umsetzungsschritt von Abschnitt 11 ergänzt. Landezonen, Bau-/Eigentumsregeln und Stationswirtschaft bleiben offen.
 - **2026-12-29 – Inventartransaktionen und Stapelverwaltung konkretisiert:** Mehrfachverschiebungen unterstützen die Auswahl einzelner Gegenstände sowie ganzer Kategorien oder Stapel. Stapel lassen sich per Mengenfeld oder Schieberegler aufteilen. Gleichartige Gegenstände werden standardmäßig zusammengeführt, können aber getrennt abgelegt werden. Bei unzureichender Zielkapazität entscheidet der Spieler vor der Übertragung über den Überschuss.
 
 - **2026-12-29 – Gegenstandsdetails und Inventaraktionen konkretisiert:** Gegenstandsdetails und mögliche Aktionen werden über das jeweilige Kontextmenü aufgerufen. Die Detailansicht enthält alle verfügbaren Angaben einschließlich Handelswert, Anforderungen und besonderer Eigenschaften. Nicht verfügbare Aktionen bleiben sichtbar und erläutern den Grund ihrer Nichtverfügbarkeit.
