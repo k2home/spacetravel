@@ -1,5 +1,6 @@
 import type { Sql } from "postgres";
 import { AppError } from "../errors.js";
+import { generatePlanetSurface, type PlanetSurface } from "./surface.js";
 import {
   CURRENT_GENERATOR_VERSION,
   generateSector,
@@ -35,6 +36,17 @@ export class GalaxyWorldService {
     const system = this.previewSector(c).systems.find((entry) => entry.id === systemId);
     if (!system) throw new AppError("System not found in sector", 404, "NOT_FOUND");
     return system;
+  }
+
+  getPlanetSurface(
+    coordinates: SectorCoordinates,
+    systemId: string,
+    planetId: string,
+  ): PlanetSurface {
+    const system = this.getSystem(coordinates, systemId);
+    const planet = system.planets.find((entry) => entry.id === planetId);
+    if (!planet) throw new AppError("Planet not found in system", 404, "NOT_FOUND");
+    return generatePlanetSurface(planet.id, planet.type);
   }
 
   async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {
