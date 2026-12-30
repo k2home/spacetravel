@@ -177,15 +177,16 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
-  "KOMMANDOZENTRALE": "COMMAND CENTER",
-  "Aktualisieren": "Refresh",
+  KOMMANDOZENTRALE: "COMMAND CENTER",
+  Aktualisieren: "Refresh",
   "Benachrichtigungen konnten nicht aktualisiert werden.": "Notifications could not be updated.",
-  "Unbekannt": "Unknown",
-  "Entdecker": "Discoverer",
-  "Erstentdeckung": "First discovery",
-  "Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.": "The event feed connects galactic discoveries with their region and sector coordinates.",
-  "Region": "Region",
-  "Benachrichtigungen": "Notifications",
+  Unbekannt: "Unknown",
+  Entdecker: "Discoverer",
+  Erstentdeckung: "First discovery",
+  "Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.":
+    "The event feed connects galactic discoveries with their region and sector coordinates.",
+  Region: "Region",
+  Benachrichtigungen: "Notifications",
   "Ungelesene Ereignisse: ": "Unread events: ",
   "Du bist auf dem neuesten Stand.": "You are all caught up.",
   "Benachrichtigungen werden geladen …": "Loading notifications …",
@@ -193,7 +194,7 @@ const englishOverrides: Record<string, string> = {
   "Alle als gelesen markieren": "Mark all as read",
   "Wird gespeichert …": "Saving …",
   "Sitzung bitte erneut laden.": "Please refresh your session.",
-  "Neu": "New",
+  Neu: "New",
   "Auf Sternenkarte anzeigen": "Show on star map",
   "Alle Ereignisse anzeigen": "View all events",
 
@@ -711,3 +712,4 @@ export function useTranslation() {
   const { language } = usePreferences();
   return useCallback((key: string) => translateMessage(language, key), [language]);
 }
+2026-12-30T16:21:44.4118201
