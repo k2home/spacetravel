@@ -6,9 +6,10 @@ import { usePreferences, useTranslation } from "../preferences/PreferencesProvid
 
 type Session = { id: string; createdAt: string; lastSeenAt: string; expiresAt: string };
 function date(value: string, language: "de" | "en") {
-  return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value),
-  );
+  return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
 }
 export function AccountPage() {
   const { account, status, csrfToken, signOut, refreshAccount } = useAuth();
@@ -28,7 +29,9 @@ export function AccountPage() {
       setSessions(result.sessions);
       setError("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Sitzungen konnten nicht geladen werden."));
+      setError(
+        cause instanceof Error ? cause.message : t("Sitzungen konnten nicht geladen werden."),
+      );
     } finally {
       setLoading(false);
     }
@@ -54,7 +57,9 @@ export function AccountPage() {
       await loadSessions();
       await refreshAccount();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Sitzung konnte nicht widerrufen werden."));
+      setError(
+        cause instanceof Error ? cause.message : t("Sitzung konnte nicht widerrufen werden."),
+      );
     } finally {
       setBusy(false);
     }
@@ -74,7 +79,9 @@ export function AccountPage() {
       setMessage(t("Einladung wurde zur Zustellung übergeben."));
       setInviteEmail("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Einladung konnte nicht erstellt werden."));
+      setError(
+        cause instanceof Error ? cause.message : t("Einladung konnte nicht erstellt werden."),
+      );
     } finally {
       setBusy(false);
     }
@@ -120,7 +127,9 @@ export function AccountPage() {
         </dl>
         {!csrfToken && (
           <p className="implementation-note">
-            {t("Deine Sitzung wurde über das sichere HttpOnly-Cookie wiederhergestellt. Der CSRF-Token wird bewusst nicht dauerhaft gespeichert. Für schreibende Kontoaktionen musst du dich erneut anmelden.")}
+            {t(
+              "Deine Sitzung wurde über das sichere HttpOnly-Cookie wiederhergestellt. Der CSRF-Token wird bewusst nicht dauerhaft gespeichert. Für schreibende Kontoaktionen musst du dich erneut anmelden.",
+            )}
           </p>
         )}
         <button
@@ -155,9 +164,18 @@ export function AccountPage() {
               <article className="session-row" key={session.id}>
                 <div>
                   <strong>{session.id.slice(0, 8)}</strong>
-                  <span>{t("Erstellt: ")}{date(session.createdAt, language)}</span>
-                  <span>{t("Zuletzt aktiv: ")}{date(session.lastSeenAt, language)}</span>
-                  <span>{t("Läuft ab: ")}{date(session.expiresAt, language)}</span>
+                  <span>
+                    {t("Erstellt: ")}
+                    {date(session.createdAt, language)}
+                  </span>
+                  <span>
+                    {t("Zuletzt aktiv: ")}
+                    {date(session.lastSeenAt, language)}
+                  </span>
+                  <span>
+                    {t("Läuft ab: ")}
+                    {date(session.expiresAt, language)}
+                  </span>
                 </div>
                 <button
                   className="danger-button"

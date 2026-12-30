@@ -18,7 +18,9 @@ export function PasswordResetPage() {
       await apiRequest("/api/auth/password/reset", { method: "POST", body: { token, password } });
       setDone(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Passwort konnte nicht geändert werden."));
+      setError(
+        cause instanceof Error ? cause.message : t("Passwort konnte nicht geändert werden."),
+      );
     } finally {
       setBusy(false);
     }
@@ -33,7 +35,9 @@ export function PasswordResetPage() {
         </p>
       ) : done ? (
         <p role="status">
-          {t("Dein Passwort wurde geändert. Alle bestehenden Sitzungen wurden aus Sicherheitsgründen widerrufen.")}
+          {t(
+            "Dein Passwort wurde geändert. Alle bestehenden Sitzungen wurden aus Sicherheitsgründen widerrufen.",
+          )}
         </p>
       ) : (
         <form className="auth-form" onSubmit={submit}>

@@ -30,7 +30,9 @@ export function ForgotPasswordPage() {
       <h1>{t("Passwort zurücksetzen")}</h1>
       {sent ? (
         <p role="status">
-          {t("Falls ein aktives Konto zu dieser Adresse existiert, wurde ein Link zum Zurücksetzen versendet. Prüfe dein Postfach.")}
+          {t(
+            "Falls ein aktives Konto zu dieser Adresse existiert, wurde ein Link zum Zurücksetzen versendet. Prüfe dein Postfach.",
+          )}
         </p>
       ) : (
         <>

@@ -8,12 +8,14 @@ describe("client preferences", () => {
   });
 
   it("normalizes persisted values and clamps numeric settings", () => {
-    expect(normalizePreferences({
-      language: "en",
-      fontScale: 9,
-      soundEnabled: false,
-      soundVolume: -10,
-    })).toEqual({
+    expect(
+      normalizePreferences({
+        language: "en",
+        fontScale: 9,
+        soundEnabled: false,
+        soundVolume: -10,
+      }),
+    ).toEqual({
       language: "en",
       fontScale: 1.3,
       soundEnabled: false,

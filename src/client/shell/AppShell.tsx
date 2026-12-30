@@ -25,7 +25,9 @@ export function AppShell() {
           : t("shell.signedOut");
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">{t("Zum Inhalt springen")}</a>
+      <a className="skip-link" href="#main-content">
+        {t("Zum Inhalt springen")}
+      </a>
       <aside className="sidebar" aria-label={t("Hauptnavigation")}>
         <NavLink className="brand" to="/" end>
           <span className="brand-mark" aria-hidden="true">
@@ -66,7 +68,9 @@ export function AppShell() {
             </span>
           </div>
           <div className="topbar-actions">
-            <NavLink className="account-link" to="/settings">{t("settings.link")}</NavLink>
+            <NavLink className="account-link" to="/settings">
+              {t("settings.link")}
+            </NavLink>
             <NavLink className="account-link" to={account ? "/account" : "/login"}>
               {account ? account.playerName : t("shell.login")}
             </NavLink>

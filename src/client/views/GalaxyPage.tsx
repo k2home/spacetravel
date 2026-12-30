@@ -197,7 +197,9 @@ export function GalaxyPage() {
           <div className="eyebrow">{t("GALAKTISCHE NAVIGATION")}</div>
           <h1>{t("Sternenkarte")}</h1>
           <p>
-            {t("Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen Generatorversion.")}
+            {t(
+              "Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen Generatorversion.",
+            )}
           </p>
         </div>
         <div className="galaxy-meta">
@@ -205,8 +207,14 @@ export function GalaxyPage() {
             <>
               {" "}
               <span>{t(regionNames[sector.galacticRegion] ?? sector.galacticRegion)}</span>
-              <span>{sector.systems.length}{t(" Systeme")}</span>
-              <span>{t("Generator v")}{sector.generatorVersion}</span>
+              <span>
+                {sector.systems.length}
+                {t(" Systeme")}
+              </span>
+              <span>
+                {t("Generator v")}
+                {sector.generatorVersion}
+              </span>
             </>
           ) : null}
         </div>
@@ -270,7 +278,8 @@ export function GalaxyPage() {
             <section className="galaxy-map-wrap" aria-label={t("Interaktive Sternenkarte")}>
               <div className="galaxy-map-toolbar">
                 <span>
-                  {t("Sektor ")}{sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}
+                  {t("Sektor ")}
+                  {sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}
                 </span>
                 <div>
                   <button
@@ -450,7 +459,10 @@ export function GalaxyPage() {
                   />
                   <div>
                     <strong>{t(selected.star.type)}</strong>
-                    <span>{t("Leuchtkraft ")}{selected.star.luminosity.toFixed(2)}</span>
+                    <span>
+                      {t("Leuchtkraft ")}
+                      {selected.star.luminosity.toFixed(2)}
+                    </span>
                   </div>
                 </div>
                 <div className="system-stats">
@@ -463,7 +475,9 @@ export function GalaxyPage() {
                     <span>{t("Orte")}</span>
                   </div>
                   <div>
-                    <strong>{selected.localZ.toLocaleString(language === "de" ? "de-DE" : "en-US")}</strong>
+                    <strong>
+                      {selected.localZ.toLocaleString(language === "de" ? "de-DE" : "en-US")}
+                    </strong>
                     <span>{t("Höhenlage")}</span>
                   </div>
                 </div>
@@ -472,7 +486,10 @@ export function GalaxyPage() {
                   {selected.planets.map((planet) => (
                     <li key={planet.id}>
                       <span>{t(planet.type)}</span>
-                      <small>{t("Orbit ")}{planet.orbitalIndex + 1}</small>
+                      <small>
+                        {t("Orbit ")}
+                        {planet.orbitalIndex + 1}
+                      </small>
                     </li>
                   ))}
                 </ul>
@@ -486,9 +503,9 @@ export function GalaxyPage() {
                   {discovery ? (
                     <>
                       {t("Entdeckt am ")}
-                      {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", { dateStyle: "medium" }).format(
-                        new Date(discovery.discoveredAt),
-                      )}
+                      {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
+                        dateStyle: "medium",
+                      }).format(new Date(discovery.discoveredAt))}
                       {discovery.discovererName ? " " + t("von ") + discovery.discovererName : ""}
                       {discovery.firstDiscoverer ? t(" · Erstentdeckung") : ""}
                     </>

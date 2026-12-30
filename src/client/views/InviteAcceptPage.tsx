@@ -36,7 +36,9 @@ export function InviteAcceptPage() {
       <h1>{t("Einladung annehmen")}</h1>
       {!token ? (
         <p className="form-error" role="alert">
-          {t("Der Einladungslink enthält keinen Token. Bitte öffne den vollständigen Link aus deiner Einladungs-E-Mail.")}
+          {t(
+            "Der Einladungslink enthält keinen Token. Bitte öffne den vollständigen Link aus deiner Einladungs-E-Mail.",
+          )}
         </p>
       ) : (
         <form className="auth-form" onSubmit={submit}>

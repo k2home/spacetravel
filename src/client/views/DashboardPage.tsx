@@ -36,7 +36,9 @@ export function DashboardPage() {
         <div className="eyebrow">{t("WILLKOMMEN AN BORD")}</div>
         <h1>{t("Dein Platz im Universum.")}</h1>
         <p>
-          {t("Von hier aus erreichst du die zentralen Bereiche deiner Reise. Spielstände und Aktionen werden erst nach Anbindung der autoritativen Server-APIs angezeigt.")}
+          {t(
+            "Von hier aus erreichst du die zentralen Bereiche deiner Reise. Spielstände und Aktionen werden erst nach Anbindung der autoritativen Server-APIs angezeigt.",
+          )}
         </p>
         <Link className="primary-link" to="/galaxy">
           {t("Zur Sternenkarte")} <span aria-hidden="true">→</span>
@@ -75,7 +77,9 @@ export function DashboardPage() {
           i
         </span>
         <p>
-          {t("Die Oberfläche ist vorbereitet. Verbindliche Spielinformationen, Ressourcen und Aktionen werden ausschließlich vom Server geliefert und bestätigt.")}
+          {t(
+            "Die Oberfläche ist vorbereitet. Verbindliche Spielinformationen, Ressourcen und Aktionen werden ausschließlich vom Server geliefert und bestätigt.",
+          )}
         </p>
       </section>
     </div>
