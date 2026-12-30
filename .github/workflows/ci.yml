@@ -48,6 +48,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Print canonical galaxy formatting
+        run: |
+          npx prettier src/client/views/GalaxyPage.tsx tests/client-routing.test.ts > /tmp/prettier-galaxy.txt
+          cat /tmp/prettier-galaxy.txt
       - name: Validate installer and host update agent
         run: |
           bash -n scripts/install.sh scripts/update.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
