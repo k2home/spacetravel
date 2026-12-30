@@ -17,15 +17,7 @@ export const appRoutes: RouteObject[] = [
     element: <AppShell />,
     children: [
       { index: true, element: <DashboardPage /> },
-      {
-        path: "galaxy",
-        element: (
-          <SectionPage
-            title="Sternenkarte"
-            description="Die Galaxie und ihre Sternensysteme werden hier erkundbar."
-          />
-        ),
-      },
+      { path: "galaxy", element: <GalaxyPage /> },
       {
         path: "ships",
         element: (
@@ -81,13 +73,13 @@ export const appRoutes: RouteObject[] = [
         ),
       },
       { path: "account", element: <AccountPage /> },
+      { path: "settings", element: <SettingsPage /> },
     ],
   },
   { path: "/login", element: <LoginPage /> },
   { path: "/invite/accept", element: <InviteAcceptPage /> },
   { path: "/password/forgot", element: <ForgotPasswordPage /> },
   { path: "/password/reset", element: <PasswordResetPage /> },
-  { path: "/settings", element: <SettingsPage /> },
   { path: "*", element: <NotFoundPage /> },
 ];
 
