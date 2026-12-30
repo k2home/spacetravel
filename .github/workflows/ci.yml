@@ -72,6 +72,14 @@ jobs:
         run: bash scripts/test-ubuntu-install.sh
       - name: Apply database migrations
         run: npm run db:migrate
+      - name: Print canonical notification formatting
+        run: |
+          echo '--- NotificationFeed.tsx ---'
+          npx prettier src/client/components/NotificationFeed.tsx
+          echo '--- PreferencesProvider.tsx ---'
+          npx prettier src/client/preferences/PreferencesProvider.tsx
+          echo '--- world-service.test.ts ---'
+          npx prettier tests/world-service.test.ts
       - name: Run quality checks
         run: npm run check
       - name: Run persistence diagnostics
