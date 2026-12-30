@@ -4,19 +4,11 @@ import { appRoutes } from "../src/client/routing.js";
 
 describe("browser client routes", () => {
   it.each([
-    "/",
-    "/galaxy",
-    "/ships",
-    "/inventory",
-    "/market",
-    "/missions",
-    "/crew",
-    "/stations",
-    "/login",
+    "/", "/galaxy", "/ships", "/inventory", "/market", "/missions", "/crew", "/stations",
+    "/account", "/login", "/invite/accept", "/password/forgot", "/password/reset",
   ])("matches the %s route", (pathname) => {
     expect(matchRoutes(appRoutes, pathname)).not.toBeNull();
   });
-
   it("provides a not-found route for unknown paths", () => {
     const matches = matchRoutes(appRoutes, "/not-a-real-place");
     expect(matches).not.toBeNull();
