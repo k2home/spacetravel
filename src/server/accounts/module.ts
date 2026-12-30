@@ -30,7 +30,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       context.provide("accounts.service", service);
       const galaxy = context.resolve<GalaxyWorldService>("world.galaxy");
       registerAccountRoutes(router, service, {
-        secureCookies: config.nodeEnv === "production",
+        secureCookies: config.secureCookies,
         galaxy,
         updateAgentUrl: config.updateAgentUrl,
         updateAgentToken: config.updateAgentToken,
