@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  # Validate the client, server and persistence contracts on active phase branches.
+  # Validate client, server, persistence and rendering contracts on active phase branches.
   push:
     branches: [main, "phase-6/**"]
   workflow_dispatch:
