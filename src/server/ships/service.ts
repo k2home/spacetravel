@@ -357,14 +357,8 @@ export class PersonalShipService {
   }
 
   async rename(playerId: string, requestedName: string): Promise<PersonalShip> {
-    const name = validateName(requestedName, "Ship name");
-    return this.mutate(playerId, (ships) => {
-      const primary = ships[0];
-      if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
-      const updated: ManagedShip = { ...primary, name };
-      ships[0] = updated;
-      return updated;
-    });
+    const primary = await this.get(playerId);
+    return this.renameShip(playerId, primary.id, requestedName);
   }
 
   async renameShip(playerId: string, shipId: string, requestedName: string): Promise<ManagedShip> {
