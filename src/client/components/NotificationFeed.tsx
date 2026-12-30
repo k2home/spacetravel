@@ -10,6 +10,7 @@ type Notification = {
   type: "system.discovered";
   systemId: string;
   systemName: string;
+  regionName: string;
   sector: { x: number; y: number; z: number };
   occurredAt: string;
   discovererName: string | null;
@@ -89,6 +90,11 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
           ) : null}
         </div>
       </header>
+      {!compact ? (
+        <p className="notification-scope">
+          {t("Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.")}
+        </p>
+      ) : null}
 
       {loading && feed.length === 0 ? <p className="notification-state" role="status">{t("Benachrichtigungen werden geladen …")}</p> : null}
       {error ? (
@@ -121,6 +127,7 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
               <strong>{t("System entdeckt")}: {notification.systemName}</strong>
               <p>
                 {t("Sektor ")}{notification.sector.x} / {notification.sector.y} / {notification.sector.z}
+                {" · "}{t("Region")}: {notification.regionName}
                 {" · "}{t("Entdecker")}: {notification.discovererName ?? t("Unbekannt")}
               </p>
               <Link
