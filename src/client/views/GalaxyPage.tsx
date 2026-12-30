@@ -10,6 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 type Sector = {
   id: string;
@@ -48,6 +49,7 @@ const regionNames: Record<string, string> = {
 };
 export function GalaxyPage() {
   const { account, csrfToken } = useAuth();
+  const t = useTranslation();
   const [sector, setSector] = useState<Sector | null>(null);
   const [x, setX] = useState("0");
   const [y, setY] = useState("0");
@@ -92,10 +94,10 @@ export function GalaxyPage() {
       setSector(null);
       setError(
         cause instanceof ApiError && cause.status === 404
-          ? "Die Weltvorschau ist auf diesem Server nicht verfügbar."
+          ? t("Die Weltvorschau ist auf diesem Server nicht verfügbar.")
           : cause instanceof Error
             ? cause.message
-            : "Sektor konnte nicht geladen werden.",
+            : t("Sektor konnte nicht geladen werden."),
       );
     } finally {
       setLoading(false);
@@ -112,7 +114,7 @@ export function GalaxyPage() {
         (value) => !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000,
       )
     ) {
-      setError("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein.");
+      setError("{t("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein.")}");
       return;
     }
     await loadSector(coords);
@@ -164,11 +166,11 @@ export function GalaxyPage() {
       }
       setNotice(
         result.alreadyDiscovered
-          ? "Dieses System war bereits entdeckt."
-          : "System erfolgreich entdeckt.",
+          ? t("Dieses System war bereits entdeckt.")
+          : t("System erfolgreich entdeckt."),
       );
     } catch (cause) {
-      setDiscoveryError(cause instanceof Error ? cause.message : "Entdeckung fehlgeschlagen.");
+      setDiscoveryError(cause instanceof Error ? cause.message : t("Entdeckung fehlgeschlagen."));
     } finally {
       setDiscovering(false);
     }
@@ -190,8 +192,8 @@ export function GalaxyPage() {
     <div className="galaxy-page">
       <header className="galaxy-heading">
         <div>
-          <div className="eyebrow">GALAKTISCHE NAVIGATION</div>
-          <h1>Sternenkarte</h1>
+          <div className="eyebrow">{t("GALAKTISCHE NAVIGATION")}</div>
+          <h1>{t("Sternenkarte")}</h1>
           <p>
             Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen
             Generatorversion.
@@ -201,7 +203,7 @@ export function GalaxyPage() {
           {sector ? (
             <>
               {" "}
-              <span>{regionNames[sector.galacticRegion] ?? sector.galacticRegion}</span>
+              <span>{t(regionNames[sector.galacticRegion] ?? sector.galacticRegion)}</span>
               <span>{sector.systems.length} Systeme</span>
               <span>Generator v{sector.generatorVersion}</span>
             </>
@@ -264,7 +266,7 @@ export function GalaxyPage() {
       ) : (
         sector && (
           <div className="galaxy-workspace">
-            <section className="galaxy-map-wrap" aria-label="Interaktive Sternenkarte">
+            <section className="galaxy-map-wrap" aria-label=t("Interaktive Sternenkarte")>
               <div className="galaxy-map-toolbar">
                 <span>
                   Sektor {sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}
@@ -273,7 +275,7 @@ export function GalaxyPage() {
                   <button
                     type="button"
                     className="map-control"
-                    aria-label="Herauszoomen"
+                    aria-label={t("Herauszoomen")}
                     onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
                   >
                     −
@@ -282,7 +284,7 @@ export function GalaxyPage() {
                   <button
                     type="button"
                     className="map-control"
-                    aria-label="Hineinzoomen"
+                    aria-label={t("Hineinzoomen")}
                     onClick={() => setZoom((value) => Math.min(2.5, value + 0.25))}
                   >
                     +
@@ -303,7 +305,7 @@ export function GalaxyPage() {
                 className="galaxy-map"
                 viewBox="0 0 800 600"
                 role="group"
-                aria-label="Sternensysteme; mit Maus oder Finger verschieben"
+                aria-label={t("Sternensysteme; mit Maus oder Finger verschieben")}
                 onPointerDown={pointerDown}
                 onPointerMove={pointerMove}
                 onPointerUp={pointerUp}
@@ -406,19 +408,19 @@ export function GalaxyPage() {
               </svg>
               <div className="galaxy-map-legend">
                 <span>
-                  <i className="legend-dot red" /> Roter Zwerg
+                  <i className="legend-dot red" /> {t("Roter Zwerg")}
                 </span>
                 <span>
-                  <i className="legend-dot yellow" /> Gelber Stern
+                  <i className="legend-dot yellow" /> {t("Gelber Stern")}
                 </span>
                 <span>
-                  <i className="legend-dot blue" /> Blauer Stern
+                  <i className="legend-dot blue" /> {t("Blauer Stern")}
                 </span>
                 <span>
                   <i className="legend-dot giant" /> Riese
                 </span>
                 <span>
-                  <i className="legend-dot neutron" /> Neutronenstern
+                  <i className="legend-dot neutron" /> {t("Neutronenstern")}
                 </span>
                 <span>
                   <i className="legend-ring" /> Entdeckt
@@ -426,14 +428,14 @@ export function GalaxyPage() {
               </div>
             </section>
             {selected && (
-              <aside className="system-detail" aria-label="Systemdetails">
+              <aside className="system-detail" aria-label={t("Systemdetails")}>
                 <div className="detail-topline">
                   <span className="eyebrow">SYSTEMDETAILS</span>
                   <button
                     type="button"
                     className="map-control"
                     onClick={() => setSelectedId(null)}
-                    aria-label="Details schließen"
+                    aria-label={t("Details schließen")}
                   >
                     ×
                   </button>
@@ -453,7 +455,7 @@ export function GalaxyPage() {
                 <div className="system-stats">
                   <div>
                     <strong>{selected.planets.length}</strong>
-                    <span>Planeten</span>
+                    <span>{t("Planeten")}</span>
                   </div>
                   <div>
                     <strong>{selected.locations.length}</strong>
@@ -473,7 +475,7 @@ export function GalaxyPage() {
                     </li>
                   ))}
                 </ul>
-                <h3>Orte und Besonderheiten</h3>
+                <h3>{t("Orte und Besonderheiten")}</h3>
                 <ul className="system-list">
                   {selected.locations.map((location) => (
                     <li key={location.id}>{location.type}</li>
@@ -490,7 +492,7 @@ export function GalaxyPage() {
                       {discovery.firstDiscoverer ? " · Erstentdeckung" : ""}
                     </>
                   ) : (
-                    <>Noch keine öffentliche Entdeckung registriert.</>
+                    <>{t("Noch keine öffentliche Entdeckung registriert.")}</>
                   )}
                 </div>
                 {account ? (
@@ -500,10 +502,10 @@ export function GalaxyPage() {
                     onClick={() => void discover()}
                   >
                     {discovering
-                      ? "Entdeckung wird bestätigt …"
+                      ? t("Entdeckung wird bestätigt …")
                       : discovery
-                        ? "Bereits entdeckt"
-                        : "System entdecken"}
+                        ? t("Bereits entdeckt")
+                        : t("System entdecken")}
                   </button>
                 ) : (
                   <Link className="primary-link" to="/login">
