@@ -30,13 +30,11 @@ curl --fail --silent http://127.0.0.1:3000/health >/dev/null
 curl --fail --silent --output /tmp/spacetravel-install-setup.html http://127.0.0.1:3000/setup
 grep -q "SpaceTravel" /tmp/spacetravel-install-setup.html
 
-set -a
-# shellcheck disable=SC1091
-source "$INSTALL_DIR/.env"
-set +a
-gateway="$(docker network inspect -f '{{range .IPAM.Config}}{{.Gateway}}{{end}}' bridge)"
-curl --fail --silent --header "Authorization: Bearer $UPDATE_AGENT_TOKEN" \
-  "http://$gateway:8765/status" > /tmp/spacetravel-update-agent-status.json
-grep -q '"status":"idle"' /tmp/spacetravel-update-agent-status.json
+if ! docker compose exec -T app node -e 'fetch(process.env.UPDATE_AGENT_URL + "/status", { headers: { Authorization: "Bearer " + process.env.UPDATE_AGENT_TOKEN } }).then(async response => { const state = await response.json(); if (!response.ok || state.status !== "idle") process.exit(1); }).catch(() => process.exit(1));'; then
+  systemctl status --no-pager --full spacetravel-update-agent.service || true
+  journalctl -u spacetravel-update-agent.service --no-pager -n 50 || true
+  docker compose logs --no-color app || true
+  exit 1
+fi
 
 echo "Ubuntu installer, systemd update agent, Docker stack, and setup wizard smoke test passed."
