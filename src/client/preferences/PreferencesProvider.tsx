@@ -178,6 +178,8 @@ const messages = {
 } as const;
 const englishOverrides: Record<string, string> = {
   "KOMMANDOZENTRALE": "COMMAND CENTER",
+  "Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.": "The event feed connects galactic discoveries with their region and sector coordinates.",
+  "Region": "Region",
   "Benachrichtigungen": "Notifications",
   "Ungelesene Ereignisse: ": "Unread events: ",
   "Du bist auf dem neuesten Stand.": "You are all caught up.",
