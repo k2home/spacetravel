@@ -18,6 +18,7 @@ import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
 import type { ContactAction, SocialService } from "../social/service.js";
+import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
@@ -69,6 +70,25 @@ function publicSystemContents(system: StarSystem, charted: boolean) {
       : [],
     locations: charted ? system.locations.map(({ id, type }) => ({ id, type })) : [],
   };
+}
+
+function stringList(value: unknown, name: string, limit: number): string[] {
+  if (!Array.isArray(value) || value.length > limit) {
+    throw new AppError(`Invalid ${name}`, 400, "VALIDATION_FAILED");
+  }
+  return value.map((entry) => stringField(entry, name, 64));
+}
+
+function booleanField(value: unknown, name: string): boolean {
+  if (typeof value !== "boolean") {
+    throw new AppError(`Invalid ${name}`, 400, "VALIDATION_FAILED");
+  }
+  return value;
+}
+
+/** Unlike `stringField` this accepts an empty text. */
+function optionalText(value: unknown, name: string, limit: number): string {
+  return value === "" ? "" : stringField(value, name, limit);
 }
 
 function quantityField(value: unknown): number {
@@ -177,6 +197,7 @@ export function registerAccountRoutes(
     combat?: CombatService;
     exploration?: ExplorationService;
     social?: SocialService;
+    crews?: CrewService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1126,13 +1147,6 @@ export function registerAccountRoutes(
 
   if (options.social) {
     const social = options.social;
-    const uuidField = (value: unknown, name: string) => {
-      const id = stringField(value, name, 36).toLowerCase();
-      if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) {
-        throw new AppError(`Invalid ${name}`, 400, "VALIDATION_FAILED");
-      }
-      return id;
-    };
     const actions: readonly string[] = ["request", "accept", "remove", "block", "unblock"];
     const lookupRateLimit = rateLimit({ capacity: 20, refillPerSecond: 0.5 });
     router.add(
@@ -1148,8 +1162,13 @@ export function registerAccountRoutes(
       "/api/social/player",
       async ({ request, response }) => {
         const query = new URL(request.url ?? "/", "http://localhost").searchParams;
-        const name = stringField(query.get("name"), "name", 64);
-        send(response, 200, { player: await social.find(name) });
+        const id = query.get("id");
+        const player = await social.find(
+          id === null
+            ? { name: stringField(query.get("name"), "name", 64) }
+            : { id: uuidField(id, "id") },
+        );
+        send(response, 200, { player });
       },
       [authenticated, lookupRateLimit],
     );
@@ -1204,7 +1223,9 @@ export function registerAccountRoutes(
         const messages =
           partner === null
             ? await social.globalMessages()
-            : await social.conversation(principal!.subject, uuidField(partner, "with"));
+            : partner === "crew"
+              ? await social.crewMessages(principal!.subject)
+              : await social.conversation(principal!.subject, uuidField(partner, "with"));
         send(response, 200, { messages });
       },
       [authenticated],
@@ -1217,7 +1238,9 @@ export function registerAccountRoutes(
           context,
           objectSchema((value) => ({
             id: uuidField(value.id, "id"),
-            recipientId: value.to === undefined ? null : uuidField(value.to, "to"),
+            recipientId:
+              value.to === undefined || value.to === "crew" ? null : uuidField(value.to, "to"),
+            toCrew: value.to === "crew",
             text: stringField(value.text, "text", 500),
           })),
         );
@@ -1238,6 +1261,154 @@ export function registerAccountRoutes(
         send(context.response, 200, { status: "removed" });
       },
       [authenticated, requirePermission("chat:moderate")],
+    );
+  }
+
+  if (options.crews) {
+    const crews = options.crews;
+    router.add(
+      "GET",
+      "/api/crew",
+      async ({ response, principal }) => {
+        send(response, 200, await crews.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/crews",
+      async ({ request, response }) => {
+        const search = new URL(request.url ?? "/", "http://localhost").searchParams.get("name");
+        send(response, 200, { crews: await crews.directory((search ?? "").slice(0, 32)) });
+      },
+      [authenticated],
+    );
+    /** Every action answers with the new state of the crew page. */
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/crew/" + name,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          await run(playerId, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, await crews.overview(playerId));
+        },
+        [authenticated],
+      );
+    const playerIn = (value: Record<string, unknown>) => uuidField(value.playerId, "playerId");
+    const crewIn = (value: Record<string, unknown>) => uuidField(value.crewId, "crewId");
+    const idIn = (value: Record<string, unknown>) => uuidField(value.id, "id");
+    const booking = (value: Record<string, unknown>) => ({
+      id: idIn(value),
+      amount: stringField(value.amountMinorUnits, "amountMinorUnits", 15),
+    });
+    action(
+      "found",
+      (value) => ({
+        name: stringField(value.name, "name", 64),
+        emblem: stringField(value.emblem, "emblem", 32),
+      }),
+      (playerId, input) => crews.found(playerId, input),
+    );
+    action(
+      "edit",
+      (value) => ({
+        ...(value.name === undefined ? {} : { name: stringField(value.name, "name", 64) }),
+        ...(value.emblem === undefined ? {} : { emblem: stringField(value.emblem, "emblem", 32) }),
+        ...(value.description === undefined
+          ? {}
+          : { description: optionalText(value.description, "description", 1000) }),
+      }),
+      (playerId, input) => crews.edit(playerId, input),
+    );
+    action("invite", playerIn, (playerId, target) => crews.invite(playerId, target));
+    action("reject", playerIn, (playerId, target) => crews.rejectRequest(playerId, target));
+    action("lead", playerIn, (playerId, target) => crews.appointLeader(playerId, target));
+    action("apply", crewIn, (playerId, crewId) => crews.apply(playerId, crewId));
+    action("decline", crewIn, (playerId, crewId) => crews.withdrawRequest(playerId, crewId));
+    action(
+      "exclude",
+      (value) => ({ target: playerIn(value), reason: stringField(value.reason, "reason", 300) }),
+      (playerId, input) => crews.exclude(playerId, input.target, input.reason),
+    );
+    action(
+      "appeal",
+      (value) => ({ id: idIn(value), appeal: stringField(value.appeal, "appeal", 500) }),
+      (playerId, input) => crews.appeal(playerId, input.id, input.appeal),
+    );
+    action(
+      "decide",
+      (value) => ({ id: idIn(value), accept: booleanField(value.accept, "accept") }),
+      (playerId, input) => crews.decideAppeal(playerId, input.id, input.accept),
+    );
+    action(
+      "leave",
+      () => null,
+      (playerId) => crews.leave(playerId),
+    );
+    action(
+      "assign",
+      (value) => ({
+        target: playerIn(value),
+        rankId: uuidField(value.rankId, "rankId"),
+        roleIds: stringList(value.roleIds, "roleIds", 20).map((id) => uuidField(id, "roleIds")),
+      }),
+      (playerId, input) => crews.assign(playerId, input.target, input.rankId, input.roleIds),
+    );
+    action(
+      "position",
+      (value) => {
+        if (value.kind !== "rank" && value.kind !== "role") {
+          throw new AppError("Invalid kind", 400, "VALIDATION_FAILED");
+        }
+        return {
+          kind: value.kind as "rank" | "role",
+          id: value.id === undefined ? null : idIn(value),
+          position: {
+            name: stringField(value.name, "name", 32),
+            rights: stringList(value.rights, "rights", 20),
+            dailyLimitMinorUnits: stringField(
+              value.dailyLimitMinorUnits,
+              "dailyLimitMinorUnits",
+              15,
+            ),
+            share: Number(value.share),
+          },
+        };
+      },
+      (playerId, input) => crews.savePosition(playerId, input.kind, input.id, input.position),
+    );
+    action("raise", idIn, (playerId, id) => crews.raiseRank(playerId, id));
+    action("remove-position", idIn, (playerId, id) => crews.deletePosition(playerId, id));
+    action(
+      "status",
+      (value) => optionalText(value.status, "status", 80),
+      (playerId, status) => crews.setStatus(playerId, status),
+    );
+    action(
+      "announce",
+      (value) => stringField(value.message, "message", 500),
+      (playerId, message) => crews.announce(playerId, message),
+    );
+    action(
+      "pin",
+      (value) => ({ id: idIn(value), pinned: booleanField(value.pinned, "pinned") }),
+      (playerId, input) => crews.pin(playerId, input.id, input.pinned),
+    );
+    action("deposit", booking, (playerId, input) =>
+      crews.deposit(playerId, input.id, input.amount),
+    );
+    action("withdraw", booking, (playerId, input) =>
+      crews.withdraw(playerId, input.id, input.amount),
+    );
+    action(
+      "dissolve",
+      (value) => stringField(value.name, "name", 64),
+      (playerId, name) => crews.dissolve(playerId, name),
     );
   }
 

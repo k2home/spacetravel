@@ -3,6 +3,7 @@ import { AppShell } from "./shell/AppShell.js";
 import { AccountPage } from "./views/AccountPage.js";
 import { CodexPage } from "./views/CodexPage.js";
 import { EventsPage } from "./views/EventsPage.js";
+import { CrewPage } from "./views/CrewPage.js";
 import { DashboardPage } from "./views/DashboardPage.js";
 import { FactionsPage } from "./views/FactionsPage.js";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.js";
@@ -41,15 +42,7 @@ export const appRoutes: RouteObject[] = [
       { path: "social", element: <SocialPage /> },
       { path: "logbook", element: <LogbookPage /> },
       { path: "missions", element: <MissionsPage /> },
-      {
-        path: "crew",
-        element: (
-          <SectionPage
-            title="Crew und Kommunikation"
-            description="Crew-Verwaltung und soziale Funktionen."
-          />
-        ),
-      },
+      { path: "crew", element: <CrewPage /> },
       {
         path: "stations",
         element: (

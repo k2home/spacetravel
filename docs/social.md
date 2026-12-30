@@ -17,6 +17,7 @@ Alle Regeln und vorläufigen Werte stehen in `src/server/social/service.ts`.
 | Nachricht | Lebensdauer |
 | --- | --- |
 | Globaler Chat | 1 Stunde |
+| Crew-Chat | 24 Stunden, angeheftet bis zum Lösen |
 | Privat, ungelesen | 7 Tage |
 | Privat, gelesen | 24 Stunden ab dem Lesen |
 
@@ -38,14 +39,13 @@ Audit-Protokoll ohne den Text festgehalten wird. Für private Nachrichten gibt e
 | Aufruf | Zweck |
 | --- | --- |
 | `GET /api/social` | Profil, Freunde, Anfragen, Unterhaltungen |
-| `GET /api/social/player?name=` | Spieler suchen |
+| `GET /api/social/player?name=` | Spieler suchen, mit `id` statt `name` ein bekannter Spieler |
 | `POST /api/social/profile` | Avatar und Sichtbarkeit |
 | `POST /api/social/contacts` | anfragen, annehmen, entfernen, blockieren, freigeben |
-| `GET /api/social/messages?with=` | Unterhaltung, ohne `with` der globale Chat |
+| `GET /api/social/messages?with=` | Unterhaltung, `crew` für den Crew-Chat, ohne `with` der globale Chat |
 | `POST /api/social/messages` | Nachricht senden |
 | `POST /api/admin/chat/remove` | globale Nachricht entfernen (Administratoren) |
 
 ## Noch nicht enthalten
 
 - Echtzeitübermittlung über WebSocket; der Client fragt alle fünf Sekunden nach.
-- Crew-Chat, Mitgliederstatus und Statusnachrichten.

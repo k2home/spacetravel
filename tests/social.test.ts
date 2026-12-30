@@ -155,10 +155,10 @@ describe.skipIf(!databaseUrl)("social functions", () => {
     // Nothing tells the blocked player about it in advance.
     expect((await social.overview(anna.id)).blocked).toEqual([]);
     for (const attempt of [
-      send(anna.id, ben.id, "Hallo"),
-      social.contact(anna.id, ben.id, "request"),
+      () => send(anna.id, ben.id, "Hallo"),
+      () => social.contact(anna.id, ben.id, "request"),
     ]) {
-      await expect(attempt).rejects.toMatchObject({ code: "CONTACT_REFUSED" });
+      await expect(attempt()).rejects.toMatchObject({ code: "CONTACT_REFUSED" });
     }
     await expect(send(ben.id, anna.id, "Hallo")).rejects.toMatchObject({ code: "PLAYER_BLOCKED" });
     await social.contact(ben.id, anna.id, "unblock");
@@ -236,6 +236,9 @@ describe.skipIf(!databaseUrl)("social functions", () => {
     });
     expect((await a.get("/api/social/player?name=" + ben.name.slice(0, -1))).status).toBe(404);
     expect((await a.get("/api/social/messages?with=invalid")).status).toBe(400);
+    expect(await (await a.get("/api/social/player?id=" + ben.id)).json()).toMatchObject({
+      player: { name: ben.name },
+    });
 
     await a.post("/api/social/contacts", { playerId: ben.id, action: "request" });
     await b.post("/api/social/contacts", { playerId: anna.id, action: "accept" });

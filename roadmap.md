@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] **Überarbeiten:** Globaler Chat und private Nachrichten sind umgesetzt; Crews fehlen noch.
+- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse und Auflösung sind umgesetzt; gemeinsame Lager, Schiffe, Basen und Projekte fehlen noch.
 - [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
@@ -884,7 +884,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen. **Überarbeiten:** Missions- und Fraktionsansicht sind umgesetzt; das Logbuch fehlt.
 ### 16.9 Crews, Kommunikation und soziale Funktionen
 
-- [ ] **Überarbeiten:** Globaler Chat, private Nachrichten und Freundesliste sind umgesetzt; die Crew-Oberfläche fehlt noch.
+- [x] Crew-, Chat- und Nachrichtenoberflächen erstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Eigene Stationen, Basen und Außenposten werden in einer zentralen Verwaltungsübersicht als kompakte Liste mit Standort, Typ, Zustand und wichtigsten Betriebsdaten dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Verwaltungsübersicht trennt eigene Standorte von fremden bzw. öffentlichen Stationen und erlaubt die Auswahl eines Standorts für seine Detailverwaltung.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Detailverwaltung eines Standorts wird neben der aktuellen Spielansicht geöffnet und nach Bereichen wie Übersicht, Lager, Gebäude/Module, Produktion, Personal, Handel und Verteidigung gegliedert, soweit diese Funktionen am Standort vorhanden sind.
@@ -1110,27 +1110,27 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ein Crew-Mitglied kann beliebig viele zusätzliche Rollen gleichzeitig besitzen.
 - **Beschlossen:** Zusätzliche Rollen bleiben unbegrenzt bestehen, bis sie ausdrücklich geändert oder entzogen werden; ein automatischer zeitlicher Ablauf ist nicht vorgesehen.
 - **Beschlossen:** Die vollständigen Zuständigkeiten und Rollen aller Crew-Mitglieder sind für sämtliche Crew-Mitglieder sichtbar.
-- [ ] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
-- [ ] Crew-Namensänderungen ausschließlich der Crew-Leitung ermöglichen.
-- [ ] Crew-Logos/Wappen aus einer festen Auswahl vorgefertigter Symbole auswählbar machen.
-- [ ] Öffentliche Crew-Beschreibungen bereitstellen und ihre Bearbeitung anhand individueller Berechtigungen autorisieren.
+- [x] Crew-/Gildensystem mit Erstellung und Verwaltung implementieren.
+- [x] Crew-Namensänderungen ausschließlich der Crew-Leitung ermöglichen.
+- [x] Crew-Logos/Wappen aus einer festen Auswahl vorgefertigter Symbole auswählbar machen.
+- [x] Öffentliche Crew-Beschreibungen bereitstellen und ihre Bearbeitung anhand individueller Berechtigungen autorisieren.
 - Nicht vorgesehen: Crew-Archivierung als separater Zustand zwischen aktivem Betrieb und vollständiger Auflösung.
 - [ ] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
 - [ ] Crew-Schiffe als gemeinschaftlich verfügbaren Bestand verwalten; keine dauerhafte persönliche Zuweisung voraussetzen.
 - [ ] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
 - [ ] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
-- [ ] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
-- [ ] Einzelne Crew-Berechtigungen je Funktion (u. a. Schiffe, Lager, Geld, Gebäude, Forschung und Personal) konfigurierbar machen.
-- [ ] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
-- [ ] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
-- [ ] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
-- [ ] Zusätzliche Rollen bis zu einer ausdrücklichen Änderung oder einem Entzug dauerhaft bestehen lassen.
-- [ ] Vollständige Rollen und Zuständigkeiten für alle Crew-Mitglieder sichtbar darstellen.
+- [x] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
+- [ ] **Überarbeiten:** Einzelrechte für Personal, Kasse, Mitteilungen und Protokolle sind umgesetzt; Rechte für Schiffe, Lager, Gebäude und Forschung folgen mit diesen Funktionen.
+- [x] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
+- [x] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
+- [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
+- [x] Zusätzliche Rollen bis zu einer ausdrücklichen Änderung oder einem Entzug dauerhaft bestehen lassen.
+- [x] Vollständige Rollen und Zuständigkeiten für alle Crew-Mitglieder sichtbar darstellen.
 - [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln.
-- [ ] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
-- [ ] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
-- [ ] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
+- [x] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
+- [x] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
+- [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
 - [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
@@ -1158,10 +1158,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Verwaltung gemeinsamer Handelsbestände und Handelsangebote anhand individueller Berechtigungen autorisieren.
 - [ ] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
-- [ ] Veröffentlichung offizieller Crew-Ankündigungen anhand individueller Berechtigungen autorisieren.
-- [ ] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
+- [x] Veröffentlichung offizieller Crew-Ankündigungen anhand individueller Berechtigungen autorisieren.
+- [x] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
 - [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
-- [ ] Wichtige organisatorische Entscheidungen automatisch in einem für alle Crew-Mitglieder sichtbaren Entscheidungsprotokoll dokumentieren.
+- [ ] **Überarbeiten:** Aufnahmen, Austritte, Ausschlüsse, Leitungswechsel, Ränge und Mitteilungen stehen im Entscheidungsprotokoll; weitere Entscheidungen folgen mit den jeweiligen Funktionen.
 - [ ] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
 - [ ] Start gemeinsamer Crew-Expeditionen und Flotteneinsätze anhand individueller Berechtigungen autorisieren.
 - [ ] Teilnahme an gemeinsamen Crew-Einsätzen anhand von Rolle und Verfügbarkeit automatisch berücksichtigen und zugleich einen freiwilligen offenen Beitritt ermöglichen.
@@ -1182,57 +1182,57 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
-- [ ] Crew-Mitglieder und Einladungen verwalten.
-- [ ] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
-- [ ] Crew-Aufnahmen ohne zusätzliche, von der Crew festgelegte Zulassungsbedingungen ermöglichen.
-- [ ] Bewerbern ermöglichen, Crew-Mitglieder vor der Aufnahme über private Nachrichten zu kontaktieren.
-- [ ] Abgelehnte Bewerbungen unmittelbar nach der Entscheidung löschen.
-- [ ] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen; deren Entscheidung ist endgültig.
+- [x] Crew-Mitglieder und Einladungen verwalten.
+- [x] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
+- [x] Crew-Aufnahmen ohne zusätzliche, von der Crew festgelegte Zulassungsbedingungen ermöglichen.
+- [x] Bewerbern ermöglichen, Crew-Mitglieder vor der Aufnahme über private Nachrichten zu kontaktieren.
+- [x] Abgelehnte Bewerbungen unmittelbar nach der Entscheidung löschen.
+- [x] Ein einmaliges Einspruchsverfahren für ausgeschlossene Mitglieder bei der Crew-Leitung bereitstellen; deren Entscheidung ist endgültig.
 - Nicht vorgesehen: Neutrale oder externe Überprüfung von Crew-Ausschlüssen.
 - Nicht vorgesehen: Veto- oder Blockademechanismen gegen Entscheidungen der Crew-Leitung innerhalb ihrer Berechtigungen.
 - Nicht vorgesehen: Zusätzliche Freigabe-, Mehr-Augen- oder Sonderlimits für Crew-Kassenausgaben über die bestehenden individuellen Berechtigungen und Limits hinaus.
 - Nicht vorgesehen: Gesondertes Meldesystem für interne Crew-Konflikte oder Missbrauch.
 - Nicht vorgesehen: Besonderes Verfahren zur vorübergehenden Sperrung von Crew-Leitungsrechten; es gelten die regulären Nachfolgeregeln.
-- [ ] Freiwilligen Crew-Austritt durch eine einfache Bestätigung auslösen und Crew-Zugriffe danach sofort entziehen.
+- [x] Freiwilligen Crew-Austritt durch eine einfache Bestätigung auslösen und Crew-Zugriffe danach sofort entziehen.
 - [ ] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen; private Handelsgeschäfte und persönliche Aufträge unverändert fortführen.
 - [ ] Persönliche Vermögenswerte an Crew-Standorten beim Austritt/Ausschluss automatisch und sicher in persönliche Lager übertragen.
-- [ ] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen, ohne verpflichtende vorherige Anhörung.
-- [ ] Ausgeschlossene Mitglieder stets über den konkreten Ausschlussgrund informieren.
-- [ ] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
+- [x] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen, ohne verpflichtende vorherige Anhörung.
+- [x] Ausgeschlossene Mitglieder stets über den konkreten Ausschlussgrund informieren.
+- [x] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
 - [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
 - [ ] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
 - [ ] Lagerberechtigungen getrennt für Lagerplätze, Kapazität und Warenverwaltung abbilden.
 - [ ] Ein kleines, global erreichbares Crew-Lager mit begrenzter, erweiterbarer Kapazität implementieren.
 - [ ] Zusätzliche standortgebundene Crew-Lager in eigenen Basen und Stationen errichtbar machen und in das gemeinsame Crew-Lagersystem integrieren.
 - [ ] Lagerbestände für alle Crew-Mitglieder sichtbar machen; Lagerbewegungen nur für entsprechend Berechtigte anzeigen.
-- [ ] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
-- [ ] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
-- [ ] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
-- [ ] Freiwillige Abgabe der Leitungsposition nur zusammen mit einer Nachfolgebestimmung zulassen.
+- [x] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
+- [x] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
+- [x] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
+- [x] Freiwillige Abgabe der Leitungsposition nur zusammen mit einer Nachfolgebestimmung zulassen.
 - [ ] Zeitlich begrenzte Stellvertretungen mit erweiterten, konfigurierbaren Leitungsrechten unterstützen.
-- [ ] Bei dauerhafter Nichtverfügbarkeit der Leitung die Übergabe an einen zuvor bestimmten Stellvertreter ermöglichen.
+- [ ] **Überarbeiten:** Bei dauerhaft deaktiviertem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. Eine Regel für gelöschte Konten fehlt noch, da es keine Kontolöschung gibt.
 - [ ] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
-- [ ] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
+- [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
 - [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
-- [ ] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
+- [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
 - [ ] Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte verkaufen und den Erlös verteilen.
 - [ ] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
 - [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
 - [ ] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
-- [ ] Ehemaligen Crew-Mitgliedern das vollständige abschließende Abwicklungsprotokoll zugänglich machen.
-- [ ] Persönliche Beitragsübersichten ohne individuelle Leistungsbewertung gemeinsamer Crew-Ergebnisse bereitstellen.
-- [ ] Finanzielle Beiträge und Einzahlungen pro Mitglied erfassen und in der persönlichen Beitragsübersicht darstellen; keine individuelle Auswertung anderer Tätigkeitsbereiche vornehmen.
+- [x] Ehemaligen Crew-Mitgliedern das vollständige abschließende Abwicklungsprotokoll zugänglich machen.
+- [x] Persönliche Beitragsübersichten ohne individuelle Leistungsbewertung gemeinsamer Crew-Ergebnisse bereitstellen.
+- [x] Finanzielle Beiträge und Einzahlungen pro Mitglied erfassen und in der persönlichen Beitragsübersicht darstellen; keine individuelle Auswertung anderer Tätigkeitsbereiche vornehmen.
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
-- [ ] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
-- [ ] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
+- [x] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
+- [x] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
 - [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren.
-- [ ] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
-- [ ] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
-- [ ] Protokolleinträge technisch unveränderlich und unlöschbar speichern.
+- [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
+- [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
+- [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
 - [ ] Hinweise auf protokollierte Aktionen ausschließlich in der zentralen Ereignisübersicht darstellen und keine zusätzlichen Einzelbenachrichtigungen auslösen.
 - [x] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
-- [ ] Crew-Chat implementieren.
+- [x] Crew-Chat implementieren.
 - Nicht vorgesehen: Ein zusätzlicher dauerhafter Mitteilungsbereich neben Crew-Chat und Entscheidungsprotokoll.
 - Nicht vorgesehen: Lesebestätigungen oder Kenntnisnahmebestätigungen für offizielle Crew-Mitteilungen.
 - Nicht vorgesehen: Kategorien für Crew-Mitteilungen.
@@ -1251,7 +1251,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Kurze technische Aufbewahrungsdauer und administrative Zuständigkeit für den globalen Chat dokumentieren.
 - [ ] **Überarbeiten:** Nachrichten erscheinen durch regelmäßiges Abrufen nach höchstens fünf Sekunden. Die Echtzeitübermittlung über WebSocket mit Wiederverbindung und Zustellstatus fehlt noch.
 - [x] Nachrichteninhalte sicher rendern und XSS verhindern.
-- [ ] **Überarbeiten:** Freundschaftsanfragen, Zusagen und neue private Nachrichten erzeugen Benachrichtigungen; Crew-Ereignisse folgen mit den Crews.
+- [ ] **Überarbeiten:** Freundschaftsanfragen, Zusagen und neue private Nachrichten sowie Einladung, Aufnahme, Ausschluss, Leitungswechsel und Auflösung einer Crew erzeugen Benachrichtigungen; Crew-Termine folgen mit dem Kalender.
 - [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
 - [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
 - [ ] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Crews:** Spieler gründen kostenlos Crews, laden ein oder bewerben sich. Frei benennbare Ränge und Rollen bündeln Einzelrechte, die Kasse kennt persönliche Tageslimits, und jede Crew hat einen Chat, ein Protokoll und Mitteilungen. Ausschlüsse nennen einen Grund und erlauben einen Einspruch. Bei der Auflösung wird die Kasse nach Ranganteilen verteilt. Vorläufig gehört jeder Spieler höchstens einer Crew an. Lager, Schiffe, Kalender, Aufgaben und Abstimmungen bleiben offen.
 - **2026-12-30 – Chat, private Nachrichten und Freunde:** Spieler schreiben im globalen Chat und privat, schließen Freundschaften mit beidseitiger Zustimmung, blockieren andere und wählen einen Avatar. Der Online-Status lässt sich verbergen. Nachrichten verfallen automatisch, Administratoren entfernen nur Nachrichten aus dem globalen Chat. Fristen und Grenzen sind vorläufig; WebSocket-Übermittlung und Crews bleiben offen.
 - **2026-12-30 – Erkundung vor Ort:** Systeme werden von einem Schiff vor Ort gescannt. Ein Tiefenscanner zeigt zusätzlich Anomalien und Rohstoffvorkommen. Gefundene Orte bringen jedem Spieler einmalig Gegenstände oder Ruf, Stationen kaufen die Daten, und ein Logbuch sammelt die eigenen Scans. Unbewohnte Systeme zeigen bis zur ersten Entdeckung nur Grobdaten. Entdeckungen aus der Ferne entfallen. Alle Werte sind vorläufig; Sonden, Teilen von Daten und einzigartige Entdeckungen bleiben offen.
 - **2026-12-30 – Kampf und Piraten:** Piraten halten reisende Schiffe je nach Gefahr am Ziel, Strecke und Fracht an. Der Spieler entscheidet rundenweise über Angriff, Zielwahl, Schilde, Rückzug oder Frachtabgabe oder überlässt den Kampf dem Schiff. Hinzu kommen drei Waffen, Schäden, Reparaturen und die Bergung besiegter Schiffe. Alle Werte sind vorläufig; vollständiger Schiffsverlust, Frachtbergung und NPC-Militär bleiben offen.

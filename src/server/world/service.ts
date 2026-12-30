@@ -39,7 +39,16 @@ interface NotificationBase {
   readonly occurredAt: string;
   readonly read: boolean;
 }
-export type NotificationView = SocialNotificationView | WorldNotificationView;
+export interface CrewNotificationView {
+  readonly id: number;
+  readonly occurredAt: string;
+  readonly read: boolean;
+  readonly type:
+    "crew.invited" | "crew.joined" | "crew.excluded" | "crew.leader" | "crew.dissolved";
+  readonly crewName: string;
+}
+export type NotificationView =
+  SocialNotificationView | CrewNotificationView | WorldNotificationView;
 type WorldNotificationView = NotificationBase &
   (
     | {
@@ -413,6 +422,17 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     // Written by SocialService.
     const { playerId, playerName } = row.payload as { playerId: string; playerName: string };
     return { ...base, type: row.event_type, playerId, playerName };
+  }
+  if (
+    row.event_type === "crew.invited" ||
+    row.event_type === "crew.joined" ||
+    row.event_type === "crew.excluded" ||
+    row.event_type === "crew.leader" ||
+    row.event_type === "crew.dissolved"
+  ) {
+    // Written by CrewService.
+    const { crewName } = row.payload as { crewName: string };
+    return { ...base, type: row.event_type, crewName };
   }
   if (
     row.event_type === "encounter.started" ||
