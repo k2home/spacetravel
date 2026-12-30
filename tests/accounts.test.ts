@@ -264,6 +264,26 @@ integration("Phase 4 account and session flows", () => {
     );
     expect(invalidBulkDiscoveries.status).toBe(400);
 
+    const recentEventsResponse = await fetch(baseUrl + "/api/world/events/recent?limit=10");
+    expect(recentEventsResponse.status).toBe(200);
+    const recentEvents = (await recentEventsResponse.json()) as {
+      events: Array<{
+        systemId: string;
+        systemName: string;
+        sector: { x: number; y: number; z: number };
+        discovererName: string | null;
+      }>;
+    };
+    const targetEvent = recentEvents.events.find((event) => event.systemId === targetSystem.id);
+    expect(targetEvent).toMatchObject({
+      systemId: targetSystem.id,
+      systemName: targetSystem.name,
+      sector: { x: sectorCoordinates.x, y: sectorCoordinates.y, z: sectorCoordinates.z },
+      discovererName: expect.any(String),
+    });
+    const invalidEventLimit = await fetch(baseUrl + "/api/world/events/recent?limit=0");
+    expect(invalidEventLimit.status).toBe(400);
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
