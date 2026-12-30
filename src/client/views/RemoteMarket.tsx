@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { useApiResource } from "../api/useApiResource.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
-import { formatMoney, type Market, type Offer } from "./marketModel.js";
+import { formatMoney, type Market, type Offer, type Region } from "./marketModel.js";
+import { RegionGoods, RegionState } from "./RegionalMarket.js";
 
 type View = {
   currency: Market["currency"];
@@ -10,7 +11,7 @@ type View = {
   distance: number | null;
   stations: Array<{
     name: string;
-    purchasePrices: Record<string, string>;
+    region: Region | null;
     offers: Offer[];
     requests: Offer[];
   }>;
@@ -76,15 +77,13 @@ export function RemoteMarket({ query }: { query: URLSearchParams }) {
           {data.stations.map((station) => (
             <article className="market-station" key={station.name}>
               <h2>{station.name}</h2>
-              <h3>{t("Ankaufspreise der Station")}</h3>
-              <ul className="market-prices">
-                {Object.entries(station.purchasePrices).map(([itemId, price]) => (
-                  <li key={itemId}>
-                    <span>{t(data.items.find((item) => item.id === itemId)?.name ?? itemId)}</span>
-                    <strong>{money(price)}</strong>
-                  </li>
-                ))}
-              </ul>
+              {station.region ? (
+                <>
+                  <h3>{t("Regionaler Markt")}</h3>
+                  <RegionState region={station.region} />
+                  <RegionGoods region={station.region} items={data.items} money={money} />
+                </>
+              ) : null}
               <h3>{t("Angebote von Spielern")}</h3>
               {offers(station.offers, t("Zurzeit gibt es hier keine Angebote."))}
               <h3>{t("Kaufgesuche von Spielern")}</h3>

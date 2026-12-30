@@ -550,6 +550,25 @@ export const shipTrips = pgTable("ship_trips", {
   halted: boolean("halted").notNull().default(false),
 });
 
+export const economyClock = pgTable("economy_clock", {
+  id: integer("id").primaryKey(),
+  lastTick: bigint("last_tick", { mode: "number" }).notNull(),
+});
+
+export const marketRegions = pgTable(
+  "market_regions",
+  {
+    sectorX: integer("sector_x").notNull(),
+    sectorY: integer("sector_y").notNull(),
+    sectorZ: integer("sector_z").notNull(),
+    stocks: jsonb("stocks").notNull(),
+    crises: jsonb("crises").notNull(),
+    shipments: jsonb("shipments").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sectorX, table.sectorY, table.sectorZ] })],
+);
+
 export const stationStorages = pgTable("station_storages", {
   containerId: uuid("container_id")
     .primaryKey()
@@ -1077,6 +1096,8 @@ export const schema = {
   shipTrips,
   tripEvents,
   stationStorages,
+  economyClock,
+  marketRegions,
   directTrades,
   resourceDeposits,
   miningOperations,

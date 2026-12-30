@@ -46,6 +46,7 @@ Anlegen eine NPC-Handelsstation. Das zählt nicht als Entdeckung des Systems.
 | --- | --- |
 | `GET /api/market` | Guthaben, erreichbare Stationen mit Preisen und Angeboten, eigene Angebote |
 | `POST /api/market/station-sale` | Ware an die NPC-Station verkaufen |
+| `POST /api/market/station-purchase` | Ware bei der NPC-Station kaufen |
 | `POST /api/market/offers` | Ware anderen Spielern zum eigenen Preis anbieten |
 | `POST /api/market/purchase` | Angebot ganz oder teilweise kaufen |
 | `POST /api/market/offers/cancel` | Angebot vor Ort zurückziehen |
@@ -109,10 +110,9 @@ Startguthaben (1.000 Credits), Ankaufspreise und Preisspanne je Station stehen z
 `tradeConfig`, Lagergröße und Lagerpreise in `stationStorageConfig`, die Grenzen des Direkthandels in
 `directTradeConfig`. Sie sind keine Entscheidung aus Abschnitt 23 der Roadmap und dort weiterhin offen.
 Das Geld stammt aus einem Treasury-Konto mit fester Geldmenge. Jede Auszahlung ist eine doppelte
-Buchung, sodass die Gesamtmenge konstant bleibt. Stationen kaufen unbegrenzt zu festen Preisen.
+Buchung, sodass die Gesamtmenge konstant bleibt. Preise und Vorräte der
+Stationen beschreibt [Regionale Wirtschaft](regional-economy.md).
 
 ## Noch nicht enthalten
 
-- Dynamische Preise und Preisempfehlungen aus regionaler Nachfrage und Konkurrenz.
-- Verkauf von Waren durch NPC-Stationen, Fraktionsmärkte und Marktproduktion.
 - Shops und Stationslager für Crews.

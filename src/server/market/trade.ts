@@ -1,13 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import {
-  adjustedPay,
-  controllingFaction,
-  standing,
-  type ReputationLevel,
-} from "../factions/factions.js";
+import { controllingFaction, standing, type ReputationLevel } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { MoneyService } from "../economy/service.js";
+import type { RegionService } from "../economy/regions.js";
+import { goods, targetStock } from "../economy/simulation.js";
+import { marketPrice } from "../../shared/pricing.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService, PlayerStorageView } from "../inventory/storage.js";
@@ -17,6 +15,15 @@ import type { StationService, StationView } from "../stations/service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { distanceBetween, toLocation } from "../navigation/space.js";
 import type { SectorCoordinates } from "../world/generator.js";
+import {
+  purchaseBase,
+  purchasePrices,
+  regionView,
+  reserve,
+  saleBase,
+  suggestPrices,
+  type RegionView,
+} from "./advice.js";
 import type { MarketFee, MarketOfferView, MarketService } from "./service.js";
 import {
   stationStorageConfig,
@@ -34,16 +41,16 @@ export const tradeConfig = {
   /** Total money supply. It is held by the treasury and enters the game from there. */
   treasuryId: "galactic-treasury",
   treasuryBalance: "1000000000000000",
-  /** Average price that stations pay per unit. */
-  stationPrices: {
-    "resource.iron-ore": 200,
-    "resource.titanium-ore": 700,
-    "resource.water-ice": 120,
-    "resource.crystal": 4_500,
-    "resource.deuterium": 300,
-    "resource.helium-3": 900,
-    "discovery.artifact": 25_000,
-  } as Readonly<Record<string, number>>,
+  /** Average price that stations pay per unit while the region has its usual stock. */
+  stationPrices: Object.fromEntries(
+    Object.entries(goods).map(([itemId, good]) => [itemId, good.price]),
+  ) as Readonly<Record<string, number>>,
+  /** Stations sell at a higher price than they buy. */
+  saleMarkup: 1.3,
+  /** Share of the usual regional stock that stations do not sell. */
+  reserveShare: 0.1,
+  /** Sales between players within this time count for the suggested price. */
+  adviceDays: 7,
   /** Each station deviates by up to this share from the average price. */
   stationPriceSpread: 0.25,
   /**
@@ -75,7 +82,12 @@ export interface TradeStationView {
   readonly storageOpeningMinorUnits: string | null;
   /** Storages of ships docked here. Only these can take part in trade. */
   readonly containerIds: readonly string[];
+  /** What the station pays for the first unit. More units lower the price. */
   readonly purchasePrices: Readonly<Record<string, string>>;
+  /** Regional economy, or null at stations of players. */
+  readonly region: RegionView | null;
+  /** Suggested prices for own offers. */
+  readonly suggestions: Readonly<Record<string, string>>;
   readonly offers: readonly TradeOfferView[];
   /** Open buy offers of players. */
   readonly requests: readonly TradeOfferView[];
@@ -105,6 +117,7 @@ export interface ShopView {
   /** Light units to the closest own ship that is docked somewhere. */
   readonly distance: number | null;
   readonly docked: boolean;
+  readonly suggestions: Readonly<Record<string, string>>;
   readonly storage:
     | (Omit<StationStorageView, "stationId" | "container"> & {
         readonly containerId: string;
@@ -121,7 +134,7 @@ export interface RemoteMarketView {
   /** One entry per trading station of the system. */
   readonly stations: ReadonlyArray<{
     readonly name: string;
-    readonly purchasePrices: Readonly<Record<string, string>>;
+    readonly region: RegionView | null;
     readonly offers: readonly TradeOfferView[];
     readonly requests: readonly TradeOfferView[];
   }>;
@@ -154,13 +167,11 @@ export function stationPrice(stationSystemId: string, itemId: string): string | 
 
 const stationName = (location: Pick<SystemLocation, "name">) => "Handelsstation " + location.name;
 
-function purchasePrices(systemId: string, points: number): Record<string, string> {
-  return Object.fromEntries(
-    Object.keys(tradeConfig.stationPrices).map((itemId) => [
-      itemId,
-      adjustedPay(stationPrice(systemId, itemId)!, points),
-    ]),
-  );
+/** The market may move between the display and the trade. */
+function assertPrice(expected: string | undefined, acceptable: (price: bigint) => boolean): void {
+  if (expected !== undefined && !(/^[0-9]{1,19}$/.test(expected) && acceptable(BigInt(expected)))) {
+    throw new AppError("The price of the station has changed", 409, "PRICE_CHANGED");
+  }
 }
 
 /** Only stations of the factions take a fee. */
@@ -187,6 +198,8 @@ export class TradeService {
     private readonly factions: FactionService,
     private readonly stores: StationStorageService,
     private readonly inventory: InventoryService,
+    private readonly regions: RegionService,
+    private readonly seed: string,
   ) {}
 
   async overview(playerId: string): Promise<TradeOverview> {
@@ -215,12 +228,6 @@ export class TradeService {
       WHERE shop.owner_type = 'player' AND shop.owner_id = ${playerId}
         AND (offer.status = 'open' OR (offer.offer_side = 'buy' AND escrow.quantity > 0))
       ORDER BY offer.created_at, offer.id`;
-    const own = new Set(ownRows.map((offer) => offer.id));
-    const marked = async (stationId: string, side: "sell" | "buy") =>
-      (await this.market.listOffers(stationId, side)).map((offer) => ({
-        ...offer,
-        own: own.has(offer.id),
-      }));
     const items = await this.items();
     const toOwn = (offer: (typeof ownRows)[number]): OwnOfferView => ({
       id: offer.id,
@@ -238,6 +245,7 @@ export class TradeService {
       const points = reputations.get(faction.id) ?? 0;
       for (const station of await this.tradeStations(location)) {
         const store = stores.find((entry) => entry.stationId === station.id);
+        const market = await this.marketOf(playerId, station, location, points, true);
         stations.push({
           id: station.id,
           name: station.name,
@@ -250,15 +258,15 @@ export class TradeService {
               ? String(stationStorageConfig.openingMinorUnits)
               : null,
           containerIds: [...(store ? [store.container.id] : []), ...containerIds],
-          purchasePrices:
-            station.operatorType === "npc" ? purchasePrices(station.systemId, points) : {},
-          offers: await marked(station.id, "sell"),
-          requests: await marked(station.id, "buy"),
+          purchasePrices: market.region ? purchasePrices(market.region) : {},
+          ...market,
         });
       }
     }
     const shops = await this.shops(
       playerId,
+      reputations,
+      stations,
       docked.map((entry) => entry.location),
       stores,
     );
@@ -296,32 +304,22 @@ export class TradeService {
     const { docked } = await this.docked(playerId);
     const faction = controllingFaction(location);
     const points = (await this.factions.reputations(playerId)).get(faction.id) ?? 0;
-    // Looking does not create the station. It appears with the first visit and has fixed prices.
+    // Looking does not create the station. It appears with the first visit.
     const known = (await this.stations.listInSystem(systemId)).filter(
       (station) => station.status === "operational" && station.services.includes("trade"),
     );
-    const own = new Set(
-      (
-        await this.sql<Array<{ id: string }>>`SELECT offer.id FROM market_offers offer
-          JOIN market_shops shop ON shop.id = offer.shop_id
-          WHERE shop.owner_type = 'player' AND shop.owner_id = ${playerId}
-            AND offer.status = 'open'`
-      ).map((offer) => offer.id),
-    );
-    const offers = async (stationId: string, side: "sell" | "buy") =>
-      (await this.market.listOffers(stationId, side)).map((offer) => ({
-        ...offer,
-        own: own.has(offer.id),
-      }));
-    const prices = purchasePrices(systemId, points);
     const stations = await Promise.all(
-      known.map(async (station) => ({
-        name: station.name,
-        purchasePrices: station.operatorType === "npc" ? prices : {},
-        offers: await offers(station.id, "sell"),
-        requests: await offers(station.id, "buy"),
-      })),
+      known.map(async (station) => {
+        const market = await this.marketOf(playerId, station, location, points, false);
+        const { region, offers, requests } = market;
+        return { name: station.name, region, offers, requests };
+      }),
     );
+    if (stations.length === 0) {
+      const { region, tick } = await this.regions.region(sector, false);
+      const view = regionView(this.seed, region, tick, systemId, points);
+      stations.push({ name: stationName(location), region: view, offers: [], requests: [] });
+    }
     return {
       currency: tradeConfig.currency,
       systemName: location.name,
@@ -330,9 +328,7 @@ export class TradeService {
         location,
         docked.map((entry) => entry.location),
       ),
-      stations: stations.length
-        ? stations
-        : [{ name: stationName(location), purchasePrices: prices, offers: [], requests: [] }],
+      stations,
       items: await this.items(),
     };
   }
@@ -407,6 +403,8 @@ export class TradeService {
     readonly containerId: string;
     readonly stackId: string;
     readonly quantity: number;
+    /** Lowest price the player accepts. */
+    readonly expectedUnitPrice?: string | undefined;
     readonly idempotencyKey: string;
   }): Promise<void> {
     const { treasuryAccountId } = await this.wallet(input.playerId);
@@ -418,8 +416,8 @@ export class TradeService {
     if (station.operatorType !== "npc") {
       throw new AppError("This station does not buy goods itself", 409, "ITEM_NOT_WANTED");
     }
-    const points =
-      (await this.factions.reputations(input.playerId)).get(controllingFaction(location).id) ?? 0;
+    const points = await this.reputation(input.playerId, location);
+    await this.regions.region(location.sector, true);
     await this.market.sellToStation({
       stationId: input.stationId,
       inventoryContainerId: input.containerId,
@@ -427,12 +425,54 @@ export class TradeService {
       quantity: input.quantity,
       currencyCode: tradeConfig.currency.code,
       treasuryAccountId,
-      unitPrice: (itemId) => {
-        const price = stationPrice(station.systemId, itemId);
-        return price === null ? null : adjustedPay(price, points);
+      unitPrice: async (tx, itemId, quantity) => {
+        const base = purchaseBase(station.systemId, itemId, points);
+        if (base === null) return null;
+        const stock = await this.regions.change(tx, location.sector, itemId, quantity);
+        const price = marketPrice(base, stock, targetStock(itemId));
+        assertPrice(input.expectedUnitPrice, (expected) => BigInt(price) >= expected);
+        return price;
       },
       onSold: (tx, total) => this.factions.goodsSold(tx, input.playerId, location, total),
       actor: { type: "player", id: input.playerId },
+      idempotencyKey: input.idempotencyKey,
+    });
+  }
+
+  /** Buys from the regional stock at the price after the purchase. */
+  async buyFromStation(input: {
+    readonly playerId: string;
+    readonly stationId: string;
+    readonly containerId: string;
+    readonly itemId: string;
+    readonly quantity: number;
+    /** Highest price the player accepts. */
+    readonly expectedUnitPrice?: string | undefined;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, stationId, containerId } = input;
+    const { accountId, treasuryAccountId } = await this.wallet(playerId);
+    const { station, location } = await this.assertDocked(playerId, stationId, containerId);
+    const points = await this.reputation(playerId, location);
+    await this.regions.region(location.sector, true);
+    await this.market.buyFromStation({
+      stationId,
+      inventoryContainerId: containerId,
+      itemId: input.itemId,
+      quantity: input.quantity,
+      buyerAccountId: accountId,
+      treasuryAccountId,
+      unitPrice: async (tx, itemId, quantity) => {
+        const base =
+          station.operatorType === "npc" ? saleBase(station.systemId, itemId, points) : null;
+        if (base === null) return null;
+        const { sector } = location;
+        const stock = await this.regions.change(tx, sector, itemId, -quantity, reserve(itemId));
+        const price = marketPrice(base, stock, targetStock(itemId));
+        assertPrice(input.expectedUnitPrice, (expected) => BigInt(price) <= expected);
+        return price;
+      },
+      actor: { type: "player", id: playerId },
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -633,6 +673,8 @@ export class TradeService {
 
   private async shops(
     playerId: string,
+    reputations: ReadonlyMap<string, number>,
+    stations: readonly TradeStationView[],
     places: readonly SystemLocation[],
     stores: readonly StationStorageView[],
   ): Promise<ShopView[]> {
@@ -643,35 +685,94 @@ export class TradeService {
         station_id: string;
         station_name: string;
         system_id: string;
+        operator_type: StationView["operatorType"];
         sector: SectorCoordinates;
       }>
     >`SELECT shop.id, shop.shop_name, shop.station_id, station.name AS station_name,
-        station.system_id,
+        station.system_id, station.operator_type,
         json_build_object('x', world.sector_x, 'y', world.sector_y, 'z', world.sector_z) AS sector
       FROM market_shops shop JOIN stations station ON station.id = shop.station_id
       JOIN world_systems world ON world.system_id = station.system_id
       WHERE shop.owner_type = 'player' AND shop.owner_id = ${playerId}
       ORDER BY shop.created_at, shop.id`;
-    return rows.map((row) => {
-      const location = toLocation(row.sector, this.galaxy.getSystem(row.sector, row.system_id));
-      const store = stores.find((entry) => entry.stationId === row.station_id);
-      return {
-        id: row.id,
-        name: row.shop_name,
-        stationId: row.station_id,
-        stationName: row.station_name,
-        systemName: location.name,
-        distance: distanceTo(location, places),
-        docked: places.some((place) => place.systemId === row.system_id),
-        storage: store
-          ? {
-              containerId: store.container.id,
-              expansions: store.expansions,
-              expansionMinorUnits: store.expansionMinorUnits,
-            }
-          : null,
-      };
-    });
+    return Promise.all(
+      rows.map(async (row) => {
+        const location = toLocation(row.sector, this.galaxy.getSystem(row.sector, row.system_id));
+        const store = stores.find((entry) => entry.stationId === row.station_id);
+        const points = reputations.get(controllingFaction(location).id) ?? 0;
+        const station = {
+          id: row.station_id,
+          systemId: row.system_id,
+          operatorType: row.operator_type,
+        };
+        const { suggestions } =
+          stations.find((entry) => entry.id === row.station_id) ??
+          (await this.marketOf(playerId, station, location, points, false));
+        return {
+          suggestions,
+          id: row.id,
+          name: row.shop_name,
+          stationId: row.station_id,
+          stationName: row.station_name,
+          systemName: location.name,
+          distance: distanceTo(location, places),
+          docked: places.some((place) => place.systemId === row.system_id),
+          storage: store
+            ? {
+                containerId: store.container.id,
+                expansions: store.expansions,
+                expansionMinorUnits: store.expansionMinorUnits,
+              }
+            : null,
+        };
+      }),
+    );
+  }
+
+  private async reputation(playerId: string, location: SystemLocation): Promise<number> {
+    return (await this.factions.reputations(playerId)).get(controllingFaction(location).id) ?? 0;
+  }
+
+  /** Offers, regional economy and price suggestions of one station. */
+  private async marketOf(
+    playerId: string,
+    station: Pick<StationView, "id" | "systemId" | "operatorType">,
+    location: SystemLocation,
+    points: number,
+    keep: boolean,
+  ) {
+    const list = async (side: "sell" | "buy") => {
+      const offers = await this.market.listOffers(station.id, side);
+      const own = await this.sql<Array<{ id: string }>>`SELECT id FROM market_shops
+        WHERE station_id = ${station.id}::uuid AND owner_type = 'player'
+          AND owner_id = ${playerId}`;
+      return offers.map((offer) => ({
+        ...offer,
+        own: own.some((shop) => shop.id === offer.shopId),
+      }));
+    };
+    const { sector } = location;
+    const [offers, requests, state, recent] = await Promise.all([
+      list("sell"),
+      list("buy"),
+      station.operatorType === "npc" ? this.regions.region(sector, keep) : null,
+      this.sql<Array<{ item_id: string; price: number }>>`SELECT sale.item_id,
+          (SUM(sale.total_price_minor_units) / SUM(sale.quantity))::float8 AS price
+        FROM world_systems world JOIN stations station ON station.system_id = world.system_id
+        JOIN market_shops shop ON shop.station_id = station.id
+        JOIN market_offers offer ON offer.shop_id = shop.id
+        JOIN market_transactions sale ON sale.offer_id = offer.id
+        WHERE world.sector_x = ${sector.x} AND world.sector_y = ${sector.y}
+          AND world.sector_z = ${sector.z}
+          AND sale.occurred_at > now() - make_interval(days => ${tradeConfig.adviceDays})
+        GROUP BY sale.item_id`,
+    ]);
+    const region = state
+      ? regionView(this.seed, state.region, state.tick, station.systemId, points)
+      : null;
+    const prices = new Map(recent.map((row) => [row.item_id, row.price]));
+    const suggestions = suggestPrices({ region, offers, requests, recent: prices });
+    return { region, offers, requests, suggestions };
   }
 
   private async fee(
@@ -679,13 +780,14 @@ export class TradeService {
     sellerId: string,
     { station, location }: { station: StationView; location: SystemLocation },
   ): Promise<MarketFee> {
-    const points =
-      (await this.factions.reputations(sellerId)).get(controllingFaction(location).id) ?? 0;
+    const points = await this.reputation(sellerId, location);
     return { treasuryAccountId, basisPoints: feeBasisPoints(station, points) };
   }
 
   /** Opens the player's account on first use and pays the starting balance exactly once. */
-  private async wallet(playerId: string): Promise<{ balance: string; treasuryAccountId: string }> {
+  private async wallet(
+    playerId: string,
+  ): Promise<{ balance: string; accountId: string; treasuryAccountId: string }> {
     const { code, name, fractionDigits } = tradeConfig.currency;
     const accounts = () => this.sql<Array<{ id: string; owner_type: string; balance: string }>>`
       SELECT id, owner_type, balance_minor_units::text AS balance FROM currency_accounts
@@ -717,7 +819,7 @@ export class TradeService {
     const treasury = rows.find((entry) => entry.owner_type === "treasury");
     const player = rows.find((entry) => entry.owner_type === "player");
     if (!treasury || !player) throw new Error("Money accounts are missing");
-    return { balance: player.balance, treasuryAccountId: treasury.id };
+    return { balance: player.balance, accountId: player.id, treasuryAccountId: treasury.id };
   }
 
   /** Groups the player's storages by the system in which their ship is docked. */
