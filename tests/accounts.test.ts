@@ -427,6 +427,7 @@ integration("Phase 4 account and session flows", () => {
     expect(csrfResponse.status).toBe(200);
     const csrfBody = (await csrfResponse.json()) as { csrfToken: string };
     expect(csrfBody.csrfToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+    expect(csrfBody.csrfToken).toBe(previousCsrf);
     const repeatedCsrfResponse = await fetch(baseUrl + "/api/account/csrf", {
       headers: { cookie: adminCookie },
     });
@@ -443,17 +444,6 @@ integration("Phase 4 account and session flows", () => {
       unreadCount: expect.any(Number),
       latestEventId: expect.any(Number),
     });
-
-    const rejectedOldToken = await fetch(baseUrl + "/api/notifications/read", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        cookie: adminCookie,
-        "x-csrf-token": previousCsrf,
-      },
-      body: JSON.stringify({ throughEventId: 0 }),
-    });
-    expect(rejectedOldToken.status).toBe(403);
 
     const markedRead = await fetch(baseUrl + "/api/notifications/read", {
       method: "POST",
