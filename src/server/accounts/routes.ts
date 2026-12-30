@@ -293,6 +293,26 @@ export function registerAccountRoutes(
       });
     });
 
+    router.add("GET", "/api/world/planets/surface", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const coordinates = (["x", "y", "z"] as const).reduce(
+        (result, key) => {
+          const raw = url.searchParams.get(key);
+          const value = raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+          if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+            throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+          }
+          result[key] = value;
+          return result;
+        },
+        { x: 0, y: 0, z: 0 },
+      );
+      const systemId = url.searchParams.get("systemId") ?? "";
+      const planetId = url.searchParams.get("planetId") ?? "";
+      const surface = options.galaxy!.getPlanetSurface(coordinates, systemId, planetId);
+      send(response, 200, { surface });
+    });
+
     router.add("GET", "/api/world/systems/detail", async ({ request, response }) => {
       const url = new URL(request.url ?? "/", "http://localhost");
       const coordinates = (["x", "y", "z"] as const).reduce(
