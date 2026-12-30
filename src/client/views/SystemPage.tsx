@@ -146,12 +146,12 @@ export function SystemPage() {
                       {planet.orbitalIndex + 1}
                     </p>
                     <small>{planet.id}</small>
-              <Link
-                className="text-link"
-                to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}
-              >
-                {t("Oberfläche ansehen")}
-              </Link>
+                    <Link
+                      className="text-link"
+                      to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}
+                    >
+                      {t("Oberfläche ansehen")}
+                    </Link>
                   </article>
                 ))
               )}

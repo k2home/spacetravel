@@ -1514,11 +1514,130 @@ button:disabled {
   }
 }
 
-.planet-surface-page { display: grid; gap: 16px; max-width: 1100px; margin: 0 auto; }
-.surface-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }.surface-heading h1 { margin: 7px 0; font-size: clamp(28px,4vw,40px); }.surface-heading p { color: var(--muted); font-size: 11px; }
-.surface-map-wrap { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid #334d69; border-radius: 11px; background: #0b1725; }
-.pixi-planet-surface { position: absolute; inset: 0; width: 100%; height: 100%; }.surface-render-fallback { position: absolute; right: 12px; bottom: 12px; max-width: 300px; padding: 8px 10px; border: 1px solid #415a75; border-radius: 7px; color: #d3e2f0; background: #0b1725e8; font-size: 10px; line-height: 1.5; pointer-events: none; }
-.surface-sites { display: grid; gap: 10px; }.surface-sites h2 { margin: 0; font-size: 17px; }.surface-site-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 9px; }.surface-site { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; color: #d7e5f2; background: #101c2c; text-align: left; cursor: pointer; }.surface-site.active { border-color: #78d8ac; background: #16302f; }.surface-site strong { font-size: 11px; }.surface-site span { color: #b6c8dc; font-size: 10px; }.surface-site small { color: var(--muted); font-size: 9px; }
-.surface-selection { display: grid; gap: 5px; padding: 12px; border-left: 3px solid #78d8ac; background: #101c2c; }.surface-selection strong { font-size: 11px; }.surface-selection span { color: #b6c8dc; font-size: 10px; }.surface-selection small { color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
-.surface-state { padding: 20px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); font-size: 12px; }.surface-error { border-color: #784b4b; color: #efb4b4; }
-@media (max-width: 700px) { .surface-heading { align-items: flex-start; flex-direction: column; }.surface-map-wrap { aspect-ratio: 1 / 1; } }
+.planet-surface-page {
+  display: grid;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.surface-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.surface-heading h1 {
+  margin: 7px 0;
+  font-size: clamp(28px, 4vw, 40px);
+}
+.surface-heading p {
+  color: var(--muted);
+  font-size: 11px;
+}
+.surface-map-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid #334d69;
+  border-radius: 11px;
+  background: #0b1725;
+}
+.pixi-planet-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.surface-render-fallback {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  max-width: 300px;
+  padding: 8px 10px;
+  border: 1px solid #415a75;
+  border-radius: 7px;
+  color: #d3e2f0;
+  background: #0b1725e8;
+  font-size: 10px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.surface-sites {
+  display: grid;
+  gap: 10px;
+}
+.surface-sites h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.surface-site-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 9px;
+}
+.surface-site {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #d7e5f2;
+  background: #101c2c;
+  text-align: left;
+  cursor: pointer;
+}
+.surface-site.active {
+  border-color: #78d8ac;
+  background: #16302f;
+}
+.surface-site strong {
+  font-size: 11px;
+}
+.surface-site span {
+  color: #b6c8dc;
+  font-size: 10px;
+}
+.surface-site small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.surface-selection {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border-left: 3px solid #78d8ac;
+  background: #101c2c;
+}
+.surface-selection strong {
+  font-size: 11px;
+}
+.surface-selection span {
+  color: #b6c8dc;
+  font-size: 10px;
+}
+.surface-selection small {
+  color: var(--muted);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+.surface-state {
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.surface-error {
+  border-color: #784b4b;
+  color: #efb4b4;
+}
+@media (max-width: 700px) {
+  .surface-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .surface-map-wrap {
+    aspect-ratio: 1 / 1;
+  }
+}

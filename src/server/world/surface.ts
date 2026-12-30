@@ -4,7 +4,8 @@ export const PLANET_SURFACE_GENERATOR_VERSION = 1;
 export const PLANET_SURFACE_WIDTH = 48;
 export const PLANET_SURFACE_HEIGHT = 32;
 export type PlanetType = "rocky" | "gas-giant" | "ice" | "ocean";
-export type SurfaceTerrain = "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
+export type SurfaceTerrain =
+  "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
 export interface LandingZone {
   readonly id: string;
   readonly x: number;
@@ -39,7 +40,9 @@ function terrainAt(type: PlanetType, elevation: number): SurfaceTerrain {
 }
 export function generatePlanetSurface(planetId: string, planetType: PlanetType): PlanetSurface {
   if (!/^pln_[a-f0-9]{32}$/.test(planetId)) throw new Error("Invalid planet identity");
-  const random = randomStream("spacetravel/planet-surface/v" + PLANET_SURFACE_GENERATOR_VERSION + "/" + planetId);
+  const random = randomStream(
+    "spacetravel/planet-surface/v" + PLANET_SURFACE_GENERATOR_VERSION + "/" + planetId,
+  );
   const phaseX = random() * Math.PI * 2;
   const phaseY = random() * Math.PI * 2;
   const phaseDiagonal = random() * Math.PI * 2;

@@ -1,6 +1,7 @@
 import { Application, Graphics } from "pixi.js";
 import { useEffect, useRef } from "react";
-type SurfaceTerrain = "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
+type SurfaceTerrain =
+  "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
 type SurfaceView = {
   width: number;
   height: number;
