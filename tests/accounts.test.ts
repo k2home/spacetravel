@@ -325,6 +325,8 @@ integration("Phase 4 account and session flows", () => {
 
     const invalid = await fetch(baseUrl + "/api/world/sectors/preview?x=1.5&y=0&z=0");
     expect(invalid.status).toBe(400);
+    const nonDecimal = await fetch(baseUrl + "/api/world/sectors/preview?x=1e2&y=0&z=0");
+    expect(nonDecimal.status).toBe(400);
   });
 
   it("resets passwords, revokes old sessions and enforces TOTP including replay protection", async () => {
