@@ -118,9 +118,9 @@ export function GalaxyPage() {
     void loadSector({ x: 0, y: 0, z: 0 });
   }, [loadSector]);
   useEffect(() => {
-    const unsubscribeFromResume = subscribeToResumeEvents(() =>
-      void loadSector(lastLoadedCoordinates.current),
-    );
+    const unsubscribeFromResume = subscribeToResumeEvents(() => {
+      void loadSector(lastLoadedCoordinates.current);
+    });
     return () => {
       sectorRequest.current++;
       unsubscribeFromResume();
