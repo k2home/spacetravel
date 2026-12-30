@@ -107,7 +107,7 @@ function Factories({
   if (factories.length === 0) return null;
   const recipe = data.recipes.find((entry) => entry.id === recipeId) ?? data.recipes[0]!;
   const runs = Math.min(Math.max(1, Math.trunc(requested)), data.maxRuns);
-  const cost = costOfRuns(recipe.cost, runs);
+  const cost = costOfRuns(recipe.cost, runs, base.jobDurationFactor);
   const missing = missingFor(cost, base.stacks, planet.balanceMinorUnits);
   async function start() {
     const body = { baseId: base.id, recipeId: recipe.id, runs };
@@ -209,6 +209,7 @@ function BaseCard({
     storage: t("Lagermodul"),
     extractor: t("Förderanlage"),
     factory: t("Fabrik"),
+    lab: t("Labor"),
   };
   const construction = base.modules.find((module) => !module.completed);
   const extensions = base.modules.filter((module) => module.kind !== "core");
@@ -218,7 +219,7 @@ function BaseCard({
   const label = (container: Container) => container.name ?? t("Persönliches Inventar");
   const line = (stack: Container["stacks"][number]) => `${stack.quantity} × ${t(stack.name)}`;
   const goods: Run = (action, body, success) => run(action, { ...body, baseId: base.id }, success);
-  async function extend(kind: "storage" | "extractor" | "factory", shipId: string) {
+  async function extend(kind: "storage" | "extractor" | "factory" | "lab", shipId: string) {
     // The same request keeps its id until the server has confirmed it.
     if (pending.current?.kind !== kind) pending.current = { kind, id: crypto.randomUUID() };
     const body = { id: pending.current.id, baseId: base.id, shipId, kind };
@@ -344,6 +345,17 @@ function BaseCard({
                     disabled={construction !== undefined}
                     onBuild={(shipId) => void extend("factory", shipId)}
                   />
+                  {planet.owner.type === "crew" ? (
+                    <BuildButton
+                      label={t("Labor bauen")}
+                      cost={data.costs.lab}
+                      ship={ship}
+                      planet={planet}
+                      data={data}
+                      disabled={construction !== undefined}
+                      onBuild={(shipId) => void extend("lab", shipId)}
+                    />
+                  ) : null}
                 </>
               ) : (
                 <p>{t("Diese Basis ist voll ausgebaut.")}</p>

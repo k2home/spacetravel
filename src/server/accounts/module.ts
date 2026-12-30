@@ -25,6 +25,7 @@ import { TradeService } from "../market/trade.js";
 import { CraftingService } from "../crafting/service.js";
 import { CombatService } from "../combat/service.js";
 import { BaseService } from "../bases/service.js";
+import { CrewDevelopmentService } from "../crews/development.js";
 import { CrewPlanningService } from "../crews/planning.js";
 import { CrewShipService } from "../crews/ships.js";
 import { CrewService } from "../crews/service.js";
@@ -179,6 +180,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       context.provide("crews.planning", planning);
       const crewShips = new CrewShipService(sql, crews, ships, shipyard);
       context.provide("crews.ships", crewShips);
+      const development = new CrewDevelopmentService(sql, crews, inventory, trade);
+      context.provide("crews.development", development);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
       const handshakeLimit = rateLimit({ capacity: 60, refillPerSecond: 1 });
       context.provide(
@@ -213,6 +216,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         bases,
         planning,
         crewShips,
+        development,
         social,
         crews,
         inventory,

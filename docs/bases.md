@@ -26,9 +26,12 @@ Jeder Spieler hat höchstens eine Reservierung gleichzeitig, damit niemand Plane
 | Lagermodul   | mehr Kapazität                                  |
 | Förderanlage | fördert stündlich den Rohstoff des Planetentyps |
 | Fabrik       | stellt Waren aus dem Lager der Basis her        |
+| Labor        | erforscht Technologien, nur in Basen einer Crew |
 
 Fertige Module außer dem Kernmodul lassen sich abreißen. Ihr Material ist verloren. Ein Lagermodul bleibt, solange
-sein Platz gebraucht wird, eine Fabrik, solange sie arbeitet.
+sein Platz gebraucht wird, eine Fabrik, solange sie arbeitet, und ein Labor,
+solange dort geforscht wird. [Forschung und Personal](crew-development.md) der Crew beschleunigen Bau und Fabriken
+und erhöhen die Förderung.
 
 ## Betrieb
 

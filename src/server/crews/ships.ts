@@ -19,6 +19,7 @@ import {
   savePlayerShips,
   type CrewShipRow,
 } from "./fleet.js";
+import { developmentConfig, facilityLevel, staffAt, staffFactor } from "./technology.js";
 import type { CrewActor, CrewRight, CrewService } from "./service.js";
 
 /** Provisional values (roadmap section 23). Ship prices are those of the shipyard. */
@@ -26,6 +27,14 @@ export const crewShipConfig = { maxShips: 20, maxControlled: 20, sweepMs: 15_000
 
 const minorUnits = (credits: number) =>
   (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
+
+/** Mechanics aboard save a part of the costs. */
+const crewRepairCost = (ship: ManagedShip, mechanics = 0) =>
+  Math.ceil(repairCost(ship) * staffFactor(mechanics));
+
+const shipLimit = async (tx: TransactionSql, crewId: string) =>
+  crewShipConfig.maxShips +
+  developmentConfig.hangarShips * (await facilityLevel(tx, crewId, "hangar"));
 
 /** Ships that belong to the crew. Members with the right take control of them and return them. */
 export class CrewShipService {
@@ -70,6 +79,12 @@ export class CrewShipService {
         LEFT JOIN ship_trips trip ON trip.ship_id = crew_ship.ship_id
           AND trip.status IN ('running', 'paused')
         WHERE crew_ship.crew_id = ${actor.crew.id}::uuid`;
+      const mechanics = await staffAt(
+        tx,
+        "mechanic",
+        "ship_id",
+        rows.map((row) => row.ship_id),
+      );
       const [treasury] = await tx<Array<{ balance: string }>>`
         SELECT balance_minor_units::text AS balance FROM currency_accounts
         WHERE owner_type = 'crew' AND owner_id = ${actor.crew.id}`;
@@ -80,7 +95,7 @@ export class CrewShipService {
         treasuryMinorUnits: treasury!.balance,
         currency: tradeConfig.currency,
         shipPrices,
-        maxShips: crewShipConfig.maxShips,
+        maxShips: await shipLimit(tx, actor.crew.id),
         /** Own ships at a trading station. A bought ship appears next to one of them. */
         deliveryShips: own
           .filter((ship) => dockedShipIds.includes(ship.id))
@@ -98,7 +113,7 @@ export class CrewShipService {
             arrivesAt: row.arrives_at === null ? null : new Date(row.arrives_at).toISOString(),
             underAttack: row.trip_status === "paused",
             cargo: row.stock,
-            repairCost: repairCost(row.ship),
+            repairCost: crewRepairCost(row.ship, mechanics.get(row.ship_id)),
             resaleValue: resaleValue(row.ship),
           }))
           .sort((left, right) => left.name.localeCompare(right.name)),
@@ -128,7 +143,7 @@ export class CrewShipService {
       const key = `${input.idempotencyKey}:crew-ship:${crewId}`;
       if (await this.completed(tx, key)) return;
       const existing = (await this.rows(tx, crewId)).length;
-      if (existing >= crewShipConfig.maxShips) {
+      if (existing >= (await shipLimit(tx, crewId))) {
         throw new AppError("The crew has too many ships", 409, "SHIP_LIMIT");
       }
       const state = await lockPlayerShips(tx, playerId);
@@ -180,7 +195,8 @@ export class CrewShipService {
       if (row.pilot_id !== null && row.pilot_id !== playerId) throw controlled();
       const state = row.pilot_id === null ? null : await lockPlayerShips(tx, playerId);
       const ship = row.state ?? state!.ships.find((entry) => entry.id === shipId)!;
-      const cost = repairCost(ship);
+      const mechanics = await staffAt(tx, "mechanic", "ship_id", [shipId]);
+      const cost = crewRepairCost(ship, mechanics.get(shipId));
       if (cost === 0) return;
       await assertAtStation(tx, shipId, "repair");
       const repaired = {

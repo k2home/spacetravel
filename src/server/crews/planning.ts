@@ -24,7 +24,7 @@ export const planningConfig = {
 
 /** Money and the succession stay with permanent ranks and roles. */
 export const deputyRights: readonly CrewRight[] = crewRights.filter(
-  (right) => right !== "treasury_withdraw" && right !== "deputy",
+  (right) => right !== "treasury_withdraw" && right !== "research" && right !== "deputy",
 );
 
 export const majorities = ["relative", "absolute", "two_thirds"] as const;

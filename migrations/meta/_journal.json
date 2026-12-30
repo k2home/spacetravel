@@ -218,6 +218,13 @@
       "when": 1798560030000,
       "tag": "0030_politics",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798560031000,
+      "tag": "0031_crew_development",
+      "breakpoints": true
     }
   ]
 }

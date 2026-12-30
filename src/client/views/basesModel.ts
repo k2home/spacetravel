@@ -5,7 +5,7 @@ export type Cost = {
   materials: Array<{ itemId: string; name: string; quantity: number }>;
 };
 export type SiteKind = "surface" | "orbital";
-export type ModuleKind = "core" | "storage" | "extractor" | "factory";
+export type ModuleKind = "core" | "storage" | "extractor" | "factory" | "lab";
 export type PlanetType = "rocky" | "gas-giant" | "ice" | "ocean";
 export type Base = {
   id: string;
@@ -24,6 +24,8 @@ export type Base = {
     delivered: number;
     finishesAt: string;
   }>;
+  /** Share of the usual time that the factories need. */
+  jobDurationFactor: number;
   production: { itemName: string; unitsPerHour: number; hourlyCostMinorUnits: string } | null;
 };
 export type OwnPlanet = {
@@ -56,7 +58,7 @@ export type Bases = {
   balanceMinorUnits: string;
   claimSeconds: number;
   maxModules: number;
-  costs: Record<SiteKind | "storage" | "extractor" | "factory", Cost>;
+  costs: Record<SiteKind | "storage" | "extractor" | "factory" | "lab", Cost>;
   maxRuns: number;
   /** Costs apply to one run. */
   recipes: Array<{ id: string; itemName: string; output: number; cost: Cost }>;
@@ -79,9 +81,9 @@ export type Bases = {
 };
 
 /** The cost of several runs of a recipe. */
-export const costOfRuns = (cost: Cost, runs: number): Cost => ({
+export const costOfRuns = (cost: Cost, runs: number, durationFactor = 1): Cost => ({
   creditsMinorUnits: String(Number(cost.creditsMinorUnits) * runs),
-  seconds: cost.seconds * runs,
+  seconds: Math.ceil(cost.seconds * runs * durationFactor),
   materials: cost.materials.map((entry) => ({ ...entry, quantity: entry.quantity * runs })),
 });
 

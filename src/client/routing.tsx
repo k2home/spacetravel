@@ -5,6 +5,7 @@ import { BasesPage } from "./views/BasesPage.js";
 import { CodexPage } from "./views/CodexPage.js";
 import { EventsPage } from "./views/EventsPage.js";
 import { CrewPage } from "./views/CrewPage.js";
+import { CrewDevelopmentPage } from "./views/CrewDevelopmentPage.js";
 import { CrewPlanPage } from "./views/CrewPlanPage.js";
 import { CrewShipsPage } from "./views/CrewShipsPage.js";
 import { DashboardPage } from "./views/DashboardPage.js";
@@ -46,6 +47,7 @@ export const appRoutes: RouteObject[] = [
       { path: "missions", element: <MissionsPage /> },
       { path: "crew", element: <CrewPage /> },
       { path: "crew/plan", element: <CrewPlanPage /> },
+      { path: "crew/development", element: <CrewDevelopmentPage /> },
       { path: "crew/ships", element: <CrewShipsPage /> },
       {
         path: "stations",

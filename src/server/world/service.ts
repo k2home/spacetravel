@@ -63,7 +63,13 @@ export interface PlanningNotificationView {
     | "crew.event"
     | "crew.poll"
     | "crew.deputy"
-    | "crew.ship";
+    | "crew.ship"
+    | "crew.research"
+    | "crew.project"
+    | "crew.project.task"
+    | "crew.staff.resting"
+    | "crew.finance"
+    | "crew.expense";
   readonly crewName: string;
   readonly subject: string;
 }
@@ -502,9 +508,15 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     row.event_type === "crew.event" ||
     row.event_type === "crew.poll" ||
     row.event_type === "crew.deputy" ||
-    row.event_type === "crew.ship"
+    row.event_type === "crew.ship" ||
+    row.event_type === "crew.research" ||
+    row.event_type === "crew.project" ||
+    row.event_type === "crew.project.task" ||
+    row.event_type === "crew.staff.resting" ||
+    row.event_type === "crew.finance" ||
+    row.event_type === "crew.expense"
   ) {
-    // Written by CrewPlanningService and notifyPilot.
+    // Written by CrewPlanningService, notifyPilot and notifyCrew.
     const { crewName, subject } = row.payload as { crewName: string; subject: string };
     return { ...base, type: row.event_type, crewName, subject };
   }

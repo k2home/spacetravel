@@ -20,6 +20,7 @@ import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
 import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
+import type { CrewDevelopmentService } from "../crews/development.js";
 import type { CrewPlanningService } from "../crews/planning.js";
 import type { CrewShipService } from "../crews/ships.js";
 import type { CrewService } from "../crews/service.js";
@@ -235,6 +236,7 @@ export function registerAccountRoutes(
     bases?: BaseService;
     planning?: CrewPlanningService;
     crewShips?: CrewShipService;
+    development?: CrewDevelopmentService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1613,10 +1615,15 @@ export function registerAccountRoutes(
           id: value.id === undefined ? null : idIn(value),
           position: {
             name: stringField(value.name, "name", 32),
-            rights: stringList(value.rights, "rights", 20),
+            rights: stringList(value.rights, "rights", 50),
             dailyLimitMinorUnits: stringField(
               value.dailyLimitMinorUnits,
               "dailyLimitMinorUnits",
+              15,
+            ),
+            researchLimitMinorUnits: stringField(
+              value.researchLimitMinorUnits ?? "0",
+              "researchLimitMinorUnits",
               15,
             ),
             share: Number(value.share),
@@ -1717,6 +1724,91 @@ export function registerAccountRoutes(
     );
     action("take", byShip, (playerId, input) => crewShips.takeControl(playerId, input.shipId));
     action("release", byShip, (playerId, input) => crewShips.release(playerId, input.shipId));
+  }
+  if (options.development) {
+    const development = options.development;
+    router.add(
+      "GET",
+      "/api/crew/development",
+      async ({ response, principal }) => {
+        send(response, 200, await development.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/crew/development/" + name,
+        async (context) => {
+          await run(context.principal!.subject, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, { ok: true });
+        },
+        [authenticated],
+      );
+    const byId = (value: Record<string, unknown>) => ({ id: uuidField(value.id, "id") });
+    const byTask = (value: Record<string, unknown>) => ({
+      projectId: uuidField(value.projectId, "projectId"),
+      itemId: stringField(value.itemId, "itemId", 100),
+    });
+    action(
+      "research",
+      (value) => ({
+        ...byId(value),
+        technology: stringField(value.technology, "technology", 40),
+        baseId: uuidField(value.baseId, "baseId"),
+      }),
+      (playerId, input) => development.startResearch(playerId, input),
+    );
+    action(
+      "hire",
+      (value) => ({ ...byId(value), role: stringField(value.role, "role", 40) }),
+      (playerId, input) => development.hire(playerId, input),
+    );
+    action("dismiss", byId, (playerId, input) => development.dismiss(playerId, input.id));
+    action(
+      "assign",
+      (value) => {
+        if (value.placeType === null) return { ...byId(value), place: null };
+        const type = stringField(value.placeType, "placeType", 16);
+        const id =
+          type === "ship"
+            ? stringField(value.placeId, "placeId", 64)
+            : uuidField(value.placeId, "placeId");
+        return { ...byId(value), place: { type, id } };
+      },
+      (playerId, input) => development.assign(playerId, input.id, input.place),
+    );
+    action(
+      "project",
+      (value) => ({ ...byId(value), kind: stringField(value.kind, "kind", 40) }),
+      (playerId, input) => development.startProject(playerId, input),
+    );
+    action("cancel-project", byId, (playerId, input) =>
+      development.cancelProject(playerId, input.id),
+    );
+    action(
+      "task",
+      (value) => ({
+        ...byTask(value),
+        assigneeId: value.assigneeId === null ? null : uuidField(value.assigneeId, "assigneeId"),
+      }),
+      (playerId, input) => development.assignTask(playerId, input),
+    );
+    action(
+      "deliver",
+      (value) => ({
+        ...byId(value),
+        ...byTask(value),
+        quantity: quantityField(value.quantity),
+        containerId:
+          value.containerId === null ? null : uuidField(value.containerId, "containerId"),
+      }),
+      (playerId, input) => development.deliver(playerId, input),
+    );
   }
   if (options.planning) {
     const planning = options.planning;
