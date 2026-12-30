@@ -608,8 +608,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 12. Handel, Märkte und Wirtschaft
 
 - **Beschlossen:** Das Wirtschaftssystem besitzt eine galaktische Hauptwährung sowie regionale bzw. fraktionsspezifische Währungen. Umtausch und Wechselkurse müssen im serverseitigen Währungs- und Kontenmodell nachvollziehbar und transaktionssicher abgebildet werden.
-- [ ] Einheitliches serverseitiges Währungs- und Kontenmodell definieren.
-- [ ] Geldbewegungen als nachvollziehbare Buchungen modellieren.
+- [x] Einheitliches serverseitiges Währungs- und Kontenmodell definieren.
+- [x] Geldbewegungen als nachvollziehbare Buchungen modellieren.
 - [ ] Kauf und Verkauf mit atomarer Abbuchung und Gutschrift implementieren.
 - **Beschlossen:** Dynamische Preisbildung berücksichtigt Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen in regionalen Märkten.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke und verfolgen wirtschaftliche Ziele; sie reagieren auf regionale Versorgung und Marktbedingungen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Wirtschaftliches Kontenfundament:** Währungstypen, Besitzerkonten, ganzzahlige Minor Units, ausgeglichene unveränderliche Ledger-Buchungen, idempotente Transfers, Konkurrenzschutz und versionierte rationale Wechselkurse ergänzt. Umrechnung, Finanzierung, Preise und Handel bleiben offen.
 - **2026-12-30 – Stationskern:** Stations-/Außenpostentypen, Stationsdienste und prozedurale grafische Landezonen sind implementiert und getestet. Stationspersistenz, Betreiberverwaltung und Lese-API sind als erster Backend-Schritt ergänzt; Bau, Besitz, lokale Interaktion und Wirtschaft bleiben offen.
 - **2026-12-30 – Stations-Backend begonnen:** Persistente Stationsinstanzen, Betreiber-/Statusmodell, Dienstkatalog und öffentliche Lese-API als erster Umsetzungsschritt von Abschnitt 11 ergänzt. Landezonen, Bau-/Eigentumsregeln und Stationswirtschaft bleiben offen.
 - **2026-12-29 – Inventartransaktionen und Stapelverwaltung konkretisiert:** Mehrfachverschiebungen unterstützen die Auswahl einzelner Gegenstände sowie ganzer Kategorien oder Stapel. Stapel lassen sich per Mengenfeld oder Schieberegler aufteilen. Gleichartige Gegenstände werden standardmäßig zusammengeführt, können aber getrennt abgelegt werden. Bei unzureichender Zielkapazität entscheidet der Spieler vor der Übertragung über den Überschuss.
