@@ -74,7 +74,7 @@ jobs:
         run: npm run db:migrate
       - name: Diagnose ship formatting
         run: |
-          for file in src/server/accounts/routes.ts src/server/stations/service.ts tests/stations.test.ts src/server/economy/service.ts tests/economy.test.ts src/server/ships/service.ts src/client/preferences/PreferencesProvider.tsx src/client/views/ShipsPage.tsx src/client/views/InventoryPage.tsx src/server/inventory/service.ts src/server/persistence/diagnostics.ts src/server/persistence/schema.ts tests/inventory-domain.test.ts; do
+          for file in src/server/accounts/routes.ts src/server/stations/service.ts tests/stations.test.ts src/server/economy/service.ts tests/economy.test.ts src/server/market/service.ts tests/market.test.ts src/server/ships/service.ts src/client/preferences/PreferencesProvider.tsx src/client/views/ShipsPage.tsx src/client/views/InventoryPage.tsx src/server/inventory/service.ts src/server/persistence/diagnostics.ts src/server/persistence/schema.ts tests/inventory-domain.test.ts; do
             if [ -f "$file" ]; then
               echo "--- $file ---"
               npx prettier "$file" > /tmp/formatted
