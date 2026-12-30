@@ -7,7 +7,7 @@ import {
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, apiRequest, isRetryableApiError } from "../api/http.js";
 import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -51,19 +51,28 @@ const regionNames: Record<string, string> = {
 };
 export function GalaxyPage() {
   const { account, csrfToken } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCoordinate = (key: string) => {
+    const value = Number(searchParams.get(key));
+    return Number.isSafeInteger(value) && Math.abs(value) <= 1_000_000 ? value : 0;
+  };
+  const initialZoom = Number(searchParams.get("zoom"));
+  const initialPan = { x: Number(searchParams.get("panX")), y: Number(searchParams.get("panY")) };
+  const validPan = Object.values(initialPan).every((value) => Number.isFinite(value) && Math.abs(value) <= 100_000);
   const t = useTranslation();
   const { language } = usePreferences();
   const [sector, setSector] = useState<Sector | null>(null);
-  const [x, setX] = useState("0");
-  const [y, setY] = useState("0");
-  const [z, setZ] = useState("0");
+  const [x, setX] = useState(() => String(initialCoordinate("x")));
+  const [y, setY] = useState(() => String(initialCoordinate("y")));
+  const [z, setZ] = useState(() => String(initialCoordinate("z")));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryableError, setRetryableError] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get("systemId"));
+  const [restoredView, setRestoredView] = useState(false);
   const [pixiReady, setPixiReady] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(() => Number.isFinite(initialZoom) && initialZoom >= 1 && initialZoom <= 2.5 ? initialZoom : 1);
+  const [pan, setPan] = useState(() => validPan ? initialPan : { x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const requestedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const loadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
@@ -130,8 +139,21 @@ export function GalaxyPage() {
     }
   }, []);
   useEffect(() => {
-    void loadSector({ x: 0, y: 0, z: 0 });
+    void loadSector({ x: initialCoordinate("x"), y: initialCoordinate("y"), z: initialCoordinate("z") });
+    setRestoredView(true);
   }, [loadSector]);
+  useEffect(() => {
+    if (!restoredView) return;
+    const next = new URLSearchParams();
+    next.set("x", x);
+    next.set("y", y);
+    next.set("z", z);
+    if (selectedId) next.set("systemId", selectedId);
+    if (zoom !== 1) next.set("zoom", String(zoom));
+    if (pan.x !== 0) next.set("panX", String(Math.round(pan.x * 100) / 100));
+    if (pan.y !== 0) next.set("panY", String(Math.round(pan.y * 100) / 100));
+    setSearchParams(next, { replace: true });
+  }, [restoredView, x, y, z, selectedId, zoom, pan, setSearchParams]);
   useEffect(() => {
     const unsubscribeFromResume = subscribeToResumeEvents(() => {
       void loadSector(requestedCoordinates.current);
@@ -552,7 +574,7 @@ export function GalaxyPage() {
                 </ul>
                 <Link
                   className="text-link system-detail-link"
-                  to={`/system?x=${sector.coordinates.x}&y=${sector.coordinates.y}&z=${sector.coordinates.z}&systemId=${selected.id}`}
+                  to={`/system?${new URLSearchParams({ x: String(sector.coordinates.x), y: String(sector.coordinates.y), z: String(sector.coordinates.z), systemId: selected.id, ...(zoom !== 1 ? { zoom: String(zoom) } : {}), ...(pan.x !== 0 ? { panX: String(pan.x) } : {}), ...(pan.y !== 0 ? { panY: String(pan.y) } : {}) }).toString()}`}
                 >
                   {t("Systemansicht öffnen")}
                 </Link>
