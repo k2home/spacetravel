@@ -1,0 +1,29 @@
+name: Phase 6 formatting
+on:
+  push:
+    branches: [phase-6/client-foundation]
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: phase-6/client-foundation
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Format Phase 6 client and world files
+        run: npx prettier --write src/server/accounts/routes.ts src/server/world/service.ts src/client/views/GalaxyPage.tsx src/client/views/AccountPage.tsx src/client/routing.tsx src/client/styles.css tests/accounts.test.ts docs/procedural-galaxy.md docs/client-architecture.md
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/server/accounts/routes.ts src/server/world/service.ts src/client tests/accounts.test.ts docs/procedural-galaxy.md docs/client-architecture.md
+          git commit -m "style(client): format procedural galaxy implementation"
+          git pull --rebase origin phase-6/client-foundation
+          git push origin phase-6/client-foundation
