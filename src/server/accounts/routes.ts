@@ -293,6 +293,40 @@ export function registerAccountRoutes(
       });
     });
 
+    router.add("GET", "/api/world/systems/detail", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const coordinates = (["x", "y", "z"] as const).reduce(
+        (result, key) => {
+          const raw = url.searchParams.get(key);
+          const value = raw !== null && /^-?\\d+$/.test(raw) ? Number(raw) : Number.NaN;
+          if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+            throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+          }
+          result[key] = value;
+          return result;
+        },
+        { x: 0, y: 0, z: 0 },
+      );
+      const systemId = url.searchParams.get("systemId") ?? "";
+      const system = options.galaxy!.getSystem(coordinates, systemId);
+      send(response, 200, {
+        system: {
+          id: system.id,
+          name: system.name,
+          localX: system.localX,
+          localY: system.localY,
+          localZ: system.localZ,
+          star: system.star,
+          planets: system.planets.map(({ id, type, orbitalIndex }) => ({
+            id,
+            type,
+            orbitalIndex,
+          })),
+          locations: system.locations.map(({ id, type }) => ({ id, type })),
+        },
+      });
+    });
+
     router.add(
       "POST",
       "/api/world/systems/discover",
