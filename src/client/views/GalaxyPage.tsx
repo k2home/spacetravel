@@ -161,6 +161,7 @@ export function GalaxyPage() {
       } catch {
         if (requestId === sectorRequest.current && !sameSector) setDiscoveries([]);
       }
+      window.dispatchEvent(new Event("spacetravel:notifications-updated"));
       void apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50")
         .then((activity) => {
           if (requestId === sectorRequest.current) setRecentEvents(activity.events);
