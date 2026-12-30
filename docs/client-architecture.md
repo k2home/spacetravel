@@ -68,6 +68,7 @@ liegen unter src/client/api und src/client/auth.
   gestartet.
 
 Das Nachschlagewerk besitzt eine sprachabhängige Volltextsuche über Titel, Kurzbeschreibungen und Detailtexte.
+Die Systemdetailseite lädt ein ausgewähltes System erneut über Sektorkoordinaten und System-ID. Sie bietet getrennte Tabs für Übersicht, Planeten und generierte Orte; das API-DTO lässt interne NPC-Präsenzdaten aus.
 Die Ereignisübersicht konsumiert das öffentliche Ereignisjournal und zeigt aktuell
 Systementdeckungen mit Systemname, Sektorkoordinaten, Zeit und Entdecker an. Die Sternenkarte
 markiert diese Entdeckungen direkt an den betroffenen Systempositionen.
