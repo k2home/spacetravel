@@ -54,3 +54,41 @@ CREATE TABLE inventory_stacks (
 CREATE INDEX inventory_stacks_container_idx ON inventory_stacks(container_id, item_id);
 --> statement-breakpoint
 CREATE INDEX inventory_access_principal_idx ON inventory_access(principal_type, principal_id);
+--> statement-breakpoint
+CREATE TABLE inventory_operations (
+  idempotency_key text PRIMARY KEY CHECK (length(idempotency_key) BETWEEN 8 AND 128),
+  fingerprint text NOT NULL CHECK (length(fingerprint) = 64),
+  action text NOT NULL,
+  actor_type text NOT NULL CHECK (actor_type IN ('player', 'crew')),
+  actor_id text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+--> statement-breakpoint
+CREATE TABLE inventory_events (
+  id bigserial PRIMARY KEY,
+  event_key text NOT NULL UNIQUE,
+  operation_key text NOT NULL REFERENCES inventory_operations(idempotency_key) ON DELETE RESTRICT,
+  container_id uuid NOT NULL,
+  actor_type text NOT NULL CHECK (actor_type IN ('player', 'crew')),
+  actor_id text NOT NULL,
+  event_type text NOT NULL,
+  item_id text,
+  quantity integer CHECK (quantity IS NULL OR quantity > 0),
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  occurred_at timestamptz NOT NULL DEFAULT now()
+);
+--> statement-breakpoint
+CREATE INDEX inventory_events_container_time_idx ON inventory_events(container_id, occurred_at DESC);
+--> statement-breakpoint
+CREATE INDEX inventory_events_actor_time_idx ON inventory_events(actor_type, actor_id, occurred_at DESC);
+--> statement-breakpoint
+CREATE OR REPLACE FUNCTION reject_inventory_event_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'inventory_events is append-only';
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER inventory_events_append_only
+BEFORE UPDATE OR DELETE ON inventory_events
+FOR EACH ROW EXECUTE FUNCTION reject_inventory_event_mutation();
