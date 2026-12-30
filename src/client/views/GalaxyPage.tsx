@@ -233,6 +233,7 @@ export function GalaxyPage() {
             min={-1000000}
             max={1000000}
             step={1}
+            required
             value={x}
             onChange={(e) => setX(e.target.value)}
           />
@@ -245,6 +246,7 @@ export function GalaxyPage() {
             min={-1000000}
             max={1000000}
             step={1}
+            required
             value={y}
             onChange={(e) => setY(e.target.value)}
           />
@@ -257,6 +259,7 @@ export function GalaxyPage() {
             min={-1000000}
             max={1000000}
             step={1}
+            required
             value={z}
             onChange={(e) => setZ(e.target.value)}
           />
