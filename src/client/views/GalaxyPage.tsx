@@ -485,12 +485,12 @@ export function GalaxyPage() {
                 <div className="discovery-status">
                   {discovery ? (
                     <>
-                      Entdeckt am{" "}
+                      {t("Entdeckt am ")}
                       {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", { dateStyle: "medium" }).format(
                         new Date(discovery.discoveredAt),
                       )}
                       {discovery.discovererName ? " " + t("von ") + discovery.discovererName : ""}
-                      {discovery.firstDiscoverer ? " · Erstentdeckung" : ""}
+                      {discovery.firstDiscoverer ? t(" · Erstentdeckung") : ""}
                     </>
                   ) : (
                     <>{t("Noch keine öffentliche Entdeckung registriert.")}</>
