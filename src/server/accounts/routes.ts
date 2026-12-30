@@ -78,7 +78,7 @@ function clearSessionCookie(response: ServerResponse, name: string, secure: bool
 export function registerAccountRoutes(
   router: HttpRouter,
   service: AccountService,
-  options: { secureCookies: boolean; galaxy?: GalaxyWorldService },
+  options: { secureCookies: boolean; galaxy?: GalaxyWorldService; updateAgentUrl?: string; updateAgentToken?: string },
 ): void {
   const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
   const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
@@ -125,6 +125,52 @@ export function registerAccountRoutes(
 <form id="setup"><label>E-Mail<input name="email" type="email" required maxlength="254"></label><label>Anzeigename<input name="playerName" required minlength="3" maxlength="24"></label><label>Passwort<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><button>Administrator anlegen</button></form><p id="message" role="status"></p></main>
 <script>document.querySelector('#setup').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const m=document.querySelector('#message');const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/api/setup/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Einrichtung fehlgeschlagen');m.textContent='Administrator angelegt. Bitte melde dich über die Spieloberfläche an.';e.target.remove()}catch(err){m.textContent=err.message;b.disabled=false}});</script></html>` : "<!doctype html><meta charset=utf-8><title>SpaceTravel</title><p>Die Ersteinrichtung wurde bereits abgeschlossen. <a href='/'>Zur Anwendung</a></p>");
   });
+
+  router.add(
+    "POST",
+    "/api/admin/update",
+    async ({ response }) => {
+      if (!options.updateAgentUrl || !options.updateAgentToken)
+        throw new AppError("Host update agent is not configured", 503, "UPDATE_AGENT_UNAVAILABLE");
+      let result: Response;
+      try {
+        result = await fetch(options.updateAgentUrl.replace(/\\/$/, "") + "/update", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + options.updateAgentToken },
+          signal: AbortSignal.timeout(5_000),
+        });
+      } catch {
+        throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
+      }
+      const payload = (await result.json().catch(() => ({}))) as { status?: string; message?: string };
+      if (!result.ok)
+        throw new AppError(payload.message ?? "Update request was rejected", result.status, "UPDATE_REJECTED");
+      send(response, 202, payload);
+    },
+    [authenticated, requirePermission("server:update")],
+  );
+
+  router.add(
+    "GET",
+    "/api/admin/update/status",
+    async ({ response }) => {
+      if (!options.updateAgentUrl || !options.updateAgentToken)
+        throw new AppError("Host update agent is not configured", 503, "UPDATE_AGENT_UNAVAILABLE");
+      let result: Response;
+      try {
+        result = await fetch(options.updateAgentUrl.replace(/\\/$/, "") + "/status", {
+          headers: { Authorization: "Bearer " + options.updateAgentToken },
+          signal: AbortSignal.timeout(5_000),
+        });
+      } catch {
+        throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
+      }
+      const payload = await result.json().catch(() => ({}));
+      if (!result.ok) throw new AppError("Could not read update status", 503, "UPDATE_AGENT_UNAVAILABLE");
+      send(response, 200, payload);
+    },
+    [authenticated, requirePermission("server:update")],
+  );
 
   router.add("GET", "/api/setup/status", async ({ response }) => {
     const status = await service.getSetupStatus();
