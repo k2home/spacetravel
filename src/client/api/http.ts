@@ -1,0 +1,56 @@
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  csrfToken?: string | null;
+  signal?: AbortSignal;
+};
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+  fetcher: typeof fetch = fetch,
+): Promise<T> {
+  const headers = new Headers({ Accept: "application/json" });
+  if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  if (options.csrfToken) headers.set("X-CSRF-Token", options.csrfToken);
+  let response: Response;
+  try {
+    response = await fetcher(path, {
+      method: options.method ?? "GET",
+      headers,
+      credentials: "same-origin",
+      cache: "no-store",
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  } catch {
+    throw new ApiError("Der Server ist derzeit nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.", 0, "NETWORK_ERROR");
+  }
+  const contentType = response.headers.get("content-type") ?? "";
+  const payload: unknown = contentType.includes("application/json")
+    ? await response.json().catch(() => null)
+    : null;
+  if (!response.ok) {
+    const record = typeof payload === "object" && payload !== null ? payload as Record<string, unknown> : {};
+    const nested = typeof record.error === "object" && record.error !== null
+      ? record.error as Record<string, unknown>
+      : record;
+    throw new ApiError(
+      typeof nested.message === "string" ? nested.message : "Die Anfrage konnte nicht ausgeführt werden.",
+      response.status,
+      typeof nested.code === "string" ? nested.code : undefined,
+    );
+  }
+  return payload as T;
+}
