@@ -23,9 +23,9 @@ const graph: NavigationGraph = {
     { id: "D", x: 10, y: 0, z: 0 },
   ],
   edges: [
-    { from: "A", to: "B", distance: 8, fuelMultiplier: 1, hazard: 0.1, bidirectional: true },
+    { from: "A", to: "B", distance: 8, fuelMultiplier: 2.5, hazard: 0.1, bidirectional: true },
     { from: "B", to: "D", distance: 8, fuelMultiplier: 1, hazard: 0.1, bidirectional: true },
-    { from: "A", to: "C", distance: 10, fuelMultiplier: 1.2, hazard: 0.8, bidirectional: true },
+    { from: "A", to: "C", distance: 10, fuelMultiplier: 1, hazard: 0.8, bidirectional: true },
     { from: "C", to: "D", distance: 10, fuelMultiplier: 1.2, hazard: 0.8, bidirectional: true },
     { from: "A", to: "D", distance: 30, fuelMultiplier: 1, hazard: 0.01, bidirectional: true },
   ],
@@ -56,6 +56,8 @@ describe("server-authoritative navigation planner", () => {
     ]);
     expect(routes[0]?.durationSeconds).toBeLessThan(routes[2]!.durationSeconds);
     expect(routes[2]?.riskExposure).toBeLessThan(routes[0]!.riskExposure);
+    expect(routes[1]?.fuelRequired).toBeLessThan(routes[0]!.fuelRequired);
+    expect(routes[1]?.nodeIds).not.toEqual(routes[0]?.nodeIds);
   });
 
   it("honours manually selected waypoints in their requested order", () => {
