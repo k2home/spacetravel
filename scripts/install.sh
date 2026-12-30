@@ -68,7 +68,7 @@ set -a
 source .env
 set +a
 [[ "${#UPDATE_AGENT_TOKEN}" -ge 48 ]] || fail "UPDATE_AGENT_TOKEN ist ungültig."
-gateway="$(docker network inspect -f '{{range .IPAM.Config}}{{.Gateway}}{{end}}' spacetravel-net)"
+gateway="$(docker network inspect -f '{{range .IPAM.Config}}{{.Gateway}}{{end}}' bridge)"
 [[ -n "$gateway" ]] || fail "Docker-Bridge-Gateway konnte nicht ermittelt werden."
 
 install -d -m 700 /etc/spacetravel /var/lib/spacetravel
