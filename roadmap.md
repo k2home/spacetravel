@@ -81,7 +81,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager und Auflösung sind umgesetzt; gemeinsame Schiffe, Basen und Projekte fehlen noch.
-- [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
+- [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen; Crew-Besitz, Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
@@ -556,12 +556,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
 - [x] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
-- [ ] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können.
-- [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen.
+- [ ] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können. **Überarbeiten:** Schiffe und eigene Basen haben Lager; Lager in NPC-Stationen fehlen.
+- [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen. **Überarbeiten:** Schiffe, Crew-Lager und Basen sind ausbaubar; das persönliche Inventar nicht.
 - [x] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
 - [x] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
 - [x] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
-- [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen. **Überarbeiten:** Spieler- und Schiffsinventare vorhanden; Stations- und weitere Lager fehlen.
+- [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen. **Überarbeiten:** Spieler-, Schiffs-, Crew- und Basisinventare vorhanden; Lager in NPC-Stationen fehlen.
 - **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
 - [x] Ressourcenarten und Abbauprodukte definieren.
 - [x] Inventaroperationen serverseitig validieren.
@@ -585,8 +585,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
 - [x] Crafting über geeignete Stationen ermöglichen.
 - [ ] Stationsinventare und Lagerregeln implementieren.
-- [ ] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
-- [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
+- [x] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
+- [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren. **Überarbeiten:** Zugriff hat nur der Besitzer; Crew-Besitz mit Einzelrechten fehlt.
 - **Beschlossen:** Ein Planet oder Mond kann genau einem Spieler oder einer Crew gehören; mehrere parallele Besitzbereiche auf demselben Himmelskörper sind nicht vorgesehen.
 - **Beschlossen:** Die Beanspruchung eines Planeten oder Mondes erfordert geeignete Schiffe bzw. spezielle Ausrüstung sowie Ressourcen und eine Gebühr. Der Aufwand kann abhängig von Größe und Attraktivität des Himmelskörpers variieren.
 - **Beschlossen:** Ein einmal erworbener Besitz bleibt dauerhaft erhalten; Inaktivität oder ausbleibende Zahlungen führen nicht automatisch zum Verlust des Planeten/Mondes. Besitzgebühren oder Verfallsfristen gibt es nicht.
@@ -594,11 +594,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Basen und Stationen verursachen laufende Kosten für Energie, Personal und Verbrauchsmaterial; regelmäßige Wartung ist keine verpflichtende Betriebskostenkomponente.
 - **Beschlossen:** Der Bau benötigt reale Zeit und Ressourcen. Große Bauprojekte können in mehrere Bauabschnitte gegliedert sein und Spezialmodule erfordern.
 - **Beschlossen:** Die Beanspruchung eines freien Planeten/Mondes kann während des Vorgangs zeitlich begrenzt reserviert werden, um konkurrierende Ansprüche zu koordinieren. Die Reservierung ist noch kein Eigentum; Eigentum entsteht erst nach erfolgreichem Abschluss.
-- [ ] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
+- [x] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
 - **Beschlossen:** Basisverteidigung kombiniert installierte Verteidigungsmodule/Geschütztürme, eigene Verteidigungsschiffe und anheuerbare NPC-Sicherheitskräfte. Die Gesamtstärke hängt unter anderem von Investitionen und Standort ab.
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
-- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
-- [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
+- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule und Förderanlagen vorhanden; Herstellung, Verteidigung und Handel fehlen.
+- [x] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
 - [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation, die der Fraktion des Gebiets gehört; eigene Stationsarten der Fraktionen fehlen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 9, 10, 12 und 14.
@@ -894,7 +894,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Bau-, Erweiterungs- und Verwaltungsaktionen zeigen vor der Bestätigung die erforderlichen Ressourcen, Kosten und Auswirkungen; erfolgreiche Aktionen erhalten eine kurze Bestätigung.
 ### 16.10 Stationen, Basen und Außenposten
 
-- [ ] Stations- und Basenverwaltung erstellen.
+- [x] Stations- und Basenverwaltung erstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ladezustände werden direkt im jeweils betroffenen Inhaltsbereich angezeigt; bereits geladene, weiterhin gültige Informationen bleiben während einer Aktualisierung sichtbar.
 - **Aus bisherigen Antwortmustern abgeleitet:** Leere Ansichten erklären kurz, warum noch keine Einträge vorhanden sind, und bieten – sofern möglich – eine passende nächste Aktion an.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fehler werden verständlich im betroffenen Bereich angezeigt und unterscheiden zwischen vorübergehenden Verbindungs-/Serverproblemen und dauerhaft nicht verfügbaren Aktionen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Planeten und Basen:** Spieler beanspruchen freie Planeten mit einer hergestellten Besitzbake und einer Gebühr. Bis zum Abschluss ist der Planet nur reserviert, danach gehört er dauerhaft genau einem Besitzer. Auf Bauplätzen am Boden und im Orbit entstehen Basen mit Lager- und Fördermodulen, die auch offline arbeiten. Betriebskosten fallen nur bei Förderung an; ohne Geld ruht die Anlage, ohne dass Besitz verloren geht. Alle Werte sind vorläufig. Monde, Crew-Basen, Herstellung, Handel und Verteidigung bleiben offen.
 - **2026-12-30 – Sofortige Aktualisierung:** Eine WebSocket-Verbindung meldet Änderungen an Ereignissen, Chat, privaten Nachrichten, Freundschaften und Crews. Sie überträgt nur Hinweise, die Daten holt der Client weiter über REST. Sitzung, Herkunft und Grenzen werden geprüft, nach Abbrüchen verbindet sich der Client neu, und ohne Verbindung fragt er wie bisher regelmäßig nach. Ein sichtbarer Zustellstatus bleibt offen.
 - **2026-12-30 – Crew-Lager:** Jede Crew hat ein kleines, von überall erreichbares Lager. Den Bestand sehen alle, ein- und auslagern dürfen nur Berechtigte, und Eingelagertes gehört der Crew. Die Crew-Kasse bezahlt Erweiterungen bis zu einer Obergrenze. Bei der Auflösung wird der Bestand unter Marktpreis verkauft und der Erlös verteilt. Größe, Kosten und Preisabschlag sind vorläufig; standortgebundene Lager folgen mit Basen und Stationen.
 - **2026-12-30 – Crews:** Spieler gründen kostenlos Crews, laden ein oder bewerben sich. Frei benennbare Ränge und Rollen bündeln Einzelrechte, die Kasse kennt persönliche Tageslimits, und jede Crew hat einen Chat, ein Protokoll und Mitteilungen. Ausschlüsse nennen einen Grund und erlauben einen Einspruch. Bei der Auflösung wird die Kasse nach Ranganteilen verteilt. Vorläufig gehört jeder Spieler höchstens einer Crew an. Lager, Schiffe, Kalender, Aufgaben und Abstimmungen bleiben offen.

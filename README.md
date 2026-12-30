@@ -20,6 +20,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Chat und Freunde](docs/social.md) – Nachrichten, Kontakte, Aufbewahrung und Verwaltung.
 - [Sofortige Aktualisierung](docs/live.md) – WebSocket-Hinweise, Schutz und Betrieb hinter einem Proxy.
 - [Crews](docs/crews.md) – Ränge, Rechte, Kasse, Lager, Protokoll und Auflösung.
+- [Planeten und Basen](docs/bases.md) – Beanspruchung, Bau, Lager, Förderung und Betriebskosten.
 - [Schiffe, Module und Werft](docs/shipyard.md) – Kauf, Umbau und vorläufige Preise.
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)

@@ -1,0 +1,511 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiRequest } from "../api/http.js";
+import { useLiveReload } from "../api/live.js";
+import { useApiResource } from "../api/useApiResource.js";
+import { useAuth } from "../auth/AuthProvider.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import {
+  missingFor,
+  type Base,
+  type Bases,
+  type Container,
+  type Cost,
+  type OwnPlanet,
+} from "./basesModel.js";
+import { GoodsForm } from "./GoodsForm.js";
+import { formatMoney } from "./marketModel.js";
+import { formatDuration } from "./travelModel.js";
+
+type Run = (action: string, body: Record<string, unknown>, success: string) => Promise<boolean>;
+type Ship = { id: string; name: string; stacks: Container["stacks"] };
+
+/** Construction and production are announced, so this only covers a missing connection. */
+const refreshMs = 30_000;
+
+function useMoney(data: Bases) {
+  const { language } = usePreferences();
+  return (minorUnits: string) =>
+    `${formatMoney(minorUnits, data.currency.fractionDigits, language)} ${data.currency.name}`;
+}
+
+/** Shows price, duration and what is missing before anything is spent. */
+function BuildButton({
+  label,
+  cost,
+  ship,
+  data,
+  disabled = false,
+  onBuild,
+}: {
+  label: string;
+  cost: Cost;
+  ship: Ship | undefined;
+  data: Bases;
+  disabled?: boolean;
+  onBuild: (shipId: string) => void;
+}) {
+  const t = useTranslation();
+  const money = useMoney(data);
+  const missing = missingFor(cost, ship?.stacks ?? [], data.balanceMinorUnits);
+  return (
+    <div className="base-build">
+      <button
+        type="button"
+        disabled={disabled || !ship || missing.money || missing.materials.length > 0}
+        onClick={() => ship && onBuild(ship.id)}
+      >
+        {label}
+      </button>
+      <small>
+        {cost.materials.map((entry) => `${entry.quantity} × ${t(entry.name)}`).join(", ")},{" "}
+        {money(cost.creditsMinorUnits)}, {formatDuration(cost.seconds)}
+        {!ship ? (
+          <> · {t("Dafür muss eines deiner Schiffe im System sein.")}</>
+        ) : missing.materials.length ? (
+          <>
+            {" · "}
+            {t("Es fehlen")}:{" "}
+            {missing.materials.map((entry) => `${entry.quantity} × ${t(entry.name)}`).join(", ")}
+          </>
+        ) : missing.money ? (
+          <> · {t("Dein Guthaben reicht nicht.")}</>
+        ) : null}
+      </small>
+    </div>
+  );
+}
+
+function BaseCard({
+  base,
+  planet,
+  ship,
+  data,
+  now,
+  run,
+}: {
+  base: Base;
+  planet: OwnPlanet;
+  ship: Ship | undefined;
+  data: Bases;
+  now: number;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const money = useMoney(data);
+  const [name, setName] = useState(base.name);
+  const pending = useRef<{ kind: string; id: string } | null>(null);
+  const moduleNames = {
+    core: t("Basis"),
+    storage: t("Lagermodul"),
+    extractor: t("Förderanlage"),
+  };
+  const construction = base.modules.find((module) => !module.completed);
+  const extensions = base.modules.filter((module) => module.kind !== "core");
+  const ready = base.modules.some((module) => module.kind === "core" && module.completed);
+  const near = data.containers.filter((container) => container.systemId === planet.systemId);
+  const label = (container: Container) => container.name ?? t("Persönliches Inventar");
+  const line = (stack: Container["stacks"][number]) => `${stack.quantity} × ${t(stack.name)}`;
+  const goods: Run = (action, body, success) => run(action, { ...body, baseId: base.id }, success);
+  async function extend(kind: "storage" | "extractor", shipId: string) {
+    // The same request keeps its id until the server has confirmed it.
+    if (pending.current?.kind !== kind) pending.current = { kind, id: crypto.randomUUID() };
+    const body = { id: pending.current.id, baseId: base.id, shipId, kind };
+    if (await run("extend", body, t("Bau begonnen."))) pending.current = null;
+  }
+  return (
+    <section className="base-card">
+      <h3>
+        {base.name}{" "}
+        <small>{base.kind === "orbital" ? t("Station im Orbit") : t("Basis am Boden")}</small>
+      </h3>
+      {construction ? (
+        <p role="status">
+          {t("Im Bau")}: {moduleNames[construction.kind]}, {t("noch")}{" "}
+          {formatDuration((Date.parse(construction.finishesAt) - now) / 1_000)}
+        </p>
+      ) : null}
+      {ready ? (
+        <>
+          <p>
+            {t("Belegt")}:{" "}
+            <strong>
+              {base.usedUnits} / {base.capacityUnits}
+            </strong>{" "}
+            {t("Frachteinheiten")} · {t("Module")}: {extensions.length} / {data.maxModules}
+          </p>
+          {base.production ? (
+            <p>
+              {t("Förderung")}: {base.production.unitsPerHour} × {t(base.production.itemName)}{" "}
+              {t("je Stunde")}, {t("Betriebskosten")}: {money(base.production.hourlyCostMinorUnits)}{" "}
+              {t("je Stunde")}{" "}
+              <button
+                type="button"
+                onClick={() =>
+                  void run(
+                    "operate",
+                    { baseId: base.id, operating: !base.operating },
+                    base.operating ? t("Förderung angehalten.") : t("Förderung läuft."),
+                  )
+                }
+              >
+                {base.operating ? t("Anhalten") : t("Fortsetzen")}
+              </button>
+              {base.operating ? null : <> {t("Die Förderung ruht und kostet nichts.")}</>}
+            </p>
+          ) : null}
+          {base.stacks.length ? (
+            <ul>
+              {base.stacks.map((stack) => (
+                <li key={stack.id}>
+                  <span>{t(stack.name)}</span>
+                  <span>{stack.quantity}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("Das Lager ist leer.")}</p>
+          )}
+          {near.length ? (
+            <details>
+              <summary>{t("Waren verladen")}</summary>
+              <GoodsForm
+                action="store"
+                run={goods}
+                targets={[]}
+                sources={near.flatMap((container) =>
+                  container.stacks.map((stack) => ({
+                    containerId: container.id,
+                    label: `${line(stack)}, ${label(container)}`,
+                    stack,
+                  })),
+                )}
+              />
+              <GoodsForm
+                action="take"
+                run={goods}
+                targets={near.map((entry) => ({ id: entry.id, label: label(entry) }))}
+                sources={base.stacks.map((stack) => ({
+                  containerId: "",
+                  label: line(stack),
+                  stack,
+                }))}
+              />
+            </details>
+          ) : (
+            <p>{t("Zum Verladen muss eines deiner Schiffe im System sein.")}</p>
+          )}
+          <details>
+            <summary>{t("Ausbauen und umbenennen")}</summary>
+            {extensions.length < data.maxModules ? (
+              <>
+                <BuildButton
+                  label={t("Lagermodul bauen")}
+                  cost={data.costs.storage}
+                  ship={ship}
+                  data={data}
+                  disabled={construction !== undefined}
+                  onBuild={(shipId) => void extend("storage", shipId)}
+                />
+                <BuildButton
+                  label={t("Förderanlage bauen")}
+                  cost={data.costs.extractor}
+                  ship={ship}
+                  data={data}
+                  disabled={construction !== undefined}
+                  onBuild={(shipId) => void extend("extractor", shipId)}
+                />
+              </>
+            ) : (
+              <p>{t("Diese Basis ist voll ausgebaut.")}</p>
+            )}
+            <form
+              className="crew-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void run("rename", { baseId: base.id, name }, t("Änderung gespeichert."));
+              }}
+            >
+              <label>
+                {t("Name der Basis")}
+                <input
+                  value={name}
+                  maxLength={40}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </label>
+              <button type="submit" disabled={!name.trim() || name.trim() === base.name}>
+                {t("Umbenennen")}
+              </button>
+            </form>
+          </details>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function PlanetCard({
+  planet,
+  ship,
+  data,
+  now,
+  run,
+}: {
+  planet: OwnPlanet;
+  ship: Ship | undefined;
+  data: Bases;
+  now: number;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const [name, setName] = useState("");
+  const { x, y, z } = planet.sector;
+  const place = new URLSearchParams({
+    x: String(x),
+    y: String(y),
+    z: String(z),
+    systemId: planet.systemId,
+  }).toString();
+  return (
+    <article className="market-station">
+      <h2>
+        {planet.systemName}, {t("Orbit ")}
+        {planet.orbitalIndex + 1}
+      </h2>
+      <p>
+        {t(planet.type)} · <Link to={"/system?" + place}>{t("System ansehen")}</Link>
+      </p>
+      {planet.status === "reserved" ? (
+        <p role="status">
+          {t("Reserviert. Der Planet gehört dir, wenn dein Schiff im System bleibt, noch")}{" "}
+          {formatDuration((Date.parse(planet.completesAt) - now) / 1_000)}.
+        </p>
+      ) : null}
+      {planet.bases.map((base) => (
+        <BaseCard
+          key={base.id}
+          base={base}
+          planet={planet}
+          ship={ship}
+          data={data}
+          now={now}
+          run={run}
+        />
+      ))}
+      {planet.freeSites.length ? (
+        <details open={planet.bases.length === 0}>
+          <summary>
+            {t("Neue Basis bauen")} ({planet.freeSites.length}{" "}
+            {planet.freeSites.length === 1 ? t("freier Bauplatz") : t("freie Bauplätze")})
+          </summary>
+          <label className="base-name">
+            {t("Name der Basis")}{" "}
+            <input value={name} maxLength={40} onChange={(event) => setName(event.target.value)} />
+          </label>
+          {(["surface", "orbital"] as const).map((kind) => {
+            const site = planet.freeSites.find((entry) => entry.kind === kind);
+            return site ? (
+              <BuildButton
+                key={kind}
+                label={kind === "surface" ? t("Basis am Boden bauen") : t("Station im Orbit bauen")}
+                cost={data.costs[kind]}
+                ship={ship}
+                data={data}
+                disabled={!name.trim()}
+                onBuild={(shipId) =>
+                  void run(
+                    "build",
+                    { shipId, planetId: planet.planetId, site: site.id, name },
+                    t("Bau begonnen."),
+                  ).then((done) => done && setName(""))
+                }
+              />
+            ) : null;
+          })}
+        </details>
+      ) : null}
+    </article>
+  );
+}
+
+function Nearby({ data, run }: { data: Bases; run: Run }) {
+  const t = useTranslation();
+  const money = useMoney(data);
+  const reserving = data.planets.some((planet) => planet.status === "reserved");
+  return (
+    <>
+      {data.nearby.map((system) => {
+        const ship = system.ships.find((entry) => entry.beacons > 0);
+        return (
+          <article className="market-station" key={system.systemName}>
+            <h2>
+              {t("Planeten in der Nähe")}: {system.systemName}
+            </h2>
+            {!system.charted ? (
+              <p>{t("Scanne das System zuerst mit deinem Schiff.")}</p>
+            ) : system.planets.length === 0 ? (
+              <p>{t("Dieses System hat keine Planeten.")}</p>
+            ) : (
+              <>
+                <p>
+                  {t(
+                    "Zum Beanspruchen braucht ein Schiff im System eine Besitzbake im Frachtraum. Es muss so lange bleiben:",
+                  )}{" "}
+                  {formatDuration(data.claimSeconds)}.{" "}
+                  {ship ? null : (
+                    <Link to="/ships">{t("Besitzbaken stellst du in der Werkstatt her.")}</Link>
+                  )}
+                </p>
+                <ul>
+                  {system.planets.map((planet) => (
+                    <li key={planet.planetId}>
+                      <div>
+                        <strong>
+                          {t("Orbit ")}
+                          {planet.orbitalIndex + 1}: {t(planet.type)}
+                        </strong>
+                        <span>
+                          {planet.sites} {planet.sites === 1 ? t("Bauplatz") : t("Bauplätze")} ·{" "}
+                          {t("Gebühr")}: {money(planet.feeMinorUnits)}
+                        </span>
+                      </div>
+                      {planet.claim ? (
+                        <span>
+                          {planet.claim.status === "owned" ? t("Gehört") : t("Reserviert für")}{" "}
+                          {planet.claim.ownerName ?? t("Unbekannt")}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={
+                            !ship ||
+                            reserving ||
+                            BigInt(data.balanceMinorUnits) < BigInt(planet.feeMinorUnits)
+                          }
+                          onClick={() =>
+                            ship &&
+                            void run(
+                              "claim",
+                              { shipId: ship.id, planetId: planet.planetId },
+                              t("Planet reserviert."),
+                            )
+                          }
+                        >
+                          {t("Beanspruchen")}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </article>
+        );
+      })}
+    </>
+  );
+}
+
+export function BasesPage() {
+  const t = useTranslation();
+  const { csrfToken } = useAuth();
+  const { data, loading, error, reload } = useApiResource<Bases>("/api/bases");
+  const [feedback, setFeedback] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const busy = useRef(false);
+  useLiveReload(["events"], reload, refreshMs);
+
+  // Count down by the server's clock and look again when the next work is done.
+  useEffect(() => {
+    if (!data) return;
+    const offset = Date.parse(data.serverTime) - Date.now();
+    const tick = () => setNow(Date.now() + offset);
+    tick();
+    const clock = window.setInterval(tick, 1_000);
+    const ends = data.planets.flatMap((planet) => [
+      ...(planet.status === "reserved" ? [Date.parse(planet.completesAt)] : []),
+      ...planet.bases.flatMap((base) =>
+        base.modules
+          .filter((module) => !module.completed)
+          .map((module) => Date.parse(module.finishesAt)),
+      ),
+    ]);
+    const wait = Math.min(...ends) - Date.parse(data.serverTime) + 500;
+    const timer = Number.isFinite(wait)
+      ? window.setTimeout(() => void reload(), Math.min(Math.max(wait, 1_000), 3_600_000))
+      : undefined;
+    return () => {
+      window.clearInterval(clock);
+      window.clearTimeout(timer);
+    };
+  }, [data, reload]);
+
+  const run: Run = async (action, body, success) => {
+    if (!csrfToken || busy.current) return false;
+    busy.current = true;
+    setFeedback("");
+    setActionError("");
+    try {
+      await apiRequest("/api/bases/" + action, { method: "POST", csrfToken, body });
+      setFeedback(success);
+      return true;
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
+      );
+      return false;
+    } finally {
+      await reload();
+      busy.current = false;
+    }
+  };
+  /** The ship in the system with the most cargo, since it most likely brings the materials. */
+  const shipIn = (systemId: string): Ship | undefined =>
+    data?.containers
+      .filter((container) => container.shipId !== null && container.systemId === systemId)
+      .map((container) => ({
+        id: container.shipId!,
+        name: container.name ?? "",
+        stacks: container.stacks,
+      }))
+      .sort((left, right) => cargo(right) - cargo(left))[0];
+
+  return (
+    <section className="market-page social-page">
+      <header>
+        <div className="eyebrow">{t("STANDORTE")}</div>
+        <h1>{t("Stationen und Basen")}</h1>
+        <p>{t("Beanspruche Planeten, baue Basen und lass sie Rohstoffe fördern.")}</p>
+      </header>
+      <p className="crew-feedback" role="status">
+        {feedback}
+      </p>
+      {actionError || error ? (
+        <p className="form-error" role="alert">
+          {actionError || error?.message}
+        </p>
+      ) : null}
+      {!data && loading ? <p role="status">{t("Standorte werden geladen …")}</p> : null}
+      {data ? (
+        <>
+          {data.planets.length === 0 ? <p>{t("Dir gehört noch kein Planet.")}</p> : null}
+          {data.planets.map((planet) => (
+            <PlanetCard
+              key={planet.planetId}
+              planet={planet}
+              ship={shipIn(planet.systemId)}
+              data={data}
+              now={now}
+              run={run}
+            />
+          ))}
+          <Nearby data={data} run={run} />
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+const cargo = (ship: Ship) => ship.stacks.reduce((sum, stack) => sum + stack.quantity, 0);

@@ -358,6 +358,31 @@ export class TradeService {
     );
   }
 
+  /** Counterpart of `payReward`: the player pays the treasury, once per key. */
+  async charge(
+    tx: TransactionSql,
+    playerId: string,
+    amountMinorUnits: string,
+    key: string,
+  ): Promise<void> {
+    const accounts = await tx<Array<{ id: string; owner_type: string }>>`
+      SELECT id, owner_type FROM currency_accounts
+      WHERE currency_code = ${tradeConfig.currency.code}
+        AND ((owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
+          OR (owner_type = 'player' AND owner_id = ${playerId}))`;
+    const treasury = accounts.find((account) => account.owner_type === "treasury");
+    const wallet = accounts.find((account) => account.owner_type === "player");
+    if (!treasury || !wallet) throw new Error("Money accounts are missing");
+    await this.money.transferWithin(
+      tx,
+      wallet.id,
+      treasury.id,
+      { type: "player", id: playerId },
+      amountMinorUnits,
+      key,
+    );
+  }
+
   /** Opens the player's account on first use and pays the starting balance exactly once. */
   private async wallet(playerId: string): Promise<{ balance: string; treasuryAccountId: string }> {
     const { code, name, fractionDigits } = tradeConfig.currency;

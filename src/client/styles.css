@@ -2591,3 +2591,23 @@ button:disabled {
 .market-station button:disabled {
   opacity: 0.55;
 }
+.base-card {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid #2a3b52;
+  border-radius: 10px;
+}
+.base-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.base-build {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 10px 0;
+}
+.base-name {
+  display: block;
+  margin: 10px 0;
+}

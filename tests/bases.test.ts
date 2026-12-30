@@ -1,0 +1,494 @@
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
+import postgres, { type Sql } from "postgres";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { hashPassword } from "../src/server/accounts/crypto.js";
+import { createApplication } from "../src/server/app.js";
+import { baseConfig, baseCosts, moduleCosts, produce } from "../src/server/bases/rules.js";
+import { BaseService, sitesOf } from "../src/server/bases/service.js";
+import { recipes } from "../src/server/crafting/recipes.js";
+import type { MoneyService } from "../src/server/economy/service.js";
+import type { InventoryService } from "../src/server/inventory/service.js";
+import type { PlayerStorageService } from "../src/server/inventory/storage.js";
+import { tradeConfig, type TradeService } from "../src/server/market/trade.js";
+import { toLocation, type TravelService } from "../src/server/navigation/travel.js";
+import { runMigrations } from "../src/server/persistence/migrate.js";
+import { mineableResources } from "../src/server/resources/deposits.js";
+import type { PersonalShipService } from "../src/server/ships/service.js";
+import type { StarSystem } from "../src/server/world/generator.js";
+import type { GalaxyWorldService } from "../src/server/world/service.js";
+import { missingFor } from "../src/client/views/basesModel.js";
+
+const hour = 3_600_000;
+
+describe("base rules", () => {
+  const input = {
+    fromMs: 0,
+    toMs: 10.5 * hour,
+    extractorsReadyMs: [0],
+    unitsPerHour: 12,
+    hourlyCost: 600n,
+    balance: 1_000_000n,
+  };
+
+  it("produce for full hours that are paid for", () => {
+    expect(produce(input)).toEqual({ units: 120, cost: 6_000n, settledMs: 10 * hour });
+    expect(produce({ ...input, balance: 1_799n })).toEqual({
+      units: 24,
+      cost: 1_200n,
+      settledMs: 10 * hour,
+    });
+    expect(produce({ ...input, toMs: hour - 1 })).toEqual({ units: 0, cost: 0n, settledMs: 0 });
+  });
+
+  it("count an extractor from the first full hour after its completion", () => {
+    expect(produce({ ...input, extractorsReadyMs: [0, 8.5 * hour] }).units).toBe(120 + 12);
+  });
+
+  it("earn less than mining by hand and more than the running costs", () => {
+    for (const { resource, unitsPerHour } of Object.values(baseConfig.planets)) {
+      const mined = mineableResources.find((entry) => entry.itemId === resource)!;
+      expect(unitsPerHour, resource).toBeLessThan(mined.unitsPerHour);
+      const lowest =
+        (tradeConfig.stationPrices as Record<string, number>)[resource]! *
+        (1 - tradeConfig.stationPriceSpread);
+      expect(lowest * unitsPerHour, resource).toBeGreaterThan(
+        baseConfig.extractorHourlyCredits * 100,
+      );
+    }
+  });
+
+  it("only need materials that players can make", () => {
+    const costs = [...Object.values(baseCosts), ...Object.values(moduleCosts)];
+    for (const id of [
+      baseConfig.beaconItemId,
+      ...costs.flatMap((cost) => Object.keys(cost.materials)),
+    ]) {
+      expect(recipes.some((recipe) => recipe.itemId === id)).toBe(true);
+    }
+  });
+
+  it("name what is missing", () => {
+    const cost = {
+      creditsMinorUnits: "500",
+      seconds: 1,
+      materials: [{ itemId: "a", name: "A", quantity: 5 }],
+    };
+    const hold = [2, 1].map((quantity) => ({ id: "s", itemId: "a", name: "A", quantity }));
+    expect(missingFor(cost, hold, "499")).toEqual({
+      materials: [{ name: "A", quantity: 2 }],
+      money: true,
+    });
+  });
+});
+
+const databaseUrl = process.env.DATABASE_URL;
+
+describe.skipIf(!databaseUrl)("bases", () => {
+  const admin = databaseUrl ? postgres(databaseUrl, { max: 1 }) : null;
+  const databaseName = "bases_" + randomUUID().replaceAll("-", "");
+  let app: ReturnType<typeof createApplication>;
+  let baseUrl: string;
+  let sql: Sql;
+  let galaxy: GalaxyWorldService;
+  let ships: PersonalShipService;
+  let storage: PlayerStorageService;
+  let inventory: InventoryService;
+  let trade: TradeService;
+  let travel: TravelService;
+  let bases: BaseService;
+  let clock: Date;
+  const sector = { x: 0, y: 0, z: 0 };
+  const used = new Set<string>();
+
+  /** Every test takes its own system, since planets are shared by all players. */
+  function nextSystem(condition: (system: StarSystem) => boolean = () => true) {
+    const system = galaxy
+      .previewSector(sector)
+      .systems.find(
+        (entry) =>
+          !used.has(entry.id) && entry.npcPresence && entry.planets.length > 1 && condition(entry),
+      );
+    if (!system) throw new Error("No matching system found");
+    used.add(system.id);
+    return system;
+  }
+  const rocky = (system: StarSystem) => system.planets.some((planet) => planet.type === "rocky");
+  const holdOf = async (playerId: string) =>
+    (await storage.list(playerId, (await ships.overview(playerId)).ships)).find(
+      (entry) => entry.ownerType === "ship",
+    )!;
+  const count = async (playerId: string, itemId: string) =>
+    (await holdOf(playerId)).stacks
+      .filter((stack) => stack.itemId === itemId)
+      .reduce((sum, stack) => sum + stack.quantity, 0);
+  const balance = async (playerId: string) =>
+    BigInt((await trade.overview(playerId)).balanceMinorUnits);
+  const pass = (seconds: number) => {
+    clock = new Date(clock.getTime() + seconds * 1_000);
+  };
+  async function give(playerId: string, items: Readonly<Record<string, number>>) {
+    const hold = await holdOf(playerId);
+    for (const [itemId, quantity] of Object.entries(items)) {
+      await inventory.add(
+        hold.id,
+        { type: "player", id: playerId },
+        itemId,
+        quantity,
+        "test:" + randomUUID(),
+      );
+    }
+  }
+  const setBalance = (playerId: string, amount: number) => sql`UPDATE currency_accounts
+    SET balance_minor_units = ${amount} WHERE owner_type = 'player' AND owner_id = ${playerId}`;
+  const moveTo = (playerId: string, system: StarSystem) => sql`UPDATE ship_positions
+    SET location = ${JSON.stringify(toLocation(sector, system))}::text::jsonb
+    WHERE player_id = ${playerId}`;
+
+  /** A wealthy player whose only ship is in the given system. */
+  async function pilotAt(system: StarSystem, items: Record<string, number> = {}) {
+    const playerId = randomUUID();
+    await trade.overview(playerId);
+    await travel.overview(playerId);
+    await moveTo(playerId, system);
+    await setBalance(playerId, 10_000_000);
+    await give(playerId, { [baseConfig.beaconItemId]: 1, ...items });
+    return { playerId, shipId: (await ships.overview(playerId)).ships[0]!.id };
+  }
+  async function settled(system: StarSystem) {
+    const planet = system.planets.find((entry) => entry.type === "rocky")!;
+    const pilot = await pilotAt(system, baseCosts.surface.materials);
+    await bases.claim(pilot.playerId, pilot.shipId, planet.id);
+    pass(baseConfig.claimSeconds);
+    const site = sitesOf(planet.id, planet.type)[0]!;
+    const build = (target = site.id) =>
+      bases.build(pilot.playerId, {
+        shipId: pilot.shipId,
+        planetId: planet.id,
+        site: target,
+        name: " Neu  Hafen ",
+      });
+    return { ...pilot, planet, site, build };
+  }
+  const only = async (playerId: string) =>
+    (await bases.overview(playerId)).planets.flatMap((planet) => planet.bases)[0]!;
+  async function withBase(system: StarSystem) {
+    const owner = await settled(system);
+    await owner.build();
+    pass(baseCosts.surface.seconds);
+    return { ...owner, baseId: (await only(owner.playerId)).id };
+  }
+
+  beforeAll(async () => {
+    if (!databaseUrl || !admin) throw new Error("DATABASE_URL is required");
+    await admin.unsafe("CREATE DATABASE " + databaseName);
+    const url = new URL(databaseUrl);
+    url.pathname = "/" + databaseName;
+    await runMigrations(url.href);
+    app = createApplication({
+      host: "127.0.0.1",
+      port: 0,
+      nodeEnv: "test",
+      shutdownTimeoutMs: 2_000,
+      jobConcurrency: 1,
+      databaseUrl: url.href,
+    });
+    await app.listen();
+    baseUrl = "http://127.0.0.1:" + (app.server.address() as AddressInfo).port;
+    sql = app.modules.resolve<Sql>("persistence.client");
+    galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
+    ships = app.modules.resolve<PersonalShipService>("ships.personal");
+    storage = app.modules.resolve<PlayerStorageService>("inventory.storage");
+    inventory = app.modules.resolve<InventoryService>("inventory.service");
+    trade = app.modules.resolve<TradeService>("market.trade");
+    travel = app.modules.resolve<TravelService>("navigation.travel");
+    // This clock runs ahead of the server's, so its background job finds nothing due.
+    bases = new BaseService(
+      sql,
+      galaxy,
+      ships,
+      travel,
+      storage,
+      inventory,
+      trade,
+      app.modules.resolve<MoneyService>("money.service"),
+      () => clock,
+    );
+  });
+  beforeEach(() => {
+    clock = new Date(Date.now() + 60 * 24 * hour);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await admin?.unsafe("DROP DATABASE IF EXISTS " + databaseName + " WITH (FORCE)");
+    await admin?.end({ timeout: 5 });
+  });
+
+  it("belong to exactly one of several simultaneous claimants", async () => {
+    const system = nextSystem();
+    const planet = system.planets[0]!;
+    const pilots = await Promise.all([pilotAt(system), pilotAt(system), pilotAt(system)]);
+    const results = await Promise.allSettled(
+      pilots.flatMap(({ playerId, shipId }) => [
+        bases.claim(playerId, shipId, planet.id),
+        bases.claim(playerId, shipId, planet.id),
+      ]),
+    );
+    const winner = results.findIndex((result) => result.status === "fulfilled");
+    const { playerId, shipId } = pilots[Math.floor(winner / 2)]!;
+    const fee = BigInt(baseConfig.planets[planet.type].claimCredits * 100);
+    for (const pilot of pilots) {
+      const won = pilot.playerId === playerId;
+      expect(await balance(pilot.playerId)).toBe(10_000_000n - (won ? fee : 0n));
+      expect(await count(pilot.playerId, baseConfig.beaconItemId)).toBe(won ? 0 : 1);
+    }
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(2);
+    // Reserved is not owned yet, and only one reservation at a time is possible.
+    expect((await bases.overview(playerId)).planets).toMatchObject([{ status: "reserved" }]);
+    await give(playerId, { [baseConfig.beaconItemId]: 1 });
+    await expect(bases.claim(playerId, shipId, system.planets[1]!.id)).rejects.toMatchObject({
+      code: "CLAIM_LIMIT",
+    });
+    pass(baseConfig.claimSeconds);
+    expect((await bases.overview(playerId)).planets).toMatchObject([
+      { status: "owned", planetId: planet.id },
+    ]);
+    const feed = await galaxy.getNotificationFeed(playerId, 5);
+    expect(feed.notifications).toMatchObject([
+      { type: "claim.completed", systemName: system.name, orbit: planet.orbitalIndex + 1 },
+    ]);
+    const other = pilots.find((pilot) => pilot.playerId !== playerId)!;
+    const { nearby } = await bases.overview(other.playerId);
+    expect(nearby[0]!.planets.find((entry) => entry.planetId === planet.id)!.claim).toMatchObject({
+      status: "owned",
+    });
+  });
+
+  it("need a beacon, money and a ship on site", async () => {
+    const [system, elsewhere] = [nextSystem(), nextSystem()];
+    const planet = system.planets[0]!;
+    const { playerId, shipId } = await pilotAt(system);
+    await expect(bases.claim(playerId, shipId, elsewhere.planets[0]!.id)).rejects.toMatchObject({
+      code: "SHIP_NOT_PRESENT",
+    });
+    await setBalance(playerId, 5);
+    await expect(bases.claim(playerId, shipId, planet.id)).rejects.toMatchObject({
+      code: "INSUFFICIENT_FUNDS",
+    });
+    expect(await count(playerId, baseConfig.beaconItemId)).toBe(1);
+    await setBalance(playerId, 10_000_000);
+    await moveTo(playerId, elsewhere);
+    await expect(bases.claim(playerId, shipId, planet.id)).rejects.toMatchObject({
+      code: "SHIP_NOT_PRESENT",
+    });
+    await bases.claim(playerId, shipId, elsewhere.planets[0]!.id);
+    pass(baseConfig.claimSeconds);
+    await expect(bases.claim(playerId, shipId, elsewhere.planets[1]!.id)).rejects.toMatchObject({
+      code: "INSUFFICIENT_ITEMS",
+    });
+    expect((await bases.overview(playerId)).planets).toHaveLength(1);
+  });
+
+  it("are not won by a ship that leaves, but the fee comes back once", async () => {
+    const system = nextSystem();
+    const { playerId, shipId } = await pilotAt(system);
+    await bases.claim(playerId, shipId, system.planets[0]!.id);
+    const departure = new Date(clock.getTime() + 60_000).toISOString();
+    await sql`INSERT INTO ship_trips (id, idempotency_key, request_fingerprint, ship_id, player_id,
+        origin, destination, route, graph_revision, fuel_reserved, status, started_at, arrives_at,
+        finished_at)
+      VALUES (${randomUUID()}::uuid, ${randomUUID()}, 'test', ${shipId}, ${playerId}, '{}'::jsonb,
+        '{}'::jsonb, '{}'::jsonb, 'test', 0, 'completed', ${departure}, ${departure}, ${departure})`;
+    pass(baseConfig.claimSeconds);
+    await Promise.all([bases.settle(playerId), bases.settle(playerId), bases.settle(playerId)]);
+    expect((await bases.overview(playerId)).planets).toEqual([]);
+    expect(await balance(playerId)).toBe(10_000_000n);
+    expect(await count(playerId, baseConfig.beaconItemId)).toBe(0);
+    const { notifications } = await galaxy.getNotificationFeed(playerId, 5);
+    expect(notifications.map((entry) => entry.type)).toEqual(["claim.failed"]);
+  });
+
+  it("are built once for each site from materials on board", async () => {
+    const { playerId, shipId, planet, site, build } = await settled(nextSystem(rocky));
+    const before = await balance(playerId);
+    await expect(build("orbit-9")).rejects.toMatchObject({ code: "SITE_NOT_FOUND" });
+    await Promise.all([build(), build()]);
+    expect(await balance(playerId)).toBe(before - BigInt(baseCosts.surface.credits * 100));
+    for (const itemId of Object.keys(baseCosts.surface.materials)) {
+      expect(await count(playerId, itemId)).toBe(0);
+    }
+    const [own] = (await bases.overview(playerId)).planets;
+    expect(own!.freeSites.map((entry) => entry.id)).not.toContain(site.id);
+    expect(own!.bases).toMatchObject([
+      { name: "Neu Hafen", capacityUnits: 0, modules: [{ kind: "core", completed: false }] },
+    ]);
+    await expect(build("orbit-1")).rejects.toMatchObject({ code: "INSUFFICIENT_ITEMS" });
+    const baseId = own!.bases[0]!.id;
+    const extension = { id: randomUUID(), shipId, baseId, kind: "storage" };
+    await expect(bases.extend(playerId, extension)).rejects.toMatchObject({ code: "BASE_BUSY" });
+    pass(baseCosts.surface.seconds);
+    expect((await only(playerId)).capacityUnits).toBe(baseConfig.coreStorageUnits);
+
+    // Nobody else can build here or touch the base.
+    const stranger = await pilotAt(nextSystem(), baseCosts.surface.materials);
+    await expect(
+      bases.build(stranger.playerId, {
+        shipId: stranger.shipId,
+        planetId: planet.id,
+        site: "orbit-1",
+        name: "Fremd",
+      }),
+    ).rejects.toMatchObject({ code: "PLANET_NOT_FOUND" });
+    await expect(bases.rename(stranger.playerId, baseId, "Fremd")).rejects.toMatchObject({
+      code: "BASE_NOT_FOUND",
+    });
+    await expect(bases.setOperating(stranger.playerId, baseId, false)).rejects.toMatchObject({
+      code: "BASE_NOT_FOUND",
+    });
+
+    await give(playerId, moduleCosts.storage.materials);
+    await Promise.all([bases.extend(playerId, extension), bases.extend(playerId, extension)]);
+    pass(moduleCosts.storage.seconds);
+    expect((await only(playerId)).capacityUnits).toBe(
+      baseConfig.coreStorageUnits + baseConfig.storageModuleUnits,
+    );
+    expect((await only(playerId)).modules).toHaveLength(2);
+  });
+
+  it("hold goods that only a ship on site can move", async () => {
+    const system = nextSystem(rocky);
+    const { playerId, baseId } = await withBase(system);
+    await give(playerId, { "resource.crystal": 9 });
+    const hold = await holdOf(playerId);
+    const stack = hold.stacks.find((entry) => entry.itemId === "resource.crystal")!;
+    const goods = (stackId: string, quantity: number) => ({
+      id: randomUUID(),
+      baseId,
+      containerId: hold.id,
+      stackId,
+      quantity,
+    });
+    const input = goods(stack.id, 7);
+    await Promise.all([bases.store(playerId, input), bases.store(playerId, input)]);
+    const [stored] = (await only(playerId)).stacks;
+    expect(stored).toMatchObject({ quantity: 7 });
+    expect(await count(playerId, "resource.crystal")).toBe(2);
+    // The general inventory must not lead around the rule about the location.
+    await expect(
+      inventory.transfer(
+        (await only(playerId)).containerId,
+        hold.id,
+        { type: "player", id: playerId },
+        stored!.id,
+        1,
+        randomUUID(),
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await moveTo(playerId, nextSystem());
+    await expect(bases.take(playerId, goods(stored!.id, 1))).rejects.toMatchObject({
+      code: "SHIP_NOT_PRESENT",
+    });
+    await moveTo(playerId, system);
+    await bases.take(playerId, goods(stored!.id, 7));
+    expect(await count(playerId, "resource.crystal")).toBe(9);
+  });
+
+  it("produce while nobody is online, for money and until the storage is full", async () => {
+    const { playerId, shipId, baseId } = await withBase(nextSystem(rocky));
+    await give(playerId, moduleCosts.extractor.materials);
+    await bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind: "extractor" });
+    pass(moduleCosts.extractor.seconds);
+    const { resource, unitsPerHour } = baseConfig.planets.rocky;
+    const costs = BigInt(baseConfig.extractorHourlyCredits * 100);
+    const before = await balance(playerId);
+    const stock = async () => (await only(playerId)).stacks[0]?.quantity ?? 0;
+    expect(await stock()).toBe(0);
+    // The hours start with the base, so the first one of the extractor may still be running.
+    pass(4 * 3_600);
+    await Promise.all([bases.settle(), bases.settle(playerId), bases.settle(playerId)]);
+    const produced = await stock();
+    expect(produced % unitsPerHour).toBe(0);
+    expect([3, 4]).toContain(produced / unitsPerHour);
+    expect(before - (await balance(playerId))).toBe(costs * BigInt(produced / unitsPerHour));
+    expect((await only(playerId)).stacks[0]!.itemId).toBe(resource);
+
+    await bases.setOperating(playerId, baseId, false);
+    const resting = await balance(playerId);
+    pass(48 * 3_600);
+    expect(await stock()).toBe(produced);
+    await bases.setOperating(playerId, baseId, true);
+    pass(2 * 3_600);
+    expect(await stock()).toBe(produced + 2 * unitsPerHour);
+    expect(resting - (await balance(playerId))).toBe(2n * costs);
+
+    // Without money the base rests. That time is not made up for later.
+    await setBalance(playerId, 100);
+    pass(10 * 3_600);
+    expect(await stock()).toBe(produced + 2 * unitsPerHour);
+    expect(await balance(playerId)).toBe(100n);
+    await setBalance(playerId, 10_000_000);
+    expect(await stock()).toBe(produced + 2 * unitsPerHour);
+
+    pass(400 * 24 * 3_600);
+    const full = await only(playerId);
+    expect(full.usedUnits).toBe(full.capacityUnits);
+    const rest = await balance(playerId);
+    pass(24 * 3_600);
+    await bases.settle(playerId);
+    expect(await balance(playerId)).toBe(rest);
+  });
+
+  it("have a limited number of modules", async () => {
+    const { playerId, shipId, baseId } = await withBase(nextSystem(rocky));
+    for (let index = 0; index < baseConfig.maxModules; index += 1) {
+      await give(playerId, moduleCosts.storage.materials);
+      await bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind: "storage" });
+      pass(moduleCosts.storage.seconds);
+    }
+    await expect(
+      bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind: "storage" }),
+    ).rejects.toMatchObject({ code: "MODULE_LIMIT" });
+    await expect(
+      bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind: "core" }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  it("are served over HTTP", async () => {
+    const password = "Bases-Password-For-Tests-1!";
+    const id = randomUUID();
+    await sql`INSERT INTO accounts (id, email, player_name, password_hash, status, email_verified_at)
+      VALUES (${id}::uuid, ${id + "@example.invalid"}, 'BasePilot', ${await hashPassword(password)},
+        'active', now())`;
+    await sql`INSERT INTO account_roles (account_id, role) VALUES (${id}::uuid, 'player')`;
+    const login = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: id + "@example.invalid", password }),
+    });
+    const { csrfToken } = (await login.json()) as { csrfToken: string };
+    const cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+    const post = (path: string, body: object, token = csrfToken) =>
+      fetch(baseUrl + "/api/bases/" + path, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie, "x-csrf-token": token },
+        body: JSON.stringify(body),
+      });
+    expect((await fetch(baseUrl + "/api/bases")).status).toBe(401);
+    const overview = await fetch(baseUrl + "/api/bases", { headers: { cookie } });
+    expect(overview.status).toBe(200);
+    const { nearby, planets } = (await overview.json()) as {
+      planets: unknown[];
+      nearby: Array<{ ships: Array<{ id: string }>; planets: Array<{ planetId: string }> }>;
+    };
+    expect(planets).toEqual([]);
+    const claim = {
+      shipId: nearby[0]!.ships[0]!.id,
+      planetId: nearby[0]!.planets[0]?.planetId ?? "none",
+    };
+    expect((await post("claim", claim, "wrong")).status).toBe(403);
+    expect((await post("claim", claim)).status).toBe(409);
+    expect((await post("extend", { ...claim, baseId: "x" })).status).toBe(400);
+    expect((await post("rename", { baseId: randomUUID(), name: "Neu" })).status).toBe(404);
+  });
+});

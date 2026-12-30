@@ -714,6 +714,46 @@ export const playerBlocks = pgTable(
   (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] })],
 );
 
+export const planetClaims = pgTable("planet_claims", {
+  planetId: text("planet_id").primaryKey(),
+  ownerType: text("owner_type").notNull(),
+  ownerId: text("owner_id").notNull(),
+  systemId: text("system_id").notNull(),
+  location: jsonb("location").notNull(),
+  planetType: text("planet_type").notNull(),
+  orbitalIndex: integer("orbital_index").notNull(),
+  status: text("status").notNull(),
+  attemptId: uuid("attempt_id").notNull().unique(),
+  shipId: text("ship_id").notNull(),
+  feeMinorUnits: bigint("fee_minor_units", { mode: "bigint" }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  completesAt: timestamp("completes_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const bases = pgTable("bases", {
+  id: uuid("id").primaryKey(),
+  planetId: text("planet_id")
+    .notNull()
+    .references(() => planetClaims.planetId, { onDelete: "restrict" }),
+  site: text("site").notNull(),
+  siteKind: text("site_kind").notNull(),
+  name: text("name").notNull(),
+  operating: boolean("operating").notNull().default(true),
+  settledAt: timestamp("settled_at", { withTimezone: true, mode: "date" }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const baseModules = pgTable("base_modules", {
+  id: uuid("id").primaryKey(),
+  baseId: uuid("base_id")
+    .notNull()
+    .references(() => bases.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
+  completed: boolean("completed").notNull().default(false),
+});
+
 export const crews = pgTable("crews", {
   id: uuid("id").primaryKey(),
   name: text("name").notNull(),
@@ -897,6 +937,9 @@ export const schema = {
   friendships,
   playerBlocks,
   chatMessages,
+  planetClaims,
+  bases,
+  baseModules,
   crews,
   crewPositions,
   crewMembers,

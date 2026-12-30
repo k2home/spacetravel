@@ -18,6 +18,7 @@ import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
 import type { ContactAction, SocialService } from "../social/service.js";
+import type { BaseService } from "../bases/service.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
@@ -200,6 +201,7 @@ export function registerAccountRoutes(
     exploration?: ExplorationService;
     social?: SocialService;
     crews?: CrewService;
+    bases?: BaseService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1425,6 +1427,85 @@ export function registerAccountRoutes(
       (value) => stringField(value.name, "name", 64),
       (playerId, name) => crews.dissolve(playerId, name),
     );
+  }
+
+  if (options.bases) {
+    const bases = options.bases;
+    router.add(
+      "GET",
+      "/api/bases",
+      async ({ response, principal }) => {
+        send(response, 200, await bases.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    /** Every action answers with the new state of all bases. */
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/bases/" + name,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          await run(playerId, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, await bases.overview(playerId));
+        },
+        [authenticated],
+      );
+    const shipIn = (value: Record<string, unknown>) => ({
+      shipId: stringField(value.shipId, "shipId", 64),
+    });
+    const planetIn = (value: Record<string, unknown>) => ({
+      ...shipIn(value),
+      planetId: stringField(value.planetId, "planetId", 64),
+    });
+    const baseIn = (value: Record<string, unknown>) => ({
+      baseId: uuidField(value.baseId, "baseId"),
+    });
+    const goods = (value: Record<string, unknown>) => ({
+      ...baseIn(value),
+      id: uuidField(value.id, "id"),
+      containerId: uuidField(value.containerId, "containerId"),
+      stackId: uuidField(value.stackId, "stackId"),
+      quantity: quantityField(value.quantity),
+    });
+    action("claim", planetIn, (playerId, input) =>
+      bases.claim(playerId, input.shipId, input.planetId),
+    );
+    action(
+      "build",
+      (value) => ({
+        ...planetIn(value),
+        site: stringField(value.site, "site", 64),
+        name: stringField(value.name, "name", 64),
+      }),
+      (playerId, input) => bases.build(playerId, input),
+    );
+    action(
+      "extend",
+      (value) => ({
+        ...shipIn(value),
+        ...baseIn(value),
+        id: uuidField(value.id, "id"),
+        kind: stringField(value.kind, "kind", 16),
+      }),
+      (playerId, input) => bases.extend(playerId, input),
+    );
+    action(
+      "operate",
+      (value) => ({ ...baseIn(value), operating: booleanField(value.operating, "operating") }),
+      (playerId, input) => bases.setOperating(playerId, input.baseId, input.operating),
+    );
+    action(
+      "rename",
+      (value) => ({ ...baseIn(value), name: stringField(value.name, "name", 64) }),
+      (playerId, input) => bases.rename(playerId, input.baseId, input.name),
+    );
+    action("store", goods, (playerId, input) => bases.store(playerId, input));
+    action("take", goods, (playerId, input) => bases.take(playerId, input));
   }
 
   if (options.exploration) {

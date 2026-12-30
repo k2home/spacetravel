@@ -71,6 +71,12 @@ type WorldNotificationView = NotificationBase &
         readonly itemName: string;
         readonly quantity: number;
       }
+    | { readonly type: "claim.completed" | "claim.failed"; readonly orbit: number }
+    | {
+        readonly type: "construction.finished";
+        readonly baseName: string;
+        readonly module: string;
+      }
   );
 
 /** Discoveries are public. Events of the aggregate "player" belong to one account only. */
@@ -433,6 +439,25 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     // Written by CrewService.
     const { crewName } = row.payload as { crewName: string };
     return { ...base, type: row.event_type, crewName };
+  }
+  if (
+    row.event_type === "claim.completed" ||
+    row.event_type === "claim.failed" ||
+    row.event_type === "construction.finished"
+  ) {
+    // Written by BaseService.
+    const { systemId, systemName, sector, orbit, baseName, module } = row.payload as {
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      orbit: number;
+      baseName: string;
+      module: string;
+    };
+    const place = { ...base, systemId, systemName, sector };
+    return row.event_type === "construction.finished"
+      ? { ...place, type: row.event_type, baseName, module }
+      : { ...place, type: row.event_type, orbit };
   }
   if (
     row.event_type === "encounter.started" ||

@@ -14,6 +14,8 @@ import { craftingConfig } from "./crafting/recipes.js";
 import type { CraftingService } from "./crafting/service.js";
 import { miningSweepMs, type MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
+import { baseConfig } from "./bases/rules.js";
+import type { BaseService } from "./bases/service.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
 import { socialConfig, type SocialService } from "./social/service.js";
 import { createAccountModule } from "./accounts/module.js";
@@ -180,6 +182,8 @@ export function createApplication(config: ServerConfig): Application {
           { name: "crafting", run: () => crafting.settle() },
           jobs,
         );
+        const bases = modules.resolve<BaseService>("bases.service");
+        scheduler.schedule(baseConfig.sweepMs, { name: "bases", run: () => bases.settle() }, jobs);
         const social = modules.resolve<SocialService>("social.service");
         scheduler.schedule(
           socialConfig.sweepMs,
