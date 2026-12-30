@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Sql } from "postgres";
+import type { Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 
 export type InventoryOwnerType = "player" | "ship" | "crew" | "station" | "base";
@@ -326,7 +326,7 @@ export class InventoryService {
     });
   }
 
-  private async claimOperation(tx: Sql, key: string, action: string, actor: InventoryActor, input: unknown): Promise<boolean> {
+  private async claimOperation(tx: TransactionSql, key: string, action: string, actor: InventoryActor, input: unknown): Promise<boolean> {
     if (!/^[A-Za-z0-9._:-]{8,128}$/.test(key)) {
       throw new AppError("A valid idempotency key is required", 400, "INVALID_IDEMPOTENCY_KEY");
     }
@@ -345,7 +345,7 @@ export class InventoryService {
   }
 
   private async recordEvent(
-    tx: Sql, operationKey: string, eventType: string, containerId: string,
+    tx: TransactionSql, operationKey: string, eventType: string, containerId: string,
     actor: InventoryActor, itemId: string | null, quantity: number | null,
     metadata: Record<string, unknown>, suffix = "event",
   ): Promise<void> {
@@ -354,7 +354,7 @@ export class InventoryService {
         ${eventType}, ${itemId}, ${quantity}, ${JSON.stringify(metadata)}::jsonb)`;
   }
 
-  private async authorize(tx: Sql, id: string, actor: InventoryActor, action: "view" | "deposit" | "withdraw", lock: boolean): Promise<ContainerRow> {
+  private async authorize(tx: TransactionSql, id: string, actor: InventoryActor, action: "view" | "deposit" | "withdraw", lock: boolean): Promise<ContainerRow> {
     const [container] = lock
       ? await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id=${id} FOR UPDATE`
       : await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id=${id}`;
@@ -369,7 +369,7 @@ export class InventoryService {
     return container;
   }
 
-  private async assertCapacity(tx: Sql, container: ContainerRow, definition: DefinitionRow, quantity: number): Promise<void> {
+  private async assertCapacity(tx: TransactionSql, container: ContainerRow, definition: DefinitionRow, quantity: number): Promise<void> {
     const [used] = await tx`SELECT
       COALESCE(SUM(s.quantity::numeric * d.unit_weight_grams::numeric),0)::text AS weight,
       COALESCE(SUM(s.quantity::numeric * d.unit_volume_cm3::numeric),0)::text AS volume
@@ -382,7 +382,7 @@ export class InventoryService {
     }
   }
 
-  private async addStacks(tx: Sql, containerId: string, definition: DefinitionRow, quantity: number, attributes: Record<string, unknown>): Promise<void> {
+  private async addStacks(tx: TransactionSql, containerId: string, definition: DefinitionRow, quantity: number, attributes: Record<string, unknown>): Promise<void> {
     let remaining = quantity;
     const matches = await tx`SELECT id, quantity FROM inventory_stacks
       WHERE container_id=${containerId} AND item_id=${definition.item_id}
@@ -404,7 +404,7 @@ export class InventoryService {
     }
   }
 
-  private async touch(tx: Sql, containerId: string): Promise<void> {
+  private async touch(tx: TransactionSql, containerId: string): Promise<void> {
     await tx`UPDATE inventory_containers SET revision=revision+1, updated_at=now() WHERE id=${containerId}`;
   }
 
