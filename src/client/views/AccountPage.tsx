@@ -31,8 +31,8 @@ export function AccountPage() {
     }
   }, []);
   useEffect(() => {
-    void loadSessions();
-  }, [loadSessions]);
+    if (account) void loadSessions();
+  }, [account, loadSessions]);
   async function revoke(sessionId: string) {
     if (!csrfToken) {
       setError("Bitte erneut anmelden, um Sitzungen zu widerrufen.");
@@ -87,16 +87,10 @@ export function AccountPage() {
       setBusy(false);
     }
   }
-  if (!account)
-    return (
-      <section className="section-placeholder">
-        <h1>Sitzung nicht verfügbar</h1>
-        <p>Bitte melde dich erneut an.</p>
-        <Link className="text-link" to="/login">
-          Zur Anmeldung
-        </Link>
-      </section>
-    );
+  if (status === "checking") {
+    return <section className="section-placeholder" aria-live="polite">Kontositzung wird geprüft …</section>;
+  }
+  if (!account) return <Navigate to="/login" replace />;
   const canInvite = account.roles.includes("admin");
   return (
     <div className="page-stack">
