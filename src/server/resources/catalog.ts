@@ -83,7 +83,7 @@ export class ResourceCatalogService {
     if (profile === null || Array.isArray(profile) || typeof profile !== "object") {
       throw new AppError("Extraction profile must be an object", 400, "VALIDATION_FAILED");
     }
-    let serialized: string;
+    let serialized: string | undefined;
     try {
       serialized = JSON.stringify(profile);
     } catch {
