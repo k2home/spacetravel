@@ -34,7 +34,8 @@ export async function apiRequest<T>(
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       ...(options.signal ? { signal: options.signal } : {}),
     });
-  } catch {
+  } catch (cause) {
+    if (options.signal?.aborted) throw cause;
     throw new ApiError(
       "Der Server ist derzeit nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.",
       0,

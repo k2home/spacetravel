@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+
 type WorldEvent = {
   id: number;
   systemId: string;
@@ -11,32 +11,16 @@ type WorldEvent = {
   discovererName: string | null;
   firstDiscoverer: boolean;
 };
+
 export function EventsPage() {
   const t = useTranslation();
   const { language } = usePreferences();
-  const [events, setEvents] = useState<WorldEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const loadEvents = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const result = await apiRequest<{ events: WorldEvent[] }>(
-        "/api/world/events/recent?limit=30",
-      );
-      setEvents(result.events);
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : t("Ereignisse konnten nicht geladen werden."),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-  useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+  const { data, loading, error, reload } = useApiResource<{ events: WorldEvent[] }>(
+    "/api/world/events/recent?limit=30",
+  );
+  const events = data?.events ?? [];
   const dateLocale = language === "de" ? "de-DE" : "en-US";
+
   return (
     <section className="events-page">
       <header className="events-heading">
@@ -53,7 +37,7 @@ export function EventsPage() {
           type="button"
           className="secondary-button"
           disabled={loading}
-          onClick={() => void loadEvents()}
+          onClick={() => void reload()}
         >
           {loading ? t("Aktualisierung läuft …") : t("Aktualisieren")}
         </button>
@@ -70,14 +54,17 @@ export function EventsPage() {
       ) : null}
       {error ? (
         <div className="events-state events-error" role="alert">
-          <p>{error}</p>
-          <button type="button" className="secondary-button" onClick={() => void loadEvents()}>
+          <p>{error.message}</p>
+          <button type="button" className="secondary-button" onClick={() => void reload()}>
             {t("Erneut versuchen")}
           </button>
         </div>
       ) : null}
       {!loading && !error && events.length === 0 ? (
         <div className="events-state">{t("Noch keine Entdeckungsereignisse vorhanden.")}</div>
+      ) : null}
+      {loading && events.length > 0 ? (
+        <p className="resource-refreshing" role="status">{t("Aktualisierung läuft …")}</p>
       ) : null}
       <div className="events-list">
         {events.map((event) => (
@@ -100,8 +87,8 @@ export function EventsPage() {
               </h2>
               <p>
                 {t("Sektor ")}
-                {event.sector.x} / {event.sector.y} / {event.sector.z} · {t("Entdecker")}:{" "}
-                {event.discovererName ?? t("Unbekannt")}
+                {event.sector.x} / {event.sector.y} / {event.sector.z} · {t("Entdecker")}:
+                {" "}{event.discovererName ?? t("Unbekannt")}
               </p>
               <Link className="text-link" to="/galaxy">
                 {t("Sternenkarte öffnen")}

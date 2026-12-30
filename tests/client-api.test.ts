@@ -47,4 +47,15 @@ describe("client API transport", () => {
       code: "NETWORK_ERROR",
     });
   });
+
+  it("does not convert an intentional abort into a network failure", async () => {
+    const controller = new AbortController();
+    const fetcher = vi.fn<typeof fetch>().mockRejectedValue(
+      new DOMException("The operation was aborted.", "AbortError"),
+    );
+    controller.abort();
+    await expect(
+      apiRequest("/api/world/events/recent?limit=30", { signal: controller.signal }, fetcher),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
 });
