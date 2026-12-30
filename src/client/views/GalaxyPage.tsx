@@ -162,7 +162,9 @@ export function GalaxyPage() {
         if (requestId === sectorRequest.current && !sameSector) setDiscoveries([]);
       }
       try {
-        const activity = await apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50");
+        const activity = await apiRequest<{ events: WorldEvent[] }>(
+          "/api/world/events/recent?limit=50",
+        );
         if (requestId === sectorRequest.current) setRecentEvents(activity.events);
       } catch {
         if (requestId === sectorRequest.current && !sameSector) setRecentEvents([]);
@@ -645,7 +647,9 @@ export function GalaxyPage() {
                     <h3>{t("Jüngste Ereignisse")}</h3>
                     {selectedEvents.map((event) => (
                       <p key={event.id}>
-                        <strong>{event.firstDiscoverer ? t("Erstentdeckung") : t("System entdeckt")}</strong>
+                        <strong>
+                          {event.firstDiscoverer ? t("Erstentdeckung") : t("System entdeckt")}
+                        </strong>
                         <span>
                           {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
                             dateStyle: "medium",
@@ -653,7 +657,9 @@ export function GalaxyPage() {
                           }).format(new Date(event.occurredAt))}
                         </span>
                         {event.discovererName ? (
-                          <small>{t("Entdecker")}: {event.discovererName}</small>
+                          <small>
+                            {t("Entdecker")}: {event.discovererName}
+                          </small>
                         ) : null}
                       </p>
                     ))}
