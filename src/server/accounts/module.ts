@@ -11,6 +11,7 @@ import { cookieValue, registerAccountRoutes, sessionCookieName } from "./routes.
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
+import { TripEvents } from "../navigation/events.js";
 import { secureRandom, TravelService } from "../navigation/travel.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
@@ -57,9 +58,10 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       const stations = context.resolve<StationService>("stations.service");
       context.provide("ships.personal", ships);
       const random = config.random ?? secureRandom;
-      const travel = new TravelService(sql, galaxy, ships, undefined, random);
-      context.provide("navigation.travel", travel);
       const inventory = context.resolve<InventoryService>("inventory.service");
+      const events = new TripEvents(galaxy, inventory, random);
+      const travel = new TravelService(sql, galaxy, ships, undefined, random, events);
+      context.provide("navigation.travel", travel);
       const storage = context.resolve<PlayerStorageService>("inventory.storage");
       const mining = new MiningService(sql, galaxy, ships, travel, inventory, storage);
       context.provide("resources.mining", mining);

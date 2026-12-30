@@ -63,6 +63,29 @@ Start, Ziel, Zeiten und `convoy_id`.
 Die Sternkarte zeigt für einen Verband nur das Führungsschiff. Schiffe und Flotten lassen sich über den
 Kartenmarker oder die Liste auswählen.
 
+## Reiseereignisse
+
+Beim Start jedes Abschnitts entscheidet der Server verdeckt, ob unterwegs etwas geschieht. Die
+Wahrscheinlichkeit steigt mit Strecke und Dauer, die Art hängt von der Gefahr am Ziel ab. Die Ereignisse
+liegen in `trip_events`, Regeln und Werte in `src/server/navigation/events.ts`.
+
+| Ereignis | Folge |
+| --- | --- |
+| Händler | Ein Schiff erhält bis zu 5 Treibstoff, die Reise läuft weiter |
+| Patrouille | Jedes Schiff erhält bis zu 10 Hülle, die Reise läuft weiter |
+| Treibende Fracht | 1 bis 3 Metallplatten gelangen in den Frachtraum, die Reise läuft weiter |
+| Trümmerfeld | Das Schiff hält an: hindurchfliegen (10 bis 25 Schaden, mit Tiefenscanner die Hälfte) oder umfliegen (restliche Reisezeit × 1,3) |
+| Wrack oder Anomalie | Das Schiff hält an: untersuchen (2 Treibstoff, Fund in den Frachtraum) oder weiterfliegen. Anomalien findet nur ein Tiefenscanner |
+
+Ein neuer Kurs gilt ebenfalls als Entscheidung und lässt das Ereignis hinter dem Schiff. Trümmer
+zerstören kein Schiff.
+
+Ein Schiff mit Tiefenscanner erfasst in der Mitte jedes Abschnitts für 1 Treibstoff das nächste noch
+nicht erfasste System in 60 LE Umkreis. Die Daten entsprechen einem einfachen [Scan](exploration.md) und
+lassen sich verkaufen; als entdeckt gilt das System dadurch nicht.
+
+Das Reiseprotokoll zeigt alle Ereignisse und Angriffe eines Abschnitts.
+
 ## Benachrichtigungen
 
 Ankünfte (`trip.completed`), [Piratenangriffe](combat.md) (`encounter.started`), automatisch beendeter Abbau (`mining.finished`) und fertige Waren
@@ -78,6 +101,7 @@ wie die Ankunft oder das Abbauende. Der Zähler in der Kopfzeile aktualisiert si
 | `GET /api/navigation` | Schiffe mit Standort und laufender Reise, letzte 20 Reisen, Serverzeit |
 | `GET /api/navigation/preview` | Vorschau für `shipId` oder `fleetId`, Sektor `x`, `y`, `z` und `systemId`, dazu `refuel` und je Zwischenziel ein `stop=x,y,z,systemId` |
 | `POST /api/navigation/start` | Reise mit `speedFactor`, `graphRevision` und `idempotencyKey` starten oder Kurs ändern, optional mit `stops` und `refuel` |
+| `POST /api/navigation/event` | Entscheidung `choice` zu einem Ereignis `eventId`: `through`, `detour`, `investigate` oder `ignore` |
 | `POST /api/navigation/resume` | Angehaltene Schiffe weiterfliegen lassen |
 | `PUT /api/fleets/rules` | Reiseregeln einer Flotte speichern |
 | `POST /api/navigation/refuel` | Schiff auftanken |
@@ -102,6 +126,6 @@ Transaktion; ein genau gleichzeitig startendes Schiff kann sie knapp überholen.
 
 - Freiwilliges Anhalten im freien Raum sowie Einschränkungen des Kurswechsels durch Schiff oder Gefahren.
 - Lokale Orte als Ziel und risikoärmere Routen.
-- Weitere Gefahren, Reiseereignisse und Scans.
+- Weitere Arten von Ereignissen und Hindernissen.
 - Gemeinsame Vorräte und Reparaturhilfe in Flotten, Crew-Flotten und der Einfluss der Schiffsmasse.
 - Anwesenheit als Voraussetzung für Entdeckungen.

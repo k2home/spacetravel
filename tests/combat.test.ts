@@ -321,6 +321,23 @@ integration("pirate attacks", () => {
     expect(await encounter(other.playerId)).toMatchObject({ status: "waiting", round: 0 });
   });
 
+  it("cannot bribe drones and is rescued by security forces in guarded space", async () => {
+    const { playerId, id } = await attacked();
+    await sql`UPDATE ship_encounters SET danger = 'guarded', state = jsonb_set(
+        jsonb_set(state, '{enemy,kind}', '"drones"'), '{enemy,hull}', '1000')
+      WHERE id = ${id}::uuid`;
+    await expect(act(playerId, id, 0, "surrender")).rejects.toMatchObject({
+      code: "NO_SURRENDER",
+    });
+    luck = 0.1;
+    await act(playerId, id, 0, "attack");
+    expect(await encounter(playerId)).toMatchObject({ status: "waiting", round: 1 });
+    await act(playerId, id, 1, "attack");
+    luck = 0.5;
+    expect(await encounter(playerId)).toMatchObject({ status: "rescued", loot: [] });
+    expect((await trip(playerId))!.status).toBe("running");
+  });
+
   it("recovers a defeated ship without its cargo, for a fee or for free", async () => {
     const { playerId, id } = await attacked();
     const origin = (await travel.overview(playerId)).ships[0]!.location;

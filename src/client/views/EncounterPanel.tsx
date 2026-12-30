@@ -18,9 +18,10 @@ type Encounter = {
   id: string;
   shipName: string;
   destinationName: string;
-  status: "waiting" | "won" | "escaped" | "surrendered" | "defeated";
+  status: "waiting" | "won" | "escaped" | "surrendered" | "defeated" | "rescued";
   round: number;
   enemy: {
+    kind?: "pirates" | "drones";
     name: string;
     hull: number;
     maxHull: number;
@@ -59,8 +60,8 @@ function RoundText({ round }: { round: Round }) {
         : `${t("Treffer")}: ${round.dealt}`;
   const parts = [
     action,
-    round.disabled === "weapons" ? t("Waffen der Piraten ausgefallen") : "",
-    round.disabled === "drive" ? t("Antrieb der Piraten ausgefallen") : "",
+    round.disabled === "weapons" ? t("Waffen des Gegners ausgefallen") : "",
+    round.disabled === "drive" ? t("Antrieb des Gegners ausgefallen") : "",
     round.taken > 0 ? `${t("Erlittener Schaden")}: ${round.taken}` : "",
     round.damagedZone ? zones[round.damagedZone] : "",
   ];
@@ -88,6 +89,7 @@ export function EncounterPanel({
     waiting: t("Entscheidung nötig"),
     won: t("Gewonnen"),
     escaped: t("Entkommen"),
+    rescued: t("Von Sicherheitskräften gerettet"),
     surrendered: t("Fracht abgegeben"),
     defeated: t("Besiegt"),
   };
@@ -117,8 +119,8 @@ export function EncounterPanel({
   const finished = data?.encounters.filter((entry) => entry.status !== "waiting") ?? [];
   if (error || actionError || waiting.length || finished.length) {
     return (
-      <section className="encounters" aria-label={t("Piratenangriffe")}>
-        <h2>{t("Piratenangriffe")}</h2>
+      <section className="encounters" aria-label={t("Angriffe")}>
+        <h2>{t("Angriffe")}</h2>
         {error || actionError ? (
           <p className="form-error" role="alert">
             {actionError || error?.message}
@@ -153,11 +155,11 @@ export function EncounterPanel({
                 </dd>
                 <dt>{t("Dein Angriff")}</dt>
                 <dd>{encounter.attack}</dd>
-                <dt>{t("Hülle der Piraten")}</dt>
+                <dt>{t("Hülle des Gegners")}</dt>
                 <dd>
                   {encounter.enemy.hull} / {encounter.enemy.maxHull}
                 </dd>
-                <dt>{t("Angriff der Piraten")}</dt>
+                <dt>{t("Angriff des Gegners")}</dt>
                 <dd>
                   {encounter.enemy.attack}
                   {encounter.enemy.weaponsDisabled ? ` (${t("Waffen ausgefallen")})` : ""}
@@ -175,7 +177,9 @@ export function EncounterPanel({
                 {button(t("Schilde verstärken"), "boost", undefined, !encounter.boostAvailable)}
                 {button(`${t("Rückzug")} (${percent})`, "retreat")}
                 {button(t("Automatisch kämpfen"), "auto")}
-                {button(t("Gesamte Fracht abgeben"), "surrender")}
+                {encounter.enemy.kind === "drones"
+                  ? null
+                  : button(t("Gesamte Fracht abgeben"), "surrender")}
               </div>
               <ol>
                 {encounter.rounds.map((round, index) => (

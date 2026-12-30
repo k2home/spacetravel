@@ -5,14 +5,16 @@ import {
   combatConfig,
   createEncounter,
   dangerOf,
+  deterrence,
+  shipStatus,
   type Danger,
 } from "../combat/rules.js";
 import { AppError } from "../errors.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
 import { defaultFleetRules, shipModules, type Fleet, type FleetRules } from "../ships/service.js";
-import type { SectorCoordinates, StarSystem } from "../world/generator.js";
+import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
-import { leaveConvoy, lockConvoy, passOnAttack, resumeTrips } from "./convoy.js";
+import { leaveConvoy, lockConvoy, passOnEvents, resumeTrips } from "./convoy.js";
 import {
   fuelAfterStop,
   payFuel,
@@ -24,10 +26,29 @@ import {
   type JourneyPlan,
   type Traveller,
 } from "./journey.js";
+import {
+  type TripEventChoice,
+  type TripEventDetail,
+  type TripEventKind,
+  type TripEventRow,
+  type TripEvents,
+} from "./events.js";
 import type { NavigationShipProfile } from "./planner.js";
-import { distanceBetween, positionOnRoute, travelConfig, type SystemLocation } from "./space.js";
+import {
+  distanceBetween,
+  positionOnRoute,
+  toLocation,
+  travelConfig,
+  type SystemLocation,
+} from "./space.js";
 
-export { distanceBetween, positionOnRoute, travelConfig, type SystemLocation } from "./space.js";
+export {
+  distanceBetween,
+  positionOnRoute,
+  toLocation,
+  travelConfig,
+  type SystemLocation,
+} from "./space.js";
 
 type TripStatus = "running" | "paused" | "completed" | "cancelled";
 
@@ -66,8 +87,23 @@ export interface TripView {
   readonly speedFactor: number;
   readonly convoyId: string | null;
   readonly fleetId: string | null;
-  /** Waits for a command because another ship of the fleet was lost. */
+  /** Waits for a command, because of an event or the loss of another ship of the fleet. */
   readonly halted: boolean;
+  /** Event that waits for a choice. */
+  readonly decision: TripEventView | null;
+  /** What has happened on the way so far. */
+  readonly events: readonly TripEventView[];
+}
+
+export interface TripEventView {
+  readonly id: string;
+  readonly kind: TripEventKind | "attack";
+  readonly at: string;
+  readonly detail: Omit<TripEventDetail, "items"> & {
+    readonly items?: ReadonlyArray<{ readonly itemName: string; readonly quantity: number }>;
+    /** Result of an attack. */
+    readonly outcome?: string;
+  };
 }
 
 export interface StartedTrip {
@@ -180,16 +216,12 @@ export function shipProfile(ship: ManagedShip): NavigationShipProfile {
   };
 }
 
-export function toLocation(sector: SectorCoordinates, system: StarSystem): SystemLocation {
-  return {
-    systemId: system.id,
-    name: system.name,
-    generatorVersion: system.generatorVersion,
-    sector: { x: sector.x, y: sector.y, z: sector.z },
-    localX: system.localX,
-    localY: system.localY,
-    localZ: system.localZ,
-  };
+interface EventViewRow extends Omit<TripEventRow, "kind" | "detail"> {
+  kind: TripEventKind | "attack";
+  detail: TripEventDetail & { readonly outcome?: string };
+  item_names: Record<string, string> | null;
+  convoy_id: string | null;
+  destination_id: string;
 }
 
 function withoutDuration(stop: PlannedStop): SystemLocation {
@@ -197,8 +229,34 @@ function withoutDuration(stop: PlannedStop): SystemLocation {
   return { systemId, name, generatorVersion, sector, localX, localY, localZ };
 }
 
-function toTripView(row: TripRow): TripView {
+function toTripView(row: TripRow, events: readonly EventViewRow[]): TripView {
   const rest = row.stops.reduce((sum, stop) => sum + stop.durationSeconds, 0);
+  const own = events.filter(
+    (event) =>
+      event.trip_id === row.id ||
+      (row.convoy_id !== null &&
+        event.convoy_id === row.convoy_id &&
+        // Events belong to the section of the whole convoy, not only to the leading ship.
+        event.destination_id === row.destination.systemId),
+  );
+  const view = (event: EventViewRow): TripEventView => {
+    const { items, ...detail } = event.detail;
+    return {
+      id: event.id,
+      kind: event.kind,
+      at: iso(event.happens_at),
+      detail: items
+        ? {
+            ...detail,
+            items: items.map(({ itemId, quantity }) => ({
+              itemName: event.item_names?.[itemId] ?? itemId,
+              quantity,
+            })),
+          }
+        : detail,
+    };
+  };
+  const waiting = own.find((event) => event.status === "waiting" && event.kind !== "attack");
   return {
     id: row.id,
     shipId: row.ship_id,
@@ -218,6 +276,8 @@ function toTripView(row: TripRow): TripView {
     convoyId: row.convoy_id,
     fleetId: row.fleet_id,
     halted: row.halted,
+    decision: waiting && row.halted ? view(waiting) : null,
+    events: own.filter((event) => event.status === "done").map(view),
   };
 }
 
@@ -227,6 +287,12 @@ const toStarted = (row: TripRow): StartedTrip => ({
   fuelReserved: Number(row.fuel_reserved),
   startedAt: iso(row.started_at),
 });
+
+/** The ships of these trips, the leader first. */
+const companyOf = (state: PlayerState, trips: readonly TripRow[]) =>
+  state.ships
+    .filter((ship) => trips.some((trip) => trip.ship_id === ship.id))
+    .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id));
 
 /** The ships a command moves, the leader first. */
 function selectShips(
@@ -265,6 +331,8 @@ export class TravelService {
     private readonly now: () => Date = () => new Date(),
     /** Decides about attacks. Between 0 and 1, like Math.random. */
     private readonly random: () => number = secureRandom,
+    /** Without it nothing but attacks happens on the way. */
+    private readonly events: TripEvents | null = null,
   ) {}
 
   async overview(playerId: string): Promise<{
@@ -287,6 +355,11 @@ export class TravelService {
     const log = await this.sql<TripRow[]>`SELECT * FROM ship_trips
       WHERE player_id = ${playerId} AND status IN ('completed', 'cancelled')
       ORDER BY finished_at DESC, id LIMIT ${travelConfig.tripLogSize}`;
+    const trips = [
+      ...rows.flatMap((row) => (row.kind === "trip" ? [row.data as TripRow] : [])),
+      ...log,
+    ];
+    const events = await this.eventViews(trips);
     return {
       serverTime: this.now().toISOString(),
       ships: ships.map((ship) => {
@@ -299,7 +372,7 @@ export class TravelService {
           fuel: ship.fuel,
           maxFuel: ship.maxFuel,
           location: find("position") as SystemLocation,
-          trip: trip ? toTripView(trip) : null,
+          trip: trip ? toTripView(trip, events) : null,
         };
       }),
       fleets: fleets.map(({ id, name, shipIds, leaderShipId, rules }) => ({
@@ -309,8 +382,31 @@ export class TravelService {
         leaderShipId,
         rules: rules ?? defaultFleetRules,
       })),
-      log: log.map(toTripView),
+      log: log.map((trip) => toTripView(trip, events)),
     };
+  }
+
+  /** Finished and waiting events of these trips. Attacks appear once they are over. */
+  private async eventViews(trips: readonly TripRow[]): Promise<EventViewRow[]> {
+    const ids = trips.map((trip) => trip.id);
+    const convoys = trips.flatMap((trip) => trip.convoy_id ?? []);
+    return this.sql<EventViewRow[]>`SELECT event.id, event.trip_id, event.kind, event.status,
+        event.detail, event.happens_at, trip.convoy_id,
+        trip.destination->>'systemId' AS destination_id,
+        (SELECT jsonb_object_agg(item_id, display_name) FROM item_definitions
+          WHERE item_id IN (SELECT item->>'itemId'
+            FROM jsonb_array_elements(event.detail->'items') AS item)) AS item_names
+      FROM trip_events event JOIN ship_trips trip ON trip.id = event.trip_id
+      WHERE event.status IN ('waiting', 'done') AND (trip.id = ANY(${ids}::uuid[])
+        OR trip.convoy_id = ANY(${convoys}::uuid[]))
+      UNION ALL
+      SELECT encounter.id, encounter.trip_id, 'attack', 'done',
+        jsonb_build_object('outcome', encounter.status), encounter.starts_at, trip.convoy_id,
+        trip.destination->>'systemId', NULL
+      FROM ship_encounters encounter JOIN ship_trips trip ON trip.id = encounter.trip_id
+      WHERE encounter.status NOT IN ('pending', 'waiting') AND (trip.id = ANY(${ids}::uuid[])
+        OR trip.convoy_id = ANY(${convoys}::uuid[]))
+      ORDER BY happens_at, id`;
   }
 
   /** Running journeys in the form shown as ship activity. */
@@ -352,7 +448,7 @@ export class TravelService {
   ): Promise<{
     graphRevision: string;
     availableFuel: number;
-    risk: { danger: Danger; attackChance: number };
+    risk: { danger: Danger; attackChance: number; patrols: boolean };
     options: TravelOption[];
     /** Route with added refuelling stops if the fuel does not suffice otherwise. */
     suggestion: SystemLocation[] | null;
@@ -396,7 +492,7 @@ export class TravelService {
     return {
       graphRevision: this.revision(departure, stops, travellers, refuel, shareFuel),
       availableFuel: roundFuel(travellers.reduce((sum, ship) => sum + ship.fuel, 0)),
-      risk: await this.routeRisk(ids, stops, plans[0]!.plan),
+      risk: await this.routeRisk(ships, stops, plans[0]!.plan),
       options: plans.map(({ speedFactor, plan }) => ({
         speedFactor,
         distance: Number(plan.legs.reduce((sum, leg) => sum + leg.distance, 0).toFixed(3)),
@@ -525,12 +621,41 @@ export class TravelService {
         WHERE ship_id = ${shipId} AND player_id = ${playerId} AND status = 'paused' AND halted
         FOR UPDATE`;
       if (!trip) return;
+      const [event] = await tx`SELECT 1 FROM trip_events event
+        JOIN ship_trips other ON other.id = event.trip_id
+        WHERE event.status = 'waiting' AND other.status = 'paused'
+          AND (other.id = ${trip.id}::uuid OR other.convoy_id = ${trip.convoy_id}::uuid)`;
+      if (event) throw new AppError("Decide about the event first", 409, "DECISION_REQUIRED");
       await resumeTrips(
         tx,
         trip.convoy_id
           ? await lockConvoy(tx, trip.convoy_id)
           : [{ ...trip, paused_at: trip.paused_at! }],
         this.now(),
+      );
+    });
+  }
+
+  /** Resolves an event that stopped the ships and continues the journey. */
+  async decide(playerId: string, eventId: string, choice: TripEventChoice): Promise<void> {
+    await this.sql.begin(async (tx) => {
+      const state = await this.lockPlayer(tx, playerId);
+      const [event] = await tx<Array<TripEventRow & { ship_id: string }>>`SELECT event.*,
+          trip.ship_id FROM trip_events event JOIN ship_trips trip ON trip.id = event.trip_id
+        WHERE event.id = ${eventId}::uuid AND trip.player_id = ${playerId}
+          AND event.status <> 'planned'`;
+      if (!event || !this.events) throw new AppError("Event not found", 404, "EVENT_NOT_FOUND");
+      // A repeated request changes nothing.
+      if (event.status !== "waiting") return;
+      const trips = await this.lockCompany(tx, event.trip_id);
+      const ships = companyOf(state, trips);
+      const result = await this.events.decide(tx, playerId, event, choice, ships);
+      await this.saveShips(tx, playerId, state, result.ships);
+      await resumeTrips(
+        tx,
+        trips.map((trip) => ({ ...trip, paused_at: trip.paused_at! })),
+        this.now(),
+        result.factor,
       );
     });
   }
@@ -628,6 +753,8 @@ export class TravelService {
         SELECT id FROM ship_trips
         WHERE status = 'running' AND arrives_at <= ${now}
           AND convoy_id IS NULL AND stops = '[]'::jsonb
+          AND NOT EXISTS (SELECT 1 FROM trip_events event
+            WHERE event.trip_id = ship_trips.id AND event.status = 'planned')
           AND NOT EXISTS (SELECT 1 FROM ship_encounters encounter
             WHERE encounter.trip_id = ship_trips.id AND encounter.status = 'pending')
           ${playerId === undefined ? this.sql`` : this.sql`AND player_id = ${playerId}`}
@@ -658,14 +785,18 @@ export class TravelService {
     return rows.length + advanced;
   }
 
-  /** Attacks, stops and arrivals of fleets and of routes with several stops, player by player. */
+  /** Fleets, routes with several stops and journeys with events, player by player. */
   private async advanceJourneys(playerId?: string): Promise<number> {
     const due = await this.sql<Array<{ player_id: string }>>`SELECT DISTINCT trip.player_id
       FROM ship_trips trip
       LEFT JOIN ship_encounters encounter
         ON encounter.trip_id = trip.id AND encounter.status = 'pending'
-      WHERE trip.status = 'running' AND (trip.convoy_id IS NOT NULL OR trip.stops <> '[]'::jsonb)
-        AND LEAST(trip.arrives_at, encounter.starts_at) <= ${this.now().toISOString()}
+      LEFT JOIN LATERAL (SELECT min(happens_at) AS happens_at FROM trip_events
+        WHERE trip_id = trip.id AND status = 'planned') event ON true
+      WHERE trip.status = 'running' AND (trip.convoy_id IS NOT NULL OR trip.stops <> '[]'::jsonb
+          OR event.happens_at IS NOT NULL)
+        AND LEAST(trip.arrives_at, encounter.starts_at, event.happens_at)
+          <= ${this.now().toISOString()}
         ${playerId === undefined ? this.sql`` : this.sql`AND trip.player_id = ${playerId}`}
       ORDER BY trip.player_id LIMIT 500`;
     let arrivals = 0;
@@ -690,25 +821,47 @@ export class TravelService {
   /** Handles the earliest due event. Returns the number of arrived ships, null if none is due. */
   private async nextEvent(tx: TransactionSql, playerId: string): Promise<number | null> {
     const now = this.now().toISOString();
-    const [event] = await tx<Array<TripRow & { encounter_id: string | null; starts_at: Date }>>`
-      SELECT trip.*, encounter.id AS encounter_id, encounter.starts_at FROM ship_trips trip
+    const [event] = await tx<
+      Array<
+        TripRow & { encounter_id: string | null; starts_at: Date; planned: TripEventRow | null }
+      >
+    >`SELECT trip.*, encounter.id AS encounter_id, encounter.starts_at,
+        to_jsonb(event.*) AS planned FROM ship_trips trip
       LEFT JOIN ship_encounters encounter
         ON encounter.trip_id = trip.id AND encounter.status = 'pending'
+      LEFT JOIN LATERAL (SELECT * FROM trip_events
+        WHERE trip_id = trip.id AND status = 'planned'
+        ORDER BY happens_at, id LIMIT 1) event ON true
       WHERE trip.player_id = ${playerId} AND trip.status = 'running'
-        AND (trip.convoy_id IS NOT NULL OR trip.stops <> '[]'::jsonb)
-        AND LEAST(trip.arrives_at, encounter.starts_at) <= ${now}
-      ORDER BY LEAST(trip.arrives_at, encounter.starts_at), trip.id LIMIT 1`;
+        AND (trip.convoy_id IS NOT NULL OR trip.stops <> '[]'::jsonb OR event.id IS NOT NULL)
+        AND LEAST(trip.arrives_at, encounter.starts_at, event.happens_at) <= ${now}
+      ORDER BY LEAST(trip.arrives_at, encounter.starts_at, event.happens_at), trip.id LIMIT 1`;
     if (!event) return null;
-    const trips = await tx<TripRow[]>`SELECT * FROM ship_trips
-      WHERE status = 'running' AND (id = ${event.id}::uuid OR convoy_id = ${event.convoy_id}::uuid)
-      ORDER BY id FOR UPDATE`;
+    const trips = await this.lockCompany(tx, event.id);
     const ids = trips.map((trip) => trip.id);
-    const { ships, fleets = [] } = await this.lockPlayer(tx, playerId);
-    const members = ships
-      .filter((ship) => trips.some((trip) => trip.ship_id === ship.id))
-      .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id));
+    const state = await this.lockPlayer(tx, playerId);
+    const { fleets = [] } = state;
+    const members = companyOf(state, trips);
     const fleet = fleets.find((entry) => entry.id === event.fleet_id);
     const name = (trips.length > 1 && fleet?.name) || (members[0]?.name ?? "");
+    const eventAt = event.planned ? new Date(event.planned.happens_at).getTime() : Infinity;
+    const attackAt = event.encounter_id === null ? Infinity : new Date(event.starts_at).getTime();
+    if (event.planned && eventAt <= attackAt) {
+      if (!this.events) throw new Error("Travel events are not available");
+      const result = await this.events.happen(tx, playerId, event.planned, event, members);
+      if (result) {
+        await this.saveShips(tx, playerId, state, result.ships);
+        return 0;
+      }
+      const at = new Date(eventAt).toISOString();
+      await tx`UPDATE ship_trips SET status = 'paused', halted = true, paused_at = ${at}
+        WHERE id = ANY(${ids}::uuid[])`;
+      await this.notify(tx, playerId, "trip.decision", event.planned.id, at, {
+        shipName: name,
+        place: event.destination,
+      });
+      return 0;
+    }
     if (event.encounter_id !== null) {
       const at = iso(event.starts_at);
       await tx`UPDATE ship_trips SET status = 'paused', paused_at = ${at}
@@ -733,7 +886,7 @@ export class TravelService {
       );
       const rows = await this.startLeg(tx, {
         playerId,
-        state: await this.lockPlayer(tx, playerId),
+        state,
         travellers,
         origin: event.destination,
         stops: event.stops,
@@ -770,6 +923,8 @@ export class TravelService {
         FROM ship_trips trip JOIN ship_encounters encounter ON encounter.trip_id = trip.id
         WHERE trip.status = 'running' AND encounter.status = 'pending'
           AND trip.convoy_id IS NULL AND trip.stops = '[]'::jsonb
+          AND NOT EXISTS (SELECT 1 FROM trip_events event
+            WHERE event.trip_id = trip.id AND event.status = 'planned')
           AND encounter.starts_at <= ${now}
           ${playerId === undefined ? this.sql`` : this.sql`AND trip.player_id = ${playerId}`}
         ORDER BY encounter.starts_at LIMIT 500
@@ -947,7 +1102,7 @@ export class TravelService {
     const others = first.convoy_id
       ? (await lockConvoy(tx, first.convoy_id)).filter((trip) => !ids.includes(trip.id))
       : [];
-    await passOnAttack(tx, ids, others[0]);
+    await passOnEvents(tx, ids, others[0]);
     for (const trip of active) {
       const at = trip.paused_at ? new Date(trip.paused_at) : now;
       await tx`UPDATE ship_trips SET status = 'cancelled', paused_at = NULL, halted = false,
@@ -1011,14 +1166,17 @@ export class TravelService {
       if (!row) throw new Error("Journey was not persisted");
       rows.push(row);
     }
-    await this.planAttack(tx, rows);
+    const ships = companyOf(input.state, rows);
+    const danger = await this.planAttack(tx, rows, ships);
+    await this.events?.plan(tx, rows[0]!, ships, danger);
     return rows;
   }
 
   private async notify(
     tx: TransactionSql,
     playerId: string,
-    type: "trip.completed" | "trip.halted" | "encounter.started" | "fleet.deviation",
+    type:
+      "trip.completed" | "trip.halted" | "trip.decision" | "encounter.started" | "fleet.deviation",
     key: string,
     at: string,
     subject: { shipName: string; fleetName?: string; place: SystemLocation },
@@ -1055,32 +1213,34 @@ export class TravelService {
 
   /** The most dangerous stop and the chance of at least one attack. */
   private async routeRisk(
-    shipIds: readonly string[],
+    ships: readonly ManagedShip[],
     stops: readonly SystemLocation[],
     plan: JourneyPlan,
-  ): Promise<{ danger: Danger; attackChance: number }> {
+  ): Promise<{ danger: Danger; attackChance: number; patrols: boolean }> {
     const order: Danger[] = ["secure", "guarded", "dangerous"];
     let danger: Danger = "secure";
     let safe = 1;
+    let patrols = false;
     for (const [index, stop] of stops.entries()) {
-      const risk = await this.risk(this.sql, shipIds, stop, plan.legs[index]!.distance);
+      const risk = await this.risk(this.sql, ships, stop, plan.legs[index]!.distance);
       if (order.indexOf(risk.danger) > order.indexOf(danger)) danger = risk.danger;
       safe *= 1 - risk.attackChance;
+      patrols ||= risk.patrols;
     }
-    return { danger, attackChance: Number((1 - safe).toFixed(4)) };
+    return { danger, attackChance: Number((1 - safe).toFixed(4)), patrols };
   }
 
   /** Risk of the journey. It follows from the destination and from how much cargo is aboard. */
   private async risk(
     sql: Sql | TransactionSql,
-    shipIds: readonly string[],
+    ships: readonly ManagedShip[],
     destination: SystemLocation,
     distance: number,
-  ): Promise<{ danger: Danger; attackChance: number }> {
+  ): Promise<{ danger: Danger; attackChance: number; patrols: boolean }> {
     const danger = dangerOf(destination, this.isInhabited(destination));
     const [hold] = await sql<Array<{ share: number }>>`WITH hold AS (
         SELECT id, capacity_weight_grams FROM inventory_containers
-        WHERE owner_type = 'ship' AND owner_id = ANY(${shipIds}::text[])
+        WHERE owner_type = 'ship' AND owner_id = ANY(${ships.map((ship) => ship.id)}::text[])
       ), cargo AS (
         SELECT sum(stack.quantity::float8 * item.unit_weight_grams) AS weight
         FROM hold JOIN inventory_stacks stack ON stack.container_id = hold.id
@@ -1089,19 +1249,46 @@ export class TravelService {
       )
       SELECT COALESCE((SELECT weight FROM cargo)
         / NULLIF((SELECT sum(capacity_weight_grams) FROM hold), 0), 0)::float8 AS share`;
-    return { danger, attackChance: attackChance(danger, distance, hold?.share ?? 0) };
+    const patrols = await this.patrolsHunt(sql, destination, danger);
+    const chance = attackChance(danger, distance, hold?.share ?? 0, deterrence(ships));
+    return {
+      danger,
+      attackChance: patrols ? chance * combatConfig.huntedFactor : chance,
+      patrols,
+    };
+  }
+
+  /** After an attack the security forces of a territory chase pirates in its sector for a while. */
+  private async patrolsHunt(
+    sql: Sql | TransactionSql,
+    { sector }: SystemLocation,
+    danger: Danger,
+  ): Promise<boolean> {
+    if (danger !== "guarded") return false;
+    const now = this.now().getTime();
+    const [attack] = await sql`SELECT 1 FROM ship_encounters encounter
+      JOIN ship_trips trip ON trip.id = encounter.trip_id
+      WHERE encounter.status <> 'pending' AND encounter.danger = 'guarded'
+        AND encounter.starts_at > ${new Date(now - combatConfig.huntHours * 3_600_000).toISOString()}
+        AND encounter.starts_at <= ${new Date(now).toISOString()}
+        AND trip.destination->'sector' = ${JSON.stringify(sector)}::text::jsonb LIMIT 1`;
+    return attack !== undefined;
   }
 
   /** Decided at departure, but nobody can see the attack before it happens. Hits the leader. */
-  private async planAttack(tx: TransactionSql, trips: readonly TripRow[]): Promise<void> {
+  private async planAttack(
+    tx: TransactionSql,
+    trips: readonly TripRow[],
+    ships: readonly ManagedShip[],
+  ): Promise<Danger> {
     const trip = trips[0]!;
     const { danger, attackChance: chance } = await this.risk(
       tx,
-      trips.map((entry) => entry.ship_id),
+      ships,
       trip.destination,
       trip.route.distance,
     );
-    if (this.random() >= chance) return;
+    if (this.random() >= chance) return danger;
     const { attackFrom, attackTo } = combatConfig;
     const progress = attackFrom + this.random() * (attackTo - attackFrom);
     const start = new Date(trip.started_at).getTime();
@@ -1109,8 +1296,17 @@ export class TravelService {
     await tx`INSERT INTO ship_encounters
       (id, trip_id, player_id, ship_id, danger, state, starts_at)
       VALUES (${randomUUID()}::uuid, ${trip.id}::uuid, ${trip.player_id}, ${trip.ship_id},
-        ${danger}, ${JSON.stringify(createEncounter(danger))}::text::jsonb,
+        ${danger}, ${JSON.stringify(createEncounter(danger, this.random()))}::text::jsonb,
         ${new Date(start + duration * progress).toISOString()})`;
+    return danger;
+  }
+
+  /** The trip and all others of its convoy. */
+  private lockCompany(tx: TransactionSql, tripId: string) {
+    return tx<TripRow[]>`SELECT * FROM ship_trips WHERE status IN ('running', 'paused')
+      AND (id = ${tripId}::uuid
+        OR convoy_id = (SELECT convoy_id FROM ship_trips WHERE id = ${tripId}::uuid))
+      ORDER BY id FOR UPDATE`;
   }
 
   private async lockPlayer(tx: TransactionSql, playerId: string): Promise<PlayerState> {
@@ -1141,10 +1337,27 @@ export class TravelService {
     state: PlayerState,
     fuel: ReadonlyMap<string, number>,
   ): Promise<void> {
-    const ships = state.ships.map((ship) =>
-      fuel.has(ship.id) ? { ...ship, fuel: roundFuel(fuel.get(ship.id)!) } : ship,
+    await this.saveShips(
+      tx,
+      playerId,
+      state,
+      state.ships.flatMap((ship) =>
+        fuel.has(ship.id) ? [{ ...ship, fuel: roundFuel(fuel.get(ship.id)!) }] : [],
+      ),
     );
-    // Raising the version makes concurrent optimistic ship changes reload the new fuel level.
+  }
+
+  private async saveShips(
+    tx: TransactionSql,
+    playerId: string,
+    state: PlayerState,
+    changed: readonly ManagedShip[],
+  ): Promise<void> {
+    const ships = state.ships.map((ship) => {
+      const next = changed.find((entry) => entry.id === ship.id);
+      return next ? { ...next, status: shipStatus(next) } : ship;
+    });
+    // Raising the version makes concurrent optimistic ship changes reload the new state.
     await tx`UPDATE player_states
       SET state = ${JSON.stringify({ ...state, ships, personalShip: ships[0] })}::text::jsonb,
         version = version + 1, updated_at = now() WHERE player_id = ${playerId}`;

@@ -17,12 +17,13 @@ import {
   type TravelState,
   type RoutePlan,
   type TravelUnit,
+  type TripEvent,
 } from "./travelModel.js";
 
 type Preview = {
   graphRevision: string;
   availableFuel: number;
-  risk: { danger: "secure" | "guarded" | "dangerous"; attackChance: number };
+  risk: { danger: "secure" | "guarded" | "dangerous"; attackChance: number; patrols: boolean };
   options: Array<{
     speedFactor: number;
     distance: number;
@@ -143,6 +144,11 @@ export function TravelPanel({
     secure: t("Gesichert"),
     guarded: t("Teilweise gesichert"),
     dangerous: t("Gefährlich"),
+  };
+  const priorities: Record<number, string> = {
+    1: t("Sparsam"),
+    1.25: t("Ausgewogen"),
+    1.5: t("Maximales Tempo"),
   };
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
@@ -295,6 +301,9 @@ export function TravelPanel({
               maximumFractionDigits: 1,
             })}
           </p>
+          {preview.data.risk.patrols ? (
+            <p>{t("Sicherheitskräfte verfolgen dort gerade Piraten. Das Risiko ist geringer.")}</p>
+          ) : null}
           <fieldset>
             <legend>{t("Geschwindigkeit")}</legend>
             {preview.data.options.map((entry) => (
@@ -306,7 +315,9 @@ export function TravelPanel({
                   onChange={() => setChosenSpeed(entry.speedFactor)}
                 />
                 <span>
-                  <strong>{Math.round(entry.speedFactor * 100)} %</strong>{" "}
+                  <strong>
+                    {priorities[entry.speedFactor]} ({Math.round(entry.speedFactor * 100)} %)
+                  </strong>{" "}
                   {formatDuration(entry.durationSeconds)}, {t("Treibstoff")}{" "}
                   {amount(entry.fuelRequired)}
                   {entry.affordable ? "" : " (" + t("reicht nicht") + ")"}
@@ -387,6 +398,64 @@ export function TravelPanel({
         </p>
       ) : null}
     </section>
+  );
+}
+
+function EventList({ events = [] }: { events?: TripEvent[] | undefined }) {
+  if (events.length === 0) return null;
+  return (
+    <ul className="trip-events">
+      {events.map((event) => (
+        <li key={event.id}>
+          <EventText event={event} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One line of the travel log for something that happened on the way. */
+function EventText({ event }: { event: TripEvent }) {
+  const t = useTranslation();
+  const { detail } = event;
+  const outcomes: Record<string, string> = {
+    won: t("Gewonnen"),
+    escaped: t("Entkommen"),
+    surrendered: t("Fracht abgegeben"),
+    defeated: t("Besiegt"),
+    rescued: t("Von Sicherheitskräften gerettet"),
+  };
+  const places = { wreck: t("Wrack"), anomaly: t("Anomalie") };
+  const titles: Record<TripEvent["kind"], string> = {
+    trader: t("Händler teilen Treibstoff"),
+    patrol: t("Patrouille hilft bei Reparaturen"),
+    cargo: t("Treibende Fracht gefunden"),
+    scan: t("System im Vorbeiflug gescannt"),
+    hazard: t("Trümmerfeld"),
+    discovery: detail.place ? places[detail.place] : t("Entdeckung"),
+    attack: t("Angriff"),
+  };
+  const choices = {
+    through: t("durchflogen"),
+    detour: t("umflogen"),
+    investigate: t("untersucht"),
+    ignore: t("nicht untersucht"),
+  };
+  const items = detail.items?.map((item) => `${item.quantity} × ${t(item.itemName)}`).join(", ");
+  const parts = [
+    detail.choice ? choices[detail.choice] : "",
+    detail.systemName ?? "",
+    detail.fuel ? `${t("Treibstoff")} +${detail.fuel}` : "",
+    detail.hull ? `${t("Hülle")} ${detail.hull > 0 ? "+" : ""}${detail.hull}` : "",
+    items ?? "",
+    detail.items?.length === 0 ? t("nichts eingeladen") : "",
+    detail.outcome ? (outcomes[detail.outcome] ?? "") : "",
+  ].filter(Boolean);
+  return (
+    <>
+      {titles[event.kind]}
+      {parts.length ? ": " + parts.join(", ") : ""}
+    </>
   );
 }
 
@@ -477,9 +546,21 @@ export function ShipLocations({
                       aria-label={t("Reisefortschritt")}
                     />
                     <span>
-                      {trip.halted ? (
+                      {trip.decision ? (
                         <strong>
-                          {t("Angehalten, weil ein Schiff der Flotte ausgefallen ist")}
+                          {trip.decision.kind === "hazard"
+                            ? t(
+                                "Trümmerfeld voraus. Hindurch geht es schneller, kostet aber Hülle.",
+                              )
+                            : trip.decision.detail.place === "anomaly"
+                              ? t("Anomalie entdeckt. Eine Untersuchung kostet 2 Treibstoff.")
+                              : t("Wrack entdeckt. Eine Untersuchung kostet 2 Treibstoff.")}
+                        </strong>
+                      ) : trip.halted ? (
+                        <strong>
+                          {fleet
+                            ? t("Angehalten, weil ein Schiff der Flotte ausgefallen ist")
+                            : t("Angehalten")}
                         </strong>
                       ) : trip.pausedAt ? (
                         <strong>{t("Von Piraten angehalten")}</strong>
@@ -500,6 +581,7 @@ export function ShipLocations({
                     {t("Standort")}: {ship.location.name}
                   </span>
                 )}
+                <EventList events={trip?.events} />
                 {ships.map((member) => (
                   <span key={member.shipId}>
                     {fleet ? member.name + ", " : ""}
@@ -517,7 +599,38 @@ export function ShipLocations({
                 >
                   {trip ? t("Ziel auf Karte zeigen") : t("Auf Karte zeigen")}
                 </button>
-                {trip?.halted ? (
+                {trip?.decision
+                  ? (trip.decision.kind === "hazard"
+                      ? ([
+                          ["through", t("Hindurchfliegen")],
+                          ["detour", t("Umfliegen")],
+                        ] as const)
+                      : ([
+                          ["investigate", t("Untersuchen")],
+                          ["ignore", t("Weiterfliegen")],
+                        ] as const)
+                    ).map(([choice, label]) => (
+                      <button
+                        key={choice}
+                        type="button"
+                        className="secondary-button"
+                        disabled={saving || !csrfToken}
+                        onClick={() =>
+                          void perform(
+                            () =>
+                              post("/api/navigation/event", {
+                                eventId: trip.decision!.id,
+                                choice,
+                              }),
+                            t("Aktion konnte nicht ausgeführt werden."),
+                          )
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))
+                  : null}
+                {trip?.halted && !trip.decision ? (
                   <button
                     type="button"
                     className="secondary-button"
@@ -585,6 +698,7 @@ export function ShipLocations({
                   {trip.fuelUsed.toLocaleString(language, { maximumFractionDigits: 1 })}
                   {trip.status === "cancelled" ? ` (${t("Kurs geändert")})` : ""}
                 </span>
+                <EventList events={trip.events} />
               </li>
             ))}
           </ul>
