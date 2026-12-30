@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] Crews/Gilden, Chat und private Nachrichten.
+- [ ] **Überarbeiten:** Globaler Chat und private Nachrichten sind umgesetzt; Crews fehlen noch.
 - [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
@@ -884,7 +884,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen. **Überarbeiten:** Missions- und Fraktionsansicht sind umgesetzt; das Logbuch fehlt.
 ### 16.9 Crews, Kommunikation und soziale Funktionen
 
-- [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
+- [ ] **Überarbeiten:** Globaler Chat, private Nachrichten und Freundesliste sind umgesetzt; die Crew-Oberfläche fehlt noch.
 - **Aus bisherigen Antwortmustern abgeleitet:** Eigene Stationen, Basen und Außenposten werden in einer zentralen Verwaltungsübersicht als kompakte Liste mit Standort, Typ, Zustand und wichtigsten Betriebsdaten dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Verwaltungsübersicht trennt eigene Standorte von fremden bzw. öffentlichen Stationen und erlaubt die Auswahl eines Standorts für seine Detailverwaltung.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Detailverwaltung eines Standorts wird neben der aktuellen Spielansicht geöffnet und nach Bereichen wie Übersicht, Lager, Gebäude/Module, Produktion, Personal, Handel und Verteidigung gegliedert, soweit diese Funktionen am Standort vorhanden sind.
@@ -1230,7 +1230,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
 - [ ] Protokolleinträge technisch unveränderlich und unlöschbar speichern.
 - [ ] Hinweise auf protokollierte Aktionen ausschließlich in der zentralen Ereignisübersicht darstellen und keine zusätzlichen Einzelbenachrichtigungen auslösen.
-- [ ] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
+- [x] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
 - [ ] Crew-Chat implementieren.
 - Nicht vorgesehen: Ein zusätzlicher dauerhafter Mitteilungsbereich neben Crew-Chat und Entscheidungsprotokoll.
@@ -1243,15 +1243,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Erstellen und Bearbeiten von Crew-Kalenderterminen anhand individueller Berechtigungen autorisieren.
 - [ ] Freiwillige Zu- und Absagen der Mitglieder je Crew-Termin erfassen und anzeigen.
 - [ ] Betroffene Crew-Mitglieder automatisch an gemeinsame Termine erinnern.
-- [ ] Private Nachrichten implementieren.
-- [ ] Freundesliste und Online-Status unterstützen.
-- [ ] Nachrichten serverseitig autorisieren und nur flüchtig für die notwendige Zustellung bzw. kurze Chat-Anzeige vorhalten; keine dauerhafte Nachrichtenpersistenz.
-- [ ] Blockieren von Spielern unterstützen. Ein separates Meldesystem für Chatnachrichten ist nicht vorgesehen.
-- [ ] Technischen Spam-Schutz und Rate Limits für Chat-Endpunkte implementieren; kein separates automatisiertes Inhaltsmoderationssystem.
-- [ ] Kurze technische Aufbewahrungsdauer und administrative Zuständigkeit für den globalen Chat dokumentieren.
-- [ ] Echtzeitübermittlung mit Wiederverbindung und Zustellstatus umsetzen.
-- [ ] Nachrichteninhalte sicher rendern und XSS verhindern.
-- [ ] Benachrichtigungen für relevante soziale Ereignisse bereitstellen.
+- [x] Private Nachrichten implementieren.
+- [x] Freundesliste und Online-Status unterstützen.
+- [x] Nachrichten serverseitig autorisieren und nur flüchtig für die notwendige Zustellung bzw. kurze Chat-Anzeige vorhalten; keine dauerhafte Nachrichtenpersistenz.
+- [x] Blockieren von Spielern unterstützen. Ein separates Meldesystem für Chatnachrichten ist nicht vorgesehen.
+- [x] Technischen Spam-Schutz und Rate Limits für Chat-Endpunkte implementieren; kein separates automatisiertes Inhaltsmoderationssystem.
+- [x] Kurze technische Aufbewahrungsdauer und administrative Zuständigkeit für den globalen Chat dokumentieren.
+- [ ] **Überarbeiten:** Nachrichten erscheinen durch regelmäßiges Abrufen nach höchstens fünf Sekunden. Die Echtzeitübermittlung über WebSocket mit Wiederverbindung und Zustellstatus fehlt noch.
+- [x] Nachrichteninhalte sicher rendern und XSS verhindern.
+- [ ] **Überarbeiten:** Freundschaftsanfragen, Zusagen und neue private Nachrichten erzeugen Benachrichtigungen; Crew-Ereignisse folgen mit den Crews.
 - [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
 - [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
 - [ ] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Chat, private Nachrichten und Freunde:** Spieler schreiben im globalen Chat und privat, schließen Freundschaften mit beidseitiger Zustimmung, blockieren andere und wählen einen Avatar. Der Online-Status lässt sich verbergen. Nachrichten verfallen automatisch, Administratoren entfernen nur Nachrichten aus dem globalen Chat. Fristen und Grenzen sind vorläufig; WebSocket-Übermittlung und Crews bleiben offen.
 - **2026-12-30 – Erkundung vor Ort:** Systeme werden von einem Schiff vor Ort gescannt. Ein Tiefenscanner zeigt zusätzlich Anomalien und Rohstoffvorkommen. Gefundene Orte bringen jedem Spieler einmalig Gegenstände oder Ruf, Stationen kaufen die Daten, und ein Logbuch sammelt die eigenen Scans. Unbewohnte Systeme zeigen bis zur ersten Entdeckung nur Grobdaten. Entdeckungen aus der Ferne entfallen. Alle Werte sind vorläufig; Sonden, Teilen von Daten und einzigartige Entdeckungen bleiben offen.
 - **2026-12-30 – Kampf und Piraten:** Piraten halten reisende Schiffe je nach Gefahr am Ziel, Strecke und Fracht an. Der Spieler entscheidet rundenweise über Angriff, Zielwahl, Schilde, Rückzug oder Frachtabgabe oder überlässt den Kampf dem Schiff. Hinzu kommen drei Waffen, Schäden, Reparaturen und die Bergung besiegter Schiffe. Alle Werte sind vorläufig; vollständiger Schiffsverlust, Frachtbergung und NPC-Militär bleiben offen.
 - **2026-12-30 – Fraktionen und Ruf:** Vier Fraktionen teilen sich die bewohnten Systeme. Missionen und Verkäufe verändern den persönlichen Ruf, der Stationspreise, Missionslohn und einen Zusatzauftrag bestimmt. Eine Übersicht zeigt Ruf, Beziehungen und Systeme. Namen und Werte sind vorläufig; Fraktionsentwicklung und Kriege bleiben offen.

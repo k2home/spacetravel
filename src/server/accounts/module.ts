@@ -24,6 +24,7 @@ import { ExplorationService } from "../exploration/service.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { ShipyardService } from "../ships/shipyard.js";
+import { SocialService } from "../social/service.js";
 import type { StationService } from "../stations/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
@@ -114,6 +115,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         factions,
       );
       context.provide("exploration.service", exploration);
+      const social = new SocialService(sql, audit);
+      context.provide("social.service", social);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
         galaxy,
@@ -128,6 +131,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         factions,
         combat,
         exploration,
+        social,
         inventory,
         storage,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),

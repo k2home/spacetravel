@@ -17,6 +17,7 @@ import type { ShipyardService } from "../ships/shipyard.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
+import type { ContactAction, SocialService } from "../social/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
@@ -175,6 +176,7 @@ export function registerAccountRoutes(
     factions?: FactionService;
     combat?: CombatService;
     exploration?: ExplorationService;
+    social?: SocialService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1119,6 +1121,123 @@ export function registerAccountRoutes(
         send(context.response, 200, await crafting.overview(playerId));
       },
       [authenticated],
+    );
+  }
+
+  if (options.social) {
+    const social = options.social;
+    const uuidField = (value: unknown, name: string) => {
+      const id = stringField(value, name, 36).toLowerCase();
+      if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) {
+        throw new AppError(`Invalid ${name}`, 400, "VALIDATION_FAILED");
+      }
+      return id;
+    };
+    const actions: readonly string[] = ["request", "accept", "remove", "block", "unblock"];
+    const lookupRateLimit = rateLimit({ capacity: 20, refillPerSecond: 0.5 });
+    router.add(
+      "GET",
+      "/api/social",
+      async ({ response, principal }) => {
+        send(response, 200, await social.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/social/player",
+      async ({ request, response }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const name = stringField(query.get("name"), "name", 64);
+        send(response, 200, { player: await social.find(name) });
+      },
+      [authenticated, lookupRateLimit],
+    );
+    router.add(
+      "POST",
+      "/api/social/profile",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            if (typeof value.hideOnline !== "boolean") {
+              throw new AppError("Invalid hideOnline", 400, "VALIDATION_FAILED");
+            }
+            return {
+              avatar: stringField(value.avatar, "avatar", 32),
+              hideOnline: value.hideOnline,
+            };
+          }),
+        );
+        await social.updateProfile(context.principal!.subject, input);
+        send(context.response, 200, { status: "saved" });
+      },
+      [authenticated, requirePermission("profile:write")],
+    );
+    router.add(
+      "POST",
+      "/api/social/contacts",
+      async (context) => {
+        const { playerId, action } = await readBody(
+          context,
+          objectSchema((value) => {
+            const action = stringField(value.action, "action", 16);
+            if (!actions.includes(action)) {
+              throw new AppError("Invalid action", 400, "VALIDATION_FAILED");
+            }
+            return {
+              playerId: uuidField(value.playerId, "playerId"),
+              action: action as ContactAction,
+            };
+          }),
+        );
+        await social.contact(context.principal!.subject, playerId, action);
+        send(context.response, 200, { status: "saved" });
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/social/messages",
+      async ({ request, response, principal }) => {
+        const partner = new URL(request.url ?? "/", "http://localhost").searchParams.get("with");
+        const messages =
+          partner === null
+            ? await social.globalMessages()
+            : await social.conversation(principal!.subject, uuidField(partner, "with"));
+        send(response, 200, { messages });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/social/messages",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            id: uuidField(value.id, "id"),
+            recipientId: value.to === undefined ? null : uuidField(value.to, "to"),
+            text: stringField(value.text, "text", 500),
+          })),
+        );
+        await social.send({ ...input, senderId: context.principal!.subject });
+        send(context.response, 200, { status: "sent" });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/admin/chat/remove",
+      async (context) => {
+        const messageId = await readBody(
+          context,
+          objectSchema((value) => uuidField(value.messageId, "messageId")),
+        );
+        await social.removeGlobal(context.principal!.subject, messageId);
+        send(context.response, 200, { status: "removed" });
+      },
+      [authenticated, requirePermission("chat:moderate")],
     );
   }
 

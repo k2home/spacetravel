@@ -677,6 +677,56 @@ export const locationVisits = pgTable(
   ],
 );
 
+export const playerProfiles = pgTable("player_profiles", {
+  accountId: uuid("account_id")
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  avatar: text("avatar").notNull(),
+  hideOnline: boolean("hide_online").notNull().default(false),
+});
+
+export const friendships = pgTable(
+  "friendships",
+  {
+    requesterId: uuid("requester_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    addresseeId: uuid("addressee_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    requestedAt: timestamp("requested_at", { withTimezone: true, mode: "date" }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [primaryKey({ columns: [table.requesterId, table.addresseeId] })],
+);
+
+export const playerBlocks = pgTable(
+  "player_blocks",
+  {
+    blockerId: uuid("blocker_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    blockedId: uuid("blocked_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    blockedAt: timestamp("blocked_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] })],
+);
+
+export const chatMessages = pgTable("chat_messages", {
+  id: uuid("id").primaryKey(),
+  position: bigserial("position", { mode: "number" }).notNull().unique(),
+  senderId: uuid("sender_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  recipientId: uuid("recipient_id").references(() => accounts.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true, mode: "date" }).notNull(),
+  readAt: timestamp("read_at", { withTimezone: true, mode: "date" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -721,4 +771,8 @@ export const schema = {
   shipEncounters,
   systemSurveys,
   locationVisits,
+  playerProfiles,
+  friendships,
+  playerBlocks,
+  chatMessages,
 };

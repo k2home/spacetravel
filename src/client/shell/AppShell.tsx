@@ -10,6 +10,7 @@ const navigation = [
   { to: "/inventory", label: "nav.inventory", icon: "▤" },
   { to: "/market", label: "nav.market", icon: "⇄" },
   { to: "/missions", label: "nav.missions", icon: "◎" },
+  { to: "/social", label: "nav.social", icon: "✉" },
   { to: "/crew", label: "nav.crew", icon: "◉" },
   { to: "/stations", label: "nav.stations", icon: "⌖" },
 ];

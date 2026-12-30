@@ -13,6 +13,7 @@ import { craftingConfig } from "./crafting/recipes.js";
 import type { CraftingService } from "./crafting/service.js";
 import { miningSweepMs, type MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
+import { socialConfig, type SocialService } from "./social/service.js";
 import { createAccountModule } from "./accounts/module.js";
 
 export interface Application {
@@ -168,6 +169,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           craftingConfig.sweepMs,
           { name: "crafting", run: () => crafting.settle() },
+          jobs,
+        );
+        const social = modules.resolve<SocialService>("social.service");
+        scheduler.schedule(
+          socialConfig.sweepMs,
+          { name: "chat-expiry", run: () => social.sweep() },
           jobs,
         );
         const travel = modules.resolve<TravelService>("navigation.travel");

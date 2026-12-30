@@ -22,6 +22,15 @@ export interface PublicSystemDiscovery {
   readonly discovererName: string | null;
   readonly firstDiscoverer: boolean;
 }
+/** Requests and messages belong to a player and not to a place. */
+export interface SocialNotificationView {
+  readonly id: number;
+  readonly occurredAt: string;
+  readonly read: boolean;
+  readonly type: "friend.requested" | "friend.accepted" | "message.received";
+  readonly playerId: string;
+  readonly playerName: string;
+}
 interface NotificationBase {
   readonly id: number;
   readonly systemId: string;
@@ -30,7 +39,8 @@ interface NotificationBase {
   readonly occurredAt: string;
   readonly read: boolean;
 }
-export type NotificationView = NotificationBase &
+export type NotificationView = SocialNotificationView | WorldNotificationView;
+type WorldNotificationView = NotificationBase &
   (
     | {
         readonly type: "system.discovered";
@@ -395,6 +405,15 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
     read: Boolean(row.is_read),
   };
+  if (
+    row.event_type === "friend.requested" ||
+    row.event_type === "friend.accepted" ||
+    row.event_type === "message.received"
+  ) {
+    // Written by SocialService.
+    const { playerId, playerName } = row.payload as { playerId: string; playerName: string };
+    return { ...base, type: row.event_type, playerId, playerName };
+  }
   if (
     row.event_type === "encounter.started" ||
     row.event_type === "trip.completed" ||
