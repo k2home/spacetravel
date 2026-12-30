@@ -67,6 +67,7 @@ liegen unter src/client/api und src/client/auth.
 - npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
   gestartet.
 
+Das Nachschlagewerk besitzt eine sprachabhängige Volltextsuche über Titel, Kurzbeschreibungen und Detailtexte.
 Die Ereignisübersicht konsumiert das öffentliche Ereignisjournal und zeigt aktuell
 Systementdeckungen mit Systemname, Sektorkoordinaten, Zeit und Entdecker an. Die Sternenkarte
 markiert diese Entdeckungen direkt an den betroffenen Systempositionen.
@@ -82,5 +83,6 @@ Die Sternenkarte ist die erste angebundene Spielansicht. Sie lädt Sektorvorscha
 über die öffentliche Welt-API, rendert generierte Sternensysteme als interaktive 2D-Karte und
 zeigt Stern-, Planeten- und Ortsdaten in der Systemdetailansicht. Eine Entdeckung wird nur über
 die authentifizierte Serverroute ausgelöst; die Karte kann den Zustand nicht selbst festlegen.
-\nDie Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
+
+Die Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
 Spielsystemen, die noch nicht implementiert sind.
