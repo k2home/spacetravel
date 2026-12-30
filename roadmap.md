@@ -844,7 +844,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Fehler werden verständlich im betroffenen Bereich angezeigt und unterscheiden zwischen vorübergehenden Verbindungs-/Serverproblemen und dauerhaft nicht verfügbaren Aktionen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bei vorübergehenden Fehlern wird eine erneute Ausführung angeboten; Aktionen mit möglicher Auswirkung auf Ressourcen oder Besitz werden nicht unbemerkt automatisch wiederholt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Bei fehlgeschlagenen Änderungen bleiben bereits bestätigte Serverdaten maßgeblich; die Oberfläche gleicht ihren Zustand mit dem autoritativen Serverzustand ab und zeigt nicht bestätigte Änderungen nicht als erfolgreich an.
-- [ ] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
+- [x] Ladezustände, leere Zustände und Fehlerzustände konsistent darstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist nach Spielbereichen und Themen gegliedert und bietet eine Suche nach Begriffen und Inhalten.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ein ausgewählter Nachschlageeintrag öffnet eine Detailansicht mit vollständiger Erklärung und Verweisen auf verwandte Themen sowie passende Spielbereiche.
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist unabhängig vom Tutorial jederzeit erreichbar; seine Inhalte können ohne Beeinflussung des laufenden Spiels geöffnet und wieder geschlossen werden.
