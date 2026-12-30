@@ -124,10 +124,12 @@ export function GalaxyPage() {
     };
     window.addEventListener("online", refreshWhenOnline);
     window.addEventListener("focus", refreshWhenOnline);
+    document.addEventListener("visibilitychange", refreshWhenOnline);
     return () => {
       sectorRequest.current++;
       window.removeEventListener("online", refreshWhenOnline);
       window.removeEventListener("focus", refreshWhenOnline);
+      document.removeEventListener("visibilitychange", refreshWhenOnline);
     };
   }, [loadSector]);
   async function submitSector(event: FormEvent) {
