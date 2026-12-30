@@ -216,7 +216,10 @@ export class PersonalShipService {
         fleets[original] = { ...others[index], shipIds: others[index].shipIds.filter((id) => id !== shipId), leaderShipId: others[index].leaderShipId === shipId ? null : others[index].leaderShipId };
       }
       const updatedIds = fleet.shipIds.includes(shipId) ? [...fleet.shipIds] : [...fleet.shipIds, shipId];
-      const leaderShipId = fleet.leaderShipId && updatedIds.includes(fleet.leaderShipId) ? fleet.leaderShipId : updatedIds[0] ?? null;
+      const leaderShipId = updatedIds
+        .map((id) => ships.find((ship) => ship.id === id))
+        .filter((ship): ship is ManagedShip => ship !== undefined)
+        .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]?.id ?? null;
       const updated = { ...fleet, shipIds: updatedIds, leaderShipId };
       fleets[fleets.findIndex((entry) => entry.id === fleetId)] = updated;
       return updated;
