@@ -949,3 +949,15 @@ button:disabled {
     box-shadow: 0 16px 50px #000b;
   }
 }
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.settings-panel { width: min(100%, 700px); margin: 0 auto; }
+.settings-group { display: grid; gap: 10px; margin: 22px 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #0e1a2a; }
+.settings-group > label, .settings-group h2 { margin: 0; color: #d2e0ef; font-size: 13px; font-weight: 650; }
+.settings-group select { width: 100%; max-width: 280px; min-height: 40px; padding: 8px 10px; border: 1px solid #3a526d; border-radius: 7px; color: #edf4ff; background: #0b1523; }
+.settings-group input[type="range"] { width: min(100%, 420px); accent-color: var(--accent); }
+.settings-toggle { display: flex; align-items: center; gap: 10px; color: #cbd9e8; font-size: 12px; }
+.settings-toggle input { width: 17px; height: 17px; accent-color: var(--accent); }
+.settings-group .secondary-button { justify-self: start; }
+.settings-note { color: var(--muted); font-size: 11px; line-height: 1.6; }
+@media (max-width: 700px) { .topbar-actions { gap: 5px; }.topbar-actions .account-link { padding: 7px 8px; font-size: 10px; } }
