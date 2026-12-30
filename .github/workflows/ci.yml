@@ -48,6 +48,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Print canonical formatting for changed files
+        run: |
+          npx prettier src/client/views/ShipsPage.tsx tests/world-service.test.ts > /tmp/prettier-output.txt
+          cat /tmp/prettier-output.txt
       - name: Validate installer and host update agent
         run: |
           bash -n scripts/install.sh scripts/update.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
