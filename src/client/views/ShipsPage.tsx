@@ -49,6 +49,7 @@ export function ShipsPage() {
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<"status" | "equipment" | "cargo">("status");
   const [name, setName] = useState("");
+  const [shipName, setShipName] = useState("");
   const [shipClass, setShipClass] = useState<ShipClass>("scout");
   const [fleetName, setFleetName] = useState("");
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
@@ -65,11 +66,15 @@ export function ShipsPage() {
   }, [selectedShipId, ships]);
 
   useEffect(() => {
+    setShipName(selectedShip?.name ?? "");
+  }, [selectedShip?.id, selectedShip?.name]);
+
+  useEffect(() => {
     const interval = window.setInterval(() => void reload(), 15_000);
     return () => window.clearInterval(interval);
   }, [reload]);
 
-  async function perform(path: string, method: "POST" | "PUT" | "DELETE", body: Record<string, unknown>) {
+  async function perform(path: string, method: "POST" | "PUT" | "DELETE" | "PATCH", body: Record<string, unknown>) {
     if (!csrfToken || saving) return;
     setSaving(true);
     setFeedback(null);
@@ -184,6 +189,10 @@ export function ShipsPage() {
               <div><div className="eyebrow">{t("SCHIFFSDETAILS")}</div><h2>{selectedShip.name}</h2><p>{t(selectedShip.class === "scout" ? "Aufklärer" : selectedShip.class === "courier" ? "Kurier" : "Fregatte")}</p></div>
               <span className={"ship-status-pill " + selectedShip.status}>{t(selectedShip.status === "operational" ? "Einsatzbereit" : selectedShip.status === "damaged" ? "Beschädigt" : "Kritisch")}</span>
             </div>
+            <form className="ship-rename-form" onSubmit={(event) => { event.preventDefault(); void perform("/api/ships/name", "PATCH", { shipId: selectedShip.id, name: shipName }); }}>
+              <label htmlFor="selected-ship-name">{t("Schiffsname")}</label>
+              <div><input id="selected-ship-name" value={shipName} onChange={(event) => setShipName(event.target.value)} minLength={2} maxLength={32} required /><button type="submit" disabled={!csrfToken || saving || shipName.trim() === selectedShip.name}>{t("Namen speichern")}</button></div>
+            </form>
             <div className="ship-detail-tabs" role="tablist" aria-label={t("Schiffdetails")}>
               <button type="button" role="tab" aria-selected={detailTab === "status"} className={detailTab === "status" ? "active" : ""} onClick={() => setDetailTab("status")}>{t("Status")}</button>
               <button type="button" role="tab" aria-selected={detailTab === "equipment"} className={detailTab === "equipment" ? "active" : ""} onClick={() => setDetailTab("equipment")}>{t("Ausrüstung")}</button>
@@ -215,7 +224,7 @@ export function ShipsPage() {
                   const compatible = module.compatibleClasses.includes(selectedShip.class);
                   return <button type="button" key={module.id} className={"ship-module-option" + (selectedModuleId === module.id ? " selected" : "")} onClick={() => setSelectedModuleId(module.id)}><span className={compatible ? "compatibility-ok" : "compatibility-no"}>{compatible ? "✓" : "×"}</span><span><strong>{module.name}</strong><small>{module.description}</small><small>{t("Kompatibel")}: {module.compatibleClasses.map((value) => t(value === "scout" ? "Aufklärer" : value === "courier" ? "Kurier" : "Fregatte")).join(", ")}</small></span><b>{module.cost} cr</b></button>;
                 })}</div>
-                {selectedModule ? <div className="ship-module-confirm"><h3>{selectedModule.name}</h3><p>{selectedModule.description}</p><p>{t("Slot")}: {t(selectedModule.slot === "drive" ? "Antrieb" : selectedModule.slot === "reactor" ? "Reaktor" : selectedModule.slot === "utility" ? "Utility" : "Fracht")} · {selectedModule.cost} cr</p><p>{t("Kompatibilität")}: {selectedModule.compatibleClasses.includes(selectedShip.class) ? t("Kompatibel") : t("Nicht kompatibel")}</p><button type="button" disabled={!csrfToken || saving || !selectedModule.compatibleClasses.includes(selectedShip.class)} onClick={() => void perform("/api/ships/module", "PUT", { shipId: selectedShip.id, moduleId: selectedModule.id })}>{saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}</button><button type="button" className="secondary-button" onClick={() => setSelectedModuleId(null)}>{t("Abbrechen")}</button></div> : null}
+                {selectedModule ? <div className="ship-module-confirm"><h3>{selectedModule.name}</h3><p>{selectedModule.description}</p><p>{t("Slot")}: {t(selectedModule.slot === "drive" ? "Antrieb" : selectedModule.slot === "reactor" ? "Reaktor" : selectedModule.slot === "utility" ? "Utility" : "Fracht")} · {t("Richtwert")}: {selectedModule.cost} cr</p><p>{t("Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.")}</p><p>{t("Kompatibilität")}: {selectedModule.compatibleClasses.includes(selectedShip.class) ? t("Kompatibel") : t("Nicht kompatibel")}</p><button type="button" disabled={!csrfToken || saving || !selectedModule.compatibleClasses.includes(selectedShip.class)} onClick={() => void perform("/api/ships/module", "PUT", { shipId: selectedShip.id, moduleId: selectedModule.id })}>{saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}</button><button type="button" className="secondary-button" onClick={() => setSelectedModuleId(null)}>{t("Abbrechen")}</button></div> : null}
               </div>
             ) : null}
             {detailTab === "cargo" ? (
