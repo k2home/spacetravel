@@ -59,7 +59,7 @@ describe("persistent notification feed", () => {
           sector_x: 1,
           sector_y: -2,
           sector_z: 0,
-          is_read: true,
+          is_read: false,
         },
         {
           id: "10",
@@ -72,7 +72,7 @@ describe("persistent notification feed", () => {
           sector_x: 0,
           sector_y: 0,
           sector_z: 0,
-          is_read: false,
+          is_read: true,
         },
       ]);
     const service = new GalaxyWorldService(
@@ -92,7 +92,7 @@ describe("persistent notification feed", () => {
           occurredAt: "2026-12-30T12:00:00.000Z",
           discovererName: "Pilot",
           firstDiscoverer: true,
-          read: true,
+          read: false,
         },
         {
           id: 10,
@@ -104,7 +104,7 @@ describe("persistent notification feed", () => {
           occurredAt: "2026-12-29T12:00:00.000Z",
           discovererName: null,
           firstDiscoverer: false,
-          read: false,
+          read: true,
         },
       ],
       unreadCount: 2,
