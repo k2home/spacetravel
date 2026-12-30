@@ -581,13 +581,25 @@ export function registerAccountRoutes(
       "POST",
       "/api/ships",
       async (context) => {
-        const input = await readBody(context, objectSchema((value) => {
-          const shipClass = stringField(value.class, "class", 16);
-          if (!["scout", "courier", "frigate"].includes(shipClass))
-            throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
-          return { name: stringField(value.name, "name", 64), shipClass: shipClass as "scout" | "courier" | "frigate" };
-        }));
-        send(context.response, 201, { ship: await options.ships!.create(context.principal!.subject, input.shipClass, input.name) });
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const shipClass = stringField(value.class, "class", 16);
+            if (!["scout", "courier", "frigate"].includes(shipClass))
+              throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
+            return {
+              name: stringField(value.name, "name", 64),
+              shipClass: shipClass as "scout" | "courier" | "frigate",
+            };
+          }),
+        );
+        send(context.response, 201, {
+          ship: await options.ships!.create(
+            context.principal!.subject,
+            input.shipClass,
+            input.name,
+          ),
+        });
       },
       [authenticated],
     );
@@ -595,11 +607,20 @@ export function registerAccountRoutes(
       "PATCH",
       "/api/ships/name",
       async (context) => {
-        const input = await readBody(context, objectSchema((value) => ({
-          shipId: stringField(value.shipId, "shipId", 64),
-          name: stringField(value.name, "name", 64),
-        })));
-        send(context.response, 200, { ship: await options.ships!.renameShip(context.principal!.subject, input.shipId, input.name) });
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            name: stringField(value.name, "name", 64),
+          })),
+        );
+        send(context.response, 200, {
+          ship: await options.ships!.renameShip(
+            context.principal!.subject,
+            input.shipId,
+            input.name,
+          ),
+        });
       },
       [authenticated],
     );
@@ -607,8 +628,13 @@ export function registerAccountRoutes(
       "POST",
       "/api/fleets",
       async (context) => {
-        const input = await readBody(context, objectSchema((value) => ({ name: stringField(value.name, "name", 64) })));
-        send(context.response, 201, { fleet: await options.ships!.createFleet(context.principal!.subject, input.name) });
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ name: stringField(value.name, "name", 64) })),
+        );
+        send(context.response, 201, {
+          fleet: await options.ships!.createFleet(context.principal!.subject, input.name),
+        });
       },
       [authenticated],
     );
@@ -616,11 +642,14 @@ export function registerAccountRoutes(
       "PUT",
       "/api/fleets/membership",
       async (context) => {
-        const input = await readBody(context, objectSchema((value) => ({
-          fleetId: stringField(value.fleetId, "fleetId", 64),
-          shipId: stringField(value.shipId, "shipId", 64),
-          assigned: value.assigned === true,
-        })));
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            fleetId: stringField(value.fleetId, "fleetId", 64),
+            shipId: stringField(value.shipId, "shipId", 64),
+            assigned: value.assigned === true,
+          })),
+        );
         const fleet = input.assigned
           ? await options.ships!.assign(context.principal!.subject, input.fleetId, input.shipId)
           : await options.ships!.unassign(context.principal!.subject, input.fleetId, input.shipId);
@@ -632,11 +661,20 @@ export function registerAccountRoutes(
       "PUT",
       "/api/ships/module",
       async (context) => {
-        const input = await readBody(context, objectSchema((value) => ({
-          shipId: stringField(value.shipId, "shipId", 64),
-          moduleId: stringField(value.moduleId, "moduleId", 64),
-        })));
-        send(context.response, 200, { ship: await options.ships!.installModule(context.principal!.subject, input.shipId, input.moduleId) });
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            moduleId: stringField(value.moduleId, "moduleId", 64),
+          })),
+        );
+        send(context.response, 200, {
+          ship: await options.ships!.installModule(
+            context.principal!.subject,
+            input.shipId,
+            input.moduleId,
+          ),
+        });
       },
       [authenticated],
     );
@@ -644,13 +682,25 @@ export function registerAccountRoutes(
       "DELETE",
       "/api/ships/module",
       async (context) => {
-        const input = await readBody(context, objectSchema((value) => {
-          const slot = stringField(value.slot, "slot", 16);
-          if (!["drive", "reactor", "utility", "cargo"].includes(slot))
-            throw new AppError("Invalid module slot", 400, "INVALID_MODULE_SLOT");
-          return { shipId: stringField(value.shipId, "shipId", 64), slot: slot as "drive" | "reactor" | "utility" | "cargo" };
-        }));
-        send(context.response, 200, { ship: await options.ships!.removeModule(context.principal!.subject, input.shipId, input.slot) });
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const slot = stringField(value.slot, "slot", 16);
+            if (!["drive", "reactor", "utility", "cargo"].includes(slot))
+              throw new AppError("Invalid module slot", 400, "INVALID_MODULE_SLOT");
+            return {
+              shipId: stringField(value.shipId, "shipId", 64),
+              slot: slot as "drive" | "reactor" | "utility" | "cargo",
+            };
+          }),
+        );
+        send(context.response, 200, {
+          ship: await options.ships!.removeModule(
+            context.principal!.subject,
+            input.shipId,
+            input.slot,
+          ),
+        });
       },
       [authenticated],
     );
