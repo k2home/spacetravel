@@ -18,6 +18,9 @@ describe("browser client routes", () => {
     "/password/forgot",
     "/password/reset",
     "/settings",
+    "/tutorial",
+    "/codex",
+    "/tasks",
   ])("matches the %s route", (pathname) => {
     expect(matchRoutes(appRoutes, pathname)).not.toBeNull();
   });
