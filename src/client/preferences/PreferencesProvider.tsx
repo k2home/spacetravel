@@ -545,8 +545,6 @@ const englishOverrides: Record<string, string> = {
   "Orbit ": "Orbit ",
   "Bitte erneut anmelden, um eine Entdeckung zu registrieren.":
     "Sign in again to register a discovery.",
-  Ereignisübersicht: "Event overview",
-  Übersicht: "Overview",
   "PLANETARE ERKUNDUNG": "PLANETARY EXPLORATION",
   "Planetenparameter fehlen.": "Planet parameters are missing.",
   "Planetenoberfläche konnte nicht geladen werden.": "Could not load planetary surface.",
