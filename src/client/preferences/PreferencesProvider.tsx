@@ -613,6 +613,16 @@ const englishOverrides: Record<string, string> = {
   "Update starten": "Start update",
   "Status aktualisieren": "Refresh status",
   Status: "Status",
+  "2.5D-SCHIFFSAUSBAU": "2.5D SHIP UPGRADES",
+  "Perspektivisches Moduldeck": "Perspective module deck",
+  "Diese 2.5D-Grafik ist eine Layoutreferenz für spätere Upgrade-Menüs. Sie zeigt keine installierten Module oder verfügbaren Ausbaustufen.":
+    "This 2.5D graphic is a layout reference for future upgrade menus. It does not show installed modules or available upgrade levels.",
+  "Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks":
+    "Perspective 2.5D view of a schematic ship deck",
+  Antrieb: "Drive",
+  Reaktor: "Reactor",
+  Fracht: "Cargo",
+  Utility: "Utility",
 };
 const germanOverrides: Record<string, string> = {
   active: "Aktiv",
