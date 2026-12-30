@@ -51,6 +51,7 @@ export function PixiStarField({
     discoveredIds: new Set(discoveredIds),
     zoom,
     pan,
+    onReady,
   };
 
   useEffect(() => {
