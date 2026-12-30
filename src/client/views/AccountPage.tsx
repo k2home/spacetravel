@@ -93,7 +93,7 @@ export function AccountPage() {
   if (status === "checking") {
     return (
       <section className="section-placeholder" aria-live="polite">
-        Kontositzung wird geprüft …
+        {t("Kontositzung wird geprüft …")}
       </section>
     );
   }
@@ -102,27 +102,25 @@ export function AccountPage() {
   return (
     <div className="page-stack">
       <section className="section-placeholder account-panel">
-        <div className="eyebrow">PERSÖNLICHES KONTO</div>
+        <div className="eyebrow">{t("PERSÖNLICHES KONTO")}</div>
         <h1>{account.playerName}</h1>
         <dl className="account-facts">
           <div>
-            <dt>Kontostatus</dt>
-            <dd>{account.status}</dd>
+            <dt>{t("Kontostatus")}</dt>
+            <dd>{t(account.status)}</dd>
           </div>
           <div>
-            <dt>Rollen</dt>
-            <dd>{account.roles.join(", ")}</dd>
+            <dt>{t("Rollen")}</dt>
+            <dd>{account.roles.map((role) => t(role)).join(", ")}</dd>
           </div>
           <div>
-            <dt>Zwei-Faktor-Authentifizierung</dt>
+            <dt>{t("Zwei-Faktor-Authentifizierung")}</dt>
             <dd>{account.twoFactorEnabled ? t("Aktiviert") : t("Nicht aktiviert")}</dd>
           </div>
         </dl>
         {!csrfToken && (
           <p className="implementation-note">
-            Deine Sitzung wurde über das sichere HttpOnly-Cookie wiederhergestellt. Der CSRF-Token
-            wird bewusst nicht dauerhaft gespeichert. Für schreibende Kontoaktionen musst du dich
-            erneut anmelden.
+            {t("Deine Sitzung wurde über das sichere HttpOnly-Cookie wiederhergestellt. Der CSRF-Token wird bewusst nicht dauerhaft gespeichert. Für schreibende Kontoaktionen musst du dich erneut anmelden.")}
           </p>
         )}
         <button
@@ -130,43 +128,43 @@ export function AccountPage() {
           disabled={busy || !csrfToken}
           onClick={() => void logout()}
         >
-          Abmelden
+          {t("Abmelden")}
         </button>
       </section>
       <section className="section-placeholder account-panel">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">SICHERHEIT</div>
-            <h2>Aktive Sitzungen</h2>
+            <div className="eyebrow">{t("SICHERHEIT")}</div>
+            <h2>{t("Aktive Sitzungen")}</h2>
           </div>
           <button
             className="secondary-button"
             onClick={() => void loadSessions()}
             disabled={loading}
           >
-            Aktualisieren
+            {t("Aktualisieren")}
           </button>
         </div>
         {loading ? (
-          <p aria-live="polite">Sitzungen werden geladen …</p>
+          <p aria-live="polite">{t("Sitzungen werden geladen …")}</p>
         ) : sessions.length === 0 ? (
-          <p>Keine aktiven Sitzungen gefunden.</p>
+          <p>{t("Keine aktiven Sitzungen gefunden.")}</p>
         ) : (
           <div className="session-list">
             {sessions.map((session) => (
               <article className="session-row" key={session.id}>
                 <div>
                   <strong>{session.id.slice(0, 8)}</strong>
-                  <span>Erstellt: {date(session.createdAt, language)}</span>
-                  <span>Zuletzt aktiv: {date(session.lastSeenAt, language)}</span>
-                  <span>Läuft ab: {date(session.expiresAt, language)}</span>
+                  <span>{t("Erstellt: ")}{date(session.createdAt, language)}</span>
+                  <span>{t("Zuletzt aktiv: ")}{date(session.lastSeenAt, language)}</span>
+                  <span>{t("Läuft ab: ")}{date(session.expiresAt, language)}</span>
                 </div>
                 <button
                   className="danger-button"
                   disabled={busy || !csrfToken}
                   onClick={() => void revoke(session.id)}
                 >
-                  Widerrufen
+                  {t("Widerrufen")}
                 </button>
               </article>
             ))}
@@ -175,10 +173,10 @@ export function AccountPage() {
       </section>
       {canInvite && (
         <section className="section-placeholder account-panel">
-          <div className="eyebrow">ADMINISTRATION</div>
-          <h2>Spieler einladen</h2>
+          <div className="eyebrow">{t("ADMINISTRATION")}</div>
+          <h2>{t("Spieler einladen")}</h2>
           <form className="auth-form" onSubmit={invite}>
-            <label htmlFor="invite-admin-email">E-Mail-Adresse</label>
+            <label htmlFor="invite-admin-email">{t("E-Mail-Adresse")}</label>
             <input
               id="invite-admin-email"
               type="email"
@@ -187,18 +185,18 @@ export function AccountPage() {
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
             />
-            <label htmlFor="invite-admin-role">Rolle</label>
+            <label htmlFor="invite-admin-role">{t("Rolle")}</label>
             <select
               id="invite-admin-role"
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
             >
-              <option value="player">Spieler</option>
-              <option value="moderator">Moderator</option>
-              <option value="admin">Administrator</option>
+              <option value="player">{t("Spieler")}</option>
+              <option value="moderator">{t("Moderator")}</option>
+              <option value="admin">{t("Administrator")}</option>
             </select>
             <button className="primary-button" disabled={busy || !csrfToken}>
-              Einladung versenden
+              {t("Einladung versenden")}
             </button>
           </form>
         </section>
