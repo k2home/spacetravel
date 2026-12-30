@@ -533,6 +533,20 @@ export function registerAccountRoutes(
 
   router.add(
     "GET",
+    "/api/account/csrf",
+    async ({ response, principal, accountSession }) => {
+      if (!principal || !accountSession) {
+        throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
+      }
+      send(response, 200, {
+        csrfToken: await service.issueCsrfToken(accountSession.token, principal.subject),
+      });
+    },
+    [authenticated],
+  );
+
+  router.add(
+    "GET",
     "/api/account/me",
     async ({ response, principal }) => {
       send(response, 200, { account: await service.getProfile(principal!.subject) });
