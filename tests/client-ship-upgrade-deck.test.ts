@@ -7,11 +7,11 @@ describe("2.5D ship upgrade deck reference", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(["drive", "reactor", "cargo", "utility"]);
 
+    for (const slot of shipUpgradeDeckSlots) {
       const corners = slot.points.trim().split(/\s+/);
-      const corners = slot.points.trim().split(/\\s+/);
       expect(corners).toHaveLength(4);
+      for (const corner of corners) {
         expect(corner).toMatch(/^\d+,\d+$/);
-        expect(corner).toMatch(/^\\d+,\\d+$/);
       }
       expect(slot.label.length).toBeGreaterThan(0);
     }
