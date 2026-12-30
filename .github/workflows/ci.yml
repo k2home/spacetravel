@@ -74,7 +74,7 @@ jobs:
         run: npm run db:migrate
       - name: Diagnose ship formatting
         run: |
-          for file in src/client/preferences/PreferencesProvider.tsx src/client/views/ShipsPage.tsx; do
+          for file in src/server/ships/service.ts src/client/preferences/PreferencesProvider.tsx src/client/views/ShipsPage.tsx src/client/views/InventoryPage.tsx; do
             echo "--- $file ---"
             npx prettier "$file" > /tmp/formatted
             diff -u "$file" /tmp/formatted || true
