@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./http.js";
+import { subscribeToResumeEvents } from "./subscribeToResumeEvents.js";
 
 export interface ApiResourceState<T> {
   data: T | null;
@@ -66,21 +67,12 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
       setError(null);
     }
     void reload();
-    const refreshWhenOnline = () => {
-      if (document.visibilityState === "visible") void reload();
-    };
-    window.addEventListener("online", refreshWhenOnline);
-    window.addEventListener("focus", refreshWhenOnline);
-    window.addEventListener("pageshow", refreshWhenOnline);
-    document.addEventListener("visibilitychange", refreshWhenOnline);
+    const unsubscribeFromResume = subscribeToResumeEvents(() => void reload());
     return () => {
       generation.current++;
       activeRequest.current?.abort();
       activeRequest.current = null;
-      window.removeEventListener("online", refreshWhenOnline);
-      window.removeEventListener("focus", refreshWhenOnline);
-      window.removeEventListener("pageshow", refreshWhenOnline);
-      document.removeEventListener("visibilitychange", refreshWhenOnline);
+      unsubscribeFromResume();
     };
   }, [reload]);
 
