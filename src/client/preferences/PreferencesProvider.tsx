@@ -179,7 +179,7 @@ const messages = {
 const englishOverrides: Record<string, string> = {
   "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.":
     "Manage ships, equipment and shared fleets.",
-  "Wertevergleich": "Stat comparison",
+  Wertevergleich: "Stat comparison",
   Kritisch: "Critical",
   Beschädigt: "Damaged",
   Einsatzbereit: "Operational",
@@ -784,3 +784,4 @@ export function useTranslation() {
   const { language } = usePreferences();
   return useCallback((key: string) => translateMessage(language, key), [language]);
 }
+2026-12-30T17:44:07.9857272
