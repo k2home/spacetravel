@@ -141,23 +141,26 @@ const messages = {
     "settings.note":
       "Einstellungen werden lokal in diesem Browser gespeichert. Zugangsdaten und Sitzungstokens werden hier nicht gespeichert.",
     "LAGER UND FRACHT": "LAGER UND FRACHT",
-    "Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.": "Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.",
+    "Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.":
+      "Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.",
     Darstellung: "Darstellung",
     Liste: "Liste",
     Raster: "Raster",
     "Frachtdaten werden geladen …": "Frachtdaten werden geladen …",
-    "Frachtübersicht": "Frachtübersicht",
+    Frachtübersicht: "Frachtübersicht",
     "Belegte Frachtkapazität": "Belegte Frachtkapazität",
     "Verwaltete Schiffe": "Verwaltete Schiffe",
     "Freie Kapazität": "Freie Kapazität",
-    "Schiffsfracht": "Schiffsfracht",
+    Schiffsfracht: "Schiffsfracht",
     SCHIFFSLAGER: "SCHIFFSLAGER",
     "Schiff öffnen": "Schiff öffnen",
-    "Frachtkapazität": "Frachtkapazität",
+    Frachtkapazität: "Frachtkapazität",
     "Einheiten frei": "Einheiten frei",
-    "Es sind noch keine Schiffe mit Frachtkapazität vorhanden.": "Es sind noch keine Schiffe mit Frachtkapazität vorhanden.",
+    "Es sind noch keine Schiffe mit Frachtkapazität vorhanden.":
+      "Es sind noch keine Schiffe mit Frachtkapazität vorhanden.",
     "Gegenstandsverwaltung noch nicht verfügbar": "Gegenstandsverwaltung noch nicht verfügbar",
-    "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.": "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.",
+    "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.":
+      "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.",
   },
   en: {
     "nav.overview": "Overview",
@@ -193,23 +196,26 @@ const messages = {
     "settings.note":
       "Preferences are stored locally in this browser. Credentials and session tokens are never stored here.",
     "LAGER UND FRACHT": "CARGO AND STORAGE",
-    "Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.": "Review the known cargo capacity of your ships.",
+    "Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.":
+      "Review the known cargo capacity of your ships.",
     Darstellung: "Layout",
     Liste: "List",
     Raster: "Grid",
     "Frachtdaten werden geladen …": "Loading cargo data …",
-    "Frachtübersicht": "Cargo overview",
+    Frachtübersicht: "Cargo overview",
     "Belegte Frachtkapazität": "Used cargo capacity",
     "Verwaltete Schiffe": "Managed ships",
     "Freie Kapazität": "Available capacity",
-    "Schiffsfracht": "Ship cargo",
+    Schiffsfracht: "Ship cargo",
     SCHIFFSLAGER: "SHIP HOLD",
     "Schiff öffnen": "Open ship",
-    "Frachtkapazität": "Cargo capacity",
+    Frachtkapazität: "Cargo capacity",
     "Einheiten frei": "units available",
-    "Es sind noch keine Schiffe mit Frachtkapazität vorhanden.": "No ships with cargo capacity are available yet.",
+    "Es sind noch keine Schiffe mit Frachtkapazität vorhanden.":
+      "No ships with cargo capacity are available yet.",
     "Gegenstandsverwaltung noch nicht verfügbar": "Item management is not available yet",
-    "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.": "The current game state stores used and total cargo capacity per ship, but not individual items or storage contents yet. This view therefore shows confirmed capacity data only; moving, stacking and item actions will be enabled once the server-side inventory system is available.",
+    "Der aktuelle Spielstand speichert bereits die belegte und gesamte Frachtkapazität je Schiff, aber noch keine einzelnen Gegenstände oder Lagerbestände. Deshalb werden hier ausschließlich bestätigte Kapazitätsdaten angezeigt; Verschieben, Stapeln und Gegenstandsaktionen werden erst mit dem serverseitigen Inventarsystem freigeschaltet.":
+      "The current game state stores used and total cargo capacity per ship, but not individual items or storage contents yet. This view therefore shows confirmed capacity data only; moving, stacking and item actions will be enabled once the server-side inventory system is available.",
   },
 } as const;
 const englishOverrides: Record<string, string> = {
