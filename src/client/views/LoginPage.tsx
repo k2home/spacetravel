@@ -2,9 +2,11 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { ApiError } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 export function LoginPage() {
   const { account, status, signIn } = useAuth();
+  const t = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
@@ -20,10 +22,10 @@ export function LoginPage() {
     } catch (cause) {
       setError(
         cause instanceof ApiError && cause.code === "INVALID_CREDENTIALS"
-          ? "E-Mail-Adresse, Passwort oder Bestätigungscode sind nicht korrekt."
+          ? t("E-Mail-Adresse, Passwort oder Bestätigungscode sind nicht korrekt.")
           : cause instanceof Error
             ? cause.message
-            : "Anmeldung fehlgeschlagen.",
+            : t("Anmeldung fehlgeschlagen."),
       );
     } finally {
       setBusy(false);
@@ -31,11 +33,11 @@ export function LoginPage() {
   }
   return (
     <section className="section-placeholder auth-panel">
-      <div className="eyebrow">SICHERER ZUGANG</div>
-      <h1>Anmeldung</h1>
-      <p>Melde dich mit deinem SpaceTravel-Konto an.</p>
+      <div className="eyebrow">{t("SICHERER ZUGANG")}</div>
+      <h1>{t("Anmeldung")}</h1>
+      <p>{t("Melde dich mit deinem SpaceTravel-Konto an.")}</p>
       <form className="auth-form" onSubmit={submit}>
-        <label htmlFor="login-email">E-Mail-Adresse</label>
+        <label htmlFor="login-email">{t("E-Mail-Adresse")}</label>
         <input
           id="login-email"
           type="email"
@@ -45,7 +47,7 @@ export function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <label htmlFor="login-password">Passwort</label>
+        <label htmlFor="login-password">{t("Passwort")}</label>
         <input
           id="login-password"
           type="password"
@@ -55,7 +57,7 @@ export function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <label htmlFor="login-totp">Authenticator-Code (falls aktiviert)</label>
+        <label htmlFor="login-totp">{t("Authenticator-Code (falls aktiviert)")}</label>
         <input
           id="login-totp"
           inputMode="numeric"
@@ -70,17 +72,17 @@ export function LoginPage() {
           </p>
         )}
         <button className="primary-button" disabled={busy}>
-          {busy ? "Anmeldung läuft …" : "Anmelden"}
+          {busy ? t("Anmeldung läuft …") : t("Anmelden")}
         </button>
       </form>
       <p>
         <Link className="text-link" to="/password/forgot">
-          Passwort vergessen?
+          {t("Passwort vergessen?")}
         </Link>
       </p>
       <p>
         <Link className="text-link" to="/">
-          Zur Übersicht
+          {t("Zur Übersicht")}
         </Link>
       </p>
     </section>
