@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { NotificationFeed } from "../components/NotificationFeed.js";
 
 const shortcuts = [
   {
@@ -94,6 +95,8 @@ export function DashboardPage() {
         <Link to="/tasks">{t("Persönliche Aufgabenliste")} ↗</Link>
         <Link to="/events">{t("Ereignisübersicht")} ↗</Link>
       </section>
+
+      <NotificationFeed limit={5} compact />
 
       <section aria-labelledby="shortcuts-heading" className="section-block">
         <div className="section-heading">
