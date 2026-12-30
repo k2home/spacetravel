@@ -512,6 +512,7 @@ export const marketTransactions = pgTable("market_transactions", {
     .references(() => currencies.currencyCode, { onDelete: "restrict" }),
   unitPriceMinorUnits: bigint("unit_price_minor_units", { mode: "bigint" }).notNull(),
   totalPriceMinorUnits: bigint("total_price_minor_units", { mode: "bigint" }).notNull(),
+  feeMinorUnits: bigint("fee_minor_units", { mode: "bigint" }).notNull(),
   occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
@@ -547,6 +548,40 @@ export const shipTrips = pgTable("ship_trips", {
   convoyId: uuid("convoy_id"),
   fleetId: text("fleet_id"),
   halted: boolean("halted").notNull().default(false),
+});
+
+export const stationStorages = pgTable("station_storages", {
+  containerId: uuid("container_id")
+    .primaryKey()
+    .references(() => inventoryContainers.id, { onDelete: "restrict" }),
+  stationId: uuid("station_id")
+    .notNull()
+    .references(() => stations.id, { onDelete: "restrict" }),
+  playerId: text("player_id").notNull(),
+  expansions: integer("expansions").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const directTrades = pgTable("direct_trades", {
+  id: uuid("id").primaryKey(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  proposerId: text("proposer_id").notNull(),
+  partnerId: text("partner_id").notNull(),
+  containerId: uuid("container_id")
+    .notNull()
+    .references(() => inventoryContainers.id, { onDelete: "cascade" }),
+  systemId: text("system_id").notNull(),
+  systemName: text("system_name").notNull(),
+  giveItemId: text("give_item_id"),
+  giveQuantity: integer("give_quantity"),
+  giveMinorUnits: bigint("give_minor_units", { mode: "bigint" }).notNull(),
+  wantItemId: text("want_item_id"),
+  wantQuantity: integer("want_quantity"),
+  wantMinorUnits: bigint("want_minor_units", { mode: "bigint" }).notNull(),
+  status: text("status").notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  closedAt: timestamp("closed_at", { withTimezone: true, mode: "date" }),
 });
 
 export const tripEvents = pgTable("trip_events", {
@@ -1041,6 +1076,8 @@ export const schema = {
   shipPositions,
   shipTrips,
   tripEvents,
+  stationStorages,
+  directTrades,
   resourceDeposits,
   miningOperations,
   craftingJobs,

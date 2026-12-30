@@ -25,10 +25,11 @@ Inventar 10 Einheiten. `cargoUsed` in `GET /api/ships` wird aus dem tatsächlich
 Zwischen zwei Schiffen lässt sich nur verschieben, wenn beide im selben System liegen. Näheres steht
 in [Reisen](travel.md).
 
+Lager an Stationen beschreibt [Stationsmärkte](market.md), Lager in eigenen Basen
+[Planeten und Basen](bases.md) und das gemeinsame Lager [Crews](crews.md).
+
 ## Noch nicht enthalten
 
 - Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
-- Lager in NPC-Stationen. Lager in eigenen Basen beschreibt [Planeten und Basen](bases.md), das gemeinsame
-  Lager [Crews](crews.md).
 - Weitere Quellen für Gegenstände neben dem [Rohstoffabbau](mining.md). Neue Spieler starten mit
   leeren Lagern.

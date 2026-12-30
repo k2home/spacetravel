@@ -11,6 +11,7 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService, ShipClass, ShipSlot } from "../ships/service.js";
+import type { DirectTradeService } from "../market/direct.js";
 import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
@@ -213,6 +214,7 @@ export function registerAccountRoutes(
     travel?: TravelService;
     mining?: MiningService;
     trade?: TradeService;
+    directTrades?: DirectTradeService;
     shipyard?: ShipyardService;
     crafting?: CraftingService;
     missions?: MissionService;
@@ -1083,8 +1085,11 @@ export function registerAccountRoutes(
           objectSchema((value) => ({
             offerId: uuidField(value.offerId, "offerId"),
             containerId: uuidField(value.containerId, "containerId"),
-
             quantity: quantityField(value.quantity),
+            expectedUnitPrice:
+              value.expectedUnitPrice === undefined
+                ? undefined
+                : stringField(value.expectedUnitPrice, "expectedUnitPrice", 19),
             idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
           })),
         );
@@ -1172,6 +1177,120 @@ export function registerAccountRoutes(
       "/api/market/requests/cancel",
       (value) => ({ offerId: uuidField(value.offerId, "offerId") }),
       (input) => trade.cancelRequest(input),
+    );
+    add(
+      "/api/market/storage/open",
+      (value) => ({ stationId: uuidField(value.stationId, "stationId") }),
+      (input) => trade.openStorage(input),
+    );
+    add(
+      "/api/market/storage/expand",
+      (value) => ({
+        stationId: uuidField(value.stationId, "stationId"),
+        // The number of expansions so far, so that zero is valid.
+        expansions: value.expansions === 0 ? 0 : quantityField(value.expansions),
+      }),
+      (input) => trade.expandStorage(input),
+    );
+    add(
+      "/api/market/storage/move",
+      (value) => ({
+        stationId: uuidField(value.stationId, "stationId"),
+        sourceId: uuidField(value.sourceId, "sourceId"),
+        targetId: uuidField(value.targetId, "targetId"),
+        stackId: uuidField(value.stackId, "stackId"),
+        quantity: quantityField(value.quantity),
+      }),
+      (input) => trade.moveGoods(input),
+    );
+    add(
+      "/api/market/shops/rename",
+      (value) => ({
+        shopId: uuidField(value.shopId, "shopId"),
+        name: stringField(value.name, "name", 64),
+      }),
+      (input) => trade.renameShop(input),
+    );
+    add(
+      "/api/market/offers/price",
+      (value) => ({
+        offerId: uuidField(value.offerId, "offerId"),
+        unitPriceMinorUnits: stringField(value.unitPriceMinorUnits, "unitPriceMinorUnits", 19),
+      }),
+      (input) => trade.changePrice(input),
+    );
+    router.add(
+      "GET",
+      "/api/market/remote",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const sector = sectorField((key) => Number(query.get(key) ?? NaN));
+        const systemId = query.get("systemId") ?? "";
+        send(response, 200, await trade.remoteMarket(principal!.subject, sector, systemId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.directTrades) {
+    const trades = options.directTrades;
+    const goods = (value: unknown) => {
+      if (value === null || value === undefined) return null;
+      const { itemId, quantity } = value as Record<string, unknown>;
+      return { itemId: stringField(itemId, "itemId", 128), quantity: quantityField(quantity) };
+    };
+    const add = <T extends object>(
+      path: string,
+      parse: (value: Record<string, unknown>, playerId: string) => T,
+      run: (input: T & { playerId: string }) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        path,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          const input = await readBody(
+            context,
+            objectSchema((value) => ({ ...parse(value, playerId), playerId })),
+          );
+          await run(input);
+          send(context.response, 200, await trades.overview(playerId));
+        },
+        [authenticated],
+      );
+    router.add(
+      "GET",
+      "/api/trades",
+      async ({ response, principal }) => {
+        send(response, 200, await trades.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    add(
+      "/api/trades",
+      (value, playerId) => ({
+        partnerId: uuidField(value.partnerId, "partnerId"),
+        containerId: uuidField(value.containerId, "containerId"),
+        give: goods(value.give),
+        giveMinorUnits: stringField(value.giveMinorUnits, "giveMinorUnits", 19),
+        want: goods(value.want),
+        wantMinorUnits: stringField(value.wantMinorUnits, "wantMinorUnits", 19),
+        idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+      }),
+      (input) => trades.propose(input),
+    );
+    add(
+      "/api/trades/accept",
+      (value) => ({
+        tradeId: uuidField(value.tradeId, "tradeId"),
+        containerId: uuidField(value.containerId, "containerId"),
+      }),
+      (input) => trades.accept(input),
+    );
+    add(
+      "/api/trades/refuse",
+      (value) => ({ tradeId: uuidField(value.tradeId, "tradeId") }),
+      (input) => trades.refuse(input),
     );
   }
 
@@ -2098,9 +2217,11 @@ export function registerAccountRoutes(
             container.ownerType === "ship"
               ? container.ownerId
               : (containers.find((entry) => entry.ownerType === "ship")?.ownerId ?? "");
-          if (source && target) {
-            await options.travel.assertSameLocation(playerId, carrier(source), carrier(target));
+          // Storages at stations and bases have their own routes, which check the place.
+          if (!source || !target) {
+            throw new AppError("Inventory access denied", 403, "FORBIDDEN");
           }
+          await options.travel.assertSameLocation(playerId, carrier(source), carrier(target));
         }
         await inventory.transfer(
           input.sourceId,
