@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiRequest } from "../api/http.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 type Task = { id: string; title: string; description: string; route: string; done: boolean };
 const taskKey = "spacetravel.personal-tasks.v1";
@@ -49,6 +50,20 @@ function readTasks(): Task[] {
 export function TasksPage() {
   const t = useTranslation();
   const [tasks, setTasks] = useState<Task[]>(readTasks);
+  const [verified, setVerified] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    let active = true;
+    void apiRequest<{ sector: { systems: Array<{ id: string }> } }>("/api/world/sectors/preview?x=0&y=0&z=0")
+      .then(async ({ sector }) => {
+        if (!active) return;
+        setVerified((previous) => ({ ...previous, explore: true }));
+        const ids = sector.systems.map((system) => system.id);
+        const result = await apiRequest<{ discoveries: Array<{ systemId: string }> }>("/api/world/systems/discoveries?ids=" + ids.join(","));
+        if (active && result.discoveries.length > 0) setVerified((previous) => ({ ...previous, discover: true }));
+      })
+      .catch(() => { /* Keep the checklist usable while world data is unavailable. */ });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     try {
       window.localStorage.setItem(
@@ -59,14 +74,15 @@ export function TasksPage() {
       /* Checklist remains available for this visit. */
     }
   }, [tasks]);
-  const done = tasks.filter((task) => task.done).length;
+  const isDone = (task: Task) => task.done || verified[task.id] === true;
+  const done = tasks.filter(isDone).length;
   return (
     <section className="section-placeholder tasks-panel">
       <div className="eyebrow">{t("PERSÖNLICHER FORTSCHRITT")}</div>
       <h1>{t("Empfohlene nächste Schritte")}</h1>
       <p>
         {t(
-          "Eine persönliche Checkliste für deinen Einstieg. Du kannst jeden Punkt selbst abhaken; sie verändert keinen serverseitigen Spielfortschritt.",
+          "Dein Fortschritt wird soweit möglich mit den serverseitig gespeicherten Entdeckungen abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.",
         )}
       </p>
       <div className="task-progress">
@@ -84,7 +100,8 @@ export function TasksPage() {
             <label>
               <input
                 type="checkbox"
-                checked={task.done}
+                checked={isDone(task)}
+                disabled={verified[task.id] === true}
                 onChange={(event) =>
                   setTasks((previous) =>
                     previous.map((item) =>
