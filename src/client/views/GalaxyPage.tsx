@@ -13,6 +13,7 @@ import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { PixiStarField } from "../components/PixiStarField.js";
+import { readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
   id: string;
@@ -43,10 +44,6 @@ const starColors: Record<string, string> = {
   giant: "#ffad72",
   neutron: "#b8a4ff",
 };
-export function readGalaxyCoordinate(params: URLSearchParams, key: string): number {
-  const value = Number(params.get(key));
-  return Number.isSafeInteger(value) && Math.abs(value) <= 1_000_000 ? value : 0;
-}
 const regionNames: Record<string, string> = {
   core: "Galaktischer Kern",
   "spiral-arm": "Spiralarm",
