@@ -10,18 +10,19 @@ fail() { printf '\n[SpaceTravel] FEHLER: %s\n' "$*" >&2; exit 1; }
 trap 'fail "Installation abgebrochen (Zeile $LINENO)."' ERR
 
 if [[ $EUID -ne 0 ]]; then exec sudo -E bash "$0" "$@"; fi
-if ! command -v docker >/dev/null; then
+if ! command -v curl >/dev/null || ! command -v git >/dev/null || ! command -v openssl >/dev/null; then
   if command -v apt-get >/dev/null; then
     apt-get update
-    apt-get install -y docker.io docker-compose-v2 git curl ca-certificates openssl
-    systemctl enable --now docker
+    apt-get install -y curl ca-certificates git openssl
   else
-    fail "Docker Engine, Compose v2, git, curl und openssl installieren; erneut starten."
+    fail "curl, git und openssl installieren; erneut starten."
   fi
 fi
-command -v git >/dev/null || { command -v apt-get >/dev/null && apt-get install -y git; }
-command -v curl >/dev/null || { command -v apt-get >/dev/null && apt-get install -y curl; }
-command -v openssl >/dev/null || fail "openssl fehlt."
+if ! command -v docker >/dev/null; then
+  command -v apt-get >/dev/null || fail "Automatische Docker-Installation unterstützt Ubuntu/Debian; auf anderen Distributionen Docker Engine und Compose v2 installieren."
+  log "Installiere Docker Engine inklusive Compose-Plugin über das offizielle Docker-Installationsskript."
+  curl -fsSL https://get.docker.com | sh
+fi
 docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 fehlt."
 systemctl enable --now docker 2>/dev/null || true
 
