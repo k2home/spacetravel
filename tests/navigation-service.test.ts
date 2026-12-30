@@ -163,6 +163,42 @@ describe("server-authoritative navigation service", () => {
     expect(second.trip.id).toBe(first.trip.id);
   });
 
+  it("rejects reuse of an idempotency key for a different request", async () => {
+    const store = new FakeStore();
+    const service = new NavigationService(new FakeContexts(), store);
+    const input = {
+      actorId: "player-1",
+      shipId: "ship-1",
+      destinationNodeId: "D",
+      priority: "fastest" as const,
+      graphRevision: "world-revision-1",
+      idempotencyKey: "journey-key-0001",
+    };
+    await service.start(input);
+    await expect(
+      service.start({ ...input, destinationNodeId: "A" }),
+    ).rejects.toMatchObject({ code: "IDEMPOTENCY_CONFLICT" });
+  });
+
+  it("replays a committed request even when the world revision has since changed", async () => {
+    const store = new FakeStore();
+    const contexts = new FakeContexts();
+    const service = new NavigationService(contexts, store);
+    const input = {
+      actorId: "player-1",
+      shipId: "ship-1",
+      destinationNodeId: "D",
+      priority: "fastest" as const,
+      graphRevision: "world-revision-1",
+      idempotencyKey: "journey-key-0001",
+    };
+    const first = await service.start(input);
+    contexts.value = { ...context, graphRevision: "world-revision-2" };
+    const replay = await service.start(input);
+    expect(replay.replayed).toBe(true);
+    expect(replay.trip.id).toBe(first.trip.id);
+  });
+
   it("rejects a second active journey and malformed idempotency keys", async () => {
     const store = new FakeStore();
     const service = new NavigationService(new FakeContexts(), store);
