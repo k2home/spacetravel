@@ -177,9 +177,11 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
-  "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.": "Manage ships, equipment and shared fleets.",
-  "Richtwert": "Reference cost",
-  "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.": "Costs are indicative only and are not charged until the economy service is connected.",
+  "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.":
+    "Manage ships, equipment and shared fleets.",
+  Richtwert: "Reference cost",
+  "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.":
+    "Costs are indicative only and are not charged until the economy service is connected.",
   Schiffe: "Ships",
   Flotten: "Fleets",
   Schiffsverwaltung: "Ship management",
@@ -202,13 +204,14 @@ const englishOverrides: Record<string, string> = {
   Führungsschiff: "Flagship",
   SCHIFFSDETAILS: "SHIP DETAILS",
   Schiffdetailverwaltung: "Ship details",
-  "Schiffdetails": "Ship details",
+  Schiffdetails: "Ship details",
   Ausrüstung: "Equipment",
   Ladung: "Cargo",
   Hülle: "Hull",
-  "Schiffsschadensübersicht": "Ship damage overview",
+  Schiffsschadensübersicht: "Ship damage overview",
   "Schiff benötigt Aufmerksamkeit": "Ship needs attention",
-  "Beschädigte Schiffssysteme sollten vor dem nächsten Einsatz geprüft werden.": "Damaged ship systems should be checked before the next deployment.",
+  "Beschädigte Schiffssysteme sollten vor dem nächsten Einsatz geprüft werden.":
+    "Damaged ship systems should be checked before the next deployment.",
   "Ausrüstung prüfen": "Inspect equipment",
   Aktivität: "Activity",
   "Keine laufende Aktivität": "No active task",
@@ -225,12 +228,15 @@ const englishOverrides: Record<string, string> = {
   "Einbau bestätigen": "Confirm installation",
   Abbrechen: "Cancel",
   "Einheiten belegt": "units used",
-  "Ladungsbewegungen und Lagertransfers werden im Inventarbereich verwaltet.": "Cargo transfers and storage movements are managed in the inventory area.",
+  "Ladungsbewegungen und Lagertransfers werden im Inventarbereich verwaltet.":
+    "Cargo transfers and storage movements are managed in the inventory area.",
   "Wähle ein Schiff aus, um seine Details zu öffnen.": "Select a ship to open its details.",
   "Änderung wurde gespeichert.": "Changes saved.",
   "Aktion konnte nicht ausgeführt werden.": "The action could not be completed.",
-  "Schematische Referenzen der verfügbaren Rumpfklassen.": "Schematic references for the available hull classes.",
-  "Die 2.5D-Grafik ergänzt die interaktive Modulplatzübersicht als räumliche Layoutreferenz.": "The 2.5D graphic complements the interactive module slot overview as a spatial layout reference.",
+  "Schematische Referenzen der verfügbaren Rumpfklassen.":
+    "Schematic references for the available hull classes.",
+  "Die 2.5D-Grafik ergänzt die interaktive Modulplatzübersicht als räumliche Layoutreferenz.":
+    "The 2.5D graphic complements the interactive module slot overview as a spatial layout reference.",
   KOMMANDOZENTRALE: "COMMAND CENTER",
   "Benachrichtigungen konnten nicht aktualisiert werden.": "Notifications could not be updated.",
   "Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.":
