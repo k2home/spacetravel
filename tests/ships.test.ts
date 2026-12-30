@@ -1,4 +1,4 @@
-Z import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AppError } from "../src/server/errors.js";
 import { PersonalShipService, type PlayerStateStore } from "../src/server/ships/service.js";
 
