@@ -88,8 +88,16 @@ Die Sternenkarte ist die erste angebundene Spielansicht. Sie lädt Sektorvorscha
 zeigt Stern-, Planeten- und Ortsdaten in der Systemdetailansicht. Eine Entdeckung wird nur über
 die authentifizierte Serverroute ausgelöst; die Karte kann den Zustand nicht selbst festlegen.
 
-Die Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
-Spielsystemen, die noch nicht implementiert sind.
+Die Schiffsverwaltung ist an die serverseitige, versionierte Spielerzustandspersistenz
+angebunden. Sie zeigt eigene Schiffe und manuell zusammengestellte Flotten mit Status- und
+Ressourcendaten, Schiffsdetails, Modulkompatibilität und Führungsschiff an. Änderungen an
+Flottenzuordnungen und Schiffsbenennungen werden authentifiziert und CSRF-geschützt auf dem
+Server gespeichert. Schiffserwerb sowie Modulinstallation und -ausbau bleiben deaktiviert,
+bis Kauf-/Wirtschafts- und Inventartransaktionen implementiert sind; die UI zeigt solche
+Vorschauaktionen nicht als bestätigt an.
+
+Die übrigen noch nicht angebundenen Spielbereichsseiten sind bewusst Platzhalter. Sie behaupten
+keine Verbindung zu Spielsystemen, die noch nicht implementiert sind.
 
 ## Wiederherstellung nach Verbindungs- und Tab-Wechseln
 
