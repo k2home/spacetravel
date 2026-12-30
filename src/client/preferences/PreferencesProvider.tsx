@@ -344,10 +344,12 @@ const englishOverrides: Record<string, string> = {
   SYSTEMNAVIGATION: "SYSTEM NAVIGATION",
   "Grafische Systemübersicht": "Graphical system overview",
   "ORBITALE SYSTEMANSICHT": "ORBITAL SYSTEM VIEW",
-  "Schematische Systemansicht mit Zentralstern und Planetenorbits": "Schematic system view with central star and planetary orbits",
+  "Schematische Systemansicht mit Zentralstern und Planetenorbits":
+    "Schematic system view with central star and planetary orbits",
   Zentralstern: "Central star",
   Orbit: "Orbit",
-  "Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.": "The visualization shows all known planetary orbits at schematic distances. It is not to scale.",
+  "Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.":
+    "The visualization shows all known planetary orbits at schematic distances. It is not to scale.",
   "Systemparameter fehlen.": "System parameters are missing.",
   "Systemdaten werden geladen …": "Loading system data …",
   "Systemansicht konnte nicht geladen werden.": "Could not load system view.",
