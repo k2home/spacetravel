@@ -68,6 +68,7 @@ liegen unter src/client/api und src/client/auth.
   gestartet.
 
 Das Nachschlagewerk besitzt eine sprachabhängige Volltextsuche über Titel, Kurzbeschreibungen und Detailtexte.
+Die Übersetzungsprüfungen decken die Einführungstexte sowie zentrale Konto-, Welt-, System- und Oberflächenbeschriftungen in Deutsch und Englisch ab.
 Die lokale Planetenansicht rendert ein serverseitig generiertes 48×32-Terrainraster mit PixiJS und stellt generierte Landestellen als auswählbare Erkundungsmarkierungen dar. Landung, Bau und Besitz bleiben bis zur Implementierung der Spielsysteme deaktiviert.
 Die Systemdetailseite lädt ein ausgewähltes System erneut über Sektorkoordinaten und System-ID. Sie bietet getrennte Tabs für Übersicht, Planeten und generierte Orte; das API-DTO lässt interne NPC-Präsenzdaten aus.
 Die Ereignisübersicht konsumiert das öffentliche Ereignisjournal und zeigt aktuell
