@@ -1,18 +1,21 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { ApiError } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { getSafeReturnTo } from "../auth/returnTo.js";
 
 export function LoginPage() {
   const { account, status, signIn } = useAuth();
+  const location = useLocation();
+  const returnTo = getSafeReturnTo(location.state);
   const t = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (account && status === "authenticated") return <Navigate to="/account" replace />;
+  if (account && status === "authenticated") return <Navigate to={returnTo ?? "/account"} replace />;
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
