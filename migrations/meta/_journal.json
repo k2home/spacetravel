@@ -50,6 +50,13 @@
       "when": 1798560006000,
       "tag": "0006_money_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798560007000,
+      "tag": "0007_station_market",
+      "breakpoints": true
     }
   ]
 }
