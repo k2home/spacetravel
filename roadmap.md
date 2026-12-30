@@ -763,6 +763,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ### 16.2 Galaxie, Sternkarte, Sternensysteme und lokale Orte
 
 - [x] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
+  - [x] Prozedurale Sternensysteme anhand der Sektorkoordinaten reproduzierbar laden und anzeigen.
+  - [x] Sternensysteme über Maus, Touch und Tastatur auswählen; Systemdetails direkt aus der Karte öffnen.
+  - [x] Entdeckte Systeme durch einen eigenen Kartenring kennzeichnen.
+  - [x] Jüngste serverseitig gespeicherte Entdeckungsereignisse am jeweils betroffenen System markieren und in dessen Detailbereich anzeigen.
+  - [x] Ereignisübersicht öffnet die Sternkarte mit dem betroffenen Sektor und vorselektierten System.
+  - [x] Kartenereignisse werden nur Systemen des geladenen Sektors zugeordnet; fremde Sektoren und unbekannte System-IDs werden nicht markiert.
+  - [x] Ereignis-Markierungen und Sektorzuordnung automatisiert testen.
 ### 16.3 Dashboard, Benachrichtigungen und Ereignisübersicht
 
 - [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
