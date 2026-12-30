@@ -240,6 +240,13 @@ export function registerAccountRoutes(
   );
 
   if (options.galaxy) {
+    router.add("GET", "/api/world/systems/discoveries", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const rawIds = url.searchParams.get("ids") ?? "";
+      const ids = rawIds === "" ? [] : rawIds.split(",");
+      const discoveries = await options.galaxy!.getPublicDiscoveries(ids);
+      send(response, 200, { discoveries });
+    });
     router.add("GET", "/api/world/sectors/preview", async ({ request, response }) => {
       const url = new URL(request.url ?? "/", "http://localhost");
       const coordinates = (["x", "y", "z"] as const).reduce(
