@@ -192,6 +192,35 @@ export const systemDiscoveries = pgTable(
   ],
 );
 
+
+export const stations = pgTable("stations", {
+  id: uuid("id").primaryKey(),
+  systemId: text("system_id")
+    .notNull()
+    .references(() => worldSystems.systemId, { onDelete: "restrict" }),
+  name: text("name").notNull(),
+  stationType: text("station_type").notNull(),
+  operatorType: text("operator_type").notNull(),
+  operatorId: text("operator_id"),
+  status: text("status").notNull().default("operational"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const stationServices = pgTable(
+  "station_services",
+  {
+    stationId: uuid("station_id")
+      .notNull()
+      .references(() => stations.id, { onDelete: "cascade" }),
+    serviceType: text("service_type").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    configuration: jsonb("configuration").$type<Record<string, unknown>>().notNull().default({}),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.stationId, table.serviceType] })],
+);
+
 export const itemDefinitions = pgTable(
   "item_definitions",
   {
@@ -305,4 +334,6 @@ export const schema = {
   inventoryStacks,
   inventoryOperations,
   inventoryEvents,
+  stations,
+  stationServices,
 };
