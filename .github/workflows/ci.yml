@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  # Validate client, server, persistence, procedural surfaces, system views and accessibility on active phase branches.
+  # Validate client, server, persistence, procedural surfaces, localization and accessibility on active phase branches.
   push:
     branches: [main, "phase-6/**"]
   workflow_dispatch:
