@@ -407,7 +407,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
-- [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen.
+- [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen. **Überarbeiten:** Drei Geschwindigkeitsstufen mit Dauer und Treibstoff sind vergleichbar; räumlich verschiedene und risikoärmere Routen fehlen.
 - [ ] Manuelle Routen mit beliebig vielen Zwischenzielen unterstützen.
 - [ ] Automatische Routensuche über erreichbare Zwischenstationen für nicht direkt erreichbare Ziele implementieren.
 - [ ] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
@@ -415,15 +415,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
 - [ ] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen.
 - [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen.
-- [ ] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
-- [ ] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
+- [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
+- [x] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
 - [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen.
 - [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln.
 - [ ] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
 - [ ] Freie Wahl eines neuen Rückkehrziels unterstützen.
 - [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
 - [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
-- [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen.
+- [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antriebsmodul, Heckschaden und Stufenwahl wirken; Schiffsmasse und Reisesituation fehlen.
 - [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen.
 - [ ] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
 - [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
@@ -432,16 +432,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Ungefährliche Begegnungen automatisch und ohne Reiseunterbrechung behandeln.
 - [ ] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen.
 - [ ] Bei interessanten Entdeckungen während der Reise anhalten und eine Spielerentscheidung über Besuch oder Untersuchung abwarten.
-- [ ] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen.
+- [ ] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen. **Überarbeiten:** Das Protokoll enthält Strecke, Ankunft und Treibstoff; Reiseereignisse gibt es noch nicht.
 - [ ] Automatische Umgebungsscans während der Reise abhängig von Schiffsausrüstung und verfügbaren Ressourcen ermöglichen.
 - [ ] Behandlung neu entdeckter Orte abhängig von Entdeckungstyp und Schiffsausrüstung festlegen.
 - [ ] Automatische Sammlung von Erkundungsdaten nur mit geeigneter Sensor- und Forschungsausrüstung ermöglichen.
 - [ ] Bei während der Reise entdeckten Gefahren automatisch anhalten und eine Spielerentscheidung abwarten.
 - [ ] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
-- [ ] Bei Erreichen des Reiseziels die Reise beenden und das Schiff auf weitere Anweisungen warten lassen.
-- [ ] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren.
+- [x] Bei Erreichen des Reiseziels die Reise beenden und das Schiff auf weitere Anweisungen warten lassen.
+- [ ] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren. **Überarbeiten:** Sternkarte und Reiseprotokoll zeigen Ankünfte; eine Meldung in allen Ansichten fehlt.
 - [ ] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
-- [ ] Anschlussreisen nur nach manuellem Start durch den Spieler ausführen.
+- [x] Anschlussreisen nur nach manuellem Start durch den Spieler ausführen.
 - [ ] Nach Reiseabschluss automatisch sinnvolle Reiseeinstellungen für die nächste Reise übernehmen.
 - [ ] Mehrere gleichzeitig reisende Schiffe über Gruppen und Flotten mit gemeinsamen Reisebefehlen verwalten.
 - [ ] Dauerhaft gespeicherte Reiseprioritäten und Regeln für Flotten unterstützen.
@@ -468,10 +468,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Abweichungen einzelner Flottenschiffe vom gemeinsamen Reiseverlauf durch Meldungen bei tatsächlichem Auftreten anzeigen.
 - [ ] Änderungen gemeinsamer Flottenrouten durch vergleichende Darstellung der alten und neuen Route sichtbar machen.
 - [ ] In der Flottenübersicht die wichtigsten Statusinformationen zum Reisezustand jedes Schiffs anzeigen.
-- [ ] Schiffe sowohl über Kartenmarker als auch über eine separate Schiffsliste auf der Sternkarte auswählbar machen.
-- [ ] Das Zentrieren der Sternkarte auf ein ausgewähltes Schiff nur auf ausdrücklichen Spielerbefehl ausführen.
-- [ ] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
-- [ ] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
+- [ ] Schiffe sowohl über Kartenmarker als auch über eine separate Schiffsliste auf der Sternkarte auswählbar machen. **Überarbeiten:** Die Schiffsliste ist vorhanden; Marker sind sichtbar, aber nicht auswählbar.
+- [x] Das Zentrieren der Sternkarte auf ein ausgewähltes Schiff nur auf ausdrücklichen Spielerbefehl ausführen.
+- [x] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
+- [x] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
 - [ ] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
 - [ ] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
 - [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen.
@@ -487,14 +487,14 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Sternkarte kann auf Desktop-Geräten sowohl mit dem Mausrad als auch über Zoom-Schaltflächen vergrößert und verkleinert werden; auf Touch-Geräten stehen sowohl Zwei-Finger-Zoomgesten als auch Zoom-Schaltflächen zur Verfügung.
 - **Beschlossen:** Auf Desktop-Geräten wird die Sternkarte durch Ziehen mit gedrückter linker Maustaste auf einer freien Kartenfläche verschoben; auf Touch-Geräten erfolgt das Verschieben durch Ziehen mit einem Finger auf einer freien Kartenfläche.
 - [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
-- [ ] Serverseitige Reisevalidierung implementieren.
-- [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen.
-- [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen.
-- [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren.
-- [ ] Offline-Fortschritt für laufende Reisen berücksichtigen.
+- [x] Serverseitige Reisevalidierung implementieren.
+- [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten in `travelConfig`; Kalibrierung offen.
+- [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten; Auftanken ist bis zur Preisfestlegung kostenlos.
+- [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren. **Überarbeiten:** Beginn, Abschluss und Startfehler sind umgesetzt; Abbruch und Anhalten fehlen.
+- [x] Offline-Fortschritt für laufende Reisen berücksichtigen.
 - [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
-- [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern.
-- [ ] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
+- [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern. **Überarbeiten:** Reisen und Frachtverschiebungen sind serverseitig geprüft; Entdeckungen verlangen noch keine Anwesenheit.
+- [x] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
 - [ ] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
 
 **Vorher verstehen:** Abschnitte 5, 7, 9, 14 und 20.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Reisen zwischen Sternsystemen:** Schiffe haben einen gespeicherten Standort und reisen mit Vorschau, wählbarer Geschwindigkeit, Treibstoffabzug und Offline-Fortschritt. Sternkarte, Schiffsliste und Reiseprotokoll zeigen den Stand; Fracht wechselt nur noch zwischen Schiffen im selben System. Balancingwerte sind vorläufig. Abbruch, Zwischenziele, Gefahren, Ereignisse und Flottenreisen bleiben offen.
 - **2026-12-30 – Inventar spielbar angebunden:** Persönliches Inventar und Schiffslager sind über die API und die Inventaransicht nutzbar (Anzeigen, Filtern, Verschieben, Teilen). Vorläufige Kapazitäten stehen zentral in `src/server/inventory/storage.ts`. Gegenstandsquellen, weitere Lagerarten, Drag-and-drop und Standortprüfung bleiben offen.
 - **2026-12-30 – Stationsmärkte (Verkaufsangebote):** Stationsgebundene Shops, Waren-Escrow, atomare Käufe mit doppelter Geldbuchung, Inventarzustellung, Stornierung und Konkurrenzschutz ergänzt. Buy Offers, Gebühren, Marktoberflächen und dynamische Preisbildung bleiben offen.
 - **2026-12-30 – Ressourcenkatalog korrigiert:** Migration 0007 war nicht im Migrationsjournal registriert und wurde übersprungen; JSON-Attribute von Gegenständen, Stapeln und Extraktionsprofilen wurden doppelt kodiert gespeichert. Beides ist behoben. Ein Test prüft nun, dass jede SQL-Migration im Journal steht.

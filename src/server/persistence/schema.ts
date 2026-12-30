@@ -3,6 +3,7 @@ import {
   boolean,
   foreignKey,
   bigint,
+  doublePrecision,
   integer,
   jsonb,
   pgTable,
@@ -513,6 +514,32 @@ export const marketTransactions = pgTable("market_transactions", {
   occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
+export const shipPositions = pgTable("ship_positions", {
+  shipId: text("ship_id").primaryKey(),
+  playerId: text("player_id").notNull(),
+  location: jsonb("location").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const shipTrips = pgTable("ship_trips", {
+  id: uuid("id").primaryKey(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  requestFingerprint: text("request_fingerprint").notNull(),
+  shipId: text("ship_id")
+    .notNull()
+    .references(() => shipPositions.shipId, { onDelete: "restrict" }),
+  playerId: text("player_id").notNull(),
+  origin: jsonb("origin").notNull(),
+  destination: jsonb("destination").notNull(),
+  route: jsonb("route").notNull(),
+  graphRevision: text("graph_revision").notNull(),
+  fuelReserved: doublePrecision("fuel_reserved").notNull(),
+  status: text("status").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  arrivesAt: timestamp("arrives_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+});
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -547,4 +574,6 @@ export const schema = {
   marketOffers,
   marketOfferEscrow,
   marketTransactions,
+  shipPositions,
+  shipTrips,
 };

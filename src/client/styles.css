@@ -2183,3 +2183,79 @@ button:disabled {
     flex-direction: column;
   }
 }
+.travel-layer line {
+  stroke: #7fd4ff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.travel-layer path {
+  fill: #7fd4ff;
+  stroke: #07111d;
+}
+.travel-panel,
+.travel-panel fieldset {
+  display: grid;
+  gap: 8px;
+}
+.travel-panel {
+  margin: 14px 0;
+  font-size: 12px;
+}
+.travel-panel p {
+  margin: 0;
+}
+.travel-panel fieldset {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.travel-panel fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.travel-panel select {
+  width: 100%;
+  margin-top: 4px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+}
+.ship-locations {
+  padding: 16px;
+  border: 1px solid #2a4057;
+  border-radius: 12px;
+  background: #0b1523;
+  font-size: 12px;
+}
+.ship-locations h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.ship-locations ul {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.ship-locations li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ship-locations li > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.ship-location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

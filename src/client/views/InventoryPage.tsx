@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
+import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
@@ -170,12 +171,7 @@ export function InventoryPage() {
   async function run(operation: Operation) {
     if (!csrfToken || saving) return;
     const fingerprint = JSON.stringify([operation.path, operation.body]);
-    const key =
-      pending?.fingerprint === fingerprint
-        ? pending.key
-        : Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-            byte.toString(16).padStart(2, "0"),
-          ).join("");
+    const key = pending?.fingerprint === fingerprint ? pending.key : createIdempotencyKey();
     setPending({ fingerprint, key });
     setSaving(true);
     setFeedback(null);

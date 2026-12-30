@@ -11,8 +11,14 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
+import type { TravelService } from "../navigation/travel.js";
+import type { SectorCoordinates } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
-import { usedCargoUnits, type PlayerStorageService } from "../inventory/storage.js";
+import {
+  usedCargoUnits,
+  type PlayerStorageService,
+  type PlayerStorageView,
+} from "../inventory/storage.js";
 import type {
   StationService,
   StationServiceType,
@@ -49,6 +55,17 @@ function quantityField(value: unknown): number {
     throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
   }
   return value;
+}
+
+function sectorField(read: (key: "x" | "y" | "z") => unknown): SectorCoordinates {
+  const coordinate = (key: "x" | "y" | "z") => {
+    const value = read(key);
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+      throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+    }
+    return value;
+  };
+  return { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") };
 }
 
 /** Scopes client keys to the player so nobody can occupy another player's operation keys. */
@@ -129,6 +146,7 @@ export function registerAccountRoutes(
     galaxy?: GalaxyWorldService;
     ships?: PersonalShipService;
     stations?: StationService;
+    travel?: TravelService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -673,7 +691,15 @@ export function registerAccountRoutes(
       "GET",
       "/api/ships",
       async ({ response, principal }) => {
-        const overview = await options.ships!.overview(principal!.subject);
+        const stored = await options.ships!.overview(principal!.subject);
+        const activities = await options.travel?.activities(principal!.subject);
+        const overview = {
+          ...stored,
+          ships: stored.ships.map((ship) => ({
+            ...ship,
+            activity: activities?.get(ship.id) ?? ship.activity,
+          })),
+        };
         if (!options.storage) {
           send(response, 200, overview);
           return;
@@ -748,6 +774,77 @@ export function registerAccountRoutes(
     );
   }
 
+  if (options.travel) {
+    const travel = options.travel;
+    router.add(
+      "GET",
+      "/api/navigation",
+      async ({ response, principal }) => {
+        send(response, 200, await travel.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/navigation/preview",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const sector = sectorField((key) => {
+          const raw = query.get(key);
+          return raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+        });
+        const preview = await travel.preview(
+          principal!.subject,
+          stringField(query.get("shipId"), "shipId", 64),
+          sector,
+          stringField(query.get("systemId"), "systemId", 40),
+        );
+        send(response, 200, preview);
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/navigation/start",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            if (typeof value.speedFactor !== "number") {
+              throw new AppError("Invalid speedFactor", 400, "VALIDATION_FAILED");
+            }
+            return {
+              shipId: stringField(value.shipId, "shipId", 64),
+              sector: sectorField((key) => value[key]),
+              systemId: stringField(value.systemId, "systemId", 40),
+              speedFactor: value.speedFactor,
+              graphRevision: stringField(value.graphRevision, "graphRevision", 64),
+              idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+            };
+          }),
+        );
+        const { replayed } = await travel.start({ playerId, ...input });
+        send(context.response, replayed ? 200 : 201, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/navigation/refuel",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ shipId: stringField(value.shipId, "shipId", 64) })),
+        );
+        await travel.refuel(playerId, input.shipId);
+        send(context.response, 200, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
   if (options.ships && options.inventory && options.storage) {
     const { ships, inventory, storage } = options;
     const listStorage = async (playerId: string) =>
@@ -775,6 +872,20 @@ export function registerAccountRoutes(
             key: playerOperationKey(playerId, value.idempotencyKey),
           })),
         );
+        if (options.travel) {
+          const containers = await listStorage(playerId);
+          const [source, target] = [input.sourceId, input.targetId].map((id) =>
+            containers.find((container) => container.id === id),
+          );
+          // The personal inventory is carried aboard the player's first ship.
+          const carrier = (container: PlayerStorageView) =>
+            container.ownerType === "ship"
+              ? container.ownerId
+              : (containers.find((entry) => entry.ownerType === "ship")?.ownerId ?? "");
+          if (source && target) {
+            await options.travel.assertSameLocation(playerId, carrier(source), carrier(target));
+          }
+        }
         await inventory.transfer(
           input.sourceId,
           input.targetId,

@@ -22,9 +22,11 @@ Die Werte stehen zentral in `src/server/inventory/storage.ts` und sind vorläufi
 der Roadmap die Lagerkapazitäten festlegt: Eine Frachteinheit fasst 1 t und 1 m³, das persönliche
 Inventar 10 Einheiten. `cargoUsed` in `GET /api/ships` wird aus dem tatsächlichen Bestand berechnet.
 
+Zwischen zwei Schiffen lässt sich nur verschieben, wenn beide im selben System liegen. Näheres steht
+in [Reisen](travel.md).
+
 ## Noch nicht enthalten
 
 - Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
 - Stations-, Basis- und Crew-Lager.
 - Quellen für Gegenstände, etwa Abbau oder Markt. Neue Spieler starten mit leeren Lagern.
-- Standortprüfung beim Verschieben. Sie ist erforderlich, sobald Schiffe reisen können.
