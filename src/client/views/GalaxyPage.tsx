@@ -337,6 +337,7 @@ export function GalaxyPage() {
                       2.5,
                       Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
                     );
+                    const isDiscovered = discoveries.some((entry) => entry.systemId === system.id);
                                         return (
                       <g
                         key={system.id}
