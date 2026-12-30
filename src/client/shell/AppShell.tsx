@@ -1,26 +1,28 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 const navigation = [
-  { to: "/", label: "Übersicht", icon: "⌂", end: true },
-  { to: "/galaxy", label: "Sternenkarte", icon: "✧" },
-  { to: "/ships", label: "Schiffe", icon: "◇" },
-  { to: "/inventory", label: "Inventar", icon: "▤" },
-  { to: "/market", label: "Handel", icon: "⇄" },
-  { to: "/missions", label: "Missionen", icon: "◎" },
-  { to: "/crew", label: "Crew", icon: "◉" },
-  { to: "/stations", label: "Stationen", icon: "⌖" },
+  { to: "/", label: "nav.overview", icon: "⌂", end: true },
+  { to: "/galaxy", label: "nav.galaxy", icon: "✧" },
+  { to: "/ships", label: "nav.ships", icon: "◇" },
+  { to: "/inventory", label: "nav.inventory", icon: "▤" },
+  { to: "/market", label: "nav.market", icon: "⇄" },
+  { to: "/missions", label: "nav.missions", icon: "◎" },
+  { to: "/crew", label: "nav.crew", icon: "◉" },
+  { to: "/stations", label: "nav.stations", icon: "⌖" },
 ];
 export function AppShell() {
   const { account, status, error } = useAuth();
+  const t = useTranslation();
   const connection =
     status === "checking"
-      ? "Sitzung wird geprüft"
+      ? t("shell.checking")
       : status === "error"
-        ? (error ?? "Verbindungsfehler")
+        ? (error ?? t("shell.signedOut"))
         : account
-          ? "Angemeldet"
-          : "Nicht angemeldet";
+          ? t("shell.signedIn")
+          : t("shell.signedOut");
   return (
     <div className="app-shell">
       <aside className="sidebar" aria-label="Hauptnavigation">
@@ -33,7 +35,7 @@ export function AppShell() {
             <small>EXPLORATION NETWORK</small>
           </span>
         </NavLink>
-        <div className="nav-caption">KOMMANDOBEREICHE</div>
+        <div className="nav-caption">{t("shell.navCaption")}</div>
         <nav className="nav-list">
           {navigation.map((item) => (
             <NavLink
@@ -45,7 +47,7 @@ export function AppShell() {
               <span className="nav-icon" aria-hidden="true">
                 {item.icon}
               </span>
-              <span>{item.label}</span>
+              <span>{t(item.label as Parameters<typeof t>[0])}</span>
             </NavLink>
           ))}
         </nav>
@@ -57,14 +59,17 @@ export function AppShell() {
       <div className="main-column">
         <header className="topbar">
           <div className="topbar-context">
-            <span className="eyebrow">PERSÖNLICHES KOMMANDOZENTRUM</span>
+            <span className="eyebrow">{t("shell.context")}</span>
             <span className="connection-state" role="status">
               {connection}
             </span>
           </div>
-          <NavLink className="account-link" to={account ? "/account" : "/login"}>
-            {account ? account.playerName : "Anmeldung"}
-          </NavLink>
+          <div className="topbar-actions">
+            <NavLink className="account-link" to="/settings">{t("settings.link")}</NavLink>
+            <NavLink className="account-link" to={account ? "/account" : "/login"}>
+              {account ? account.playerName : t("shell.login")}
+            </NavLink>
+          </div>
         </header>
         <main className="content" id="main-content">
           <Outlet />
