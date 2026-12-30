@@ -3,15 +3,7 @@ import { useEffect, useRef } from "react";
 import { getTerrainVisualSeed, shadeTerrainColor } from "./planetSurfaceVisuals.js";
 
 type SurfaceTerrain =
-  | "rock"
-  | "dust"
-  | "crater"
-  | "ice"
-  | "snow"
-  | "water"
-  | "sand"
-  | "vegetation"
-  | "cloud";
+  "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
 type SurfaceView = {
   planetId: string;
   width: number;
