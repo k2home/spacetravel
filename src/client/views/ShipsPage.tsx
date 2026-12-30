@@ -128,11 +128,16 @@ export function ShipsPage() {
                       {current} / {maximum}
                     </strong>
                   </div>
-                  <progress value={current} max={maximum}>{current} / {maximum}</progress>
+                  <progress value={current} max={maximum}>
+                    {current} / {maximum}
+                  </progress>
                 </div>
               ))}
             </div>
-            <form className="personal-ship-rename" onSubmit={(event) => void renameShip(event)}>
+            <form
+              className="personal-ship-rename"
+              onSubmit={(event) => void renameShip(event)}
+            >
               <label htmlFor="personal-ship-name">{t("Schiffsname")}</label>
               <div>
                 <input
