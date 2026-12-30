@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { AppError } from "../errors.js";
 
 export type ShipClass = "scout" | "courier" | "frigate";
@@ -171,7 +171,7 @@ function isShip(value: unknown): value is PersonalShip {
 
 function createShip(
   playerId: string,
-  sequence: number,
+  sequence: number | string,
   shipClass: ShipClass,
   name: string,
 ): ManagedShip {
@@ -218,7 +218,7 @@ export function buildShip(
     throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
   if (ships.some((entry) => entry.name.toLowerCase() === name.toLowerCase()))
     throw new AppError("Ship name already in use", 409, "DUPLICATE_SHIP_NAME");
-  return createShip(playerId, ships.length, shipClass, name);
+  return createShip(playerId, randomUUID(), shipClass, name);
 }
 
 /** Puts a module into its slot, or empties the slot, and derives the changed ship values. */

@@ -12,6 +12,7 @@ type Container = StorageContainer & { name: string | null; stacks: StoredStack[]
 type Offer = {
   id: string;
   shopName: string;
+  itemId: string;
   itemName: string;
   unitPriceMinorUnits: string;
   remainingQuantity: number;
@@ -24,20 +25,24 @@ type Station = {
   containerIds: string[];
   purchasePrices: Record<string, string>;
   offers: Offer[];
+  requests: Offer[];
+};
+type OwnOffer = {
+  id: string;
+  stationId: string;
+  stationName: string;
+  itemName: string;
+  unitPriceMinorUnits: string;
+  remainingQuantity: number;
 };
 type Market = {
   currency: { name: string; fractionDigits: number };
   balanceMinorUnits: string;
   stations: Station[];
   containers: Container[];
-  ownOffers: Array<{
-    id: string;
-    stationId: string;
-    stationName: string;
-    itemName: string;
-    unitPriceMinorUnits: string;
-    remainingQuantity: number;
-  }>;
+  ownOffers: OwnOffer[];
+  ownRequests: Array<OwnOffer & { deliveredQuantity: number }>;
+  items: Array<{ id: string; name: string }>;
 };
 type Run = (path: string, body: Record<string, unknown>, success: string) => void;
 
@@ -204,6 +209,162 @@ function OfferPurchase({
   );
 }
 
+function RequestDelivery({
+  request,
+  goods,
+  money,
+  saving,
+  run,
+}: {
+  request: Offer;
+  goods: Array<{ container: Container; stack: StoredStack }>;
+  money: (minorUnits: string) => string;
+  saving: boolean;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const [requested, setQuantity] = useState(1);
+  const [stackId, setStackId] = useState("");
+  const matching = goods.filter(({ stack }) => stack.itemId === request.itemId);
+  const source = matching.find(({ stack }) => stack.id === stackId) ?? matching[0];
+  const maximum = Math.min(request.remainingQuantity, source?.stack.quantity ?? 1);
+  const quantity = Math.min(Math.max(1, requested), maximum);
+  return (
+    <li>
+      <div>
+        <strong>{t(request.itemName)}</strong>
+        <span>
+          {request.remainingQuantity} {t("Einheiten")}, {t("je Einheit")}{" "}
+          {money(request.unitPriceMinorUnits)}
+        </span>
+        <span>
+          {t("Käufer")}: {request.own ? t("Du") : request.shopName}
+        </span>
+      </div>
+      {request.own ? null : source ? (
+        <>
+          <label>
+            {t("Menge")}
+            <input
+              type="number"
+              min={1}
+              max={maximum}
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.valueAsNumber || 1)}
+            />
+          </label>
+          <label>
+            {t("Aus")}
+            <select value={source.stack.id} onChange={(event) => setStackId(event.target.value)}>
+              {matching.map(({ container, stack }) => (
+                <option key={stack.id} value={stack.id}>
+                  {container.name ?? t("Persönliches Inventar")} ({stack.quantity})
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() =>
+              run(
+                "/api/market/requests/fulfil",
+                {
+                  offerId: request.id,
+                  containerId: source.container.id,
+                  stackId: source.stack.id,
+                  quantity,
+                },
+                t("Ware wurde geliefert und bezahlt."),
+              )
+            }
+          >
+            {t("Liefern")} ({money(multiplyMoney(request.unitPriceMinorUnits, quantity))})
+          </button>
+        </>
+      ) : (
+        <span>{t("Du hast diese Ware hier nicht an Bord.")}</span>
+      )}
+    </li>
+  );
+}
+
+function RequestForm({
+  station,
+  items,
+  balance,
+  money,
+  fractionDigits,
+  saving,
+  run,
+}: {
+  station: Station;
+  items: Market["items"];
+  balance: string;
+  money: (minorUnits: string) => string;
+  fractionDigits: number;
+  saving: boolean;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const [selected, setSelected] = useState("");
+  const [requested, setQuantity] = useState(1);
+  const [price, setPrice] = useState("");
+  const itemId = selected || items[0]?.id;
+  const quantity = Math.max(1, Math.trunc(requested));
+  const unitPrice = parseMoney(price, fractionDigits);
+  const total = unitPrice ? multiplyMoney(unitPrice, quantity) : null;
+  return (
+    <form
+      className="market-request-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        run(
+          "/api/market/requests",
+          { stationId: station.id, itemId, quantity, unitPriceMinorUnits: unitPrice },
+          t("Kaufgesuch wurde eingestellt."),
+        );
+      }}
+    >
+      <label>
+        {t("Ware")}
+        <select value={itemId} onChange={(event) => setSelected(event.target.value)}>
+          {items.map((item) => (
+            <option key={item.id} value={item.id}>
+              {t(item.name)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t("Menge")}
+        <input
+          type="number"
+          min={1}
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.valueAsNumber || 1)}
+        />
+      </label>
+      <label>
+        {t("Eigener Preis je Einheit")}
+        <input
+          inputMode="decimal"
+          value={price}
+          onChange={(event) => setPrice(event.target.value)}
+        />
+      </label>
+      <button
+        type="submit"
+        disabled={saving || !itemId || total === null || BigInt(total) > BigInt(balance)}
+      >
+        {t("Kaufgesuch einstellen")}
+        {total ? " (" + money(total) + ")" : ""}
+      </button>
+      <small>{t("Der Gesamtbetrag wird reserviert, bis geliefert oder zurückgezogen wird.")}</small>
+    </form>
+  );
+}
+
 export function MarketPage() {
   const t = useTranslation();
   const { language } = usePreferences();
@@ -331,6 +492,32 @@ export function MarketPage() {
                 ) : (
                   <p>{t("Zurzeit gibt es hier keine Angebote.")}</p>
                 )}
+                <h3>{t("Kaufgesuche von Spielern")}</h3>
+                {station.requests.length ? (
+                  <ul>
+                    {station.requests.map((request) => (
+                      <RequestDelivery
+                        key={request.id}
+                        request={request}
+                        goods={goods}
+                        money={money}
+                        saving={saving || !csrfToken}
+                        run={run}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t("Zurzeit sucht hier niemand Ware.")}</p>
+                )}
+                <RequestForm
+                  station={station}
+                  items={data.items}
+                  balance={data.balanceMinorUnits}
+                  money={money}
+                  fractionDigits={data.currency.fractionDigits}
+                  saving={saving || !csrfToken}
+                  run={run}
+                />
               </article>
             );
           })}
@@ -373,6 +560,67 @@ export function MarketPage() {
               <p>{t("Du hast keine offenen Angebote.")}</p>
             )}
           </article>
+          {data.ownRequests.length ? (
+            <article className="market-station">
+              <h2>{t("Deine Kaufgesuche")}</h2>
+              <ul>
+                {data.ownRequests.map((request) => {
+                  const target = data.stations
+                    .find((station) => station.id === request.stationId)
+                    ?.containerIds.at(-1);
+                  return (
+                    <li key={request.id}>
+                      <div>
+                        <strong>{t(request.itemName)}</strong>
+                        <span>
+                          {t("Noch gesucht")}: {request.remainingQuantity}, {t("je Einheit")}{" "}
+                          {money(request.unitPriceMinorUnits)}
+                        </span>
+                        <span>
+                          {t("Zur Abholung bereit")}: {request.deliveredQuantity},{" "}
+                          {request.stationName}
+                        </span>
+                      </div>
+                      {request.deliveredQuantity > 0 ? (
+                        <button
+                          type="button"
+                          disabled={saving || !csrfToken || !target}
+                          onClick={() =>
+                            run(
+                              "/api/market/requests/collect",
+                              {
+                                offerId: request.id,
+                                containerId: target,
+                                quantity: request.deliveredQuantity,
+                              },
+                              t("Ware wurde abgeholt."),
+                            )
+                          }
+                        >
+                          {target ? t("Abholen") : t("Abholen nur vor Ort")}
+                        </button>
+                      ) : null}
+                      {request.remainingQuantity > 0 ? (
+                        <button
+                          type="button"
+                          disabled={saving || !csrfToken}
+                          onClick={() =>
+                            run(
+                              "/api/market/requests/cancel",
+                              { offerId: request.id },
+                              t("Kaufgesuch wurde zurückgezogen."),
+                            )
+                          }
+                        >
+                          {t("Zurückziehen")}
+                        </button>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </article>
+          ) : null}
         </>
       ) : error ? null : (
         <p role="status">{t("Markt wird geladen …")}</p>

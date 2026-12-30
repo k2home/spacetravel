@@ -207,7 +207,8 @@ export function ShipLocations({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
-  const shipName = (id: string) => travel.ships.find((ship) => ship.shipId === id)?.name ?? id;
+  const shipName = (id: string) =>
+    travel.ships.find((ship) => ship.shipId === id)?.name ?? t("Verkauftes Schiff");
 
   const originName = (trip: Trip) =>
     startsInOpenSpace(trip) ? t("freiem Raum") : trip.origin.name;

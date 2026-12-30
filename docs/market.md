@@ -24,6 +24,17 @@ Der Preis wird beim Kauf ausschließlich aus dem gespeicherten Angebot gelesen; 
 übermittelter Preis wird nicht akzeptiert. Mengen, Kontostände, Inventarzugriff und Stationsstatus
 werden serverseitig geprüft.
 
+## Kaufgesuche und Geld-Escrow
+
+Ein Kaufgesuch nennt Ware, Menge und Preis je Einheit. Beim Einstellen wird der Gesamtbetrag vom
+Käuferkonto auf das Escrow-Konto `market-escrow` gebucht. Jede Lieferung wird dadurch sicher und
+sofort bezahlt. Teillieferungen sind möglich. Die gelieferte Ware wartet an der Station, bis der
+Käufer sie dort mit einem Schiff abholt, auch wenn das Gesuch schon geschlossen ist.
+
+Zurückziehen geht von überall und erstattet das Geld für die noch nicht gelieferte Menge.
+Gegenstände mit individuellen Eigenschaften lassen sich nur über Verkaufsangebote handeln, weil sie
+nicht austauschbar sind.
+
 ## Handel im Spiel
 
 `src/server/market/trade.ts` verbindet Markt, Reisen und Lager. Handeln kann nur, wer mit einem
@@ -38,6 +49,10 @@ Anlegen eine NPC-Handelsstation. Das zählt nicht als Entdeckung des Systems.
 | `POST /api/market/offers` | Ware anderen Spielern zum eigenen Preis anbieten |
 | `POST /api/market/purchase` | Angebot ganz oder teilweise kaufen |
 | `POST /api/market/offers/cancel` | Angebot vor Ort zurückziehen |
+| `POST /api/market/requests` | Kaufgesuch einstellen und Betrag reservieren |
+| `POST /api/market/requests/fulfil` | Ware an ein Kaufgesuch liefern |
+| `POST /api/market/requests/collect` | Gelieferte Ware vor Ort abholen |
+| `POST /api/market/requests/cancel` | Kaufgesuch zurückziehen |
 
 Alle Aufrufe benötigen eine Sitzung, schreibende zusätzlich CSRF-Token und `idempotencyKey` mit
 höchstens 36 Zeichen. Beträge werden als Text in kleinsten Einheiten übertragen.
@@ -51,7 +66,7 @@ Buchung, sodass die Gesamtmenge konstant bleibt. Stationen kaufen unbegrenzt zu 
 
 ## Noch nicht enthalten
 
-- Kaufgesuche (Buy Offers) und deren Geld-Escrow.
+- Benachrichtigung über Lieferungen und verkaufte Angebote.
 - Shop-Miete, Standgebühren, Steuern und stationsabhängige Gebühren.
 - Dynamische Preise und Preisempfehlungen aus regionaler Nachfrage und Konkurrenz.
 - Verkauf von Waren durch NPC-Stationen, Fraktionsmärkte und Marktproduktion.

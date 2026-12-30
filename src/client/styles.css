@@ -2333,6 +2333,17 @@ button:disabled {
   flex: 1 1 200px;
   gap: 3px;
 }
+.market-request-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+.market-request-form small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
 .market-station label {
   display: grid;
   gap: 4px;

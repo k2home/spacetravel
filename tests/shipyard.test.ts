@@ -13,7 +13,12 @@ import {
   type ManagedShip,
   type PersonalShipService,
 } from "../src/server/ships/service.js";
-import { shipPrices, type ShipyardService } from "../src/server/ships/shipyard.js";
+import {
+  resaleShare,
+  resaleValue,
+  shipPrices,
+  type ShipyardService,
+} from "../src/server/ships/shipyard.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const integration = databaseUrl ? describe : describe.skip;
@@ -168,6 +173,49 @@ integration("shipyard", () => {
       shipyard.buyShip({ ...order, shipClass: "scout", name: "pioneer", idempotencyKey: key() }),
     ).rejects.toMatchObject({ statusCode: 409 });
     expect(await credits(playerId)).toBe(500);
+  });
+
+  it("sells a ship with its modules once and never the last one", async () => {
+    const { playerId, shipId } = await createPlayer(shipPrices.courier);
+    const sell = (id: string, idempotencyKey = key()) =>
+      shipyard.sellShip({ playerId, shipId: id, idempotencyKey });
+    await expect(sell(shipId)).rejects.toMatchObject({ code: "LAST_SHIP" });
+    const buy = (name: string, shipClass: "scout" | "courier") =>
+      shipyard.buyShip({
+        playerId,
+        deliveryShipId: shipId,
+        shipClass,
+        name,
+        idempotencyKey: key(),
+      });
+    await buy("Lastesel", "courier");
+    const { id } = await ship(playerId, 1);
+    const actor = { type: "player" as const, id: playerId };
+    const container = await hold(playerId, 1);
+    await inventory.add(container.id, actor, "module.ion-drive", 1, key());
+    await expect(sell(id)).rejects.toMatchObject({ code: "HOLD_NOT_EMPTY" });
+    await shipyard.installModule(playerId, id, "ion-drive");
+
+    // The personal inventory cannot jump to a ship in another system.
+    await sql`UPDATE ship_positions SET location = location || '{"systemId":"sys_far"}'::jsonb
+      WHERE ship_id = ${id}`;
+    await expect(sell(id)).rejects.toMatchObject({ code: "NOT_DOCKED" });
+    await expect(sell(shipId)).rejects.toMatchObject({ code: "NOT_CO_LOCATED" });
+    await sql`UPDATE ship_positions SET location = (
+      SELECT location FROM ship_positions WHERE ship_id = ${shipId}) WHERE ship_id = ${id}`;
+
+    const value = resaleValue(await ship(playerId, 1));
+    expect(value).toBe((shipPrices.courier + 120) * resaleShare);
+    const saleKey = key();
+    await Promise.all([sell(id, saleKey), sell(id, saleKey)]);
+    expect((await ships.overview(playerId)).ships.map((entry) => entry.id)).toEqual([shipId]);
+    expect(await credits(playerId)).toBe(value);
+    await expect(inventory.get(container.id, actor)).rejects.toMatchObject({ statusCode: 403 });
+
+    // A later purchase must not inherit the identity of the sold ship.
+    await buy("Nachfolger", "scout");
+    expect((await ship(playerId, 1)).id).not.toBe(id);
+    expect((await hold(playerId, 1)).stacks).toEqual([]);
   });
 
   it("changes the hold size with the cargo expander and protects its contents", async () => {

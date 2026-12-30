@@ -72,6 +72,7 @@ type Shipyard = {
   balanceMinorUnits: string;
   currency: { name: string; fractionDigits: number };
   shipPrices: Record<"scout" | "courier" | "frigate", number>;
+  resaleValues: Record<string, number>;
   dockedShipIds: string[];
   storedModules: Record<string, string[]>;
 };
@@ -94,6 +95,7 @@ export function ShipsPage() {
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sellingShipId, setSellingShipId] = useState<string | null>(null);
   const [newShipName, setNewShipName] = useState("");
   const [newShipClass, setNewShipClass] = useState<keyof Shipyard["shipPrices"]>("scout");
   // Kept after an unanswered request so that a manual retry cannot buy something twice.
@@ -559,6 +561,45 @@ export function ShipsPage() {
                     <span>{t("Keine laufende Aktivität")}</span>
                   )}
                 </div>
+                {shipyard.data && ships.length > 1 ? (
+                  <div className="ship-sale">
+                    {sellingShipId === selectedShip.id ? (
+                      <>
+                        <p>
+                          {t(
+                            "Das Schiff wird mit seinen eingebauten Modulen verkauft. Das lässt sich nicht rückgängig machen.",
+                          )}
+                        </p>
+                        <button
+                          type="button"
+                          disabled={!csrfToken || saving}
+                          onClick={() =>
+                            void perform("/api/shipyard/ships/sale", "POST", {
+                              shipId: selectedShip.id,
+                            }).then(() => setSellingShipId(null))
+                          }
+                        >
+                          {t("Verkauf bestätigen")} (
+                          {credits(shipyard.data.resaleValues[selectedShip.id] ?? 0)})
+                        </button>
+                        <button type="button" onClick={() => setSellingShipId(null)}>
+                          {t("Abbrechen")}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!csrfToken || saving || !docked}
+                        onClick={() => setSellingShipId(selectedShip.id)}
+                      >
+                        {t("Schiff verkaufen")}
+                      </button>
+                    )}
+                    {docked ? null : (
+                      <p>{t("Zum Verkaufen muss dieses Schiff an einer Handelsstation liegen.")}</p>
+                    )}
+                  </div>
+                ) : null}
               </>
             ) : null}
             {detailTab === "equipment" ? (

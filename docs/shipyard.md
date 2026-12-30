@@ -12,6 +12,10 @@ Schiffs geliefert und lassen sich von dort ein- und ausbauen.
   unverändert.
 - Bergbaulaser und Gassammler sind kostenlose Grundausstattung. Sie werden nicht eingelagert und
   können deshalb nicht verkauft werden.
+- Ein Schiff lässt sich mit seinen eingebauten Modulen an einer Handelsstation verkaufen. Der
+  Frachtraum muss leer sein, Abbau und Reise beendet. Das letzte Schiff bleibt immer erhalten.
+- Das persönliche Inventar reist mit dem ersten Schiff. Dieses ist nur verkäuflich, wenn das nächste
+  Schiff im selben System liegt und das Inventar übernehmen kann.
 - Umbauten sind während einer Reise nicht möglich. Laufender Abbau wird vor dem Umbau abgerechnet.
 - `fitModule` in `src/server/ships/service.ts` leitet Schild, Energie und Frachtraum zentral ab.
   Antriebe wirken über die [Reiseberechnung](travel.md).
@@ -22,6 +26,7 @@ Schiffs geliefert und lassen sich von dort ein- und ausbauen.
 | --- | --- |
 | `GET /api/shipyard` | Guthaben, Schiffspreise, liegende Schiffe, eingelagerte Module |
 | `POST /api/shipyard/ships` | Schiff mit `deliveryShipId`, `shipClass`, `name` kaufen |
+| `POST /api/shipyard/ships/sale` | Schiff `shipId` verkaufen |
 | `POST /api/shipyard/modules` | Modul mit `shipId`, `moduleId` kaufen |
 | `PUT /api/ships/modules` | Modul einbauen oder tauschen |
 | `DELETE /api/ships/modules` | Modul aus `slot` ausbauen |
@@ -29,10 +34,11 @@ Schiffs geliefert und lassen sich von dort ein- und ausbauen.
 ## Vorläufige Annahmen
 
 Schiffspreise (2.000, 6.000 und 18.000 Credits) stehen in `src/server/ships/shipyard.ts`,
-Modulpreise in `shipModules`. Beide sind Annahmen, bis Abschnitt 23 der Roadmap sie festlegt. Jede
-Handelsstation dient bis zur Einführung eigener Werften auch als Werft.
+Modulpreise in `shipModules`. Der Verkauf bringt die Hälfte des Kaufpreises (`resaleShare`). Alle
+sind Annahmen, bis Abschnitt 23 der Roadmap sie festlegt. Jede Handelsstation dient bis zur
+Einführung eigener Werften auch als Werft.
 
 ## Noch nicht enthalten
 
-- Verkauf von Schiffen, Betriebskosten, Reparatur und Bauzeiten.
+- Verkauf an andere Spieler, Betriebskosten, Reparatur und Bauzeiten.
 - Waffenmodule, Modulqualität, Herstellung und Forschung.
