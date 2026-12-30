@@ -112,9 +112,14 @@ Inventarbehälter:
 
 `InventoryService` führt Erzeugung, Abfrage, Einlagerung, Teilung, Transfer, Verbrauch,
 Kapazitätsänderung und Rechteverwaltung serverseitig aus. Transfers sperren beide Behälter in
-stabiler ID-Reihenfolge und verschieben Bestände in einer PostgreSQL-Transaktion. Übergewicht
-oder Übervolumen, fehlende Berechtigungen, ungültige Mengen und konkurrierende/ungültige
-Bestandsänderungen werden zurückgewiesen. Es gibt keine Client-gesteuerten Itemwerte oder Preise.
+stabiler ID-Reihenfolge und verschieben Bestände in einer PostgreSQL-Transaktion. Mutationen
+verlangen einen Idempotenzschlüssel; Fingerprint, Akteur und Aktion werden innerhalb derselben
+Transaktion registriert. Wiederholungen mit identischem Inhalt werden ohne erneute Mutation
+bestätigt, Wiederverwendung mit abweichendem Inhalt wird zurückgewiesen. Append-only
+`inventory_events` protokolliert Erzeugung, Verbrauch, Teilung und beide Seiten eines Transfers
+atomar mit der Bestandsänderung. Übergewicht oder Übervolumen, fehlende Berechtigungen,
+ungültige Mengen und konkurrierende/ungültige Bestandsänderungen werden zurückgewiesen. Es gibt
+keine Client-gesteuerten Itemwerte oder Preise.
 
 Der Katalog enthält absichtlich noch keine willkürlich erfundenen produktiven Spielgegenstände.
 Konkrete Ressourcen und Gegenstände werden als versionierte Definitionen ergänzt, sobald ihre
