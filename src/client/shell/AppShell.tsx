@@ -1,6 +1,7 @@
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { NotificationLink } from "../components/NotificationFeed.js";
 
 const navigation = [
   { to: "/", label: "nav.overview", icon: "⌂", end: true },
@@ -91,6 +92,7 @@ export function AppShell() {
             </span>
           </div>
           <div className="topbar-actions">
+            <NotificationLink />
             <NavLink className="account-link" to="/settings">
               {t("settings.link")}
             </NavLink>
