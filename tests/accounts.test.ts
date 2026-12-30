@@ -430,7 +430,7 @@ integration("Phase 4 account and session flows", () => {
       },
       body: JSON.stringify({
         fleetId: fleetCreated.fleet.id,
-        shipId: shipOverviewBody.ships[0]?.id,
+        shipId: shipOverviewBody.ships[0]!.id,
         assigned: true,
       }),
     });
@@ -438,8 +438,8 @@ integration("Phase 4 account and session flows", () => {
     const fleetAssigned = (await fleetAssign.json()) as {
       fleet: { shipIds: string[]; leaderShipId: string | null };
     };
-    expect(fleetAssigned.fleet.shipIds).toEqual([shipOverviewBody.ships[0]?.id]);
-    expect(fleetAssigned.fleet.leaderShipId).toBe(shipOverviewBody.ships[0]?.id);
+    expect(fleetAssigned.fleet.shipIds).toEqual([shipOverviewBody.ships[0]!.id]);
+    expect(fleetAssigned.fleet.leaderShipId).toBe(shipOverviewBody.ships[0]!.id);
 
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
