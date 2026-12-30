@@ -82,21 +82,15 @@ export function PixiStarField({
 
         const background = new Graphics();
         background.rect(0, 0, 800, 600).fill({ color: 0x091421 });
-        background
-          .ellipse(400, 300, 340, 210)
-          .fill({ color: 0x28547a, alpha: 0.18 });
+        background.ellipse(400, 300, 340, 210).fill({ color: 0x28547a, alpha: 0.18 });
         background
           .moveTo(0, 300)
           .lineTo(800, 300)
           .moveTo(400, 0)
           .lineTo(400, 600)
           .stroke({ color: 0x7094b4, alpha: 0.18, width: 1 });
-        background
-          .ellipse(400, 300, 200, 140)
-          .stroke({ color: 0x7094b4, alpha: 0.18, width: 1 });
-        background
-          .ellipse(400, 300, 300, 210)
-          .stroke({ color: 0x7094b4, alpha: 0.18, width: 1 });
+        background.ellipse(400, 300, 200, 140).stroke({ color: 0x7094b4, alpha: 0.18, width: 1 });
+        background.ellipse(400, 300, 300, 210).stroke({ color: 0x7094b4, alpha: 0.18, width: 1 });
         app.stage.addChild(background);
 
         const scene = new Container();
@@ -113,10 +107,7 @@ export function PixiStarField({
           for (const system of current.systems) {
             const x = 400 + system.localX / 300;
             const y = 300 - system.localY / 400;
-            const radius = Math.max(
-              2.5,
-              Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
-            );
+            const radius = Math.max(2.5, Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6));
             const color = starColors[system.star.type] ?? 0xd4e5f4;
             if (current.discoveredIds.has(system.id)) {
               const discoveryRing = new Graphics();

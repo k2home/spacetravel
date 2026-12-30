@@ -72,10 +72,7 @@ export function GalaxyPage() {
     () => sector?.systems.find((system) => system.id === selectedId) ?? null,
     [sector, selectedId],
   );
-  const discoveredIds = useMemo(
-    () => discoveries.map((entry) => entry.systemId),
-    [discoveries],
-  );
+  const discoveredIds = useMemo(() => discoveries.map((entry) => entry.systemId), [discoveries]);
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
     setLoading(true);
     setError("");
@@ -318,106 +315,114 @@ export function GalaxyPage() {
                 </div>
               </div>
               <div className="galaxy-canvas-wrap">
-
-                <PixiStarField systems={sector.systems} selectedId={selectedId} discoveredIds={discoveredIds} zoom={zoom} pan={pan} />
+                <PixiStarField
+                  systems={sector.systems}
+                  selectedId={selectedId}
+                  discoveredIds={discoveredIds}
+                  zoom={zoom}
+                  pan={pan}
+                />
 
                 <svg
-                className="galaxy-map"
-                viewBox="0 0 800 600"
-                role="group"
-                aria-label={t("Sternensysteme; mit Maus oder Finger verschieben")}
-                onPointerDown={pointerDown}
-                onPointerMove={pointerMove}
-                onPointerUp={pointerUp}
-                onPointerLeave={pointerUp}
-                onPointerCancel={pointerUp}
-              >
-                <g transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
+                  className="galaxy-map"
+                  viewBox="0 0 800 600"
+                  role="group"
+                  aria-label={t("Sternensysteme; mit Maus oder Finger verschieben")}
+                  onPointerDown={pointerDown}
+                  onPointerMove={pointerMove}
+                  onPointerUp={pointerUp}
+                  onPointerLeave={pointerUp}
+                  onPointerCancel={pointerUp}
                 >
-                  {sector.systems.map((system) => {
-                    const sx = 400 + system.localX / 300,
-                      sy = 300 - system.localY / 400;
-                    const radius = Math.max(
-                      2.5,
-                      Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
-                    );
-                    const isDiscovered = discoveries.some((entry) => entry.systemId === system.id);
-                                        return (
-                      <g
-                        key={system.id}
-                        className={
-                          selectedId === system.id ? "system-marker selected" : "system-marker"
-                        }
-                      >
-                        <circle
-                          cx={sx}
-                          cy={sy}
-                          r={Math.max(radius + 7, 12)}
-                          fill="transparent"
-                          onClick={() => setSelectedId(system.id)}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              setSelectedId(system.id);
-                            }
-                          }}
-                          role="button"
-                          aria-pressed={selectedId === system.id}
-                          tabIndex={0}
-                          aria-label={
-                            system.name +
-                            ", " +
-                            system.star.type +
-                            ", " +
-                            system.planets.length +
-                            " Planeten"
+                  <g
+                    transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
+                  >
+                    {sector.systems.map((system) => {
+                      const sx = 400 + system.localX / 300,
+                        sy = 300 - system.localY / 400;
+                      const radius = Math.max(
+                        2.5,
+                        Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
+                      );
+                      const isDiscovered = discoveries.some(
+                        (entry) => entry.systemId === system.id,
+                      );
+                      return (
+                        <g
+                          key={system.id}
+                          className={
+                            selectedId === system.id ? "system-marker selected" : "system-marker"
                           }
-                        />
-                        
-                        {!pixiReady && (
-                          <>
-                            <circle
-                              cx={sx}
-                              cy={sy}
-                              r={radius + 3}
-                              fill={starColors[system.star.type] ?? "#d4e5f4"}
-                              opacity=".12"
-                              pointerEvents="none"
-                            />
-                            {isDiscovered && (
+                        >
+                          <circle
+                            cx={sx}
+                            cy={sy}
+                            r={Math.max(radius + 7, 12)}
+                            fill="transparent"
+                            onClick={() => setSelectedId(system.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                setSelectedId(system.id);
+                              }
+                            }}
+                            role="button"
+                            aria-pressed={selectedId === system.id}
+                            tabIndex={0}
+                            aria-label={
+                              system.name +
+                              ", " +
+                              system.star.type +
+                              ", " +
+                              system.planets.length +
+                              " Planeten"
+                            }
+                          />
+
+                          {!pixiReady && (
+                            <>
                               <circle
                                 cx={sx}
                                 cy={sy}
-                                r={radius + 7}
-                                fill="none"
-                                stroke="#78d8ac"
-                                strokeDasharray="2 3"
-                                strokeWidth="1.5"
+                                r={radius + 3}
+                                fill={starColors[system.star.type] ?? "#d4e5f4"}
+                                opacity=".12"
                                 pointerEvents="none"
                               />
-                            )}
-                            <circle
-                              cx={sx}
-                              cy={sy}
-                              r={radius}
-                              fill={starColors[system.star.type] ?? "#d4e5f4"}
-                              stroke={selectedId === system.id ? "#ffffff" : "#263c50"}
-                              strokeWidth={selectedId === system.id ? 2 : 1}
-                              pointerEvents="none"
-                            />
-                          </>
-                        )}
+                              {isDiscovered && (
+                                <circle
+                                  cx={sx}
+                                  cy={sy}
+                                  r={radius + 7}
+                                  fill="none"
+                                  stroke="#78d8ac"
+                                  strokeDasharray="2 3"
+                                  strokeWidth="1.5"
+                                  pointerEvents="none"
+                                />
+                              )}
+                              <circle
+                                cx={sx}
+                                cy={sy}
+                                r={radius}
+                                fill={starColors[system.star.type] ?? "#d4e5f4"}
+                                stroke={selectedId === system.id ? "#ffffff" : "#263c50"}
+                                strokeWidth={selectedId === system.id ? 2 : 1}
+                                pointerEvents="none"
+                              />
+                            </>
+                          )}
 
-                        {(selectedId === system.id || zoom >= 2) && (
-                          <text x={sx + 12} y={sy - 12} className="system-label">
-                            {system.name}
-                          </text>
-                        )}
-                      </g>
-                    );
-                  })}
-                </g>
-              </svg>
+                          {(selectedId === system.id || zoom >= 2) && (
+                            <text x={sx + 12} y={sy - 12} className="system-label">
+                              {system.name}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </g>
+                </svg>
               </div>
               <div className="galaxy-map-legend">
                 <span>
