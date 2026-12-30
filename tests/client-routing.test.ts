@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { matchRoutes } from "react-router-dom";
 import { appRoutes } from "../src/client/routing.js";
 import { getSafeReturnTo } from "../src/client/auth/returnTo.js";
-import { readGalaxyCoordinate } from "../src/client/views/galaxyViewState.js";
+import { getSectorEventSystemIds, readGalaxyCoordinate } from "../src/client/views/galaxyViewState.js";
 
 describe("browser client routes", () => {
   it.each([
@@ -70,4 +70,28 @@ describe("galaxy view state", () => {
       expect(readGalaxyCoordinate(new URLSearchParams("x=" + value), "x")).toBe(0);
     },
   );
+});
+
+describe("galaxy event markers", () => {
+  const sector = { x: 2, y: -1, z: 0 };
+  const events = [
+    { systemId: "sys-a", sector, occurredAt: "2026-12-30T10:00:00.000Z" },
+    { systemId: "sys-b", sector: { x: 2, y: -1, z: 1 }, occurredAt: "2026-12-30T10:01:00.000Z" },
+    { systemId: "sys-outside", sector, occurredAt: "2026-12-30T10:02:00.000Z" },
+    { systemId: "sys-a", sector, occurredAt: "2026-12-30T10:03:00.000Z" },
+  ];
+
+  it("marks only events for systems in the currently displayed sector", () => {
+    expect(getSectorEventSystemIds(events, sector, ["sys-a", "sys-b"])).toEqual(
+      new Set(["sys-a"]),
+    );
+  });
+
+  it("returns no markers when the sector is not loaded", () => {
+    expect(getSectorEventSystemIds(events, undefined, ["sys-a"])).toEqual(new Set());
+  });
+
+  it("returns no markers for an empty sector", () => {
+    expect(getSectorEventSystemIds(events, sector, [])).toEqual(new Set());
+  });
 });
