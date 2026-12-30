@@ -51,6 +51,7 @@ export function ShipsPage() {
             <ShipSchematic
               variant={ship.variant}
               label={t("Schematische Draufsicht: ") + t(ship.name)}
+              designLabel={t(ship.name)}
             />
           </article>
         ))}
