@@ -160,9 +160,7 @@ export function ShipsPage() {
                 </button>
               </div>
               {!csrfToken ? (
-                <small>
-                  {t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}
-                </small>
+                <small>{t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}</small>
               ) : null}
               {feedback ? (
                 <p className="personal-ship-success" role="status">
@@ -214,9 +212,7 @@ export function ShipsPage() {
           )}
         </p>
         <ShipUpgradeDeckPreview
-          label={t(
-            "Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks",
-          )}
+          label={t("Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks")}
           slotLabels={{
             drive: t("Antrieb"),
             reactor: t("Reaktor"),
