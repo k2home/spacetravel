@@ -180,6 +180,9 @@ const englishOverrides: Record<string, string> = {
   "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.":
     "Manage ships, equipment and shared fleets.",
   "Wertevergleich": "Stat comparison",
+  Kritisch: "Critical",
+  Beschädigt: "Damaged",
+  Einsatzbereit: "Operational",
   speed: "Speed",
   fuelEfficiency: "Fuel efficiency",
   energy: "Energy",
