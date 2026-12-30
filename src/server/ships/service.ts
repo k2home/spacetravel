@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { AppError } from "../errors.js";
 
 export type ShipClass = "scout" | "courier" | "frigate";
-export type ShipSlot = "drive" | "reactor" | "utility" | "cargo";
+export type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon";
 export type ShipDamageZone = "bow" | "port" | "starboard" | "aft";
 
 export interface PersonalShip {
@@ -123,6 +123,33 @@ export const shipModules: readonly ShipModule[] = [
     stats: { cargo: 12 },
     cost: 180,
   },
+  {
+    id: "pulse-laser",
+    name: "Pulse laser",
+    slot: "weapon",
+    description: "Light all-round weapon.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: { attack: 8 },
+    cost: 300,
+  },
+  {
+    id: "ion-cannon",
+    name: "Ion cannon",
+    slot: "weapon",
+    description: "Disables enemy weapons and drives more often.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: { attack: 5, disable: 35 },
+    cost: 450,
+  },
+  {
+    id: "railgun",
+    name: "Railgun",
+    slot: "weapon",
+    description: "Heavy weapon for large hulls.",
+    compatibleClasses: ["courier", "frigate"],
+    stats: { attack: 18 },
+    cost: 900,
+  },
 ];
 
 interface StoredPlayerState {
@@ -210,7 +237,7 @@ function createShip(
     maxEnergy: 100,
     damageZones: [],
     activity: null,
-    modules: { drive: null, reactor: null, utility: null, cargo: null },
+    modules: { drive: null, reactor: null, utility: null, cargo: null, weapon: null },
   };
 }
 
@@ -305,14 +332,16 @@ function isManagedShip(value: unknown): value is ManagedShip {
 }
 
 function normalizeShip(ship: PersonalShip): ManagedShip {
-  if (isManagedShip(ship)) return ship;
+  // Ships stored before weapons existed have no such slot yet.
+  if (isManagedShip(ship))
+    return { ...ship, modules: { ...ship.modules, weapon: ship.modules.weapon ?? null } };
   return {
     ...ship,
     energy: 100,
     maxEnergy: 100,
     damageZones: [],
     activity: null,
-    modules: { drive: null, reactor: null, utility: null, cargo: null },
+    modules: { drive: null, reactor: null, utility: null, cargo: null, weapon: null },
   };
 }
 

@@ -27,16 +27,29 @@ export const shipPrices: Readonly<Record<ShipClass, number>> = {
 /** Provisional share of the purchase price paid for a used ship and its modules. */
 export const resaleShare = 0.5;
 
-/** Credits paid for a ship including installed modules. */
-export function resaleValue(ship: Pick<ManagedShip, "class" | "modules">): number {
+/** Provisional repair prices in credits. */
+export const repairPrices = { hullPoint: 4, damagedZone: 40 } as const;
+
+export function repairCost(ship: Pick<ManagedShip, "hull" | "maxHull" | "damageZones">): number {
+  return Math.ceil(
+    (ship.maxHull - ship.hull) * repairPrices.hullPoint +
+      ship.damageZones.length * repairPrices.damagedZone,
+  );
+}
+
+/** Credits paid for a ship including installed modules, less the repairs it needs. */
+export function resaleValue(
+  ship: Pick<ManagedShip, "class" | "modules" | "hull" | "maxHull" | "damageZones">,
+): number {
   const modules = Object.values(ship.modules).reduce(
     (sum, id) => sum + (shipModules.find((module) => module.id === id)?.cost ?? 0),
     0,
   );
-  return Math.floor((shipPrices[ship.class] + modules) * resaleShare);
+  const value = Math.floor((shipPrices[ship.class] + modules) * resaleShare);
+  return Math.max(1, value - repairCost(ship));
 }
 
-const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo"];
+const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon"];
 const itemOf = (moduleId: string) => "module." + moduleId;
 const minorUnits = (credits: number) =>
   (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
@@ -47,6 +60,7 @@ export interface ShipyardOverview {
   readonly shipPrices: Readonly<Record<ShipClass, number>>;
   /** Credits paid for each ship including its installed modules. */
   readonly resaleValues: Readonly<Record<string, number>>;
+  readonly repairCosts: Readonly<Record<string, number>>;
   /** Ships at a trading station. Purchases are delivered to one of them. */
   readonly dockedShipIds: readonly string[];
   /** Modules in the hold of each ship, ready for installation. */
@@ -75,6 +89,7 @@ export class ShipyardService {
       currency: market.currency,
       shipPrices,
       resaleValues: Object.fromEntries(ships.map((ship) => [ship.id, resaleValue(ship)])),
+      repairCosts: Object.fromEntries(ships.map((ship) => [ship.id, repairCost(ship)])),
       dockedShipIds: holds.filter((hold) => docked.has(hold.id)).map((hold) => hold.ownerId),
       storedModules: Object.fromEntries(
         holds.map((hold) => [
@@ -182,6 +197,42 @@ export class ShipyardService {
     });
   }
 
+  /** Restores the hull and all damaged systems at a station with a repair service. */
+  async repair(input: {
+    readonly playerId: string;
+    readonly shipId: string;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, shipId } = input;
+    await this.assertDocked(playerId, shipId);
+    await this.sql.begin(async (tx) => {
+      const player = await this.lockPlayer(tx, playerId);
+      const ship = player.ships.find((entry) => entry.id === shipId);
+      if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      const cost = repairCost(ship);
+      if (cost === 0) return;
+      const [station] = await tx`SELECT 1 FROM ship_positions position
+        JOIN stations station ON station.system_id = position.location->>'systemId'
+        JOIN station_services service ON service.station_id = station.id
+        WHERE position.ship_id = ${shipId} AND station.status = 'operational'
+          AND service.service_type = 'repair' AND service.enabled
+          AND NOT EXISTS (SELECT 1 FROM ship_trips trip
+            WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))`;
+      if (!station) throw notDocked();
+      if (!(await this.pay(tx, playerId, cost, `${input.idempotencyKey}:repair:${shipId}`))) return;
+      await this.saveShips(
+        tx,
+        playerId,
+        player.state,
+        player.ships.map((entry) =>
+          entry.id === shipId
+            ? { ...entry, hull: entry.maxHull, damageZones: [], status: "operational" as const }
+            : entry,
+        ),
+      );
+    });
+  }
+
   /** Delivers the module into the hold of the given ship. */
   async buyModule(input: {
     readonly playerId: string;
@@ -236,7 +287,7 @@ export class ShipyardService {
       const player = await this.lockPlayer(tx, playerId);
       const ship = player.ships.find((entry) => entry.id === shipId);
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      const previousId = ship.modules[slot];
+      const previousId = ship.modules[slot] ?? null;
       if (previousId === moduleId) return;
       const [trip] = await tx`SELECT 1 FROM ship_trips
         WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;

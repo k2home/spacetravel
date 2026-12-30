@@ -1,9 +1,16 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import {
+  attackChance,
+  combatConfig,
+  createEncounter,
+  dangerOf,
+  type Danger,
+} from "../combat/rules.js";
 import { AppError } from "../errors.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
 import { shipModules } from "../ships/service.js";
-import type { SectorCoordinates, StarSystem } from "../world/generator.js";
+import { SECTOR_EDGE_UNITS, type SectorCoordinates, type StarSystem } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { planRoute, type NavigationShipProfile, type RoutePreview } from "./planner.js";
 import {
@@ -20,7 +27,7 @@ export const travelConfig = {
   /** Generator units per light unit, the distance unit shown to players. */
   unitsPerLightUnit: 1_000,
   /** Edge length of the cubic sectors in generator units. */
-  sectorEdgeUnits: 240_000,
+  sectorEdgeUnits: SECTOR_EDGE_UNITS,
   /** Light units per hour without a drive module. */
   baseSpeed: 720,
   fuelPerLightUnit: 0.2,
@@ -54,6 +61,8 @@ export interface TripView {
   readonly status: PersistedTravel["status"];
   readonly startedAt: string;
   readonly arrivesAt: string;
+  /** The ship was attacked at this time and waits for a decision. */
+  readonly pausedAt: string | null;
   /** Arrival, or the moment of a course change for cancelled journeys. */
   readonly finishedAt: string | null;
 }
@@ -90,11 +99,15 @@ interface TripRow {
   started_at: Date | string;
   arrives_at: Date | string;
   finished_at: Date | string | null;
+  paused_at: Date | string | null;
 }
 
 interface StoredPlayerState {
   readonly state: Record<string, unknown>;
 }
+
+/** Not predictable for players, unlike Math.random. */
+export const secureRandom = () => randomInt(2 ** 32) / 2 ** 32;
 
 const iso = (value: Date | string) => new Date(value).toISOString();
 const roundFuel = (value: number) => Math.max(0, Number(value.toFixed(3)));
@@ -187,6 +200,7 @@ function toTripView(row: TripRow): TripView {
     status: row.status,
     startedAt: iso(row.started_at),
     arrivesAt: iso(row.arrives_at),
+    pausedAt: row.paused_at === null ? null : iso(row.paused_at),
     finishedAt: row.finished_at === null ? null : iso(row.finished_at),
   };
 }
@@ -213,6 +227,8 @@ export class TravelService {
     private readonly galaxy: GalaxyWorldService,
     private readonly ships: PersonalShipService,
     private readonly now: () => Date = () => new Date(),
+    /** Decides about attacks. Between 0 and 1, like Math.random. */
+    private readonly random: () => number = secureRandom,
   ) {}
 
   async overview(
@@ -253,14 +269,24 @@ export class TravelService {
   /** Running journeys in the form shown as ship activity. */
   async activities(playerId: string): Promise<Map<string, NonNullable<ManagedShip["activity"]>>> {
     const { ships } = await this.overview(playerId);
-    const now = this.now().getTime();
+    const serverTime = this.now().getTime();
     return new Map(
       ships.flatMap(({ shipId, trip }) => {
         if (!trip) return [];
+        const now = trip.pausedAt === null ? serverTime : Date.parse(trip.pausedAt);
         const start = Date.parse(trip.startedAt);
         const share = (now - start) / Math.max(1, Date.parse(trip.arrivesAt) - start);
         const progress = Math.round(Math.min(1, Math.max(0, share)) * 100);
-        return [[shipId, { label: "Unterwegs", status: "in_progress" as const, progress }]];
+        return [
+          [
+            shipId,
+            {
+              label: trip.pausedAt ? "Von Piraten angehalten" : "Unterwegs",
+              status: "in_progress" as const,
+              progress,
+            },
+          ],
+        ];
       }),
     );
   }
@@ -270,9 +296,17 @@ export class TravelService {
     shipId: string,
     sector: SectorCoordinates,
     systemId: string,
-  ): Promise<{ graphRevision: string; availableFuel: number; options: TravelOption[] }> {
+  ): Promise<{
+    graphRevision: string;
+    availableFuel: number;
+    risk: { danger: Danger; attackChance: number };
+    options: TravelOption[];
+  }> {
     const { context } = await this.context(playerId, shipId, sector, systemId);
+    const destination = toLocation(sector, this.galaxy.getSystem(sector, systemId));
+    const distance = context.graph.edges[0]!.distance;
     return {
+      risk: await this.risk(this.sql, shipId, destination, distance),
       graphRevision: context.graphRevision,
       availableFuel: context.availableFuel,
       options: travelConfig.speedFactors.map((speedFactor) => {
@@ -378,10 +412,13 @@ export class TravelService {
 
   /** Completes due trips. Safe to run in several processes; also covers downtime and logouts. */
   async settleArrivals(playerId?: string): Promise<number> {
+    await this.settleAttacks(playerId);
     const now = this.now().toISOString();
     const rows = await this.sql`WITH due AS (
         SELECT id FROM ship_trips
         WHERE status = 'running' AND arrives_at <= ${now}
+          AND NOT EXISTS (SELECT 1 FROM ship_encounters encounter
+            WHERE encounter.trip_id = ship_trips.id AND encounter.status = 'pending')
           ${playerId === undefined ? this.sql`` : this.sql`AND player_id = ${playerId}`}
         ORDER BY arrives_at LIMIT 500
         FOR UPDATE ${playerId === undefined ? this.sql`SKIP LOCKED` : this.sql``}
@@ -408,6 +445,40 @@ export class TravelService {
       FROM arrived WHERE ship_positions.ship_id = arrived.ship_id
       RETURNING ship_positions.ship_id`;
     return rows.length;
+  }
+
+  /** Stops ships whose attack is due. They wait for a decision, also while the owner is offline. */
+  private async settleAttacks(playerId?: string): Promise<void> {
+    const now = this.now().toISOString();
+    await this.sql`WITH due AS (
+        SELECT trip.id, encounter.id AS encounter_id, encounter.starts_at
+        FROM ship_trips trip JOIN ship_encounters encounter ON encounter.trip_id = trip.id
+        WHERE trip.status = 'running' AND encounter.status = 'pending'
+          AND encounter.starts_at <= ${now}
+          ${playerId === undefined ? this.sql`` : this.sql`AND trip.player_id = ${playerId}`}
+        ORDER BY encounter.starts_at LIMIT 500
+        FOR UPDATE OF trip ${playerId === undefined ? this.sql`SKIP LOCKED` : this.sql``}
+      ), stopped AS (
+        UPDATE ship_trips SET status = 'paused', paused_at = due.starts_at
+        FROM due WHERE ship_trips.id = due.id AND ship_trips.status = 'running'
+        RETURNING ship_trips.*, due.encounter_id
+      ), notified AS (
+        INSERT INTO world_events
+          (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+        SELECT 'player', stopped.player_id, 'encounter.started', jsonb_build_object(
+            'shipName', (SELECT ship->>'name' FROM player_states,
+              jsonb_array_elements(player_states.state->'ships') AS ship
+              WHERE player_states.player_id::text = stopped.player_id
+                AND ship->>'id' = stopped.ship_id),
+            'systemId', stopped.destination->>'systemId',
+            'systemName', stopped.destination->>'name',
+            'sector', stopped.destination->'sector'),
+          'encounter.started:' || stopped.encounter_id, stopped.paused_at
+        FROM stopped
+        ON CONFLICT (idempotency_key) DO NOTHING
+      )
+      UPDATE ship_encounters SET status = 'waiting'
+      FROM stopped WHERE ship_encounters.id = stopped.encounter_id`;
   }
 
   private async ownedShip(playerId: string, shipId: string): Promise<ManagedShip> {
@@ -446,7 +517,7 @@ export class TravelService {
     const [active] = await this.sql<TripRow[]>`SELECT * FROM ship_trips
       WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;
     if (active?.status === "paused") {
-      throw new AppError("The ship is already travelling", 409, "SHIP_IN_TRANSIT");
+      throw new AppError("Pirates have stopped the ship", 409, "SHIP_UNDER_ATTACK");
     }
     const current = active ? interrupted(active, this.now().getTime()) : null;
     const [position] = await this.sql<Array<{ location: SystemLocation }>>`
@@ -551,9 +622,52 @@ export class TravelService {
               ${trip.fuelReserved}, 'running', ${trip.startedAt}, ${arrivesAt})
             RETURNING *`;
           if (!row) throw new Error("Journey was not persisted");
+          await this.planAttack(tx, row);
           return { trip: toPersisted(row), replayed: false };
         }),
     };
+  }
+
+  /** Risk of the journey. It follows from the destination and from how much cargo is aboard. */
+  private async risk(
+    sql: Sql | TransactionSql,
+    shipId: string,
+    destination: SystemLocation,
+    distance: number,
+  ): Promise<{ danger: Danger; attackChance: number }> {
+    const inhabited = this.galaxy
+      .previewSector(destination.sector, destination.generatorVersion)
+      .systems.some((entry) => entry.id === destination.systemId && entry.npcPresence);
+    const danger = dangerOf(destination, inhabited);
+    const [hold] = await sql<Array<{ share: number }>>`SELECT COALESCE(
+        sum(stack.quantity::float8 * item.unit_weight_grams)
+          / NULLIF(max(container.capacity_weight_grams), 0), 0)::float8 AS share
+      FROM inventory_containers container
+      JOIN inventory_stacks stack ON stack.container_id = container.id
+      JOIN item_definitions item
+        ON item.item_id = stack.item_id AND item.version = stack.definition_version
+      WHERE container.owner_type = 'ship' AND container.owner_id = ${shipId}`;
+    return { danger, attackChance: attackChance(danger, distance, hold?.share ?? 0) };
+  }
+
+  /** Decided at departure, but nobody can see the attack before it happens. */
+  private async planAttack(tx: TransactionSql, trip: TripRow): Promise<void> {
+    const { danger, attackChance: chance } = await this.risk(
+      tx,
+      trip.ship_id,
+      trip.destination,
+      trip.route.distance,
+    );
+    if (this.random() >= chance) return;
+    const { attackFrom, attackTo } = combatConfig;
+    const progress = attackFrom + this.random() * (attackTo - attackFrom);
+    const start = new Date(trip.started_at).getTime();
+    const duration = new Date(trip.arrives_at).getTime() - start;
+    await tx`INSERT INTO ship_encounters
+      (id, trip_id, player_id, ship_id, danger, state, starts_at)
+      VALUES (${randomUUID()}::uuid, ${trip.id}::uuid, ${trip.player_id}, ${trip.ship_id},
+        ${danger}, ${JSON.stringify(createEncounter(danger))}::text::jsonb,
+        ${new Date(start + duration * progress).toISOString()})`;
   }
 
   private async lockShip(
@@ -588,6 +702,8 @@ export class TravelService {
         "ROUTE_STALE",
       );
     }
+    await tx`DELETE FROM ship_encounters
+      WHERE trip_id = ${active.id}::uuid AND status = 'pending'`;
     await tx`UPDATE ship_trips SET status = 'cancelled', fuel_reserved = ${current.consumed},
       finished_at = ${trip.startedAt} WHERE id = ${active.id}::uuid`;
     return { origin: current.location, unused: current.unused };

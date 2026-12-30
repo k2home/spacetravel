@@ -30,7 +30,7 @@ Raum. Beides geschieht in einer Transaktion.
 
 ## Benachrichtigungen
 
-Ankünfte (`trip.completed`), automatisch beendeter Abbau (`mining.finished`) und fertige Waren
+Ankünfte (`trip.completed`), [Piratenangriffe](combat.md) (`encounter.started`), automatisch beendeter Abbau (`mining.finished`) und fertige Waren
 (`crafting.finished`) erscheinen im Benachrichtigungszentrum, auch wenn sie während der Abwesenheit eintreten. Selbst ausgelöste
 Vorgänge wie Kursänderungen werden nicht gemeldet. Die Ereignisse liegen in `world_events` mit dem Typ
 `player` und der Konto-ID; nur dieses Konto kann sie lesen. Sie entstehen in derselben Transaktion

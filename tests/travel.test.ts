@@ -160,13 +160,20 @@ integration("travel between systems", () => {
       shutdownTimeoutMs: 2_000,
       jobConcurrency: 1,
       databaseUrl: url.href,
+      random: () => 1,
     });
     await app.listen();
     baseUrl = "http://127.0.0.1:" + (app.server.address() as AddressInfo).port;
     sql = app.modules.resolve<Sql>("persistence.client");
     galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
     ships = app.modules.resolve<PersonalShipService>("ships.personal");
-    travel = new TravelService(sql, galaxy, ships, () => clock);
+    travel = new TravelService(
+      sql,
+      galaxy,
+      ships,
+      () => clock,
+      () => 1,
+    );
   });
 
   afterAll(async () => {

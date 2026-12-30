@@ -396,7 +396,7 @@ export class MissionService {
       WHERE mission.player_id = ${playerId} AND mission.status = 'active'
         AND mission.mission_type = 'explore'
         AND EXISTS (SELECT 1 FROM ship_trips trip WHERE trip.player_id = mission.player_id
-          AND trip.status = 'completed' AND trip.started_at >= mission.accepted_at
+          AND trip.status = 'completed' AND COALESCE(trip.departed_at, trip.started_at) >= mission.accepted_at
           AND trip.destination->>'systemId' = mission.target->>'systemId')`;
     return new Set(rows.map((row) => row.id));
   }

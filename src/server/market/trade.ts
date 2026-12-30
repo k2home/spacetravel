@@ -410,7 +410,7 @@ export class TradeService {
         name: "Handelsstation " + location.name,
         type: "orbital",
         operatorType: "npc",
-        services: ["trade", "refuel", "crafting"],
+        services: ["trade", "refuel", "crafting", "repair"],
       });
     } catch (error) {
       // Another request may have created the station at the same moment.

@@ -14,7 +14,7 @@ import { ShipUpgradeDeckPreview } from "../components/ShipUpgradeDeckPreview.js"
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type ShipClass = ShipDesignId;
-type ShipSlot = "drive" | "reactor" | "utility" | "cargo";
+type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon";
 type ManagedShip = {
   id: string;
   name: string;
@@ -74,10 +74,11 @@ type Shipyard = {
   currency: { name: string; fractionDigits: number };
   shipPrices: Record<"scout" | "courier" | "frigate", number>;
   resaleValues: Record<string, number>;
+  repairCosts: Record<string, number>;
   dockedShipIds: string[];
   storedModules: Record<string, string[]>;
 };
-const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo"];
+const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon"];
 
 export function ShipsPage() {
   const t = useTranslation();
@@ -554,12 +555,22 @@ export function ShipsPage() {
                     <strong>⚠ {t("Schiff benötigt Aufmerksamkeit")}</strong>
                     <p>
                       {t(
-                        "Beschädigte Schiffssysteme sollten vor dem nächsten Einsatz geprüft werden.",
+                        "Schäden am Bug halbieren den Angriff, Schäden am Heck bremsen das Schiff.",
                       )}
                     </p>
-                    <button type="button" onClick={() => setDetailTab("equipment")}>
-                      {t("Ausrüstung prüfen")}
+                    <button
+                      type="button"
+                      disabled={!csrfToken || saving || !docked}
+                      onClick={() =>
+                        void perform("/api/shipyard/ships/repair", "POST", {
+                          shipId: selectedShip.id,
+                        })
+                      }
+                    >
+                      {t("Reparieren")} ({credits(shipyard.data?.repairCosts[selectedShip.id] ?? 0)}
+                      )
                     </button>
+                    {docked ? null : <p>{t("Reparaturen sind an Handelsstationen möglich.")}</p>}
                   </div>
                 ) : null}
                 <div className="ship-activity">
@@ -640,7 +651,9 @@ export function ShipsPage() {
                                   ? "Reaktor"
                                   : slot === "utility"
                                     ? "Utility"
-                                    : "Fracht",
+                                    : slot === "weapon"
+                                      ? "Bewaffnung"
+                                      : "Fracht",
                             )}
                           </span>
                           <strong>{installed ? t(installed.name) : t("Freier Modulplatz")}</strong>
@@ -716,7 +729,9 @@ export function ShipsPage() {
                             ? "Reaktor"
                             : selectedModule.slot === "utility"
                               ? "Utility"
-                              : "Fracht",
+                              : selectedModule.slot === "weapon"
+                                ? "Bewaffnung"
+                                : "Fracht",
                       )}{" "}
                       · {t("Preis")}: {credits(selectedModule.cost)}
                     </p>

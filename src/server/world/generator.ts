@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 export const CURRENT_GENERATOR_VERSION = 2;
+/** Edge length of the sectors. Systems lie in a flat layer around the galactic plane. */
+export const SECTOR_EDGE_UNITS = 240_000;
+export const SECTOR_HEIGHT_UNITS = 60_000;
+
 export interface SectorCoordinates {
   readonly x: number;
   readonly y: number;
@@ -128,9 +132,9 @@ function generateSectorForVersion(
       seed: ss,
       generatorVersion: version,
       name: "System-" + id.slice(-8).toUpperCase(),
-      localX: Math.round((r() - 0.5) * 240000),
-      localY: Math.round((r() - 0.5) * 240000),
-      localZ: Math.round((r() - 0.5) * 60000),
+      localX: Math.round((r() - 0.5) * SECTOR_EDGE_UNITS),
+      localY: Math.round((r() - 0.5) * SECTOR_EDGE_UNITS),
+      localZ: Math.round((r() - 0.5) * SECTOR_HEIGHT_UNITS),
       star: {
         generatorVersion: version,
         type: starType,

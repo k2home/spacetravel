@@ -15,6 +15,8 @@ import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
+import type { CombatTarget } from "../combat/rules.js";
+import type { CombatService, EncounterAction } from "../combat/service.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
 import type { TravelService } from "../navigation/travel.js";
@@ -159,6 +161,7 @@ export function registerAccountRoutes(
     crafting?: CraftingService;
     missions?: MissionService;
     factions?: FactionService;
+    combat?: CombatService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1106,6 +1109,38 @@ export function registerAccountRoutes(
     );
   }
 
+  if (options.combat) {
+    const combat = options.combat;
+    router.add(
+      "GET",
+      "/api/encounters",
+      async ({ response, principal }) => {
+        send(response, 200, await combat.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/encounters/action",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            encounterId: uuidField(value.encounterId, "encounterId"),
+            // Rounds start at zero, quantities at one.
+            round: value.round === 0 ? 0 : quantityField(value.round),
+            action: stringField(value.action, "action", 16) as EncounterAction,
+            target: stringField(value.target ?? "hull", "target", 16) as CombatTarget,
+          })),
+        );
+        await combat.act({ playerId, ...input });
+        send(context.response, 200, await combat.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
   if (options.factions) {
     const factions = options.factions;
     router.add(
@@ -1188,6 +1223,23 @@ export function registerAccountRoutes(
           })),
         );
         await shipyard.buyShip({ playerId, ...input });
+        send(context.response, 200, await shipyard.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/shipyard/ships/repair",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await shipyard.repair({ playerId, ...input });
         send(context.response, 200, await shipyard.overview(playerId));
       },
       [authenticated],
