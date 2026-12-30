@@ -402,6 +402,27 @@ integration("Phase 4 account and session flows", () => {
     expect(shipOverviewBody.ships[0]?.name).toBe("Wayfarer");
     expect(shipOverviewBody.modules.length).toBeGreaterThan(0);
 
+    const unpurchasedShip = await fetch(baseUrl + "/api/ships", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ name: "Free Frigate", class: "frigate" }),
+    });
+    expect(unpurchasedShip.status).toBe(404);
+    const unpaidModuleInstall = await fetch(baseUrl + "/api/ships/module", {
+      method: "PUT",
+      headers: {
+        "content-type": "application/json",
+        cookie: playerCookie,
+        "x-csrf-token": registrationBody.csrfToken,
+      },
+      body: JSON.stringify({ shipId: shipOverviewBody.ships[0]!.id, moduleId: "ion-drive" }),
+    });
+    expect(unpaidModuleInstall.status).toBe(404);
+
     const fleetWithoutCsrf = await fetch(baseUrl + "/api/fleets", {
       method: "POST",
       headers: { "content-type": "application/json", cookie: playerCookie },
