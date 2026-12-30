@@ -30,7 +30,8 @@ export async function inspectPersistence(
       HAVING COALESCE(SUM(s.quantity::numeric*d.unit_weight_grams::numeric),0)>c.capacity_weight_grams
         OR COALESCE(SUM(s.quantity::numeric*d.unit_volume_cm3::numeric),0)>c.capacity_volume_cm3
     ) violations`;
-    const [operations] = await connection.client`SELECT count(*)::int AS count FROM inventory_operations o
+    const [operations] =
+      await connection.client`SELECT count(*)::int AS count FROM inventory_operations o
       WHERE NOT EXISTS (SELECT 1 FROM inventory_events e WHERE e.operation_key=o.idempotency_key)`;
     return {
       invalidPlayerVersions: players?.count ?? 0,
