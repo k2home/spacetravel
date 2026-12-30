@@ -569,6 +569,66 @@ export const marketRegions = pgTable(
   (table) => [primaryKey({ columns: [table.sectorX, table.sectorY, table.sectorZ] })],
 );
 
+export const politicsClock = pgTable("politics_clock", {
+  id: integer("id").primaryKey(),
+  lastTick: bigint("last_tick", { mode: "number" }).notNull(),
+  relations: jsonb("relations").notNull(),
+});
+
+export const sectorPolitics = pgTable(
+  "sector_politics",
+  {
+    sectorX: integer("sector_x").notNull(),
+    sectorY: integer("sector_y").notNull(),
+    sectorZ: integer("sector_z").notNull(),
+    owners: jsonb("owners").notNull(),
+    fleets: jsonb("fleets").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sectorX, table.sectorY, table.sectorZ] })],
+);
+
+export const politicsImpulses = pgTable("politics_impulses", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  sectorX: integer("sector_x").notNull(),
+  sectorY: integer("sector_y").notNull(),
+  sectorZ: integer("sector_z").notNull(),
+  factionId: text("faction_id").notNull(),
+  points: integer("points").notNull(),
+});
+
+export const worldIncidents = pgTable("world_incidents", {
+  id: text("id").primaryKey(),
+  kind: text("kind").notNull(),
+  sectorX: integer("sector_x").notNull(),
+  sectorY: integer("sector_y").notNull(),
+  sectorZ: integer("sector_z").notNull(),
+  location: jsonb("location").notNull(),
+  status: text("status").notNull().default("active"),
+  progress: doublePrecision("progress").notNull().default(0),
+  goal: integer("goal").notNull(),
+  details: jsonb("details").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }),
+  finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+});
+
+export const incidentContributions = pgTable(
+  "incident_contributions",
+  {
+    incidentId: text("incident_id")
+      .notNull()
+      .references(() => worldIncidents.id, { onDelete: "cascade" }),
+    playerId: text("player_id").notNull(),
+    side: text("side").notNull().default(""),
+    amount: integer("amount").notNull(),
+    lastKey: text("last_key").notNull(),
+    lastAt: timestamp("last_at", { withTimezone: true, mode: "date" }).notNull(),
+    settledAt: timestamp("settled_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [primaryKey({ columns: [table.incidentId, table.playerId, table.side] })],
+);
+
 export const stationStorages = pgTable("station_storages", {
   containerId: uuid("container_id")
     .primaryKey()
@@ -1098,6 +1158,11 @@ export const schema = {
   stationStorages,
   economyClock,
   marketRegions,
+  politicsClock,
+  sectorPolitics,
+  politicsImpulses,
+  worldIncidents,
+  incidentContributions,
   directTrades,
   resourceDeposits,
   miningOperations,

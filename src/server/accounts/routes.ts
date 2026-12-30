@@ -24,6 +24,7 @@ import type { CrewPlanningService } from "../crews/planning.js";
 import type { CrewShipService } from "../crews/ships.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
+import type { IncidentService } from "../factions/incidents.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
 import { eventChoices, type TripEventChoice } from "../navigation/events.js";
@@ -226,6 +227,7 @@ export function registerAccountRoutes(
     crafting?: CraftingService;
     missions?: MissionService;
     factions?: FactionService;
+    incidents?: IncidentService;
     combat?: CombatService;
     exploration?: ExplorationService;
     social?: SocialService;
@@ -2028,6 +2030,38 @@ export function registerAccountRoutes(
       "/api/factions",
       async ({ response, principal }) => {
         send(response, 200, await factions.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.incidents) {
+    const incidents = options.incidents;
+    router.add(
+      "GET",
+      "/api/incidents",
+      async ({ response, principal }) => {
+        send(response, 200, await incidents.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/incidents/contribute",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            incidentId: stringField(value.incidentId, "incidentId", 200),
+            shipId: stringField(value.shipId, "shipId", 64),
+            side: value.side === undefined ? "" : stringField(value.side, "side", 64),
+            quantity: value.quantity === undefined ? 1 : quantityField(value.quantity),
+            idempotencyKey: uuidField(value.idempotencyKey, "idempotencyKey"),
+          })),
+        );
+        await incidents.contribute({ playerId, ...input });
+        send(context.response, 200, await incidents.overview(playerId));
       },
       [authenticated],
     );

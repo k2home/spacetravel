@@ -41,6 +41,17 @@ describe("mission offers", () => {
       "transport",
       "explore",
     ]);
+    expect(["hunt", "escort"]).toContain(offers[3]!.type);
+  });
+
+  it("react to events in the sector", () => {
+    const usual = stationOffers(home, systems, 7);
+    expect(usual.some((offer) => offer.event)).toBe(false);
+    const raid = stationOffers(home, systems, 7, { raid: true, need: true });
+    expect(raid.slice(0, -1)).toEqual(usual);
+    expect(raid.at(-1)).toMatchObject({ type: "hunt", event: true, target: { systemId: "wild" } });
+    const need = stationOffers(home, systems, 7, { raid: false, need: true });
+    expect(need.at(-1)).toMatchObject({ type: "transport", event: true });
   });
 
   it("always have a reachable target, a fitting load and a reward", () => {
@@ -54,7 +65,7 @@ describe("mission offers", () => {
           expect(offer.quantity).toBeGreaterThanOrEqual(missionConfig.cargoUnits.min);
           expect(offer.quantity).toBeLessThanOrEqual(missionConfig.cargoUnits.max);
         }
-        expect(offer.quantity === 0).toBe(offer.type === "explore");
+        expect(offer.quantity === 0).toBe(["explore", "hunt", "escort"].includes(offer.type));
       }
     }
   });
@@ -244,7 +255,9 @@ integration("missions", () => {
     await expect(missions.accept(playerId, key + "9", shipId)).rejects.toMatchObject({
       code: "MISSION_EXPIRED",
     });
-    await expect(missions.accept(playerId, key, "unknown")).rejects.toMatchObject({
+    await expect(
+      missions.accept(playerId, offer("transport").key, "unknown"),
+    ).rejects.toMatchObject({
       code: "NOT_DOCKED",
     });
     const start = clock;

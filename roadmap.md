@@ -75,11 +75,11 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Kein PvP zwischen Spielern.
 - [x] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten.
 - [x] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten.
-- [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern. **Überarbeiten:** Fraktionen beherrschen feste Gebiete; Entwicklung, Kriege und Eroberungen fehlen.
-- [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
-- [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können. **Überarbeiten:** Transport, Erkundung und Sammeln sind umgesetzt; gefährliche Einsätze und gemeinsame Ereignisse fehlen.
+- [x] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern.
+- [x] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen.
+- [x] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
-- [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler. **Überarbeiten:** Reisen, Abbau, Herstellung, Basen, Märkte und NPC-Händler laufen offline weiter; Fraktionen entwickeln sich noch nicht.
+- [x] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen und Auflösung sind umgesetzt; gemeinsame Projekte fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
@@ -683,26 +683,26 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben und in eigenständige Handels-, Produktions- und Transportnetzwerke eingebunden sein.
 - [x] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
 - [x] Ruf-/Reputationssystem implementieren; Spielerhandlungen, insbesondere Missionen und Handel, beeinflussen den Ruf.
-- [ ] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
-- [ ] Fraktionskriege und territoriale Eroberungen als mögliche Weltzustände unterstützen.
-- [ ] Fraktionsabhängige Missionen und Services unterstützen. **Überarbeiten:** Stationspreise, Missionslohn und ein Zusatzauftrag hängen vom Ruf ab; weitere Dienste fehlen.
-- [ ] Missionsangebote kombinieren feste NPC-Auftraggeber, ein galaktisches Auftragsnetzwerk und dynamische Ereignis-/Spieleraktionsmissionen. **Überarbeiten:** Feste NPC-Auftraggeber sind umgesetzt; Auftragsnetzwerk und dynamische Missionen fehlen.
+- [x] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
+- [x] Fraktionskriege und territoriale Eroberungen als mögliche Weltzustände unterstützen.
+- [x] Fraktionsabhängige Missionen und Services unterstützen.
+- [x] Missionsangebote kombinieren feste NPC-Auftraggeber, ein galaktisches Auftragsnetzwerk und dynamische Ereignis-/Spieleraktionsmissionen.
 - [x] Prozedural generierte Transport-, Erkundungs-, Sammel- und Liefermissionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
-- [ ] Gefährliche Missionen mit Piraten, Eskorten und automatischen PvE-Kämpfen unterstützen.
-- [ ] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen. **Überarbeiten:** Auswirkungen auf den Ruf sind umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
-- [ ] Dynamische, gemeinsam von Spielern beeinflussbare Welt- und Systemereignisse als Missions-/Aufgabenanlässe unterstützen.
+- [x] Gefährliche Missionen mit Piraten, Eskorten und automatischen PvE-Kämpfen unterstützen.
+- [x] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen.
+- [x] Dynamische, gemeinsam von Spielern beeinflussbare Welt- und Systemereignisse als Missions-/Aufgabenanlässe unterstützen.
 - [x] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
 - [x] Missionsbelohnungen transaktionssicher vergeben.
-- [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
+- [x] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
 - **Beschlossen:** Gemeinschaftliche Ereignisse und größere Herausforderungen sind freiwillig; Spieler können sich zur gemeinsamen Bewältigung zusammenschließen, eine Teilnahme oder Crew-Mitgliedschaft ist keine Voraussetzung.
 - **Beschlossen:** Galaktische und regionale Ereignisse werden in einer zentralen Ereignisübersicht dargestellt und zusätzlich an den betroffenen Orten auf der Sternenkarte markiert.
 - **Beschlossen:** Es gibt kein separates Anmelde- oder Teilnahmesystem für Welt- und Systemereignisse. Ereignisse wirken automatisch auf die Spielwelt.
 - **Beschlossen:** Größere Ereignisse können als offene Entwicklungen ohne festgelegten Endzeitpunkt ablaufen.
 - **Beschlossen:** Spieler können Ereignisse durch individuelle Aktionen und Beiträge beeinflussen; zusätzlich können gemeinsame Fortschrittsziele für Beiträge vieler Spieler vorgesehen werden.
 - **Beschlossen:** Es gibt keine gesonderte Chronik oder historische Ereignisübersicht für die Galaxie, einzelne Regionen, Spieler oder Crews.
-- [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
-- [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
-- [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
+- [x] Welt- und Systemereignisse zeitgesteuert auslösen.
+- [x] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
+- [x] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
 - [x] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8, 12, 13 und 15.
@@ -792,7 +792,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
   - [x] CSRF-Berechtigung für wiederhergestellte Sitzungen sicher erneuern, ohne Sitzungstoken im Browser-Speicher abzulegen.
   - [x] Ereignisfeed bei erneutem Fokus bzw. wiederhergestellter Verbindung aktualisieren und Fehler mit sicherem Retry behandeln.
   - [x] Benachrichtigungs-API, regionale Zuordnung, Lese-Wasserstände und CSRF-Rotation automatisiert testen.
-  - **Umfang:** Derzeit werden Systementdeckungen, Ankünfte eigener Schiffe, automatisch beendeter Abbau und fertige Herstellung angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
+  - **Umfang:** Derzeit werden Systementdeckungen, Ankünfte eigener Schiffe, automatisch beendeter Abbau, fertige Herstellung sowie laufende und abgeschlossene gemeinsame Ereignisse angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
 - [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
@@ -1463,9 +1463,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Umgesetzt (PR 56) |
 | 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Umgesetzt (PR 57) |
 | 27 | Direkthandel, Shops und Lager an Stationen | 8 | Umgesetzt (PR 58) |
-| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Umgesetzt |
-| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Als Nächstes |
-| 30 | Forschung, Personal und Projekte für Crews | 11 | Geplant |
+| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Umgesetzt (PR 59) |
+| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Umgesetzt |
+| 30 | Forschung, Personal und Projekte für Crews | 11 | Als Nächstes |
 | 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Geplant |
 | 32 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
 
@@ -1531,6 +1531,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Fraktionsentwicklung, Ereignisse und weitere Missionen:** Beziehungen zwischen Fraktionen verändern sich stündlich, auch ohne Spieler. Rivalen führen Kriege und erobern Gebiete, NPC-Flotten kämpfen, jagen Piraten und werden repariert. Kriege, Piratenüberfälle, Hilfsaktionen in Krisen und Anomalien erscheinen in der Ereignisübersicht und auf der Sternkarte. Alle Spieler können sie beeinflussen und teilen sich einen Bonus nach Beitrag. Neu sind Jagd- und Eskortmissionen mit sicherem Kampf, Zusatzaufträge bei Ereignissen und ein Auftragsnetzwerk zum Annehmen aus der Ferne. Reparaturpreise richten sich nach dem Ruf. Alle Werte sind vorläufig.
 - **2026-12-31 – Regionale Preise und NPC-Wirtschaft:** Jeder Sektor hat eigene Vorräte, Produktion, Verbrauch und Konjunktur. Preise folgen der Knappheit und verändern sich mit jedem Geschäft. Stationen verkaufen jetzt auch Rohstoffe und Bauteile. NPC-Händler gleichen Preisunterschiede zwischen Nachbarregionen aus, Krisen verstärken sich gegenseitig, und die Wirtschaft läuft auch ohne Spieler weiter. Für eigene Angebote gibt es Preisvorschläge. Alle Werte sind vorläufig.
 - **2026-12-30 – Direkthandel, Shops und Lager an Stationen:** Spieler eröffnen Lager an Stationen und verwalten damit ihre Shops von überall. Preise lassen sich ändern, entfernte Märkte einzeln ansehen. Zwei Spieler im selben System tauschen Ware und Geld direkt. Stationen behalten eine Gebühr nach Ruf, und Verkäufe, Lieferungen und Tauschvorschläge erscheinen als Benachrichtigung. Gebühren, Lagergrößen und Preise sind vorläufig.
 - **2026-12-30 – Reiseereignisse, Militär und weitere Begegnungen:** Unterwegs helfen Händler und Patrouillen, treibt Fracht vorbei und warten Trümmerfelder, Wracks oder Anomalien auf eine Entscheidung. Tiefenscanner erfassen Systeme im Vorbeiflug. Sicherheitskräfte greifen in Kämpfe ein und verfolgen Piraten nach Angriffen, starke Schiffe schrecken sie ab, und in gefährlichen Gebieten greifen Drohnen an. Das Reiseprotokoll zeigt alle Ereignisse. Häufigkeiten und Wirkungen sind vorläufig.

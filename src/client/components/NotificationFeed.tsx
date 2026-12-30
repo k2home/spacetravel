@@ -6,6 +6,8 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import type { ModuleKind } from "../views/basesModel.js";
+import { useIncidentTitles, type IncidentKind } from "../views/incidentsModel.js";
+import { formatMoney } from "../views/marketModel.js";
 
 type SocialNotification = {
   id: number;
@@ -84,6 +86,7 @@ type WorldNotification = {
       minedUnits: number;
       reason: "cargo_full" | "depleted" | "module_missing";
     }
+  | { type: "incident.finished"; kind: IncidentKind; won: boolean; bonusMinorUnits: string }
   | { type: "claim.completed"; orbit: number }
   | { type: "claim.failed"; orbit: number }
   | { type: "construction.finished"; baseName: string; module: ModuleKind }
@@ -102,6 +105,8 @@ type NotificationFeedData = {
 
 function NotificationText({ notification }: { notification: Notification }) {
   const t = useTranslation();
+  const { language } = usePreferences();
+  const incidentTitle = useIncidentTitles();
   if ("stationName" in notification) {
     return (
       <>
@@ -237,6 +242,20 @@ function NotificationText({ notification }: { notification: Notification }) {
         <p>
           {t("Das Schiff wartet auf deine Entscheidung. Die Reise ruht so lange.")} {t("Ziel")}:{" "}
           {notification.systemName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "incident.finished") {
+    return (
+      <>
+        <strong>
+          {incidentTitle(notification.kind)}: {notification.systemName}
+        </strong>
+        <p>
+          {notification.won
+            ? `${t("Dein Beitrag hatte Erfolg. Dein Anteil am Bonus in Credits:")} ${formatMoney(notification.bonusMinorUnits, 2, language)}`
+            : t("Das Ereignis ist vorbei, das unterstützte Ziel wurde nicht erreicht.")}
         </p>
       </>
     );

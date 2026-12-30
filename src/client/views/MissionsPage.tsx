@@ -6,7 +6,7 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { formatMoney } from "./marketModel.js";
 
-type MissionType = "collect" | "transport" | "explore";
+type MissionType = "collect" | "transport" | "explore" | "hunt" | "escort";
 type Task = {
   type: MissionType;
   origin: { name: string };
@@ -15,7 +15,7 @@ type Task = {
   quantity: number;
   rewardMinorUnits: string;
 };
-type Offer = Task & { key: string; distance: number; trustedOnly: boolean };
+type Offer = Task & { key: string; distance: number; trustedOnly: boolean; event: boolean };
 type Mission = Task & {
   id: string;
   status: "active" | "completed" | "cancelled";
@@ -33,6 +33,7 @@ type Missions = {
   maxActive: number;
   offersChangeAt: string;
   stations: Station[];
+  network: Array<Offer & { factionName: string }>;
   missions: Mission[];
 };
 type Run = (action: string, body: Record<string, string>, success: string) => void;
@@ -44,6 +45,8 @@ function TaskDetails({ task, currency }: { task: Task; currency: Missions["curre
     collect: t("Rohstoffe liefern"),
     transport: t("Fracht transportieren"),
     explore: t("System erkunden"),
+    hunt: t("Piraten jagen"),
+    escort: t("Frachter begleiten"),
   };
   return (
     <>
@@ -61,6 +64,75 @@ function TaskDetails({ task, currency }: { task: Task; currency: Missions["curre
         {currency.name}
       </span>
     </>
+  );
+}
+
+function OfferNotes({ offer }: { offer: Offer }) {
+  const t = useTranslation();
+  return (
+    <>
+      {offer.event ? <small>{t("Wegen eines Ereignisses in diesem Sektor")}</small> : null}
+      {offer.type === "hunt" || offer.type === "escort" ? (
+        <small>{t("Gefährlich: Auf dem Weg greifen sicher Piraten an.")}</small>
+      ) : null}
+    </>
+  );
+}
+
+/** Work from stations without own ships. Only transports need a visit. */
+function NetworkOffers({ data, disabled, run }: { data: Missions; disabled: boolean; run: Run }) {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  const full = data.missions.filter((entry) => entry.status === "active").length >= data.maxActive;
+  return (
+    <article className="market-station">
+      <h2>{t("Galaktisches Auftragsnetzwerk")}</h2>
+      <p>
+        {t(
+          "Aufträge anderer Stationen in den Sektoren deiner Schiffe. Du kannst sie aus der Ferne annehmen.",
+        )}
+      </p>
+      {data.network.length ? (
+        <details>
+          <summary>
+            {t("Angebote")} ({data.network.length})
+          </summary>
+          <ul>
+            {data.network.map((offer) => (
+              <li key={offer.key}>
+                <div>
+                  <TaskDetails task={offer} currency={data.currency} />
+                  <small>
+                    {t("Auftraggeber")}: {offer.origin.name} ({t(offer.factionName)})
+                  </small>
+                  {offer.distance > 0 ? (
+                    <small>
+                      {offer.distance.toLocaleString(language)} {t("Lichteinheiten")}
+                    </small>
+                  ) : null}
+                  <OfferNotes offer={offer} />
+                </div>
+                <button
+                  type="button"
+                  disabled={disabled || full}
+                  onClick={() =>
+                    run(
+                      "accept",
+                      { offerKey: offer.key, shipId: "remote" },
+                      t("Mission angenommen."),
+                    )
+                  }
+                >
+                  {t("Annehmen")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <p>{t("Zurzeit gibt es keine weiteren Aufträge.")}</p>
+      )}
+    </article>
   );
 }
 
@@ -106,6 +178,7 @@ function StationOffers({
               <div>
                 <TaskDetails task={offer} currency={data.currency} />
                 {offer.trustedOnly ? <small>{t("Nur bei gutem Ruf")}</small> : null}
+                <OfferNotes offer={offer} />
                 {offer.distance > 0 ? (
                   <small>
                     {offer.distance.toLocaleString(language)} {t("Lichteinheiten")}
@@ -173,7 +246,9 @@ export function MissionsPage() {
         <div className="eyebrow">{t("MISSIONEN")}</div>
         <h1>{t("Missionen")}</h1>
         <p>
-          {t("Stationen vergeben Aufträge an Schiffe vor Ort. Die Angebote wechseln regelmäßig.")}
+          {t(
+            "Stationen vergeben Aufträge vor Ort und über das Auftragsnetzwerk. Die Angebote wechseln regelmäßig.",
+          )}
         </p>
         <p>
           <Link to="/factions">{t("Fraktionen und Ruf")}</Link>
@@ -208,7 +283,11 @@ export function MissionsPage() {
                               ? t("Bereit zum Abschließen.")
                               : mission.type === "explore"
                                 ? t("Reise nach der Annahme mit einem Schiff zum Ziel.")
-                                : t("Bring die Ware im Frachtraum eines Schiffs zum Ziel.")}
+                                : mission.type === "hunt" || mission.type === "escort"
+                                  ? t(
+                                      "Reise zum Ziel und besiege unterwegs die Piraten. Nach einer Niederlage kannst du es erneut versuchen.",
+                                    )
+                                  : t("Bring die Ware im Frachtraum eines Schiffs zum Ziel.")}
                       </small>
                     </div>
                     {mission.status === "active" ? (
@@ -264,6 +343,7 @@ export function MissionsPage() {
               run={run}
             />
           ))}
+          <NetworkOffers data={data} disabled={disabled} run={run} />
         </>
       ) : error ? null : (
         <p role="status">{t("Missionen werden geladen …")}</p>

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
@@ -23,7 +24,13 @@ import {
 type Preview = {
   graphRevision: string;
   availableFuel: number;
-  risk: { danger: "secure" | "guarded" | "dangerous"; attackChance: number; patrols: boolean };
+  risk: {
+    danger: "secure" | "guarded" | "dangerous";
+    attackChance: number;
+    patrols: boolean;
+    unrest: boolean;
+    mission: boolean;
+  };
   options: Array<{
     speedFactor: number;
     distance: number;
@@ -303,6 +310,15 @@ export function TravelPanel({
           </p>
           {preview.data.risk.patrols ? (
             <p>{t("Sicherheitskräfte verfolgen dort gerade Piraten. Das Risiko ist geringer.")}</p>
+          ) : null}
+          {preview.data.risk.unrest ? (
+            <p>
+              {t("Überfälle oder ein Krieg machen diesen Sektor gerade gefährlicher.")}{" "}
+              <Link to="/events">{t("Ereignisübersicht")}</Link>
+            </p>
+          ) : null}
+          {preview.data.risk.mission ? (
+            <p>{t("Eine deiner Missionen führt auf diesem Weg sicher zu einem Kampf.")}</p>
           ) : null}
           <fieldset>
             <legend>{t("Geschwindigkeit")}</legend>

@@ -6,8 +6,23 @@ Vier Fraktionen teilen sich die bewohnten Systeme. Fraktionen, Beziehungen und a
 ## Gebiete
 
 Jeder Sektor besitzt drei Machtzentren, deren Lage aus den Sektorkoordinaten folgt. Ein bewohntes System
-gehört zur Fraktion mit dem nächstgelegenen Zentrum, ebenso seine NPC-Station. Die Zuordnung wird
-berechnet und nicht gespeichert.
+gehört dem Besitzer des nächstgelegenen Zentrums, ebenso seine NPC-Station. Die ursprünglichen Besitzer
+werden berechnet. Eroberungen stehen in `sector_politics`; `FactionService.controller` berücksichtigt sie.
+
+## Entwicklung
+
+`src/server/factions/politics.ts` rechnet in Stundenschritten, auch für Zeiten ohne Spieler (höchstens 30
+Tage). Die Funktionen sind rein und liefern bei gleicher Eingabe immer dasselbe Ergebnis.
+
+- **Beziehungen** liegen zwischen -100 und 100, schwanken und streben zu ihrem üblichen Wert. Missionen für
+  eine Fraktion verbessern deren Verhältnis zum Verbündeten und verschlechtern das zum Rivalen.
+- **Kriege** beginnen zufällig zwischen Fraktionen eines Sektors, deren Beziehung unter -60 liegt. Vertriebene
+  Fraktionen versuchen gelegentlich, ihr Gebiet zurückzuholen. Gewinnt der Angreifer, wechselt das Gebiet.
+- **Flotten** folgen einer Zustandsmaschine: Patrouille, Gefecht, Piratenjagd, Reparatur. Piraten verstecken
+  sich, bis sie stark genug für einen Beutezug sind.
+
+Berechnet werden nur Sektoren, in denen Spieler Schiffe haben oder gehandelt haben. Alle anderen bleiben im
+Ausgangszustand. Missionen landen in `politics_impulses` und wirken in der nächsten Stunde.
 
 ## Ruf
 
@@ -17,17 +32,18 @@ Ruf ist persönlich und liegt zwischen -1000 und 1000. Crews besitzen keinen eig
 | --- | --- |
 | Mission abgeschlossen | +20 beim Auftraggeber, +5 bei dessen Verbündeten, -10 beim Rivalen |
 | Mission abgebrochen | -10 beim Auftraggeber |
+| Lieferung oder Bonus bei einem [Ereignis](incidents.md) | je nach Umfang, Bonus +15; im Krieg sinkt der Ruf beim Rivalen |
 | Waren an die Station verkauft | +1 je 50 Credits Erlös |
 
 Die Änderung geschieht in der Transaktion der Handlung. Wiederholte Anfragen zählen deshalb nicht doppelt.
 
-| Stufe | Ab | Stationspreise und Missionslohn |
-| --- | --- | --- |
-| Verbündet | 500 | 110 % |
-| Befreundet | 100 | 105 % |
-| Neutral | -99 | 100 % |
-| Unfreundlich | -499 | 90 % |
-| Feindlich | -1000 | 80 % |
+| Stufe | Ab | Stationspreise und Missionslohn | Reparaturpreise |
+| --- | --- | --- | --- |
+| Verbündet | 500 | 110 % | 90 % |
+| Befreundet | 100 | 105 % | 95 % |
+| Neutral | -99 | 100 % | 100 % |
+| Unfreundlich | -499 | 90 % | 110 % |
+| Feindlich | -1000 | 80 % | 120 % |
 
 Ab 100 Punkten bietet eine Station einen zusätzlichen Auftrag mit anderthalbfachem Lohn an. Der Lohn
 steht bei der Annahme fest.

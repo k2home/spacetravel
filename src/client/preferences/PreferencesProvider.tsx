@@ -937,8 +937,6 @@ const englishOverrides: Record<string, string> = {
     "You accept missions at a station where one of your ships is docked. You receive the reward at the target.",
   MISSIONEN: "MISSIONS",
   Missionen: "Missions",
-  "Stationen vergeben Aufträge an Schiffe vor Ort. Die Angebote wechseln regelmäßig.":
-    "Stations offer missions to ships that are docked there. The offers change regularly.",
   "Deine Missionen": "Your missions",
   "Du hast noch keine Mission angenommen.": "You have not accepted a mission yet.",
   Angebote: "Offers",
@@ -971,8 +969,6 @@ const englishOverrides: Record<string, string> = {
   "Fraktionen und Ruf": "Factions and reputation",
   FRAKTIONEN: "FACTIONS",
   "Nur bei gutem Ruf": "Only with a good reputation",
-  "Missionen und Verkäufe an Stationen verbessern deinen Ruf bei der Fraktion, der das System gehört.":
-    "Missions and sales to stations improve your reputation with the faction that controls the system.",
   Verbündet: "Allied",
   Befreundet: "Friendly",
   Neutral: "Neutral",
@@ -1646,6 +1642,81 @@ const englishOverrides: Record<string, string> = {
     "Large amounts change the price: purchases make goods dearer, sales make them cheaper.",
   Vorschlag: "Suggestion",
   "Regionaler Markt": "Regional market",
+  Fraktionskrieg: "Faction war",
+  Piratenüberfälle: "Pirate raids",
+  Hilfsaktion: "Relief effort",
+  "Bergleute streiken. Erzlieferungen beenden die Krise vorzeitig.":
+    "Miners are on strike. Ore deliveries end the crisis early.",
+  "Es fehlt Energie. Treibstofflieferungen beenden die Krise vorzeitig.":
+    "Energy is short. Fuel deliveries end the crisis early.",
+  "Es fehlt Wasser. Lieferungen beenden die Krise vorzeitig.":
+    "Water is short. Deliveries end the crisis early.",
+  "Eine Blockade hält Händler fern. Baumaterial beendet die Krise vorzeitig.":
+    "A blockade keeps traders away. Building material ends the crisis early.",
+  "Eine Epidemie breitet sich aus. Medizintechnik beendet die Krise vorzeitig.":
+    "An epidemic is spreading. Medical electronics end the crisis early.",
+  "Zwei Fraktionen kämpfen um dieses Gebiet. Lieferungen verschieben die Front, der Ausgang ist offen.":
+    "Two factions fight for this territory. Deliveries move the front, the outcome is open.",
+  "Piraten überfallen Schiffe in diesem Sektor. Jeder gewonnene Kampf hier schwächt sie.":
+    "Pirates raid ships in this sector. Every fight won here weakens them.",
+  "Ein unbekanntes Phänomen. Schiffe vor Ort können es untersuchen.":
+    "An unknown phenomenon. Ships on site can examine it.",
+  Angreifer: "Attacker",
+  Verteidiger: "Defender",
+  Frontverlauf: "Front",
+  "Gemeinsames Ziel": "Shared goal",
+  "Gemeinsamer Bonus": "Shared bonus",
+  "Dein Beitrag": "Your contribution",
+  "Unterstützte Fraktion": "Supported faction",
+  "an Bord": "aboard",
+  "Sofortige Bezahlung je Einheit": "Immediate payment per unit",
+  "Erneut möglich ab": "Possible again from",
+  "Dein Beitrag wurde gezählt.": "Your contribution was counted.",
+  "GEMEINSAME EREIGNISSE": "SHARED EVENTS",
+  "Was in der Galaxie geschieht": "What is happening in the galaxy",
+  "Kriege, Überfälle, Krisen und Funde entwickeln sich von selbst. Alle Spieler können sie ohne Anmeldung beeinflussen und teilen sich den Bonus nach ihrem Beitrag.":
+    "Wars, raids, crises and discoveries develop on their own. All players can influence them without signing up and share the bonus according to their contribution.",
+  "Zurzeit ist es ruhig in den bekannten Sektoren.": "The known sectors are quiet at the moment.",
+  "Dein Beitrag hatte Erfolg. Dein Anteil am Bonus in Credits:":
+    "Your contribution was successful. Your share of the bonus in credits:",
+  "Das Ereignis ist vorbei, das unterstützte Ziel wurde nicht erreicht.":
+    "The event is over, the supported goal was not reached.",
+  "Überfälle oder ein Krieg machen diesen Sektor gerade gefährlicher.":
+    "Raids or a war currently make this sector more dangerous.",
+  "Eine deiner Missionen führt auf diesem Weg sicher zu einem Kampf.":
+    "One of your missions certainly leads to a fight on this route.",
+  "Piraten jagen": "Hunt pirates",
+  "Frachter begleiten": "Escort a freighter",
+  "Wegen eines Ereignisses in diesem Sektor": "Because of an event in this sector",
+  "Gefährlich: Auf dem Weg greifen sicher Piraten an.":
+    "Dangerous: pirates will certainly attack on the way.",
+  "Galaktisches Auftragsnetzwerk": "Galactic mission network",
+  "Aufträge anderer Stationen in den Sektoren deiner Schiffe. Du kannst sie aus der Ferne annehmen.":
+    "Missions of other stations in the sectors of your ships. You can accept them from afar.",
+  Auftraggeber: "Client",
+  "Zurzeit gibt es keine weiteren Aufträge.": "There are no further missions at the moment.",
+  "Reise zum Ziel und besiege unterwegs die Piraten. Nach einer Niederlage kannst du es erneut versuchen.":
+    "Travel to the destination and defeat the pirates on the way. After a defeat you can try again.",
+  "Stationen vergeben Aufträge vor Ort und über das Auftragsnetzwerk. Die Angebote wechseln regelmäßig.":
+    "Stations offer missions on site and through the mission network. The offers change regularly.",
+  "auf Patrouille": "on patrol",
+  "im Gefecht": "in battle",
+  "jagt Piraten": "hunting pirates",
+  "in Reparatur": "under repair",
+  versteckt: "hiding",
+  "auf Beutezug": "raiding",
+  Reparaturpreise: "Repair prices",
+  Krieg: "War",
+  "Angriff auf": "attacking",
+  "Verteidigung gegen": "defending against",
+  "Beziehungen und Flotten": "Relations and fleets",
+  "Flotte in Sektor": "Fleet in sector",
+  Stärke: "Strength",
+  erobert: "conquered",
+  "Missionen, Verkäufe an Stationen und Hilfe bei Ereignissen verbessern deinen Ruf bei der Fraktion, der das System gehört. Fraktionen führen Kriege und erobern Gebiete, auch wenn niemand spielt.":
+    "Missions, sales to stations and help with events improve your reputation with the faction that owns the system. Factions wage wars and conquer territories even while nobody is playing.",
+  "Laufendes Ereignis": "Ongoing event",
+  "Ereignis ansehen": "View event",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

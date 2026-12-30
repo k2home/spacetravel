@@ -3,6 +3,7 @@ import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
+import { recordVictory } from "../factions/incidents.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { dropEvents, lockConvoy, resumeTrips } from "../navigation/convoy.js";
 import { travelConfig, type SystemLocation } from "../navigation/travel.js";
@@ -204,6 +205,8 @@ export class CombatService {
 
       let state = current.state;
       if (status === "won") {
+        const { sector } = trip.destination;
+        await recordVictory(tx, playerId, sector, encounter.id, this.now());
         state = { ...state, loot: await this.takeLoot(tx, playerId, hold.id, encounter) };
       }
       if (status === "defeated") {

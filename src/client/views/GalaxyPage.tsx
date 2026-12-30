@@ -17,6 +17,8 @@ import { PixiStarField } from "../components/PixiStarField.js";
 import { DiscoveryNote, type Discovery } from "./DiscoveryNote.js";
 import { ShipLocations, TravelMapLayer, TravelPanel } from "./TravelPanel.js";
 import { mapPoint, type RoutePlan, type SystemLocation, type TravelState } from "./travelModel.js";
+import { useLiveReload } from "../api/live.js";
+import { useIncidentTitles, type Incidents } from "./incidentsModel.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
@@ -120,6 +122,11 @@ export function GalaxyPage() {
       ),
     [recentEvents, selectedId, sector],
   );
+  const incidents = useApiResource<Incidents>(account ? "/api/incidents" : null);
+  useLiveReload(["events"], incidents.reload, 60_000);
+  const incidentTitle = useIncidentTitles();
+  const incidentsAt = (systemId: string) =>
+    (incidents.data?.incidents ?? []).filter((entry) => entry.location.systemId === systemId);
   const travel = useApiResource<TravelState>(account ? "/api/navigation" : null);
   const { data: travelState, reload: reloadTravel } = travel;
   const [plan, setPlan] = useState<RoutePlan>({ unit: null, stops: [], refuel: null });
@@ -458,9 +465,24 @@ export function GalaxyPage() {
                                 : t("Unerforscht")) +
                               (recentEventSystemIds.has(system.id)
                                 ? ", " + t("Jüngstes Ereignis")
-                                : "")
+                                : "") +
+                              incidentsAt(system.id)
+                                .map((entry) => ", " + incidentTitle(entry.kind))
+                                .join("")
                             }
                           />
+                          {incidentsAt(system.id).length > 0 ? (
+                            <circle
+                              className="incident-ring"
+                              cx={sx}
+                              cy={sy}
+                              r={radius + 16}
+                              fill="none"
+                              stroke="#ff6b7d"
+                              strokeWidth="2.4"
+                              pointerEvents="none"
+                            />
+                          ) : null}
                           {recentEventSystemIds.has(system.id) ? (
                             <circle
                               cx={sx}
@@ -549,6 +571,9 @@ export function GalaxyPage() {
                 <span>
                   <i className="legend-event-ring" /> {t("Jüngstes Ereignis")}
                 </span>
+                <span>
+                  <i className="legend-incident-ring" /> {t("Laufendes Ereignis")}
+                </span>
               </div>
             </section>
             {selected && (
@@ -625,6 +650,12 @@ export function GalaxyPage() {
                 >
                   {t("Systemansicht öffnen")}
                 </Link>
+                {incidentsAt(selected.id).map((entry) => (
+                  <p key={entry.id} className="incident-note">
+                    <strong>{incidentTitle(entry.kind)}</strong>{" "}
+                    <Link to="/events">{t("Ereignis ansehen")}</Link>
+                  </p>
+                ))}
                 {travelState ? (
                   <TravelPanel
                     key={selected.id}

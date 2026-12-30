@@ -113,6 +113,13 @@ type WorldNotificationView = NotificationBase &
         readonly itemName: string;
         readonly quantity: number;
       }
+    | {
+        readonly type: "incident.finished";
+        readonly kind: string;
+        /** The goal was reached, or the supported side has won. */
+        readonly won: boolean;
+        readonly bonusMinorUnits: string;
+      }
     | { readonly type: "claim.completed" | "claim.failed"; readonly orbit: number }
     | {
         readonly type: "construction.finished";
@@ -511,6 +518,20 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     // Written by CrewService.
     const { crewName } = row.payload as { crewName: string };
     return { ...base, type: row.event_type, crewName };
+  }
+  if (row.event_type === "incident.finished") {
+    // Written by IncidentService.
+    const payload = row.payload as {
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      kind: string;
+      won: boolean;
+      bonusMinorUnits: string;
+    };
+    const { systemId, systemName, sector, kind, won, bonusMinorUnits } = payload;
+    const place = { ...base, systemId, systemName, sector };
+    return { ...place, type: row.event_type, kind, won, bonusMinorUnits };
   }
   if (row.event_type === "production.finished") {
     // Written by BaseService.

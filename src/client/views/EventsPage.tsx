@@ -1,5 +1,11 @@
 import { NotificationFeed } from "../components/NotificationFeed.js";
+import { IncidentsPanel } from "./IncidentsPanel.js";
 
 export function EventsPage() {
-  return <NotificationFeed limit={50} />;
+  return (
+    <>
+      <IncidentsPanel />
+      <NotificationFeed limit={50} />
+    </>
+  );
 }

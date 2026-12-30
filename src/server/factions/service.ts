@@ -1,6 +1,15 @@
 import type { Sql, TransactionSql } from "postgres";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
+import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import {
+  initialPolitics,
+  initialRelations,
+  relationKey,
+  sectorKey,
+  type Fleet,
+  type Relations,
+} from "./politics.js";
 import {
   controllingFaction,
   factionById,
@@ -8,6 +17,8 @@ import {
   missionEffects,
   reputationConfig,
   standing,
+  serviceFactor,
+  type Faction,
   type ReputationLevel,
 } from "./factions.js";
 
@@ -20,10 +31,29 @@ export interface FactionView {
   readonly points: number;
   readonly level: ReputationLevel;
   readonly payFactor: number;
+  /** Factor for repairs at stations of this faction. */
+  readonly serviceFactor: number;
   /** Points at which the next better level begins, or null at the best level. */
   readonly nextLevelAt: number | null;
   /** Inhabited systems in the sectors where the player's ships are. */
-  readonly systems: ReadonlyArray<{ readonly id: string; readonly name: string }>;
+  readonly systems: ReadonlyArray<{
+    readonly id: string;
+    readonly name: string;
+    /** The system belonged to another faction before. */
+    readonly conquered: boolean;
+  }>;
+  /** Opinion of the other factions from -100 to 100. */
+  readonly relations: ReadonlyArray<{ readonly name: string; readonly value: number }>;
+  readonly fleets: ReadonlyArray<{
+    readonly sector: SectorCoordinates;
+    readonly state: Fleet["state"];
+    readonly strength: number;
+  }>;
+  readonly wars: ReadonlyArray<{
+    readonly systemName: string;
+    readonly opponentName: string;
+    readonly attacking: boolean;
+  }>;
 }
 
 export interface FactionOverview {
@@ -47,15 +77,29 @@ export class FactionService {
       const { x, y, z } = location.sector;
       sectors.set([x, y, z].join(","), location);
     }
+    const near = [...sectors.values()].map((location) => location.sector);
+    const controller = await this.territories(near);
+    const politics = await this.politics(near);
+    const relations = await this.relations();
+    const wars = await this.sql<
+      Array<{ system_name: string; attacker: string; defender: string }>
+    >`SELECT location->>'name' AS system_name, details->>'attackerId' AS attacker,
+        details->>'defenderId' AS defender FROM world_incidents
+      WHERE kind = 'war' AND status = 'active' ORDER BY started_at, id LIMIT 100`;
     const systems = [...sectors.values()].flatMap((location) =>
       this.galaxy
         .previewSector(location.sector, location.generatorVersion)
         .systems.filter((system) => system.npcPresence)
-        .map((system) => ({
-          id: system.id,
-          name: system.name,
-          factionId: controllingFaction({ ...system, sector: location.sector }).id,
-        })),
+        .map((system) => {
+          const place = { ...system, sector: location.sector };
+          const factionId = controller(place).id;
+          return {
+            id: system.id,
+            name: system.name,
+            factionId,
+            conquered: factionId !== controllingFaction(place).id,
+          };
+        }),
     );
     const points = await this.reputations(playerId);
     return {
@@ -74,13 +118,76 @@ export class FactionService {
           points: own,
           level,
           payFactor,
+          serviceFactor: serviceFactor(own),
           nextLevelAt: better[better.length - 1]?.from ?? null,
           systems: systems
             .filter((system) => system.factionId === faction.id)
-            .map(({ id, name }) => ({ id, name })),
+            .map(({ id, name, conquered }) => ({ id, name, conquered })),
+          relations: factions
+            .filter((other) => other.id !== faction.id)
+            .map((other) => ({
+              name: other.name,
+              value: Math.round(relations[relationKey(faction.id, other.id)] ?? 0),
+            })),
+          fleets: politics.flatMap(({ sector, fleets }) =>
+            fleets
+              .filter((fleet) => fleet.factionId === faction.id)
+              .map(({ state, strength }) => ({ sector, state, strength: Math.round(strength) })),
+          ),
+          wars: wars
+            .filter((war) => war.attacker === faction.id || war.defender === faction.id)
+            .map((war) => ({
+              systemName: war.system_name,
+              attacking: war.attacker === faction.id,
+              opponentName: factionById(war.attacker === faction.id ? war.defender : war.attacker)
+                .name,
+            })),
         };
       }),
     };
+  }
+
+  /** Tells for places in these sectors which faction owns them now, after all conquests. */
+  async territories(
+    sectors: readonly SectorCoordinates[],
+    sql: Sql | TransactionSql = this.sql,
+  ): Promise<(location: Parameters<typeof controllingFaction>[0]) => Faction> {
+    const rows = await this.politicsRows(sectors, sql);
+    const owners = new Map(rows.map((row) => [sectorKey(row), row.owners]));
+    return (location) => controllingFaction(location, owners.get(sectorKey(location.sector)));
+  }
+
+  async controller(
+    location: SystemLocation,
+    sql: Sql | TransactionSql = this.sql,
+  ): Promise<Faction> {
+    return (await this.territories([location.sector], sql))(location);
+  }
+
+  private async politics(sectors: readonly SectorCoordinates[]) {
+    const rows = await this.politicsRows(sectors, this.sql);
+    return sectors.map(({ x, y, z }) => {
+      const row = rows.find((entry) => entry.x === x && entry.y === y && entry.z === z);
+      return { sector: { x, y, z }, fleets: (row ?? this.initial({ x, y, z })).fleets };
+    });
+  }
+
+  private initial(sector: SectorCoordinates) {
+    return initialPolitics(this.galaxy.rootSeed, sector);
+  }
+
+  private politicsRows(sectors: readonly SectorCoordinates[], sql: Sql | TransactionSql) {
+    const keys = JSON.stringify(sectors.map(({ x, y, z }) => ({ x, y, z })));
+    return sql<Array<SectorCoordinates & { owners: string[]; fleets: Fleet[] }>>`
+      SELECT sector_x AS x, sector_y AS y, sector_z AS z, owners, fleets FROM sector_politics
+      WHERE (sector_x, sector_y, sector_z) IN (SELECT wanted.x, wanted.y, wanted.z
+        FROM jsonb_to_recordset(${keys}::text::jsonb) AS wanted(x integer, y integer, z integer))`;
+  }
+
+  private async relations(): Promise<Relations> {
+    const [clock] = await this.sql<Array<{ relations: Relations }>>`SELECT relations
+      FROM politics_clock WHERE id = 1`;
+    return clock?.relations ?? initialRelations();
   }
 
   /** Factions without an entry are neutral, which equals zero points. */
@@ -94,11 +201,40 @@ export class FactionService {
   }
 
   async missionCompleted(tx: TransactionSql, playerId: string, origin: SystemLocation) {
-    await this.change(tx, playerId, missionEffects(controllingFaction(origin).id));
+    const { id } = await this.controller(origin, tx);
+    await this.change(tx, playerId, missionEffects(id));
+    await this.strengthen(tx, origin.sector, id, reputationConfig.missionCompleted);
+  }
+
+  /** Help in an incident. Taking a side in a war displeases the rival. */
+  async supported(
+    tx: TransactionSql,
+    playerId: string,
+    factionId: string,
+    points: number,
+    partisan: boolean,
+  ) {
+    const changes = new Map([[factionId, points]]);
+    if (partisan) {
+      const loss = Math.round(points * reputationConfig.rivalShare);
+      changes.set(factionById(factionId).rivalId, loss);
+    }
+    await this.change(tx, playerId, changes);
+  }
+
+  /** The next hour of faction politics takes this into account, also for the relations. */
+  private async strengthen(
+    tx: TransactionSql,
+    { x, y, z }: SectorCoordinates,
+    factionId: string,
+    points: number,
+  ) {
+    await tx`INSERT INTO politics_impulses (sector_x, sector_y, sector_z, faction_id, points)
+      VALUES (${x}, ${y}, ${z}, ${factionId}, ${points})`;
   }
 
   async missionCancelled(tx: TransactionSql, playerId: string, origin: SystemLocation) {
-    const { id } = controllingFaction(origin);
+    const { id } = await this.controller(origin, tx);
     await this.change(tx, playerId, new Map([[id, reputationConfig.missionCancelled]]));
   }
 
@@ -110,7 +246,11 @@ export class FactionService {
   ) {
     const points = Math.floor(Number(totalMinorUnits) / reputationConfig.saleMinorUnitsPerPoint);
     if (points > 0) {
-      await this.change(tx, playerId, new Map([[controllingFaction(location).id, points]]));
+      await this.change(
+        tx,
+        playerId,
+        new Map([[(await this.controller(location, tx)).id, points]]),
+      );
     }
   }
 
@@ -120,7 +260,7 @@ export class FactionService {
     location: SystemLocation,
     points: number,
   ) {
-    await this.change(tx, playerId, new Map([[controllingFaction(location).id, points]]));
+    await this.change(tx, playerId, new Map([[(await this.controller(location, tx)).id, points]]));
   }
 
   /** Runs inside the transaction of the action, so a repeated action cannot count twice. */

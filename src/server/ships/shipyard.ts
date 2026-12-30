@@ -1,3 +1,6 @@
+import { serviceFactor } from "../factions/factions.js";
+import type { FactionService } from "../factions/service.js";
+import type { SystemLocation } from "../navigation/travel.js";
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { craftingConfig } from "../crafting/recipes.js";
@@ -77,6 +80,7 @@ export class ShipyardService {
     private readonly mining: MiningService,
     private readonly trade: TradeService,
     private readonly money: MoneyService,
+    private readonly factions: FactionService,
   ) {}
 
   async overview(playerId: string): Promise<ShipyardOverview> {
@@ -84,12 +88,18 @@ export class ShipyardService {
     const holds = market.containers.filter((container) => container.ownerType === "ship");
     const { ships } = await this.ships.overview(playerId);
     const docked = new Set(market.stations.flatMap((station) => station.containerIds));
+    const repairs = await Promise.all(
+      ships.map(async (ship) => {
+        const factor = await this.repairFactor(this.sql, playerId, ship.id);
+        return [ship.id, Math.ceil(repairCost(ship) * factor)] as const;
+      }),
+    );
     return {
       balanceMinorUnits: market.balanceMinorUnits,
       currency: market.currency,
       shipPrices,
       resaleValues: Object.fromEntries(ships.map((ship) => [ship.id, resaleValue(ship)])),
-      repairCosts: Object.fromEntries(ships.map((ship) => [ship.id, repairCost(ship)])),
+      repairCosts: Object.fromEntries(repairs),
       dockedShipIds: holds.filter((hold) => docked.has(hold.id)).map((hold) => hold.ownerId),
       storedModules: Object.fromEntries(
         holds.map((hold) => [
@@ -201,6 +211,15 @@ export class ShipyardService {
     });
   }
 
+  /** Stations repair ships of friends of their faction at a lower price. */
+  async repairFactor(sql: Sql | TransactionSql, playerId: string, shipId: string): Promise<number> {
+    const [position] = await sql<Array<{ location: SystemLocation }>>`SELECT location
+      FROM ship_positions WHERE ship_id = ${shipId}`;
+    if (!position) return 1;
+    const { id } = await this.factions.controller(position.location, sql);
+    return serviceFactor((await this.factions.reputations(playerId, sql)).get(id) ?? 0);
+  }
+
   /** Restores the hull and all damaged systems at a station with a repair service. */
   async repair(input: {
     readonly playerId: string;
@@ -213,8 +232,9 @@ export class ShipyardService {
       const player = await this.lockPlayer(tx, playerId);
       const ship = player.ships.find((entry) => entry.id === shipId);
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      const cost = repairCost(ship);
-      if (cost === 0) return;
+      if (repairCost(ship) === 0) return;
+      const factor = await this.repairFactor(tx, playerId, shipId);
+      const cost = Math.ceil(repairCost(ship) * factor);
       const [station] = await tx`SELECT 1 FROM ship_positions position
         JOIN stations station ON station.system_id = position.location->>'systemId'
         JOIN station_services service ON service.station_id = station.id
