@@ -11,12 +11,10 @@
   transform: translate(0, 9px);
 }
 .upgrade-deck-side {
-  fill: url("#upgrade-deck-side");
   stroke: #6684a2;
   stroke-width: 1.5;
 }
 .upgrade-deck-top {
-  fill: url("#upgrade-deck-top");
   stroke: #c4d5e5;
   stroke-width: 2;
   stroke-linejoin: round;
