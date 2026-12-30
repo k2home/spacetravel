@@ -72,6 +72,10 @@ export function GalaxyPage() {
     () => sector?.systems.find((system) => system.id === selectedId) ?? null,
     [sector, selectedId],
   );
+  const discoveredIds = useMemo(
+    () => discoveries.map((entry) => entry.systemId),
+    [discoveries],
+  );
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
     setLoading(true);
     setError("");
@@ -315,7 +319,7 @@ export function GalaxyPage() {
               </div>
               <div className="galaxy-canvas-wrap">
 
-                <PixiStarField systems={sector.systems} selectedId={selectedId} discoveredIds={discoveries.map((entry) => entry.systemId)} zoom={zoom} pan={pan} />
+                <PixiStarField systems={sector.systems} selectedId={selectedId} discoveredIds={discoveredIds} zoom={zoom} pan={pan} />
 
                 <svg
                 className="galaxy-map"
