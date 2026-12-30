@@ -109,6 +109,23 @@ export function registerAccountRoutes(
   const readBody = <T>(context: HttpContext, schema: JsonSchema<T>) =>
     readJsonBody(context.request, schema, 16_384);
 
+  router.add("GET", "/setup", async ({ response }) => {
+    const status = await service.getSetupStatus();
+    response.writeHead(200, {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    });
+    response.end(status.setupRequired ? `<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceTravel – Ersteinrichtung</title>
+<style>body{font:16px system-ui;background:#0b1220;color:#e8eefc;max-width:560px;margin:10vh auto;padding:24px}main{background:#172238;padding:28px;border-radius:16px}label{display:block;margin:16px 0}input{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #52627d}button{padding:12px 20px;background:#65b5ff;border:0;border-radius:8px;font-weight:bold}#message{white-space:pre-wrap}</style>
+<main><h1>SpaceTravel einrichten</h1><p>Lege das erste Administratorkonto an. Die Einrichtung ist nur möglich, solange noch kein Konto existiert.</p>
+<form id="setup"><label>E-Mail<input name="email" type="email" required maxlength="254"></label><label>Anzeigename<input name="playerName" required minlength="3" maxlength="24"></label><label>Passwort<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><button>Administrator anlegen</button></form><p id="message" role="status"></p></main>
+<script>document.querySelector('#setup').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const m=document.querySelector('#message');const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/api/setup/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Einrichtung fehlgeschlagen');m.textContent='Administrator angelegt. Bitte melde dich über die Spieloberfläche an.';e.target.remove()}catch(err){m.textContent=err.message;b.disabled=false}});</script></html>` : "<!doctype html><meta charset=utf-8><title>SpaceTravel</title><p>Die Ersteinrichtung wurde bereits abgeschlossen. <a href='/'>Zur Anwendung</a></p>");
+  });
+
   router.add("GET", "/api/setup/status", async ({ response }) => {
     const status = await service.getSetupStatus();
     send(response, 200, status);
