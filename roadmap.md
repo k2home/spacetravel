@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Ressourcenkatalog korrigiert:** Migration 0007 war nicht im Migrationsjournal registriert und wurde übersprungen; JSON-Attribute von Gegenständen, Stapeln und Extraktionsprofilen wurden doppelt kodiert gespeichert. Beides ist behoben. Ein Test prüft nun, dass jede SQL-Migration im Journal steht.
 - **2026-12-30 – Ressourcen-Katalogfundament:** Versionierte Ressourcendefinitionen mit stabilen IDs, Verknüpfung zu Gegenstandsdefinitionen, regionalen Tags, geeigneten Himmelskörpertypen und Extraktionsprofilen ergänzt. Konkrete Ressourcenverteilungen, Abbauprozesse, Erschöpfung und Regeneration bleiben offen.
 - **2026-12-30 – Wirtschaftliches Kontenfundament:** Währungstypen, Besitzerkonten, ganzzahlige Minor Units, ausgeglichene unveränderliche Ledger-Buchungen, idempotente Transfers, Konkurrenzschutz und versionierte rationale Wechselkurse ergänzt. Umrechnung, Finanzierung, Preise und Handel bleiben offen.
 - **2026-12-30 – Stationskern:** Stations-/Außenpostentypen, Stationsdienste und prozedurale grafische Landezonen sind implementiert und getestet. Stationspersistenz, Betreiberverwaltung und Lese-API sind als erster Backend-Schritt ergänzt; Bau, Besitz, lokale Interaktion und Wirtschaft bleiben offen.

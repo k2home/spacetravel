@@ -54,6 +54,7 @@ integration("resource catalog", () => {
       family: "metallic-ore",
       regionTags: ["core", "inner-rim"],
       bodyTypes: ["rocky"],
+      extractionProfile: { method: "surface-mining", minimumModuleTier: 1 },
       active: true,
     });
     await inventory.defineItem({
