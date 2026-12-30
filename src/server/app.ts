@@ -72,7 +72,7 @@ export function createApplication(config: ServerConfig): Application {
 
       if (request.method === "GET" || request.method === "HEAD") {
         const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-        const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\\/+/, "");
+        const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
         const root = resolve(process.cwd(), "dist/client");
         const file = resolve(root, relative);
         if ((file === root || file.startsWith(root + sep)) && !relative.split("/").includes("..")) {
