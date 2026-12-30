@@ -1001,7 +1001,12 @@ export class MarketService {
     readonly quantity: number;
     readonly currencyCode: string;
     readonly treasuryAccountId: string;
-    readonly unitPrice: (itemId: string) => string | null;
+    /** Null if the station does not buy the item. Runs once, within the transaction. */
+    readonly unitPrice: (
+      tx: TransactionSql,
+      itemId: string,
+      quantity: number,
+    ) => Promise<string | null>;
     /** Runs in the same transaction, once per completed sale. */
     readonly onSold?: (tx: TransactionSql, totalMinorUnits: string) => Promise<void>;
     readonly actor: MarketActor;
@@ -1038,7 +1043,7 @@ export class MarketService {
       if (quantity > stack.quantity) {
         throw new AppError("Sale quantity exceeds available items", 409, "INSUFFICIENT_ITEMS");
       }
-      const unitPrice = input.unitPrice(stack.item_id);
+      const unitPrice = await input.unitPrice(tx, stack.item_id, quantity);
       if (unitPrice === null) {
         throw new AppError("The station does not buy this item", 409, "ITEM_NOT_WANTED");
       }
@@ -1102,6 +1107,71 @@ export class MarketService {
       await input.onSold?.(tx, result.totalPriceMinorUnits);
       await this.saveOperation(tx, input.idempotencyKey, result);
       return result;
+    });
+  }
+
+  /** Buys goods from the station operator. The price must come from server-side rules. */
+  async buyFromStation(input: {
+    readonly stationId: string;
+    readonly inventoryContainerId: string;
+    readonly itemId: string;
+    readonly quantity: number;
+    readonly buyerAccountId: string;
+    readonly treasuryAccountId: string;
+    /** Null if the station does not sell the item. Runs once, within the transaction. */
+    readonly unitPrice: (
+      tx: TransactionSql,
+      itemId: string,
+      quantity: number,
+    ) => Promise<string | null>;
+    readonly actor: MarketActor;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const stationId = uuid(input.stationId, "stationId");
+    const containerId = uuid(input.inventoryContainerId, "inventoryContainerId");
+    const quantity = positiveInteger(input.quantity, "quantity");
+    const actor = validateActor(input.actor);
+    const { itemId, idempotencyKey } = input;
+    const action = "market.station.buy";
+    await this.sql.begin(async (tx) => {
+      const claim = await this.claimOperation(tx, idempotencyKey, action, actor, {
+        stationId,
+        containerId,
+        itemId,
+        quantity,
+      });
+      if (claim.replay) return;
+      await this.assertStationTrade(tx, stationId);
+      const container = await this.authorizeInventory(tx, containerId, actor, "deposit");
+      const [definition] = await tx<ItemDefinitionRow[]>`SELECT item_id, version, display_name,
+        stack_limit, unit_weight_grams::text, unit_volume_cm3::text
+        FROM item_definitions WHERE item_id = ${itemId} AND active`;
+      if (!definition) throw new AppError("Item not found", 404, "ITEM_NOT_FOUND");
+      const unitPrice = await input.unitPrice(tx, itemId, quantity);
+      if (unitPrice === null) {
+        throw new AppError("The station does not sell this item", 409, "ITEM_NOT_SOLD");
+      }
+      await this.addInventoryItems(tx, container, definition, {}, quantity);
+      const total = (BigInt(minorUnits(unitPrice)) * BigInt(quantity)).toString();
+      await this.money.transferWithin(
+        tx,
+        input.buyerAccountId,
+        input.treasuryAccountId,
+        actor,
+        total,
+        "market:" + idempotencyKey,
+      );
+      await this.recordInventoryEvent(
+        tx,
+        idempotencyKey,
+        action,
+        actor,
+        containerId,
+        itemId,
+        quantity,
+        { stationId, unitPriceMinorUnits: unitPrice, totalPriceMinorUnits: total },
+      );
+      await this.saveOperation(tx, idempotencyKey, { itemId, quantity });
     });
   }
 

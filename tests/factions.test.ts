@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
+import { marketPrice } from "../src/shared/pricing.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApplication } from "../src/server/app.js";
 import {
@@ -179,7 +180,12 @@ integration("reputation", () => {
     const neutral = await price();
     await setPoints(playerId, faction.id, 500);
     const allied = await price();
-    expect(allied).toBe(Math.round(neutral * 1.1));
+    expect(Math.abs(allied - neutral * 1.1)).toBeLessThanOrEqual(1);
+    // Ten units lower the price a little.
+    const good = (await trade.overview(playerId)).stations[0]!.region!.goods.find(
+      (entry) => entry.itemId === itemId,
+    )!;
+    const paid = Number(marketPrice(good.purchaseBase, good.stock + 10, good.target)) * 10;
     await add(playerId, itemId, 10);
     const container = await hold(playerId);
     const before = BigInt((await trade.overview(playerId)).balanceMinorUnits);
@@ -192,11 +198,9 @@ integration("reputation", () => {
       idempotencyKey: randomUUID(),
     };
     await Promise.all([trade.sellToStation(sale), trade.sellToStation(sale)]);
-    expect(BigInt((await trade.overview(playerId)).balanceMinorUnits) - before).toBe(
-      BigInt(allied * 10),
-    );
+    expect(BigInt((await trade.overview(playerId)).balanceMinorUnits) - before).toBe(BigInt(paid));
     expect(await points(playerId)).toEqual({
-      [faction.id]: 500 + Math.floor((allied * 10) / reputationConfig.saleMinorUnitsPerPoint),
+      [faction.id]: 500 + Math.floor(paid / reputationConfig.saleMinorUnitsPerPoint),
     });
   });
 

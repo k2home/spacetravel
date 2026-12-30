@@ -69,17 +69,17 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
 - [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
 - [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen. **Überarbeiten:** Feste Rezepte, Stations- und Bordwerkstatt sind umgesetzt; Qualitätsstufen und Attribute fehlen.
-- [ ] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
+- [x] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
 - [x] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
-- [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
+- [x] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
 - [x] Kein PvP zwischen Spielern.
-- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten. **Überarbeiten:** Piraten, Drohnen und Sicherheitskräfte sind umgesetzt, Händler nur als Begegnung; eigenständige Handels- und Transportaktivitäten fehlen.
+- [x] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten.
 - [x] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten.
 - [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern. **Überarbeiten:** Fraktionen beherrschen feste Gebiete; Entwicklung, Kriege und Eroberungen fehlen.
 - [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können. **Überarbeiten:** Transport, Erkundung und Sammeln sind umgesetzt; gefährliche Einsätze und gemeinsame Ereignisse fehlen.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
-- [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler. **Überarbeiten:** Reisen, Abbau, Herstellung, Basen und Fristen laufen offline weiter; NPCs, Märkte und Fraktionen entwickeln sich noch nicht.
+- [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler. **Überarbeiten:** Reisen, Abbau, Herstellung, Basen, Märkte und NPC-Händler laufen offline weiter; Fraktionen entwickeln sich noch nicht.
 - [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen und Auflösung sind umgesetzt; gemeinsame Projekte fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
@@ -614,10 +614,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Dynamische Preisbildung berücksichtigt Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen in regionalen Märkten.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke und verfolgen wirtschaftliche Ziele; sie reagieren auf regionale Versorgung und Marktbedingungen.
 - **Beschlossen:** Steuern und Gebühren variieren abhängig von Fraktion, Ruf, Standort und wirtschaftlicher Aktivität.
-- [ ] Dynamische Preisbildung als komplexes regionales Wirtschaftsmodell mit Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen definieren und dokumentieren.
-- [ ] Regionale Lagerbestände, Produktionskapazitäten, Verbrauch, Transport- und Versorgungszustand in die Preisbildung einbeziehen.
-- [ ] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
-- [ ] Marktaktualisierung und Offline-Zeitverhalten definieren.
+- [x] Dynamische Preisbildung als komplexes regionales Wirtschaftsmodell mit Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen definieren und dokumentieren.
+- [x] Regionale Lagerbestände, Produktionskapazitäten, Verbrauch, Transport- und Versorgungszustand in die Preisbildung einbeziehen.
+- [x] Offline-Zeitfortschritt der Märkte und Wirtschaftsakteure konsistent simulieren.
+- [x] Marktaktualisierung und Offline-Zeitverhalten definieren.
 - **Beschlossen:** Spieler-Shops unterstützen Kauf- und Verkaufsangebote; gesonderte Lieferverträge oder Lieferverpflichtungen sind nicht vorgesehen. Handel erfolgt über konkrete Kauf-/Verkaufsangebote.
 - **Beschlossen:** Spieler erhalten dynamische Preisvorschläge auf Basis regionaler Nachfrage und Konkurrenz; die Preisentscheidung bleibt beim Spieler.
 - **Beschlossen:** Spieler können eigene Shops mit Lager sowie Kauf- und Verkaufsangeboten betreiben und mehrere Standorte zentral verwalten.
@@ -636,16 +636,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
 - [x] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
 - [x] Mehrere Shop-Standorte pro Spieler mit zentraler Verwaltung unterstützen.
-- [ ] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
+- [x] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
 - [x] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [x] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
 - **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen.
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
-- [ ] NPC-Händler und Fraktionsmärkte integrieren. **Überarbeiten:** NPC-Stationen kaufen Rohstoffe zu festen vorläufigen Preisen; NPC-Verkauf und Fraktionsmärkte fehlen.
-- [ ] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
-- [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren. **Überarbeiten:** Duplikate und negative Bestände verhindert die Datenbank; Arbitrage ist nur für die festen Stationspreise geprüft.
+- [x] NPC-Händler und Fraktionsmärkte integrieren.
+- [x] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
+- [x] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
 - [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen. **Überarbeiten:** Jede Buchung und Warenbewegung wird festgehalten; eine Admin-Diagnose fehlt.
-- [ ] Seed-/Testökonomien für reproduzierbare Tests bereitstellen.
+- [x] Seed-/Testökonomien für reproduzierbare Tests bereitstellen.
 
 **Vorher verstehen:** Abschnitte 5, 10, 11, 14 und 18.
 
@@ -676,7 +676,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 14. NPCs, Fraktionen, Missionen und Ereignisse
 
-- [ ] NPC-Grundmodell und Rollen definieren. **Überarbeiten:** Piraten, Drohnen und Sicherheitskräfte haben Werte und Verhalten; ein gemeinsames Modell für wirtschaftliche Rollen fehlt.
+- [x] NPC-Grundmodell und Rollen definieren.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen und reagieren auf Angebot, Nachfrage und regionale Versorgung.
 - **Beschlossen:** Piraten führen zufällige Angriffe auf Spieler und NPCs in gefährlichen Gebieten durch. Es gibt keine Kopfgelder oder dynamischen Fahndungen; Militär- und Sicherheits-NPCs schützen weiterhin Gebiete und können Piraten bekämpfen.
 - [x] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
@@ -703,7 +703,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
 - [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
-- [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen. **Überarbeiten:** Missionen und Begegnungen sind abgedeckt; Szenarien der NPC-Wirtschaft fehlen.
+- [x] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8, 12, 13 und 15.
 
@@ -872,7 +872,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Inventar- und Lageroberflächen erstellen. **Überarbeiten:** Anzeige, Filter, Verschieben und Teilen vorhanden; Drag-and-drop, Mehrfachauswahl und weitere Lager fehlen.
 ### 16.7 Märkte, Handel und Wirtschaft
 
-- [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen. **Überarbeiten:** Preis, Menge und Standort sind sichtbar; die Entfernung fehlt.
+- [x] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fraktionen werden in einer zentralen Übersicht mit den wichtigsten Informationen zu Name, Kontrolle, Beziehungen und persönlichem Ruf dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Fraktionsübersicht bietet kompakte Einträge und eine vollständige Detailansicht mit bekannten Systemen, Stationen, Beziehungen, Konflikten, Ruf und verfügbaren Diensten.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fraktionsdetails und Rufinformationen aktualisieren sich bei relevanten Veränderungen automatisch.
@@ -1390,7 +1390,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
 - [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen. Diese Kalibrierung ist kein Blocker für den ersten Navigations- und Reiseablauf, sofern alle Werte zentral konfigurierbar und testbar sind.
-- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben und Rohstoffankauf durch NPC-Stationen, zentral änderbar in `src/server/market/trade.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern.
+- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben, regionale Preise zwischen dem halben und doppelten Grundpreis, zentral änderbar in `src/server/market/trade.ts` und `src/server/economy/simulation.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
@@ -1462,9 +1462,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 24 | Gemeinsame Schiffe für Crews | 11 | Umgesetzt (PR 55) |
 | 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Umgesetzt (PR 56) |
 | 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Umgesetzt (PR 57) |
-| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Umgesetzt |
-| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Als Nächstes |
-| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Geplant |
+| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Umgesetzt (PR 58) |
+| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Umgesetzt |
+| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Als Nächstes |
 | 30 | Forschung, Personal und Projekte für Crews | 11 | Geplant |
 | 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Geplant |
 | 32 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
@@ -1531,6 +1531,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Regionale Preise und NPC-Wirtschaft:** Jeder Sektor hat eigene Vorräte, Produktion, Verbrauch und Konjunktur. Preise folgen der Knappheit und verändern sich mit jedem Geschäft. Stationen verkaufen jetzt auch Rohstoffe und Bauteile. NPC-Händler gleichen Preisunterschiede zwischen Nachbarregionen aus, Krisen verstärken sich gegenseitig, und die Wirtschaft läuft auch ohne Spieler weiter. Für eigene Angebote gibt es Preisvorschläge. Alle Werte sind vorläufig.
 - **2026-12-30 – Direkthandel, Shops und Lager an Stationen:** Spieler eröffnen Lager an Stationen und verwalten damit ihre Shops von überall. Preise lassen sich ändern, entfernte Märkte einzeln ansehen. Zwei Spieler im selben System tauschen Ware und Geld direkt. Stationen behalten eine Gebühr nach Ruf, und Verkäufe, Lieferungen und Tauschvorschläge erscheinen als Benachrichtigung. Gebühren, Lagergrößen und Preise sind vorläufig.
 - **2026-12-30 – Reiseereignisse, Militär und weitere Begegnungen:** Unterwegs helfen Händler und Patrouillen, treibt Fracht vorbei und warten Trümmerfelder, Wracks oder Anomalien auf eine Entscheidung. Tiefenscanner erfassen Systeme im Vorbeiflug. Sicherheitskräfte greifen in Kämpfe ein und verfolgen Piraten nach Angriffen, starke Schiffe schrecken sie ab, und in gefährlichen Gebieten greifen Drohnen an. Das Reiseprotokoll zeigt alle Ereignisse. Häufigkeiten und Wirkungen sind vorläufig.
 - **2026-12-30 – Flottenreisen und Routen mit Zwischenzielen:** Schiffe und Flotten fliegen Routen mit bis zu 20 Zielen, auf Wunsch mit Auftanken unterwegs; für zu weite Ziele schlägt die Vorschau Tankstopps vor. Flotten reisen gemeinsam im Tempo des langsamsten Schiffs, teilen Treibstoff und speichern Reiseregeln. Ein Angriff hält alle an, nach einem Ausfall wartet die Flotte auf einen Befehl. Schiffe und Flotten sind auf der Karte auswählbar. Die technische Höchstzahl der Ziele ist vorläufig; gemeinsame Vorräte, Reparaturhilfe und Crew-Flotten bleiben offen.

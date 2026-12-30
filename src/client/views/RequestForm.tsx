@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { PriceField } from "./PriceField.js";
 import { multiplyMoney, parseMoney, type Market, type MarketTools } from "./marketModel.js";
 
 /** Creates a buy offer at one station. */
 export function RequestForm({
   stationId,
+  suggestions,
   items,
   balance,
   money,
@@ -13,6 +15,7 @@ export function RequestForm({
   run,
 }: {
   stationId: string;
+  suggestions: Record<string, string>;
   items: Market["items"];
   balance: string;
 } & MarketTools) {
@@ -55,14 +58,12 @@ export function RequestForm({
           onChange={(event) => setQuantity(event.target.valueAsNumber || 1)}
         />
       </label>
-      <label>
-        {t("Eigener Preis je Einheit")}
-        <input
-          inputMode="decimal"
-          value={price}
-          onChange={(event) => setPrice(event.target.value)}
-        />
-      </label>
+      <PriceField
+        value={price}
+        onChange={setPrice}
+        suggestion={itemId ? suggestions[itemId] : undefined}
+        fractionDigits={fractionDigits}
+      />
       <button
         type="submit"
         disabled={saving || !itemId || total === null || BigInt(total) > BigInt(balance)}

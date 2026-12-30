@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { marketPrice } from "../../shared/pricing.js";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useLiveReload } from "../api/live.js";
@@ -20,6 +21,8 @@ import {
   type Station,
 } from "./marketModel.js";
 import { OwnShops } from "./OwnShops.js";
+import { PriceField } from "./PriceField.js";
+import { RegionGoods, RegionState } from "./RegionalMarket.js";
 import { RemoteMarket } from "./RemoteMarket.js";
 import { RequestForm } from "./RequestForm.js";
 
@@ -28,7 +31,6 @@ function StackSale({
   container,
   station,
   others,
-  price,
   money,
   fractionDigits,
   saving,
@@ -39,7 +41,6 @@ function StackSale({
   station: Station;
   /** Other storages here that can take the goods. */
   others: Container[];
-  price: string | undefined;
   money: (minorUnits: string) => string;
   fractionDigits: number;
   saving: boolean;
@@ -52,6 +53,10 @@ function StackSale({
   const target = others.find((entry) => entry.id === targetId) ?? others[0];
   const quantity = Math.min(Math.max(1, requested), stack.quantity);
   const unitPrice = parseMoney(ownPrice, fractionDigits);
+  const good = station.region?.goods.find((entry) => entry.itemId === stack.itemId);
+  const price = good
+    ? marketPrice(good.purchaseBase, good.stock + quantity, good.target)
+    : undefined;
   const body = {
     stationId: station.id,
     containerId: container.id,
@@ -84,19 +89,23 @@ function StackSale({
       <button
         type="button"
         disabled={saving || !price}
-        onClick={() => run("/api/market/station-sale", body, t("Ware wurde verkauft."))}
+        onClick={() =>
+          run(
+            "/api/market/station-sale",
+            { ...body, expectedUnitPrice: price },
+            t("Ware wurde verkauft."),
+          )
+        }
       >
         {t("Verkaufen")}
         {price ? " (" + money(multiplyMoney(price, quantity)) + ")" : ""}
       </button>
-      <label>
-        {t("Eigener Preis je Einheit")}
-        <input
-          inputMode="decimal"
-          value={ownPrice}
-          onChange={(event) => setOwnPrice(event.target.value)}
-        />
-      </label>
+      <PriceField
+        value={ownPrice}
+        onChange={setOwnPrice}
+        suggestion={station.suggestions[stack.itemId]}
+        fractionDigits={fractionDigits}
+      />
       <button
         type="button"
         disabled={saving || !unitPrice}
@@ -427,6 +436,26 @@ export function MarketPage() {
                     </button>
                   </p>
                 ) : null}
+                {station.region ? (
+                  <>
+                    <h3>{t("Regionaler Markt")}</h3>
+                    <RegionState region={station.region} />
+                    <RegionGoods
+                      region={station.region}
+                      items={data.items}
+                      money={money}
+                      trade={{
+                        stationId: station.id,
+                        containers,
+                        balance: data.balanceMinorUnits,
+                        money,
+                        fractionDigits: data.currency.fractionDigits,
+                        saving: saving || !csrfToken,
+                        run,
+                      }}
+                    />
+                  </>
+                ) : null}
                 <h3>{t("Deine Waren an dieser Station")}</h3>
                 {goods.length ? (
                   <ul>
@@ -437,7 +466,6 @@ export function MarketPage() {
                         container={container}
                         station={station}
                         others={containers.filter((entry) => entry.id !== container.id)}
-                        price={station.purchasePrices[stack.itemId]}
                         money={money}
                         fractionDigits={data.currency.fractionDigits}
                         saving={saving || !csrfToken}
@@ -488,6 +516,7 @@ export function MarketPage() {
                 )}
                 <RequestForm
                   stationId={station.id}
+                  suggestions={station.suggestions}
                   items={data.items}
                   balance={data.balanceMinorUnits}
                   money={money}

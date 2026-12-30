@@ -2664,12 +2664,42 @@ button:disabled {
   display: block;
   color: var(--muted);
 }
-.market-station .market-prices {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+.region-crisis {
+  padding: 8px 10px;
+  border-left: 3px solid #e0a34a;
+  background: #2a2316;
 }
-.market-station .market-prices li {
-  align-items: center;
-  justify-content: space-between;
+.region-goods {
+  width: 100%;
+  border-collapse: collapse;
+}
+.region-goods th,
+.region-goods td {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.region-goods thead th {
+  color: var(--muted);
+}
+.region-goods .supply-short {
+  color: #f0b45c;
+}
+.region-goods .supply-plenty {
+  color: #8fd6a8;
+}
+.price-field {
+  display: grid;
+  gap: 4px;
+}
+.market-station .price-suggestion {
+  min-height: 24px;
+  padding: 2px 8px;
+  color: var(--muted);
+  background: none;
+  font-size: 12px;
 }
 .market-station select {
   max-width: 100%;
