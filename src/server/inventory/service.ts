@@ -1,0 +1,307 @@
+import { randomUUID } from "node:crypto";
+import type { Sql } from "postgres";
+import { AppError } from "../errors.js";
+
+export type InventoryOwnerType = "player" | "ship" | "crew" | "station" | "base";
+export type InventoryPrincipalType = "player" | "crew";
+export type ItemCategory = "resource" | "material" | "component" | "equipment" | "consumable" | "commodity";
+
+export interface ItemDefinitionInput {
+  readonly id: string;
+  readonly version: number;
+  readonly name: string;
+  readonly category: ItemCategory;
+  readonly stackLimit: number;
+  readonly unitWeightGrams: number;
+  readonly unitVolumeCm3: number;
+  readonly attributes?: Record<string, unknown>;
+}
+
+export interface InventoryActor {
+  readonly type: InventoryPrincipalType;
+  readonly id: string;
+}
+
+export interface InventoryContainerView {
+  readonly id: string;
+  readonly ownerType: InventoryOwnerType;
+  readonly ownerId: string;
+  readonly capacityWeightGrams: number;
+  readonly capacityVolumeCm3: number;
+  readonly usedWeightGrams: number;
+  readonly usedVolumeCm3: number;
+  readonly revision: number;
+  readonly stacks: readonly InventoryStackView[];
+}
+
+export interface InventoryStackView {
+  readonly id: string;
+  readonly itemId: string;
+  readonly definitionVersion: number;
+  readonly name: string;
+  readonly category: ItemCategory;
+  readonly quantity: number;
+  readonly stackLimit: number;
+  readonly unitWeightGrams: number;
+  readonly unitVolumeCm3: number;
+  readonly attributes: Record<string, unknown>;
+}
+
+interface ContainerRow {
+  id: string;
+  owner_type: InventoryOwnerType;
+  owner_id: string;
+  capacity_weight_grams: string;
+  capacity_volume_cm3: string;
+  revision: string;
+}
+
+interface DefinitionRow {
+  item_id: string;
+  version: number;
+  display_name: string;
+  category: ItemCategory;
+  stack_limit: number;
+  unit_weight_grams: string;
+  unit_volume_cm3: string;
+}
+
+interface StackRow {
+  id: string;
+  container_id: string;
+  item_id: string;
+  definition_version: number;
+  quantity: number;
+  attributes: Record<string, unknown>;
+  display_name: string;
+  category: ItemCategory;
+  stack_limit: number;
+  unit_weight_grams: string;
+  unit_volume_cm3: string;
+}
+
+function safeInteger(value: number, label: string, minimum = 0): number {
+  if (!Number.isSafeInteger(value) || value < minimum) {
+    throw new AppError(label + " must be a safe integer of at least " + minimum, 400, "INVALID_INVENTORY_VALUE");
+  }
+  return value;
+}
+
+function validateId(value: string, label: string): string {
+  const normalized = value.trim();
+  if (normalized.length < 2 || normalized.length > 64 || !/^[a-z0-9][a-z0-9._-]+$/.test(normalized)) {
+    throw new AppError("Invalid " + label, 400, "VALIDATION_FAILED");
+  }
+  return normalized;
+}
+
+function numberFromBigint(value: string, label: string): number {
+  const parsed = BigInt(value);
+  if (parsed > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new AppError(label + " exceeds supported safe range", 500, "INVENTORY_VALUE_OVERFLOW");
+  }
+  return Number(parsed);
+}
+
+export class InventoryService {
+  constructor(private readonly sql: Sql) {}
+
+  async defineItem(input: ItemDefinitionInput): Promise<void> {
+    const id = validateId(input.id, "item id");
+    if (!Number.isSafeInteger(input.version) || input.version < 1) throw new AppError("Invalid item definition version", 400, "VALIDATION_FAILED");
+    const name = input.name.trim();
+    if (!name || name.length > 96) throw new AppError("Item name must contain 1 to 96 characters", 400, "VALIDATION_FAILED");
+    safeInteger(input.stackLimit, "Stack limit", 1);
+    safeInteger(input.unitWeightGrams, "Unit weight");
+    safeInteger(input.unitVolumeCm3, "Unit volume");
+    await this.sql.begin(async (tx) => {
+      await tx`UPDATE item_definitions SET active = false WHERE item_id = ${id} AND active = true`;
+      await tx`INSERT INTO item_definitions(item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3, attributes, active)
+        VALUES(${id}, ${input.version}, ${name}, ${input.category}, ${input.stackLimit},
+          ${String(input.unitWeightGrams)}, ${String(input.unitVolumeCm3)}, ${JSON.stringify(input.attributes ?? {})}::jsonb, true)
+        ON CONFLICT(item_id, version) DO UPDATE SET display_name = EXCLUDED.display_name,
+          category = EXCLUDED.category, stack_limit = EXCLUDED.stack_limit,
+          unit_weight_grams = EXCLUDED.unit_weight_grams, unit_volume_cm3 = EXCLUDED.unit_volume_cm3,
+          attributes = EXCLUDED.attributes, active = true`;
+    });
+  }
+
+  async createContainer(input: {
+    ownerType: InventoryOwnerType;
+    ownerId: string;
+    capacityWeightGrams: number;
+    capacityVolumeCm3: number;
+  }): Promise<string> {
+    const ownerId = input.ownerId.trim();
+    if (!ownerId || ownerId.length > 128) throw new AppError("Invalid inventory owner", 400, "VALIDATION_FAILED");
+    safeInteger(input.capacityWeightGrams, "Weight capacity");
+    safeInteger(input.capacityVolumeCm3, "Volume capacity");
+    const id = randomUUID();
+    try {
+      await this.sql`INSERT INTO inventory_containers(id, owner_type, owner_id, capacity_weight_grams, capacity_volume_cm3)
+        VALUES(${id}, ${input.ownerType}, ${ownerId}, ${String(input.capacityWeightGrams)}, ${String(input.capacityVolumeCm3)})`;
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
+        throw new AppError("An inventory already exists for this owner", 409, "INVENTORY_ALREADY_EXISTS");
+      }
+      throw error;
+    }
+    return id;
+  }
+
+  async grantAccess(containerId: string, actor: InventoryActor, grant: {
+    principal: InventoryActor;
+    canView: boolean;
+    canDeposit: boolean;
+    canWithdraw: boolean;
+  }): Promise<void> {
+    if (!actor.id.trim() || !grant.principal.id.trim()) throw new AppError("Invalid inventory principal", 400, "VALIDATION_FAILED");
+    await this.sql.begin(async (tx) => {
+      const [container] = await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id = ${containerId} FOR UPDATE`;
+      if (!container) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
+      if (container.owner_type !== actor.type || container.owner_id !== actor.id) {
+        throw new AppError("Only the inventory owner can grant access", 403, "FORBIDDEN");
+      }
+      await tx`INSERT INTO inventory_access(container_id, principal_type, principal_id, can_view, can_deposit, can_withdraw, granted_by)
+        VALUES(${containerId}, ${grant.principal.type}, ${grant.principal.id}, ${grant.canView}, ${grant.canDeposit}, ${grant.canWithdraw}, ${actor.id})
+        ON CONFLICT(container_id, principal_type, principal_id) DO UPDATE SET
+          can_view = EXCLUDED.can_view, can_deposit = EXCLUDED.can_deposit,
+          can_withdraw = EXCLUDED.can_withdraw, granted_by = EXCLUDED.granted_by`;
+    });
+  }
+
+  async get(containerId: string, actor: InventoryActor): Promise<InventoryContainerView> {
+    return this.sql.begin(async (tx) => {
+      const container = await this.authorize(tx, containerId, actor, "view", false);
+      const rows = await tx<StackRow[]>`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
+        d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
+        FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+        WHERE s.container_id=${containerId} ORDER BY s.item_id, s.id`;
+      let usedWeight = 0n;
+      let usedVolume = 0n;
+      const stacks = rows.map((row) => {
+        usedWeight += BigInt(row.unit_weight_grams) * BigInt(row.quantity);
+        usedVolume += BigInt(row.unit_volume_cm3) * BigInt(row.quantity);
+        return this.toStack(row);
+      });
+      return {
+        id: container.id, ownerType: container.owner_type, ownerId: container.owner_id,
+        capacityWeightGrams: numberFromBigint(container.capacity_weight_grams, "Weight capacity"),
+        capacityVolumeCm3: numberFromBigint(container.capacity_volume_cm3, "Volume capacity"),
+        usedWeightGrams: numberFromBigint(usedWeight.toString(), "Used weight"),
+        usedVolumeCm3: numberFromBigint(usedVolume.toString(), "Used volume"),
+        revision: numberFromBigint(container.revision, "Inventory revision"), stacks,
+      };
+    });
+  }
+
+  async add(containerId: string, actor: InventoryActor, itemId: string, quantity: number, attributes: Record<string, unknown> = {}): Promise<void> {
+    safeInteger(quantity, "Quantity", 1);
+    await this.sql.begin(async (tx) => {
+      const container = await this.authorize(tx, containerId, actor, "deposit", true);
+      const [definition] = await tx<DefinitionRow[]>`SELECT item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3
+        FROM item_definitions WHERE item_id=${itemId} AND active=true ORDER BY version DESC LIMIT 1`;
+      if (!definition) throw new AppError("Item definition not found", 404, "ITEM_NOT_FOUND");
+      await this.assertCapacity(tx, container, definition, quantity);
+      await this.addStacks(tx, containerId, definition, quantity, attributes);
+      await this.touch(tx, containerId);
+    });
+  }
+
+  async transfer(sourceId: string, targetId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<void> {
+    if (sourceId === targetId) throw new AppError("Source and target inventory must differ", 400, "INVALID_TRANSFER");
+    safeInteger(quantity, "Quantity", 1);
+    await this.sql.begin(async (tx) => {
+      const ids = [sourceId, targetId].sort();
+      const locked: ContainerRow[] = [];
+      for (const id of ids) {
+        const [row] = await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id=${id} FOR UPDATE`;
+        if (!row) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
+        locked.push(row);
+      }
+      const source = locked.find((row) => row.id === sourceId)!;
+      const target = locked.find((row) => row.id === targetId)!;
+      await this.authorize(tx, sourceId, actor, "withdraw", true);
+      await this.authorize(tx, targetId, actor, "deposit", true);
+      const [stack] = await tx<StackRow[]>`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
+        d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
+        FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+        WHERE s.id=${stackId} AND s.container_id=${sourceId} FOR UPDATE OF s`;
+      if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
+      if (quantity > stack.quantity) throw new AppError("Transfer quantity exceeds stack quantity", 409, "INSUFFICIENT_ITEMS");
+      await this.assertCapacity(tx, target, stack, quantity);
+      if (quantity === stack.quantity) {
+        await tx`DELETE FROM inventory_stacks WHERE id=${stackId}`;
+      } else {
+        await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
+      }
+      await this.addStacks(tx, targetId, stack, quantity, stack.attributes);
+      await this.touch(tx, sourceId);
+      await this.touch(tx, targetId);
+    });
+  }
+
+  async consume(containerId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<void> {
+    safeInteger(quantity, "Quantity", 1);
+    await this.sql.begin(async (tx) => {
+      await this.authorize(tx, containerId, actor, "withdraw", true);
+      const [stack] = await tx`SELECT id, quantity FROM inventory_stacks WHERE id=${stackId} AND container_id=${containerId} FOR UPDATE`;
+      if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
+      if (quantity > stack.quantity) throw new AppError("Consume quantity exceeds stack quantity", 409, "INSUFFICIENT_ITEMS");
+      if (quantity === stack.quantity) await tx`DELETE FROM inventory_stacks WHERE id=${stackId}`;
+      else await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
+      await this.touch(tx, containerId);
+    });
+  }
+
+  private async authorize(tx: Sql, id: string, actor: InventoryActor, action: "view" | "deposit" | "withdraw", lock: boolean): Promise<ContainerRow> {
+    const [container] = lock
+      ? await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id=${id} FOR UPDATE`
+      : await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id=${id}`;
+    if (!container) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
+    if (container.owner_type === actor.type && container.owner_id === actor.id) return container;
+    const column = action === "view" ? "can_view" : action === "deposit" ? "can_deposit" : "can_withdraw";
+    const rows = await tx`SELECT 1 FROM inventory_access WHERE container_id=${id}
+      AND principal_type=${actor.type} AND principal_id=${actor.id} AND ${tx.unsafe(column)}=true`;
+    if (rows.length === 0) throw new AppError("Inventory access denied", 403, "FORBIDDEN");
+    return container;
+  }
+
+  private async assertCapacity(tx: Sql, container: ContainerRow, definition: DefinitionRow, quantity: number): Promise<void> {
+    const [used] = await tx`SELECT
+      COALESCE(SUM(s.quantity::numeric * d.unit_weight_grams::numeric),0)::text AS weight,
+      COALESCE(SUM(s.quantity::numeric * d.unit_volume_cm3::numeric),0)::text AS volume
+      FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+      WHERE s.container_id=${container.id}`;
+    const weight = BigInt(String(used?.weight ?? "0")) + BigInt(definition.unit_weight_grams) * BigInt(quantity);
+    const volume = BigInt(String(used?.volume ?? "0")) + BigInt(definition.unit_volume_cm3) * BigInt(quantity);
+    if (weight > BigInt(container.capacity_weight_grams) || volume > BigInt(container.capacity_volume_cm3)) {
+      throw new AppError("Inventory capacity exceeded", 409, "CAPACITY_EXCEEDED");
+    }
+  }
+
+  private async addStacks(tx: Sql, containerId: string, definition: DefinitionRow, quantity: number, attributes: Record<string, unknown>): Promise<void> {
+    let remaining = quantity;
+    while (remaining > 0) {
+      const amount = Math.min(remaining, definition.stack_limit);
+      await tx`INSERT INTO inventory_stacks(id, container_id, item_id, definition_version, quantity, attributes)
+        VALUES(${randomUUID()}, ${containerId}, ${definition.item_id}, ${definition.version}, ${amount}, ${JSON.stringify(attributes)}::jsonb)`;
+      remaining -= amount;
+    }
+  }
+
+  private async touch(tx: Sql, containerId: string): Promise<void> {
+    await tx`UPDATE inventory_containers SET revision=revision+1, updated_at=now() WHERE id=${containerId}`;
+  }
+
+  private toStack(row: StackRow): InventoryStackView {
+    return {
+      id: row.id, itemId: row.item_id, definitionVersion: row.definition_version,
+      name: row.display_name, category: row.category, quantity: row.quantity,
+      stackLimit: row.stack_limit,
+      unitWeightGrams: numberFromBigint(row.unit_weight_grams, "Unit weight"),
+      unitVolumeCm3: numberFromBigint(row.unit_volume_cm3, "Unit volume"),
+      attributes: row.attributes,
+    };
+  }
+}
