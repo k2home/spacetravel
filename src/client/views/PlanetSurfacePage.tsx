@@ -5,6 +5,17 @@ import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 type SurfaceTerrain =
   "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
+const terrainLabels: Record<SurfaceTerrain, string> = {
+  rock: "Fels",
+  dust: "Staub",
+  crater: "Krater",
+  ice: "Eis",
+  snow: "Schnee",
+  water: "Wasser",
+  sand: "Sand",
+  vegetation: "Vegetation",
+  cloud: "Wolken",
+};
 type PlanetSurfaceData = {
   planetId: string;
   generatorVersion: number;
@@ -119,7 +130,7 @@ export function PlanetSurfacePage() {
                       {t("Landestelle")} {index + 1}
                     </strong>
                     <span>
-                      {t("Gelände")}: {t(zone.terrain)}
+                      {t("Gelände")}: {t(terrainLabels[zone.terrain])}
                     </span>
                     <small>
                       {zone.x}, {zone.y}
