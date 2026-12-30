@@ -25,10 +25,9 @@ describe("personal world progress", () => {
         firstDiscoverer: true,
       },
     ]);
-    expect(unsafe).toHaveBeenCalledWith(
-      expect.stringContaining("WHERE d.discoverer_id=$1"),
-      ["account-1"],
-    );
+    expect(unsafe).toHaveBeenCalledWith(expect.stringContaining("WHERE d.discoverer_id=$1"), [
+      "account-1",
+    ]);
   });
 
   it("rejects an invalid account identity", async () => {
