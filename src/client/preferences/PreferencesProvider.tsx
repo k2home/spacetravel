@@ -648,6 +648,7 @@ const englishOverrides: Record<string, string> = {
     "Your starter ship and its name are persistent and server-authoritative. Repairs, equipment, additional ships and fleet actions will be added in subsequent work packages.",
   "Deine Entdeckungen werden mit deinem serverseitigen Konto-Fortschritt abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.":
     "Your discoveries are synchronized with your server-side account progress. You can check off other personal goals yourself.",
+};
 const germanOverrides: Record<string, string> = {
   active: "Aktiv",
   suspended: "Gesperrt",
