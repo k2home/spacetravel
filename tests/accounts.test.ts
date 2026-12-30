@@ -278,7 +278,7 @@ integration("Phase 4 account and session flows", () => {
     expect(targetEvent).toMatchObject({
       systemId: targetSystem.id,
       systemName: targetSystem.name,
-      sector: { x: sectorCoordinates.x, y: sectorCoordinates.y, z: sectorCoordinates.z },
+      sector: { x: coordinates.x, y: coordinates.y, z: coordinates.z },
       discovererName: expect.any(String),
     });
     const invalidEventLimit = await fetch(baseUrl + "/api/world/events/recent?limit=0");
