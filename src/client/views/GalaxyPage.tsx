@@ -59,7 +59,9 @@ export function GalaxyPage() {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
-  const [discovery, setDiscovery] = useState<Discovery | null>(null);\n  const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
+  const [discovery, setDiscovery] = useState<Discovery | null>(null);
+  const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
+  const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState("");
   const [notice, setNotice] = useState("");
@@ -77,7 +79,25 @@ export function GalaxyPage() {
       const result = await apiRequest<{ sector: Sector }>(
         "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
       );
-      setSector(result.sector);\n      try {\n        const ids = result.sector.systems.map((system) => system.id).join(",");\n        const bulk = await apiRequest<{ discoveries: Discovery[] }>(\n          "/api/world/systems/discoveries?ids=" + ids,\n        );\n        setDiscoveries(bulk.discoveries);\n      } catch {\n        setDiscoveries([]);\n      }
+      setSector(result.sector);
+      try {
+        const ids = result.sector.systems.map((system) => system.id).join(",");
+        const bulk = await apiRequest<{ discoveries: Discovery[] }>(
+          "/api/world/systems/discoveries?ids=" + ids,
+        );
+        setDiscoveries(bulk.discoveries);
+      } catch {
+        setDiscoveries([]);
+      }
+      try {
+        const ids = result.sector.systems.map((system) => system.id).join(",");
+        const bulk = await apiRequest<{ discoveries: Discovery[] }>(
+          "/api/world/systems/discoveries?ids=" + ids,
+        );
+        setDiscoveries(bulk.discoveries);
+      } catch {
+        setDiscoveries([]);
+      }
     } catch (cause) {
       setSector(null);
       setError(
@@ -145,7 +165,19 @@ export function GalaxyPage() {
       const current = await apiRequest<{ discovery: Discovery | null }>(
         "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
       );
-      setDiscovery(current.discovery);\n      if (current.discovery) {\n        setDiscoveries((previous) => [\n          ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),\n          current.discovery!,\n        ]);\n      }
+      setDiscovery(current.discovery);
+      if (current.discovery) {
+        setDiscoveries((previous) => [
+          ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),
+          current.discovery!,
+        ]);
+      }
+      if (current.discovery) {
+        setDiscoveries((previous) => [
+          ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),
+          current.discovery!,
+        ]);
+      }
       setNotice(
         result.alreadyDiscovered
           ? "Dieses System war bereits entdeckt."
@@ -159,7 +191,6 @@ export function GalaxyPage() {
   }
   function pointerDown(event: ReactPointerEvent<SVGSVGElement>) {
     drag.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
-    event.currentTarget.setPointerCapture(event.pointerId);
   }
   function pointerMove(event: ReactPointerEvent<SVGSVGElement>) {
     if (!drag.current) return;
@@ -168,10 +199,8 @@ export function GalaxyPage() {
       y: drag.current.panY + event.clientY - drag.current.y,
     });
   }
-  function pointerUp(event: ReactPointerEvent<SVGSVGElement>) {
+  function pointerUp() {
     drag.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId);
   }
   return (
     <div className="galaxy-page">
@@ -312,6 +341,7 @@ export function GalaxyPage() {
                       2.5,
                       Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
                     );
+                    const isDiscovered = discoveries.some((entry) => entry.systemId === system.id);
                     return (
                       <g
                         key={system.id}
@@ -332,6 +362,7 @@ export function GalaxyPage() {
                             }
                           }}
                           role="button"
+                          aria-pressed={selectedId === system.id}
                           tabIndex={0}
                           aria-label={
                             system.name +
@@ -350,6 +381,18 @@ export function GalaxyPage() {
                           opacity=".12"
                           pointerEvents="none"
                         />
+                        {isDiscovered && (
+                          <circle
+                            cx={sx}
+                            cy={sy}
+                            r={radius + 7}
+                            fill="none"
+                            stroke="#78d8ac"
+                            strokeDasharray="2 3"
+                            strokeWidth="1.5"
+                            pointerEvents="none"
+                          />
+                        )}
                         <circle
                           cx={sx}
                           cy={sy}
@@ -359,7 +402,7 @@ export function GalaxyPage() {
                           strokeWidth={selectedId === system.id ? 2 : 1}
                           pointerEvents="none"
                         />
-                        {selectedId === system.id && (
+                        {(selectedId === system.id || zoom >= 2) && (
                           <text x={sx + 12} y={sy - 12} className="system-label">
                             {system.name}
                           </text>
@@ -384,6 +427,9 @@ export function GalaxyPage() {
                 </span>
                 <span>
                   <i className="legend-dot neutron" /> Neutronenstern
+                </span>
+                <span>
+                  <i className="legend-ring" /> Entdeckt
                 </span>
               </div>
             </section>
