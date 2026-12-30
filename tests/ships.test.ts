@@ -64,3 +64,57 @@ describe("personal ship service", () => {
     });
   });
 });
+
+
+describe("multi-ship and fleet management", () => {
+  it("migrates the starter ship and persists additional ships", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const starter = await service.get("player-a");
+    const created = await service.create("player-a", "courier", "Longhaul");
+    const overview = await service.overview("player-a");
+    expect(overview.ships.map((ship) => ship.id)).toEqual([starter.id, created.id]);
+    expect(created).toMatchObject({ name: "Longhaul", class: "courier", cargoCapacity: 32 });
+    expect(overview.modules.length).toBeGreaterThan(0);
+  });
+
+  it("creates fleets and moves a ship between fleets without duplicate membership", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const ship = await service.get("player-a");
+    const first = await service.createFleet("player-a", "Explorers");
+    const second = await service.createFleet("player-a", "Convoy");
+    await service.assign("player-a", first.id, ship.id);
+    await service.assign("player-a", second.id, ship.id);
+    const overview = await service.overview("player-a");
+    expect(overview.fleets.find((fleet) => fleet.id === first.id)?.shipIds).toEqual([]);
+    expect(overview.fleets.find((fleet) => fleet.id === second.id)?.shipIds).toEqual([ship.id]);
+    expect(overview.fleets.find((fleet) => fleet.id === second.id)?.leaderShipId).toBe(ship.id);
+  });
+
+  it("installs compatible modules and rejects incompatible modules", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const ship = await service.get("player-a");
+    const installed = await service.installModule("player-a", ship.id, "ion-drive");
+    expect(installed.modules.drive).toBe("ion-drive");
+    await expect(service.installModule("player-a", ship.id, "cargo-expander")).rejects.toMatchObject({
+      code: "MODULE_INCOMPATIBLE",
+    });
+    const removed = await service.removeModule("player-a", ship.id, "drive");
+    expect(removed.modules.drive).toBeNull();
+  });
+
+  it("rejects duplicate names and unknown fleet or ship assignments", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const ship = await service.get("player-a");
+    await service.create("player-a", "courier", "Longhaul");
+    await expect(service.create("player-a", "frigate", "longhaul")).rejects.toMatchObject({
+      code: "DUPLICATE_SHIP_NAME",
+    });
+    const fleet = await service.createFleet("player-a", "Convoy");
+    await expect(service.assign("player-a", fleet.id, "unknown-ship")).rejects.toMatchObject({
+      code: "SHIP_NOT_FOUND",
+    });
+    await expect(service.assign("player-a", "unknown-fleet", ship.id)).rejects.toMatchObject({
+      code: "FLEET_NOT_FOUND",
+    });
+  });
+});
