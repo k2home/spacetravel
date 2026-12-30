@@ -10,6 +10,7 @@ import {
 } from "../security.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import type { PersonalShipService } from "../ships/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -81,6 +82,7 @@ export function registerAccountRoutes(
   options: {
     secureCookies: boolean;
     galaxy?: GalaxyWorldService;
+    ships?: PersonalShipService;
     updateAgentUrl?: string;
     updateAgentToken?: string;
   },
@@ -493,6 +495,31 @@ export function registerAccountRoutes(
       const discovery = await options.galaxy!.getPublicDiscovery(systemId);
       send(response, 200, { discovery });
     });
+  }
+
+  if (options.ships) {
+    router.add(
+      "GET",
+      "/api/ships/personal",
+      async ({ response, principal }) => {
+        send(response, 200, { ship: await options.ships!.get(principal!.subject) });
+      },
+      [authenticated],
+    );
+    router.add(
+      "PATCH",
+      "/api/ships/personal/name",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ name: stringField(value.name, "name", 64) })),
+        );
+        send(context.response, 200, {
+          ship: await options.ships!.rename(context.principal!.subject, input.name),
+        });
+      },
+      [authenticated],
+    );
   }
 
   router.add(
