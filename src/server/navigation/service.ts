@@ -127,9 +127,9 @@ export class NavigationService {
       route = planRoute(context.graph, {
         startNodeId: context.currentNodeId,
         destinationNodeId: input.destinationNodeId,
-        waypointNodeIds: input.waypointNodeIds,
+        ...(input.waypointNodeIds ? { waypointNodeIds: input.waypointNodeIds } : {}),
         priority: input.priority,
-        speedFactor: input.speedFactor,
+        ...(input.speedFactor === undefined ? {} : { speedFactor: input.speedFactor }),
         ship: context.ship,
       });
     } catch (cause) {
