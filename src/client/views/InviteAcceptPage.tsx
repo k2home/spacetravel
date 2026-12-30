@@ -25,7 +25,7 @@ export function InviteAcceptPage() {
         password,
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Registrierung fehlgeschlagen.");
+      setError(cause instanceof Error ? cause.message : t("Registrierung fehlgeschlagen."));
     } finally {
       setBusy(false);
     }
