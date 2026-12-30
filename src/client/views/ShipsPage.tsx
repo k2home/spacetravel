@@ -91,14 +91,8 @@ export function ShipsPage() {
       <section className="personal-ship-panel" aria-labelledby="personal-ship-title">
         <div className="eyebrow">{t("PERSÖNLICHER SCHIFFSBESTAND")}</div>
         <h2 id="personal-ship-title">{t("Dein Schiff")}</h2>
-        {loading && !ship ? (
-          <p role="status">{t("Schiffsdaten werden geladen …")}</p>
-        ) : null}
-        {error ? (
-          <p className="personal-ship-error" role="alert">
-            {error.message}
-          </p>
-        ) : null}
+        {loading && !ship ? <p role="status">{t("Schiffsdaten werden geladen …")}</p> : null}
+        {error ? <p className="personal-ship-error" role="alert">{error.message}</p> : null}
         {ship ? (
           <>
             <div className="personal-ship-summary">
@@ -122,12 +116,7 @@ export function ShipsPage() {
                 ["Treibstoff", ship.fuel, ship.maxFuel],
               ] as const).map(([label, current, maximum]) => (
                 <div className="personal-ship-vital" key={label}>
-                  <div>
-                    <span>{t(label)}</span>
-                    <strong>
-                      {current} / {maximum}
-                    </strong>
-                  </div>
+                  <div><span>{t(label)}</span><strong>{current} / {maximum}</strong></div>
                   <progress value={current} max={maximum}>{current} / {maximum}</progress>
                 </div>
               ))}
@@ -150,16 +139,8 @@ export function ShipsPage() {
               {!csrfToken ? (
                 <small>{t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}</small>
               ) : null}
-              {feedback ? (
-                <p className="personal-ship-success" role="status">
-                  {feedback}
-                </p>
-              ) : null}
-              {saveError ? (
-                <p className="personal-ship-error" role="alert">
-                  {saveError}
-                </p>
-              ) : null}
+              {feedback ? <p className="personal-ship-success" role="status">{feedback}</p> : null}
+              {saveError ? <p className="personal-ship-error" role="alert">{saveError}</p> : null}
             </form>
             <small className="personal-ship-id">{ship.id}</small>
           </>
