@@ -321,6 +321,7 @@ export function GalaxyPage() {
                   discoveredIds={discoveredIds}
                   zoom={zoom}
                   pan={pan}
+                  onReady={setPixiReady}
                 />
 
                 <svg
