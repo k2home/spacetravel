@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
+import { SystemOrbitMap } from "../components/SystemOrbitMap.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 type SystemDetails = {
@@ -111,7 +112,19 @@ export function SystemPage() {
             </button>
           </nav>
           {tab === "overview" ? (
-            <div className="system-overview-grid">
+            <>
+              <section className="system-visual-section" aria-label={t("Grafische Systemübersicht")}>
+                <div className="eyebrow">{t("ORBITALE SYSTEMANSICHT")}</div>
+                <SystemOrbitMap
+                  starType={system.star.type}
+                  planets={system.planets}
+                  label={t("Schematische Systemansicht mit Zentralstern und Planetenorbits")}
+                  starLabel={t("Zentralstern")}
+                  orbitLabel={t("Orbit")}
+                />
+                <p>{t("Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.")}</p>
+              </section>
+              <div className="system-overview-grid">
               <article className="system-info-card">
                 <div className="eyebrow">{t("ZENTRALSTERN")}</div>
                 <h2>{t(system.star.type)}</h2>
@@ -135,7 +148,8 @@ export function SystemPage() {
                   {system.locations.length} {t("Orte")}
                 </p>
               </article>
-            </div>
+              </div>
+            </>
           ) : null}
           {tab === "planets" ? (
             <div className="system-detail-list">
