@@ -463,7 +463,7 @@ export function GalaxyPage() {
                     <span>Orte</span>
                   </div>
                   <div>
-                    <strong>{selected.localZ.toLocaleString("de-DE")}</strong>
+                    <strong>{selected.localZ.toLocaleString(language === "de" ? "de-DE" : "en-US")}</strong>
                     <span>Höhenlage</span>
                   </div>
                 </div>
