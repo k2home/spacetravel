@@ -30,19 +30,35 @@ npm run dev:client
 Vite läuft standardmäßig auf http://127.0.0.1:5173. Die Systemendpunkte /health,
 /ready und /time werden zum lokalen Backend auf Port 3000 weitergeleitet.
 
-## Routing
+## Routing und Kontozugang
 
-Einladungs- und Passwort-Reset-Mails verweisen auf die Hash-Routen `#/invite/accept` und `#/password/reset`. Diese Links funktionieren ohne serverseitigen HTML-Fallback und übergeben ihre Einmal-Tokens als Routen-Queryparameter.
+Einladungs- und Passwort-Reset-Mails verweisen auf die Hash-Routen `#/invite/accept` und
+`#/password/reset`. Ihre Einmal-Tokens werden als Queryparameter innerhalb des URL-Fragments
+übergeben und nicht in dauerhaften Browser-Speichern abgelegt.
+
+Der Client stellt Login inklusive optionalem TOTP-Code, Einladungsregistrierung,
+Passwortanforderung und Passwortzurücksetzung bereit. Die Kontoseite zeigt das öffentliche
+Profil und aktive Sitzungen; Administratoren können dort Einladungen mit den serverseitig
+zulässigen Rollen ausstellen. Alle Berechtigungen und Aktionen werden weiterhin serverseitig
+geprüft.
+
+Der Session-Cookie bleibt HttpOnly. Der vom Server bei Login/Registrierung ausgegebene
+CSRF-Token liegt ausschließlich im Arbeitsspeicher. Nach einem vollständigen Neuladen kann
+`GET /api/account/me` das Konto über das Cookie wiederherstellen, aber den CSRF-Token nicht
+erneut ausgeben. Schreibende Kontoaktionen bleiben deshalb deaktiviert, bis sich der Spieler
+erneut anmeldet. Der Client speichert den Token ausdrücklich nicht in localStorage oder
+sessionStorage.
 
 Die Client-Routen werden derzeit mit Hash-Routing verwaltet. Das ist eine bewusste
 Übergangslösung, solange der bestehende HTTP-Server keine statische Client-Auslieferung mit
 History-Fallback bereitstellt. Der Einstieg ist src/client/routing.tsx; die Shell und
-Ansichten liegen unter src/client/shell und src/client/views.
+Ansichten liegen unter src/client/shell und src/client/views. API-Transport und Authentifizierung
+liegen unter src/client/api und src/client/auth.
 
 ## Qualitätsprüfungen und Build
 
 - npm run typecheck prüft Client- und Server-TypeScript gemeinsam.
-- npm test prüft unter anderem die registrierten Client-Routen.
+- npm test prüft Client-Routen und den sicheren API-Transport.
 - npm run build baut zuerst den Server und danach den Browserclient.
 - npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
   gestartet.
