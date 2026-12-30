@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/k2home/spacetravel.git"
-BRANCH="phase-6/client-foundation"
+BRANCH="${SPACETRAVEL_BRANCH:-main}"
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel}"
 
 log() { printf '\n[SpaceTravel] %s\n' "$*"; }
