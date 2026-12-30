@@ -1,4 +1,4 @@
-name: Phase 6 formatting
+name: Phase 6 formatting - PixiJS final pass
 on:
   push:
     branches: [phase-6/client-foundation]
