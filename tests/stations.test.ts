@@ -23,7 +23,15 @@ integration("station domain", () => {
     await migrate(connection.db, { migrationsFolder: "migrations" });
     await raw`
       INSERT INTO world_sectors (x, y, z, seed, generator_version, state, generated_at)
-      VALUES (${coordinates.x}, ${coordinates.y}, ${coordinates.z}, ${"a".repeat(64)}, 1, '{}'::jsonb, now())
+      VALUES (
+        ${coordinates.x},
+        ${coordinates.y},
+        ${coordinates.z},
+        ${"a".repeat(64)},
+        1,
+        '{}'::jsonb,
+        now()
+      )
     `;
     await raw`
       INSERT INTO world_systems
@@ -63,12 +71,14 @@ integration("station domain", () => {
       services: ["repair", "storage", "trade"],
     });
     expect(await service.listInSystem(systemId)).toHaveLength(1);
-    await expect(service.create({
-      systemId,
-      name: "Wayfarer Exchange",
-      type: "orbital",
-      operatorType: "npc",
-    })).rejects.toMatchObject({ code: "STATION_EXISTS" });
+    await expect(
+      service.create({
+        systemId,
+        name: "Wayfarer Exchange",
+        type: "orbital",
+        operatorType: "npc",
+      }),
+    ).rejects.toMatchObject({ code: "STATION_EXISTS" });
   });
 
   it("does not expose services while a station is under construction", async () => {
@@ -88,17 +98,21 @@ integration("station domain", () => {
   it("validates station input before writing", async () => {
     if (!raw) throw new Error("Missing database");
     const service = new StationService(raw);
-    await expect(service.create({
-      systemId,
-      name: " ",
-      type: "orbital",
-      operatorType: "npc",
-    })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(service.create({
-      systemId,
-      name: "Invalid operator",
-      type: "orbital",
-      operatorType: "player",
-    })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(
+      service.create({
+        systemId,
+        name: " ",
+        type: "orbital",
+        operatorType: "npc",
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(
+      service.create({
+        systemId,
+        name: "Invalid operator",
+        type: "orbital",
+        operatorType: "player",
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 });

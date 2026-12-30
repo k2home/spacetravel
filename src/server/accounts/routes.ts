@@ -549,11 +549,13 @@ export function registerAccountRoutes(
 
   if (options.stations) {
     router.add("GET", "/api/world/systems/stations", async ({ request, response }) => {
-      const systemId = new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
+      const systemId =
+        new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
       send(response, 200, { stations: await options.stations!.listInSystem(systemId) });
     });
     router.add("GET", "/api/stations/detail", async ({ request, response }) => {
-      const id = new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
+      const id =
+        new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
       send(response, 200, { station: await options.stations!.get(id) });
     });
   }

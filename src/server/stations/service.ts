@@ -5,7 +5,13 @@ import { AppError } from "../errors.js";
 export type StationType = "orbital" | "planetary" | "outpost" | "shipyard";
 export type StationOperatorType = "npc" | "faction" | "player" | "crew";
 export type StationStatus = "operational" | "under_construction" | "disabled";
-export type StationServiceType = "trade" | "storage" | "repair" | "refuel" | "crafting" | "shipyard";
+export type StationServiceType =
+  | "trade"
+  | "storage"
+  | "repair"
+  | "refuel"
+  | "crafting"
+  | "shipyard";
 
 export interface CreateStationInput {
   readonly systemId: string;
@@ -43,11 +49,20 @@ interface StationRow {
 const stationTypes = new Set<StationType>(["orbital", "planetary", "outpost", "shipyard"]);
 const operatorTypes = new Set<StationOperatorType>(["npc", "faction", "player", "crew"]);
 const statuses = new Set<StationStatus>(["operational", "under_construction", "disabled"]);
-const serviceTypes = new Set<StationServiceType>(["trade", "storage", "repair", "refuel", "crafting", "shipyard"]);
+const serviceTypes = new Set<StationServiceType>([
+  "trade",
+  "storage",
+  "repair",
+  "refuel",
+  "crafting",
+  "shipyard",
+]);
 
 function requiredText(value: string, field: string, max: number): string {
   const normalized = value.trim();
-  if (!normalized || normalized.length > max) throw new AppError("Invalid " + field, 400, "VALIDATION_FAILED");
+  if (!normalized || normalized.length > max) {
+    throw new AppError("Invalid " + field, 400, "VALIDATION_FAILED");
+  }
   return normalized;
 }
 
@@ -61,10 +76,17 @@ export class StationService {
       throw new AppError("Invalid station type or operator", 400, "VALIDATION_FAILED");
     }
     const status = input.status ?? "operational";
-    if (!statuses.has(status)) throw new AppError("Invalid station status", 400, "VALIDATION_FAILED");
-    const operatorId = input.operatorType === "npc" ? null : requiredText(input.operatorId ?? "", "operatorId", 128);
+    if (!statuses.has(status)) {
+      throw new AppError("Invalid station status", 400, "VALIDATION_FAILED");
+    }
+    const operatorId =
+      input.operatorType === "npc"
+        ? null
+        : requiredText(input.operatorId ?? "", "operatorId", 128);
     const services = [...new Set(input.services ?? [])];
-    if (services.some((service) => !serviceTypes.has(service))) throw new AppError("Invalid station service", 400, "VALIDATION_FAILED");
+    if (services.some((service) => !serviceTypes.has(service))) {
+      throw new AppError("Invalid station service", 400, "VALIDATION_FAILED");
+    }
 
     const id = randomUUID();
     try {
@@ -73,7 +95,15 @@ export class StationService {
           INSERT INTO stations
             (id, system_id, name, station_type, operator_type, operator_id, status)
           VALUES
-            (${id}::uuid, ${systemId}, ${name}, ${input.type}, ${input.operatorType}, ${operatorId}, ${status})
+            (
+              ${id}::uuid,
+              ${systemId},
+              ${name},
+              ${input.type},
+              ${input.operatorType},
+              ${operatorId},
+              ${status}
+            )
         `;
         for (const service of services) {
           await tx`
@@ -83,9 +113,14 @@ export class StationService {
         }
       });
     } catch (error) {
-      const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
-      if (code === "23505") throw new AppError("Station name already exists in this system", 409, "STATION_EXISTS");
-      if (code === "23503") throw new AppError("System does not exist", 404, "SYSTEM_NOT_FOUND");
+      const code =
+        typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+      if (code === "23505") {
+        throw new AppError("Station name already exists in this system", 409, "STATION_EXISTS");
+      }
+      if (code === "23503") {
+        throw new AppError("System does not exist", 404, "SYSTEM_NOT_FOUND");
+      }
       throw error;
     }
     return id;
@@ -93,7 +128,9 @@ export class StationService {
 
   async get(idInput: string): Promise<StationView> {
     const id = requiredText(idInput, "stationId", 64);
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+    ) {
       throw new AppError("Invalid stationId", 400, "VALIDATION_FAILED");
     }
     const [row] = await this.sql<StationRow[]>`
@@ -129,7 +166,10 @@ export class StationService {
       operatorId: row.operator_id,
       status: row.status,
       services: services.map((service) => service.service_type),
-      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
+      createdAt:
+        row.created_at instanceof Date
+          ? row.created_at.toISOString()
+          : new Date(row.created_at).toISOString(),
     };
   }
 }
