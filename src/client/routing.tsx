@@ -1,6 +1,7 @@
 import { createHashRouter, type RouteObject } from "react-router-dom";
 import { AppShell } from "./shell/AppShell.js";
 import { AccountPage } from "./views/AccountPage.js";
+import { CodexPage } from "./views/CodexPage.js";
 import { DashboardPage } from "./views/DashboardPage.js";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.js";
 import { GalaxyPage } from "./views/GalaxyPage.js";
@@ -10,6 +11,8 @@ import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
+import { TasksPage } from "./views/TasksPage.js";
+import { TutorialPage } from "./views/TutorialPage.js";
 
 export const appRoutes: RouteObject[] = [
   {
@@ -74,6 +77,9 @@ export const appRoutes: RouteObject[] = [
       },
       { path: "account", element: <AccountPage /> },
       { path: "settings", element: <SettingsPage /> },
+      { path: "tutorial", element: <TutorialPage /> },
+      { path: "codex", element: <CodexPage /> },
+      { path: "tasks", element: <TasksPage /> },
     ],
   },
   { path: "/login", element: <LoginPage /> },
