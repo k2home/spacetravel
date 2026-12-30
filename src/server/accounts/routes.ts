@@ -109,6 +109,25 @@ export function registerAccountRoutes(
   const readBody = <T>(context: HttpContext, schema: JsonSchema<T>) =>
     readJsonBody(context.request, schema, 16_384);
 
+  router.add("GET", "/api/setup/status", async ({ response }) => {
+    const status = await service.getSetupStatus();
+    send(response, 200, status);
+  });
+
+  router.add("POST", "/api/setup/admin", async ({ request, response }) => {
+    const input = await readJsonBody(
+      request,
+      objectSchema((value) => ({
+        email: stringField(value.email, "email", 254),
+        playerName: stringField(value.playerName, "playerName", 64),
+        password: stringField(value.password, "password", 128),
+      })),
+      16_384,
+    );
+    const accountId = await service.bootstrapAdmin(input);
+    send(response, 201, { status: "admin_created", accountId });
+  }, [credentialRateLimit]);
+
   router.add(
     "POST",
     "/api/auth/register",
