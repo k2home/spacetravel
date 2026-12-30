@@ -554,22 +554,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 10. Inventar, Gegenstände und Ressourcen
 
-- [ ] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
-- [ ] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
+- [x] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
+- [x] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
 - [ ] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können.
 - [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen.
 - [ ] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
 - [ ] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
-- [ ] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
-- [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen.
+- [x] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
+- [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen. **Überarbeiten:** Spieler- und Schiffsinventare vorhanden; Stations- und weitere Lager fehlen.
 - **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
 - [ ] Ressourcenarten und Abbauprodukte definieren.
-- [ ] Inventaroperationen serverseitig validieren.
+- [x] Inventaroperationen serverseitig validieren.
 - [ ] Einlagern, Auslagern, Verschieben und Aufteilen von Stapeln implementieren.
 - [ ] Kapazitäts- und Überlaufregeln implementieren.
-- [ ] Inventaränderungen transaktionssicher speichern.
+- [x] Inventaränderungen transaktionssicher speichern.
 - [ ] Gegenstandsverbrauch und -erzeugung auditierbar machen.
-- [ ] Schutz vor Duplikation, Race Conditions und verlorenen Gegenständen implementieren.
+- [x] Schutz vor Duplikation, Race Conditions und verlorenen Gegenständen implementieren.
 
 **Vorher verstehen:** Abschnitte 5, 9, 11, 12 und 13.
 
@@ -869,7 +869,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bestimmte einfache Moduländerungen sind auch während einer Reise möglich, sofern Ausrüstung und aktuelle Situation dies erlauben.
 ### 16.6 Inventar, Gegenstände und Lager
 
-- [ ] Inventar- und Lageroberflächen erstellen.
+- [ ] Inventar- und Lageroberflächen erstellen. **Überarbeiten:** Anzeige, Filter, Verschieben und Teilen vorhanden; Drag-and-drop, Mehrfachauswahl und weitere Lager fehlen.
 ### 16.7 Märkte, Handel und Wirtschaft
 
 - [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Inventar spielbar angebunden:** Persönliches Inventar und Schiffslager sind über die API und die Inventaransicht nutzbar (Anzeigen, Filtern, Verschieben, Teilen). Vorläufige Kapazitäten stehen zentral in `src/server/inventory/storage.ts`. Gegenstandsquellen, weitere Lagerarten, Drag-and-drop und Standortprüfung bleiben offen.
 - **2026-12-30 – Stationsmärkte (Verkaufsangebote):** Stationsgebundene Shops, Waren-Escrow, atomare Käufe mit doppelter Geldbuchung, Inventarzustellung, Stornierung und Konkurrenzschutz ergänzt. Buy Offers, Gebühren, Marktoberflächen und dynamische Preisbildung bleiben offen.
 - **2026-12-30 – Ressourcenkatalog korrigiert:** Migration 0007 war nicht im Migrationsjournal registriert und wurde übersprungen; JSON-Attribute von Gegenständen, Stapeln und Extraktionsprofilen wurden doppelt kodiert gespeichert. Beides ist behoben. Ein Test prüft nun, dass jede SQL-Migration im Journal steht.
 - **2026-12-30 – Ressourcen-Katalogfundament:** Versionierte Ressourcendefinitionen mit stabilen IDs, Verknüpfung zu Gegenstandsdefinitionen, regionalen Tags, geeigneten Himmelskörpertypen und Extraktionsprofilen ergänzt. Konkrete Ressourcenverteilungen, Abbauprozesse, Erschöpfung und Regeneration bleiben offen.

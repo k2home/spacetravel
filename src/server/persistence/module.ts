@@ -1,6 +1,7 @@
 import type { ModuleContext, ServerModule } from "../modules.js";
 import { createPersistenceConnection } from "./client.js";
 import { InventoryService } from "../inventory/service.js";
+import { PlayerStorageService } from "../inventory/storage.js";
 import { ResourceCatalogService } from "../resources/catalog.js";
 import { StationService } from "../stations/service.js";
 import { MoneyService } from "../economy/service.js";
@@ -35,7 +36,9 @@ export function createPersistenceModule(
       context.provide("persistence.db", connection.db);
       context.provide("persistence.client", connection.client);
       context.provide("persistence.playerStates", new PlayerStateRepository(connection));
-      context.provide("inventory.service", new InventoryService(connection.client));
+      const inventory = new InventoryService(connection.client);
+      context.provide("inventory.service", inventory);
+      context.provide("inventory.storage", new PlayerStorageService(connection.client, inventory));
       context.provide("resources.catalog", new ResourceCatalogService(connection.client));
       context.provide("stations.service", new StationService(connection.client));
       context.provide("money.service", new MoneyService(connection.client));

@@ -11,6 +11,8 @@ import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
+import type { InventoryService } from "../inventory/service.js";
+import type { PlayerStorageService } from "../inventory/storage.js";
 import type { StationService } from "../stations/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
@@ -41,6 +43,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         galaxy,
         ships,
         stations,
+        inventory: context.resolve<InventoryService>("inventory.service"),
+        storage: context.resolve<PlayerStorageService>("inventory.storage"),
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),
         ...(config.updateAgentToken ? { updateAgentToken: config.updateAgentToken } : {}),
       });
