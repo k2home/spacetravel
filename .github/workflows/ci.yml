@@ -72,12 +72,6 @@ jobs:
         run: bash scripts/test-ubuntu-install.sh
       - name: Apply database migrations
         run: npm run db:migrate
-      - name: Inspect ship package formatting
-        run: |
-          for file in src/client/preferences/PreferencesProvider.tsx src/client/views/ShipsPage.tsx src/server/accounts/routes.ts src/server/ships/service.ts tests/ships.test.ts; do
-            echo "--- $file ---"
-            npx prettier "$file"
-          done
       - name: Run quality checks
         run: npm run check
       - name: Run persistence diagnostics
