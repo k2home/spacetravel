@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { apiRequest } from "../api/http.js";
+import { ApiError, apiRequest } from "../api/http.js";
+import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { MiningPanel } from "./MiningPanel.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -9,7 +10,7 @@ import {
   type ShipDesignId,
 } from "../components/ShipSchematic.js";
 import { ShipUpgradeDeckPreview } from "../components/ShipUpgradeDeckPreview.js";
-import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type ShipClass = ShipDesignId;
 type ShipSlot = "drive" | "reactor" | "utility" | "cargo";
@@ -67,11 +68,20 @@ const shipTypes: Array<{ variant: ShipDesignId; name: string; description: strin
     description: "Verstärkte Silhouette für Begleitschutz und längere Einsätze.",
   },
 ];
+type Shipyard = {
+  balanceMinorUnits: string;
+  currency: { name: string; fractionDigits: number };
+  shipPrices: Record<"scout" | "courier" | "frigate", number>;
+  dockedShipIds: string[];
+  storedModules: Record<string, string[]>;
+};
 const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo"];
 
 export function ShipsPage() {
   const t = useTranslation();
   const { csrfToken } = useAuth();
+  const { language } = usePreferences();
+  const shipyard = useApiResource<Shipyard>("/api/shipyard");
   const { data, loading, error, reload } = useApiResource<Overview>("/api/ships");
   const ships = data?.ships ?? [];
   const fleets = data?.fleets ?? [];
@@ -84,6 +94,10 @@ export function ShipsPage() {
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [newShipName, setNewShipName] = useState("");
+  const [newShipClass, setNewShipClass] = useState<keyof Shipyard["shipPrices"]>("scout");
+  // Kept after an unanswered request so that a manual retry cannot buy something twice.
+  const [pending, setPending] = useState<{ fingerprint: string; key: string } | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const selectedShip = ships.find((ship) => ship.id === selectedShipId) ?? null;
@@ -114,12 +128,22 @@ export function ShipsPage() {
     setFeedback(null);
     setActionError(null);
     try {
-      await apiRequest(path, { method, csrfToken, body });
+      const fingerprint = JSON.stringify([path, body]);
+      const key = pending?.fingerprint === fingerprint ? pending.key : createIdempotencyKey();
+      const purchase = path.startsWith("/api/shipyard/");
+      if (purchase) setPending({ fingerprint, key });
+      await apiRequest(path, {
+        method,
+        csrfToken,
+        body: purchase ? { ...body, idempotencyKey: key } : body,
+      });
+      setPending(null);
       setFeedback(t("Änderung wurde gespeichert."));
-      setSelectedModuleId(null);
-      await reload();
+      if (!path.startsWith("/api/shipyard/modules")) setSelectedModuleId(null);
+      await Promise.all([reload(), shipyard.reload()]);
       return true;
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500) setPending(null);
       setActionError(
         cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
       );
@@ -135,11 +159,31 @@ export function ShipsPage() {
     if (await perform("/api/fleets", "POST", { name: fleetName })) setFleetName("");
   }
 
+  async function buyShip(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const deliveryShipId = shipyard.data?.dockedShipIds[0];
+    if (!deliveryShipId) return;
+    const body = { deliveryShipId, shipClass: newShipClass, name: newShipName };
+    if (await perform("/api/shipyard/ships", "POST", body)) setNewShipName("");
+  }
+
+  const credits = (amount: number) => amount.toLocaleString(language) + " Credits";
+  const balance = shipyard.data
+    ? Number(shipyard.data.balanceMinorUnits) / 10 ** shipyard.data.currency.fractionDigits
+    : 0;
+  const docked = selectedShip
+    ? (shipyard.data?.dockedShipIds.includes(selectedShip.id) ?? false)
+    : false;
   const selectedModule = modules.find((module) => module.id === selectedModuleId) ?? null;
   const replacedModule =
     selectedModule && selectedShip
       ? (modules.find((module) => module.id === selectedShip.modules[selectedModule.slot]) ?? null)
       : null;
+  const moduleReady =
+    selectedModule && selectedShip
+      ? selectedModule.cost === 0 ||
+        (shipyard.data?.storedModules[selectedShip.id]?.includes(selectedModule.id) ?? false)
+      : false;
   const comparisonStats = selectedModule
     ? [
         ...new Set([
@@ -243,6 +287,55 @@ export function ShipsPage() {
                   <p className="ships-empty">{t("Noch keine Schiffe vorhanden.")}</p>
                 ) : null}
               </div>
+              {shipyard.data ? (
+                <form className="ship-create-form" onSubmit={(event) => void buyShip(event)}>
+                  <h3>{t("Neues Schiff kaufen")}</h3>
+                  <p>
+                    {t("Guthaben")}: {credits(balance)}
+                  </p>
+                  <label>
+                    {t("Schiffsklasse")}
+                    <select
+                      value={newShipClass}
+                      onChange={(event) =>
+                        setNewShipClass(event.target.value as keyof Shipyard["shipPrices"])
+                      }
+                    >
+                      {shipTypes.map((type) => (
+                        <option key={type.variant} value={type.variant}>
+                          {t(type.name)} ({credits(shipyard.data!.shipPrices[type.variant])})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Schiffsname")}
+                    <input
+                      value={newShipName}
+                      onChange={(event) => setNewShipName(event.target.value)}
+                      minLength={2}
+                      maxLength={32}
+                      required
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={
+                      !csrfToken ||
+                      saving ||
+                      shipyard.data.dockedShipIds.length === 0 ||
+                      balance < shipyard.data.shipPrices[newShipClass]
+                    }
+                  >
+                    {t("Schiff kaufen")}
+                  </button>
+                  {shipyard.data.dockedShipIds.length === 0 ? (
+                    <p>
+                      {t("Zum Kaufen muss eines deiner Schiffe an einer Handelsstation liegen.")}
+                    </p>
+                  ) : null}
+                </form>
+              ) : null}
             </>
           ) : (
             <>
@@ -497,10 +590,19 @@ export function ShipsPage() {
                                     : "Fracht",
                             )}
                           </span>
-                          <strong>{installed?.name ?? t("Freier Modulplatz")}</strong>
+                          <strong>{installed ? t(installed.name) : t("Freier Modulplatz")}</strong>
                           <small>{installed ? t("Belegt") : t("Frei")}</small>
                           {installed ? (
-                            <button type="button" disabled>
+                            <button
+                              type="button"
+                              disabled={!csrfToken || saving}
+                              onClick={() =>
+                                void perform("/api/ships/modules", "DELETE", {
+                                  shipId: selectedShip.id,
+                                  slot,
+                                })
+                              }
+                            >
                               {t("Ausbauen")}
                             </button>
                           ) : null}
@@ -526,8 +628,8 @@ export function ShipsPage() {
                           {compatible ? "✓" : "×"}
                         </span>
                         <span>
-                          <strong>{module.name}</strong>
-                          <small>{module.description}</small>
+                          <strong>{t(module.name)}</strong>
+                          <small>{t(module.description)}</small>
                           <small>
                             {t("Kompatibel")}:{" "}
                             {module.compatibleClasses
@@ -543,15 +645,15 @@ export function ShipsPage() {
                               .join(", ")}
                           </small>
                         </span>
-                        <b>{module.cost} cr</b>
+                        <b>{module.cost ? credits(module.cost) : t("Kostenlos")}</b>
                       </button>
                     );
                   })}
                 </div>
                 {selectedModule ? (
                   <div className="ship-module-confirm">
-                    <h3>{selectedModule.name}</h3>
-                    <p>{selectedModule.description}</p>
+                    <h3>{t(selectedModule.name)}</h3>
+                    <p>{t(selectedModule.description)}</p>
                     <p>
                       {t("Slot")}:{" "}
                       {t(
@@ -563,16 +665,11 @@ export function ShipsPage() {
                               ? "Utility"
                               : "Fracht",
                       )}{" "}
-                      · {t("Richtwert")}: {selectedModule.cost} cr
+                      · {t("Preis")}: {credits(selectedModule.cost)}
                     </p>
                     <p>
                       {t(
-                        "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.",
-                      )}
-                    </p>
-                    <p>
-                      {t(
-                        "Bis zur Anbindung der Wirtschaft lässt sich nur kostenlose Grundausstattung einbauen.",
+                        "Gekaufte und ausgebaute Module liegen im Frachtraum des Schiffs. Grundausstattung ist kostenlos und wird nicht eingelagert.",
                       )}
                     </p>
                     <p>
@@ -597,7 +694,7 @@ export function ShipsPage() {
                       disabled={
                         !csrfToken ||
                         saving ||
-                        selectedModule.cost > 0 ||
+                        !moduleReady ||
                         replacedModule?.id === selectedModule.id ||
                         !selectedModule.compatibleClasses.includes(selectedShip.class)
                       }
@@ -610,6 +707,23 @@ export function ShipsPage() {
                     >
                       {saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}
                     </button>
+                    {selectedModule.cost > 0 ? (
+                      <button
+                        type="button"
+                        disabled={!csrfToken || saving || !docked || balance < selectedModule.cost}
+                        onClick={() =>
+                          void perform("/api/shipyard/modules", "POST", {
+                            shipId: selectedShip.id,
+                            moduleId: selectedModule.id,
+                          })
+                        }
+                      >
+                        {t("Kaufen")} ({credits(selectedModule.cost)})
+                      </button>
+                    ) : null}
+                    {selectedModule.cost > 0 && !docked ? (
+                      <p>{t("Zum Kaufen muss dieses Schiff an einer Handelsstation liegen.")}</p>
+                    ) : null}
                     <button
                       type="button"
                       className="secondary-button"

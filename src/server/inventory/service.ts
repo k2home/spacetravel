@@ -573,6 +573,42 @@ export class InventoryService {
     });
   }
 
+  /** Removes one unit of an item inside the caller's transaction; false if there is none. */
+  async takeOne(
+    tx: TransactionSql,
+    input: {
+      readonly containerId: string;
+      readonly actor: InventoryActor;
+      readonly itemId: string;
+      readonly operationKey: string;
+      readonly eventType: string;
+      readonly metadata: Record<string, unknown>;
+    },
+  ): Promise<boolean> {
+    const { containerId, actor, itemId, operationKey, eventType } = input;
+    await this.authorize(tx, containerId, actor, "withdraw", true);
+    const [stack] = await tx`SELECT id, quantity FROM inventory_stacks
+      WHERE container_id=${containerId} AND item_id=${itemId}
+      ORDER BY quantity, created_at, id LIMIT 1 FOR UPDATE`;
+    if (!stack) return false;
+    await this.claimOperation(tx, operationKey, eventType, actor, { containerId, itemId });
+    if (Number(stack.quantity) === 1) await tx`DELETE FROM inventory_stacks WHERE id=${stack.id}`;
+    else
+      await tx`UPDATE inventory_stacks SET quantity=quantity-1, updated_at=now() WHERE id=${stack.id}`;
+    await this.touch(tx, containerId);
+    await this.recordEvent(
+      tx,
+      operationKey,
+      eventType,
+      containerId,
+      actor,
+      itemId,
+      1,
+      input.metadata,
+    );
+    return true;
+  }
+
   private async claimOperation(
     tx: TransactionSql,
     key: string,

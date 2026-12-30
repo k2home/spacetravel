@@ -193,6 +193,21 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  "Neues Schiff kaufen": "Buy a new ship",
+  "Schiff kaufen": "Buy ship",
+  "Zum Kaufen muss eines deiner Schiffe an einer Handelsstation liegen.":
+    "One of your ships must be docked at a trading station to buy.",
+  "Zum Kaufen muss dieses Schiff an einer Handelsstation liegen.":
+    "This ship must be docked at a trading station to buy.",
+  Kostenlos: "Free",
+  Preis: "Price",
+  "Gekaufte und ausgebaute Module liegen im Frachtraum des Schiffs. Grundausstattung ist kostenlos und wird nicht eingelagert.":
+    "Purchased and removed modules are kept in the ship's hold. Basic equipment is free and is not stored.",
+  Ionenantrieb: "Ion drive",
+  Fusionsantrieb: "Fusion drive",
+  Kompaktreaktor: "Compact reactor",
+  Schildverstärker: "Shield booster",
+  Frachtraumerweiterung: "Cargo expander",
   "Station zahlt je Einheit": "Station pays per unit",
   "Die Station kauft diese Ware nicht an.": "The station does not buy this item.",
   "Ware wurde verkauft.": "Goods sold.",
@@ -323,11 +338,6 @@ const englishOverrides: Record<string, string> = {
   energy: "Energy",
   shield: "Shields",
   cargo: "Cargo capacity",
-  Richtwert: "Reference cost",
-  "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.":
-    "Costs are indicative only and are not charged until the economy service is connected.",
-  "Bis zur Anbindung der Wirtschaft lässt sich nur kostenlose Grundausstattung einbauen.":
-    "Until the economy is connected, only free basic equipment can be installed.",
   Schiffe: "Ships",
   Flotten: "Fleets",
   Schiffsverwaltung: "Ship management",
@@ -879,6 +889,23 @@ const englishOverrides: Record<string, string> = {
   "Jüngste Ereignisse": "Recent events",
 };
 const germanOverrides: Record<string, string> = {
+  "Ion drive": "Ionenantrieb",
+  "Fusion drive": "Fusionsantrieb",
+  "Compact reactor": "Kompaktreaktor",
+  "Shield booster": "Schildverstärker",
+  "Cargo expander": "Frachtraumerweiterung",
+  "Mining laser": "Bergbaulaser",
+  "Gas collector": "Gassammler",
+  "Efficient standard propulsion.": "Sparsamer Standardantrieb.",
+  "High-output propulsion with greater fuel demand.":
+    "Starker Antrieb mit höherem Treibstoffbedarf.",
+  "Reliable energy generation.": "Zuverlässige Energieversorgung.",
+  "Additional shield capacity.": "Zusätzliche Schildkapazität.",
+  "Additional cargo capacity.": "Zusätzlicher Frachtraum.",
+  "Extracts ore, ice and crystals. Basic equipment.":
+    "Baut Erz, Eis und Kristalle ab. Grundausstattung.",
+  "Extracts gases from gas giants and oceans. Basic equipment.":
+    "Sammelt Gase von Gasriesen und Ozeanplaneten. Grundausstattung.",
   active: "Aktiv",
   suspended: "Gesperrt",
   disabled: "Deaktiviert",

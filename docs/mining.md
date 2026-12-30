@@ -33,13 +33,13 @@ nicht verloren.
 | `GET /api/mining` | Je Schiff laufender oder letzter Abbau und Vorkommen im aktuellen System |
 | `POST /api/mining/start` | Abbau mit `shipId`, `planetId`, `resourceId`, `idempotencyKey` starten |
 | `POST /api/mining/stop` | Ertrag gutschreiben und Abbau beenden |
-| `PUT /api/ships/modules` | Kostenlose Grundausstattung einbauen |
+| `PUT /api/ships/modules` | Abbaumodul einbauen, siehe [Werft](shipyard.md) |
 
 ## Vorläufige Annahmen
 
 Häufigkeiten, Bestände, Abbauraten und 72 Stunden bis zur vollen Regeneration sind Annahmen, bis
-Abschnitt 23 der Roadmap sie festlegt. Bergbaulaser und Gassammler sind kostenlos, bis Module
-gekauft oder hergestellt werden können. Beide belegen den Utility-Platz und schließen sich aus.
+Abschnitt 23 der Roadmap sie festlegt. Bergbaulaser und Gassammler sind kostenlose
+Grundausstattung. Beide belegen den Utility-Platz und schließen sich aus.
 
 ## Noch nicht enthalten
 
