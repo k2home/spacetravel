@@ -115,7 +115,7 @@ export function GalaxyPage() {
         (value) => !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000,
       )
     ) {
-      setError("{t("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein.")}");
+      setError(t("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein."));
       return;
     }
     await loadSector(coords);
