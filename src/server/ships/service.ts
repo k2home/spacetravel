@@ -221,8 +221,18 @@ export class PersonalShipService {
     const ships = Array.isArray(raw) ? raw.filter(isShip).map(normalizeShip) : [];
     if (ships.length === 0 && isShip(legacy)) ships.push(normalizeShip(legacy));
     if (ships.length === 0) ships.push(createShip(playerId, 0, "scout", "Pioneer"));
+    const validShipIds = new Set(ships.map((ship) => ship.id));
     const fleets = Array.isArray(current?.state.fleets)
-      ? current!.state.fleets.filter(isFleet)
+      ? current!.state.fleets.filter(isFleet).map((fleet) => {
+          const shipIds = fleet.shipIds.filter((id) => validShipIds.has(id));
+          const leaderShipId =
+            shipIds
+              .map((id) => ships.find((ship) => ship.id === id))
+              .filter((ship): ship is ManagedShip => ship !== undefined)
+              .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]?.id ??
+            null;
+          return { ...fleet, shipIds, leaderShipId };
+        })
       : [];
     return { current, ships, fleets };
   }
@@ -256,17 +266,25 @@ export class PersonalShipService {
   }
 
   async get(playerId: string): Promise<PersonalShip> {
-    const { current, ships, fleets } = await this.read(playerId);
-    const primary = ships[0];
-    if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
-    if (!current || !Array.isArray(current.state.ships) || !Array.isArray(current.state.fleets)) {
-      await this.states.save(
-        playerId,
-        { ...(current?.state ?? {}), personalShip: primary, ships, fleets },
-        current?.version ?? 0,
-      );
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const { current, ships, fleets } = await this.read(playerId);
+      const primary = ships[0];
+      if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
+      if (current && Array.isArray(current.state.ships) && Array.isArray(current.state.fleets))
+        return primary;
+      try {
+        await this.states.save(
+          playerId,
+          { ...(current?.state ?? {}), personalShip: primary, ships, fleets },
+          current?.version ?? 0,
+        );
+        return primary;
+      } catch (error) {
+        if (!(error instanceof AppError) || error.code !== "PERSISTENCE_CONFLICT" || attempt === 4)
+          throw error;
+      }
     }
-    return primary;
+    throw new AppError("Ship state changed concurrently; please retry", 409, "PERSISTENCE_CONFLICT");
   }
 
   async overview(
@@ -379,17 +397,19 @@ export class PersonalShipService {
   }
 
   async unassign(playerId: string, fleetId: string, shipId: string): Promise<Fleet> {
-    return this.mutate(playerId, (_ships, fleets) => {
+    return this.mutate(playerId, (ships, fleets) => {
       const index = fleets.findIndex((entry) => entry.id === fleetId);
       if (index < 0) throw new AppError("Fleet not found", 404, "FLEET_NOT_FOUND");
       const fleet = fleets[index];
       if (!fleet) throw new AppError("Fleet not found", 404, "FLEET_NOT_FOUND");
       const shipIds = fleet.shipIds.filter((id) => id !== shipId);
-      const updated: Fleet = {
-        ...fleet,
-        shipIds,
-        leaderShipId: fleet.leaderShipId === shipId ? (shipIds[0] ?? null) : fleet.leaderShipId,
-      };
+      const leaderShipId =
+        shipIds
+          .map((id) => ships.find((ship) => ship.id === id))
+          .filter((ship): ship is ManagedShip => ship !== undefined)
+          .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]?.id ??
+        null;
+      const updated: Fleet = { ...fleet, shipIds, leaderShipId };
       fleets[index] = updated;
       return updated;
     });
