@@ -630,7 +630,24 @@ const englishOverrides: Record<string, string> = {
   Reaktor: "Reactor",
   Fracht: "Cargo",
   Utility: "Utility",
-};
+  "Schiffsname wurde gespeichert.": "Ship name saved.",
+  "Schiffsname konnte nicht gespeichert werden.": "Could not save ship name.",
+  "PERSÖNLICHER SCHIFFSBESTAND": "PERSONAL SHIP INVENTORY",
+  "Dein Schiff": "Your ship",
+  "Schiffsdaten werden geladen …": "Loading ship data …",
+  "Schiffsklasse": "Ship class",
+  Einsatzbereit: "Operational",
+  Frachtraum: "Cargo hold",
+  Schiffsname: "Ship name",
+  "Namen speichern": "Save name",
+  "Bitte erneut anmelden, um Änderungen sicher zu speichern.":
+    "Please sign in again to save changes securely.",
+  "Die folgenden Vektorgrafiken sind Designreferenzen für weitere Schiffsklassen. Das persönliche Startschiff oben wird bereits serverseitig verwaltet.":
+    "The following vector graphics are design references for additional ship classes. Your personal starter ship above is already managed by the server.",
+  "Das Startschiff und sein Name sind persistent und serverautoritativ. Reparaturen, Ausrüstung, weitere Schiffe und Flottenaktionen werden in den folgenden Arbeitspaketen ergänzt.":
+    "Your starter ship and its name are persistent and server-authoritative. Repairs, equipment, additional ships and fleet actions will be added in subsequent work packages.",
+  "Deine Entdeckungen werden mit deinem serverseitigen Konto-Fortschritt abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.":
+    "Your discoveries are synchronized with your server-side account progress. You can check off other personal goals yourself.",
 const germanOverrides: Record<string, string> = {
   active: "Aktiv",
   suspended: "Gesperrt",
