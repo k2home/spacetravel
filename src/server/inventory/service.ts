@@ -116,11 +116,13 @@ export class InventoryService {
     safeInteger(input.unitVolumeCm3, "Unit volume");
     await this.sql.begin(async (tx) => {
       const serialized = JSON.stringify(input.attributes ?? {});
-      if (serialized === undefined || !input.attributes || Array.isArray(input.attributes) || typeof input.attributes !== "object" && input.attributes !== undefined) {
+      if (serialized === undefined || (input.attributes !== undefined && (input.attributes === null || Array.isArray(input.attributes) || typeof input.attributes !== "object"))) {
         throw new AppError("Item attributes must be a JSON object", 400, "VALIDATION_FAILED");
       }
-      const existing = await tx`SELECT 1 FROM item_definitions WHERE item_id=${id} AND version=${input.version}`;
-      if (existing.length) throw new AppError("Item definition versions are immutable", 409, "ITEM_VERSION_EXISTS");
+      const existing = await tx`SELECT COALESCE(MAX(version), 0) AS latest FROM item_definitions WHERE item_id=${id}`;
+      if (input.version <= Number(existing[0]?.latest ?? 0)) {
+        throw new AppError("Item definition versions must increase monotonically", 409, "ITEM_VERSION_EXISTS");
+      }
       await tx`UPDATE item_definitions SET active = false WHERE item_id = ${id} AND active = true`;
       await tx`INSERT INTO item_definitions(item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3, attributes, active)
         VALUES(${id}, ${input.version}, ${name}, ${input.category}, ${input.stackLimit},
