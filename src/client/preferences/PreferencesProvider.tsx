@@ -626,6 +626,14 @@ export function translateMessage(language: Language, key: string): string {
   if (translated) return translated;
   return language === "en" ? (englishOverrides[key] ?? key) : (germanOverrides[key] ?? key);
 }
+export function hasTranslation(language: Language, key: string): boolean {
+  const dictionary = messages[language] as Readonly<Record<string, string>>;
+  const overrides = language === "en" ? englishOverrides : germanOverrides;
+  return (
+    Object.prototype.hasOwnProperty.call(dictionary, key) ||
+    Object.prototype.hasOwnProperty.call(overrides, key)
+  );
+}
 export function useTranslation() {
   const { language } = usePreferences();
   return useCallback((key: string) => translateMessage(language, key), [language]);
