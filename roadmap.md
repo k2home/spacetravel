@@ -1162,7 +1162,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
 - [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
 - [ ] **Überarbeiten:** Aufnahmen, Austritte, Ausschlüsse, Leitungswechsel, Ränge und Mitteilungen stehen im Entscheidungsprotokoll; weitere Entscheidungen folgen mit den jeweiligen Funktionen.
-- [ ] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
+- [x] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
 - [ ] Start gemeinsamer Crew-Expeditionen und Flotteneinsätze anhand individueller Berechtigungen autorisieren.
 - [ ] Teilnahme an gemeinsamen Crew-Einsätzen anhand von Rolle und Verfügbarkeit automatisch berücksichtigen und zugleich einen freiwilligen offenen Beitritt ermöglichen.
 - [ ] Zusammenstellung der Schiffe und Besatzungen für gemeinsame Einsätze anhand individueller Berechtigungen autorisieren.
@@ -1194,7 +1194,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Gesondertes Meldesystem für interne Crew-Konflikte oder Missbrauch.
 - Nicht vorgesehen: Besonderes Verfahren zur vorübergehenden Sperrung von Crew-Leitungsrechten; es gelten die regulären Nachfolgeregeln.
 - [x] Freiwilligen Crew-Austritt durch eine einfache Bestätigung auslösen und Crew-Zugriffe danach sofort entziehen.
-- [ ] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen; private Handelsgeschäfte und persönliche Aufträge unverändert fortführen.
+- [ ] **Überarbeiten:** Aufgaben eines Mitglieds enden mit dem Austritt; Crew-Aufträge folgen, sobald es sie gibt. Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen; private Handelsgeschäfte und persönliche Aufträge unverändert fortführen.
 - [ ] Persönliche Vermögenswerte an Crew-Standorten beim Austritt/Ausschluss automatisch und sicher in persönliche Lager übertragen.
 - [x] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen, ohne verpflichtende vorherige Anhörung.
 - [x] Ausgeschlossene Mitglieder stets über den konkreten Ausschlussgrund informieren.
@@ -1209,9 +1209,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
 - [x] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
 - [x] Freiwillige Abgabe der Leitungsposition nur zusammen mit einer Nachfolgebestimmung zulassen.
-- [ ] Zeitlich begrenzte Stellvertretungen mit erweiterten, konfigurierbaren Leitungsrechten unterstützen.
+- [x] Zeitlich begrenzte Stellvertretungen mit erweiterten, konfigurierbaren Leitungsrechten unterstützen.
 - [ ] **Überarbeiten:** Bei dauerhaft deaktiviertem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. Eine Regel für gelöschte Konten fehlt noch, da es keine Kontolöschung gibt.
-- [ ] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
+- [x] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
 - [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
 - [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
@@ -1238,11 +1238,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Kategorien für Crew-Mitteilungen.
 - Nicht vorgesehen: Zielgruppenauswahl für offizielle Crew-Mitteilungen; sie richten sich an die gesamte Crew.
 - Nicht vorgesehen: Nachträgliches Bearbeiten oder Zurückziehen veröffentlichter offizieller Crew-Mitteilungen.
-- [ ] Gemeinsamen, für alle Crew-Mitglieder sichtbaren Kalender bereitstellen.
-- [ ] Automatisch erkannte Crew-Termine und manuell erstellte Termine im Crew-Kalender unterstützen.
-- [ ] Erstellen und Bearbeiten von Crew-Kalenderterminen anhand individueller Berechtigungen autorisieren.
-- [ ] Freiwillige Zu- und Absagen der Mitglieder je Crew-Termin erfassen und anzeigen.
-- [ ] Betroffene Crew-Mitglieder automatisch an gemeinsame Termine erinnern.
+- [x] Gemeinsamen, für alle Crew-Mitglieder sichtbaren Kalender bereitstellen.
+- [x] Automatisch erkannte Crew-Termine und manuell erstellte Termine im Crew-Kalender unterstützen.
+- [x] Erstellen und Bearbeiten von Crew-Kalenderterminen anhand individueller Berechtigungen autorisieren.
+- [x] Freiwillige Zu- und Absagen der Mitglieder je Crew-Termin erfassen und anzeigen.
+- [x] Betroffene Crew-Mitglieder automatisch an gemeinsame Termine erinnern.
 - [x] Private Nachrichten implementieren.
 - [x] Freundesliste und Online-Status unterstützen.
 - [x] Nachrichten serverseitig autorisieren und nur flüchtig für die notwendige Zustellung bzw. kurze Chat-Anzeige vorhalten; keine dauerhafte Nachrichtenpersistenz.
@@ -1251,7 +1251,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Kurze technische Aufbewahrungsdauer und administrative Zuständigkeit für den globalen Chat dokumentieren.
 - [ ] **Überarbeiten:** Nachrichten erscheinen sofort über WebSocket, mit Wiederverbindung und Rückfall auf regelmäßige Abrufe. Ein sichtbarer Zustellstatus fehlt noch.
 - [x] Nachrichteninhalte sicher rendern und XSS verhindern.
-- [ ] **Überarbeiten:** Freundschaftsanfragen, Zusagen und neue private Nachrichten sowie Einladung, Aufnahme, Ausschluss, Leitungswechsel und Auflösung einer Crew erzeugen Benachrichtigungen; Crew-Termine folgen mit dem Kalender.
+- [x] Freundschaftsanfragen, Zusagen und neue private Nachrichten sowie Einladung, Aufnahme, Ausschluss, Leitungswechsel und Auflösung einer Crew erzeugen Benachrichtigungen, ebenso Crew-Termine, Aufgaben, Abstimmungen und Stellvertretungen.
 - [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
 - [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
 - [ ] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Planung für Crews:** Crews haben einen gemeinsamen Kalender mit Zu- und Absagen und Erinnerungen; Bauten und Herstellung erscheinen dort automatisch. Aufgaben für andere gelten erst nach deren Zustimmung. Abstimmungen kennen wählbare Wahlberechtigte und drei Mehrheitsregeln, ihr Ergebnis ist eine Empfehlung. Die Leitung kann Rechte auf Zeit verleihen, ausgenommen Auszahlungen. Fristen und Obergrenzen sind vorläufig.
 - **2026-12-30 – Herstellung in Basen:** Ein neues Fabrikmodul stellt Waren aus dem Lager der Basis her, auch ohne Schiff vor Ort. Betriebskosten richten sich nach der Dauer. Bei Crew-Basen zahlt die Kasse, und das Recht für den Betrieb entscheidet. Module lassen sich abreißen, ihr Material ist verloren. Kosten und Zeiten sind vorläufig; Automatisierung und Produktionsketten bleiben offen.
 - **2026-12-30 – Basen für Crews:** Berechtigte Mitglieder beanspruchen Planeten für die Crew, bauen Basen und steuern den Betrieb. Gebühr, Bau und laufende Kosten trägt die Crew-Kasse. Die Lager der Basen sind zusätzliche, standortgebundene Crew-Lager. Bei der Auflösung werden Planeten, Basen und Bestände verkauft und die Planeten wieder frei. Der Verkaufswert ist vorläufig. Abriss von Modulen und gemeinsame Schiffe bleiben offen.
 - **2026-12-30 – Planeten und Basen:** Spieler beanspruchen freie Planeten mit einer hergestellten Besitzbake und einer Gebühr. Bis zum Abschluss ist der Planet nur reserviert, danach gehört er dauerhaft genau einem Besitzer. Auf Bauplätzen am Boden und im Orbit entstehen Basen mit Lager- und Fördermodulen, die auch offline arbeiten. Betriebskosten fallen nur bei Förderung an; ohne Geld ruht die Anlage, ohne dass Besitz verloren geht. Alle Werte sind vorläufig. Monde, Crew-Basen, Herstellung, Handel und Verteidigung bleiben offen.

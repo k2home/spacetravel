@@ -116,7 +116,7 @@ const emblems: Record<string, string> = {
   compass: "🧭",
 };
 
-function useLabels() {
+export function useCrewLabels() {
   const t = useTranslation();
   const rights: Record<string, string> = {
     members: t("Aufnahmen entscheiden"),
@@ -130,6 +130,8 @@ function useLabels() {
     storage_log: t("Lagerbewegungen einsehen"),
     bases_build: t("Planeten beanspruchen und Basen bauen"),
     bases_operate: t("Betrieb der Basen steuern"),
+    calendar: t("Termine planen"),
+    polls: t("Abstimmungen starten"),
     description: t("Beschreibung ändern"),
     announce: t("Mitteilungen veröffentlichen"),
     pin: t("Nachrichten anheften"),
@@ -158,6 +160,13 @@ function useLabels() {
     "base.produced": t("Herstellung in einer Basis begonnen"),
     "base.started": t("Förderung fortgesetzt"),
     "base.stopped": t("Förderung angehalten"),
+    "event.created": t("Termin geplant"),
+    "event.removed": t("Termin abgesagt"),
+    "poll.opened": t("Abstimmung gestartet"),
+    "poll.decided": t("Abstimmung entschieden"),
+    "poll.undecided": t("Abstimmung ohne Entscheidung"),
+    "deputy.appointed": t("Vorübergehende Stellvertretung eingesetzt"),
+    "deputy.dismissed": t("Vorübergehende Stellvertretung beendet"),
     announcement: t("Mitteilung"),
   };
   return { rights, events };
@@ -642,7 +651,7 @@ function PositionEditor({
   run: Run;
 }) {
   const t = useTranslation();
-  const labels = useLabels();
+  const labels = useCrewLabels();
   const { fractionDigits } = data.currency;
   const [name, setName] = useState(position?.name ?? "");
   const [rights, setRights] = useState<string[]>(position?.rights ?? []);
@@ -764,7 +773,7 @@ function CrewView({
   run: Run;
 }) {
   const t = useTranslation();
-  const labels = useLabels();
+  const labels = useCrewLabels();
   const { language } = usePreferences();
   const [leaving, setLeaving] = useState(false);
   const self = crew.members.find((entry) => entry.id === selfId);
@@ -1074,6 +1083,12 @@ export function CrewPage() {
         <h1>{t("Crew")}</h1>
         <p>
           <Link to="/social">{t("Chat und Freunde")}</Link>
+          {data?.crew ? (
+            <>
+              {" · "}
+              <Link to="/crew/plan">{t("Aufgaben, Termine und Abstimmungen")}</Link>
+            </>
+          ) : null}
         </p>
       </header>
       <div className="crew-feedback">
