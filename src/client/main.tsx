@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider.js";
+import { PreferencesProvider } from "./preferences/PreferencesProvider.js";
 import { createAppRouter } from "./routing.js";
 import "./styles.css";
 
