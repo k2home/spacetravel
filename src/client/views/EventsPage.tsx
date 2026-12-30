@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
@@ -55,9 +56,11 @@ export function EventsPage() {
       {error ? (
         <div className="events-state events-error" role="alert">
           <p>{error.message}</p>
-          <button type="button" className="secondary-button" onClick={() => void reload()}>
-            {t("Erneut versuchen")}
-          </button>
+          {isRetryableApiError(error) ? (
+            <button type="button" className="secondary-button" onClick={() => void reload()}>
+              {t("Erneut versuchen")}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {!loading && !error && events.length === 0 ? (
