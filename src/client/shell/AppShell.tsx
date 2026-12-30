@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
@@ -13,8 +13,28 @@ const navigation = [
   { to: "/stations", label: "nav.stations", icon: "⌖" },
 ];
 export function AppShell() {
-  const { account, status, error } = useAuth();
+  const { account, status, error, refreshAccount } = useAuth();
+  const location = useLocation();
   const t = useTranslation();
+  if (status === "checking") {
+    return <main className="content" id="main-content"><p role="status">{t("shell.checking")}</p></main>;
+  }
+  if (status === "error") {
+    return (
+      <main className="content" id="main-content">
+        <section className="section-placeholder" aria-labelledby="session-error-title">
+          <h1 id="session-error-title">{t("shell.sessionUnavailable")}</h1>
+          <p role="alert">{error ?? t("shell.sessionRetry")}</p>
+          <button className="primary-button" type="button" onClick={() => void refreshAccount()}>
+            {t("shell.retry")}
+          </button>
+        </section>
+      </main>
+    );
+  }
+  if (!account) {
+    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
+  }
   const connection =
     status === "checking"
       ? t("shell.checking")
