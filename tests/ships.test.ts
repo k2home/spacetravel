@@ -119,6 +119,9 @@ describe("multi-ship and fleet management", () => {
     await expect(service.renameShip("player-a", created.id, "Pioneer")).rejects.toMatchObject({
       code: "DUPLICATE_SHIP_NAME",
     });
+    await expect(service.rename("player-a", "Cargo Runner")).rejects.toMatchObject({
+      code: "DUPLICATE_SHIP_NAME",
+    });
   });
 
   it("creates fleets and moves a ship between fleets without duplicate membership", async () => {
