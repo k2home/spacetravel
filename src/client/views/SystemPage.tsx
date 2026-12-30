@@ -40,7 +40,10 @@ export function SystemPage() {
       ) : null}
       {error ? (
         <div className="system-state system-error" role="alert">
-          {error}
+          <p>{error}</p>
+          <button type="button" className="secondary-button" onClick={() => void reload()}>
+            {t("Erneut versuchen")}
+          </button>
         </div>
       ) : null}
       {system ? (

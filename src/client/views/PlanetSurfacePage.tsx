@@ -60,7 +60,10 @@ export function PlanetSurfacePage() {
       ) : null}
       {error ? (
         <div className="surface-state surface-error" role="alert">
-          {error}
+          <p>{error}</p>
+          <button type="button" className="secondary-button" onClick={() => void reload()}>
+            {t("Erneut versuchen")}
+          </button>
         </div>
       ) : null}
       {surface ? (
