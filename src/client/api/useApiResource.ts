@@ -19,6 +19,7 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
   const [error, setError] = useState<Error | null>(null);
   const generation = useRef(0);
   const activeRequest = useRef<AbortController | null>(null);
+  const previousPath = useRef(path);
 
   const reload = useCallback(async () => {
     const requestPath = path;
@@ -59,6 +60,11 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
   }, [path]);
 
   useEffect(() => {
+    if (previousPath.current !== path) {
+      previousPath.current = path;
+      setData(null);
+      setError(null);
+    }
     void reload();
     const refreshWhenOnline = () => {
       if (document.visibilityState === "visible") void reload();
