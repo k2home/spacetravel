@@ -153,7 +153,7 @@ export class InventoryService {
       await tx`UPDATE item_definitions SET active = false WHERE item_id = ${id} AND active = true`;
       await tx`INSERT INTO item_definitions(item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3, attributes, active)
         VALUES(${id}, ${input.version}, ${name}, ${input.category}, ${input.stackLimit},
-          ${String(input.unitWeightGrams)}, ${String(input.unitVolumeCm3)}, ${serialized}::jsonb, true)`;
+          ${String(input.unitWeightGrams)}, ${String(input.unitVolumeCm3)}, ${serialized}::text::jsonb, true)`;
     });
   }
 
@@ -414,7 +414,7 @@ export class InventoryService {
       const id = randomUUID();
       await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
       await tx`INSERT INTO inventory_stacks(id, container_id, item_id, definition_version, quantity, attributes)
-        VALUES(${id}, ${containerId}, ${stack.item_id}, ${stack.definition_version}, ${quantity}, ${JSON.stringify(stack.attributes)}::jsonb)`;
+        VALUES(${id}, ${containerId}, ${stack.item_id}, ${stack.definition_version}, ${quantity}, ${JSON.stringify(stack.attributes)}::text::jsonb)`;
       await this.touch(tx, containerId);
       await this.recordEvent(
         tx,
@@ -569,7 +569,7 @@ export class InventoryService {
   ): Promise<void> {
     await tx`INSERT INTO inventory_events(event_key, operation_key, container_id, actor_type, actor_id, event_type, item_id, quantity, metadata)
       VALUES(${operationKey + ":" + suffix}, ${operationKey}, ${containerId}, ${actor.type}, ${actor.id},
-        ${eventType}, ${itemId}, ${quantity}, ${JSON.stringify(metadata)}::jsonb)`;
+        ${eventType}, ${itemId}, ${quantity}, ${JSON.stringify(metadata)}::text::jsonb)`;
   }
 
   private async authorize(
@@ -627,7 +627,7 @@ export class InventoryService {
     let remaining = quantity;
     const matches = await tx`SELECT id, quantity FROM inventory_stacks
       WHERE container_id=${containerId} AND item_id=${definition.item_id}
-        AND definition_version=${definition.version} AND attributes=${JSON.stringify(attributes)}::jsonb
+        AND definition_version=${definition.version} AND attributes=${JSON.stringify(attributes)}::text::jsonb
       ORDER BY created_at, id FOR UPDATE`;
     for (const match of matches) {
       if (remaining === 0) break;
@@ -640,7 +640,7 @@ export class InventoryService {
     while (remaining > 0) {
       const amount = Math.min(remaining, definition.stack_limit);
       await tx`INSERT INTO inventory_stacks(id, container_id, item_id, definition_version, quantity, attributes)
-        VALUES(${randomUUID()}, ${containerId}, ${definition.item_id}, ${definition.version}, ${amount}, ${JSON.stringify(attributes)}::jsonb)`;
+        VALUES(${randomUUID()}, ${containerId}, ${definition.item_id}, ${definition.version}, ${amount}, ${JSON.stringify(attributes)}::text::jsonb)`;
       remaining -= amount;
     }
   }

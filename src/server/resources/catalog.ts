@@ -111,14 +111,18 @@ export class ResourceCatalogService {
       const [latest] = await tx`SELECT COALESCE(MAX(version), 0) AS version
         FROM resource_definitions WHERE resource_id = ${id}`;
       if (input.version <= Number(latest?.version ?? 0)) {
-        throw new AppError("Resource versions must increase monotonically", 409, "RESOURCE_VERSION_EXISTS");
+        throw new AppError(
+          "Resource versions must increase monotonically",
+          409,
+          "RESOURCE_VERSION_EXISTS",
+        );
       }
       await tx`UPDATE resource_definitions SET active = false
         WHERE resource_id = ${id} AND active = true`;
       await tx`INSERT INTO resource_definitions
         (resource_id, version, item_id, item_version, resource_family, region_tags, body_types, extraction_profile, active)
         VALUES (${id}, ${input.version}, ${itemId}, ${input.itemVersion}, ${family},
-          ${regionTags}, ${bodyTypes}, ${serialized}::jsonb, true)`;
+          ${regionTags}, ${bodyTypes}, ${serialized}::text::jsonb, true)`;
     });
   }
 
@@ -127,11 +131,12 @@ export class ResourceCatalogService {
     if (version !== undefined && (!Number.isSafeInteger(version) || version < 1)) {
       throw new AppError("Invalid resource version", 400, "VALIDATION_FAILED");
     }
-    const rows = version === undefined
-      ? await this.sql<ResourceRow[]>`SELECT resource_id, version, item_id, item_version,
+    const rows =
+      version === undefined
+        ? await this.sql<ResourceRow[]>`SELECT resource_id, version, item_id, item_version,
           resource_family, region_tags, body_types, extraction_profile, active
           FROM resource_definitions WHERE resource_id = ${id} AND active = true`
-      : await this.sql<ResourceRow[]>`SELECT resource_id, version, item_id, item_version,
+        : await this.sql<ResourceRow[]>`SELECT resource_id, version, item_id, item_version,
           resource_family, region_tags, body_types, extraction_profile, active
           FROM resource_definitions WHERE resource_id = ${id} AND version = ${version}`;
     if (!rows[0]) throw new AppError("Resource definition not found", 404, "RESOURCE_NOT_FOUND");
