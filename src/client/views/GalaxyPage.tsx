@@ -53,6 +53,11 @@ const regionNames: Record<string, string> = {
 export function GalaxyPage() {
   const { account, csrfToken } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const initialCoordinates = useRef({
+    x: readGalaxyCoordinate(searchParams, "x"),
+    y: readGalaxyCoordinate(searchParams, "y"),
+    z: readGalaxyCoordinate(searchParams, "z"),
+  });
   const initialZoom = Number(searchParams.get("zoom"));
   const initialPan = { x: Number(searchParams.get("panX")), y: Number(searchParams.get("panY")) };
   const validPan = Object.values(initialPan).every(
@@ -140,13 +145,9 @@ export function GalaxyPage() {
     }
   }, []);
   useEffect(() => {
-    void loadSector({
-      x: readGalaxyCoordinate(searchParams, "x"),
-      y: readGalaxyCoordinate(searchParams, "y"),
-      z: readGalaxyCoordinate(searchParams, "z"),
-    });
+    void loadSector(initialCoordinates.current);
     setRestoredView(true);
-  }, [loadSector, searchParams]);
+  }, [loadSector]);
   useEffect(() => {
     if (!restoredView) return;
     const next = new URLSearchParams();
