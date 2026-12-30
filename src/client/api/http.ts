@@ -63,3 +63,10 @@ export async function apiRequest<T>(
   }
   return payload as T;
 }
+
+
+/** Only transient transport/server failures should offer an immediate retry. */
+export function isRetryableApiError(error: Error): boolean {
+  if (!(error instanceof ApiError)) return false;
+  return error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500;
+}
