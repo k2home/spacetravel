@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
 
@@ -10,7 +10,7 @@ function date(value: string) {
   );
 }
 export function AccountPage() {
-  const { account, csrfToken, signOut, refreshAccount } = useAuth();
+  const { account, status, csrfToken, signOut, refreshAccount } = useAuth();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
