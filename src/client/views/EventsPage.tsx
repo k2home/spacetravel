@@ -106,6 +106,12 @@ export function EventsPage() {
               <Link className="text-link" to="/galaxy">
                 {t("Sternenkarte öffnen")}
               </Link>
+              <Link
+                className="text-link"
+                to={`/system?x=${event.sector.x}&y=${event.sector.y}&z=${event.sector.z}&systemId=${event.systemId}`}
+              >
+                {t("Systemansicht öffnen")}
+              </Link>
             </div>
           </article>
         ))}
