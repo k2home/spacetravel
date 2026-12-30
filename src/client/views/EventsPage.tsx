@@ -95,7 +95,15 @@ export function EventsPage() {
                 {event.sector.x} / {event.sector.y} / {event.sector.z} · {t("Entdecker")}:{" "}
                 {event.discovererName ?? t("Unbekannt")}
               </p>
-              <Link className="text-link" to="/galaxy">
+              <Link
+                className="text-link"
+                to={`/galaxy?${new URLSearchParams({
+                  x: String(event.sector.x),
+                  y: String(event.sector.y),
+                  z: String(event.sector.z),
+                  systemId: event.systemId,
+                }).toString()}`}
+              >
                 {t("Sternenkarte öffnen")}
               </Link>
               <Link
