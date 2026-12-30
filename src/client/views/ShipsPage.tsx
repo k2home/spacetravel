@@ -143,6 +143,13 @@ export function ShipsPage() {
   }
 
   const selectedModule = modules.find((module) => module.id === selectedModuleId) ?? null;
+  const replacedModule =
+    selectedModule && selectedShip
+      ? (modules.find((module) => module.id === selectedShip.modules[selectedModule.slot]) ?? null)
+      : null;
+  const comparisonStats = selectedModule
+    ? [...new Set([...Object.keys(replacedModule?.stats ?? {}), ...Object.keys(selectedModule.stats)])]
+    : [];
 
   return (
     <section className="ships-page">
@@ -599,6 +606,17 @@ export function ShipsPage() {
                         ? t("Kompatibel")
                         : t("Nicht kompatibel")}
                     </p>
+                    <div className="ship-module-stats">
+                      <h4>{t("Wertevergleich")}</h4>
+                      {comparisonStats.map((stat) => (
+                        <div key={stat}>
+                          <span>{t(stat)}</span>
+                          <strong>
+                            {replacedModule?.stats[stat] ?? 0} → {selectedModule.stats[stat] ?? 0}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
                     <button
                       type="button"
                       disabled={
