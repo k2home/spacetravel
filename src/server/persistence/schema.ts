@@ -238,6 +238,32 @@ export const itemDefinitions = pgTable(
   (table) => [primaryKey({ columns: [table.itemId, table.version] })],
 );
 
+export const resourceDefinitions = pgTable(
+  "resource_definitions",
+  {
+    resourceId: text("resource_id").notNull(),
+    version: integer("version").notNull(),
+    itemId: text("item_id").notNull(),
+    itemVersion: integer("item_version").notNull(),
+    resourceFamily: text("resource_family").notNull(),
+    regionTags: text("region_tags").array().notNull().default([]),
+    bodyTypes: text("body_types").array().notNull().default([]),
+    extractionProfile: jsonb("extraction_profile")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.version] }),
+    foreignKey({
+      columns: [table.itemId, table.itemVersion],
+      foreignColumns: [itemDefinitions.itemId, itemDefinitions.version],
+    }),
+  ],
+);
+
 export const inventoryContainers = pgTable("inventory_containers", {
   id: uuid("id").primaryKey(),
   ownerType: text("owner_type").notNull(),
@@ -419,6 +445,7 @@ export const schema = {
   passwordResetTokens,
   accountRecoveryCodes,
   itemDefinitions,
+  resourceDefinitions,
   inventoryContainers,
   inventoryAccess,
   inventoryStacks,
