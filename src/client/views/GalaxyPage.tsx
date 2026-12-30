@@ -9,10 +9,13 @@ import {
 } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, apiRequest, isRetryableApiError } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
 import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { PixiStarField } from "../components/PixiStarField.js";
+import { ShipLocations, TravelMapLayer, TravelPanel } from "./TravelPanel.js";
+import { mapPoint, type SystemLocation, type TravelState } from "./travelModel.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
@@ -125,6 +128,22 @@ export function GalaxyPage() {
       ),
     [recentEvents, selectedId, sector],
   );
+  const travel = useApiResource<TravelState>(account ? "/api/navigation" : null);
+  const { data: travelState, reload: reloadTravel } = travel;
+  useEffect(() => {
+    if (!travelState) return;
+    const arrivals = travelState.ships.flatMap((ship) =>
+      ship.trip ? [Date.parse(ship.trip.arrivesAt)] : [],
+    );
+    if (arrivals.length === 0) return;
+    const wait = Math.min(...arrivals) - Date.parse(travelState.serverTime);
+    // Browsers limit timers to 2^31 ms; a long journey simply refreshes in between.
+    const timer = window.setTimeout(
+      () => void reloadTravel(),
+      Math.min(Math.max(wait, 0) + 500, 3_600_000),
+    );
+    return () => window.clearTimeout(timer);
+  }, [travelState, reloadTravel]);
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
     const requestId = ++sectorRequest.current;
     const sameSector =
@@ -281,6 +300,17 @@ export function GalaxyPage() {
     } finally {
       setDiscovering(false);
     }
+  }
+  function showOnMap(location: SystemLocation) {
+    const { x: sectorX, y: sectorY, z: sectorZ } = location.sector;
+    setX(String(sectorX));
+    setY(String(sectorY));
+    setZ(String(sectorZ));
+    void loadSector(location.sector);
+    const point = mapPoint(location, location.sector);
+    setSelectedId(location.systemId);
+    document.querySelector(".galaxy-heading")?.scrollIntoView({ block: "start" });
+    setPan({ x: (400 - point.x) * zoom, y: (300 - point.y) * zoom });
   }
   function pointerDown(event: ReactPointerEvent<SVGSVGElement>) {
     drag.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
@@ -550,6 +580,9 @@ export function GalaxyPage() {
                         </g>
                       );
                     })}
+                    {travelState ? (
+                      <TravelMapLayer travel={travelState} viewed={sector.coordinates} />
+                    ) : null}
                   </g>
                 </svg>
               </div>
@@ -645,6 +678,14 @@ export function GalaxyPage() {
                 >
                   {t("Systemansicht öffnen")}
                 </Link>
+                {travelState ? (
+                  <TravelPanel
+                    key={selected.id}
+                    travel={travelState}
+                    destination={{ sector: sector.coordinates, systemId: selected.id }}
+                    onChanged={reloadTravel}
+                  />
+                ) : null}
                 {selectedEvents.length > 0 ? (
                   <section className="system-recent-events" aria-label={t("Jüngste Ereignisse")}>
                     <h3>{t("Jüngste Ereignisse")}</h3>
@@ -719,6 +760,14 @@ export function GalaxyPage() {
           </div>
         )
       )}
+      {travel.error ? (
+        <p className="form-error" role="alert">
+          {travel.error.message}
+        </p>
+      ) : null}
+      {travelState ? (
+        <ShipLocations travel={travelState} onShow={showOnMap} onChanged={reloadTravel} />
+      ) : null}
     </div>
   );
 }

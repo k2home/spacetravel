@@ -64,6 +64,13 @@
       "when": 1798560008000,
       "tag": "0008_station_market",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798560009000,
+      "tag": "0009_ship_travel",
+      "breakpoints": true
     }
   ]
 }
