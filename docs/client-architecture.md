@@ -67,6 +67,9 @@ liegen unter src/client/api und src/client/auth.
 - npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
   gestartet.
 
+Die Ereignisübersicht konsumiert das öffentliche Ereignisjournal und zeigt aktuell
+Systementdeckungen mit Systemname, Sektorkoordinaten, Zeit und Entdecker an. Die Sternenkarte
+markiert diese Entdeckungen direkt an den betroffenen Systempositionen.
 Die optionale Einführung deckt die neun beschlossenen Themenbereiche ab und kann jederzeit
 übersprungen oder erneut geöffnet werden. Das Nachschlagewerk stellt dieselben Grundlagen
 dauerhaft bereit. Die persönliche Aufgabenliste enthält empfohlene Einstiegsschritte; ihr
