@@ -1649,7 +1649,6 @@ button:disabled {
   text-align: right;
 }
 
-
 .personal-ship-panel {
   display: grid;
   gap: 14px;
@@ -1729,7 +1728,7 @@ button:disabled {
   cursor: pointer;
 }
 .personal-ship-rename button:disabled {
-  opacity: .5;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 .personal-ship-rename small,
