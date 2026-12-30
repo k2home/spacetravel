@@ -141,10 +141,7 @@ export function ShipsPage() {
                 </div>
               ))}
             </div>
-            <form
-              className="personal-ship-rename"
-              onSubmit={(event) => void renameShip(event)}
-            >
+            <form className="personal-ship-rename" onSubmit={(event) => void renameShip(event)}>
               <label htmlFor="personal-ship-name">{t("Schiffsname")}</label>
               <div>
                 <input
