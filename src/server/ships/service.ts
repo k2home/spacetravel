@@ -324,9 +324,7 @@ export class PersonalShipService {
       const alreadyNormalized =
         Array.isArray(storedShips) &&
         storedShips.length === ships.length &&
-        storedShips.every(
-          (ship, index) => isManagedShip(ship) && ship.id === ships[index]?.id,
-        ) &&
+        storedShips.every((ship, index) => isManagedShip(ship) && ship.id === ships[index]?.id) &&
         Array.isArray(storedFleets) &&
         storedFleets.length === fleets.length &&
         storedFleets.every(
