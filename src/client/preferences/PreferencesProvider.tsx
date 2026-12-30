@@ -588,9 +588,6 @@ const englishOverrides: Record<string, string> = {
   Planeten: "Planets",
   "Orte und Besonderheiten": "Locations and features",
   "Noch keine öffentliche Entdeckung registriert.": "No public discovery has been recorded yet.",
-  "Entdeckung wird bestätigt …": "Confirming discovery …",
-  "Bereits entdeckt": "Already discovered",
-  "System entdecken": "Discover system",
   "Anmelden, um zu entdecken": "Sign in to discover",
   Erstentdeckung: "First discovery",
   "von ": "by ",
@@ -635,9 +632,6 @@ const englishOverrides: Record<string, string> = {
   SYSTEMDATEN: "SYSTEM DATA",
   "System-ID": "System ID",
   "Lokale Koordinaten": "Local coordinates",
-  "Keine Planeten in diesem System generiert.": "No planets were generated in this system.",
-  "Keine besonderen Orte in diesem System generiert.":
-    "No special locations were generated in this system.",
   "Systemansicht öffnen": "Open system view",
 
   Ereignisübersicht: "Event overview",
@@ -698,8 +692,8 @@ const englishOverrides: Record<string, string> = {
     "Sectors and star systems are generated procedurally and reproducibly from the generator version and seed.",
   "Die Sternenkarte zeigt die Systempositionen; die Detailansicht enthält Stern, Planeten und generierte Orte.":
     "The star map shows system positions; the detail view contains the star, planets and generated locations.",
-  "Entdeckungen werden serverseitig registriert. Reiseplanung und Reisebeginn werden in einem späteren Navigationsarbeitspaket ergänzt.":
-    "Discoveries are registered on the server. Route planning and travel launch will be added in a later navigation work package.",
+  "Schicke ein Schiff in ein System und scanne es dort. Ein Tiefenscanner findet auch Anomalien und Rohstoffvorkommen; Funde und Daten bringen Belohnungen.":
+    "Send a ship to a system and scan it there. A deep scanner also finds anomalies and resource deposits; finds and data bring rewards.",
   "Ressourcenabbau und Crafting": "Resource extraction and crafting",
   "Rohstoffe bilden die Grundlage für Herstellung, Reparatur und Ausbau.":
     "Raw materials are the basis for manufacturing, repairs and upgrades.",
@@ -867,8 +861,6 @@ const englishOverrides: Record<string, string> = {
   "Generator v": "Generator v",
   "Leuchtkraft ": "Luminosity ",
   "Orbit ": "Orbit ",
-  "Bitte erneut anmelden, um eine Entdeckung zu registrieren.":
-    "Sign in again to register a discovery.",
   "PLANETARE ERKUNDUNG": "PLANETARY EXPLORATION",
   "Planetenparameter fehlen.": "Planet parameters are missing.",
   "Planetenoberfläche konnte nicht geladen werden.": "Could not load planetary surface.",
@@ -1062,10 +1054,50 @@ const englishOverrides: Record<string, string> = {
   Railgun: "Railgun",
   attack: "Attack",
   disable: "Disable chance",
+  Erkundung: "Exploration",
+  Bekannt: "Known",
+  "Vollständig erkundet": "Fully explored",
+  Unerforscht: "Unexplored",
+  "Erkundungsdaten werden geladen …": "Loading exploration data \u2026",
+  Tiefenscan: "Deep scan",
+  "Einfacher Scan": "Basic scan",
+  "Tiefenscan starten": "Start deep scan",
+  "System scannen": "Scan system",
+  "Zum Scannen und Untersuchen muss eines deiner Schiffe hier sein.":
+    "One of your ships must be here to scan and investigate.",
+  "Gefundene Orte": "Places found",
+  Fund: "Found",
+  Untersucht: "Investigated",
+  Untersuchen: "Investigate",
+  "Unklare Signale": "Unclear signals",
+  "Ein Tiefenscanner aus Werft oder Werkstatt zeigt, was dahintersteckt.":
+    "A deep scanner from a shipyard or workshop reveals what is behind them.",
+  Rohstoffvorkommen: "Resource deposits",
+  "Zum Logbuch": "Open logbook",
+  "Erkundungsdaten verkauft.": "Exploration data sold.",
+  LOGBUCH: "LOGBOOK",
+  Logbuch: "Logbook",
+  "Hier stehen die Systeme, die du gescannt hast. Stationen kaufen die Daten, solange sie neu für sie sind.":
+    "These are the systems you have scanned. Stations buy the data as long as it is new to them.",
+  "Logbuch wird geladen …": "Loading logbook \u2026",
+  "Zum Verkaufen muss eines deiner Schiffe an einer Station liegen.":
+    "One of your ships must be docked at a station to sell.",
+  "Du hast noch kein System gescannt.": "You have not scanned a system yet.",
+  "Untersuchte Orte": "Places investigated",
+  "Wert der Daten": "Value of the data",
+  "Daten verkaufen": "Sell data",
+  Verkauft: "Sold",
+  "Dieses System ist noch nicht erkundet.": "This system has not been explored yet.",
+  Tiefenscanner: "Deep scanner",
+  "Unbekanntes Artefakt": "Unknown artifact",
+  "Gescannte Systeme ansehen und Daten verkaufen.": "View scanned systems and sell data.",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };
 const germanOverrides: Record<string, string> = {
+  "Deep scanner": "Tiefenscanner",
+  "Reveals deposits and anomalies when scanning a system.":
+    "Zeigt beim Scannen eines Systems Vorkommen und Anomalien.",
   "Pulse laser": "Impulslaser",
   "Light all-round weapon.": "Leichte Waffe für alle Zwecke.",
   "Ion cannon": "Ionenkanone",

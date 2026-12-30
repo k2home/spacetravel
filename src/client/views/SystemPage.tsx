@@ -4,6 +4,8 @@ import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { SystemOrbitMap } from "../components/SystemOrbitMap.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { DiscoveryNote, useDiscovery } from "./DiscoveryNote.js";
+import { ExplorationPanel } from "./ExplorationPanel.js";
 
 type SystemDetails = {
   id: string;
@@ -12,6 +14,7 @@ type SystemDetails = {
   localY: number;
   localZ: number;
   star: { type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron"; luminosity: number };
+  charted: boolean;
   planets: Array<{
     id: string;
     type: "rocky" | "gas-giant" | "ice" | "ocean";
@@ -41,6 +44,7 @@ export function SystemPage() {
   } = useApiResource<{ system: SystemDetails }>(requestPath);
   const system = data?.system ?? null;
   const error = resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
+  const discovery = useDiscovery(system?.id ?? null);
   const [tab, setTab] = useState<SystemTab>("overview");
 
   return (
@@ -70,6 +74,7 @@ export function SystemPage() {
                 {t("Sektor ")}
                 {x} / {y} / {z}
               </p>
+              <DiscoveryNote discovery={discovery.data?.discovery ?? null} />
             </div>
             <Link
               className="text-link"
@@ -89,6 +94,14 @@ export function SystemPage() {
               {t("Zur Sternenkarte")}
             </Link>
           </header>
+          <ExplorationPanel
+            key={system.id}
+            sector={{ x, y, z }}
+            systemId={system.id}
+            onScanned={async () => {
+              await Promise.all([reload(), discovery.reload()]);
+            }}
+          />
           <nav className="system-tabs" aria-label={t("Systembereiche")}>
             <button
               type="button"
@@ -153,10 +166,10 @@ export function SystemPage() {
                     {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
                   </p>
                   <p>
-                    {system.planets.length} {t("Planeten")}
+                    {system.charted ? system.planets.length : "?"} {t("Planeten")}
                   </p>
                   <p>
-                    {system.locations.length} {t("Orte")}
+                    {system.charted ? system.locations.length : "?"} {t("Orte")}
                   </p>
                 </article>
               </div>
@@ -165,7 +178,7 @@ export function SystemPage() {
           {tab === "planets" ? (
             <div className="system-detail-list">
               {system.planets.length === 0 ? (
-                <p className="system-state">{t("Keine Planeten in diesem System generiert.")}</p>
+                <p className="system-state">{t("Dieses System ist noch nicht erkundet.")}</p>
               ) : (
                 system.planets.map((planet) => (
                   <article className="system-info-card" key={planet.id}>
@@ -189,9 +202,7 @@ export function SystemPage() {
           {tab === "locations" ? (
             <div className="system-detail-list">
               {system.locations.length === 0 ? (
-                <p className="system-state">
-                  {t("Keine besonderen Orte in diesem System generiert.")}
-                </p>
+                <p className="system-state">{t("Dieses System ist noch nicht erkundet.")}</p>
               ) : (
                 system.locations.map((location) => (
                   <article className="system-info-card" key={location.id}>

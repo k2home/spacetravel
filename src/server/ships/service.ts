@@ -115,6 +115,15 @@ export const shipModules: readonly ShipModule[] = [
     cost: 600,
   },
   {
+    id: "survey-scanner",
+    name: "Deep scanner",
+    slot: "utility",
+    description: "Reveals deposits and anomalies when scanning a system.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: {},
+    cost: 350,
+  },
+  {
     id: "cargo-expander",
     name: "Cargo expander",
     slot: "cargo",

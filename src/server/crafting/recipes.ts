@@ -82,6 +82,13 @@ export const recipes: readonly Recipe[] = [
     seconds: 1_200,
   },
   {
+    id: "survey-scanner",
+    itemId: "module.survey-scanner",
+    output: 1,
+    materials: { [plate]: 3, [circuit]: 7 },
+    seconds: 480,
+  },
+  {
     id: "pulse-laser",
     itemId: "module.pulse-laser",
     output: 1,

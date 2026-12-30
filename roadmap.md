@@ -78,7 +78,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern.
 - [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
-- [ ] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
+- [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [ ] Crews/Gilden, Chat und private Nachrichten.
 - [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
@@ -297,7 +297,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] HTTP-Integrationstests für Authentifizierung, ungültige System-IDs und parallele Entdeckungsanfragen bereitstellen.
 - [x] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
 - [x] Öffentliche Entdeckungsdaten serverseitig kontrolliert bereitstellen, ohne versteckte Weltzustände preiszugeben.
-- [ ] Entdeckungen im Spiel sichtbar machen: öffentliche Discovery-API in Sternkarte, Sektoransicht und Systemdetailansicht integrieren; Erstentdecker und Entdeckungszeitpunkt anzeigen, ohne unveröffentlichte Weltzustände offenzulegen. UI-, Berechtigungs- und API-Integrationstests ergänzen.
+- [ ] **Überarbeiten:** Sternkarte und Systemansicht zeigen Entdecker, Zeitpunkt und Erstentdeckung, ohne unentdeckte Systeminhalte offenzulegen; API- und Berechtigungstests sind vorhanden. Automatisierte UI-Tests fehlen noch.
 
 **Vorher verstehen:** Abschnitte 2, 5, 8, 15 und 20.
 
@@ -711,22 +711,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 15. Erkundung, Entdeckungen und Fortschritt
 
-- [ ] Erkundungszustände und Sichtbarkeitsregeln definieren.
-- [ ] Unbekannte, bekannte und vollständig erkundete Systeme unterscheiden.
+- [x] Erkundungszustände und Sichtbarkeitsregeln definieren.
+- [x] Unbekannte, bekannte und vollständig erkundete Systeme unterscheiden.
 - **Beschlossen:** Erkundung umfasst mehrere Untersuchungsebenen mit Scans, Sonden und Spezialausrüstung.
 - **Beschlossen:** Entdeckungen reichen von seltenen Ressourcen und besonderen Orten bis zu Wracks, alten Stationen, Artefakten, unbekannten Technologien, kosmischen Phänomenen und besonderen Geheimnissen.
 - **Beschlossen:** Erkundungsdaten besitzen unterschiedliche Qualitäts-, Aktualitäts- und Detailstufen, abhängig von den eingesetzten Scans und Mitteln.
 - **Beschlossen:** Es kann extrem seltene, galaxisweit einzigartige Entdeckungen geben; Voraussetzungen können spezielle Ausrüstung und mehrere Erkundungsschritte umfassen.
 - **Beschlossen:** Erkundungsbelohnungen umfassen Geld, Ressourcen, seltene Gegenstände, Baupläne, wissenschaftliche Daten, Reputation, Technologiezugang, dauerhafte historische Entdeckungen und wirtschaftliche Vorteile.
-- [ ] Erkundungsdaten mit Qualitäts-/Aktualitätsstufen und nachvollziehbaren Quellen serverseitig speichern; Teilen, Verkaufen und Veröffentlichen unterstützen.
-- [ ] Erstentdecker-Mechanik ausschließlich für zuvor nicht bevölkerte Systeme umsetzen.
-- [ ] Gleichzeitige Erstentdeckungen atomar auflösen.
-- [ ] Entdeckungsdaten und historische Informationen persistieren.
-- [ ] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
-- [ ] Erkundungsbelohnungen und Fortschrittssystem definieren.
+- [ ] **Überarbeiten:** Erkundungsdaten werden je Spieler mit Scanstufe und Zeitpunkt gespeichert und lassen sich an Stationen verkaufen. Teilen mit anderen Spielern, bewusstes Veröffentlichen und Sonden fehlen noch.
+- [x] Erstentdecker-Mechanik ausschließlich für zuvor nicht bevölkerte Systeme umsetzen.
+- [x] Gleichzeitige Erstentdeckungen atomar auflösen.
+- [x] Entdeckungsdaten und historische Informationen persistieren.
+- [x] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
+- [ ] **Überarbeiten:** Erkundung bringt vorläufig Credits, Rohstoffe, Bauteile, Artefakte und Ruf. Baupläne, Technologiezugang und galaxisweit einzigartige Entdeckungen fehlen noch.
 - [ ] Langfristigen Spielerfortschritt ohne klassisches Charakter-Levelsystem über Ausrüstung, Schiffe, Module, Besitz und freigeschaltete Handlungsmöglichkeiten abbilden.
-- [ ] Karten- und Logbuchansichten implementieren.
-- [ ] Systeminformationen schrittweise durch Erkundung freischalten.
+- [x] Karten- und Logbuchansichten implementieren.
+- [x] Systeminformationen schrittweise durch Erkundung freischalten.
 - [ ] Entdeckungsfortschritt bei Generatorupdates erhalten.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8 und 14.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Erkundung vor Ort:** Systeme werden von einem Schiff vor Ort gescannt. Ein Tiefenscanner zeigt zusätzlich Anomalien und Rohstoffvorkommen. Gefundene Orte bringen jedem Spieler einmalig Gegenstände oder Ruf, Stationen kaufen die Daten, und ein Logbuch sammelt die eigenen Scans. Unbewohnte Systeme zeigen bis zur ersten Entdeckung nur Grobdaten. Entdeckungen aus der Ferne entfallen. Alle Werte sind vorläufig; Sonden, Teilen von Daten und einzigartige Entdeckungen bleiben offen.
 - **2026-12-30 – Kampf und Piraten:** Piraten halten reisende Schiffe je nach Gefahr am Ziel, Strecke und Fracht an. Der Spieler entscheidet rundenweise über Angriff, Zielwahl, Schilde, Rückzug oder Frachtabgabe oder überlässt den Kampf dem Schiff. Hinzu kommen drei Waffen, Schäden, Reparaturen und die Bergung besiegter Schiffe. Alle Werte sind vorläufig; vollständiger Schiffsverlust, Frachtbergung und NPC-Militär bleiben offen.
 - **2026-12-30 – Fraktionen und Ruf:** Vier Fraktionen teilen sich die bewohnten Systeme. Missionen und Verkäufe verändern den persönlichen Ruf, der Stationspreise, Missionslohn und einen Zusatzauftrag bestimmt. Eine Übersicht zeigt Ruf, Beziehungen und Systeme. Namen und Werte sind vorläufig; Fraktionsentwicklung und Kriege bleiben offen.
 - **2026-12-30 – Missionen von NPC-Stationen:** Stationen vergeben wechselnde Liefer-, Transport- und Erkundungsaufträge. Annahme, Fortschritt, Abschluss und Abbruch prüft der Server, Belohnungen werden genau einmal ausgezahlt. Alle Werte sind vorläufig. Ruf, Fraktions- und Kampfmissionen bleiben offen. Außerdem behoben: Gleichzeitige erste Marktaufrufe auf einem neuen Server und Lagerzugriffe während eines Schiffsverkaufs konnten mit einem Fehler enden.

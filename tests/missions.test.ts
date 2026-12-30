@@ -5,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
 import type { FactionService } from "../src/server/factions/service.js";
-import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
 import type { TradeService } from "../src/server/market/trade.js";
@@ -142,7 +141,6 @@ integration("missions", () => {
       storage,
       inventory,
       trade,
-      app.modules.resolve<MoneyService>("money.service"),
       app.modules.resolve<FactionService>("factions.service"),
       () => clock,
     );

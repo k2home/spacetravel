@@ -17,10 +17,11 @@ import type { ShipyardService } from "../ships/shipyard.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
+import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
 import type { TravelService } from "../navigation/travel.js";
-import type { SectorCoordinates } from "../world/generator.js";
+import type { SectorCoordinates, StarSystem } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
 import {
   usedCargoUnits,
@@ -56,6 +57,17 @@ function uuidField(value: unknown, name: string): string {
     throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
   }
   return text;
+}
+
+/** Rough data only for systems that nobody has discovered yet. */
+function publicSystemContents(system: StarSystem, charted: boolean) {
+  return {
+    charted,
+    planets: charted
+      ? system.planets.map(({ id, type, orbitalIndex }) => ({ id, type, orbitalIndex }))
+      : [],
+    locations: charted ? system.locations.map(({ id, type }) => ({ id, type })) : [],
+  };
 }
 
 function quantityField(value: unknown): number {
@@ -162,6 +174,7 @@ export function registerAccountRoutes(
     missions?: MissionService;
     factions?: FactionService;
     combat?: CombatService;
+    exploration?: ExplorationService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -496,6 +509,7 @@ export function registerAccountRoutes(
         { x: 0, y: 0, z: 0 },
       );
       const sector = options.galaxy!.previewSector(coordinates);
+      const charted = await options.galaxy!.chartedSystems(sector.systems);
       send(response, 200, {
         sector: {
           id: sector.id,
@@ -509,12 +523,7 @@ export function registerAccountRoutes(
             localY: system.localY,
             localZ: system.localZ,
             star: system.star,
-            planets: system.planets.map(({ id, type, orbitalIndex }) => ({
-              id,
-              type,
-              orbitalIndex,
-            })),
-            locations: system.locations.map(({ id, type }) => ({ id, type })),
+            ...publicSystemContents(system, charted.has(system.id)),
           })),
         },
       });
@@ -536,6 +545,9 @@ export function registerAccountRoutes(
       );
       const systemId = url.searchParams.get("systemId") ?? "";
       const planetId = url.searchParams.get("planetId") ?? "";
+      if (!(await options.galaxy!.isCharted(options.galaxy!.getSystem(coordinates, systemId)))) {
+        throw new AppError("This system has not been explored yet", 404, "SYSTEM_UNCHARTED");
+      }
       const surface = options.galaxy!.getPlanetSurface(coordinates, systemId, planetId);
       send(response, 200, { surface });
     });
@@ -564,12 +576,7 @@ export function registerAccountRoutes(
           localY: system.localY,
           localZ: system.localZ,
           star: system.star,
-          planets: system.planets.map(({ id, type, orbitalIndex }) => ({
-            id,
-            type,
-            orbitalIndex,
-          })),
-          locations: system.locations.map(({ id, type }) => ({ id, type })),
+          ...publicSystemContents(system, await options.galaxy!.isCharted(system)),
         },
       });
     });
@@ -595,6 +602,12 @@ export function registerAccountRoutes(
         );
         if (!/^sys_[a-f0-9]{32}$/.test(input.systemId))
           throw new AppError("Invalid systemId", 400, "VALIDATION_FAILED");
+        if (options.travel) {
+          const { ships } = await options.travel.overview(context.principal!.subject);
+          if (!ships.some((ship) => !ship.trip && ship.location.systemId === input.systemId)) {
+            throw new AppError("Your ship must be in this system", 409, "SHIP_NOT_PRESENT");
+          }
+        }
         const discovery = await options.galaxy!.discoverSystem(
           input.coordinates,
           input.systemId,
@@ -1104,6 +1117,79 @@ export function registerAccountRoutes(
         );
         await crafting.start({ playerId, ...input });
         send(context.response, 200, await crafting.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.exploration) {
+    const exploration = options.exploration;
+    const target = (value: Record<string, unknown>) => ({
+      sector: sectorField((key) => value[key]),
+      systemId: stringField(value.systemId, "systemId", 40),
+      shipId: stringField(value.shipId, "shipId", 64),
+    });
+    router.add(
+      "GET",
+      "/api/exploration/system",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const sector = sectorField((key) => {
+          const raw = query.get(key);
+          return raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : undefined;
+        });
+        const systemId = stringField(query.get("systemId"), "systemId", 40);
+        send(response, 200, await exploration.system(principal!.subject, sector, systemId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/scan",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { sector, systemId, shipId } = await readBody(context, objectSchema(target));
+        await exploration.scan(playerId, sector, systemId, shipId);
+        send(context.response, 200, await exploration.system(playerId, sector, systemId));
+      },
+      [authenticated, requirePermission("world:discover")],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/investigate",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { sector, systemId, shipId, locationId } = await readBody(
+          context,
+          objectSchema((value) => ({
+            ...target(value),
+            locationId: stringField(value.locationId, "locationId", 64),
+          })),
+        );
+        await exploration.investigate(playerId, sector, systemId, locationId, shipId);
+        send(context.response, 200, await exploration.system(playerId, sector, systemId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/exploration/log",
+      async ({ response, principal }) => {
+        send(response, 200, await exploration.log(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/sale",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const systemId = await readBody(
+          context,
+          objectSchema((value) => stringField(value.systemId, "systemId", 40)),
+        );
+        await exploration.sell(playerId, systemId);
+        send(context.response, 200, await exploration.log(playerId));
       },
       [authenticated],
     );

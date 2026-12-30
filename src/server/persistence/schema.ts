@@ -645,6 +645,38 @@ export const shipEncounters = pgTable("ship_encounters", {
   finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
 });
 
+export const systemSurveys = pgTable(
+  "system_surveys",
+  {
+    playerId: text("player_id").notNull(),
+    systemId: text("system_id").notNull(),
+    location: jsonb("location").notNull(),
+    level: integer("level").notNull(),
+    soldLevel: integer("sold_level").notNull().default(0),
+    scannedAt: timestamp("scanned_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.systemId] })],
+);
+
+export const locationVisits = pgTable(
+  "location_visits",
+  {
+    playerId: text("player_id").notNull(),
+    locationId: text("location_id").notNull(),
+    systemId: text("system_id").notNull(),
+    locationType: text("location_type").notNull(),
+    reward: jsonb("reward").notNull(),
+    visitedAt: timestamp("visited_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.locationId] }),
+    foreignKey({
+      columns: [table.playerId, table.systemId],
+      foreignColumns: [systemSurveys.playerId, systemSurveys.systemId],
+    }),
+  ],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -687,4 +719,6 @@ export const schema = {
   missions,
   playerReputations,
   shipEncounters,
+  systemSurveys,
+  locationVisits,
 };

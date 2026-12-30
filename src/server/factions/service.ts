@@ -114,6 +114,15 @@ export class FactionService {
     }
   }
 
+  async settlementVisited(
+    tx: TransactionSql,
+    playerId: string,
+    location: SystemLocation,
+    points: number,
+  ) {
+    await this.change(tx, playerId, new Map([[controllingFaction(location).id, points]]));
+  }
+
   /** Runs inside the transaction of the action, so a repeated action cannot count twice. */
   private async change(
     tx: TransactionSql,
