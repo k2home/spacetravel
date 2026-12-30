@@ -742,7 +742,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Hauptmenü und Spielnavigation implementieren.
 - [x] Direkteinstiege auf geschützte Ansichten leiten nicht angemeldete Spieler nach dem Login sicher zum ursprünglichen Ziel zurück.
 - [x] Sternkarten-Sektor, Auswahl, Zoom und Kartenausschnitt bleiben beim Öffnen und Verlassen einer Systemdetailansicht erhalten; URL-Zustand ist gegen ungültige Werte abgesichert.
-- [x] Aufgabenliste gleicht Sektor-Erkundung und Entdeckungen mit serverseitigen Weltdaten ab; weitere persönliche Ziele bleiben manuell verwaltbar.
+- [x] Aufgabenliste gleicht persönliche Systementdeckungen mit serverseitigem Kontofortschritt ab; weitere persönliche Ziele bleiben manuell verwaltbar.
 - [ ] Automatisierte Tests und vollständige CI-Prüfung für Arbeitspaket 16.1 erfolgreich abschließen.
 - **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
 - **Beschlossen:** Automatische Benachrichtigungen werden ausschließlich für besonders wichtige Ereignisse ausgelöst; weniger wichtige Vorgänge lösen keine Benachrichtigung aus.
