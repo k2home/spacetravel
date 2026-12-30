@@ -91,3 +91,37 @@ wird nicht angeboten, weil widersprüchliche Spielstände fachlichen Domänenkon
 ## Prozedurale Welt (Phase 5)
 
 Migration `0002_procedural_galaxy.sql` ergänzt materialisierte Sternensysteme und Erstentdeckungen. Sektoren werden mit Metadaten materialisiert; einzelne Systeme erst bei Entdeckung. `GALAXY_SEED` muss in Produktion dauerhaft und unverändert gesetzt sein. Siehe [Prozedurale Galaxie](procedural-galaxy.md).
+
+## Inventar und Gegenstandskatalog (Phase 6 – Backend-Voraussetzung)
+
+Migration `0004_inventory.sql` ergänzt einen versionierten Gegenstandskatalog und persistente
+Inventarbehälter:
+
+- `item_definitions` trennt stabile Gegenstands-IDs von unveränderlichen Definitionversionen.
+  Aktive Definitionen sind eindeutig; eine neue Version muss eine höhere Versionsnummer tragen.
+  Kategorie, Stapelgrenze, Gewicht und Volumen sind serverseitig definiert.
+- `inventory_containers` ordnet einen Behälter genau einem Spieler, Schiff, Crew, einer Station
+  oder Basis zu. Gewicht und Volumen werden unabhängig begrenzt; Revisionen steigen bei jeder
+  Mutation.
+- `inventory_stacks` speichert konkrete Bestände getrennt vom Katalog. Stapel referenzieren
+  exakt die verwendete Definitionsversion. Identische Gegenstände mit gleichen Attributen werden
+  beim Einlagern bis zur Stapelgrenze zusammengeführt.
+- `inventory_access` verwaltet explizite Lese-, Einlagerungs- und Entnahmerechte für Spieler und
+  Crews. Eigentümer können Rechte vergeben und entziehen; Kapazitätsänderungen bleiben dem
+  Eigentümer vorbehalten.
+
+`InventoryService` führt Erzeugung, Abfrage, Einlagerung, Teilung, Transfer, Verbrauch,
+Kapazitätsänderung und Rechteverwaltung serverseitig aus. Transfers sperren beide Behälter in
+stabiler ID-Reihenfolge und verschieben Bestände in einer PostgreSQL-Transaktion. Mutationen
+verlangen einen Idempotenzschlüssel; Fingerprint, Akteur und Aktion werden innerhalb derselben
+Transaktion registriert. Wiederholungen mit identischem Inhalt werden ohne erneute Mutation
+bestätigt, Wiederverwendung mit abweichendem Inhalt wird zurückgewiesen. Append-only
+`inventory_events` protokolliert Erzeugung, Verbrauch, Teilung und beide Seiten eines Transfers
+atomar mit der Bestandsänderung. Übergewicht oder Übervolumen, fehlende Berechtigungen,
+ungültige Mengen und konkurrierende/ungültige Bestandsänderungen werden zurückgewiesen. Es gibt
+keine Client-gesteuerten Itemwerte oder Preise.
+
+Der Katalog enthält absichtlich noch keine willkürlich erfundenen produktiven Spielgegenstände.
+Konkrete Ressourcen und Gegenstände werden als versionierte Definitionen ergänzt, sobald ihre
+Spielwerte und Rezepte fachlich festgelegt sind. Stations- und Konten-/Wirtschaftsdomänen folgen
+in eigenen Schritten; die Container unterstützen deren spätere Lager bereits.
