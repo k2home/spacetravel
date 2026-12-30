@@ -13,6 +13,7 @@ import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
+import { ShipsPage } from "./views/ShipsPage.js";
 import { SystemPage } from "./views/SystemPage.js";
 import { TasksPage } from "./views/TasksPage.js";
 import { TutorialPage } from "./views/TutorialPage.js";
@@ -26,12 +27,7 @@ export const appRoutes: RouteObject[] = [
       { path: "galaxy", element: <GalaxyPage /> },
       {
         path: "ships",
-        element: (
-          <SectionPage
-            title="Schiffe und Flotten"
-            description="Schiffsstatus, Ausrüstung und Flottenverwaltung."
-          />
-        ),
+        element: <ShipsPage />,
       },
       {
         path: "inventory",
