@@ -599,7 +599,8 @@ const englishOverrides: Record<string, string> = {
   sand: "Sand",
   vegetation: "Vegetation",
   cloud: "Cloud",
-  "Bitte erneut anmelden, um ein Serverupdate zu starten.": "Please sign in again to start a server update.",
+  "Bitte erneut anmelden, um ein Serverupdate zu starten.":
+    "Please sign in again to start a server update.",
   "Update konnte nicht gestartet werden.": "Could not start the update.",
   "Update-Status konnte nicht geladen werden.": "Could not load update status.",
   SERVERADMINISTRATION: "SERVER ADMINISTRATION",
