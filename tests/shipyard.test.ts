@@ -207,7 +207,10 @@ integration("shipyard", () => {
     const value = resaleValue(await ship(playerId, 1));
     expect(value).toBe((shipPrices.courier + 120) * resaleShare);
     const saleKey = key();
+    const beforeSale = (await ships.overview(playerId)).ships;
     await Promise.all([sell(id, saleKey), sell(id, saleKey)]);
+    // A request that read the ships before the sale gets no access to the sold hold.
+    expect(await storage.list(playerId, beforeSale)).toHaveLength(2);
     expect((await ships.overview(playerId)).ships.map((entry) => entry.id)).toEqual([shipId]);
     expect(await credits(playerId)).toBe(value);
     await expect(inventory.get(container.id, actor)).rejects.toMatchObject({ statusCode: 403 });

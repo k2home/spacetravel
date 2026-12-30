@@ -131,7 +131,7 @@ export class TradeService {
       }));
     const items = await this.sql<Array<{ id: string; name: string }>>`
       SELECT DISTINCT ON (item_id) item_id AS id, display_name AS name
-      FROM item_definitions ORDER BY item_id, version DESC`;
+      FROM item_definitions WHERE item_id NOT LIKE 'mission.%' ORDER BY item_id, version DESC`;
     const toOwn = (offer: (typeof ownRows)[number]): OwnOfferView => ({
       id: offer.id,
       stationId: offer.station_id,

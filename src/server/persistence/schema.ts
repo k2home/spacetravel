@@ -4,6 +4,7 @@ import {
   foreignKey,
   bigint,
   doublePrecision,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -593,6 +594,28 @@ export const craftingJobs = pgTable("crafting_jobs", {
   finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
+export const missions = pgTable(
+  "missions",
+  {
+    id: uuid("id").primaryKey(),
+    playerId: text("player_id").notNull(),
+    offerKey: text("offer_key").notNull(),
+    missionType: text("mission_type").notNull(),
+    origin: jsonb("origin").notNull(),
+    target: jsonb("target").notNull(),
+    itemId: text("item_id"),
+    quantity: integer("quantity").notNull(),
+    rewardMinorUnits: bigint("reward_minor_units", { mode: "bigint" }).notNull(),
+    status: text("status").notNull().default("active"),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: "date" }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    uniqueIndex("missions_player_id_offer_key_key").on(table.playerId, table.offerKey),
+    index("missions_player_status_idx").on(table.playerId, table.status, table.acceptedAt.desc()),
+  ],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -632,4 +655,5 @@ export const schema = {
   resourceDeposits,
   miningOperations,
   craftingJobs,
+  missions,
 };

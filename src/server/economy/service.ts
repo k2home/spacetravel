@@ -166,10 +166,12 @@ export class MoneyService {
       throw new AppError("Invalid currency precision", 400, "VALIDATION_FAILED");
     }
 
+    // Without a conflict target, because parallel first requests can also collide on the index
+    // that allows only one galactic currency.
     await this.sql`INSERT INTO currencies
       (currency_code, display_name, currency_kind, scope_id, fraction_digits)
       VALUES (${code}, ${name}, ${input.kind}, ${scopeId}, ${fractionDigits})
-      ON CONFLICT (currency_code) DO NOTHING`;
+      ON CONFLICT DO NOTHING`;
     const [existing] = await this.sql<CurrencyRow[]>`SELECT currency_code, display_name,
       currency_kind, scope_id, fraction_digits FROM currencies WHERE currency_code = ${code}`;
     if (

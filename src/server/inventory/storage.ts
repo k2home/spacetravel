@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql } from "postgres";
+import { AppError } from "../errors.js";
 import type { InventoryContainerView, InventoryService } from "./service.js";
 
 /**
@@ -57,7 +58,12 @@ export class PlayerStorageService {
     ];
     const ids = await this.sql.begin(async (tx) => {
       const result: Array<{ id: string; name: string | null }> = [];
+      // Waits for a running sale. A ship sold since the caller read its list must not get access again.
+      const owned = await tx<Array<{ id: string }>>`SELECT ship->>'id' AS id
+        FROM (SELECT state FROM player_states WHERE player_id = ${playerId} FOR SHARE) AS player,
+          jsonb_array_elements(player.state->'ships') AS ship`;
       for (const owner of owners) {
+        if (owner.type === "ship" && !owned.some((ship) => ship.id === owner.id)) continue;
         await tx`INSERT INTO inventory_containers
           (id, owner_type, owner_id, capacity_weight_grams, capacity_volume_cm3)
           VALUES (${randomUUID()}::uuid, ${owner.type}, ${owner.id},
@@ -79,8 +85,13 @@ export class PlayerStorageService {
     });
     const views: PlayerStorageView[] = [];
     for (const { id, name } of ids) {
-      const view = await this.inventory.get(id, { type: "player", id: playerId });
-      views.push({ ...view, name });
+      try {
+        const view = await this.inventory.get(id, { type: "player", id: playerId });
+        views.push({ ...view, name });
+      } catch (error) {
+        // The ship was sold after its hold was looked up.
+        if (name === null || !(error instanceof AppError) || error.statusCode !== 403) throw error;
+      }
     }
     return views;
   }

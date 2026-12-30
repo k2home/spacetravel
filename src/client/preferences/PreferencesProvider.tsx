@@ -725,8 +725,6 @@ const englishOverrides: Record<string, string> = {
     "Missions have requirements, objectives, status and rewards.",
   "Fraktionsbeziehungen können Zugänge, Angebote und Ereignisse beeinflussen.":
     "Faction relationships can influence access, offers and events.",
-  "Die Missions- und Fraktionsansichten werden angebunden, sobald die entsprechenden Serververträge verfügbar sind.":
-    "Mission and faction views will be connected once the corresponding server contracts are available.",
   "Crews und soziale Funktionen": "Crews and social features",
   "Crewmitglieder und Kommunikation unterstützen gemeinsame Vorhaben.":
     "Crew members and communication support shared ventures.",
@@ -945,6 +943,40 @@ const englishOverrides: Record<string, string> = {
     "Your starter ship and its name are persistent and server-authoritative. Repairs, equipment, additional ships and fleet actions will be added in subsequent work packages.",
   "Deine Entdeckungen werden mit deinem serverseitigen Konto-Fortschritt abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.":
     "Your discoveries are synchronized with your server-side account progress. You can check off other personal goals yourself.",
+  "Aufträge nimmst du an einer Station an, an der eines deiner Schiffe liegt. Die Belohnung erhältst du am Ziel.":
+    "You accept missions at a station where one of your ships is docked. You receive the reward at the target.",
+  MISSIONEN: "MISSIONS",
+  Missionen: "Missions",
+  "Stationen vergeben Aufträge an Schiffe vor Ort. Die Angebote wechseln regelmäßig.":
+    "Stations offer missions to ships that are docked there. The offers change regularly.",
+  "Deine Missionen": "Your missions",
+  "Du hast noch keine Mission angenommen.": "You have not accepted a mission yet.",
+  Angebote: "Offers",
+  "Alle Angebote dieser Station sind vergeben.": "You have taken all offers of this station.",
+  "Neue Angebote ab": "New offers from",
+  "Rohstoffe liefern": "Deliver resources",
+  "Fracht transportieren": "Transport cargo",
+  "System erkunden": "Explore a system",
+  Belohnung: "Reward",
+  Annehmen: "Accept",
+  Abschließen: "Complete",
+  "Mission abbrechen": "Cancel mission",
+  Abgeschlossen: "Completed",
+  Abgebrochen: "Cancelled",
+  Lichteinheiten: "light units",
+  "Mission angenommen.": "Mission accepted.",
+  "Mission abgeschlossen. Die Belohnung ist gutgeschrieben.":
+    "Mission completed. The reward has been credited.",
+  "Mission abgebrochen.": "Mission cancelled.",
+  "Bring die Ware im Frachtraum eines Schiffs zum Ziel.":
+    "Bring the goods to the target in a ship's hold.",
+  "Reise nach der Annahme mit einem Schiff zum Ziel.":
+    "Travel to the target with a ship after accepting.",
+  "Bereit zum Abschließen.": "Ready to complete.",
+  "Abbrechen entfernt die Missionsfracht. Das Angebot kommt nicht zurück.":
+    "Cancelling removes the mission cargo. The offer does not come back.",
+  Frachtcontainer: "Cargo container",
+  "Missionen werden geladen …": "Loading missions …",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

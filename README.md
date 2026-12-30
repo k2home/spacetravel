@@ -13,6 +13,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Reisen](docs/travel.md) – Reiseablauf, Schnittstelle und vorläufige Werte.
 - [Rohstoffabbau](docs/mining.md) – Vorkommen, Abbau und vorläufige Werte.
 - [Herstellung](docs/crafting.md) – Rezepte, Werkstätten und vorläufige Zeiten.
+- [Missionen](docs/missions.md) – Aufträge von NPC-Stationen und ihr Ablauf.
 - [Schiffe, Module und Werft](docs/shipyard.md) – Kauf, Umbau und vorläufige Preise.
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)

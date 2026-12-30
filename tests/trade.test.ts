@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { formatMoney, multiplyMoney, parseMoney } from "../src/client/views/marketModel.js";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
+import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import { stationPrice, tradeConfig, type TradeOverview } from "../src/server/market/trade.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
@@ -141,6 +142,17 @@ integration("trade at stations", () => {
     await app?.close();
     await admin?.unsafe("DROP DATABASE IF EXISTS " + databaseName + " WITH (FORCE)");
     await admin?.end({ timeout: 5 });
+  });
+
+  it("reports a second galactic currency as a conflict instead of a database error", async () => {
+    // Parallel first requests hit the same index, which used to answer them with status 500.
+    const money = app.modules.resolve<MoneyService>("money.service");
+    const { code, name, fractionDigits } = tradeConfig.currency;
+    const define = (currency: string) =>
+      money.defineCurrency({ code: currency, name, kind: "galactic", fractionDigits });
+    await define(code);
+    await expect(define("OTHER")).rejects.toMatchObject({ code: "CURRENCY_EXISTS" });
+    await define(code);
   });
 
   it("pays the starting balance once and shares one station, even for parallel requests", async () => {
