@@ -2,15 +2,18 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type Session = { id: string; createdAt: string; lastSeenAt: string; expiresAt: string };
-function date(value: string) {
-  return new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" }).format(
+function date(value: string, language: "de" | "en") {
+  return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(value),
   );
 }
 export function AccountPage() {
   const { account, status, csrfToken, signOut, refreshAccount } = useAuth();
+  const { language } = usePreferences();
+  const t = useTranslation();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -35,7 +38,7 @@ export function AccountPage() {
   }, [account, loadSessions]);
   async function revoke(sessionId: string) {
     if (!csrfToken) {
-      setError("Bitte erneut anmelden, um Sitzungen zu widerrufen.");
+      setError(t("Bitte erneut anmelden, um Sitzungen zu widerrufen."));
       return;
     }
     setBusy(true);
@@ -47,7 +50,7 @@ export function AccountPage() {
         body: { sessionId },
         csrfToken,
       });
-      setMessage("Sitzung widerrufen.");
+      setMessage(t("Sitzung widerrufen."));
       await loadSessions();
       await refreshAccount();
     } catch (cause) {
@@ -68,7 +71,7 @@ export function AccountPage() {
         body: { email: inviteEmail.trim(), role: inviteRole },
         csrfToken,
       });
-      setMessage("Einladung wurde zur Zustellung übergeben.");
+      setMessage(t("Einladung wurde zur Zustellung übergeben."));
       setInviteEmail("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Einladung konnte nicht erstellt werden.");
@@ -112,7 +115,7 @@ export function AccountPage() {
           </div>
           <div>
             <dt>Zwei-Faktor-Authentifizierung</dt>
-            <dd>{account.twoFactorEnabled ? "Aktiviert" : "Nicht aktiviert"}</dd>
+            <dd>{account.twoFactorEnabled ? t("Aktiviert") : t("Nicht aktiviert")}</dd>
           </div>
         </dl>
         {!csrfToken && (
@@ -154,9 +157,9 @@ export function AccountPage() {
               <article className="session-row" key={session.id}>
                 <div>
                   <strong>{session.id.slice(0, 8)}</strong>
-                  <span>Erstellt: {date(session.createdAt)}</span>
-                  <span>Zuletzt aktiv: {date(session.lastSeenAt)}</span>
-                  <span>Läuft ab: {date(session.expiresAt)}</span>
+                  <span>Erstellt: {date(session.createdAt, language)}</span>
+                  <span>Zuletzt aktiv: {date(session.lastSeenAt, language)}</span>
+                  <span>Läuft ab: {date(session.expiresAt, language)}</span>
                 </div>
                 <button
                   className="danger-button"
