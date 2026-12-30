@@ -48,6 +48,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Print canonical translation formatting
+        run: |
+          npx prettier src/client/preferences/PreferencesProvider.tsx > /tmp/prettier-translation.txt
+          cat /tmp/prettier-translation.txt
       - name: Validate installer and host update agent
         run: |
           bash -n scripts/install.sh scripts/update.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
