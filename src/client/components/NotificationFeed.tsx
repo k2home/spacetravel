@@ -24,7 +24,13 @@ type NotificationFeedData = {
   latestEventId: number;
 };
 
-export function NotificationFeed({ limit = 30, compact = false }: { limit?: number; compact?: boolean }) {
+export function NotificationFeed({
+  limit = 30,
+  compact = false,
+}: {
+  limit?: number;
+  compact?: boolean;
+}) {
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
@@ -50,7 +56,9 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
       window.dispatchEvent(new Event("spacetravel:notifications-updated"));
     } catch (cause) {
       setActionError(
-        cause instanceof Error ? cause.message : t("Benachrichtigungen konnten nicht aktualisiert werden."),
+        cause instanceof Error
+          ? cause.message
+          : t("Benachrichtigungen konnten nicht aktualisiert werden."),
       );
     } finally {
       setBusy(false);
@@ -101,11 +109,17 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
       </header>
       {!compact ? (
         <p className="notification-scope">
-          {t("Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.")}
+          {t(
+            "Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.",
+          )}
         </p>
       ) : null}
 
-      {loading && feed.length === 0 ? <p className="notification-state" role="status">{t("Benachrichtigungen werden geladen …")}</p> : null}
+      {loading && feed.length === 0 ? (
+        <p className="notification-state" role="status">
+          {t("Benachrichtigungen werden geladen …")}
+        </p>
+      ) : null}
       {error ? (
         <div className="notification-state notification-error" role="alert">
           <p>{error.message}</p>
@@ -116,28 +130,47 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
           ) : null}
         </div>
       ) : null}
-      {actionError ? <p className="notification-error" role="alert">{actionError}</p> : null}
+      {actionError ? (
+        <p className="notification-error" role="alert">
+          {actionError}
+        </p>
+      ) : null}
       {!loading && !error && feed.length === 0 ? (
         <p className="notification-state">{t("Noch keine galaktischen Ereignisse vorhanden.")}</p>
       ) : null}
 
       <div className="notification-list">
         {feed.map((notification) => (
-          <article className={notification.read ? "notification-item" : "notification-item notification-unread"} key={notification.id}>
+          <article
+            className={
+              notification.read ? "notification-item" : "notification-item notification-unread"
+            }
+            key={notification.id}
+          >
             <span className="notification-unread-dot" aria-hidden="true" />
             <div className="notification-item-content">
               <div className="notification-item-meta">
                 <time dateTime={notification.occurredAt}>
-                  {new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(notification.occurredAt))}
+                  {new Intl.DateTimeFormat(dateLocale, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }).format(new Date(notification.occurredAt))}
                 </time>
-                {notification.firstDiscoverer ? <span className="event-first">{t("Erstentdeckung")}</span> : null}
+                {notification.firstDiscoverer ? (
+                  <span className="event-first">{t("Erstentdeckung")}</span>
+                ) : null}
                 {!notification.read ? <span className="notification-new">{t("Neu")}</span> : null}
               </div>
-              <strong>{t("System entdeckt")}: {notification.systemName}</strong>
+              <strong>
+                {t("System entdeckt")}: {notification.systemName}
+              </strong>
               <p>
-                {t("Sektor ")}{notification.sector.x} / {notification.sector.y} / {notification.sector.z}
-                {" · "}{t("Region")}: {notification.regionName}
-                {" · "}{t("Entdecker")}: {notification.discovererName ?? t("Unbekannt")}
+                {t("Sektor ")}
+                {notification.sector.x} / {notification.sector.y} / {notification.sector.z}
+                {" · "}
+                {t("Region")}: {notification.regionName}
+                {" · "}
+                {t("Entdecker")}: {notification.discovererName ?? t("Unbekannt")}
               </p>
               <Link
                 className="text-link"
@@ -155,7 +188,9 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
         ))}
       </div>
       {compact ? (
-        <Link className="text-link notification-all-link" to="/events">{t("Alle Ereignisse anzeigen")} ↗</Link>
+        <Link className="text-link notification-all-link" to="/events">
+          {t("Alle Ereignisse anzeigen")} ↗
+        </Link>
       ) : null}
     </section>
   );
@@ -170,9 +205,18 @@ export function NotificationLink() {
     return () => window.removeEventListener("spacetravel:notifications-updated", refresh);
   }, [reload]);
   return (
-    <Link className="account-link notification-nav-link" to="/events" aria-label={t("Benachrichtigungen")}>
+    <Link
+      className="account-link notification-nav-link"
+      to="/events"
+      aria-label={t("Benachrichtigungen")}
+    >
       {t("Benachrichtigungen")}
-      {data && data.unreadCount > 0 ? <span className="notification-count">{data.unreadCount > 99 ? "99+" : data.unreadCount}</span> : null}
+      {data && data.unreadCount > 0 ? (
+        <span className="notification-count">
+          {data.unreadCount > 99 ? "99+" : data.unreadCount}
+        </span>
+      ) : null}
     </Link>
   );
 }
+2026-12-30T16:21:44.0838890
