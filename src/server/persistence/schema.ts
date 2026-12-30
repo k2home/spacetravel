@@ -223,7 +223,9 @@ export const inventoryContainers = pgTable("inventory_containers", {
 export const inventoryAccess = pgTable(
   "inventory_access",
   {
-    containerId: uuid("container_id").notNull().references(() => inventoryContainers.id, { onDelete: "cascade" }),
+    containerId: uuid("container_id")
+      .notNull()
+      .references(() => inventoryContainers.id, { onDelete: "cascade" }),
     principalType: text("principal_type").notNull(),
     principalId: text("principal_id").notNull(),
     canView: boolean("can_view").notNull().default(true),
@@ -239,7 +241,9 @@ export const inventoryStacks = pgTable(
   "inventory_stacks",
   {
     id: uuid("id").primaryKey(),
-    containerId: uuid("container_id").notNull().references(() => inventoryContainers.id, { onDelete: "restrict" }),
+    containerId: uuid("container_id")
+      .notNull()
+      .references(() => inventoryContainers.id, { onDelete: "restrict" }),
     itemId: text("item_id").notNull(),
     definitionVersion: integer("definition_version").notNull(),
     quantity: integer("quantity").notNull(),
@@ -255,7 +259,6 @@ export const inventoryStacks = pgTable(
   ],
 );
 
-
 export const inventoryOperations = pgTable("inventory_operations", {
   idempotencyKey: text("idempotency_key").primaryKey(),
   fingerprint: text("fingerprint").notNull(),
@@ -268,7 +271,9 @@ export const inventoryOperations = pgTable("inventory_operations", {
 export const inventoryEvents = pgTable("inventory_events", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   eventKey: text("event_key").notNull().unique(),
-  operationKey: text("operation_key").notNull().references(() => inventoryOperations.idempotencyKey, { onDelete: "restrict" }),
+  operationKey: text("operation_key")
+    .notNull()
+    .references(() => inventoryOperations.idempotencyKey, { onDelete: "restrict" }),
   containerId: uuid("container_id").notNull(),
   actorType: text("actor_type").notNull(),
   actorId: text("actor_id").notNull(),
