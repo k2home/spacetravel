@@ -54,6 +54,7 @@ export function PixiStarField({
     const host = hostRef.current;
     if (!host) return;
     let disposed = false;
+    let canvas: HTMLCanvasElement | null = null;
     const app = new Application();
     void app
       .init({
@@ -61,17 +62,19 @@ export function PixiStarField({
         antialias: true,
         autoDensity: true,
         resolution: Math.min(window.devicePixelRatio || 1, 2),
-        resizeTo: host,
+        width: 800,
+        height: 600,
       })
       .then(() => {
         if (disposed) {
           app.destroy();
           return;
         }
-        app.canvas.style.display = "block";
-        app.canvas.style.width = "100%";
-        app.canvas.style.height = "100%";
-        host.appendChild(app.canvas);
+        canvas = app.canvas;
+        canvas.style.display = "block";
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+        host.appendChild(canvas);
 
         const background = new Graphics();
         background.rect(0, 0, 800, 600).fill({ color: 0x091421 });
@@ -142,8 +145,8 @@ export function PixiStarField({
       disposed = true;
       drawRef.current = () => undefined;
       sceneRef.current = null;
-      if (app.canvas.parentElement === host) host.removeChild(app.canvas);
-      app.destroy();
+      if (canvas?.parentElement === host) host.removeChild(canvas);
+      if (canvas) app.destroy();
     };
   }, []);
 
