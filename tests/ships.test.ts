@@ -65,7 +65,6 @@ describe("personal ship service", () => {
   });
 });
 
-
 describe("multi-ship and fleet management", () => {
   it("migrates the starter ship and persists additional ships", async () => {
     const service = new PersonalShipService(memoryStore());
@@ -105,7 +104,9 @@ describe("multi-ship and fleet management", () => {
     const ship = await service.get("player-a");
     const installed = await service.installModule("player-a", ship.id, "ion-drive");
     expect(installed.modules.drive).toBe("ion-drive");
-    await expect(service.installModule("player-a", ship.id, "cargo-expander")).rejects.toMatchObject({
+    await expect(
+      service.installModule("player-a", ship.id, "cargo-expander"),
+    ).rejects.toMatchObject({
       code: "MODULE_INCOMPATIBLE",
     });
     const removed = await service.removeModule("player-a", ship.id, "drive");
