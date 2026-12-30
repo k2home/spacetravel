@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 const shortcuts = [
   {
@@ -28,17 +29,17 @@ const shortcuts = [
 ];
 
 export function DashboardPage() {
+  const t = useTranslation();
   return (
     <div className="page-stack">
       <section className="welcome-panel">
-        <div className="eyebrow">WILLKOMMEN AN BORD</div>
-        <h1>Dein Platz im Universum.</h1>
+        <div className="eyebrow">{t("WILLKOMMEN AN BORD")}</div>
+        <h1>{t("Dein Platz im Universum.")}</h1>
         <p>
-          Von hier aus erreichst du die zentralen Bereiche deiner Reise. Spielstände und Aktionen
-          werden erst nach Anbindung der autoritativen Server-APIs angezeigt.
+          {t("Von hier aus erreichst du die zentralen Bereiche deiner Reise. Spielstände und Aktionen werden erst nach Anbindung der autoritativen Server-APIs angezeigt.")}
         </p>
         <Link className="primary-link" to="/galaxy">
-          Zur Sternenkarte <span aria-hidden="true">→</span>
+          {t("Zur Sternenkarte")} <span aria-hidden="true">→</span>
         </Link>
         <div className="orbit-decoration" aria-hidden="true">
           <span className="orbit orbit-one" />
@@ -50,17 +51,17 @@ export function DashboardPage() {
       <section aria-labelledby="shortcuts-heading" className="section-block">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">SCHNELLZUGRIFF</div>
-            <h2 id="shortcuts-heading">Kommandobereiche</h2>
+            <div className="eyebrow">{t("SCHNELLZUGRIFF")}</div>
+            <h2 id="shortcuts-heading">{t("Kommandobereiche")}</h2>
           </div>
-          <span className="section-note">Client-Grundstruktur</span>
+          <span className="section-note">{t("Client-Grundstruktur")}</span>
         </div>
         <div className="shortcut-grid">
           {shortcuts.map((shortcut) => (
             <Link className="shortcut-card" key={shortcut.to} to={shortcut.to}>
               <span className="shortcut-number">{shortcut.number}</span>
-              <strong>{shortcut.title}</strong>
-              <span>{shortcut.description}</span>
+              <strong>{t(shortcut.title)}</strong>
+              <span>{t(shortcut.description)}</span>
               <span className="shortcut-arrow" aria-hidden="true">
                 ↗
               </span>
@@ -74,8 +75,7 @@ export function DashboardPage() {
           i
         </span>
         <p>
-          Die Oberfläche ist vorbereitet. Verbindliche Spielinformationen, Ressourcen und Aktionen
-          werden ausschließlich vom Server geliefert und bestätigt.
+          {t("Die Oberfläche ist vorbereitet. Verbindliche Spielinformationen, Ressourcen und Aktionen werden ausschließlich vom Server geliefert und bestätigt.")}
         </p>
       </section>
     </div>
