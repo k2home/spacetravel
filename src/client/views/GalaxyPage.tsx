@@ -25,7 +25,6 @@ type Sector = {
     star: { type: string; luminosity: number };
     planets: Array<{ id: string; type: string; orbitalIndex: number }>;
     locations: Array<{ id: string; type: string }>;
-    npcPresence: boolean;
   }>;
 };
 type Discovery = {
