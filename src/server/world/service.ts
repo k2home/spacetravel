@@ -102,8 +102,8 @@ export class GalaxyWorldService {
     );
     const lastSeenEventId = Number(state?.last_seen_event_id ?? 0);
     const [summary] = await this.sql.unsafe(
-      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$2) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered'",
-      [accountId, lastSeenEventId],
+      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$1) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered'",
+      [lastSeenEventId],
     );
     const rows = await this.sql.unsafe(
       "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id>$2) AS is_read FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
