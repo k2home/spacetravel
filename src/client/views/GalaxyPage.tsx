@@ -161,14 +161,13 @@ export function GalaxyPage() {
       } catch {
         if (requestId === sectorRequest.current && !sameSector) setDiscoveries([]);
       }
-      try {
-        const activity = await apiRequest<{ events: WorldEvent[] }>(
-          "/api/world/events/recent?limit=50",
-        );
-        if (requestId === sectorRequest.current) setRecentEvents(activity.events);
-      } catch {
-        if (requestId === sectorRequest.current && !sameSector) setRecentEvents([]);
-      }
+      void apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50")
+        .then((activity) => {
+          if (requestId === sectorRequest.current) setRecentEvents(activity.events);
+        })
+        .catch(() => {
+          if (requestId === sectorRequest.current && !sameSector) setRecentEvents([]);
+        });
     } catch (cause) {
       if (requestId !== sectorRequest.current) return;
       if (!sameSector) setSector(null);
@@ -273,6 +272,9 @@ export function GalaxyPage() {
           ? t("Dieses System war bereits entdeckt.")
           : t("System erfolgreich entdeckt."),
       );
+      void apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50")
+        .then((activity) => setRecentEvents(activity.events))
+        .catch(() => undefined);
     } catch (cause) {
       setDiscoveryError(cause instanceof Error ? cause.message : t("Entdeckung fehlgeschlagen."));
     } finally {
