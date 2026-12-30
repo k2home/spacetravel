@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guideTopics } from "../src/client/content/guide.js";
+import { filterGuideTopics, guideTopics } from "../src/client/content/guide.js";
 
 describe("tutorial and codex content", () => {
   it("covers the nine approved introduction topics", () => {
@@ -15,6 +15,13 @@ describe("tutorial and codex content", () => {
       "automation",
       "security",
     ]);
+  });
+
+  it("filters localized topics and returns all topics for an empty query", () => {
+    expect(filterGuideTopics("reise", (value) => value, "de-DE").map((topic) => topic.id)).toContain("navigation");
+    expect(filterGuideTopics("travel", (value) => value.replace("Reisen und Sternenkarte", "Travel and star map"), "en-US").map((topic) => topic.id)).toContain("navigation");
+    expect(filterGuideTopics("not-a-topic", (value) => value, "en-US")).toEqual([]);
+    expect(filterGuideTopics("  ", (value) => value, "de-DE")).toHaveLength(9);
   });
 
   it("provides a summary, detailed guidance and an in-app destination for every topic", () => {
