@@ -240,6 +240,13 @@ export function registerAccountRoutes(
   );
 
   if (options.galaxy) {
+    router.add("GET", "/api/world/events/recent", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const rawLimit = url.searchParams.get("limit");
+      const limit = rawLimit === null ? 20 : Number(rawLimit);
+      const events = await options.galaxy!.getRecentDiscoveries(limit);
+      send(response, 200, { events });
+    });
     router.add("GET", "/api/world/systems/discoveries", async ({ request, response }) => {
       const url = new URL(request.url ?? "/", "http://localhost");
       const rawIds = url.searchParams.get("ids") ?? "";
