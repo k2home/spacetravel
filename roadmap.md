@@ -857,7 +857,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
 - [x] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
 - [x] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
-- [ ] Deutsch und Englisch vollständig unterstützen.
+- [x] Deutsch und Englisch vollständig unterstützen.
 - [x] Lokalisierbare Texte von Code und Spieldaten trennen.
 - [x] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
 
