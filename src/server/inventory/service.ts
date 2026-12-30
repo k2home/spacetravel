@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Sql } from "postgres";
 import { AppError } from "../errors.js";
 
@@ -199,20 +199,22 @@ export class InventoryService {
     });
   }
 
-  async add(containerId: string, actor: InventoryActor, itemId: string, quantity: number, attributes: Record<string, unknown> = {}): Promise<void> {
+  async add(containerId: string, actor: InventoryActor, itemId: string, quantity: number, idempotencyKey: string, attributes: Record<string, unknown> = {}): Promise<void> {
     safeInteger(quantity, "Quantity", 1);
     await this.sql.begin(async (tx) => {
       const container = await this.authorize(tx, containerId, actor, "deposit", true);
+      if (!(await this.claimOperation(tx, idempotencyKey, "items.added", actor, { containerId, itemId, quantity, attributes }))) return;
       const [definition] = await tx<DefinitionRow[]>`SELECT item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3
         FROM item_definitions WHERE item_id=${itemId} AND active=true ORDER BY version DESC LIMIT 1`;
       if (!definition) throw new AppError("Item definition not found", 404, "ITEM_NOT_FOUND");
       await this.assertCapacity(tx, container, definition, quantity);
       await this.addStacks(tx, containerId, definition, quantity, attributes);
       await this.touch(tx, containerId);
+      await this.recordEvent(tx, idempotencyKey, "items.added", containerId, actor, itemId, quantity, { attributes });
     });
   }
 
-  async transfer(sourceId: string, targetId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<void> {
+  async transfer(sourceId: string, targetId: string, actor: InventoryActor, stackId: string, quantity: number, idempotencyKey: string): Promise<void> {
     if (sourceId === targetId) throw new AppError("Source and target inventory must differ", 400, "INVALID_TRANSFER");
     safeInteger(quantity, "Quantity", 1);
     await this.sql.begin(async (tx) => {
@@ -227,6 +229,7 @@ export class InventoryService {
       const target = locked.find((row) => row.id === targetId)!;
       await this.authorize(tx, sourceId, actor, "withdraw", true);
       await this.authorize(tx, targetId, actor, "deposit", true);
+      if (!(await this.claimOperation(tx, idempotencyKey, "items.transferred", actor, { sourceId, targetId, stackId, quantity }))) return;
       const [stack] = await tx<StackRow[]>`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
         d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
         FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
@@ -242,13 +245,21 @@ export class InventoryService {
       await this.addStacks(tx, targetId, stack, quantity, stack.attributes);
       await this.touch(tx, sourceId);
       await this.touch(tx, targetId);
+      await this.recordEvent(tx, idempotencyKey, "items.transferred.out", sourceId, actor, stack.item_id, quantity, { targetId, stackId }, "source");
+      await this.recordEvent(tx, idempotencyKey, "items.transferred.in", targetId, actor, stack.item_id, quantity, { sourceId, stackId }, "target");
     });
   }
 
-  async split(containerId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<string> {
+  async split(containerId: string, actor: InventoryActor, stackId: string, quantity: number, idempotencyKey: string): Promise<string> {
     safeInteger(quantity, "Quantity", 1);
     return this.sql.begin(async (tx) => {
       await this.authorize(tx, containerId, actor, "withdraw", true);
+      if (!(await this.claimOperation(tx, idempotencyKey, "stack.split", actor, { containerId, stackId, quantity }))) {
+        const [existing] = await tx`SELECT metadata->>'newStackId' AS stack_id FROM inventory_events
+          WHERE operation_key=${idempotencyKey} AND event_type='stack.split' LIMIT 1`;
+        if (!existing?.stack_id) throw new AppError("Inventory operation result is unavailable", 409, "IDEMPOTENCY_RESULT_UNAVAILABLE");
+        return String(existing.stack_id);
+      }
       const [stack] = await tx`SELECT id, item_id, definition_version, quantity, attributes
         FROM inventory_stacks WHERE id=${stackId} AND container_id=${containerId} FOR UPDATE`;
       if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
@@ -261,6 +272,7 @@ export class InventoryService {
       await tx`INSERT INTO inventory_stacks(id, container_id, item_id, definition_version, quantity, attributes)
         VALUES(${id}, ${containerId}, ${stack.item_id}, ${stack.definition_version}, ${quantity}, ${JSON.stringify(stack.attributes)}::jsonb)`;
       await this.touch(tx, containerId);
+      await this.recordEvent(tx, idempotencyKey, "stack.split", containerId, actor, String(stack.item_id), quantity, { sourceStackId: stackId, newStackId: id });
       return id;
     });
   }
@@ -299,17 +311,47 @@ export class InventoryService {
     });
   }
 
-  async consume(containerId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<void> {
+  async consume(containerId: string, actor: InventoryActor, stackId: string, quantity: number, idempotencyKey: string): Promise<void> {
     safeInteger(quantity, "Quantity", 1);
     await this.sql.begin(async (tx) => {
       await this.authorize(tx, containerId, actor, "withdraw", true);
-      const [stack] = await tx`SELECT id, quantity FROM inventory_stacks WHERE id=${stackId} AND container_id=${containerId} FOR UPDATE`;
+      if (!(await this.claimOperation(tx, idempotencyKey, "items.consumed", actor, { containerId, stackId, quantity }))) return;
+      const [stack] = await tx`SELECT id, item_id, quantity FROM inventory_stacks WHERE id=${stackId} AND container_id=${containerId} FOR UPDATE`;
       if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
       if (quantity > stack.quantity) throw new AppError("Consume quantity exceeds stack quantity", 409, "INSUFFICIENT_ITEMS");
       if (quantity === stack.quantity) await tx`DELETE FROM inventory_stacks WHERE id=${stackId}`;
       else await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
       await this.touch(tx, containerId);
+      await this.recordEvent(tx, idempotencyKey, "items.consumed", containerId, actor, String(stack.item_id), quantity, { stackId });
     });
+  }
+
+  private async claimOperation(tx: Sql, key: string, action: string, actor: InventoryActor, input: unknown): Promise<boolean> {
+    if (!/^[A-Za-z0-9._:-]{8,128}$/.test(key)) {
+      throw new AppError("A valid idempotency key is required", 400, "INVALID_IDEMPOTENCY_KEY");
+    }
+    const fingerprint = createHash("sha256").update(JSON.stringify({ action, actor, input })).digest("hex");
+    const inserted = await tx`INSERT INTO inventory_operations(idempotency_key, fingerprint, action, actor_type, actor_id)
+      VALUES(${key}, ${fingerprint}, ${action}, ${actor.type}, ${actor.id})
+      ON CONFLICT(idempotency_key) DO NOTHING RETURNING idempotency_key`;
+    if (inserted.length) return true;
+    const [existing] = await tx`SELECT fingerprint, action, actor_type, actor_id FROM inventory_operations
+      WHERE idempotency_key=${key}`;
+    if (!existing || existing.fingerprint !== fingerprint || existing.action !== action ||
+        existing.actor_type !== actor.type || existing.actor_id !== actor.id) {
+      throw new AppError("Idempotency key was already used for a different operation", 409, "IDEMPOTENCY_CONFLICT");
+    }
+    return false;
+  }
+
+  private async recordEvent(
+    tx: Sql, operationKey: string, eventType: string, containerId: string,
+    actor: InventoryActor, itemId: string | null, quantity: number | null,
+    metadata: Record<string, unknown>, suffix = "event",
+  ): Promise<void> {
+    await tx`INSERT INTO inventory_events(event_key, operation_key, container_id, actor_type, actor_id, event_type, item_id, quantity, metadata)
+      VALUES(${operationKey + ":" + suffix}, ${operationKey}, ${containerId}, ${actor.type}, ${actor.id},
+        ${eventType}, ${itemId}, ${quantity}, ${JSON.stringify(metadata)}::jsonb)`;
   }
 
   private async authorize(tx: Sql, id: string, actor: InventoryActor, action: "view" | "deposit" | "withdraw", lock: boolean): Promise<ContainerRow> {
