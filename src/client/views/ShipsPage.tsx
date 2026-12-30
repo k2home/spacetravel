@@ -147,10 +147,7 @@ export function ShipsPage() {
                   maxLength={32}
                   required
                 />
-                <button
-                  type="submit"
-                  disabled={!csrfToken || saving || name.trim() === ship.name}
-                >
+                <button type="submit" disabled={!csrfToken || saving || name.trim() === ship.name}>
                   {saving ? t("Wird gespeichert …") : t("Namen speichern")}
                 </button>
               </div>
