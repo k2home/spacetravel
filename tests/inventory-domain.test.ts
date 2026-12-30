@@ -180,7 +180,9 @@ integration("inventory domain", () => {
       ).toEqual([1, 3]);
       await service.consume(targetId, owner, splitId, 1, operationPrefix + ":consume-one");
       expect(
-        (await service.get(targetId, owner)).stacks.map((stack) => stack.quantity).sort((a, b) => a - b),
+        (await service.get(targetId, owner)).stacks
+          .map((stack) => stack.quantity)
+          .sort((a, b) => a - b),
       ).toEqual([3]);
       await expect(
         service.consume(targetId, owner, target.stacks[0]!.id, 4, operationPrefix + ":consume-two"),
