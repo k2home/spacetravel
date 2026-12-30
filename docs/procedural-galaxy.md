@@ -27,7 +27,8 @@ Sektor-/System-Seeds werden nicht ausgegeben. Koordinaten müssen ganzzahlig und
 des festgelegten Koordinatenbereichs liegen. Eine Vorschau materialisiert keine Daten und
 erzeugt keine Entdeckung.
 
-Authentifizierte Spieler entdecken Systeme über `POST /api/world/systems/discover` mit `x`, `y`, `z` und `systemId`. Der Server prüft die Systemzugehörigkeit und verwendet die Account-ID der Session. `GET /api/world/events/recent?limit=…` liefert die jüngsten öffentlichen Systementdeckungen (maximal 50) aus dem Ereignisjournal, einschließlich Systemname, Sektorkoordinaten und Entdeckeranzeige. Der Endpunkt gibt keine internen Seeds oder Kontokennungen aus.
+Authentifizierte Spieler entdecken Systeme über `POST /api/world/systems/discover` mit `x`, `y`, `z` und `systemId`. Der Server prüft die Systemzugehörigkeit und verwendet die Account-ID der Session. `GET /api/world/systems/detail?x=…&y=…&z=…&systemId=…` liefert ein einzelnes generiertes System als öffentliches DTO mit Stern, Planeten und Orten, aber ohne interne NPC-Präsenzdaten.
+`GET /api/world/events/recent?limit=…` liefert die jüngsten öffentlichen Systementdeckungen (maximal 50) aus dem Ereignisjournal, einschließlich Systemname, Sektorkoordinaten und Entdeckeranzeige. Der Endpunkt gibt keine internen Seeds oder Kontokennungen aus.
 `GET /api/world/systems/discoveries?ids=...` liefert die öffentlichen Entdeckungsmarkierungen für bis zu 96 System-IDs in einer gebündelten Abfrage.
 `GET /api/world/systems/discovery?systemId=...` gibt ausschließlich den öffentlichen Entdeckungsstatus, Zeitpunkt, optional den Spielernamen und die Erstentdecker-Auszeichnung zurück; Seed, NPC-Status und interne Generatorwerte werden nicht offengelegt. Die Schreibroute verlangt die Berechtigung `world:discover`. Ungültige System-IDs werden als Validierungsfehler abgewiesen; Systeme außerhalb des angegebenen Sektors und Seed-/Versionskonflikte erhalten konflikt- bzw. ressourcenbezogene HTTP-Fehler.
 
