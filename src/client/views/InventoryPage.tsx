@@ -28,18 +28,10 @@ export function InventoryPage() {
           <p>{t("Behalte die bekannten Frachtkapazitäten deiner Schiffe im Blick.")}</p>
         </div>
         <div className="inventory-heading-actions" role="group" aria-label={t("Darstellung")}>
-          <button
-            type="button"
-            aria-pressed={layout === "list"}
-            onClick={() => setLayout("list")}
-          >
+          <button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
             {t("Liste")}
           </button>
-          <button
-            type="button"
-            aria-pressed={layout === "grid"}
-            onClick={() => setLayout("grid")}
-          >
+          <button type="button" aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}>
             {t("Raster")}
           </button>
         </div>
