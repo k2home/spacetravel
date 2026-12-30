@@ -27,8 +27,10 @@ done
   exit 1
 }
 
-curl --fail --silent http://127.0.0.1:3000/setup | grep -q "SpaceTravel"
-curl --fail --silent http://127.0.0.1:3000/api/setup/status | grep -q '"setupRequired":true'
+curl --fail --silent --output /tmp/spacetravel-setup.html http://127.0.0.1:3000/setup
+grep -q "SpaceTravel" /tmp/spacetravel-setup.html
+curl --fail --silent --output /tmp/spacetravel-setup-status.json http://127.0.0.1:3000/api/setup/status
+grep -q '"setupRequired":true' /tmp/spacetravel-setup-status.json
 status_code="$(curl --silent --show-error --output /tmp/spacetravel-setup-result.json --write-out '%{http_code}' \
   --request POST \
   --header 'content-type: application/json' \
@@ -39,6 +41,8 @@ status_code="$(curl --silent --show-error --output /tmp/spacetravel-setup-result
   echo "First administrator bootstrap returned HTTP $status_code." >&2
   exit 1
 }
-curl --fail --silent http://127.0.0.1:3000/api/setup/status | grep -q '"setupRequired":false'
-curl --fail --silent http://127.0.0.1:3000/ | grep -q '<script'
+curl --fail --silent --output /tmp/spacetravel-setup-status.json http://127.0.0.1:3000/api/setup/status
+grep -q '"setupRequired":false' /tmp/spacetravel-setup-status.json
+curl --fail --silent --output /tmp/spacetravel-index.html http://127.0.0.1:3000/
+grep -q '<script' /tmp/spacetravel-index.html
 echo "Production container, static client, and first-admin setup smoke test passed."
