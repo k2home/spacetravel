@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # Apply the same quality gates to active implementation branches.
   push:
     branches: [main, "phase-6/**"]
   workflow_dispatch:
