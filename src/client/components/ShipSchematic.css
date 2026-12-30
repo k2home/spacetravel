@@ -125,3 +125,399 @@
     grid-template-columns: 1fr;
   }
 }
+
+.ships-overview-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ships-overview-counts span {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ships-overview-counts strong {
+  color: var(--text);
+  font-size: 15px;
+}
+.ships-workspace {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 14px;
+}
+.ships-list-panel,
+.ship-detail-panel {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #101c2c;
+}
+.ships-tabs,
+.ship-detail-tabs {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ships-tabs button,
+.ship-detail-tabs button {
+  flex: 1;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.ships-tabs button.active,
+.ship-detail-tabs button.active {
+  border-color: #52779a;
+  color: #e8f4ff;
+  background: #203a54;
+}
+.ships-list {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+}
+.ship-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text);
+  text-align: left;
+  background: #142338;
+  cursor: pointer;
+}
+.ship-list-item:hover,
+.ship-list-item.selected {
+  border-color: #5b91ba;
+  background: #1b344d;
+}
+.ship-status-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #56c997;
+}
+.ship-status-dot.damaged {
+  background: #e5a84e;
+}
+.ship-status-dot.critical {
+  background: #ee6969;
+}
+.ship-list-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.ship-list-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ship-list-copy small,
+.ship-module-option small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.ship-list-chevron {
+  margin-left: auto;
+  color: #8ca9c4;
+  font-size: 20px;
+}
+.fleet-symbol {
+  color: #7ec5e7;
+  font-size: 20px;
+}
+.ship-create-form,
+.fleet-membership {
+  display: grid;
+  gap: 9px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ship-create-form h3,
+.fleet-membership h3,
+.ship-equipment h3,
+.ship-cargo-panel h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.ship-create-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ship-create-form input,
+.ship-create-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #40536a;
+  border-radius: 6px;
+  color: var(--text);
+  background: #0b1726;
+}
+.ship-create-form button,
+.ship-warning button,
+.ship-module-confirm button,
+.ship-module-slot button {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid #4d86ad;
+  border-radius: 6px;
+  color: #eaf6ff;
+  background: #214766;
+  cursor: pointer;
+}
+.ship-create-form button:disabled,
+.ship-module-confirm button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ship-create-form small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.fleet-member-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  color: var(--text);
+  font-size: 11px;
+}
+.fleet-member-toggle small {
+  margin-left: auto;
+  color: #7ec5e7;
+}
+.ship-detail-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ship-detail-heading h2 {
+  margin: 4px 0;
+  font-size: 20px;
+}
+.ship-detail-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ship-status-pill {
+  padding: 5px 8px;
+  border: 1px solid #39795f;
+  border-radius: 999px;
+  color: #8be0b8;
+  background: #15372e;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.ship-status-pill.damaged {
+  border-color: #92733b;
+  color: #f0c77d;
+  background: #3a2d18;
+}
+.ship-status-pill.critical {
+  border-color: #9c4c4c;
+  color: #ffaaa1;
+  background: #3e2025;
+}
+.ship-detail-tabs {
+  margin-bottom: 14px;
+}
+.ship-resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ship-resource {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #142338;
+}
+.ship-resource > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+}
+.ship-resource span {
+  color: var(--muted);
+}
+.ship-resource progress,
+.ship-cargo-panel progress,
+.ship-activity progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #5ab9dc;
+}
+.ship-warning {
+  margin-top: 12px;
+  padding: 11px;
+  border: 1px solid #956044;
+  border-radius: 8px;
+  background: #38291f;
+}
+.ship-warning strong {
+  color: #ffd18b;
+  font-size: 12px;
+}
+.ship-warning p,
+.ship-cargo-panel p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ship-activity {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 11px;
+}
+.ship-activity span {
+  color: var(--muted);
+}
+.ship-module-layout {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+}
+.ship-module-slots {
+  display: grid;
+  gap: 7px;
+}
+.ship-module-slot {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #142338;
+}
+.ship-module-slot span,
+.ship-module-slot small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.ship-module-slot strong {
+  font-size: 11px;
+}
+.ship-module-slot button {
+  justify-self: start;
+  min-height: 28px;
+  margin-top: 3px;
+  font-size: 10px;
+}
+.ship-module-catalog {
+  display: grid;
+  gap: 6px;
+  margin-top: 9px;
+}
+.ship-module-option {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  text-align: left;
+  background: #142338;
+  cursor: pointer;
+}
+.ship-module-option.selected {
+  border-color: #5b91ba;
+  background: #1b344d;
+}
+.ship-module-option > span:nth-child(2) {
+  display: grid;
+  gap: 3px;
+}
+.ship-module-option b {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.compatibility-ok {
+  color: #77d7aa;
+}
+.compatibility-no {
+  color: #ff8e8e;
+}
+.ship-module-confirm {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid #52779a;
+  border-radius: 8px;
+  background: #172b40;
+}
+.ship-module-confirm p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ship-module-confirm .secondary-button {
+  border-color: var(--line);
+  background: transparent;
+}
+.ship-cargo-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #142338;
+}
+.ship-cargo-panel > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ship-cargo-panel > div span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.ships-empty {
+  color: var(--muted);
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .ships-workspace {
+    grid-template-columns: 1fr;
+  }
+  .ship-detail-panel {
+    position: relative;
+  }
+}
+@media (max-width: 440px) {
+  .ship-resource-grid,
+  .ship-module-layout {
+    grid-template-columns: 1fr;
+  }
+}
