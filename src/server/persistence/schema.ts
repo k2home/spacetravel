@@ -248,7 +248,10 @@ export const resourceDefinitions = pgTable(
     resourceFamily: text("resource_family").notNull(),
     regionTags: text("region_tags").array().notNull().default([]),
     bodyTypes: text("body_types").array().notNull().default([]),
-    extractionProfile: jsonb("extraction_profile").$type<Record<string, unknown>>().notNull().default({}),
+    extractionProfile: jsonb("extraction_profile")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },

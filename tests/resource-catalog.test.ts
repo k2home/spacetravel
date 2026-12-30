@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import postgres from "postgres";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { randomUUID } from "node:crypto";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPersistenceConnection } from "../src/server/persistence/client.js";
 import { InventoryService } from "../src/server/inventory/service.js";
 import { ResourceCatalogService } from "../src/server/resources/catalog.js";
@@ -79,13 +79,15 @@ integration("resource catalog", () => {
     expect(await catalog.get(resourceId, 1)).toMatchObject({ version: 1, active: false });
     expect(await catalog.list({ family: "metallic-ore", regionTag: "core" })).toHaveLength(1);
     expect(await catalog.list({ regionTag: "outer-rim" })).toHaveLength(0);
-    await expect(catalog.define({
-      id: resourceId,
-      version: 2,
-      itemId,
-      itemVersion: 2,
-      family: "metallic-ore",
-    })).rejects.toMatchObject({ code: "RESOURCE_VERSION_EXISTS" });
+    await expect(
+      catalog.define({
+        id: resourceId,
+        version: 2,
+        itemId,
+        itemVersion: 2,
+        family: "metallic-ore",
+      }),
+    ).rejects.toMatchObject({ code: "RESOURCE_VERSION_EXISTS" });
   });
 
   it("rejects non-resource items and malformed extraction metadata", async () => {
@@ -102,20 +104,24 @@ integration("resource catalog", () => {
       unitWeightGrams: 100,
       unitVolumeCm3: 20,
     });
-    await expect(catalog.define({
-      id: "invalid-resource-" + randomUUID(),
-      version: 1,
-      itemId,
-      itemVersion: 1,
-      family: "metallic-ore",
-    })).rejects.toMatchObject({ code: "ITEM_CATEGORY_MISMATCH" });
-    await expect(catalog.define({
-      id: "invalid-resource-" + randomUUID(),
-      version: 1,
-      itemId,
-      itemVersion: 1,
-      family: "metallic-ore",
-      extractionProfile: [] as unknown as Record<string, unknown>,
-    })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(
+      catalog.define({
+        id: "invalid-resource-" + randomUUID(),
+        version: 1,
+        itemId,
+        itemVersion: 1,
+        family: "metallic-ore",
+      }),
+    ).rejects.toMatchObject({ code: "ITEM_CATEGORY_MISMATCH" });
+    await expect(
+      catalog.define({
+        id: "invalid-resource-" + randomUUID(),
+        version: 1,
+        itemId,
+        itemVersion: 1,
+        family: "metallic-ore",
+        extractionProfile: [] as unknown as Record<string, unknown>,
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 });

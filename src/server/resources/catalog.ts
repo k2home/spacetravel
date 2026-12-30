@@ -73,8 +73,12 @@ export class ResourceCatalogService {
     const id = identifier(input.id, "resource id");
     const itemId = identifier(input.itemId, "item id");
     const family = identifier(input.family, "resource family");
-    if (!Number.isSafeInteger(input.version) || input.version < 1 ||
-        !Number.isSafeInteger(input.itemVersion) || input.itemVersion < 1) {
+    if (
+      !Number.isSafeInteger(input.version) ||
+      input.version < 1 ||
+      !Number.isSafeInteger(input.itemVersion) ||
+      input.itemVersion < 1
+    ) {
       throw new AppError("Invalid resource or item version", 400, "VALIDATION_FAILED");
     }
     const regionTags = tags(input.regionTags, "region tag");
@@ -98,7 +102,11 @@ export class ResourceCatalogService {
         WHERE item_id = ${itemId} AND version = ${input.itemVersion}`;
       if (!item) throw new AppError("Resource item definition not found", 404, "ITEM_NOT_FOUND");
       if (item.category !== "resource") {
-        throw new AppError("Resource catalog entries must reference resource items", 409, "ITEM_CATEGORY_MISMATCH");
+        throw new AppError(
+          "Resource catalog entries must reference resource items",
+          409,
+          "ITEM_CATEGORY_MISMATCH",
+        );
       }
       const [latest] = await tx`SELECT COALESCE(MAX(version), 0) AS version
         FROM resource_definitions WHERE resource_id = ${id}`;
@@ -130,10 +138,19 @@ export class ResourceCatalogService {
     return toView(rows[0]);
   }
 
-  async list(filters: { readonly family?: string; readonly regionTag?: string; readonly bodyType?: string } = {}): Promise<ResourceDefinitionView[]> {
-    const family = filters.family === undefined ? null : identifier(filters.family, "resource family");
-    const regionTag = filters.regionTag === undefined ? null : identifier(filters.regionTag, "region tag");
-    const bodyType = filters.bodyType === undefined ? null : identifier(filters.bodyType, "body type");
+  async list(
+    filters: {
+      readonly family?: string;
+      readonly regionTag?: string;
+      readonly bodyType?: string;
+    } = {},
+  ): Promise<ResourceDefinitionView[]> {
+    const family =
+      filters.family === undefined ? null : identifier(filters.family, "resource family");
+    const regionTag =
+      filters.regionTag === undefined ? null : identifier(filters.regionTag, "region tag");
+    const bodyType =
+      filters.bodyType === undefined ? null : identifier(filters.bodyType, "body type");
     const rows = await this.sql<ResourceRow[]>`SELECT resource_id, version, item_id, item_version,
       resource_family, region_tags, body_types, extraction_profile, active
       FROM resource_definitions
