@@ -51,6 +51,25 @@ export class GalaxyWorldService {
       firstDiscoverer: row.first_discoverer,
     };
   }
+  async getPublicDiscoveries(systemIds: readonly string[]): Promise<PublicSystemDiscovery[]> {
+    if (
+      systemIds.length > 96 ||
+      systemIds.some((systemId) => !/^sys_[a-f0-9]{32}$/.test(systemId))
+    ) {
+      throw new AppError("Invalid system identities", 400, "VALIDATION_FAILED");
+    }
+    if (systemIds.length === 0) return [];
+    const rows = await this.sql.unsafe(
+      "SELECT d.system_id,d.discovered_at,d.first_discoverer,a.player_name FROM system_discoveries d LEFT JOIN accounts a ON a.id::text=d.discoverer_id WHERE d.system_id = ANY($1::text[])",
+      [[...new Set(systemIds)]],
+    );
+    return rows.map((row) => ({
+      systemId: String(row.system_id),
+      discoveredAt: new Date(row.discovered_at as Date | string).toISOString(),
+      discovererName: row.player_name === null ? null : String(row.player_name),
+      firstDiscoverer: Boolean(row.first_discoverer),
+    }));
+  }
   async discoverSystem(
     c: SectorCoordinates,
     systemId: string,
