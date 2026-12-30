@@ -12,6 +12,7 @@ import { LoginPage } from "./views/LoginPage.js";
 import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
+import { MarketPage } from "./views/MarketPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
 import { ShipsPage } from "./views/ShipsPage.js";
@@ -31,15 +32,7 @@ export const appRoutes: RouteObject[] = [
         element: <ShipsPage />,
       },
       { path: "inventory", element: <InventoryPage /> },
-      {
-        path: "market",
-        element: (
-          <SectionPage
-            title="Handel und Märkte"
-            description="Regionale Angebote und Handelsaktivitäten."
-          />
-        ),
-      },
+      { path: "market", element: <MarketPage /> },
       {
         path: "missions",
         element: (

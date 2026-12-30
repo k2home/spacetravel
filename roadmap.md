@@ -599,7 +599,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
 - [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
 - [ ] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
-- [ ] NPC- und Fraktionsstationen integrieren.
+- [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation; Fraktionsstationen fehlen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 9, 10, 12 und 14.
 
@@ -610,7 +610,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Das Wirtschaftssystem besitzt eine galaktische Hauptwährung sowie regionale bzw. fraktionsspezifische Währungen. Umtausch und Wechselkurse müssen im serverseitigen Währungs- und Kontenmodell nachvollziehbar und transaktionssicher abgebildet werden.
 - [x] Einheitliches serverseitiges Währungs- und Kontenmodell definieren.
 - [x] Geldbewegungen als nachvollziehbare Buchungen modellieren.
-- [ ] Kauf und Verkauf mit atomarer Abbuchung und Gutschrift implementieren.
+- [x] Kauf und Verkauf mit atomarer Abbuchung und Gutschrift implementieren.
 - **Beschlossen:** Dynamische Preisbildung berücksichtigt Produktion, Verbrauch, Angebot, Nachfrage und Wirtschaftszyklen in regionalen Märkten.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke und verfolgen wirtschaftliche Ziele; sie reagieren auf regionale Versorgung und Marktbedingungen.
 - **Beschlossen:** Steuern und Gebühren variieren abhängig von Fraktion, Ruf, Standort und wirtschaftlicher Aktivität.
@@ -629,8 +629,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler legen Preis und Menge ihrer Kauf- und Verkaufsangebote vollständig selbst fest.
 - **Beschlossen:** Ein Handelsangebot bezieht sich jeweils auf eine einzelne Warenart; die angebotene Menge ist frei wählbar.
 - **Beschlossen:** Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte bzw. irreführende Angebote; Spieler tragen selbst die Verantwortung für ihre Handelsentscheidungen.
-- [ ] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen.
-- [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren.
+- [ ] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen. **Überarbeiten:** Verkaufsangebote sind spielbar; Kaufgesuche fehlen.
+- [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren. **Überarbeiten:** Die Ansicht zeigt nur Stationen, an denen ein eigenes Schiff liegt; Fernansicht und Entfernung fehlen.
 - [ ] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
 - [x] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
@@ -641,7 +641,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
 - **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen.
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
-- [ ] NPC-Händler und Fraktionsmärkte integrieren.
+- [ ] NPC-Händler und Fraktionsmärkte integrieren. **Überarbeiten:** NPC-Stationen kaufen Rohstoffe zu festen vorläufigen Preisen; NPC-Verkauf und Fraktionsmärkte fehlen.
 - [ ] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
 - [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
 - [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen.
@@ -1390,7 +1390,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
 - [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen. Diese Kalibrierung ist kein Blocker für den ersten Navigations- und Reiseablauf, sofern alle Werte zentral konfigurierbar und testbar sind.
-- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter.
+- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben und Rohstoffankauf durch NPC-Stationen, zentral änderbar in `src/server/market/trade.ts`.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Handel an Stationen spielbar:** Spieler erhalten einmalig ein vorläufiges Startguthaben, verkaufen Rohstoffe an NPC-Stationen und handeln über eigene Angebote mit anderen Spielern. Voraussetzung ist ein Schiff vor Ort. Startguthaben und Ankaufspreise sind Annahmen und bleiben in Abschnitt 23 offen.
 - **2026-12-30 – Rohstoffabbau:** Sechs Rohstoffe kommen regional verteilt auf Planeten vor. Schiffe mit Bergbaulaser oder Gassammler bauen sie automatisch in den Frachtraum ab, auch offline. Vorkommen erschöpfen und regenerieren sich. Alle Werte sind vorläufig, die beiden Module bis zur Anbindung der Wirtschaft kostenlos.
 - **2026-12-30 – Reisen zwischen Sternsystemen:** Schiffe haben einen gespeicherten Standort und reisen mit Vorschau, wählbarer Geschwindigkeit, Treibstoffabzug und Offline-Fortschritt. Sternkarte, Schiffsliste und Reiseprotokoll zeigen den Stand; Fracht wechselt nur noch zwischen Schiffen im selben System. Balancingwerte sind vorläufig. Abbruch, Zwischenziele, Gefahren, Ereignisse und Flottenreisen bleiben offen.
 - **2026-12-30 – Inventar spielbar angebunden:** Persönliches Inventar und Schiffslager sind über die API und die Inventaransicht nutzbar (Anzeigen, Filtern, Verschieben, Teilen). Vorläufige Kapazitäten stehen zentral in `src/server/inventory/storage.ts`. Gegenstandsquellen, weitere Lagerarten, Drag-and-drop und Standortprüfung bleiben offen.

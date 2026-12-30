@@ -15,6 +15,9 @@ import { TravelService } from "../navigation/travel.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { MiningService } from "../resources/mining.js";
+import type { MoneyService } from "../economy/service.js";
+import type { MarketService } from "../market/service.js";
+import { TradeService } from "../market/trade.js";
 import type { StationService } from "../stations/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
@@ -46,6 +49,17 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       const storage = context.resolve<PlayerStorageService>("inventory.storage");
       const mining = new MiningService(sql, galaxy, ships, travel, inventory, storage);
       context.provide("resources.mining", mining);
+      const trade = new TradeService(
+        sql,
+        galaxy,
+        ships,
+        travel,
+        storage,
+        stations,
+        context.resolve<MoneyService>("money.service"),
+        context.resolve<MarketService>("market.service"),
+      );
+      context.provide("market.trade", trade);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
         galaxy,
@@ -53,6 +67,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         stations,
         travel,
         mining,
+        trade,
         inventory,
         storage,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),

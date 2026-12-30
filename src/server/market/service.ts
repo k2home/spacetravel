@@ -564,6 +564,118 @@ export class MarketService {
     });
   }
 
+  /**
+   * Sells items to the station operator. The price must come from server-side rules, and the
+   * treasury account pays, so that every credit stays accounted for in the ledger.
+   */
+  async sellToStation(input: {
+    readonly stationId: string;
+    readonly inventoryContainerId: string;
+    readonly stackId: string;
+    readonly quantity: number;
+    readonly currencyCode: string;
+    readonly treasuryAccountId: string;
+    readonly unitPrice: (itemId: string) => string | null;
+    readonly actor: MarketActor;
+    readonly idempotencyKey: string;
+  }): Promise<{ itemId: string; quantity: number; totalPriceMinorUnits: string }> {
+    const stationId = uuid(input.stationId, "stationId");
+    const containerId = uuid(input.inventoryContainerId, "inventoryContainerId");
+    const stackId = uuid(input.stackId, "stackId");
+    const quantity = positiveInteger(input.quantity, "quantity");
+    const actor = validateActor(input.actor);
+    const action = "market.station.sell";
+    return this.sql.begin(async (tx) => {
+      const claim = await this.claimOperation(tx, input.idempotencyKey, action, actor, {
+        stationId,
+        containerId,
+        stackId,
+        quantity,
+      });
+      if (claim.replay) {
+        return claim.result as unknown as {
+          itemId: string;
+          quantity: number;
+          totalPriceMinorUnits: string;
+        };
+      }
+      await this.assertStationTrade(tx, stationId);
+      await this.authorizeInventory(tx, containerId, actor, "withdraw");
+      const [stack] = await tx<
+        InventoryStackRow[]
+      >`SELECT id, quantity, item_id, definition_version, attributes
+        FROM inventory_stacks WHERE id = ${stackId}::uuid AND container_id = ${containerId}::uuid
+        FOR UPDATE`;
+      if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
+      if (quantity > stack.quantity) {
+        throw new AppError("Sale quantity exceeds available items", 409, "INSUFFICIENT_ITEMS");
+      }
+      const unitPrice = input.unitPrice(stack.item_id);
+      if (unitPrice === null) {
+        throw new AppError("The station does not buy this item", 409, "ITEM_NOT_WANTED");
+      }
+      const total = BigInt(minorUnits(unitPrice)) * BigInt(quantity);
+      const accounts = await tx<MoneyAccountRow[]>`SELECT id, owner_type, owner_id, currency_code,
+        balance_minor_units::text FROM currency_accounts
+        WHERE currency_code = ${input.currencyCode}
+          AND (id = ${input.treasuryAccountId}::uuid
+            OR (owner_type = ${actor.type} AND owner_id = ${actor.id}))
+        ORDER BY id FOR UPDATE`;
+      const treasury = accounts.find((account) => account.id === input.treasuryAccountId);
+      const seller = accounts.find((account) => account.id !== input.treasuryAccountId);
+      if (!treasury || !seller) {
+        throw new AppError("Money account not found", 404, "MONEY_ACCOUNT_NOT_FOUND");
+      }
+      const treasuryAfter = BigInt(treasury.balance_minor_units) - total;
+      const sellerAfter = BigInt(seller.balance_minor_units) + total;
+      if (treasuryAfter < 0n || sellerAfter > maxMinorUnits) {
+        throw new AppError("The station cannot pay this amount", 409, "INSUFFICIENT_FUNDS");
+      }
+
+      if (quantity === stack.quantity) {
+        await tx`DELETE FROM inventory_stacks WHERE id = ${stackId}::uuid`;
+      } else {
+        await tx`UPDATE inventory_stacks SET quantity = quantity - ${quantity}, updated_at = now()
+          WHERE id = ${stackId}::uuid`;
+      }
+      await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now()
+        WHERE id = ${containerId}::uuid`;
+      for (const [account, balance] of [
+        [treasury, treasuryAfter],
+        [seller, sellerAfter],
+      ] as const) {
+        await tx`UPDATE currency_accounts SET balance_minor_units = ${balance.toString()},
+          revision = revision + 1, updated_at = now() WHERE id = ${account.id}::uuid`;
+      }
+      const moneyKey = "market:" + input.idempotencyKey;
+      await tx`INSERT INTO money_operations
+        (idempotency_key, fingerprint, action, actor_type, actor_id)
+        VALUES (${moneyKey}, ${claim.fingerprint}, ${action}, ${actor.type}, ${actor.id})`;
+      await tx`INSERT INTO money_ledger_entries
+        (operation_key, account_id, currency_code, entry_type, amount_minor_units, balance_after_minor_units)
+        VALUES
+        (${moneyKey}, ${treasury.id}::uuid, ${input.currencyCode}, 'debit', ${total.toString()}, ${treasuryAfter.toString()}),
+        (${moneyKey}, ${seller.id}::uuid, ${input.currencyCode}, 'credit', ${total.toString()}, ${sellerAfter.toString()})`;
+      await this.recordInventoryEvent(
+        tx,
+        input.idempotencyKey,
+        action,
+        actor,
+        containerId,
+        stack.item_id,
+        quantity,
+        { stationId, unitPriceMinorUnits: unitPrice, totalPriceMinorUnits: total.toString() },
+      );
+      const result = {
+        itemId: stack.item_id,
+        quantity,
+        totalPriceMinorUnits: total.toString(),
+      };
+      await this.saveOperation(tx, input.idempotencyKey, result);
+      return result;
+    });
+  }
+
   private async assertStationTrade(tx: TransactionSql, stationId: string): Promise<void> {
     const [station] = await tx<Array<{ status: string }>>`
       SELECT status FROM stations WHERE id = ${stationId}::uuid FOR SHARE
