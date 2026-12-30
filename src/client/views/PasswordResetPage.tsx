@@ -33,8 +33,7 @@ export function PasswordResetPage() {
         </p>
       ) : done ? (
         <p role="status">
-          Dein Passwort wurde geändert. Alle bestehenden Sitzungen wurden aus Sicherheitsgründen
-          widerrufen.
+          {t("Dein Passwort wurde geändert. Alle bestehenden Sitzungen wurden aus Sicherheitsgründen widerrufen.")}
         </p>
       ) : (
         <form className="auth-form" onSubmit={submit}>
