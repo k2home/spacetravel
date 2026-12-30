@@ -577,10 +577,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 11. Raumstationen, Außenposten und Landezonen
 
-- [ ] Stations- und Außenpostentypen definieren.
+- [x] Stations- und Außenpostentypen definieren.
 - [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren.
-- [ ] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
-- [ ] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
+- [x] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
+- [x] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
 - [ ] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten.
 - [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
 - [ ] Crafting über geeignete Stationen ermöglichen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Stationskern:** Stations-/Außenpostentypen, Stationsdienste und prozedurale grafische Landezonen sind implementiert und getestet. Stationspersistenz, Betreiberverwaltung und Lese-API sind als erster Backend-Schritt ergänzt; Bau, Besitz, lokale Interaktion und Wirtschaft bleiben offen.
 - **2026-12-30 – Stations-Backend begonnen:** Persistente Stationsinstanzen, Betreiber-/Statusmodell, Dienstkatalog und öffentliche Lese-API als erster Umsetzungsschritt von Abschnitt 11 ergänzt. Landezonen, Bau-/Eigentumsregeln und Stationswirtschaft bleiben offen.
 - **2026-12-29 – Inventartransaktionen und Stapelverwaltung konkretisiert:** Mehrfachverschiebungen unterstützen die Auswahl einzelner Gegenstände sowie ganzer Kategorien oder Stapel. Stapel lassen sich per Mengenfeld oder Schieberegler aufteilen. Gleichartige Gegenstände werden standardmäßig zusammengeführt, können aber getrennt abgelegt werden. Bei unzureichender Zielkapazität entscheidet der Spieler vor der Übertragung über den Überschuss.
 

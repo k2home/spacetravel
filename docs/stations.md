@@ -12,10 +12,12 @@ Lagerung, Reparatur, Betankung, Crafting und Werftdienste. Nur aktive Dienste ei
 Station werden über die Lese-API ausgegeben. Stations- und Dienständerungen erfolgen gemeinsam in
 einer Datenbanktransaktion.
 
-Die API stellt Stationslisten je Sternensystem sowie Stationsdetails bereit. Betreiber können den
-Betriebsstatus und den aktivierten Dienstumfang ihrer Station über eine authentifizierte,
-CSRF-geschützte Management-Route ändern. Die Autorisierung wird serverseitig anhand des
-gespeicherten Betreibers geprüft:
+Die API stellt Stationslisten je Sternensystem sowie Stationsdetails bereit. Öffentliche Antworten
+enthalten keine interne Betreiber-ID. Betreiber können den aktivierten Dienstumfang und den
+Betriebsstatus einer bestehenden Station über eine authentifizierte, CSRF-geschützte
+Management-Route ändern. Die Autorisierung wird serverseitig anhand des gespeicherten Betreibers
+geprüft. Der Status `under_construction` kann nur durch einen späteren Bauprozess verändert
+werden; die Management-Route kann den Bau nicht kostenlos abschließen oder zurücksetzen:
 
 - `GET /api/world/systems/stations?systemId=<id>`
 - `GET /api/stations/detail?id=<uuid>`
