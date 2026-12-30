@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { filterGuideTopics, guideTopics } from "../content/guide.js";
+import { filterGuideTopics } from "../content/guide.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 export function CodexPage() {
