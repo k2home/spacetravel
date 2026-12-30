@@ -10,6 +10,8 @@ export interface ServerConfig {
   publicAppUrl?: string;
   totpEncryptionKey?: string;
   galaxySeed?: string;
+  updateAgentUrl?: string;
+  updateAgentToken?: string;
 }
 
 function positiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -51,6 +53,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const mailWebhookToken = env.MAIL_WEBHOOK_TOKEN;
   const publicAppUrl = env.PUBLIC_APP_URL;
   const totpEncryptionKey = env.TOTP_ENCRYPTION_KEY;
+  const updateAgentUrl = env.UPDATE_AGENT_URL;
+  const updateAgentToken = env.UPDATE_AGENT_TOKEN;
+  if (updateAgentUrl) {
+    const parsedAgentUrl = new URL(updateAgentUrl);
+    if (parsedAgentUrl.protocol !== "http:" || !["localhost", "127.0.0.1", "host.docker.internal"].includes(parsedAgentUrl.hostname))
+      throw new Error("UPDATE_AGENT_URL must use the local Docker host gateway");
+  }
+  if (updateAgentToken && updateAgentToken.length < 48) throw new Error("UPDATE_AGENT_TOKEN must contain at least 48 characters");
   const galaxySeed =
     env.GALAXY_SEED ?? (nodeEnv === "production" ? undefined : "spacetravel-development-seed-v1");
   if (nodeEnv === "production" && !galaxySeed)
@@ -96,5 +106,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     ...(publicAppUrl ? { publicAppUrl } : {}),
     ...(totpEncryptionKey ? { totpEncryptionKey } : {}),
     ...(galaxySeed ? { galaxySeed } : {}),
+    ...(updateAgentUrl ? { updateAgentUrl } : {}),
+    ...(updateAgentToken ? { updateAgentToken } : {}),
   };
 }
