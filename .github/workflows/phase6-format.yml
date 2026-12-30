@@ -2,6 +2,7 @@ name: Phase 6 formatting
 on:
   push:
     branches: [phase-6/client-foundation]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
