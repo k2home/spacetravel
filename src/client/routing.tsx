@@ -9,6 +9,7 @@ import { GalaxyPage } from "./views/GalaxyPage.js";
 import { InviteAcceptPage } from "./views/InviteAcceptPage.js";
 import { LoginPage } from "./views/LoginPage.js";
 import { NotFoundPage } from "./views/NotFoundPage.js";
+import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
@@ -84,6 +85,7 @@ export const appRoutes: RouteObject[] = [
       { path: "tasks", element: <TasksPage /> },
       { path: "events", element: <EventsPage /> },
       { path: "system", element: <SystemPage /> },
+      { path: "planet", element: <PlanetSurfacePage /> },
     ],
   },
   { path: "/login", element: <LoginPage /> },
