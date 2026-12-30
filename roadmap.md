@@ -597,7 +597,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
 - **Beschlossen:** Basisverteidigung kombiniert installierte Verteidigungsmodule/Geschütztürme, eigene Verteidigungsschiffe und anheuerbare NPC-Sicherheitskräfte. Die Gesamtstärke hängt unter anderem von Investitionen und Standort ab.
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
-- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule und Förderanlagen vorhanden; Herstellung, Verteidigung und Handel fehlen.
+- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule, Förderanlagen und Fabriken vorhanden; Verteidigung und Handel fehlen.
 - [x] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
 - [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation, die der Fraktion des Gebiets gehört; eigene Stationsarten der Fraktionen fehlen.
 
@@ -1137,7 +1137,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
 - [x] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [x] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
-- [ ] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
+- [x] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
 - [x] Produktion und Betriebsabläufe gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen verwalten.
 - [ ] Start gemeinsamer Forschungsprojekte anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Einsatz von Crew-Forschungsbudgets und -ressourcen anhand individueller Berechtigungen und Limits autorisieren.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Herstellung in Basen:** Ein neues Fabrikmodul stellt Waren aus dem Lager der Basis her, auch ohne Schiff vor Ort. Betriebskosten richten sich nach der Dauer. Bei Crew-Basen zahlt die Kasse, und das Recht für den Betrieb entscheidet. Module lassen sich abreißen, ihr Material ist verloren. Kosten und Zeiten sind vorläufig; Automatisierung und Produktionsketten bleiben offen.
 - **2026-12-30 – Basen für Crews:** Berechtigte Mitglieder beanspruchen Planeten für die Crew, bauen Basen und steuern den Betrieb. Gebühr, Bau und laufende Kosten trägt die Crew-Kasse. Die Lager der Basen sind zusätzliche, standortgebundene Crew-Lager. Bei der Auflösung werden Planeten, Basen und Bestände verkauft und die Planeten wieder frei. Der Verkaufswert ist vorläufig. Abriss von Modulen und gemeinsame Schiffe bleiben offen.
 - **2026-12-30 – Planeten und Basen:** Spieler beanspruchen freie Planeten mit einer hergestellten Besitzbake und einer Gebühr. Bis zum Abschluss ist der Planet nur reserviert, danach gehört er dauerhaft genau einem Besitzer. Auf Bauplätzen am Boden und im Orbit entstehen Basen mit Lager- und Fördermodulen, die auch offline arbeiten. Betriebskosten fallen nur bei Förderung an; ohne Geld ruht die Anlage, ohne dass Besitz verloren geht. Alle Werte sind vorläufig. Monde, Crew-Basen, Herstellung, Handel und Verteidigung bleiben offen.
 - **2026-12-30 – Sofortige Aktualisierung:** Eine WebSocket-Verbindung meldet Änderungen an Ereignissen, Chat, privaten Nachrichten, Freundschaften und Crews. Sie überträgt nur Hinweise, die Daten holt der Client weiter über REST. Sitzung, Herkunft und Grenzen werden geprüft, nach Abbrüchen verbindet sich der Client neu, und ohne Verbindung fragt er wie bisher regelmäßig nach. Ein sichtbarer Zustellstatus bleibt offen.

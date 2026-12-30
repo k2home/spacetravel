@@ -5,6 +5,7 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import type { ModuleKind } from "../views/basesModel.js";
 
 type SocialNotification = {
   id: number;
@@ -47,7 +48,8 @@ type WorldNotification = {
     }
   | { type: "claim.completed"; orbit: number }
   | { type: "claim.failed"; orbit: number }
-  | { type: "construction.finished"; baseName: string; module: "core" | "storage" | "extractor" }
+  | { type: "construction.finished"; baseName: string; module: ModuleKind }
+  | { type: "production.finished"; baseName: string; itemName: string; quantity: number }
   | { type: "crafting.finished"; shipName: string; itemName: string; quantity: number }
 );
 
@@ -132,11 +134,24 @@ function NotificationText({ notification }: { notification: Notification }) {
       </>
     );
   }
+  if (notification.type === "production.finished") {
+    return (
+      <>
+        <strong>
+          {t("Herstellung beendet")}: {notification.quantity} × {t(notification.itemName)}
+        </strong>
+        <p>
+          {notification.baseName} · {notification.systemName}
+        </p>
+      </>
+    );
+  }
   if (notification.type === "construction.finished") {
     const modules = {
       core: t("Basis"),
       storage: t("Lagermodul"),
       extractor: t("Förderanlage"),
+      factory: t("Fabrik"),
     };
     return (
       <>

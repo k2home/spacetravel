@@ -755,6 +755,20 @@ export const baseModules = pgTable("base_modules", {
   completed: boolean("completed").notNull().default(false),
 });
 
+export const baseJobs = pgTable("base_jobs", {
+  id: uuid("id").primaryKey(),
+  baseId: uuid("base_id")
+    .notNull()
+    .references(() => bases.id, { onDelete: "cascade" }),
+  recipeId: text("recipe_id").notNull(),
+  itemId: text("item_id").notNull(),
+  runs: integer("runs").notNull(),
+  quantity: integer("quantity").notNull(),
+  delivered: integer("delivered").notNull().default(0),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
 export const crews = pgTable("crews", {
   id: uuid("id").primaryKey(),
   name: text("name").notNull(),
@@ -942,6 +956,7 @@ export const schema = {
   planetClaims,
   bases,
   baseModules,
+  baseJobs,
   crews,
   crewPositions,
   crewMembers,
