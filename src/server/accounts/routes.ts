@@ -82,7 +82,6 @@ function clearSessionCookie(response: ServerResponse, name: string, secure: bool
   );
 }
 
-
 function publicStation(station: StationView) {
   return {
     id: station.id,
