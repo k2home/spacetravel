@@ -191,6 +191,8 @@ const englishOverrides: Record<string, string> = {
   Richtwert: "Reference cost",
   "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.":
     "Costs are indicative only and are not charged until the economy service is connected.",
+  "Moduländerungen sind bis zur Anbindung von Inventar und Wirtschaft deaktiviert.":
+    "Module changes are disabled until inventory and economy services are connected.",
   Schiffe: "Ships",
   Flotten: "Fleets",
   Schiffsverwaltung: "Ship management",
