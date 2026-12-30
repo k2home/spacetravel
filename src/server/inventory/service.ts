@@ -80,9 +80,9 @@ interface StackRow {
   unit_volume_cm3: string;
 }
 
-function safeInteger(value: number, label: string, minimum = 0): number {
-  if (!Number.isSafeInteger(value) || value < minimum) {
-    throw new AppError(label + " must be a safe integer of at least " + minimum, 400, "INVALID_INVENTORY_VALUE");
+function safeInteger(value: number, label: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
+    throw new AppError(label + " must be a safe integer between " + minimum + " and " + maximum, 400, "INVALID_INVENTORY_VALUE");
   }
   return value;
 }
@@ -200,7 +200,7 @@ export class InventoryService {
   }
 
   async add(containerId: string, actor: InventoryActor, itemId: string, quantity: number, idempotencyKey: string, attributes: Record<string, unknown> = {}): Promise<void> {
-    safeInteger(quantity, "Quantity", 1);
+    safeInteger(quantity, "Quantity", 1, 10_000);
     await this.sql.begin(async (tx) => {
       const container = await this.authorize(tx, containerId, actor, "deposit", true);
       if (!(await this.claimOperation(tx, idempotencyKey, "items.added", actor, { containerId, itemId, quantity, attributes }))) return;
@@ -216,7 +216,7 @@ export class InventoryService {
 
   async transfer(sourceId: string, targetId: string, actor: InventoryActor, stackId: string, quantity: number, idempotencyKey: string): Promise<void> {
     if (sourceId === targetId) throw new AppError("Source and target inventory must differ", 400, "INVALID_TRANSFER");
-    safeInteger(quantity, "Quantity", 1);
+    safeInteger(quantity, "Quantity", 1, 10_000);
     await this.sql.begin(async (tx) => {
       const ids = [sourceId, targetId].sort();
       const locked: ContainerRow[] = [];
@@ -251,7 +251,7 @@ export class InventoryService {
   }
 
   async split(containerId: string, actor: InventoryActor, stackId: string, quantity: number, idempotencyKey: string): Promise<string> {
-    safeInteger(quantity, "Quantity", 1);
+    safeInteger(quantity, "Quantity", 1, 10_000);
     return this.sql.begin(async (tx) => {
       await this.authorize(tx, containerId, actor, "withdraw", true);
       if (!(await this.claimOperation(tx, idempotencyKey, "stack.split", actor, { containerId, stackId, quantity }))) {
@@ -312,7 +312,7 @@ export class InventoryService {
   }
 
   async consume(containerId: string, actor: InventoryActor, stackId: string, quantity: number, idempotencyKey: string): Promise<void> {
-    safeInteger(quantity, "Quantity", 1);
+    safeInteger(quantity, "Quantity", 1, 10_000);
     await this.sql.begin(async (tx) => {
       await this.authorize(tx, containerId, actor, "withdraw", true);
       if (!(await this.claimOperation(tx, idempotencyKey, "items.consumed", actor, { containerId, stackId, quantity }))) return;
