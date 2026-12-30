@@ -46,7 +46,7 @@ describe("persistent notification feed", () => {
     const unsafe = vi
       .fn()
       .mockResolvedValueOnce([{ last_seen_event_id: "10" }])
-      .mockResolvedValueOnce([{ latest_event_id: "14", unread_count: "2" }])
+      .mockResolvedValueOnce([{ latest_event_id: "14", unread_count: "1" }])
       .mockResolvedValueOnce([
         {
           id: "14",
@@ -107,7 +107,7 @@ describe("persistent notification feed", () => {
           read: true,
         },
       ],
-      unreadCount: 2,
+      unreadCount: 1,
       latestEventId: 14,
     });
     expect(unsafe).toHaveBeenNthCalledWith(1, expect.stringContaining("account_notification_state"), [
