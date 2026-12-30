@@ -128,13 +128,6 @@ export function ShipsPage() {
     }
   }
 
-  async function createShip(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (name.trim().length < 2) return;
-    await perform("/api/ships", "POST", { name, class: shipClass });
-    setName("");
-  }
-
   async function createFleet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (fleetName.trim().length < 2) return;
@@ -250,34 +243,6 @@ export function ShipsPage() {
                   <p className="ships-empty">{t("Noch keine Schiffe vorhanden.")}</p>
                 ) : null}
               </div>
-              <form className="ship-create-form" onSubmit={(event) => void createShip(event)}>
-                <h3>{t("Weiteres Schiff hinzufügen")}</h3>
-                <label>
-                  {t("Schiffsname")}
-                  <input
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    minLength={2}
-                    maxLength={32}
-                    required
-                  />
-                </label>
-                <label>
-                  {t("Schiffsklasse")}
-                  <select
-                    value={shipClass}
-                    onChange={(event) => setShipClass(event.target.value as ShipClass)}
-                  >
-                    <option value="scout">{t("Aufklärer")}</option>
-                    <option value="courier">{t("Kurier")}</option>
-                    <option value="frigate">{t("Fregatte")}</option>
-                  </select>
-                </label>
-                <button type="submit" disabled={!csrfToken || saving || ships.length >= 20}>
-                  {saving ? t("Wird gespeichert …") : t("Schiff erstellen")}
-                </button>
-                <small>{t("Bis zu 20 eigene Schiffe.")}</small>
-              </form>
             </>
           ) : (
             <>
