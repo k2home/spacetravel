@@ -63,5 +63,9 @@ liegen unter src/client/api und src/client/auth.
 - npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
   gestartet.
 
-Die Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
+Die Sternenkarte ist die erste angebundene Spielansicht. Sie lädt Sektorvorschauen
+über die öffentliche Welt-API, rendert generierte Sternensysteme als interaktive 2D-Karte und
+zeigt Stern-, Planeten- und Ortsdaten in der Systemdetailansicht. Eine Entdeckung wird nur über
+die authentifizierte Serverroute ausgelöst; die Karte kann den Zustand nicht selbst festlegen.
+\nDie Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
 Spielsystemen, die noch nicht implementiert sind.
