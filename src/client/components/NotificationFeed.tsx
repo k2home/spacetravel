@@ -1,0 +1,157 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { apiRequest, isRetryableApiError } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
+import { useAuth } from "../auth/AuthProvider.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+
+type Notification = {
+  id: number;
+  type: "system.discovered";
+  systemId: string;
+  systemName: string;
+  sector: { x: number; y: number; z: number };
+  occurredAt: string;
+  discovererName: string | null;
+  firstDiscoverer: boolean;
+  read: boolean;
+};
+
+type NotificationFeedData = {
+  notifications: Notification[];
+  unreadCount: number;
+  latestEventId: number;
+};
+
+export function NotificationFeed({ limit = 30, compact = false }: { limit?: number; compact?: boolean }) {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  const { csrfToken } = useAuth();
+  const { data, loading, error, reload } = useApiResource<NotificationFeedData>(
+    `/api/notifications?limit=${limit}`,
+  );
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const feed = data?.notifications ?? [];
+  const dateLocale = language === "de" ? "de-DE" : "en-US";
+
+  async function markAllRead() {
+    if (!csrfToken || !data || data.latestEventId < 1) return;
+    setBusy(true);
+    setActionError("");
+    try {
+      await apiRequest<{ unreadCount: number }>("/api/notifications/read", {
+        method: "POST",
+        body: { throughEventId: data.latestEventId },
+        csrfToken,
+      });
+      await reload();
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error ? cause.message : t("Benachrichtigungen konnten nicht aktualisiert werden."),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={compact ? "notification-panel notification-panel-compact" : "notification-panel"} aria-labelledby={compact ? undefined : "notification-feed-title"}>
+      <header className="notification-panel-heading">
+        <div>
+          {!compact && <div className="eyebrow">{t("KOMMANDOZENTRALE")}</div>}
+          <h2 id={compact ? undefined : "notification-feed-title"}>{t("Benachrichtigungen")}</h2>
+          <p>
+            {data?.unreadCount
+              ? t("Ungelesene Ereignisse: ") + data.unreadCount
+              : t("Du bist auf dem neuesten Stand.")}
+          </p>
+        </div>
+        <div className="notification-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void reload()}
+            disabled={loading || busy}
+          >
+            {t("Aktualisieren")}
+          </button>
+          {data && data.unreadCount > 0 ? (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void markAllRead()}
+              disabled={busy || !csrfToken}
+              title={!csrfToken ? t("Sitzung bitte erneut laden.") : undefined}
+            >
+              {busy ? t("Wird gespeichert …") : t("Alle als gelesen markieren")}
+            </button>
+          ) : null}
+        </div>
+      </header>
+
+      {loading && feed.length === 0 ? <p className="notification-state" role="status">{t("Benachrichtigungen werden geladen …")}</p> : null}
+      {error ? (
+        <div className="notification-state notification-error" role="alert">
+          <p>{error.message}</p>
+          {isRetryableApiError(error) ? (
+            <button type="button" className="secondary-button" onClick={() => void reload()}>
+              {t("Erneut versuchen")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {actionError ? <p className="notification-error" role="alert">{actionError}</p> : null}
+      {!loading && !error && feed.length === 0 ? (
+        <p className="notification-state">{t("Noch keine galaktischen Ereignisse vorhanden.")}</p>
+      ) : null}
+
+      <div className="notification-list">
+        {feed.map((notification) => (
+          <article className={notification.read ? "notification-item" : "notification-item notification-unread"} key={notification.id}>
+            <span className="notification-unread-dot" aria-hidden="true" />
+            <div className="notification-item-content">
+              <div className="notification-item-meta">
+                <time dateTime={notification.occurredAt}>
+                  {new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(notification.occurredAt))}
+                </time>
+                {notification.firstDiscoverer ? <span className="event-first">{t("Erstentdeckung")}</span> : null}
+                {!notification.read ? <span className="notification-new">{t("Neu")}</span> : null}
+              </div>
+              <strong>{t("System entdeckt")}: {notification.systemName}</strong>
+              <p>
+                {t("Sektor ")}{notification.sector.x} / {notification.sector.y} / {notification.sector.z}
+                {" · "}{t("Entdecker")}: {notification.discovererName ?? t("Unbekannt")}
+              </p>
+              <Link
+                className="text-link"
+                to={`/galaxy?${new URLSearchParams({
+                  x: String(notification.sector.x),
+                  y: String(notification.sector.y),
+                  z: String(notification.sector.z),
+                  systemId: notification.systemId,
+                }).toString()}`}
+              >
+                {t("Auf Sternenkarte anzeigen")}
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+      {compact ? (
+        <Link className="text-link notification-all-link" to="/events">{t("Alle Ereignisse anzeigen")} ↗</Link>
+      ) : null}
+    </section>
+  );
+}
+
+export function NotificationLink() {
+  const t = useTranslation();
+  const { data } = useApiResource<NotificationFeedData>("/api/notifications?limit=1");
+  return (
+    <Link className="account-link notification-nav-link" to="/events" aria-label={t("Benachrichtigungen")}>
+      {t("Benachrichtigungen")}
+      {data && data.unreadCount > 0 ? <span className="notification-count">{data.unreadCount > 99 ? "99+" : data.unreadCount}</span> : null}
+    </Link>
+  );
+}
