@@ -21,6 +21,7 @@ describe("browser client routes", () => {
     "/tutorial",
     "/codex",
     "/tasks",
+    "/events",
   ])("matches the %s route", (pathname) => {
     expect(matchRoutes(appRoutes, pathname)).not.toBeNull();
   });
