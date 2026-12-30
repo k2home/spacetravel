@@ -589,6 +589,8 @@ const englishOverrides: Record<string, string> = {
   Eis: "Ice",
   Schnee: "Snow",
   Wasser: "Water",
+  Sand: "Sand",
+  Vegetation: "Vegetation",
   Wolken: "Clouds",
 
   rock: "Rock",
