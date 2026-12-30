@@ -1,4 +1,5 @@
 import { ShipSchematic, type ShipDesignId } from "../components/ShipSchematic.js";
+import { ShipUpgradeDeckPreview } from "../components/ShipUpgradeDeckPreview.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 const shipTypes: Array<{ variant: ShipDesignId; name: string; description: string }> = [
@@ -56,6 +57,24 @@ export function ShipsPage() {
           </article>
         ))}
       </div>
+      <section className="ships-upgrade-preview">
+        <div className="eyebrow">{t("2.5D-SCHIFFSAUSBAU")}</div>
+        <h2>{t("Perspektivisches Moduldeck")}</h2>
+        <p>
+          {t(
+            "Diese 2.5D-Grafik ist eine Layoutreferenz für spätere Upgrade-Menüs. Sie zeigt keine installierten Module oder verfügbaren Ausbaustufen.",
+          )}
+        </p>
+        <ShipUpgradeDeckPreview
+          label={t("Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks")}
+          slotLabels={{
+            drive: t("Antrieb"),
+            reactor: t("Reaktor"),
+            cargo: t("Fracht"),
+            utility: t("Utility"),
+          }}
+        />
+      </section>
       <p className="ships-data-note">
         {t(
           "Schiffsdaten, Besitz, Ressourcen, Schäden und Flottenaktionen werden erst angezeigt, wenn die autoritativen Schiffs- und Persistenzdienste angebunden sind.",
