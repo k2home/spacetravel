@@ -229,8 +229,9 @@ export class PersonalShipService {
             shipIds
               .map((id) => ships.find((ship) => ship.id === id))
               .filter((ship): ship is ManagedShip => ship !== undefined)
-              .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]?.id ??
-            null;
+              .sort(
+                (left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id),
+              )[0]?.id ?? null;
           return { ...fleet, shipIds, leaderShipId };
         })
       : [];
@@ -284,7 +285,11 @@ export class PersonalShipService {
           throw error;
       }
     }
-    throw new AppError("Ship state changed concurrently; please retry", 409, "PERSISTENCE_CONFLICT");
+    throw new AppError(
+      "Ship state changed concurrently; please retry",
+      409,
+      "PERSISTENCE_CONFLICT",
+    );
   }
 
   async overview(
@@ -407,8 +412,8 @@ export class PersonalShipService {
         shipIds
           .map((id) => ships.find((ship) => ship.id === id))
           .filter((ship): ship is ManagedShip => ship !== undefined)
-          .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]?.id ??
-        null;
+          .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id))[0]
+          ?.id ?? null;
       const updated: Fleet = { ...fleet, shipIds, leaderShipId };
       fleets[index] = updated;
       return updated;
