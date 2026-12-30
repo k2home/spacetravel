@@ -77,12 +77,15 @@ integration("inventory domain", () => {
         principal: owner, canView: true, canDeposit: true, canWithdraw: true,
       });
       await service.add(sourceId, owner, itemId, 8, "add-operation-0001", { quality: "standard" });
+      await expect(service.add(sourceId, owner, itemId, 9, "add-operation-0001", { quality: "standard" })).rejects.toMatchObject({
+        code: "IDEMPOTENCY_CONFLICT",
+      });
       await service.add(sourceId, owner, itemId, 8, "add-operation-0001", { quality: "standard" });
       await service.add(sourceId, owner, itemId, 5, "add-operation-0002", { quality: "standard" });
       const before = await service.get(sourceId, owner);
       expect(before.stacks.map((stack) => stack.quantity)).toEqual([10, 3]);
       await expect(service.get(targetId, outsider)).rejects.toMatchObject({ code: "FORBIDDEN" });
-      await expect(service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 5)).rejects.toMatchObject({
+      await expect(service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 5, "transfer-operation-1")).rejects.toMatchObject({
         code: "CAPACITY_EXCEEDED",
       });
       await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, "transfer-operation-2");
