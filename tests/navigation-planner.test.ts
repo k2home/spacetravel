@@ -23,11 +23,46 @@ const graph: NavigationGraph = {
     { id: "D", x: 10, y: 0, z: 0 },
   ],
   edges: [
-    { from: "A", to: "B", distance: 8, fuelMultiplier: 2.5, hazard: 0.1, bidirectional: true },
-    { from: "B", to: "D", distance: 8, fuelMultiplier: 1, hazard: 0.1, bidirectional: true },
-    { from: "A", to: "C", distance: 10, fuelMultiplier: 1, hazard: 0.8, bidirectional: true },
-    { from: "C", to: "D", distance: 10, fuelMultiplier: 1.2, hazard: 0.8, bidirectional: true },
-    { from: "A", to: "D", distance: 30, fuelMultiplier: 1, hazard: 0.01, bidirectional: true },
+    {
+      from: "A",
+      to: "B",
+      distance: 8,
+      fuelMultiplier: 2.5,
+      hazard: 0.1,
+      bidirectional: true,
+    },
+    {
+      from: "B",
+      to: "D",
+      distance: 8,
+      fuelMultiplier: 1,
+      hazard: 0.1,
+      bidirectional: true,
+    },
+    {
+      from: "A",
+      to: "C",
+      distance: 10,
+      fuelMultiplier: 1,
+      hazard: 0.8,
+      bidirectional: true,
+    },
+    {
+      from: "C",
+      to: "D",
+      distance: 10,
+      fuelMultiplier: 1.2,
+      hazard: 0.8,
+      bidirectional: true,
+    },
+    {
+      from: "A",
+      to: "D",
+      distance: 30,
+      fuelMultiplier: 1,
+      hazard: 0.01,
+      bidirectional: true,
+    },
   ],
 };
 
@@ -110,8 +145,13 @@ describe("server-authoritative navigation planner", () => {
 
   it("does not use blocked edges and reports unreachable destinations", () => {
     const isolated: NavigationGraph = {
-      nodes: [{ id: "A", x: 0, y: 0, z: 0 }, { id: "B", x: 1, y: 0, z: 0 }],
-      edges: [{ from: "A", to: "B", distance: 1, fuelMultiplier: 1, hazard: 0, blocked: true }],
+      nodes: [
+        { id: "A", x: 0, y: 0, z: 0 },
+        { id: "B", x: 1, y: 0, z: 0 },
+      ],
+      edges: [
+        { from: "A", to: "B", distance: 1, fuelMultiplier: 1, hazard: 0, blocked: true },
+      ],
     };
     expect(() =>
       planRoute(isolated, {
@@ -146,7 +186,10 @@ describe("server-authoritative navigation planner", () => {
     ).toThrow(/waypoint/i);
     expect(() =>
       planRoute(
-        { ...graph, edges: [{ from: "A", to: "D", distance: 1, fuelMultiplier: 1, hazard: 2 }] },
+        {
+          ...graph,
+          edges: [{ from: "A", to: "D", distance: 1, fuelMultiplier: 1, hazard: 2 }],
+        },
         { startNodeId: "A", destinationNodeId: "D", priority: "fastest", ship },
       ),
     ).toThrow(/hazard/i);

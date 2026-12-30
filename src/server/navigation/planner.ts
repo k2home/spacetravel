@@ -76,13 +76,21 @@ function validateShip(ship: NavigationShipProfile): void {
   assertFinitePositive(ship.baseSpeed, "Base speed");
   assertFinitePositive(ship.fuelPerDistance, "Fuel rate");
   assertFinitePositive(ship.fuelEfficiency, "Fuel efficiency");
-  if (!Number.isFinite(ship.maxSpeedFactor) || ship.maxSpeedFactor < 1 || ship.maxSpeedFactor > 2) {
+  if (
+    !Number.isFinite(ship.maxSpeedFactor) ||
+    ship.maxSpeedFactor < 1 ||
+    ship.maxSpeedFactor > 2
+  ) {
     throw new Error("Maximum speed factor must be between 1 and 2");
   }
   if (!Number.isFinite(ship.engineDamage) || ship.engineDamage < 0 || ship.engineDamage > 1) {
     throw new Error("Engine damage must be between 0 and 1");
   }
-  if (!Number.isInteger(ship.navigationLevel) || ship.navigationLevel < 0 || ship.navigationLevel > 5) {
+  if (
+    !Number.isInteger(ship.navigationLevel) ||
+    ship.navigationLevel < 0 ||
+    ship.navigationLevel > 5
+  ) {
     throw new Error("Navigation level must be an integer between 0 and 5");
   }
 }
@@ -90,7 +98,9 @@ function validateShip(ship: NavigationShipProfile): void {
 function validateGraph(graph: NavigationGraph): Map<string, NavigationNode> {
   const nodes = new Map<string, NavigationNode>();
   for (const node of graph.nodes) {
-    if (!node.id.trim() || nodes.has(node.id)) throw new Error("Navigation node IDs must be unique");
+    if (!node.id.trim() || nodes.has(node.id)) {
+      throw new Error("Navigation node IDs must be unique");
+    }
     if (![node.x, node.y, node.z].every(Number.isFinite)) {
       throw new Error("Navigation node coordinates must be finite");
     }
@@ -102,7 +112,11 @@ function validateGraph(graph: NavigationGraph): Map<string, NavigationNode> {
     }
     assertFinitePositive(edge.distance, "Edge distance");
     assertFinitePositive(edge.fuelMultiplier, "Edge fuel multiplier");
-    if (!Number.isFinite(edge.hazard) || edge.hazard < 0 || edge.hazard > 1) {
+    if (
+      !Number.isFinite(edge.hazard) ||
+      edge.hazard < 0 ||
+      edge.hazard > 1
+    ) {
       throw new Error("Edge hazard must be between 0 and 1");
     }
   }

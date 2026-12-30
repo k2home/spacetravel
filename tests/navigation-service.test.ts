@@ -7,7 +7,10 @@ import {
   type PersistedTravel,
   type TravelStore,
 } from "../src/server/navigation/service.js";
-import type { NavigationGraph, NavigationShipProfile } from "../src/server/navigation/planner.js";
+import type {
+  NavigationGraph,
+  NavigationShipProfile,
+} from "../src/server/navigation/planner.js";
 
 const ship: NavigationShipProfile = {
   baseSpeed: 10,
@@ -45,7 +48,10 @@ class FakeContexts implements NavigationContextProvider {
 
 class FakeStore implements TravelStore {
   active: PersistedTravel | null = null;
-  private readonly keys = new Map<string, { fingerprint: string; trip: PersistedTravel }>();
+  private readonly keys = new Map<
+    string,
+    { fingerprint: string; trip: PersistedTravel }
+  >();
   async findByIdempotencyKey(
     idempotencyKey: string,
     requestFingerprint: string,
@@ -69,7 +75,9 @@ class FakeStore implements TravelStore {
       }
       return { trip: existing.trip, replayed: true };
     }
-    if (this.active) throw new AppError("Ship already has an active journey", 409, "TRAVEL_ALREADY_ACTIVE");
+    if (this.active) {
+      throw new AppError("Ship already has an active journey", 409, "TRAVEL_ALREADY_ACTIVE");
+    }
     const trip = { ...input.trip, id: "trip-1" };
     this.active = trip;
     this.keys.set(input.idempotencyKey, { fingerprint: input.requestFingerprint, trip });
@@ -103,7 +111,11 @@ describe("server-authoritative navigation service", () => {
 
   it("confirms a journey only after the store persists it", async () => {
     const store = new FakeStore();
-    const service = new NavigationService(new FakeContexts(), store, () => new Date("2026-01-01T00:00:00.000Z"));
+    const service = new NavigationService(
+      new FakeContexts(),
+      store,
+      () => new Date("2026-01-01T00:00:00.000Z"),
+    );
     const result = await service.start({
       actorId: "player-1",
       shipId: "ship-1",

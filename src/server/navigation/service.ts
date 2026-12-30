@@ -38,7 +38,10 @@ export interface PersistedTravel {
 }
 
 export interface TravelStore {
-  findByIdempotencyKey(idempotencyKey: string, requestFingerprint: string): Promise<PersistedTravel | null>;
+  findByIdempotencyKey(
+    idempotencyKey: string,
+    requestFingerprint: string,
+  ): Promise<PersistedTravel | null>;
   /**
    * Must atomically enforce one active trip per ship, reserve fuel, and enforce
    * idempotencyKey + requestFingerprint. A replay with a different fingerprint must fail.
@@ -119,7 +122,10 @@ export class NavigationService {
       speedFactor: input.speedFactor ?? 1,
       graphRevision: input.graphRevision,
     });
-    const previous = await this.store.findByIdempotencyKey(input.idempotencyKey, requestFingerprint);
+    const previous = await this.store.findByIdempotencyKey(
+      input.idempotencyKey,
+      requestFingerprint,
+    );
     if (previous) return { trip: previous, replayed: true };
     const context = await this.contexts.getContext(input.actorId, input.shipId);
     if (context.graphRevision !== input.graphRevision) {
@@ -148,7 +154,11 @@ export class NavigationService {
     }
     if (route.fuelRequired > context.availableFuel) {
       throw new AppError(
-        "Insufficient fuel: " + route.fuelRequired + " required, " + context.availableFuel + " available",
+        "Insufficient fuel: " +
+          route.fuelRequired +
+          " required, " +
+          context.availableFuel +
+          " available",
         409,
         "INSUFFICIENT_FUEL",
       );
