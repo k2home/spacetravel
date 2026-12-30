@@ -635,7 +635,7 @@ const englishOverrides: Record<string, string> = {
   "PERSÖNLICHER SCHIFFSBESTAND": "PERSONAL SHIP INVENTORY",
   "Dein Schiff": "Your ship",
   "Schiffsdaten werden geladen …": "Loading ship data …",
-  "Schiffsklasse": "Ship class",
+  Schiffsklasse: "Ship class",
   Einsatzbereit: "Operational",
   Frachtraum: "Cargo hold",
   Schiffsname: "Ship name",
