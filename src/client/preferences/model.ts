@@ -17,7 +17,7 @@ export function normalizePreferences(value: unknown): Preferences {
   return {
     language: input.language === "en" ? "en" : "de",
     fontScale: typeof input.fontScale === "number" && Number.isFinite(input.fontScale)
-      ? Math.min(1.3, Math.max(0.85, Math.round(input.fontScale * 10) / 10))
+      ? Math.min(1.3, Math.max(0.85, Math.round(input.fontScale * 20) / 20))
       : defaultPreferences.fontScale,
     soundEnabled: typeof input.soundEnabled === "boolean" ? input.soundEnabled : defaultPreferences.soundEnabled,
     soundVolume: typeof input.soundVolume === "number" && Number.isFinite(input.soundVolume)
