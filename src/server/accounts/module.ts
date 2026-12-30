@@ -18,6 +18,7 @@ import type { PlayerStorageService } from "../inventory/storage.js";
 import { MiningService } from "../resources/mining.js";
 import type { MoneyService } from "../economy/service.js";
 import type { MarketService } from "../market/service.js";
+import { RegionService } from "../economy/regions.js";
 import { DirectTradeService } from "../market/direct.js";
 import { StationStorageService } from "../market/stores.js";
 import { TradeService } from "../market/trade.js";
@@ -69,6 +70,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       context.provide("resources.mining", mining);
       const factions = new FactionService(sql, galaxy, travel);
       context.provide("factions.service", factions);
+      const regions = new RegionService(sql, galaxy.rootSeed);
+      context.provide("economy.regions", regions);
       const trade = new TradeService(
         sql,
         galaxy,
@@ -81,6 +84,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         factions,
         new StationStorageService(sql, inventory),
         inventory,
+        regions,
+        galaxy.rootSeed,
       );
       context.provide("market.trade", trade);
       const directTrades = new DirectTradeService(

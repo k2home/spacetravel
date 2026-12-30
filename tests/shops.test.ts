@@ -256,7 +256,7 @@ integration("shops, station storage and direct trade", () => {
     const { status, view } = await read(other.id);
     expect(status).toBe(200);
     expect(view.distance).toBeGreaterThan(0);
-    expect(Object.keys(view.stations[0]!.purchasePrices)).toContain(ore);
+    expect(view.stations[0]!.region!.goods.map((good) => good.itemId)).toContain(ore);
     expect(await count()).toBe(before);
     expect((await read(systemId)).view.distance).toBe(0);
     expect((await read("sys_" + "0".repeat(32))).status).toBe(404);

@@ -8,6 +8,11 @@ export function formatMoney(minorUnits: string, fractionDigits: number, language
   return whole + (language === "de" ? "," : ".") + digits.slice(-fractionDigits);
 }
 
+/** An amount as a player would type it, for example "2,50". */
+export function formatAmount(minorUnits: string, fractionDigits: number): string {
+  return formatMoney(minorUnits, fractionDigits, "de").replaceAll(".", "");
+}
+
 /** Reads a typed price such as "2,50" as smallest units; null if it is not a valid price. */
 export function parseMoney(input: string, fractionDigits: number): string | null {
   const match = /^(\d{1,12})(?:[.,](\d+))?$/.exec(input.trim());
@@ -36,6 +41,24 @@ export type Offer = {
   remainingQuantity: number;
   own: boolean;
 };
+export type RegionGood = {
+  itemId: string;
+  stock: number;
+  target: number;
+  purchaseBase: number;
+  saleBase: number | null;
+  available: number;
+};
+export type Region = {
+  rising: boolean;
+  demandPercent: number;
+  crises: Array<{
+    kind: "strike" | "energy" | "water" | "blockade" | "epidemic";
+    endsAt: string;
+  }>;
+  incoming: number;
+  goods: RegionGood[];
+};
 export type Station = {
   id: string;
   name: string;
@@ -44,7 +67,8 @@ export type Station = {
   feeBasisPoints: number;
   storageOpeningMinorUnits: string | null;
   containerIds: string[];
-  purchasePrices: Record<string, string>;
+  region: Region | null;
+  suggestions: Record<string, string>;
   offers: Offer[];
   requests: Offer[];
 };
@@ -64,6 +88,7 @@ export type Shop = {
   systemName: string;
   distance: number | null;
   docked: boolean;
+  suggestions: Record<string, string>;
   storage: {
     containerId: string;
     expansions: number;

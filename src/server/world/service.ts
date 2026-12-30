@@ -136,7 +136,7 @@ const visibleEvents = (accountParameter: string) =>
 export class GalaxyWorldService {
   constructor(
     private readonly sql: Sql,
-    private readonly rootSeed: string,
+    readonly rootSeed: string,
   ) {}
   previewSector(c: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
     return generateSector(this.rootSeed, c, version);

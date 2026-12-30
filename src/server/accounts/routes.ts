@@ -103,6 +103,13 @@ function quantityField(value: unknown): number {
   return value;
 }
 
+/** Price the player saw. It only protects against changes and is never charged by itself. */
+function expectedPrice(value: Record<string, unknown>): string | undefined {
+  return value.expectedUnitPrice === undefined
+    ? undefined
+    : stringField(value.expectedUnitPrice, "expectedUnitPrice", 19);
+}
+
 function sectorField(read: (key: "x" | "y" | "z") => unknown): SectorCoordinates {
   const coordinate = (key: "x" | "y" | "z") => {
     const value = read(key);
@@ -1044,8 +1051,8 @@ export function registerAccountRoutes(
             stationId: uuidField(value.stationId, "stationId"),
             containerId: uuidField(value.containerId, "containerId"),
             stackId: uuidField(value.stackId, "stackId"),
-
             quantity: quantityField(value.quantity),
+            expectedUnitPrice: expectedPrice(value),
             idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
           })),
         );
@@ -1086,10 +1093,7 @@ export function registerAccountRoutes(
             offerId: uuidField(value.offerId, "offerId"),
             containerId: uuidField(value.containerId, "containerId"),
             quantity: quantityField(value.quantity),
-            expectedUnitPrice:
-              value.expectedUnitPrice === undefined
-                ? undefined
-                : stringField(value.expectedUnitPrice, "expectedUnitPrice", 19),
+            expectedUnitPrice: expectedPrice(value),
             idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
           })),
         );
@@ -1177,6 +1181,17 @@ export function registerAccountRoutes(
       "/api/market/requests/cancel",
       (value) => ({ offerId: uuidField(value.offerId, "offerId") }),
       (input) => trade.cancelRequest(input),
+    );
+    add(
+      "/api/market/station-purchase",
+      (value) => ({
+        stationId: uuidField(value.stationId, "stationId"),
+        containerId: uuidField(value.containerId, "containerId"),
+        itemId: stringField(value.itemId, "itemId", 128),
+        quantity: quantityField(value.quantity),
+        expectedUnitPrice: expectedPrice(value),
+      }),
+      (input) => trade.buyFromStation(input),
     );
     add(
       "/api/market/storage/open",

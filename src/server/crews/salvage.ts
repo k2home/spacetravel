@@ -1,3 +1,4 @@
+import { priceLimits } from "../../shared/pricing.js";
 import type { TransactionSql } from "postgres";
 import { recipes } from "../crafting/recipes.js";
 import { tradeConfig } from "../market/trade.js";
@@ -8,10 +9,12 @@ const minorUnits = 10 ** tradeConfig.currency.fractionDigits;
 
 /**
  * Provisional price for the stock of a dissolved crew, in the smallest unit of the currency.
- * It never exceeds the lowest price at a station, so dissolving is no way to trade.
+ * It never exceeds the lowest price at any station, so dissolving is no way to trade.
  */
 export function salvagePrice(itemId: string): bigint {
-  return BigInt(Math.floor(value(itemId) * (1 - tradeConfig.stationPriceSpread)));
+  return BigInt(
+    Math.floor(value(itemId) * (1 - tradeConfig.stationPriceSpread) * priceLimits.minimum),
+  );
 }
 
 function value(itemId: string): number {

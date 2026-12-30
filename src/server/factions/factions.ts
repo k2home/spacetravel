@@ -92,6 +92,18 @@ export function factionById(id: string): Faction {
   return faction;
 }
 
+/** Factions with a territory in the sector. */
+export function controllingFactions({ x, y, z }: SystemLocation["sector"]): string[] {
+  const first = territorySeed(x, y, z).readUInt32BE(0) % factions.length;
+  return Array.from(
+    { length: reputationConfig.territoriesPerSector },
+    (_, index) => factions[(first + index) % factions.length]!.id,
+  );
+}
+
+const territorySeed = (x: number, y: number, z: number) =>
+  createHash("sha256").update(`spacetravel/factions/v1/${x},${y},${z}`).digest();
+
 /**
  * Each sector is divided into connected territories. An inhabited system belongs to the faction
  * whose centre is closest. The result follows from the position, so nothing has to be stored.
@@ -100,7 +112,7 @@ export function territoryOf(
   location: Pick<SystemLocation, "sector" | "localX" | "localY" | "localZ">,
 ): { readonly faction: Faction; readonly distanceShare: number } {
   const { x, y, z } = location.sector;
-  const digest = createHash("sha256").update(`spacetravel/factions/v1/${x},${y},${z}`).digest();
+  const digest = territorySeed(x, y, z);
   const first = digest.readUInt32BE(0) % factions.length;
   const centres = Array.from({ length: reputationConfig.territoriesPerSector }, (_, index) => {
     const at = (axis: number, extent: number) =>

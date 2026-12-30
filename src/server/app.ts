@@ -1,3 +1,5 @@
+import type { RegionService } from "./economy/regions.js";
+import { economyConfig } from "./economy/simulation.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -186,6 +188,13 @@ export function createApplication(config: ServerConfig): Application {
         );
         const bases = modules.resolve<BaseService>("bases.service");
         scheduler.schedule(baseConfig.sweepMs, { name: "bases", run: () => bases.settle() }, jobs);
+        const regions = modules.resolve<RegionService>("economy.regions");
+        // Also makes up for the hours before the start.
+        scheduler.schedule(
+          economyConfig.sweepMs,
+          { name: "regional-economy", run: () => regions.settle() },
+          jobs,
+        );
         const social = modules.resolve<SocialService>("social.service");
         scheduler.schedule(
           socialConfig.sweepMs,

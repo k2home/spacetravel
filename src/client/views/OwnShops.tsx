@@ -9,6 +9,7 @@ import {
   type OwnOffer,
   type Shop,
 } from "./marketModel.js";
+import { PriceField } from "./PriceField.js";
 import { RequestForm } from "./RequestForm.js";
 
 function StoredGoods({
@@ -42,14 +43,12 @@ function StoredGoods({
           onChange={(event) => setQuantity(event.target.valueAsNumber || 1)}
         />
       </label>
-      <label>
-        {t("Eigener Preis je Einheit")}
-        <input
-          inputMode="decimal"
-          value={price}
-          onChange={(event) => setPrice(event.target.value)}
-        />
-      </label>
+      <PriceField
+        value={price}
+        onChange={setPrice}
+        suggestion={shop.suggestions[stack.itemId]}
+        fractionDigits={fractionDigits}
+      />
       <button
         type="button"
         disabled={saving || !unitPrice}
@@ -296,6 +295,7 @@ function OwnShop({ shop, market, ...tools }: { shop: Shop; market: Market } & Ma
       {shop.storage && !shop.docked ? (
         <RequestForm
           stationId={shop.stationId}
+          suggestions={shop.suggestions}
           items={market.items}
           balance={market.balanceMinorUnits}
           {...tools}
