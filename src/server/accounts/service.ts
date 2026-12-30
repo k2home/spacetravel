@@ -145,7 +145,7 @@ export class AccountService {
 
   private async createSession(executor: Sql, accountId: string): Promise<SessionCredentials> {
     const sessionToken = randomToken();
-    const csrfToken = randomToken(24);
+    const csrfToken = tokenHash("spacetravel-csrf-v1:" + sessionToken);
     const now = this.clock.now();
     const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_MS);
     await executor`
