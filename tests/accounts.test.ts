@@ -419,6 +419,48 @@ integration("Phase 4 account and session flows", () => {
     expect(replay.status).toBe(400);
   });
 
+  it("restores CSRF tokens and persists the authenticated notification watermark", async () => {
+    const csrfResponse = await fetch(baseUrl + "/api/account/csrf", {
+      headers: { cookie: adminCookie },
+    });
+    expect(csrfResponse.status).toBe(200);
+    const csrfBody = (await csrfResponse.json()) as { csrfToken: string };
+    expect(csrfBody.csrfToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+
+    const feed = await fetch(baseUrl + "/api/notifications?limit=5", {
+      headers: { cookie: adminCookie },
+    });
+    expect(feed.status).toBe(200);
+    expect(await feed.json()).toMatchObject({
+      notifications: expect.any(Array),
+      unreadCount: expect.any(Number),
+      latestEventId: expect.any(Number),
+    });
+
+    const rejectedOldToken = await fetch(baseUrl + "/api/notifications/read", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: adminCookie,
+        "x-csrf-token": adminCsrf,
+      },
+      body: JSON.stringify({ throughEventId: 0 }),
+    });
+    expect(rejectedOldToken.status).toBe(403);
+
+    const markedRead = await fetch(baseUrl + "/api/notifications/read", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: adminCookie,
+        "x-csrf-token": csrfBody.csrfToken,
+      },
+      body: JSON.stringify({ throughEventId: 0 }),
+    });
+    expect(markedRead.status).toBe(200);
+    expect(await markedRead.json()).toMatchObject({ unreadCount: expect.any(Number) });
+  });
+
   it("serves deterministic public sector previews without exposing generator seeds", async () => {
     const preview = await fetch(baseUrl + "/api/world/sectors/preview?x=3401&y=-912&z=8");
     expect(preview.status).toBe(200);
