@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Sql } from "postgres";
+import type { Sql, TransactionSql } from "postgres";
 import { adjustedPay, controllingFaction } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { MoneyService } from "../economy/service.js";
@@ -29,6 +29,7 @@ export const tradeConfig = {
     "resource.crystal": 4_500,
     "resource.deuterium": 300,
     "resource.helium-3": 900,
+    "discovery.artifact": 25_000,
   } as Readonly<Record<string, number>>,
   /** Each station deviates by up to this share from the average price. */
   stationPriceSpread: 0.25,
@@ -330,6 +331,31 @@ export class TradeService {
   }): Promise<void> {
     const { playerId, ...offer } = input;
     await this.market.cancelBuyOffer({ ...offer, actor: { type: "player", id: playerId } });
+  }
+
+  /** Pays from the treasury, once per key. The wallet must exist, see `overview`. */
+  async payReward(
+    tx: TransactionSql,
+    playerId: string,
+    amountMinorUnits: string,
+    key: string,
+  ): Promise<void> {
+    const accounts = await tx<Array<{ id: string; owner_type: string }>>`
+      SELECT id, owner_type FROM currency_accounts
+      WHERE currency_code = ${tradeConfig.currency.code}
+        AND ((owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
+          OR (owner_type = 'player' AND owner_id = ${playerId}))`;
+    const treasury = accounts.find((account) => account.owner_type === "treasury");
+    const wallet = accounts.find((account) => account.owner_type === "player");
+    if (!treasury || !wallet) throw new Error("Money accounts are missing");
+    await this.money.transferWithin(
+      tx,
+      treasury.id,
+      wallet.id,
+      { type: "system", id: tradeConfig.treasuryId },
+      amountMinorUnits,
+      key,
+    );
   }
 
   /** Opens the player's account on first use and pays the starting balance exactly once. */

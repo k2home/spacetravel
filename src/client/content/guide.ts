@@ -24,7 +24,7 @@ export const guideTopics: GuideTopic[] = [
     details: [
       "Sektoren und Sternensysteme werden prozedural und reproduzierbar aus Generatorversion und Seed erzeugt.",
       "Die Sternenkarte zeigt die Systempositionen; die Detailansicht enthält Stern, Planeten und generierte Orte.",
-      "Entdeckungen werden serverseitig registriert. Reiseplanung und Reisebeginn werden in einem späteren Navigationsarbeitspaket ergänzt.",
+      "Schicke ein Schiff in ein System und scanne es dort. Ein Tiefenscanner findet auch Anomalien und Rohstoffvorkommen; Funde und Daten bringen Belohnungen.",
     ],
     route: "/galaxy",
   },

@@ -6,6 +6,7 @@ import { createApplication } from "../src/server/app.js";
 import type { ServerConfig } from "../src/server/config.js";
 import { totpAt } from "../src/server/accounts/crypto.js";
 import type { AccountService } from "../src/server/accounts/service.js";
+import { toLocation } from "../src/server/navigation/travel.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -192,15 +193,22 @@ integration("Phase 4 account and session flows", () => {
     );
     expect(invalidPublicDiscovery.status).toBe(400);
 
-    const discoveryResponse = await fetch(baseUrl + "/api/world/systems/discover", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        cookie: playerCookie,
-        "x-csrf-token": registrationBody.csrfToken,
-      },
-      body: JSON.stringify({ ...coordinates, systemId: targetSystem.id }),
-    });
+    const discover = () =>
+      fetch(baseUrl + "/api/world/systems/discover", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: playerCookie,
+          "x-csrf-token": registrationBody.csrfToken,
+        },
+        body: JSON.stringify({ ...coordinates, systemId: targetSystem.id }),
+      });
+    expect((await discover()).status).toBe(409);
+    const moveShipTo = (system: typeof targetSystem) => sql`
+      UPDATE ship_positions SET location = ${JSON.stringify(toLocation(coordinates, system))}::text::jsonb
+      WHERE player_id = ${registrationBody.account.id}`;
+    await moveShipTo(targetSystem);
+    const discoveryResponse = await discover();
     expect(discoveryResponse.status).toBe(200);
     const discoveryResult = (await discoveryResponse.json()) as {
       systemId: string;
@@ -210,6 +218,7 @@ integration("Phase 4 account and session flows", () => {
     expect(typeof discoveryResult.firstDiscoverer).toBe("boolean");
 
     const concurrentSystem = generated.systems[1]!;
+    await moveShipTo(concurrentSystem);
     const concurrentDiscoveries = await Promise.all(
       Array.from({ length: 2 }, () =>
         fetch(baseUrl + "/api/world/systems/discover", {

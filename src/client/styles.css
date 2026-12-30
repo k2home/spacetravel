@@ -2390,6 +2390,25 @@ button:disabled {
 .encounters dd {
   margin: 0;
 }
+.exploration {
+  margin: 16px 0;
+}
+.exploration-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.exploration-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.exploration-list li > span {
+  display: grid;
+}
 .encounter-actions {
   display: flex;
   flex-wrap: wrap;

@@ -14,6 +14,7 @@ import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { PixiStarField } from "../components/PixiStarField.js";
+import { DiscoveryNote, type Discovery } from "./DiscoveryNote.js";
 import { ShipLocations, TravelMapLayer, TravelPanel } from "./TravelPanel.js";
 import { mapPoint, type SystemLocation, type TravelState } from "./travelModel.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
@@ -32,13 +33,8 @@ type Sector = {
     star: { type: string; luminosity: number };
     planets: Array<{ id: string; type: string; orbitalIndex: number }>;
     locations: Array<{ id: string; type: string }>;
+    charted: boolean;
   }>;
-};
-type Discovery = {
-  systemId: string;
-  discoveredAt: string;
-  discovererName: string | null;
-  firstDiscoverer: boolean;
 };
 type WorldEvent = {
   id: number;
@@ -63,7 +59,7 @@ const regionNames: Record<string, string> = {
   sparse: "Dünn besiedelt",
 };
 export function GalaxyPage() {
-  const { account, csrfToken } = useAuth();
+  const { account } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCoordinates = useRef({
     x: readGalaxyCoordinate(searchParams, "x"),
@@ -96,12 +92,8 @@ export function GalaxyPage() {
   const loadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const hasLoadedSector = useRef(false);
   const sectorRequest = useRef(0);
-  const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
   const [recentEvents, setRecentEvents] = useState<WorldEvent[]>([]);
-  const [discovering, setDiscovering] = useState(false);
-  const [discoveryError, setDiscoveryError] = useState("");
-  const [notice, setNotice] = useState("");
   const selected = useMemo(
     () => sector?.systems.find((system) => system.id === selectedId) ?? null,
     [sector, selectedId],
@@ -160,7 +152,6 @@ export function GalaxyPage() {
     setRetryableError(false);
     if (!sameSector) {
       if (hasLoadedSector.current) setSelectedId(null);
-      setDiscovery(null);
       setDiscoveries([]);
       setRecentEvents([]);
       setSector(null);
@@ -244,65 +235,6 @@ export function GalaxyPage() {
       return;
     }
     await loadSector(coords);
-  }
-  useEffect(() => {
-    if (!selected) {
-      setDiscovery(null);
-      return;
-    }
-    let active = true;
-    void apiRequest<{ discovery: Discovery | null }>(
-      "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
-    )
-      .then((result) => {
-        if (active) setDiscovery(result.discovery);
-      })
-      .catch(() => {
-        if (active) setDiscovery(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [selected]);
-  async function discover() {
-    if (!selected || !sector || !csrfToken) return;
-    setDiscovering(true);
-    setDiscoveryError("");
-    setNotice("");
-    try {
-      const result = await apiRequest<{
-        systemId: string;
-        discoveredAt: string;
-        firstDiscoverer: boolean;
-        alreadyDiscovered: boolean;
-      }>("/api/world/systems/discover", {
-        method: "POST",
-        csrfToken,
-        body: { ...sector.coordinates, systemId: selected.id },
-      });
-      const current = await apiRequest<{ discovery: Discovery | null }>(
-        "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
-      );
-      setDiscovery(current.discovery);
-      if (current.discovery) {
-        setDiscoveries((previous) => [
-          ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),
-          current.discovery!,
-        ]);
-      }
-      setNotice(
-        result.alreadyDiscovered
-          ? t("Dieses System war bereits entdeckt.")
-          : t("System erfolgreich entdeckt."),
-      );
-      void apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50")
-        .then((activity) => setRecentEvents(activity.events))
-        .catch(() => undefined);
-    } catch (cause) {
-      setDiscoveryError(cause instanceof Error ? cause.message : t("Entdeckung fehlgeschlagen."));
-    } finally {
-      setDiscovering(false);
-    }
   }
   function showOnMap(location: SystemLocation) {
     const { x: sectorX, y: sectorY, z: sectorZ } = location.sector;
@@ -520,9 +452,9 @@ export function GalaxyPage() {
                               ", " +
                               t(system.star.type) +
                               ", " +
-                              system.planets.length +
-                              " " +
-                              t("Planeten") +
+                              (system.charted
+                                ? system.planets.length + " " + t("Planeten")
+                                : t("Unerforscht")) +
                               (recentEventSystemIds.has(system.id)
                                 ? ", " + t("Jüngstes Ereignis")
                                 : "")
@@ -643,11 +575,11 @@ export function GalaxyPage() {
                 </div>
                 <div className="system-stats">
                   <div>
-                    <strong>{selected.planets.length}</strong>
+                    <strong>{selected.charted ? selected.planets.length : "?"}</strong>
                     <span>{t("Planeten")}</span>
                   </div>
                   <div>
-                    <strong>{selected.locations.length}</strong>
+                    <strong>{selected.charted ? selected.locations.length : "?"}</strong>
                     <span>{t("Orte")}</span>
                   </div>
                   <div>
@@ -657,24 +589,30 @@ export function GalaxyPage() {
                     <span>{t("Höhenlage")}</span>
                   </div>
                 </div>
-                <h3>{t("Planeten")}</h3>
-                <ul className="system-list">
-                  {selected.planets.map((planet) => (
-                    <li key={planet.id}>
-                      <span>{t(planet.type)}</span>
-                      <small>
-                        {t("Orbit ")}
-                        {planet.orbitalIndex + 1}
-                      </small>
-                    </li>
-                  ))}
-                </ul>
-                <h3>{t("Orte und Besonderheiten")}</h3>
-                <ul className="system-list">
-                  {selected.locations.map((location) => (
-                    <li key={location.id}>{t(location.type)}</li>
-                  ))}
-                </ul>
+                {selected.charted ? (
+                  <>
+                    <h3>{t("Planeten")}</h3>
+                    <ul className="system-list">
+                      {selected.planets.map((planet) => (
+                        <li key={planet.id}>
+                          <span>{t(planet.type)}</span>
+                          <small>
+                            {t("Orbit ")}
+                            {planet.orbitalIndex + 1}
+                          </small>
+                        </li>
+                      ))}
+                    </ul>
+                    <h3>{t("Orte und Besonderheiten")}</h3>
+                    <ul className="system-list">
+                      {selected.locations.map((location) => (
+                        <li key={location.id}>{t(location.type)}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p>{t("Dieses System ist noch nicht erkundet.")}</p>
+                )}
                 <Link
                   className="text-link system-detail-link"
                   to={`/system?${new URLSearchParams({ x: String(sector.coordinates.x), y: String(sector.coordinates.y), z: String(sector.coordinates.z), systemId: selected.id, ...(zoom !== 1 ? { zoom: String(zoom) } : {}), ...(pan.x !== 0 ? { panX: String(pan.x) } : {}), ...(pan.y !== 0 ? { panY: String(pan.y) } : {}) }).toString()}`}
@@ -712,52 +650,9 @@ export function GalaxyPage() {
                     ))}
                   </section>
                 ) : null}
-                <div className="discovery-status">
-                  {discovery ? (
-                    <>
-                      {t("Entdeckt am ")}
-                      {new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
-                        dateStyle: "medium",
-                      }).format(new Date(discovery.discoveredAt))}
-                      {discovery.discovererName ? " " + t("von ") + discovery.discovererName : ""}
-                      {discovery.firstDiscoverer ? t(" · Erstentdeckung") : ""}
-                    </>
-                  ) : (
-                    <>{t("Noch keine öffentliche Entdeckung registriert.")}</>
-                  )}
-                </div>
-                {account ? (
-                  <button
-                    className="primary-button"
-                    disabled={discovering || Boolean(discovery) || !csrfToken}
-                    onClick={() => void discover()}
-                  >
-                    {discovering
-                      ? t("Entdeckung wird bestätigt …")
-                      : discovery
-                        ? t("Bereits entdeckt")
-                        : t("System entdecken")}
-                  </button>
-                ) : (
-                  <Link className="primary-link" to="/login">
-                    {t("Anmelden, um zu entdecken")}
-                  </Link>
-                )}
-                {!csrfToken && account && (
-                  <p className="form-error">
-                    {t("Bitte erneut anmelden, um eine Entdeckung zu registrieren.")}
-                  </p>
-                )}
-                {discoveryError && (
-                  <p className="form-error" role="alert">
-                    {discoveryError}
-                  </p>
-                )}
-                {notice && (
-                  <p className="form-success" role="status">
-                    {notice}
-                  </p>
-                )}
+                <DiscoveryNote
+                  discovery={discoveries.find((entry) => entry.systemId === selected.id) ?? null}
+                />
               </aside>
             )}
           </div>

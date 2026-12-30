@@ -14,6 +14,7 @@ import { MissionsPage } from "./views/MissionsPage.js";
 import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
+import { LogbookPage } from "./views/LogbookPage.js";
 import { MarketPage } from "./views/MarketPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
@@ -36,6 +37,7 @@ export const appRoutes: RouteObject[] = [
       { path: "inventory", element: <InventoryPage /> },
       { path: "market", element: <MarketPage /> },
       { path: "factions", element: <FactionsPage /> },
+      { path: "logbook", element: <LogbookPage /> },
       { path: "missions", element: <MissionsPage /> },
       {
         path: "crew",

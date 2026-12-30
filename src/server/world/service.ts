@@ -6,6 +6,7 @@ import {
   generateSector,
   type SectorCoordinates,
   type GeneratedSector,
+  type StarSystem,
 } from "./generator.js";
 export interface SystemDiscovery {
   readonly systemId: string;
@@ -242,6 +243,22 @@ export class GalaxyWorldService {
       firstDiscoverer: Boolean(row.first_discoverer),
     }));
   }
+  /** Inhabited systems are on every map, others only after somebody has discovered them. */
+  async isCharted(system: Pick<StarSystem, "id" | "npcPresence">): Promise<boolean> {
+    return (await this.chartedSystems([system])).has(system.id);
+  }
+
+  async chartedSystems(
+    systems: ReadonlyArray<Pick<StarSystem, "id" | "npcPresence">>,
+  ): Promise<ReadonlySet<string>> {
+    const inhabited = systems.filter((system) => system.npcPresence).map((system) => system.id);
+    const remote = systems.filter((system) => !system.npcPresence).map((system) => system.id);
+    if (remote.length === 0) return new Set(inhabited);
+    const rows = await this.sql<Array<{ system_id: string }>>`SELECT system_id
+      FROM system_discoveries WHERE system_id = ANY(${remote}::text[])`;
+    return new Set([...inhabited, ...rows.map((row) => row.system_id)]);
+  }
+
   /** Persists a generated system without marking it as discovered by anyone. */
   async materializeSystem(c: SectorCoordinates, systemId: string): Promise<void> {
     const system = this.getSystem(c, systemId);

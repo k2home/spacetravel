@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import { adjustedPay, controllingFaction, reputationConfig } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
@@ -88,7 +87,6 @@ export class MissionService {
     private readonly storage: PlayerStorageService,
     private readonly inventory: InventoryService,
     private readonly trade: TradeService,
-    private readonly money: MoneyService,
     private readonly factions: FactionService,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -184,7 +182,9 @@ export class MissionService {
       if (active!.count >= missionConfig.maxActive) {
         throw new AppError("Too many active missions", 409, "MISSION_LIMIT");
       }
-      if (!(await this.shipsAt(tx, playerId, station.location.systemId)).includes(shipId)) {
+      if (
+        !(await this.travel.shipsInSystem(tx, playerId, station.location.systemId)).includes(shipId)
+      ) {
         throw notDocked();
       }
       const id = randomUUID();
@@ -224,7 +224,7 @@ export class MissionService {
       const mission = await this.lockMission(tx, playerId, missionId);
       if (mission.status === "completed") return;
       if (mission.status !== "active") throw notActive();
-      const present = await this.shipsAt(tx, playerId, mission.target.systemId);
+      const present = await this.travel.shipsInSystem(tx, playerId, mission.target.systemId);
       if (present.length === 0) {
         throw new AppError("None of your ships is at the target", 409, "NOT_AT_DESTINATION");
       }
@@ -255,22 +255,7 @@ export class MissionService {
           throw new AppError("No ship here carries the required goods", 409, "INSUFFICIENT_ITEMS");
         }
       }
-      const accounts = await tx<Array<{ id: string; owner_type: string }>>`
-        SELECT id, owner_type FROM currency_accounts
-        WHERE currency_code = ${tradeConfig.currency.code}
-          AND ((owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
-            OR (owner_type = 'player' AND owner_id = ${playerId}))`;
-      const treasury = accounts.find((account) => account.owner_type === "treasury");
-      const wallet = accounts.find((account) => account.owner_type === "player");
-      if (!treasury || !wallet) throw new Error("Money accounts are missing");
-      await this.money.transferWithin(
-        tx,
-        treasury.id,
-        wallet.id,
-        { type: "system", id: tradeConfig.treasuryId },
-        mission.reward,
-        `mission:${mission.id}:reward`,
-      );
+      await this.trade.payReward(tx, playerId, mission.reward, `mission:${mission.id}:reward`);
       await this.factions.missionCompleted(tx, playerId, mission.origin);
       await this.finish(tx, mission.id, "completed");
     });
@@ -375,19 +360,6 @@ export class MissionService {
   /** Journeys, ship sales and missions of a player exclude each other through this row. */
   private async lockPlayer(tx: TransactionSql, playerId: string): Promise<void> {
     await tx`SELECT 1 FROM player_states WHERE player_id = ${playerId} FOR UPDATE`;
-  }
-
-  private async shipsAt(tx: TransactionSql, playerId: string, systemId: string) {
-    const rows = await tx<Array<{ ship_id: string }>>`SELECT position.ship_id
-      FROM ship_positions position
-      JOIN player_states player ON player.player_id::text = position.player_id
-      WHERE position.player_id = ${playerId} AND position.location->>'systemId' = ${systemId}
-        AND EXISTS (SELECT 1 FROM jsonb_array_elements(player.state->'ships') AS ship
-          WHERE ship->>'id' = position.ship_id)
-        AND NOT EXISTS (SELECT 1 FROM ship_trips trip
-          WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))
-      ORDER BY position.ship_id`;
-    return rows.map((row) => row.ship_id);
   }
 
   /** A ship that was already at the target does not count, only a journey made for the mission. */

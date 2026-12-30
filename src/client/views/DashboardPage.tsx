@@ -28,6 +28,12 @@ const shortcuts = [
     title: "Märkte aufrufen",
     description: "Regionale Handelsmöglichkeiten untersuchen.",
   },
+  {
+    to: "/logbook",
+    number: "05",
+    title: "Logbuch",
+    description: "Gescannte Systeme ansehen und Daten verkaufen.",
+  },
 ];
 
 export function DashboardPage() {

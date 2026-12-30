@@ -177,7 +177,7 @@ export function shipProfile(ship: ManagedShip): NavigationShipProfile {
   };
 }
 
-function toLocation(sector: SectorCoordinates, system: StarSystem): SystemLocation {
+export function toLocation(sector: SectorCoordinates, system: StarSystem): SystemLocation {
   return {
     systemId: system.id,
     name: system.name,
@@ -408,6 +408,20 @@ export class TravelService {
     ) {
       throw new AppError("Both ships must be docked in the same system", 409, "NOT_CO_LOCATED");
     }
+  }
+
+  /** The player's ships that are docked in a system. Call it with the player row locked. */
+  async shipsInSystem(tx: TransactionSql, playerId: string, systemId: string) {
+    const rows = await tx<Array<{ ship_id: string }>>`SELECT position.ship_id
+      FROM ship_positions position
+      JOIN player_states player ON player.player_id::text = position.player_id
+      WHERE position.player_id = ${playerId} AND position.location->>'systemId' = ${systemId}
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements(player.state->'ships') AS ship
+          WHERE ship->>'id' = position.ship_id)
+        AND NOT EXISTS (SELECT 1 FROM ship_trips trip
+          WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))
+      ORDER BY position.ship_id`;
+    return rows.map((row) => row.ship_id);
   }
 
   /** Completes due trips. Safe to run in several processes; also covers downtime and logouts. */
