@@ -53,13 +53,13 @@ export function usePreferences() {
 const messages = {
   de: {
     "nav.overview":"Übersicht","nav.galaxy":"Sternenkarte","nav.ships":"Schiffe","nav.inventory":"Inventar","nav.market":"Handel","nav.missions":"Missionen","nav.crew":"Crew","nav.stations":"Stationen","nav.settings":"Einstellungen",
-    "shell.context":"PERSÖNLICHES KOMMANDOZENTRUM","shell.login":"Anmeldung",
+    "shell.context":"PERSÖNLICHES KOMMANDOZENTRUM","shell.login":"Anmeldung","shell.checking":"Sitzung wird geprüft","shell.signedIn":"Angemeldet","shell.signedOut":"Nicht angemeldet","shell.navCaption":"KOMMANDOBEREICHE","settings.link":"Einstellungen",
     "settings.eyebrow":"PERSÖNLICHE EINSTELLUNGEN","settings.title":"Einstellungen","settings.description":"Passe Sprache, Lesbarkeit und grundlegende Soundsteuerung an.",
     "settings.language":"Sprache","settings.german":"Deutsch","settings.english":"Englisch","settings.font":"Schriftgröße","settings.sound":"Audio","settings.soundEnabled":"Oberflächenklänge aktivieren","settings.volume":"Lautstärke","settings.test":"Testton abspielen","settings.note":"Einstellungen werden lokal in diesem Browser gespeichert. Zugangsdaten und Sitzungstokens werden hier nicht gespeichert."
   },
   en: {
     "nav.overview":"Overview","nav.galaxy":"Star map","nav.ships":"Ships","nav.inventory":"Inventory","nav.market":"Trade","nav.missions":"Missions","nav.crew":"Crew","nav.stations":"Stations","nav.settings":"Settings",
-    "shell.context":"PERSONAL COMMAND CENTER","shell.login":"Sign in",
+    "shell.context":"PERSONAL COMMAND CENTER","shell.login":"Sign in","shell.checking":"Checking session","shell.signedIn":"Signed in","shell.signedOut":"Signed out","shell.navCaption":"COMMAND AREAS","settings.link":"Settings",
     "settings.eyebrow":"PERSONAL PREFERENCES","settings.title":"Settings","settings.description":"Adjust language, readability and basic sound controls.",
     "settings.language":"Language","settings.german":"German","settings.english":"English","settings.font":"Font size","settings.sound":"Audio","settings.soundEnabled":"Enable interface sounds","settings.volume":"Volume","settings.test":"Play test tone","settings.note":"Preferences are stored locally in this browser. Credentials and session tokens are never stored here."
   }
