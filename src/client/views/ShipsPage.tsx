@@ -148,7 +148,12 @@ export function ShipsPage() {
       ? (modules.find((module) => module.id === selectedShip.modules[selectedModule.slot]) ?? null)
       : null;
   const comparisonStats = selectedModule
-    ? [...new Set([...Object.keys(replacedModule?.stats ?? {}), ...Object.keys(selectedModule.stats)])]
+    ? [
+        ...new Set([
+          ...Object.keys(replacedModule?.stats ?? {}),
+          ...Object.keys(selectedModule.stats),
+        ]),
+      ]
     : [];
 
   return (
@@ -715,3 +720,4 @@ export function ShipsPage() {
     </section>
   );
 }
+2026-12-30T17:44:08.6239773
