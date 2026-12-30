@@ -11,8 +11,10 @@ if (!rootElement) throw new Error('Required application root element "#root" was
 
 createRoot(rootElement).render(
   <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={createAppRouter()} />
-    </AuthProvider>
+    <PreferencesProvider>
+      <AuthProvider>
+        <RouterProvider router={createAppRouter()} />
+      </AuthProvider>
+    </PreferencesProvider>
   </StrictMode>,
 );
