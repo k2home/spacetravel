@@ -245,6 +245,57 @@ export class InventoryService {
     });
   }
 
+  async split(containerId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<string> {
+    safeInteger(quantity, "Quantity", 1);
+    return this.sql.begin(async (tx) => {
+      await this.authorize(tx, containerId, actor, "withdraw", true);
+      const [stack] = await tx`SELECT id, item_id, definition_version, quantity, attributes
+        FROM inventory_stacks WHERE id=${stackId} AND container_id=${containerId} FOR UPDATE`;
+      if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
+      if (quantity >= stack.quantity) throw new AppError("Split quantity must be smaller than the stack", 400, "INVALID_SPLIT");
+      const [definition] = await tx`SELECT stack_limit FROM item_definitions
+        WHERE item_id=${stack.item_id} AND version=${stack.definition_version}`;
+      if (!definition || quantity > definition.stack_limit) throw new AppError("Invalid split quantity", 400, "INVALID_SPLIT");
+      const id = randomUUID();
+      await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
+      await tx`INSERT INTO inventory_stacks(id, container_id, item_id, definition_version, quantity, attributes)
+        VALUES(${id}, ${containerId}, ${stack.item_id}, ${stack.definition_version}, ${quantity}, ${JSON.stringify(stack.attributes)}::jsonb)`;
+      await this.touch(tx, containerId);
+      return id;
+    });
+  }
+
+  async resize(containerId: string, actor: InventoryActor, capacityWeightGrams: number, capacityVolumeCm3: number): Promise<void> {
+    safeInteger(capacityWeightGrams, "Weight capacity");
+    safeInteger(capacityVolumeCm3, "Volume capacity");
+    await this.sql.begin(async (tx) => {
+      const container = await this.authorize(tx, containerId, actor, "deposit", true);
+      const [used] = await tx`SELECT
+        COALESCE(SUM(s.quantity::numeric * d.unit_weight_grams::numeric),0)::text AS weight,
+        COALESCE(SUM(s.quantity::numeric * d.unit_volume_cm3::numeric),0)::text AS volume
+        FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+        WHERE s.container_id=${containerId}`;
+      if (BigInt(String(used?.weight ?? "0")) > BigInt(capacityWeightGrams) ||
+          BigInt(String(used?.volume ?? "0")) > BigInt(capacityVolumeCm3)) {
+        throw new AppError("New capacity is below current inventory usage", 409, "CAPACITY_EXCEEDED");
+      }
+      await tx`UPDATE inventory_containers SET capacity_weight_grams=${String(capacityWeightGrams)},
+        capacity_volume_cm3=${String(capacityVolumeCm3)}, revision=revision+1, updated_at=now()
+        WHERE id=${container.id}`;
+    });
+  }
+
+  async revokeAccess(containerId: string, actor: InventoryActor, principal: InventoryActor): Promise<void> {
+    await this.sql.begin(async (tx) => {
+      const container = await this.authorize(tx, containerId, actor, "deposit", true);
+      if (container.owner_type !== actor.type || container.owner_id !== actor.id) {
+        throw new AppError("Only the inventory owner can revoke access", 403, "FORBIDDEN");
+      }
+      await tx`DELETE FROM inventory_access WHERE container_id=${containerId}
+        AND principal_type=${principal.type} AND principal_id=${principal.id}`;
+    });
+  }
+
   async consume(containerId: string, actor: InventoryActor, stackId: string, quantity: number): Promise<void> {
     safeInteger(quantity, "Quantity", 1);
     await this.sql.begin(async (tx) => {
