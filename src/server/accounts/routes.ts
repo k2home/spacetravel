@@ -78,7 +78,12 @@ function clearSessionCookie(response: ServerResponse, name: string, secure: bool
 export function registerAccountRoutes(
   router: HttpRouter,
   service: AccountService,
-  options: { secureCookies: boolean; galaxy?: GalaxyWorldService; updateAgentUrl?: string; updateAgentToken?: string },
+  options: {
+    secureCookies: boolean;
+    galaxy?: GalaxyWorldService;
+    updateAgentUrl?: string;
+    updateAgentToken?: string;
+  },
 ): void {
   const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
   const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
@@ -115,15 +120,20 @@ export function registerAccountRoutes(
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
-      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      "content-security-policy":
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     });
-    response.end(status.setupRequired ? `<!doctype html>
+    response.end(
+      status.setupRequired
+        ? `<!doctype html>
 <html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SpaceTravel – Ersteinrichtung</title>
 <style>body{font:16px system-ui;background:#0b1220;color:#e8eefc;max-width:560px;margin:10vh auto;padding:24px}main{background:#172238;padding:28px;border-radius:16px}label{display:block;margin:16px 0}input{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #52627d}button{padding:12px 20px;background:#65b5ff;border:0;border-radius:8px;font-weight:bold}#message{white-space:pre-wrap}</style>
 <main><h1>SpaceTravel einrichten</h1><p>Lege das erste Administratorkonto an. Die Einrichtung ist nur möglich, solange noch kein Konto existiert.</p>
 <form id="setup"><label>E-Mail<input name="email" type="email" required maxlength="254"></label><label>Anzeigename<input name="playerName" required minlength="3" maxlength="24"></label><label>Passwort<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><button>Administrator anlegen</button></form><p id="message" role="status"></p></main>
-<script>document.querySelector('#setup').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const m=document.querySelector('#message');const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/api/setup/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Einrichtung fehlgeschlagen');m.textContent='Administrator angelegt. Bitte melde dich über die Spieloberfläche an.';e.target.remove()}catch(err){m.textContent=err.message;b.disabled=false}});</script></html>` : "<!doctype html><meta charset=utf-8><title>SpaceTravel</title><p>Die Ersteinrichtung wurde bereits abgeschlossen. <a href='/'>Zur Anwendung</a></p>");
+<script>document.querySelector('#setup').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const m=document.querySelector('#message');const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/api/setup/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Einrichtung fehlgeschlagen');m.textContent='Administrator angelegt. Bitte melde dich über die Spieloberfläche an.';e.target.remove()}catch(err){m.textContent=err.message;b.disabled=false}});</script></html>`
+        : "<!doctype html><meta charset=utf-8><title>SpaceTravel</title><p>Die Ersteinrichtung wurde bereits abgeschlossen. <a href='/'>Zur Anwendung</a></p>",
+    );
   });
 
   router.add(
@@ -142,9 +152,16 @@ export function registerAccountRoutes(
       } catch {
         throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
       }
-      const payload = (await result.json().catch(() => ({}))) as unknown as { status?: string; message?: string };
+      const payload = (await result.json().catch(() => ({}))) as unknown as {
+        status?: string;
+        message?: string;
+      };
       if (!result.ok)
-        throw new AppError(payload.message ?? "Update request was rejected", result.status, "UPDATE_REJECTED");
+        throw new AppError(
+          payload.message ?? "Update request was rejected",
+          result.status,
+          "UPDATE_REJECTED",
+        );
       send(response, 202, payload);
     },
     [authenticated, requirePermission("server:update")],
@@ -166,7 +183,8 @@ export function registerAccountRoutes(
         throw new AppError("Host update agent is unreachable", 503, "UPDATE_AGENT_UNAVAILABLE");
       }
       const payload = (await result.json().catch(() => ({}))) as unknown;
-      if (!result.ok) throw new AppError("Could not read update status", 503, "UPDATE_AGENT_UNAVAILABLE");
+      if (!result.ok)
+        throw new AppError("Could not read update status", 503, "UPDATE_AGENT_UNAVAILABLE");
       send(response, 200, payload);
     },
     [authenticated, requirePermission("server:update")],
@@ -177,19 +195,24 @@ export function registerAccountRoutes(
     send(response, 200, status);
   });
 
-  router.add("POST", "/api/setup/admin", async ({ request, response }) => {
-    const input = await readJsonBody(
-      request,
-      objectSchema((value) => ({
-        email: stringField(value.email, "email", 254),
-        playerName: stringField(value.playerName, "playerName", 64),
-        password: stringField(value.password, "password", 128),
-      })),
-      16_384,
-    );
-    const accountId = await service.bootstrapAdmin(input);
-    send(response, 201, { status: "admin_created", accountId });
-  }, [credentialRateLimit]);
+  router.add(
+    "POST",
+    "/api/setup/admin",
+    async ({ request, response }) => {
+      const input = await readJsonBody(
+        request,
+        objectSchema((value) => ({
+          email: stringField(value.email, "email", 254),
+          playerName: stringField(value.playerName, "playerName", 64),
+          password: stringField(value.password, "password", 128),
+        })),
+        16_384,
+      );
+      const accountId = await service.bootstrapAdmin(input);
+      send(response, 201, { status: "admin_created", accountId });
+    },
+    [credentialRateLimit],
+  );
 
   router.add(
     "POST",
