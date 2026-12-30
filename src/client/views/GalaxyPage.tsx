@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Link } from "react-router-dom";
-import { ApiError, apiRequest } from "../api/http.js";
+import { ApiError, apiRequest, isRetryableApiError } from "../api/http.js";
 import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
@@ -59,6 +59,7 @@ export function GalaxyPage() {
   const [z, setZ] = useState("0");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryableError, setRetryableError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pixiReady, setPixiReady] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -81,6 +82,7 @@ export function GalaxyPage() {
     lastLoadedCoordinates.current = coords;
     setLoading(true);
     setError("");
+    setRetryableError(false);
     setSelectedId(null);
     setDiscovery(null);
     setDiscoveries([]);
@@ -103,6 +105,7 @@ export function GalaxyPage() {
     } catch (cause) {
       if (requestId !== sectorRequest.current) return;
       setSector(null);
+      setRetryableError(cause instanceof Error && isRetryableApiError(cause));
       setError(
         cause instanceof ApiError && cause.status === 404
           ? t("Die Weltvorschau ist auf diesem Server nicht verfügbar.")
@@ -134,6 +137,7 @@ export function GalaxyPage() {
         (value) => !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000,
       )
     ) {
+      setRetryableError(false);
       setError(t("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein."));
       return;
     }
@@ -283,9 +287,18 @@ export function GalaxyPage() {
         </button>
       </form>
       {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
+        <div className="form-error" role="alert">
+          <p>{error}</p>
+          {retryableError ? (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void loadSector(lastLoadedCoordinates.current)}
+            >
+              {t("Erneut versuchen")}
+            </button>
+          ) : null}
+        </div>
       )}
       {loading && !sector ? (
         <section className="galaxy-map-placeholder" aria-live="polite">
