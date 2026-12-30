@@ -6,7 +6,8 @@ if [[ $EUID -ne 0 ]]; then exec sudo -E bash "$0" "$@"; fi
 [[ -d "$INSTALL_DIR/.git" ]] || { echo "Installation fehlt: $INSTALL_DIR" >&2; exit 1; }
 cd "$INSTALL_DIR"
 branch="$(git branch --show-current)"
-[[ "$branch" == "phase-6/client-foundation" ]] || { echo "Unerwarteter Branch: $branch" >&2; exit 1; }
+expected_branch="${SPACETRAVEL_BRANCH:-main}"
+[[ "$branch" == "$expected_branch" ]] || { echo "Unerwarteter Branch: $branch (erwartet: $expected_branch)" >&2; exit 1; }
 
 mkdir -p backups
 chmod 700 backups
