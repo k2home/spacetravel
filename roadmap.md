@@ -7,13 +7,13 @@
 
 ### 0.1 Statusmodell
 
-Für jede Aufgabe wird genau eine der folgenden Status-Checkboxen verwendet:
+Für Aufgaben gelten folgende eindeutige Markierungen:
 
-- [ ] **Offen** – noch nicht begonnen oder noch nicht geprüft.
-- [ ] **Umgesetzt** – vollständig implementiert, getestet und dokumentiert.
-- [ ] **Überarbeiten** – existiert teilweise, ist fehlerhaft, unvollständig oder muss an diese Roadmap angepasst werden.
+- `[ ]` **Offen** – noch nicht vollständig umgesetzt oder noch nicht geprüft.
+- `[x]` **Umgesetzt** – vollständig implementiert, getestet und dokumentiert.
+- **Überarbeiten** – existiert teilweise, ist fehlerhaft oder muss korrigiert werden; das Wort wird direkt an der weiterhin ungekreuzten Aufgabe ergänzt.
 
-Alle drei Checkboxen bleiben leer, solange eine Aufgabe noch nicht bewertet wurde. Sobald eine Aufgabe bewertet wird, wird genau eine Checkbox angehakt. Aufgaben dürfen nur dann als umgesetzt markiert werden, wenn die Definition of Done in Abschnitt 0.3 erfüllt ist.
+Eine Aufgabe darf nur dann mit `[x]` markiert werden, wenn die Definition of Done in Abschnitt 0.3 erfüllt ist. Teilumsetzungen bleiben offen bzw. werden ausdrücklich mit **Überarbeiten** gekennzeichnet.
 
 ### 0.2 Regeln für KI-Agenten
 
