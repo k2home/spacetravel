@@ -304,6 +304,11 @@ export function GalaxyPage() {
                 viewBox="0 0 800 600"
                 role="group"
                 aria-label="Sternensysteme; mit Maus oder Finger verschieben"
+                onPointerDown={pointerDown}
+                onPointerMove={pointerMove}
+                onPointerUp={pointerUp}
+                onPointerLeave={pointerUp}
+                onPointerCancel={pointerUp}
               >
                 <defs>
                   <radialGradient id="galaxy-nebula">
