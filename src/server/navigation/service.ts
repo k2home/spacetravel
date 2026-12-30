@@ -38,7 +38,7 @@ export interface PersistedTravel {
 }
 
 export interface TravelStore {
-  getActiveForShip(shipId: string): Promise<PersistedTravel | null>;
+  findByIdempotencyKey(idempotencyKey: string, requestFingerprint: string): Promise<PersistedTravel | null>;
   /**
    * Must atomically enforce one active trip per ship, reserve fuel, and enforce
    * idempotencyKey + requestFingerprint. A replay with a different fingerprint must fail.
@@ -110,6 +110,17 @@ export class NavigationService {
       throw new AppError("Route graph revision is required", 400, "VALIDATION_FAILED");
     }
 
+    const requestFingerprint = JSON.stringify({
+      actorId: input.actorId,
+      shipId: input.shipId,
+      destinationNodeId: input.destinationNodeId,
+      waypointNodeIds: input.waypointNodeIds ?? [],
+      priority: input.priority,
+      speedFactor: input.speedFactor ?? 1,
+      graphRevision: input.graphRevision,
+    });
+    const previous = await this.store.findByIdempotencyKey(input.idempotencyKey, requestFingerprint);
+    if (previous) return { trip: previous, replayed: true };
     const context = await this.contexts.getContext(input.actorId, input.shipId);
     if (context.graphRevision !== input.graphRevision) {
       throw new AppError(
@@ -118,10 +129,6 @@ export class NavigationService {
         "ROUTE_STALE",
       );
     }
-    if (await this.store.getActiveForShip(input.shipId)) {
-      throw new AppError("Ship already has an active journey", 409, "TRAVEL_ALREADY_ACTIVE");
-    }
-
     let route: RoutePreview;
     try {
       route = planRoute(context.graph, {
@@ -159,14 +166,7 @@ export class NavigationService {
       status: "running" as const,
       startedAt,
     };
-    const requestFingerprint = JSON.stringify({
-      shipId: input.shipId,
-      destinationNodeId: input.destinationNodeId,
-      waypointNodeIds: input.waypointNodeIds ?? [],
-      priority: input.priority,
-      speedFactor: input.speedFactor ?? 1,
-      graphRevision: input.graphRevision,
-    });
+
     try {
       return await this.store.createOrGet({
         idempotencyKey: input.idempotencyKey,
