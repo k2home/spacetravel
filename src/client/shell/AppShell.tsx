@@ -17,7 +17,11 @@ export function AppShell() {
   const location = useLocation();
   const t = useTranslation();
   if (status === "checking") {
-    return <main className="content" id="main-content"><p role="status">{t("shell.checking")}</p></main>;
+    return (
+      <main className="content" id="main-content">
+        <p role="status">{t("shell.checking")}</p>
+      </main>
+    );
   }
   if (status === "error") {
     return (
@@ -33,16 +37,15 @@ export function AppShell() {
     );
   }
   if (!account) {
-    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
   }
-  const connection =
-    status === "checking"
-      ? t("shell.checking")
-      : status === "error"
-        ? (error ?? t("shell.signedOut"))
-        : account
-          ? t("shell.signedIn")
-          : t("shell.signedOut");
+  const connection = t("shell.signedIn");
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
