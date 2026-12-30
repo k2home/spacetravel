@@ -100,7 +100,7 @@ function isFleet(value: unknown): value is Fleet {
 
 function isManagedShip(value: unknown): value is ManagedShip {
   if (!isShip(value) || typeof value !== "object" || value === null) return false;
-  const ship = value as Record<string, unknown>;
+  const ship = value as unknown as Record<string, unknown>;
   return typeof ship.energy === "number" && typeof ship.maxEnergy === "number" &&
     Array.isArray(ship.damageZones) && ship.modules !== null && typeof ship.modules === "object";
 }
@@ -135,9 +135,11 @@ export class PersonalShipService {
   private async mutate<T>(playerId: string, change: (ships: ManagedShip[], fleets: Fleet[]) => T): Promise<T> {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const { current, ships, fleets } = await this.read(playerId);
+      const primary = ships[0];
+      if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
       const result = change(ships, fleets);
       try {
-        await this.states.save(playerId, { ...(current?.state ?? {}), personalShip: ships[0], ships, fleets }, current?.version ?? 0);
+        await this.states.save(playerId, { ...(current?.state ?? {}), personalShip: ships[0] ?? primary, ships, fleets }, current?.version ?? 0);
         return result;
       } catch (error) {
         if (!(error instanceof AppError) || error.code !== "PERSISTENCE_CONFLICT" || attempt === 4) throw error;
@@ -148,10 +150,12 @@ export class PersonalShipService {
 
   async get(playerId: string): Promise<PersonalShip> {
     const { current, ships, fleets } = await this.read(playerId);
+    const primary = ships[0];
+    if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
     if (!current || !Array.isArray(current.state.ships) || !Array.isArray(current.state.fleets)) {
-      await this.states.save(playerId, { ...(current?.state ?? {}), personalShip: ships[0], ships, fleets }, current?.version ?? 0);
+      await this.states.save(playerId, { ...(current?.state ?? {}), personalShip: primary, ships, fleets }, current?.version ?? 0);
     }
-    return ships[0];
+    return primary;
   }
 
   async overview(playerId: string): Promise<{ ships: ManagedShip[]; fleets: Fleet[]; modules: readonly ShipModule[] }> {
@@ -163,7 +167,9 @@ export class PersonalShipService {
   async rename(playerId: string, requestedName: string): Promise<PersonalShip> {
     const name = validateName(requestedName, "Ship name");
     return this.mutate(playerId, (ships) => {
-      const updated = { ...ships[0], name };
+      const primary = ships[0];
+      if (!primary) throw new AppError("No owned ship is available", 409, "SHIP_NOT_FOUND");
+      const updated: ManagedShip = { ...primary, name };
       ships[0] = updated;
       return updated;
     });
@@ -176,7 +182,9 @@ export class PersonalShipService {
       if (index < 0) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
       if (ships.some((ship) => ship.id !== shipId && ship.name.toLowerCase() === name.toLowerCase()))
         throw new AppError("Ship name already in use", 409, "DUPLICATE_SHIP_NAME");
-      const updated = { ...ships[index], name };
+      const ship = ships[index];
+      if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      const updated: ManagedShip = { ...ship, name };
       ships[index] = updated;
       return updated;
     });
@@ -211,9 +219,15 @@ export class PersonalShipService {
       const fleet = fleets.find((entry) => entry.id === fleetId);
       if (!fleet) throw new AppError("Fleet not found", 404, "FLEET_NOT_FOUND");
       const others = fleets.filter((entry) => entry.id !== fleetId);
-      for (let index = 0; index < others.length; index += 1) {
-        const original = fleets.indexOf(others[index]);
-        fleets[original] = { ...others[index], shipIds: others[index].shipIds.filter((id) => id !== shipId), leaderShipId: others[index].leaderShipId === shipId ? null : others[index].leaderShipId };
+      for (const other of others) {
+        const original = fleets.findIndex((entry) => entry.id === other.id);
+        if (original >= 0) {
+          fleets[original] = {
+            ...other,
+            shipIds: other.shipIds.filter((id) => id !== shipId),
+            leaderShipId: other.leaderShipId === shipId ? null : other.leaderShipId,
+          };
+        }
       }
       const updatedIds = fleet.shipIds.includes(shipId) ? [...fleet.shipIds] : [...fleet.shipIds, shipId];
       const leaderShipId = updatedIds
@@ -231,8 +245,9 @@ export class PersonalShipService {
       const index = fleets.findIndex((entry) => entry.id === fleetId);
       if (index < 0) throw new AppError("Fleet not found", 404, "FLEET_NOT_FOUND");
       const fleet = fleets[index];
+      if (!fleet) throw new AppError("Fleet not found", 404, "FLEET_NOT_FOUND");
       const shipIds = fleet.shipIds.filter((id) => id !== shipId);
-      const updated = { ...fleet, shipIds, leaderShipId: fleet.leaderShipId === shipId ? shipIds[0] ?? null : fleet.leaderShipId };
+      const updated: Fleet = { ...fleet, shipIds, leaderShipId: fleet.leaderShipId === shipId ? shipIds[0] ?? null : fleet.leaderShipId };
       fleets[index] = updated;
       return updated;
     });
@@ -245,8 +260,9 @@ export class PersonalShipService {
       const module = shipModules.find((entry) => entry.id === moduleId);
       if (!module) throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
       const ship = ships[index];
+      if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
       if (!module.compatibleClasses.includes(ship.class)) throw new AppError("Module is not compatible with this ship", 409, "MODULE_INCOMPATIBLE");
-      const updated = { ...ship, modules: { ...ship.modules, [module.slot]: module.id } };
+      const updated: ManagedShip = { ...ship, modules: { ...ship.modules, [module.slot]: module.id } };
       ships[index] = updated;
       return updated;
     });
@@ -256,7 +272,9 @@ export class PersonalShipService {
     return this.mutate(playerId, (ships) => {
       const index = ships.findIndex((ship) => ship.id === shipId);
       if (index < 0) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      const updated = { ...ships[index], modules: { ...ships[index].modules, [slot]: null } };
+      const ship = ships[index];
+      if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      const updated: ManagedShip = { ...ship, modules: { ...ship.modules, [slot]: null } };
       ships[index] = updated;
       return updated;
     });
