@@ -53,16 +53,14 @@ export function TasksPage() {
   const [verified, setVerified] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let active = true;
-    void apiRequest<{ sector: { systems: Array<{ id: string }> } }>("/api/world/sectors/preview?x=0&y=0&z=0")
-      .then(async ({ sector }) => {
-        if (!active) return;
-        setVerified((previous) => ({ ...previous, explore: true }));
-        const ids = sector.systems.map((system) => system.id);
-        const result = await apiRequest<{ discoveries: Array<{ systemId: string }> }>("/api/world/systems/discoveries?ids=" + ids.join(","));
-        if (active && result.discoveries.length > 0) setVerified((previous) => ({ ...previous, discover: true }));
+    void apiRequest<{ discoveries: Array<{ systemId: string }> }>("/api/world/discoveries/mine")
+      .then(({ discoveries }) => {
+        if (active && discoveries.length > 0) {
+          setVerified((previous) => ({ ...previous, discover: true }));
+        }
       })
       .catch(() => {
-        /* Keep the checklist usable while world data is unavailable. */
+        /* Keep the checklist usable while account progress is unavailable. */
       });
     return () => {
       active = false;
@@ -86,7 +84,7 @@ export function TasksPage() {
       <h1>{t("Empfohlene nächste Schritte")}</h1>
       <p>
         {t(
-          "Dein Fortschritt wird soweit möglich mit den serverseitig gespeicherten Entdeckungen abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.",
+          "Deine Entdeckungen werden mit deinem serverseitigen Konto-Fortschritt abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.",
         )}
       </p>
       <div className="task-progress">
