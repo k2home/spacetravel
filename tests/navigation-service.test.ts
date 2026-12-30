@@ -27,8 +27,22 @@ const graph: NavigationGraph = {
     { id: "D", x: 10, y: 0, z: 0 },
   ],
   edges: [
-    { from: "A", to: "B", distance: 8, fuelMultiplier: 1, hazard: 0.1, bidirectional: true },
-    { from: "B", to: "D", distance: 8, fuelMultiplier: 1, hazard: 0.1, bidirectional: true },
+    {
+      from: "A",
+      to: "B",
+      distance: 8,
+      fuelMultiplier: 1,
+      hazard: 0.1,
+      bidirectional: true,
+    },
+    {
+      from: "B",
+      to: "D",
+      distance: 8,
+      fuelMultiplier: 1,
+      hazard: 0.1,
+      bidirectional: true,
+    },
   ],
 };
 const context: NavigationContext = {

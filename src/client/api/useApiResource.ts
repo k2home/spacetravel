@@ -42,11 +42,17 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
       const result = await apiRequest<T>(requestPath, {
         signal: controller.signal,
       });
-      if (generation.current === requestGeneration && !controller.signal.aborted) {
+      if (
+        generation.current === requestGeneration &&
+        !controller.signal.aborted
+      ) {
         setData(result);
       }
     } catch (cause) {
-      if (generation.current === requestGeneration && !controller.signal.aborted) {
+      if (
+        generation.current === requestGeneration &&
+        !controller.signal.aborted
+      ) {
         setError(
           cause instanceof Error
             ? cause

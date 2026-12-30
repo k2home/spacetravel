@@ -150,7 +150,14 @@ describe("server-authoritative navigation planner", () => {
         { id: "B", x: 1, y: 0, z: 0 },
       ],
       edges: [
-        { from: "A", to: "B", distance: 1, fuelMultiplier: 1, hazard: 0, blocked: true },
+        {
+          from: "A",
+          to: "B",
+          distance: 1,
+          fuelMultiplier: 1,
+          hazard: 0,
+          blocked: true,
+        },
       ],
     };
     expect(() =>
@@ -162,7 +169,11 @@ describe("server-authoritative navigation planner", () => {
       }),
     ).toThrow(/no reachable route/i);
     expect(
-      planRouteAlternatives(isolated, { startNodeId: "A", destinationNodeId: "B", ship }),
+      planRouteAlternatives(isolated, {
+        startNodeId: "A",
+        destinationNodeId: "B",
+        ship,
+      }),
     ).toEqual([]);
   });
 
@@ -188,7 +199,9 @@ describe("server-authoritative navigation planner", () => {
       planRoute(
         {
           ...graph,
-          edges: [{ from: "A", to: "D", distance: 1, fuelMultiplier: 1, hazard: 2 }],
+          edges: [
+            { from: "A", to: "D", distance: 1, fuelMultiplier: 1, hazard: 2 },
+          ],
         },
         { startNodeId: "A", destinationNodeId: "D", priority: "fastest", ship },
       ),

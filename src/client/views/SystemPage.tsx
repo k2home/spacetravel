@@ -25,7 +25,8 @@ export function SystemPage() {
   const z = searchParams.get("z") ?? "";
   const requestPath =
     systemId && x && y && z
-      ? "/api/world/systems/detail?" + new URLSearchParams({ systemId, x, y, z }).toString()
+      ? "/api/world/systems/detail?" +
+        new URLSearchParams({ systemId, x, y, z }).toString()
       : null;
   const { data, loading, error: resourceError, reload } =
     useApiResource<{ system: SystemDetails }>(requestPath);
@@ -110,7 +111,8 @@ export function SystemPage() {
                   {t("System-ID")}: <span className="system-id">{system.id}</span>
                 </p>
                 <p>
-                  {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
+                  {t("Lokale Koordinaten")}: {system.localX}, {system.localY},{" "}
+                  {system.localZ}
                 </p>
                 <p>
                   {system.planets.length} {t("Planeten")}
@@ -124,7 +126,9 @@ export function SystemPage() {
           {tab === "planets" ? (
             <div className="system-detail-list">
               {system.planets.length === 0 ? (
-                <p className="system-state">{t("Keine Planeten in diesem System generiert.")}</p>
+                <p className="system-state">
+                  {t("Keine Planeten in diesem System generiert.")}
+                </p>
               ) : (
                 system.planets.map((planet) => (
                   <article className="system-info-card" key={planet.id}>

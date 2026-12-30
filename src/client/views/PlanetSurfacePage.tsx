@@ -124,7 +124,9 @@ export function PlanetSurfacePage() {
                 {surface.landingZones.map((zone, index) => (
                   <button
                     type="button"
-                    className={selectedZoneId === zone.id ? "surface-site active" : "surface-site"}
+                    className={
+                      selectedZoneId === zone.id ? "surface-site active" : "surface-site"
+                    }
                     key={zone.id}
                     aria-pressed={selectedZoneId === zone.id}
                     onClick={() => setSelectedZoneId(zone.id)}
