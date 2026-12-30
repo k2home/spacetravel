@@ -599,6 +599,17 @@ const englishOverrides: Record<string, string> = {
   sand: "Sand",
   vegetation: "Vegetation",
   cloud: "Cloud",
+  "Bitte erneut anmelden, um ein Serverupdate zu starten.": "Please sign in again to start a server update.",
+  "Update konnte nicht gestartet werden.": "Could not start the update.",
+  "Update-Status konnte nicht geladen werden.": "Could not load update status.",
+  SERVERADMINISTRATION: "SERVER ADMINISTRATION",
+  "Server aktualisieren": "Update server",
+  "Das Update lädt den neuesten Stand des installierten GitHub-Branches. Vor dem Update wird automatisch ein PostgreSQL-Backup erstellt.":
+    "The update pulls the latest state of the installed GitHub branch. A PostgreSQL backup is created automatically before the update.",
+  "Wird gestartet …": "Starting …",
+  "Update starten": "Start update",
+  "Status aktualisieren": "Refresh status",
+  Status: "Status",
 };
 const germanOverrides: Record<string, string> = {
   active: "Aktiv",
