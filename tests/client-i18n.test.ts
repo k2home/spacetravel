@@ -11,7 +11,7 @@ function collectClientSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) return collectClientSourceFiles(path);
-    return /\\.tsx?$/.test(entry.name) ? [path] : [];
+    return /\.tsx?$/.test(entry.name) ? [path] : [];
   });
 }
 
@@ -45,7 +45,7 @@ describe("client localization", () => {
 
   it("provides an English translation for every literal client translation key", () => {
     const keys = new Set<string>();
-    const pattern = /\\bt\\(\\s*("(?:\\\\.|[^"\\\\])*")/gs;
+    const pattern = /\bt\(\s*("(?:\\.|[^"\\])*")/gs;
     for (const path of collectClientSourceFiles("src/client")) {
       const source = readFileSync(path, "utf8");
       for (const match of source.matchAll(pattern)) {
