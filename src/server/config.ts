@@ -27,13 +27,8 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const nodeEnv = env.NODE_ENV ?? "development";
   const secureCookies =
-    env.SECURE_COOKIES === undefined
-      ? nodeEnv === "production"
-      : env.SECURE_COOKIES === "true";
-  if (
-    env.SECURE_COOKIES !== undefined &&
-    !["true", "false"].includes(env.SECURE_COOKIES)
-  ) {
+    env.SECURE_COOKIES === undefined ? nodeEnv === "production" : env.SECURE_COOKIES === "true";
+  if (env.SECURE_COOKIES !== undefined && !["true", "false"].includes(env.SECURE_COOKIES)) {
     throw new Error("SECURE_COOKIES must be true or false");
   }
   if (!["development", "test", "production"].includes(nodeEnv)) throw new Error("Invalid NODE_ENV");
