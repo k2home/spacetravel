@@ -51,6 +51,39 @@ export class GalaxyWorldService {
       firstDiscoverer: row.first_discoverer,
     };
   }
+  async getRecentDiscoveries(limit: number): Promise<
+    Array<{
+      id: number;
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      occurredAt: string;
+      discovererName: string | null;
+      firstDiscoverer: boolean;
+    }>
+  > {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw new AppError("Invalid event page size", 400, "VALIDATION_FAILED");
+    }
+    const rows = await this.sql.unsafe(
+      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,e.payload->>'discovererId' AS discoverer_id,ws.state->>'name' AS system_name,ws.sector_x,ws.sector_y,ws.sector_z,a.player_name FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
+      [limit],
+    );
+    return rows.map((row) => ({
+      id: Number(row.id),
+      systemId: String(row.aggregate_id),
+      systemName: String(row.system_name ?? row.aggregate_id),
+      sector: {
+        x: Number(row.sector_x),
+        y: Number(row.sector_y),
+        z: Number(row.sector_z),
+      },
+      occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
+      discovererName: row.player_name === null ? null : String(row.player_name),
+      firstDiscoverer: String(row.first_discoverer) === "true",
+    }));
+  }
+
   async getPublicDiscoveries(systemIds: readonly string[]): Promise<PublicSystemDiscovery[]> {
     if (
       systemIds.length > 96 ||
