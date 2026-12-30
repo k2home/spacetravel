@@ -9,7 +9,7 @@ import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
 import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
-import { PlayerStateRepository } from "../persistence/repositories.js";
+import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
