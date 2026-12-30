@@ -566,14 +566,12 @@ const germanOverrides: Record<string, string> = {
   anomaly: "Anomalie",
   wreck: "Wrack",
 };
+export function translateMessage(language: Language, key: string): string {
+  const translated = messages[language][key as keyof typeof messages.de];
+  if (translated) return translated;
+  return language === "en" ? (englishOverrides[key] ?? key) : (germanOverrides[key] ?? key);
+}
 export function useTranslation() {
   const { language } = usePreferences();
-  return useCallback(
-    (key: string) => {
-      const translated = messages[language][key as keyof typeof messages.de];
-      if (translated) return translated;
-      return language === "en" ? (englishOverrides[key] ?? key) : (germanOverrides[key] ?? key);
-    },
-    [language],
-  );
+  return useCallback((key: string) => translateMessage(language, key), [language]);
 }
