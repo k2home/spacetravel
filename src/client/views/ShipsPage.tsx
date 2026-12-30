@@ -154,9 +154,7 @@ export function ShipsPage() {
                 </button>
               </div>
               {!csrfToken ? (
-                <small>
-                  {t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}
-                </small>
+                <small>{t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}</small>
               ) : null}
               {feedback ? (
                 <p className="personal-ship-success" role="status">
