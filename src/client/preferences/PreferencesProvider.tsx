@@ -122,7 +122,8 @@ const messages = {
     "shell.signedIn": "Angemeldet",
     "shell.signedOut": "Nicht angemeldet",
     "shell.sessionUnavailable": "Sitzung nicht verfügbar",
-    "shell.sessionRetry": "Der Sitzungsstatus konnte nicht geladen werden. Bitte versuche es erneut.",
+    "shell.sessionRetry":
+      "Der Sitzungsstatus konnte nicht geladen werden. Bitte versuche es erneut.",
     "shell.retry": "Erneut versuchen",
     "shell.navCaption": "KOMMANDOBEREICHE",
     "settings.link": "Einstellungen",
