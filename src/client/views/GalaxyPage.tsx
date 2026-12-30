@@ -58,7 +58,9 @@ export function GalaxyPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialZoom = Number(searchParams.get("zoom"));
   const initialPan = { x: Number(searchParams.get("panX")), y: Number(searchParams.get("panY")) };
-  const validPan = Object.values(initialPan).every((value) => Number.isFinite(value) && Math.abs(value) <= 100_000);
+  const validPan = Object.values(initialPan).every(
+    (value) => Number.isFinite(value) && Math.abs(value) <= 100_000,
+  );
   const t = useTranslation();
   const { language } = usePreferences();
   const [sector, setSector] = useState<Sector | null>(null);
@@ -71,8 +73,10 @@ export function GalaxyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get("systemId"));
   const [restoredView, setRestoredView] = useState(false);
   const [pixiReady, setPixiReady] = useState(false);
-  const [zoom, setZoom] = useState(() => Number.isFinite(initialZoom) && initialZoom >= 1 && initialZoom <= 2.5 ? initialZoom : 1);
-  const [pan, setPan] = useState(() => validPan ? initialPan : { x: 0, y: 0 });
+  const [zoom, setZoom] = useState(() =>
+    Number.isFinite(initialZoom) && initialZoom >= 1 && initialZoom <= 2.5 ? initialZoom : 1,
+  );
+  const [pan, setPan] = useState(() => (validPan ? initialPan : { x: 0, y: 0 }));
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const requestedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const loadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
@@ -139,9 +143,13 @@ export function GalaxyPage() {
     }
   }, []);
   useEffect(() => {
-    void loadSector({ x: initialCoordinate("x"), y: initialCoordinate("y"), z: initialCoordinate("z") });
+    void loadSector({
+      x: readCoordinate(searchParams, "x"),
+      y: readCoordinate(searchParams, "y"),
+      z: readCoordinate(searchParams, "z"),
+    });
     setRestoredView(true);
-  }, [loadSector]);
+  }, [loadSector, searchParams]);
   useEffect(() => {
     if (!restoredView) return;
     const next = new URLSearchParams();
