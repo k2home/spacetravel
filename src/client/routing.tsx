@@ -9,6 +9,7 @@ import { LoginPage } from "./views/LoginPage.js";
 import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { SectionPage } from "./views/SectionPage.js";
+import { SettingsPage } from "./views/SettingsPage.js";
 
 export const appRoutes: RouteObject[] = [
   {
@@ -86,6 +87,7 @@ export const appRoutes: RouteObject[] = [
   { path: "/invite/accept", element: <InviteAcceptPage /> },
   { path: "/password/forgot", element: <ForgotPasswordPage /> },
   { path: "/password/reset", element: <PasswordResetPage /> },
+  { path: "/settings", element: <SettingsPage /> },
   { path: "*", element: <NotFoundPage /> },
 ];
 
