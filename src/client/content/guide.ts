@@ -106,3 +106,19 @@ export const guideTopics: GuideTopic[] = [
     route: "/account",
   },
 ];
+
+export function filterGuideTopics(
+  query: string,
+  translate: (value: string) => string,
+  locale: string,
+): GuideTopic[] {
+  const normalized = query.trim().toLocaleLowerCase(locale);
+  if (!normalized) return guideTopics;
+  return guideTopics.filter((topic) =>
+    [topic.title, topic.summary, ...topic.details]
+      .map((value) => translate(value))
+      .join(" ")
+      .toLocaleLowerCase(locale)
+      .includes(normalized),
+  );
+}
