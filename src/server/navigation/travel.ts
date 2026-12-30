@@ -514,6 +514,11 @@ export class TravelService {
           if (mining) {
             throw new AppError("Stop mining before starting a journey", 409, "SHIP_BUSY");
           }
+          const [crafting] = await tx`SELECT 1 FROM crafting_jobs
+            WHERE ship_id = ${trip.shipId} AND status = 'running' AND place = 'station'`;
+          if (crafting) {
+            throw new AppError("The station is still crafting for this ship", 409, "SHIP_BUSY");
+          }
           const { origin, unused } = await this.lockDeparture(tx, trip);
           if (origin.systemId !== trip.startNodeId) {
             throw new AppError(

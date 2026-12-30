@@ -85,6 +85,13 @@
       "when": 1798560011000,
       "tag": "0011_ship_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798560012000,
+      "tag": "0012_crafting",
+      "breakpoints": true
     }
   ]
 }

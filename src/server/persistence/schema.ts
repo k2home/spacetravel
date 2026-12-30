@@ -578,6 +578,21 @@ export const miningOperations = pgTable(
   ],
 );
 
+export const craftingJobs = pgTable("crafting_jobs", {
+  id: uuid("id").primaryKey(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  playerId: text("player_id").notNull(),
+  shipId: text("ship_id").notNull(),
+  recipeId: text("recipe_id").notNull(),
+  place: text("place").notNull(),
+  itemId: text("item_id").notNull(),
+  quantity: integer("quantity").notNull(),
+  delivered: integer("delivered").notNull().default(0),
+  status: text("status").notNull().default("running"),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -616,4 +631,5 @@ export const schema = {
   shipTrips,
   resourceDeposits,
   miningOperations,
+  craftingJobs,
 };

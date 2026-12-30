@@ -16,6 +16,8 @@ Schiffs geliefert und lassen sich von dort ein- und ausbauen.
   Frachtraum muss leer sein, Abbau und Reise beendet. Das letzte Schiff bleibt immer erhalten.
 - Das persönliche Inventar reist mit dem ersten Schiff. Dieses ist nur verkäuflich, wenn das nächste
   Schiff im selben System liegt und das Inventar übernehmen kann.
+- Eine Bordwerkstatt lässt sich nicht ausbauen, solange sie arbeitet. Während eines Auftrags ist auch
+  der Verkauf des Schiffs gesperrt.
 - Umbauten sind während einer Reise nicht möglich. Laufender Abbau wird vor dem Umbau abgerechnet.
 - `fitModule` in `src/server/ships/service.ts` leitet Schild, Energie und Frachtraum zentral ab.
   Antriebe wirken über die [Reiseberechnung](travel.md).
@@ -41,4 +43,4 @@ Einführung eigener Werften auch als Werft.
 ## Noch nicht enthalten
 
 - Verkauf an andere Spieler, Betriebskosten, Reparatur und Bauzeiten.
-- Waffenmodule, Modulqualität, Herstellung und Forschung.
+- Waffenmodule, Modulqualität und Forschung.

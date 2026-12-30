@@ -45,6 +45,12 @@ export type NotificationView = NotificationBase &
         readonly minedUnits: number;
         readonly reason: string;
       }
+    | {
+        readonly type: "crafting.finished";
+        readonly shipName: string;
+        readonly itemName: string;
+        readonly quantity: number;
+      }
   );
 
 /** Discoveries are public. Events of the aggregate "player" belong to one account only. */
@@ -372,8 +378,12 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
     read: Boolean(row.is_read),
   };
-  if (row.event_type === "trip.completed" || row.event_type === "mining.finished") {
-    // Written by TravelService and MiningService.
+  if (
+    row.event_type === "trip.completed" ||
+    row.event_type === "mining.finished" ||
+    row.event_type === "crafting.finished"
+  ) {
+    // Written by TravelService, MiningService and CraftingService.
     const payload = row.payload as {
       systemId: string;
       systemName: string;
@@ -382,10 +392,16 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       resourceName: string;
       minedUnits: number;
       reason: string;
+      itemName: string;
+      quantity: number;
     };
     const { systemId, systemName, sector } = payload;
     const personal = { ...base, systemId, systemName, sector, shipName: payload.shipName ?? "" };
     if (row.event_type === "trip.completed") return { ...personal, type: "trip.completed" };
+    if (row.event_type === "crafting.finished") {
+      const { itemName, quantity } = payload;
+      return { ...personal, type: "crafting.finished", itemName, quantity };
+    }
     const { resourceName, minedUnits, reason } = payload;
     return { ...personal, type: "mining.finished", resourceName, minedUnits, reason };
   }

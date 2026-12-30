@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { craftingConfig } from "../crafting/recipes.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -143,6 +144,9 @@ export class ShipyardService {
       const [busy] = await tx`SELECT 1 FROM mining_operations
         WHERE ship_id = ${shipId} AND status = 'running'`;
       if (busy) throw new AppError("Stop mining before selling the ship", 409, "SHIP_BUSY");
+      const [job] = await tx`SELECT 1 FROM crafting_jobs
+        WHERE ship_id = ${shipId} AND status = 'running'`;
+      if (job) throw new AppError("The ship is still crafting", 409, "SHIP_BUSY");
       const docked = await tx<Array<{ ship_id: string; system_id: string }>>`
         SELECT position.ship_id, position.location->>'systemId' AS system_id
         FROM ship_positions position
@@ -237,14 +241,20 @@ export class ShipyardService {
       const [trip] = await tx`SELECT 1 FROM ship_trips
         WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;
       if (trip) throw new AppError("The ship is travelling", 409, "SHIP_IN_TRANSIT");
+      if (previousId === craftingConfig.workshopModuleId) {
+        const [job] = await tx`SELECT 1 FROM crafting_jobs
+          WHERE ship_id = ${shipId} AND status = 'running' AND place = 'ship'`;
+        if (job) throw new AppError("The workshop is in use", 409, "SHIP_BUSY");
+      }
       const refitted = fitModule(ship, slot, moduleId);
       const key = `refit:${randomUUID()}`;
       const isFree = (id: string) => shipModules.some((entry) => entry.id === id && !entry.cost);
       if (moduleId !== null && !isFree(moduleId)) {
-        const taken = await this.inventory.takeOne(tx, {
+        const taken = await this.inventory.take(tx, {
           containerId: holdId,
           actor: { type: "player", id: playerId },
           itemId: itemOf(moduleId),
+          quantity: 1,
           operationKey: key + ":in",
           eventType: "module.installed",
           metadata: { shipId, slot },

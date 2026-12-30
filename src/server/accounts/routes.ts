@@ -14,6 +14,7 @@ import type { PersonalShipService, ShipClass, ShipSlot } from "../ships/service.
 import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
+import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -153,6 +154,7 @@ export function registerAccountRoutes(
     mining?: MiningService;
     trade?: TradeService;
     shipyard?: ShipyardService;
+    crafting?: CraftingService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1063,6 +1065,38 @@ export function registerAccountRoutes(
         );
         await mining.stop(playerId, input.shipId);
         await sendOverview(context.response, 200, playerId);
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.crafting) {
+    const crafting = options.crafting;
+    router.add(
+      "GET",
+      "/api/crafting",
+      async ({ response, principal }) => {
+        send(response, 200, await crafting.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/crafting/start",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            recipeId: stringField(value.recipeId, "recipeId", 64),
+            place: stringField(value.place, "place", 16) as CraftingPlace,
+            runs: quantityField(value.runs),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await crafting.start({ playerId, ...input });
+        send(context.response, 200, await crafting.overview(playerId));
       },
       [authenticated],
     );

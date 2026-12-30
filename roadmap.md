@@ -68,7 +68,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
 - [x] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
 - [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
-- [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen.
+- [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen. **Überarbeiten:** Feste Rezepte, Stations- und Bordwerkstatt sind umgesetzt; Qualitätsstufen und Attribute fehlen.
 - [ ] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
 - [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
 - [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
@@ -539,7 +539,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
 - [x] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
 - [x] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
-- [ ] Crafting-Module implementieren und feste Rezepte unterstützen.
+- [x] Crafting-Module implementieren und feste Rezepte unterstützen.
 - [ ] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
 - [x] Modulinstallation, -entfernung und -wechsel validieren.
 - [ ] Balancing-Regeln und Kosten für Upgrades definieren. **Überarbeiten:** Vorläufige Preise sind hinterlegt; das Balancing ist offen.
@@ -583,7 +583,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
 - [ ] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten.
 - [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
-- [ ] Crafting über geeignete Stationen ermöglichen.
+- [x] Crafting über geeignete Stationen ermöglichen.
 - [ ] Stationsinventare und Lagerregeln implementieren.
 - [ ] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
 - [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
@@ -792,7 +792,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
   - [x] CSRF-Berechtigung für wiederhergestellte Sitzungen sicher erneuern, ohne Sitzungstoken im Browser-Speicher abzulegen.
   - [x] Ereignisfeed bei erneutem Fokus bzw. wiederhergestellter Verbindung aktualisieren und Fehler mit sicherem Retry behandeln.
   - [x] Benachrichtigungs-API, regionale Zuordnung, Lese-Wasserstände und CSRF-Rotation automatisiert testen.
-  - **Umfang:** Derzeit werden Systementdeckungen, Ankünfte eigener Schiffe und automatisch beendeter Abbau angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
+  - **Umfang:** Derzeit werden Systementdeckungen, Ankünfte eigener Schiffe, automatisch beendeter Abbau und fertige Herstellung angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
 - [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Herstellung mit festen Rezepten:** Spieler stellen Bauteile und Module aus Rohstoffen her, an Stationen mit Werkstatt oder langsamer mit einer Bordwerkstatt. Aufträge laufen in Echtzeit und auch offline weiter. Rezepte und Zeiten sind vorläufig; Qualitätsstufen, Baupläne und Forschung bleiben offen.
 - **2026-12-30 – Kaufgesuche und Schiffsverkauf:** Spieler stellen Kaufgesuche mit reserviertem Geld ein, andere liefern gegen sofortige Zahlung, und die Ware wartet an der Station. Schiffe lassen sich mit ihren Modulen an Handelsstationen verkaufen; das letzte Schiff bleibt erhalten. Der Wiederverkaufswert ist vorläufig.
 - **2026-12-30 – Kurs ändern und Benachrichtigungen:** Fliegende Schiffe können umkehren, ein neues Ziel oder eine andere Geschwindigkeit wählen; berechnet wird nur die zurückgelegte Strecke. Ankünfte und automatisch beendeter Abbau erscheinen auch nach Abwesenheit im persönlichen Benachrichtigungszentrum. Zwischenziele, Anhalten und Reiseereignisse bleiben offen.
 - **2026-12-30 – Schiffe und Module kaufen:** Spieler kaufen an Handelsstationen Schiffe und Module. Module liegen im Frachtraum und lassen sich ein-, um- und ausbauen; Fracht-, Schild- und Energiewerte folgen zentral daraus. Preise sind vorläufig. Schiffsverkauf, Waffenmodule und Betriebskosten bleiben offen.

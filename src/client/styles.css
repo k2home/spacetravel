@@ -2282,6 +2282,32 @@ button:disabled {
   display: grid;
   gap: 3px;
 }
+.crafting-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.crafting-options label {
+  display: grid;
+  gap: 4px;
+}
+.crafting-options select,
+.crafting-options input {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+  font-size: 13px;
+}
+.crafting-options small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
 .mining-panel button {
   min-height: 36px;
   padding: 6px 12px;

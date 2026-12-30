@@ -106,6 +106,15 @@ export const shipModules: readonly ShipModule[] = [
     cost: 0,
   },
   {
+    id: "fabricator",
+    name: "Workshop",
+    slot: "utility",
+    description: "Crafts items aboard the ship.",
+    compatibleClasses: ["courier", "frigate"],
+    stats: {},
+    cost: 600,
+  },
+  {
     id: "cargo-expander",
     name: "Cargo expander",
     slot: "cargo",
