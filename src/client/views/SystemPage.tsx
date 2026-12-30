@@ -26,12 +26,14 @@ export function SystemPage() {
   const [tab, setTab] = useState<SystemTab>("overview");
   const loadSystem = useCallback(async () => {
     if (!systemId || !x || !y || !z) {
+      setSystem(null);
       setError(t("Systemparameter fehlen."));
       setLoading(false);
       return;
     }
     setLoading(true);
     setError("");
+    setSystem(null);
     try {
       const query = new URLSearchParams({ systemId, x, y, z });
       const result = await apiRequest<{ system: SystemDetails }>(
