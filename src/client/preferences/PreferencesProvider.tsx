@@ -184,6 +184,11 @@ const englishOverrides: Record<string, string> = {
   "Angemeldet": "Signed in",
   "Verbindungsstatus wird vorbereitet": "Preparing connection status",
   "NAVIGATION": "NAVIGATION",
+  "Hauptnavigation": "Main navigation",
+  "Anfrage fehlgeschlagen.": "Request failed.",
+  "Passwort konnte nicht geändert werden.": "Could not change password.",
+  "Registrierung fehlgeschlagen.": "Registration failed.",
+
   "Ansicht nicht gefunden": "View not found",
   "Dieser Bereich ist nicht vorhanden oder wurde verschoben.": "This area does not exist or has been moved.",
   "E-Mail-Adresse, Passwort oder Bestätigungscode sind nicht korrekt.": "The email address, password or verification code is incorrect.",
