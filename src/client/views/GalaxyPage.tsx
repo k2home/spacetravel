@@ -372,10 +372,11 @@ export function GalaxyPage() {
                             aria-label={
                               system.name +
                               ", " +
-                              system.star.type +
+                              t(system.star.type) +
                               ", " +
                               system.planets.length +
-                              " Planeten"
+                              " " +
+                              t("Planeten")
                             }
                           />
 
