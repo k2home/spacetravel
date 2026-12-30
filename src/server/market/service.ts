@@ -388,7 +388,7 @@ export class MarketService {
       const [escrow] = await tx<Array<{ attributes: Record<string, unknown>; quantity: number }>>`
         SELECT attributes, quantity FROM market_offer_escrow WHERE offer_id = ${offerId}::uuid FOR UPDATE
       `;
-      if (!escrow || quantity > escrow.quantity) {
+      if (!escrow || escrow.quantity !== offer.remaining_quantity || quantity > escrow.quantity) {
         throw new AppError("Market item escrow is inconsistent", 500, "MARKET_ESCROW_INCONSISTENT");
       }
       const buyerContainer = await this.authorizeInventory(tx, buyerInventoryId, actor, "deposit");

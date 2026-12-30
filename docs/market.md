@@ -11,7 +11,7 @@ Es gibt keine zentrale galaktische Handelssuche.
 
 Ein Verkaufsangebot enthält genau eine Warenart, eine frei wählbare Menge und einen vom Verkäufer
 festgelegten Preis in kleinsten Einheiten einer Währung. Beim Einstellen werden die angebotenen
-Gegenstände atomar aus dem Verkäuferinventar entfernt und in einem unveränderlichen
+Gegenstände atomar aus dem Verkäuferinventar entfernt und in einem separaten
 Angebots-Escrow reserviert. Sie können damit nicht parallel anderweitig ausgegeben werden.
 
 Ein Kauf sperrt das Angebot, das Käuferinventar und beide Geldkonten. In derselben PostgreSQL-
