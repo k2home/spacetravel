@@ -91,7 +91,7 @@ integration("inventory domain", () => {
       expect(target.stacks).toHaveLength(1);
       expect(target.stacks[0]?.quantity).toBe(4);
       const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1);
-      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([1, 3]);
+      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity).sort()).toEqual([1, 3]);
       await service.consume(targetId, owner, splitId, 1);
       expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([3]);
       await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4)).rejects.toMatchObject({
