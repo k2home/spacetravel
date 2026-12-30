@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
@@ -69,9 +70,11 @@ export function PlanetSurfacePage() {
       {error ? (
         <div className="surface-state surface-error" role="alert">
           <p>{error}</p>
-          <button type="button" className="secondary-button" onClick={() => void reload()}>
-            {t("Erneut versuchen")}
-          </button>
+          {requestPath && resourceError && isRetryableApiError(resourceError) ? (
+            <button type="button" className="secondary-button" onClick={() => void reload()}>
+              {t("Erneut versuchen")}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {surface ? (
