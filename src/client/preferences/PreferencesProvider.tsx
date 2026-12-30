@@ -241,9 +241,6 @@ const englishOverrides: Record<string, string> = {
   "Orte": "Locations",
   "Höhenlage": "Vertical coordinate",
   "Sternensysteme werden generiert …": "Generating star systems …",
-  "Riese": "Giant",
-  "Entdeckt": "Discovered",
-  "Anmelden, um zu entdecken": "Sign in to discover",
   "Sektor X": "Sector X",
   "Sektor Y": "Sector Y",
   "Sektor Z": "Sector Z",
@@ -252,7 +249,6 @@ const englishOverrides: Record<string, string> = {
   "Generator v": "Generator v",
   "Leuchtkraft ": "Luminosity ",
   "Orbit ": "Orbit ",
-  "Höhenlage": "Vertical coordinate",
   "Bitte erneut anmelden, um eine Entdeckung zu registrieren.": "Sign in again to register a discovery.",
 
 };
