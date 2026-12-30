@@ -420,12 +420,14 @@ integration("Phase 4 account and session flows", () => {
   });
 
   it("restores CSRF tokens and persists the authenticated notification watermark", async () => {
+    const previousCsrf = adminCsrf;
     const csrfResponse = await fetch(baseUrl + "/api/account/csrf", {
       headers: { cookie: adminCookie },
     });
     expect(csrfResponse.status).toBe(200);
     const csrfBody = (await csrfResponse.json()) as { csrfToken: string };
     expect(csrfBody.csrfToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+    adminCsrf = csrfBody.csrfToken;
 
     const feed = await fetch(baseUrl + "/api/notifications?limit=5", {
       headers: { cookie: adminCookie },
@@ -442,7 +444,7 @@ integration("Phase 4 account and session flows", () => {
       headers: {
         "content-type": "application/json",
         cookie: adminCookie,
-        "x-csrf-token": adminCsrf,
+        "x-csrf-token": previousCsrf,
       },
       body: JSON.stringify({ throughEventId: 0 }),
     });
