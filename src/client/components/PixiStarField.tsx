@@ -13,6 +13,7 @@ type PixiStarFieldProps = {
   discoveredIds: string[];
   zoom: number;
   pan: { x: number; y: number };
+  onReady(ready: boolean): void;
 };
 type RenderState = Omit<PixiStarFieldProps, "discoveredIds"> & {
   discoveredIds: ReadonlySet<string>;
@@ -31,6 +32,7 @@ export function PixiStarField({
   discoveredIds,
   zoom,
   pan,
+  onReady,
 }: PixiStarFieldProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Container | null>(null);
@@ -41,6 +43,7 @@ export function PixiStarField({
     discoveredIds: new Set(discoveredIds),
     zoom,
     pan,
+    onReady,
   });
   stateRef.current = {
     systems,
@@ -136,15 +139,20 @@ export function PixiStarField({
           }
         };
         drawRef.current();
+        stateRef.current.onReady(true);
       })
       .catch(() => {
-        if (!disposed) host.dataset.rendererFallback = "true";
+        if (!disposed) {
+          host.dataset.rendererFallback = "true";
+          stateRef.current.onReady(false);
+        }
       });
 
     return () => {
       disposed = true;
       drawRef.current = () => undefined;
       sceneRef.current = null;
+      stateRef.current.onReady(false);
       if (canvas?.parentElement === host) host.removeChild(canvas);
       if (canvas) app.destroy();
     };
@@ -152,7 +160,7 @@ export function PixiStarField({
 
   useEffect(() => {
     if (sceneRef.current) drawRef.current();
-  }, [systems, selectedId, discoveredIds, zoom, pan]);
+  }, [systems, selectedId, discoveredIds, zoom, pan, onReady]);
 
   return <div ref={hostRef} className="pixi-starfield" aria-hidden="true" />;
 }
