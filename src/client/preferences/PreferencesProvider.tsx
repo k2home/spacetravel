@@ -196,6 +196,13 @@ const englishOverrides: Record<string, string> = {
   "Abmeldung fehlgeschlagen.": "Sign-out failed.",
 
   "Die Galaxie und ihre Sternensysteme werden hier erkundbar.": "Explore the galaxy and its star systems here.",
+  "Schiffe und Flotten": "Ships and fleets",
+  "Inventar und Lager": "Inventory and storage",
+  "Handel und Märkte": "Trade and markets",
+  "Missionen und Ereignisse": "Missions and events",
+  "Crew und Kommunikation": "Crew and communication",
+  "Stationen und Basen": "Stations and bases",
+
   "Schiffsstatus, Ausrüstung und Flottenverwaltung.": "Ship status, equipment and fleet management.",
   "Gegenstände, Fracht und verfügbare Lagerkapazitäten.": "Items, cargo and available storage capacity.",
   "Regionale Angebote und Handelsaktivitäten.": "Regional offers and trading activity.",
