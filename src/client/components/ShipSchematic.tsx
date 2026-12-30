@@ -1,3 +1,4 @@
+import { useId } from "react";
 import "./ShipSchematic.css";
 
 export type ShipDesignId = "scout" | "courier" | "frigate";
@@ -31,22 +32,21 @@ const damagePaths: Record<ShipDamageZone, string> = {
   aft: "M95 263 L145 263 L139 355 L120 402 L101 355 Z",
 };
 
-const designLabels: Record<ShipDesignId, string> = {
-  scout: "Aufklärer",
-  courier: "Kurier",
-  frigate: "Fregatte",
-};
-
 export function ShipSchematic({
   variant,
   label,
+  designLabel,
   damage = [],
 }: {
   variant: ShipDesignId;
   label: string;
+  designLabel: string;
   damage?: readonly ShipDamageZone[];
 }) {
   const design = shipDesigns[variant];
+  const instanceId = useId().replace(/:/g, "");
+  const hullGradientId = `ship-hull-${instanceId}`;
+  const engineGradientId = `ship-engine-${instanceId}`;
 
   return (
     <svg
@@ -57,12 +57,12 @@ export function ShipSchematic({
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id={`ship-hull-${variant}`} x1="0" x2="1" y1="0" y2="1">
+        <linearGradient id={hullGradientId} x1="0" x2="1" y1="0" y2="1">
           <stop offset="0%" stopColor="#d8e6f4" />
           <stop offset="48%" stopColor="#6685a4" />
           <stop offset="100%" stopColor="#243b55" />
         </linearGradient>
-        <radialGradient id={`ship-engine-${variant}`}>
+        <radialGradient id={engineGradientId}>
           <stop offset="0%" stopColor="#b9f4ff" />
           <stop offset="55%" stopColor="#4a9fc5" />
           <stop offset="100%" stopColor="#1c405e" />
@@ -76,7 +76,7 @@ export function ShipSchematic({
         <circle cx="184" cy="24" r="1" />
       </g>
       <path className="ship-wing" d={design.wings} />
-      <path className="ship-hull" d={design.hull} fill={`url(#ship-hull-${variant})`} />
+      <path className="ship-hull" d={design.hull} fill={`url(#${hullGradientId})`} />
       <path className="ship-cockpit" d={design.cockpit} />
       <path className="ship-keel" d="M120 165 L120 375 M103 212 L137 212 M99 292 L141 292" />
       {design.engines.map((x) => (
@@ -88,7 +88,7 @@ export function ShipSchematic({
             cy="368"
             rx="4"
             ry="10"
-            fill={`url(#ship-engine-${variant})`}
+            fill={`url(#${engineGradientId})`}
           />
         </g>
       ))}
@@ -97,7 +97,7 @@ export function ShipSchematic({
         <path key={zone} className="ship-damage" d={damagePaths[zone]} />
       ))}
       <text className="ship-design-label" x="120" y="432" textAnchor="middle">
-        {designLabels[variant]}
+        {designLabel}
       </text>
     </svg>
   );
