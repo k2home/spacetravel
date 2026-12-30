@@ -92,6 +92,7 @@ export function DashboardPage() {
       <section className="dashboard-resources" aria-label={t("Weitere Hilfen")}>
         <Link to="/codex">{t("Nachschlagewerk öffnen")} ↗</Link>
         <Link to="/tasks">{t("Persönliche Aufgabenliste")} ↗</Link>
+        <Link to="/events">{t("Ereignisübersicht")} ↗</Link>
       </section>
 
       <section aria-labelledby="shortcuts-heading" className="section-block">
