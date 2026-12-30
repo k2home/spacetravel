@@ -70,20 +70,23 @@
 }
 .ships-heading p,
 .ships-schematic-intro p,
-.ships-schematic-card p {
+.ships-schematic-card p,
+.ships-upgrade-preview p {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
 }
 .ships-schematic-intro,
-.ships-schematic-card {
+.ships-schematic-card,
+.ships-upgrade-preview {
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #101c2c;
 }
 .ships-schematic-intro h2,
-.ships-schematic-card h2 {
+.ships-schematic-card h2,
+.ships-upgrade-preview h2 {
   margin: 7px 0;
   font-size: 15px;
 }
