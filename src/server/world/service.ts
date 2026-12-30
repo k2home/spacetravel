@@ -47,8 +47,16 @@ export interface CrewNotificationView {
     "crew.invited" | "crew.joined" | "crew.excluded" | "crew.leader" | "crew.dissolved";
   readonly crewName: string;
 }
+export interface PlanningNotificationView {
+  readonly id: number;
+  readonly occurredAt: string;
+  readonly read: boolean;
+  readonly type: "crew.task.offered" | "crew.task.due" | "crew.event" | "crew.poll" | "crew.deputy";
+  readonly crewName: string;
+  readonly subject: string;
+}
 export type NotificationView =
-  SocialNotificationView | CrewNotificationView | WorldNotificationView;
+  SocialNotificationView | CrewNotificationView | PlanningNotificationView | WorldNotificationView;
 type WorldNotificationView = NotificationBase &
   (
     | {
@@ -434,6 +442,17 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     // Written by SocialService.
     const { playerId, playerName } = row.payload as { playerId: string; playerName: string };
     return { ...base, type: row.event_type, playerId, playerName };
+  }
+  if (
+    row.event_type === "crew.task.offered" ||
+    row.event_type === "crew.task.due" ||
+    row.event_type === "crew.event" ||
+    row.event_type === "crew.poll" ||
+    row.event_type === "crew.deputy"
+  ) {
+    // Written by CrewPlanningService.
+    const { crewName, subject } = row.payload as { crewName: string; subject: string };
+    return { ...base, type: row.event_type, crewName, subject };
   }
   if (
     row.event_type === "crew.invited" ||

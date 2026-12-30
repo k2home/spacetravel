@@ -19,6 +19,7 @@ import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
 import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
+import type { CrewPlanningService } from "../crews/planning.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
@@ -202,6 +203,7 @@ export function registerAccountRoutes(
     social?: SocialService;
     crews?: CrewService;
     bases?: BaseService;
+    planning?: CrewPlanningService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1426,6 +1428,107 @@ export function registerAccountRoutes(
       "dissolve",
       (value) => stringField(value.name, "name", 64),
       (playerId, name) => crews.dissolve(playerId, name),
+    );
+  }
+
+  if (options.planning) {
+    const planning = options.planning;
+    router.add(
+      "GET",
+      "/api/crew/planning",
+      async ({ response, principal }) => {
+        send(response, 200, await planning.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/crew/planning/" + name,
+        async (context) => {
+          await run(context.principal!.subject, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, { ok: true });
+        },
+        [authenticated],
+      );
+    const byId = (value: Record<string, unknown>) => ({ id: uuidField(value.id, "id") });
+    const texts = (value: unknown, name: string, limit: number): string[] => {
+      if (!Array.isArray(value) || value.length > limit) {
+        throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
+      }
+      return value.map((entry) => stringField(entry, name, 200));
+    };
+    action(
+      "task",
+      (value) => ({
+        ...byId(value),
+        assigneeId: uuidField(value.assigneeId, "assigneeId"),
+        title: stringField(value.title, "title", 200),
+        note: optionalText(value.note, "note", 1000),
+        dueAt: value.dueAt === null ? null : stringField(value.dueAt, "dueAt", 40),
+      }),
+      (playerId, input) => planning.createTask(playerId, input),
+    );
+    action(
+      "task-status",
+      (value) => ({ ...byId(value), status: stringField(value.status, "status", 16) }),
+      (playerId, input) => planning.setTaskStatus(playerId, input.id, input.status),
+    );
+    action("remove-task", byId, (playerId, input) => planning.removeTask(playerId, input.id));
+    action(
+      "event",
+      (value) => ({
+        ...byId(value),
+        title: stringField(value.title, "title", 200),
+        note: optionalText(value.note, "note", 1000),
+        startsAt: stringField(value.startsAt, "startsAt", 40),
+      }),
+      (playerId, input) => planning.saveEvent(playerId, input),
+    );
+    action("remove-event", byId, (playerId, input) => planning.removeEvent(playerId, input.id));
+    action(
+      "answer",
+      (value) => ({ ...byId(value), attending: booleanField(value.attending, "attending") }),
+      (playerId, input) => planning.answerEvent(playerId, input.id, input.attending),
+    );
+    action(
+      "poll",
+      (value) => ({
+        ...byId(value),
+        question: stringField(value.question, "question", 400),
+        options: texts(value.options, "options", 6),
+        positionIds: texts(value.positionIds, "positionIds", 50).map((id) =>
+          uuidField(id, "positionIds"),
+        ),
+        majority: stringField(value.majority, "majority", 16),
+        secret: booleanField(value.secret, "secret"),
+        endsAt: stringField(value.endsAt, "endsAt", 40),
+      }),
+      (playerId, input) => planning.createPoll(playerId, input),
+    );
+    action(
+      "vote",
+      (value) => ({ ...byId(value), choice: Number(value.choice) }),
+      (playerId, input) => planning.vote(playerId, input.id, input.choice),
+    );
+    action(
+      "deputy",
+      (value) => ({
+        playerId: uuidField(value.playerId, "playerId"),
+        rights: texts(value.rights, "rights", 50),
+        endsAt: stringField(value.endsAt, "endsAt", 40),
+      }),
+      (playerId, input) =>
+        planning.appointDeputy(playerId, input.playerId, input.rights, input.endsAt),
+    );
+    action(
+      "dismiss-deputy",
+      (value) => ({ playerId: uuidField(value.playerId, "playerId") }),
+      (playerId, input) => planning.dismissDeputy(playerId, input.playerId),
     );
   }
 

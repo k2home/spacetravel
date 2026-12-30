@@ -57,6 +57,11 @@ Inventar und die Frachträume eigener Schiffe. Aus einem laufenden Kampf lässt 
 Größe, Schrittweite, Obergrenze und Kosten stehen in `crewConfig.storage`. Eine Erweiterung zahlt die
 Kasse. Sie zählt nicht gegen das persönliche Tageslimit und erscheint in Kassenbuch und Protokoll.
 
+## Planung
+
+Kalender, Aufgaben, Abstimmungen und Stellvertretungen auf Zeit beschreibt [Aufgaben, Termine und
+Abstimmungen](crew-planning.md).
+
 ## Auflösung
 
 Nur die Leitung löst auf und bestätigt mit dem Namen der Crew. Das Lager wird zu Preisen aus
@@ -80,4 +85,3 @@ laufen über `POST /api/crew/<aktion>` und antworten mit dem neuen Stand: `found
 ## Noch nicht enthalten
 
 - Crew-Schiffe, Forschung und Personal. Gemeinsame Standorte beschreibt [Planeten und Basen](bases.md).
-- Kalender, Aufgaben, Abstimmungen und befristete Stellvertretungen.

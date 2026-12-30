@@ -21,6 +21,8 @@ export const crewRights = [
   "storage_log",
   "bases_build",
   "bases_operate",
+  "calendar",
+  "polls",
   "description",
   "announce",
   "pin",
@@ -87,12 +89,15 @@ interface MemberRow {
   joined_at: Date | string;
 }
 /** A member inside a transaction, with the crew row locked. */
-export interface Actor {
+export interface CrewActor {
   readonly id: string;
   readonly name: string;
   readonly crew: CrewRow;
   readonly leader: boolean;
+  /** Including the rights of a temporary deputy. */
   readonly rights: ReadonlySet<CrewRight>;
+  /** Only these can be passed on, or a deputy could make them last. */
+  readonly permanentRights: ReadonlySet<CrewRight>;
   readonly rankOrder: number;
   readonly dailyLimit: bigint;
 }
@@ -889,7 +894,7 @@ export class CrewService {
   /** Runs with the crew row locked, so rights cannot change halfway through. */
   async act<T>(
     playerId: string,
-    action: (tx: TransactionSql, actor: Actor) => Promise<T>,
+    action: (tx: TransactionSql, actor: CrewActor) => Promise<T>,
   ): Promise<T> {
     const result = await this.sql.begin(async (tx) => {
       const [membership] = await tx<Array<{ crew_id: string }>>`SELECT crew_id FROM crew_members
@@ -905,13 +910,18 @@ export class CrewService {
       const rank = positions.find((entry) => entry.id === member.rank_id)!;
       const held = [rank, ...positions.filter((entry) => member.role_ids.includes(entry.id))];
       const leader = crew.leader_id === playerId;
+      const [deputy] = await tx<Array<{ rights: CrewRight[] }>>`SELECT rights FROM crew_deputies
+        WHERE player_id = ${playerId}::uuid AND crew_id = ${crew.id}::uuid
+          AND ends_at > ${this.now().toISOString()}`;
+      const permanent = leader ? crewRights : held.flatMap((entry) => entry.rights);
       return {
         value: await action(tx, {
           id: playerId,
           name: member.player_name,
           crew,
           leader,
-          rights: new Set(leader ? crewRights : held.flatMap((entry) => entry.rights)),
+          rights: new Set([...permanent, ...(deputy?.rights ?? [])]),
+          permanentRights: new Set(permanent),
           rankOrder: rank.sort_order,
           dailyLimit: held
             .filter((entry) => entry.rights.includes("treasury_withdraw"))
@@ -992,7 +1002,7 @@ export class CrewService {
     if (member) throw alreadyInCrew();
   }
 
-  private async subordinate(tx: TransactionSql, actor: Actor, targetId: string) {
+  private async subordinate(tx: TransactionSql, actor: CrewActor, targetId: string) {
     const target = (await this.members(tx, actor.crew.id)).find(
       (entry) => entry.player_id === targetId,
     );
@@ -1004,7 +1014,11 @@ export class CrewService {
     return target;
   }
 
-  private async withdrawable(tx: TransactionSql, actor: Actor, balance: string): Promise<string> {
+  private async withdrawable(
+    tx: TransactionSql,
+    actor: CrewActor,
+    balance: string,
+  ): Promise<string> {
     if (actor.leader) return balance;
     if (!actor.rights.has("treasury_withdraw")) return "0";
     const [used] = await tx<Array<{ amount: string }>>`
@@ -1018,7 +1032,7 @@ export class CrewService {
 
   private async book(
     tx: TransactionSql,
-    actor: Actor,
+    actor: CrewActor,
     id: string,
     amount: string,
     direction: 1 | -1,
@@ -1192,19 +1206,22 @@ export function shareOut(
   return amounts;
 }
 
-function assertCovers(actor: Actor, position: PositionRow): void {
+function assertCovers(actor: CrewActor, position: PositionRow): void {
   if (actor.leader) return;
   const limit = position.rights.includes("treasury_withdraw") ? BigInt(position.daily_limit) : 0n;
-  if (position.rights.some((right) => !actor.rights.has(right)) || limit > actor.dailyLimit) {
+  if (
+    position.rights.some((right) => !actor.permanentRights.has(right)) ||
+    limit > actor.dailyLimit
+  ) {
     throw forbidden();
   }
 }
 
-function assertRight(actor: Actor, right: CrewRight): void {
+function assertRight(actor: CrewActor, right: CrewRight): void {
   if (!actor.rights.has(right)) throw forbidden();
 }
 
-function assertLeader(actor: Actor): void {
+function assertLeader(actor: CrewActor): void {
   if (!actor.leader) throw forbidden();
 }
 
