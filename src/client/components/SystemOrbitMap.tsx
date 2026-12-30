@@ -1,6 +1,9 @@
-import type { StarSystem } from "../../server/world/generator.js";
+import { useId } from "react";
 
-const starColors: Record<StarSystem["star"]["type"], string> = {
+type StarType = "red-dwarf" | "yellow" | "blue" | "giant" | "neutron";
+type PlanetType = "rocky" | "gas-giant" | "ice" | "ocean";
+
+const starColors: Record<StarType, string> = {
   "red-dwarf": "#e77b63",
   yellow: "#f3d37a",
   blue: "#83c9ff",
@@ -8,7 +11,7 @@ const starColors: Record<StarSystem["star"]["type"], string> = {
   neutron: "#b8a4ff",
 };
 
-const planetColors: Record<StarSystem["planets"][number]["type"], string> = {
+const planetColors: Record<PlanetType, string> = {
   rocky: "#ad927a",
   "gas-giant": "#d3a779",
   ice: "#a9d8e9",
@@ -17,7 +20,7 @@ const planetColors: Record<StarSystem["planets"][number]["type"], string> = {
 
 export type SystemOrbitPlanet = {
   id: string;
-  type: StarSystem["planets"][number]["type"];
+  type: PlanetType;
   orbitalIndex: number;
 };
 
@@ -74,11 +77,11 @@ export function SystemOrbitMap({
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <radialGradient id="system-star-glow">
+        <radialGradient id={"system-star-glow-" + instanceId}>
           <stop offset="0%" stopColor={starColor} stopOpacity="0.5" />
           <stop offset="100%" stopColor={starColor} stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="system-star-core">
+        <radialGradient id={"system-star-core-" + instanceId}>
           <stop offset="0%" stopColor="#fff8d8" />
           <stop offset="65%" stopColor={starColor} />
           <stop offset="100%" stopColor={starColor} stopOpacity="0.65" />
@@ -105,8 +108,8 @@ export function SystemOrbitMap({
           ry={planet.radiusY}
         />
       ))}
-      <circle cx="380" cy="210" r="54" fill="url(#system-star-glow)" />
-      <circle cx="380" cy="210" r={starType === "giant" ? 16 : starType === "neutron" ? 7 : 11} fill="url(#system-star-core)" />
+      <circle cx="380" cy="210" r="54" fill={"url(#system-star-glow-" + instanceId + ")"} />
+      <circle cx="380" cy="210" r={starType === "giant" ? 16 : starType === "neutron" ? 7 : 11} fill={"url(#system-star-core-" + instanceId + ")"} />
       {starType === "neutron" ? (
         <circle cx="380" cy="210" r="17" className="system-star-neutron-ring" />
       ) : null}
