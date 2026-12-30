@@ -90,3 +90,14 @@ die authentifizierte Serverroute ausgelöst; die Karte kann den Zustand nicht se
 
 Die Spielbereichsseiten sind derzeit bewusst Platzhalter. Sie behaupten keine Verbindung zu
 Spielsystemen, die noch nicht implementiert sind.
+
+## Wiederherstellung nach Verbindungs- und Tab-Wechseln
+
+Servergestützte Leseansichten werden nach Rückkehr der Netzwerkverbindung (online), erneutem
+Fensterfokus (focus), Wiederherstellung einer Seite aus dem Back-forward-Cache (pageshow)
+und Sichtbarwerden eines zuvor versteckten Tabs (visibilitychange) erneut geladen. Im
+Hintergrund werden keine unnötigen Aktualisierungen ausgelöst. Die gemeinsame Subscription
+liegt in src/client/api/subscribeToResumeEvents.ts; API-Ressourcen und die Sternenkarte
+verwenden sie. Jede Ansicht behält ihre eigene Abbruch- und Generationserkennung, sodass eine
+veraltete Antwort keine neueren Daten überschreiben kann. Die Ereignis- und Cleanup-Semantik
+wird durch tests/client-resume-events.test.ts regressionsgeprüft.
