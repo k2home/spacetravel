@@ -427,6 +427,11 @@ integration("Phase 4 account and session flows", () => {
     expect(csrfResponse.status).toBe(200);
     const csrfBody = (await csrfResponse.json()) as { csrfToken: string };
     expect(csrfBody.csrfToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+    const repeatedCsrfResponse = await fetch(baseUrl + "/api/account/csrf", {
+      headers: { cookie: adminCookie },
+    });
+    const repeatedCsrfBody = (await repeatedCsrfResponse.json()) as { csrfToken: string };
+    expect(repeatedCsrfBody.csrfToken).toBe(csrfBody.csrfToken);
     adminCsrf = csrfBody.csrfToken;
 
     const feed = await fetch(baseUrl + "/api/notifications?limit=5", {
