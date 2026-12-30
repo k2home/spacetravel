@@ -545,23 +545,26 @@ const englishOverrides: Record<string, string> = {
   "Orbit ": "Orbit ",
   "Bitte erneut anmelden, um eine Entdeckung zu registrieren.":
     "Sign in again to register a discovery.",
-  "Ereignisübersicht": "Event overview",
-  "Übersicht": "Overview",
+  Ereignisübersicht: "Event overview",
+  Übersicht: "Overview",
   "PLANETARE ERKUNDUNG": "PLANETARY EXPLORATION",
   "Planetenparameter fehlen.": "Planet parameters are missing.",
   "Planetenoberfläche konnte nicht geladen werden.": "Could not load planetary surface.",
   "Oberflächendaten werden generiert …": "Generating surface data …",
-  "Planetenoberfläche": "Planet surface",
-  "Geländefelder": "terrain cells",
+  Planetenoberfläche: "Planet surface",
+  Geländefelder: "terrain cells",
   "Zur Systemansicht": "Back to system view",
-  "LANDESTELLEN": "LANDING SITES",
+  LANDESTELLEN: "LANDING SITES",
   "Generierte Landestellen": "Generated landing sites",
-  "Dieser Planet besitzt keine stabile Oberfläche für eine Landung.": "This planet has no stable surface for landing.",
-  "Landestelle": "Landing site",
-  "Gelände": "Terrain",
+  "Dieser Planet besitzt keine stabile Oberfläche für eine Landung.":
+    "This planet has no stable surface for landing.",
+  Landestelle: "Landing site",
+  Gelände: "Terrain",
   "Ausgewählte Landestelle": "Selected landing site",
-  "2D-Renderer wird vorbereitet oder ist nicht verfügbar. Landestellen und Geländedaten bleiben unten zugänglich.": "The 2D renderer is starting or is unavailable. Landing sites and terrain data remain accessible below.",
-  "Die Geländeansicht ist prozedural und reproduzierbar. Landestellen sind derzeit reine Erkundungsmarkierungen; Landung, Bau, Besitz und Einrichtungen werden erst mit den zugehörigen serverseitigen Spielsystemen aktiviert.": "The terrain view is procedural and reproducible. Landing sites are currently exploration markers only; landing, construction, ownership and facilities will be enabled with their corresponding server-side game systems.",
+  "2D-Renderer wird vorbereitet oder ist nicht verfügbar. Landestellen und Geländedaten bleiben unten zugänglich.":
+    "The 2D renderer is starting or is unavailable. Landing sites and terrain data remain accessible below.",
+  "Die Geländeansicht ist prozedural und reproduzierbar. Landestellen sind derzeit reine Erkundungsmarkierungen; Landung, Bau, Besitz und Einrichtungen werden erst mit den zugehörigen serverseitigen Spielsystemen aktiviert.":
+    "The terrain view is procedural and reproducible. Landing sites are currently exploration markers only; landing, construction, ownership and facilities will be enabled with their corresponding server-side game systems.",
   "Oberfläche ansehen": "View surface",
   Fels: "Rock",
   Staub: "Dust",
@@ -579,7 +582,6 @@ const englishOverrides: Record<string, string> = {
   sand: "Sand",
   vegetation: "Vegetation",
   cloud: "Cloud",
-
 };
 const germanOverrides: Record<string, string> = {
   active: "Aktiv",
