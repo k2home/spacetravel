@@ -255,6 +255,30 @@ export const inventoryStacks = pgTable(
   ],
 );
 
+
+export const inventoryOperations = pgTable("inventory_operations", {
+  idempotencyKey: text("idempotency_key").primaryKey(),
+  fingerprint: text("fingerprint").notNull(),
+  action: text("action").notNull(),
+  actorType: text("actor_type").notNull(),
+  actorId: text("actor_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const inventoryEvents = pgTable("inventory_events", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  eventKey: text("event_key").notNull().unique(),
+  operationKey: text("operation_key").notNull().references(() => inventoryOperations.idempotencyKey, { onDelete: "restrict" }),
+  containerId: uuid("container_id").notNull(),
+  actorType: text("actor_type").notNull(),
+  actorId: text("actor_id").notNull(),
+  eventType: text("event_type").notNull(),
+  itemId: text("item_id"),
+  quantity: integer("quantity"),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull(),
+  occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -274,4 +298,6 @@ export const schema = {
   inventoryContainers,
   inventoryAccess,
   inventoryStacks,
+  inventoryOperations,
+  inventoryEvents,
 };
