@@ -196,8 +196,7 @@ export function GalaxyPage() {
           <div className="eyebrow">{t("GALAKTISCHE NAVIGATION")}</div>
           <h1>{t("Sternenkarte")}</h1>
           <p>
-            Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen
-            Generatorversion.
+            {t("Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen Generatorversion.")}
           </p>
         </div>
         <div className="galaxy-meta">
@@ -252,7 +251,7 @@ export function GalaxyPage() {
           />
         </div>
         <button className="primary-button" disabled={loading}>
-          {loading ? "Lädt …" : "Sektor anzeigen"}
+          {loading ? t("Lädt …") : t("Sektor anzeigen")}
         </button>
       </form>
       {error && (
@@ -262,7 +261,7 @@ export function GalaxyPage() {
       )}
       {loading && !sector ? (
         <section className="galaxy-map-placeholder" aria-live="polite">
-          Sternensysteme werden generiert …
+          {t("Sternensysteme werden generiert …")}
         </section>
       ) : (
         sector && (
@@ -298,7 +297,7 @@ export function GalaxyPage() {
                       setPan({ x: 0, y: 0 });
                     }}
                   >
-                    Zentrieren
+                    {t("Zentrieren")}
                   </button>
                 </div>
               </div>
@@ -431,7 +430,7 @@ export function GalaxyPage() {
             {selected && (
               <aside className="system-detail" aria-label={t("Systemdetails")}>
                 <div className="detail-topline">
-                  <span className="eyebrow">SYSTEMDETAILS</span>
+                  <span className="eyebrow">{t("SYSTEMDETAILS")}</span>
                   <button
                     type="button"
                     className="map-control"
@@ -460,11 +459,11 @@ export function GalaxyPage() {
                   </div>
                   <div>
                     <strong>{selected.locations.length}</strong>
-                    <span>Orte</span>
+                    <span>{t("Orte")}</span>
                   </div>
                   <div>
                     <strong>{selected.localZ.toLocaleString(language === "de" ? "de-DE" : "en-US")}</strong>
-                    <span>Höhenlage</span>
+                    <span>{t("Höhenlage")}</span>
                   </div>
                 </div>
                 <h3>Planeten</h3>
@@ -510,12 +509,12 @@ export function GalaxyPage() {
                   </button>
                 ) : (
                   <Link className="primary-link" to="/login">
-                    Anmelden, um zu entdecken
+                    {t("Anmelden, um zu entdecken")}
                   </Link>
                 )}
                 {!csrfToken && account && (
                   <p className="form-error">
-                    Bitte erneut anmelden, um eine Entdeckung zu registrieren.
+                    {t("Bitte erneut anmelden, um eine Entdeckung zu registrieren.")}
                   </p>
                 )}
                 {discoveryError && (
