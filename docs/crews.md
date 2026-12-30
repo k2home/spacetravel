@@ -28,6 +28,8 @@ nur die Leitung. Sie hat immer alle Rechte.
 | `storage_goods` | Waren ein- und auslagern |
 | `storage_capacity` | Lager auf Kosten der Kasse erweitern |
 | `storage_log` | einzelne Lagerbewegungen sehen |
+| `bases_build` | Planeten für die Crew beanspruchen, Basen bauen |
+| `bases_operate` | Betrieb der Basen steuern |
 | `description`, `announce`, `pin`, `log` | Beschreibung, Mitteilungen, Anheften, Aktionsprotokoll |
 
 Ohne Leitung zu sein, verwaltet ein Mitglied nur niedrigere Ränge und vergibt oder entzieht nur Rechte und
@@ -77,5 +79,5 @@ laufen über `POST /api/crew/<aktion>` und antworten mit dem neuen Stand: `found
 
 ## Noch nicht enthalten
 
-- Standortgebundene Crew-Lager, Crew-Schiffe, Basen, Forschung und Personal.
+- Crew-Schiffe, Forschung und Personal. Gemeinsame Standorte beschreibt [Planeten und Basen](bases.md).
 - Kalender, Aufgaben, Abstimmungen und befristete Stellvertretungen.

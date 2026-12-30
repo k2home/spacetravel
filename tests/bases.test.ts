@@ -5,8 +5,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
 import { baseConfig, baseCosts, moduleCosts, produce } from "../src/server/bases/rules.js";
+import { buildValue } from "../src/server/bases/sale.js";
 import { BaseService, sitesOf } from "../src/server/bases/service.js";
 import { recipes } from "../src/server/crafting/recipes.js";
+import { CrewService } from "../src/server/crews/service.js";
 import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
@@ -68,6 +70,20 @@ describe("base rules", () => {
     }
   });
 
+  it("are never worth more than they have cost", () => {
+    for (const cost of [...Object.values(baseCosts), ...Object.values(moduleCosts)]) {
+      const materials = Object.entries(cost.materials).reduce(
+        (sum, [itemId, quantity]) =>
+          sum +
+          buildValue({ credits: 0, seconds: 0, materials: { [itemId]: 1 } }) * BigInt(quantity),
+        0n,
+      );
+      const value = buildValue(cost);
+      expect(value).toBeGreaterThan(0n);
+      expect(value - materials).toBeLessThan(BigInt(cost.credits * 100));
+    }
+  });
+
   it("name what is missing", () => {
     const cost = {
       creditsMinorUnits: "500",
@@ -97,6 +113,7 @@ describe.skipIf(!databaseUrl)("bases", () => {
   let trade: TradeService;
   let travel: TravelService;
   let bases: BaseService;
+  let crews: CrewService;
   let clock: Date;
   const sector = { x: 0, y: 0, z: 0 };
   const used = new Set<string>();
@@ -203,6 +220,8 @@ describe.skipIf(!databaseUrl)("bases", () => {
     trade = app.modules.resolve<TradeService>("market.trade");
     travel = app.modules.resolve<TravelService>("navigation.travel");
     // This clock runs ahead of the server's, so its background job finds nothing due.
+    const money = app.modules.resolve<MoneyService>("money.service");
+    crews = new CrewService(sql, money, trade, inventory, () => clock);
     bases = new BaseService(
       sql,
       galaxy,
@@ -211,7 +230,8 @@ describe.skipIf(!databaseUrl)("bases", () => {
       storage,
       inventory,
       trade,
-      app.modules.resolve<MoneyService>("money.service"),
+      money,
+      crews,
       () => clock,
     );
   });
@@ -452,6 +472,180 @@ describe.skipIf(!databaseUrl)("bases", () => {
     await expect(
       bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind: "core" }),
     ).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  /** A pilot with an account, since crews need one. */
+  async function accountAt(system: StarSystem, items: Record<string, number> = {}) {
+    const pilot = await pilotAt(system, items);
+    await sql`INSERT INTO accounts (id, email, player_name, password_hash, status)
+      VALUES (${pilot.playerId}::uuid, ${pilot.playerId + "@example.invalid"},
+        ${"P" + pilot.playerId.slice(0, 12)}, 'unused', 'active')`;
+    return pilot;
+  }
+  async function crewAt(system: StarSystem) {
+    const leader = await accountAt(system, baseCosts.surface.materials);
+    const member = await accountAt(system);
+    await crews.found(leader.playerId, { name: "C " + randomUUID().slice(0, 8), emblem: "star" });
+    const { id } = (await crews.overview(leader.playerId)).crew!;
+    await crews.apply(member.playerId, id);
+    await crews.invite(leader.playerId, member.playerId);
+    await crews.deposit(leader.playerId, randomUUID(), "2000000");
+    const grant = async (rights: string[]) => {
+      const name = "R" + randomUUID().slice(0, 8);
+      const role = { name, rights, dailyLimitMinorUnits: "0", share: 1 };
+      await crews.savePosition(leader.playerId, "role", null, role);
+      const crew = (await crews.overview(leader.playerId)).crew!;
+      const { rankId } = crew.members.find((entry) => entry.id === member.playerId)!;
+      const roleId = crew.positions.find((entry) => entry.name === name)!.id;
+      await crews.assign(leader.playerId, member.playerId, rankId, [roleId]);
+    };
+    const treasury = async () =>
+      BigInt((await crews.overview(leader.playerId)).crew!.treasuryMinorUnits);
+    return { id, leader, member, grant, treasury };
+  }
+
+  it("belong to a crew and follow the rights of its members", async () => {
+    const system = nextSystem(rocky);
+    const planet = system.planets.find((entry) => entry.type === "rocky")!;
+    const { leader, member, grant, treasury } = await crewAt(system);
+    const claim = () => bases.claim(member.playerId, member.shipId, planet.id, true);
+    await expect(claim()).rejects.toMatchObject({ code: "CREW_FORBIDDEN" });
+    await grant(["bases_build"]);
+    const [wallet, before] = [await balance(member.playerId), await treasury()];
+    await Promise.all([claim(), claim()]);
+    const fee = BigInt(baseConfig.planets.rocky.claimCredits * 100);
+    expect(await treasury()).toBe(before - fee);
+    expect(await balance(member.playerId)).toBe(wallet);
+    pass(baseConfig.claimSeconds);
+    expect((await bases.overview(leader.playerId)).planets).toMatchObject([
+      { owner: { type: "crew" }, status: "owned", rights: { build: true, operate: true } },
+    ]);
+    for (const { playerId } of [leader, member]) {
+      const { notifications } = await galaxy.getNotificationFeed(playerId, 5);
+      expect(notifications.some((entry) => entry.type === "claim.completed")).toBe(true);
+    }
+
+    // Materials come from the ship of whoever builds, the money from the treasury.
+    await bases.build(leader.playerId, {
+      shipId: leader.shipId,
+      planetId: planet.id,
+      site: sitesOf(planet.id, planet.type)[0]!.id,
+      name: "Gemeinsam",
+    });
+    expect(await treasury()).toBe(before - fee - BigInt(baseCosts.surface.credits * 100));
+    pass(baseCosts.surface.seconds);
+    const base = await only(member.playerId);
+    await give(member.playerId, { ...moduleCosts.extractor.materials, "resource.crystal": 4 });
+    await expect(bases.setOperating(member.playerId, base.id, false)).rejects.toMatchObject({
+      code: "CREW_FORBIDDEN",
+    });
+    const hold = await holdOf(member.playerId);
+    const stack = hold.stacks.find((entry) => entry.itemId === "resource.crystal")!;
+    const goods = {
+      id: randomUUID(),
+      baseId: base.id,
+      containerId: hold.id,
+      stackId: stack.id,
+      quantity: 4,
+    };
+    await expect(bases.store(member.playerId, goods)).rejects.toMatchObject({
+      code: "CREW_FORBIDDEN",
+    });
+    await bases.extend(member.playerId, {
+      id: randomUUID(),
+      shipId: member.shipId,
+      baseId: base.id,
+      kind: "extractor",
+    });
+    await grant(["storage_goods", "storage_log"]);
+    await bases.store(member.playerId, goods);
+    expect((await crews.overview(member.playerId)).crew!.storage.movements).toMatchObject([
+      { quantity: 4, stored: true },
+    ]);
+    expect((await bases.overview(member.playerId)).planets[0]!.rights).toEqual({
+      build: false,
+      operate: false,
+      goods: true,
+    });
+
+    // The treasury pays for the operation, nobody else.
+    pass(moduleCosts.extractor.seconds + 3 * 3_600);
+    const [paid, leaderBalance] = [await treasury(), await balance(leader.playerId)];
+    await bases.settle();
+    const produced = (await only(leader.playerId)).stacks.find(
+      (entry) => entry.itemId === baseConfig.planets.rocky.resource,
+    )!.quantity;
+    const hours = BigInt(produced / baseConfig.planets.rocky.unitsPerHour);
+    expect(hours).toBeGreaterThan(1n);
+    expect(paid - (await treasury())).toBe(hours * BigInt(baseConfig.extractorHourlyCredits * 100));
+    expect(await balance(leader.playerId)).toBe(leaderBalance);
+
+    // Leaving ends all access, the base stays with the crew.
+    await crews.leave(member.playerId);
+    expect((await bases.overview(member.playerId)).planets).toEqual([]);
+    await expect(bases.take(member.playerId, goods)).rejects.toMatchObject({
+      code: "NOT_IN_CREW",
+    });
+    expect((await bases.overview(leader.playerId)).planets).toHaveLength(1);
+  });
+
+  it("return the fee to the treasury and are sold with the crew", async () => {
+    const [system, elsewhere] = [nextSystem(rocky), nextSystem()];
+    const planet = system.planets.find((entry) => entry.type === "rocky")!;
+    const { id, leader, member, treasury } = await crewAt(system);
+    const before = await treasury();
+    const claim = () => bases.claim(leader.playerId, leader.shipId, planet.id, true);
+    await claim();
+    await moveTo(leader.playerId, elsewhere);
+    const departure = new Date(clock.getTime() + 60_000).toISOString();
+    await sql`INSERT INTO ship_trips (id, idempotency_key, request_fingerprint, ship_id, player_id,
+        origin, destination, route, graph_revision, fuel_reserved, status, started_at, arrives_at,
+        finished_at)
+      VALUES (${randomUUID()}::uuid, ${randomUUID()}, 'test', ${leader.shipId}, ${leader.playerId},
+        '{}'::jsonb, '{}'::jsonb, '{}'::jsonb, 'test', 0, 'completed', ${departure}, ${departure},
+        ${departure})`;
+    pass(baseConfig.claimSeconds);
+    await Promise.all([bases.settle(leader.playerId), bases.settle(), treasury()]);
+    expect(await treasury()).toBe(before);
+    // Returned money is no contribution of the pilot.
+    expect(
+      (await crews.overview(leader.playerId)).crew!.members.find(
+        (entry) => entry.id === leader.playerId,
+      )!.contributedMinorUnits,
+    ).toBe("2000000");
+
+    await moveTo(leader.playerId, system);
+    await give(leader.playerId, { [baseConfig.beaconItemId]: 1 });
+    await claim();
+    pass(baseConfig.claimSeconds);
+    await bases.build(leader.playerId, {
+      shipId: leader.shipId,
+      planetId: planet.id,
+      site: sitesOf(planet.id, planet.type)[0]!.id,
+      name: "Gemeinsam",
+    });
+    pass(baseCosts.surface.seconds);
+    await bases.settle();
+    const rest = await treasury();
+    const [leaderBefore, memberBefore] = [
+      await balance(leader.playerId),
+      await balance(member.playerId),
+    ];
+    const { name } = (await crews.overview(leader.playerId)).crew!;
+    await Promise.allSettled([crews.dissolve(leader.playerId, name), bases.settle()]);
+    const [settlement] = (await crews.overview(member.playerId)).settlements;
+    const value = BigInt(settlement!.basesMinorUnits);
+    const fee = BigInt(baseConfig.planets.rocky.claimCredits * 100);
+    expect(value).toBe(fee / 2n + buildValue(baseCosts.surface));
+    expect((await balance(leader.playerId)) + (await balance(member.playerId))).toBe(
+      leaderBefore + memberBefore + rest + value,
+    );
+    const [left] = await sql<Array<{ count: number }>>`SELECT count(*)::int AS count
+      FROM planet_claims WHERE owner_id = ${id}`;
+    expect(left!.count).toBe(0);
+    // The planet is free again.
+    await give(leader.playerId, { [baseConfig.beaconItemId]: 1 });
+    await bases.claim(leader.playerId, leader.shipId, planet.id);
   });
 
   it("are served over HTTP", async () => {

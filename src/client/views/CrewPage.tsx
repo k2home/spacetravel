@@ -58,7 +58,7 @@ type Crew = {
   };
   transactions: Array<{
     id: string;
-    kind: "cash" | "storage";
+    kind: "cash" | "storage" | "base";
     playerName: string;
     amountMinorUnits: string;
     createdAt: string;
@@ -89,6 +89,7 @@ type Overview = {
     crewName: string;
     dissolvedAt: string;
     goodsMinorUnits: string;
+    basesMinorUnits: string;
     payouts: Array<{ playerId: string; playerName: string; amountMinorUnits: string }>;
   }>;
   crew: Crew | null;
@@ -127,6 +128,8 @@ function useLabels() {
     storage_goods: t("Waren ein- und auslagern"),
     storage_capacity: t("Lager erweitern"),
     storage_log: t("Lagerbewegungen einsehen"),
+    bases_build: t("Planeten beanspruchen und Basen bauen"),
+    bases_operate: t("Betrieb der Basen steuern"),
     description: t("Beschreibung ändern"),
     announce: t("Mitteilungen veröffentlichen"),
     pin: t("Nachrichten anheften"),
@@ -148,6 +151,11 @@ function useLabels() {
     "position.saved": t("Rang oder Rolle geändert"),
     "position.deleted": t("Rang oder Rolle gelöscht"),
     "storage.extended": t("Crew-Lager erweitert"),
+    "base.claimed": t("Planet beansprucht"),
+    "base.built": t("Bau einer Basis begonnen"),
+    "base.extended": t("Ausbau einer Basis begonnen"),
+    "base.started": t("Förderung fortgesetzt"),
+    "base.stopped": t("Förderung angehalten"),
     announcement: t("Mitteilung"),
   };
   return { rights, events };
@@ -377,6 +385,7 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
                 <span>
                   {new Date(entry.createdAt).toLocaleDateString(language)} · {entry.playerName}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
+                  {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}
                 </span>
                 <span>{money(entry.amountMinorUnits)}</span>
               </li>
@@ -1145,9 +1154,16 @@ export function CrewPage() {
             {t("Aufgelöste Crew")}: {entry.crewName}
           </h2>
           <small>{new Date(entry.dissolvedAt).toLocaleDateString(language)}</small>
+          {entry.basesMinorUnits !== "0" ? (
+            <p>
+              {t("Erlös aus Planeten und Basen")}:{" "}
+              {formatMoney(entry.basesMinorUnits, data.currency.fractionDigits, language)}{" "}
+              {data.currency.name}
+            </p>
+          ) : null}
           {entry.goodsMinorUnits !== "0" ? (
             <p>
-              {t("Erlös aus dem Crew-Lager")}:{" "}
+              {t("Erlös aus Lagerbeständen")}:{" "}
               {formatMoney(entry.goodsMinorUnits, data.currency.fractionDigits, language)}{" "}
               {data.currency.name}
             </p>

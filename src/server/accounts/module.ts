@@ -119,6 +119,12 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         factions,
       );
       context.provide("exploration.service", exploration);
+      const crews = new CrewService(
+        sql,
+        context.resolve<MoneyService>("money.service"),
+        trade,
+        inventory,
+      );
       const bases = new BaseService(
         sql,
         galaxy,
@@ -128,16 +134,11 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         inventory,
         trade,
         context.resolve<MoneyService>("money.service"),
+        crews,
       );
       context.provide("bases.service", bases);
       const social = new SocialService(sql, audit);
       context.provide("social.service", social);
-      const crews = new CrewService(
-        sql,
-        context.resolve<MoneyService>("money.service"),
-        trade,
-        inventory,
-      );
       context.provide("crews.service", crews);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
       const handshakeLimit = rateLimit({ capacity: 60, refillPerSecond: 1 });

@@ -724,6 +724,7 @@ export const planetClaims = pgTable("planet_claims", {
   orbitalIndex: integer("orbital_index").notNull(),
   status: text("status").notNull(),
   attemptId: uuid("attempt_id").notNull().unique(),
+  pilotId: text("pilot_id").notNull(),
   shipId: text("ship_id").notNull(),
   feeMinorUnits: bigint("fee_minor_units", { mode: "bigint" }).notNull(),
   startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
@@ -872,6 +873,7 @@ export const crewSettlements = pgTable("crew_settlements", {
   dissolvedAt: timestamp("dissolved_at", { withTimezone: true, mode: "date" }).notNull(),
   payouts: jsonb("payouts").notNull(),
   goodsMinorUnits: bigint("goods_minor_units", { mode: "bigint" }).notNull().default(0n),
+  basesMinorUnits: bigint("bases_minor_units", { mode: "bigint" }).notNull().default(0n),
 });
 
 export const chatMessages = pgTable("chat_messages", {

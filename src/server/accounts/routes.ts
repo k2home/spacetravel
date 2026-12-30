@@ -1472,8 +1472,13 @@ export function registerAccountRoutes(
       stackId: uuidField(value.stackId, "stackId"),
       quantity: quantityField(value.quantity),
     });
-    action("claim", planetIn, (playerId, input) =>
-      bases.claim(playerId, input.shipId, input.planetId),
+    action(
+      "claim",
+      (value) => ({
+        ...planetIn(value),
+        forCrew: value.forCrew === undefined ? false : booleanField(value.forCrew, "forCrew"),
+      }),
+      (playerId, input) => bases.claim(playerId, input.shipId, input.planetId, input.forCrew),
     );
     action(
       "build",
