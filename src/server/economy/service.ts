@@ -417,7 +417,9 @@ export class MoneyService {
     if (!Number.isFinite(at.getTime())) {
       throw new AppError("Invalid exchange lookup date", 400, "VALIDATION_FAILED");
     }
-    const [row] = await this.sql<ExchangeRateRow[]>`SELECT source_currency_code, target_currency_code,
+    const [row] = await this.sql<
+      ExchangeRateRow[]
+    >`SELECT source_currency_code, target_currency_code,
       numerator::text, denominator::text, effective_from FROM currency_exchange_rates
       WHERE source_currency_code = ${source} AND target_currency_code = ${target}
         AND effective_from <= ${at}
