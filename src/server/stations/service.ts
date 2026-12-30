@@ -126,6 +126,67 @@ export class StationService {
     return id;
   }
 
+
+  async update(
+    idInput: string,
+    operatorIdInput: string,
+    input: { readonly status?: StationStatus; readonly services?: readonly StationServiceType[] },
+  ): Promise<StationView> {
+    const id = requiredText(idInput, "stationId", 64);
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+    ) {
+      throw new AppError("Invalid stationId", 400, "VALIDATION_FAILED");
+    }
+    const operatorId = requiredText(operatorIdInput, "operatorId", 128);
+    if (input.status !== undefined && !statuses.has(input.status)) {
+      throw new AppError("Invalid station status", 400, "VALIDATION_FAILED");
+    }
+    const services = input.services === undefined ? undefined : [...new Set(input.services)];
+    if (services?.some((service) => !serviceTypes.has(service))) {
+      throw new AppError("Invalid station service", 400, "VALIDATION_FAILED");
+    }
+
+    await this.sql.begin(async (tx) => {
+      const [station] = await tx<StationRow[]>`
+        SELECT id, system_id, name, station_type, operator_type, operator_id, status, created_at
+        FROM stations
+        WHERE id = ${id}::uuid
+        FOR UPDATE
+      `;
+      if (!station) throw new AppError("Station not found", 404, "STATION_NOT_FOUND");
+      if (
+        !["player", "crew"].includes(station.operator_type) ||
+        station.operator_id !== operatorId
+      ) {
+        throw new AppError("Only the station operator can manage it", 403, "FORBIDDEN");
+      }
+
+      const status = input.status ?? station.status;
+      if (input.status !== undefined) {
+        await tx`UPDATE stations SET status = ${status}, updated_at = now() WHERE id = ${id}::uuid`;
+      }
+      if (services !== undefined) {
+        await tx`UPDATE station_services SET enabled = false WHERE station_id = ${id}::uuid`;
+        for (const service of services) {
+          await tx`
+            INSERT INTO station_services (station_id, service_type, enabled, updated_at)
+            VALUES (${id}::uuid, ${service}, ${status === "operational"}, now())
+            ON CONFLICT (station_id, service_type)
+            DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = now()
+          `;
+        }
+      } else if (input.status !== undefined) {
+        await tx`
+          UPDATE station_services
+          SET enabled = ${status === "operational"}, updated_at = now()
+          WHERE station_id = ${id}::uuid
+        `;
+      }
+    });
+    return this.get(id);
+  }
+
   async get(idInput: string): Promise<StationView> {
     const id = requiredText(idInput, "stationId", 64);
     if (

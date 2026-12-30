@@ -95,6 +95,40 @@ integration("station domain", () => {
     expect((await service.get(id)).services).toEqual([]);
   });
 
+
+  it("restricts station management to its operator and toggles configured services", async () => {
+    if (!raw) throw new Error("Missing database");
+    const service = new StationService(raw);
+    const operatorId = randomUUID();
+    const id = await service.create({
+      systemId,
+      name: "Operator Test Station",
+      type: "planetary",
+      operatorType: "player",
+      operatorId,
+      services: ["trade", "repair"],
+    });
+
+    await expect(
+      service.update(id, randomUUID(), { status: "disabled" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    expect(await service.update(id, operatorId, { status: "disabled" })).toMatchObject({
+      status: "disabled",
+      services: [],
+    });
+    expect(await service.update(id, operatorId, { status: "operational" })).toMatchObject({
+      status: "operational",
+      services: ["repair", "trade"],
+    });
+    expect(
+      await service.update(id, operatorId, { services: ["storage"] }),
+    ).toMatchObject({
+      status: "operational",
+      services: ["storage"],
+    });
+  });
+
   it("validates station input before writing", async () => {
     if (!raw) throw new Error("Missing database");
     const service = new StationService(raw);

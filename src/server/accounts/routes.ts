@@ -11,7 +11,11 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
-import type { StationService } from "../stations/service.js";
+import type {
+  StationService,
+  StationServiceType,
+  StationStatus,
+} from "../stations/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -548,6 +552,49 @@ export function registerAccountRoutes(
   }
 
   if (options.stations) {
+
+    router.add(
+      "PATCH",
+      "/api/stations/manage",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const status =
+              value.status === undefined
+                ? undefined
+                : (stringField(value.status, "status", 32) as StationStatus);
+            let services: StationServiceType[] | undefined;
+            if (value.services !== undefined) {
+              if (!Array.isArray(value.services) || value.services.length > 6) {
+                throw new AppError("Invalid station services", 400, "VALIDATION_FAILED");
+              }
+              services = value.services.map((service) =>
+                stringField(service, "service", 32),
+              ) as StationServiceType[];
+            }
+            if (status === undefined && services === undefined) {
+              throw new AppError("No station changes provided", 400, "VALIDATION_FAILED");
+            }
+            return {
+              id: stringField(value.id, "id", 64),
+              ...(status === undefined ? {} : { status }),
+              ...(services === undefined ? {} : { services }),
+            };
+          }),
+        );
+        const station = await options.stations!.update(
+          input.id,
+          context.principal!.subject,
+          {
+            ...(input.status === undefined ? {} : { status: input.status }),
+            ...(input.services === undefined ? {} : { services: input.services }),
+          },
+        );
+        send(context.response, 200, { station });
+      },
+      [authenticated],
+    );
     router.add("GET", "/api/world/systems/stations", async ({ request, response }) => {
       const systemId =
         new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
