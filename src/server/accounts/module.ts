@@ -32,6 +32,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       registerAccountRoutes(router, service, {
         secureCookies: config.nodeEnv === "production",
         galaxy,
+        updateAgentUrl: config.updateAgentUrl,
+        updateAgentToken: config.updateAgentToken,
       });
     },
     close() {
