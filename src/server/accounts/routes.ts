@@ -11,11 +11,7 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
-import type {
-  StationService,
-  StationServiceType,
-  StationStatus,
-} from "../stations/service.js";
+import type { StationService, StationServiceType, StationStatus } from "../stations/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -552,7 +548,6 @@ export function registerAccountRoutes(
   }
 
   if (options.stations) {
-
     router.add(
       "PATCH",
       "/api/stations/manage",
@@ -583,14 +578,10 @@ export function registerAccountRoutes(
             };
           }),
         );
-        const station = await options.stations!.update(
-          input.id,
-          context.principal!.subject,
-          {
-            ...(input.status === undefined ? {} : { status: input.status }),
-            ...(input.services === undefined ? {} : { services: input.services }),
-          },
-        );
+        const station = await options.stations!.update(input.id, context.principal!.subject, {
+          ...(input.status === undefined ? {} : { status: input.status }),
+          ...(input.services === undefined ? {} : { services: input.services }),
+        });
         send(context.response, 200, { station });
       },
       [authenticated],
@@ -601,8 +592,7 @@ export function registerAccountRoutes(
       send(response, 200, { stations: await options.stations!.listInSystem(systemId) });
     });
     router.add("GET", "/api/stations/detail", async ({ request, response }) => {
-      const id =
-        new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
+      const id = new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
       send(response, 200, { station: await options.stations!.get(id) });
     });
   }

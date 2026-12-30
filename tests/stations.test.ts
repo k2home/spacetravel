@@ -95,7 +95,6 @@ integration("station domain", () => {
     expect((await service.get(id)).services).toEqual([]);
   });
 
-
   it("restricts station management to its operator and toggles configured services", async () => {
     if (!raw) throw new Error("Missing database");
     const service = new StationService(raw);
@@ -109,9 +108,9 @@ integration("station domain", () => {
       services: ["trade", "repair"],
     });
 
-    await expect(
-      service.update(id, randomUUID(), { status: "disabled" }),
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(service.update(id, randomUUID(), { status: "disabled" })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
 
     expect(await service.update(id, operatorId, { status: "disabled" })).toMatchObject({
       status: "disabled",
@@ -121,9 +120,7 @@ integration("station domain", () => {
       status: "operational",
       services: ["repair", "trade"],
     });
-    expect(
-      await service.update(id, operatorId, { services: ["storage"] }),
-    ).toMatchObject({
+    expect(await service.update(id, operatorId, { services: ["storage"] })).toMatchObject({
       status: "operational",
       services: ["storage"],
     });

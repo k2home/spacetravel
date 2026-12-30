@@ -5,13 +5,7 @@ import { AppError } from "../errors.js";
 export type StationType = "orbital" | "planetary" | "outpost" | "shipyard";
 export type StationOperatorType = "npc" | "faction" | "player" | "crew";
 export type StationStatus = "operational" | "under_construction" | "disabled";
-export type StationServiceType =
-  | "trade"
-  | "storage"
-  | "repair"
-  | "refuel"
-  | "crafting"
-  | "shipyard";
+export type StationServiceType = "trade" | "storage" | "repair" | "refuel" | "crafting" | "shipyard";
 
 export interface CreateStationInput {
   readonly systemId: string;
@@ -80,9 +74,7 @@ export class StationService {
       throw new AppError("Invalid station status", 400, "VALIDATION_FAILED");
     }
     const operatorId =
-      input.operatorType === "npc"
-        ? null
-        : requiredText(input.operatorId ?? "", "operatorId", 128);
+      input.operatorType === "npc" ? null : requiredText(input.operatorId ?? "", "operatorId", 128);
     const services = [...new Set(input.services ?? [])];
     if (services.some((service) => !serviceTypes.has(service))) {
       throw new AppError("Invalid station service", 400, "VALIDATION_FAILED");
@@ -126,16 +118,13 @@ export class StationService {
     return id;
   }
 
-
   async update(
     idInput: string,
     operatorIdInput: string,
     input: { readonly status?: StationStatus; readonly services?: readonly StationServiceType[] },
   ): Promise<StationView> {
     const id = requiredText(idInput, "stationId", 64);
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
-    ) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
       throw new AppError("Invalid stationId", 400, "VALIDATION_FAILED");
     }
     const operatorId = requiredText(operatorIdInput, "operatorId", 128);
