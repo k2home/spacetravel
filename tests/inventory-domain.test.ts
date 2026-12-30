@@ -132,13 +132,15 @@ integration("inventory domain", () => {
       });
       const before = await service.get(sourceId, owner);
       expect(before.stacks.map((stack) => stack.quantity).sort((a, b) => a - b)).toEqual([3, 10]);
+      const transferableStack = before.stacks.find((stack) => stack.quantity >= 5);
+      expect(transferableStack).toBeDefined();
       await expect(service.get(targetId, outsider)).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(
         service.transfer(
           sourceId,
           targetId,
           owner,
-          before.stacks[0]!.id,
+          transferableStack!.id,
           5,
           operationPrefix + ":transfer-fail",
         ),
@@ -149,7 +151,7 @@ integration("inventory domain", () => {
         sourceId,
         targetId,
         owner,
-        before.stacks[0]!.id,
+        transferableStack!.id,
         4,
         operationPrefix + ":transfer",
       );
@@ -157,7 +159,7 @@ integration("inventory domain", () => {
         sourceId,
         targetId,
         owner,
-        before.stacks[0]!.id,
+        transferableStack!.id,
         4,
         operationPrefix + ":transfer",
       );
