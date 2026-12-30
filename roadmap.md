@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse und Auflösung sind umgesetzt; gemeinsame Lager, Schiffe, Basen und Projekte fehlen noch.
+- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager und Auflösung sind umgesetzt; gemeinsame Schiffe, Basen und Projekte fehlen noch.
 - [ ] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
@@ -558,8 +558,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
 - [ ] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können.
 - [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen.
-- [ ] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
-- [ ] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
+- [x] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
+- [x] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
 - [x] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
 - [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen. **Überarbeiten:** Spieler- und Schiffsinventare vorhanden; Stations- und weitere Lager fehlen.
 - **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
@@ -1199,12 +1199,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen, ohne verpflichtende vorherige Anhörung.
 - [x] Ausgeschlossene Mitglieder stets über den konkreten Ausschlussgrund informieren.
 - [x] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
-- [ ] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
-- [ ] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
-- [ ] Lagerberechtigungen getrennt für Lagerplätze, Kapazität und Warenverwaltung abbilden.
-- [ ] Ein kleines, global erreichbares Crew-Lager mit begrenzter, erweiterbarer Kapazität implementieren.
+- [x] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
+- [x] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
+- [ ] **Überarbeiten:** Warenverwaltung, Kapazität und Einsicht in Bewegungen sind getrennte Rechte. Ein Recht für Lagerplätze folgt mit den standortgebundenen Crew-Lagern.
+- [x] Ein kleines, global erreichbares Crew-Lager mit begrenzter, erweiterbarer Kapazität implementieren.
 - [ ] Zusätzliche standortgebundene Crew-Lager in eigenen Basen und Stationen errichtbar machen und in das gemeinsame Crew-Lagersystem integrieren.
-- [ ] Lagerbestände für alle Crew-Mitglieder sichtbar machen; Lagerbewegungen nur für entsprechend Berechtigte anzeigen.
+- [x] Lagerbestände für alle Crew-Mitglieder sichtbar machen; Lagerbewegungen nur für entsprechend Berechtigte anzeigen.
 - [x] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
 - [x] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
 - [x] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
@@ -1216,7 +1216,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
 - [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
 - [ ] Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte verkaufen und den Erlös verteilen.
-- [ ] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
+- [x] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
 - [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
 - [ ] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
 - [x] Ehemaligen Crew-Mitgliedern das vollständige abschließende Abwicklungsprotokoll zugänglich machen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Crew-Lager:** Jede Crew hat ein kleines, von überall erreichbares Lager. Den Bestand sehen alle, ein- und auslagern dürfen nur Berechtigte, und Eingelagertes gehört der Crew. Die Crew-Kasse bezahlt Erweiterungen bis zu einer Obergrenze. Bei der Auflösung wird der Bestand unter Marktpreis verkauft und der Erlös verteilt. Größe, Kosten und Preisabschlag sind vorläufig; standortgebundene Lager folgen mit Basen und Stationen.
 - **2026-12-30 – Crews:** Spieler gründen kostenlos Crews, laden ein oder bewerben sich. Frei benennbare Ränge und Rollen bündeln Einzelrechte, die Kasse kennt persönliche Tageslimits, und jede Crew hat einen Chat, ein Protokoll und Mitteilungen. Ausschlüsse nennen einen Grund und erlauben einen Einspruch. Bei der Auflösung wird die Kasse nach Ranganteilen verteilt. Vorläufig gehört jeder Spieler höchstens einer Crew an. Lager, Schiffe, Kalender, Aufgaben und Abstimmungen bleiben offen.
 - **2026-12-30 – Chat, private Nachrichten und Freunde:** Spieler schreiben im globalen Chat und privat, schließen Freundschaften mit beidseitiger Zustimmung, blockieren andere und wählen einen Avatar. Der Online-Status lässt sich verbergen. Nachrichten verfallen automatisch, Administratoren entfernen nur Nachrichten aus dem globalen Chat. Fristen und Grenzen sind vorläufig; WebSocket-Übermittlung und Crews bleiben offen.
 - **2026-12-30 – Erkundung vor Ort:** Systeme werden von einem Schiff vor Ort gescannt. Ein Tiefenscanner zeigt zusätzlich Anomalien und Rohstoffvorkommen. Gefundene Orte bringen jedem Spieler einmalig Gegenstände oder Ruf, Stationen kaufen die Daten, und ein Logbuch sammelt die eigenen Scans. Unbewohnte Systeme zeigen bis zur ersten Entdeckung nur Grobdaten. Entdeckungen aus der Ferne entfallen. Alle Werte sind vorläufig; Sonden, Teilen von Daten und einzigartige Entdeckungen bleiben offen.

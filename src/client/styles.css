@@ -2456,6 +2456,7 @@ button:disabled {
   gap: 4px;
 }
 .social-page .crew-form input,
+.social-page .crew-form select,
 .social-page .crew-form textarea {
   width: 100%;
   box-sizing: border-box;

@@ -28,6 +28,6 @@ in [Reisen](travel.md).
 ## Noch nicht enthalten
 
 - Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
-- Stations-, Basis- und Crew-Lager.
+- Stations- und Basislager. Das gemeinsame Lager beschreibt [Crews](crews.md).
 - Weitere Quellen für Gegenstände neben dem [Rohstoffabbau](mining.md). Neue Spieler starten mit
   leeren Lagern.

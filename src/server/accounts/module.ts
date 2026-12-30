@@ -118,7 +118,12 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       context.provide("exploration.service", exploration);
       const social = new SocialService(sql, audit);
       context.provide("social.service", social);
-      const crews = new CrewService(sql, context.resolve<MoneyService>("money.service"), trade);
+      const crews = new CrewService(
+        sql,
+        context.resolve<MoneyService>("money.service"),
+        trade,
+        inventory,
+      );
       context.provide("crews.service", crews);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
