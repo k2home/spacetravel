@@ -35,7 +35,6 @@ describe("browser client routes", () => {
   });
 });
 
-
 describe("safe post-login navigation", () => {
   it("restores an internal path including query and hash", () => {
     expect(getSafeReturnTo({ from: "/ships?tab=equipment#modules" })).toBe(
