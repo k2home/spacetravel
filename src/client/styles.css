@@ -1944,3 +1944,57 @@ button:disabled {
     font-size: 14px;
   }
 }
+
+
+.system-visual-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #101c2c;
+}
+.system-visual-section > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.system-orbit-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 430px;
+  border-radius: 8px;
+  background: #091421;
+}
+.system-orbit-stars {
+  fill: #9abbd8;
+  opacity: 0.65;
+}
+.system-orbit-path {
+  fill: none;
+  stroke: #6684a2;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.55;
+}
+.system-orbit-body text,
+.system-star-label {
+  fill: #c5d6e7;
+  font: 9px ui-monospace, monospace;
+  letter-spacing: 0.3px;
+}
+.system-planet-ring {
+  fill: none;
+  stroke: #e8c99e;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+.system-star-neutron-ring {
+  fill: none;
+  stroke: #d6c9ff;
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
