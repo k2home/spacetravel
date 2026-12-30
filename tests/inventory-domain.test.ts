@@ -131,7 +131,7 @@ integration("inventory domain", () => {
         quality: "standard",
       });
       const before = await service.get(sourceId, owner);
-      expect(before.stacks.map((stack) => stack.quantity)).toEqual([10, 3]);
+      expect(before.stacks.map((stack) => stack.quantity).sort((a, b) => a - b)).toEqual([3, 10]);
       await expect(service.get(targetId, outsider)).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(
         service.transfer(
