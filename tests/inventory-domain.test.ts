@@ -90,11 +90,16 @@ integration("inventory domain", () => {
       expect(target.usedVolumeCm3).toBe(200);
       expect(target.stacks).toHaveLength(1);
       expect(target.stacks[0]?.quantity).toBe(4);
-      await service.consume(targetId, owner, target.stacks[0]!.id, 2);
-      expect((await service.get(targetId, owner)).stacks[0]?.quantity).toBe(2);
-      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 3)).rejects.toMatchObject({
+      const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1);
+      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([1, 3]);
+      await service.consume(targetId, owner, splitId, 1);
+      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([3]);
+      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4)).rejects.toMatchObject({
         code: "INSUFFICIENT_ITEMS",
       });
+      await service.resize(targetId, targetOwner, 500, 500);
+      await service.revokeAccess(targetId, targetOwner, owner);
+      await expect(service.get(targetId, owner)).rejects.toMatchObject({ code: "FORBIDDEN" });
     } finally {
       await raw`DELETE FROM inventory_containers WHERE id IN (${sourceId}, ${targetId})`;
       await raw`DELETE FROM item_definitions WHERE item_id=${itemId}`;
