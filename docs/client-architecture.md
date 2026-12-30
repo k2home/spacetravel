@@ -6,6 +6,10 @@ Der Browserclient verwendet React und React Router. Vite stellt den Entwicklungs
 und erzeugt den statischen Client-Build unter dist/client. Die serverseitige TypeScript-Ausgabe
 bleibt unter dist/server.
 
+PixiJS 8 übernimmt die spezialisierte 2D-Szenendarstellung der Sternenkarte
+(Hintergrund, Sternenleuchten, Entdeckungsmarkierungen und Zoom-/Pan-Transformation). Eine
+semantische SVG-Interaktion liegt darüber, damit Systemauswahl und Tastaturbedienung auch bei
+nicht verfügbarem WebGL-Renderer erhalten bleiben.
 Der Client ist eine Präsentations- und Interaktionsschicht. Er ist niemals maßgeblich für
 Spielzustände, Besitz, Inventare, Ressourcen, Preise, Reisezeiten oder Ergebnisse. Solche Daten
 werden erst nach Anbindung der jeweiligen serverseitigen APIs dargestellt. Eine optimistische
