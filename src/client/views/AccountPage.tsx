@@ -104,7 +104,9 @@ export function AccountPage() {
       setUpdateState(result.status);
       setUpdateMessage(result.message);
     } catch (cause) {
-      setUpdateMessage(cause instanceof Error ? cause.message : t("Update konnte nicht gestartet werden."));
+      setUpdateMessage(
+        cause instanceof Error ? cause.message : t("Update konnte nicht gestartet werden."),
+      );
     } finally {
       setUpdateBusy(false);
     }
@@ -112,11 +114,15 @@ export function AccountPage() {
   async function refreshUpdateStatus() {
     setUpdateBusy(true);
     try {
-      const result = await apiRequest<{ status?: string; message?: string }>("/api/admin/update/status");
+      const result = await apiRequest<{ status?: string; message?: string }>(
+        "/api/admin/update/status",
+      );
       setUpdateState(result.status ?? "unknown");
       setUpdateMessage(result.message ?? "");
     } catch (cause) {
-      setUpdateMessage(cause instanceof Error ? cause.message : t("Update-Status konnte nicht geladen werden."));
+      setUpdateMessage(
+        cause instanceof Error ? cause.message : t("Update-Status konnte nicht geladen werden."),
+      );
     } finally {
       setUpdateBusy(false);
     }
@@ -258,17 +264,37 @@ export function AccountPage() {
         <section className="section-placeholder account-panel">
           <div className="eyebrow">{t("SERVERADMINISTRATION")}</div>
           <h2>{t("Server aktualisieren")}</h2>
-          <p>{t("Das Update lädt den neuesten Stand des installierten GitHub-Branches. Vor dem Update wird automatisch ein PostgreSQL-Backup erstellt.")}</p>
+          <p>
+            {t(
+              "Das Update lädt den neuesten Stand des installierten GitHub-Branches. Vor dem Update wird automatisch ein PostgreSQL-Backup erstellt.",
+            )}
+          </p>
           <div className="section-heading">
-            <button className="primary-button" disabled={updateBusy || !csrfToken} onClick={() => void requestServerUpdate()}>
+            <button
+              className="primary-button"
+              disabled={updateBusy || !csrfToken}
+              onClick={() => void requestServerUpdate()}
+            >
               {updateBusy ? t("Wird gestartet …") : t("Update starten")}
             </button>
-            <button className="secondary-button" disabled={updateBusy} onClick={() => void refreshUpdateStatus()}>
+            <button
+              className="secondary-button"
+              disabled={updateBusy}
+              onClick={() => void refreshUpdateStatus()}
+            >
               {t("Status aktualisieren")}
             </button>
           </div>
-          {updateState && <p>{t("Status")}: {updateState}</p>}
-          {updateMessage && <p className="implementation-note" role="status">{updateMessage}</p>}
+          {updateState && (
+            <p>
+              {t("Status")}: {updateState}
+            </p>
+          )}
+          {updateMessage && (
+            <p className="implementation-note" role="status">
+              {updateMessage}
+            </p>
+          )}
         </section>
       )}
       {(error || message) && (
