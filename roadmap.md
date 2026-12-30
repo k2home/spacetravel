@@ -70,7 +70,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
 - [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen. **Überarbeiten:** Feste Rezepte, Stations- und Bordwerkstatt sind umgesetzt; Qualitätsstufen und Attribute fehlen.
 - [ ] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
-- [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben. **Überarbeiten:** Kauf- und Verkaufsangebote an Stationen sind umgesetzt; eigene Shops fehlen.
+- [x] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
 - [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
 - [x] Kein PvP zwischen Spielern.
 - [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten. **Überarbeiten:** Piraten, Drohnen und Sicherheitskräfte sind umgesetzt, Händler nur als Begegnung; eigenständige Handels- und Transportaktivitäten fehlen.
@@ -82,7 +82,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler. **Überarbeiten:** Reisen, Abbau, Herstellung, Basen und Fristen laufen offline weiter; NPCs, Märkte und Fraktionen entwickeln sich noch nicht.
 - [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen und Auflösung sind umgesetzt; gemeinsame Projekte fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
-- [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen. **Überarbeiten:** Schiffe, Basen und Crews haben ausbaubare Lager; Lager in NPC-Stationen fehlen.
+- [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos. **Überarbeiten:** Frachtverlust und Bergung sind umgesetzt; der vollständige Schiffsverlust fehlt.
 - [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
 - [x] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
@@ -556,12 +556,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
 - [x] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
-- [ ] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können. **Überarbeiten:** Schiffe und eigene Basen haben Lager; Lager in NPC-Stationen fehlen.
-- [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen. **Überarbeiten:** Schiffe, Crew-Lager und Basen sind ausbaubar; das persönliche Inventar nicht.
+- [x] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können.
+- [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen. **Überarbeiten:** Schiffe, Crew-Lager, Basen und Stationslager sind ausbaubar; das persönliche Inventar nicht.
 - [x] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
 - [x] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
 - [x] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
-- [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen. **Überarbeiten:** Spieler-, Schiffs-, Crew- und Basisinventare vorhanden; Lager in NPC-Stationen fehlen.
+- [x] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen.
 - **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
 - [x] Ressourcenarten und Abbauprodukte definieren.
 - [x] Inventaroperationen serverseitig validieren.
@@ -581,10 +581,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren. **Überarbeiten:** Erzeugte Landestellen sind auf der Planetenoberfläche auswählbar; Aktionen dort fehlen.
 - [x] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
 - [x] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
-- [ ] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten. **Überarbeiten:** Angebote mit Bestand und Preis sind serverseitig umgesetzt; eigene Shops fehlen.
-- [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
+- [x] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten.
+- [x] Stationsnutzung und Miet-/Gebührenmodell definieren.
 - [x] Crafting über geeignete Stationen ermöglichen.
-- [ ] Stationsinventare und Lagerregeln implementieren.
+- [x] Stationsinventare und Lagerregeln implementieren.
 - [x] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
 - [x] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
 - **Beschlossen:** Ein Planet oder Mond kann genau einem Spieler oder einer Crew gehören; mehrere parallele Besitzbereiche auf demselben Himmelskörper sind nicht vorgesehen.
@@ -630,15 +630,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ein Handelsangebot bezieht sich jeweils auf eine einzelne Warenart; die angebotene Menge ist frei wählbar.
 - **Beschlossen:** Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte bzw. irreführende Angebote; Spieler tragen selbst die Verantwortung für ihre Handelsentscheidungen.
 - [x] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen.
-- [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren. **Überarbeiten:** Die Ansicht zeigt nur Stationen, an denen ein eigenes Schiff liegt; Fernansicht und Entfernung fehlen.
+- [x] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren.
 - [x] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
 - [x] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
-- [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt. **Überarbeiten:** Mehrere Kauf- und Verkaufsangebote je Station sind spielbar; eine eigene Shopverwaltung mit Lager fehlt.
-- [ ] Mehrere Shop-Standorte pro Spieler mit zentraler Verwaltung unterstützen.
+- [x] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt.
+- [x] Mehrere Shop-Standorte pro Spieler mit zentraler Verwaltung unterstützen.
 - [ ] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
-- [ ] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
-- [ ] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
+- [x] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
+- [x] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
 - **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen.
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [ ] NPC-Händler und Fraktionsmärkte integrieren. **Überarbeiten:** NPC-Stationen kaufen Rohstoffe zu festen vorläufigen Preisen; NPC-Verkauf und Fraktionsmärkte fehlen.
@@ -1390,7 +1390,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
 - [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen. Diese Kalibrierung ist kein Blocker für den ersten Navigations- und Reiseablauf, sofern alle Werte zentral konfigurierbar und testbar sind.
-- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben und Rohstoffankauf durch NPC-Stationen, zentral änderbar in `src/server/market/trade.ts`.
+- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben und Rohstoffankauf durch NPC-Stationen, zentral änderbar in `src/server/market/trade.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern.
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
@@ -1461,9 +1461,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 23 | Roadmap abgeglichen, Dashboard aus der Roadmap erzeugt | 1 | Umgesetzt |
 | 24 | Gemeinsame Schiffe für Crews | 11 | Umgesetzt (PR 55) |
 | 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Umgesetzt (PR 56) |
-| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Umgesetzt |
-| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Als Nächstes |
-| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Geplant |
+| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Umgesetzt (PR 57) |
+| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Umgesetzt |
+| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Als Nächstes |
 | 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Geplant |
 | 30 | Forschung, Personal und Projekte für Crews | 11 | Geplant |
 | 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Geplant |
@@ -1531,6 +1531,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Direkthandel, Shops und Lager an Stationen:** Spieler eröffnen Lager an Stationen und verwalten damit ihre Shops von überall. Preise lassen sich ändern, entfernte Märkte einzeln ansehen. Zwei Spieler im selben System tauschen Ware und Geld direkt. Stationen behalten eine Gebühr nach Ruf, und Verkäufe, Lieferungen und Tauschvorschläge erscheinen als Benachrichtigung. Gebühren, Lagergrößen und Preise sind vorläufig.
 - **2026-12-30 – Reiseereignisse, Militär und weitere Begegnungen:** Unterwegs helfen Händler und Patrouillen, treibt Fracht vorbei und warten Trümmerfelder, Wracks oder Anomalien auf eine Entscheidung. Tiefenscanner erfassen Systeme im Vorbeiflug. Sicherheitskräfte greifen in Kämpfe ein und verfolgen Piraten nach Angriffen, starke Schiffe schrecken sie ab, und in gefährlichen Gebieten greifen Drohnen an. Das Reiseprotokoll zeigt alle Ereignisse. Häufigkeiten und Wirkungen sind vorläufig.
 - **2026-12-30 – Flottenreisen und Routen mit Zwischenzielen:** Schiffe und Flotten fliegen Routen mit bis zu 20 Zielen, auf Wunsch mit Auftanken unterwegs; für zu weite Ziele schlägt die Vorschau Tankstopps vor. Flotten reisen gemeinsam im Tempo des langsamsten Schiffs, teilen Treibstoff und speichern Reiseregeln. Ein Angriff hält alle an, nach einem Ausfall wartet die Flotte auf einen Befehl. Schiffe und Flotten sind auf der Karte auswählbar. Die technische Höchstzahl der Ziele ist vorläufig; gemeinsame Vorräte, Reparaturhilfe und Crew-Flotten bleiben offen.
 - **2026-12-30 – Gemeinsame Schiffe für Crews:** Crews kaufen, reparieren und verkaufen Schiffe über die Kasse. Berechtigte Mitglieder übernehmen freie Schiffe und steuern sie wie eigene. Endet Mitgliedschaft oder Recht, kehrt das Schiff samt Fracht zurück, laufende Reisen gehen weiter. Bei der Auflösung wird es verkauft. Höchstzahl und der Umgang mit Fracht sind vorläufig; gemeinsame Flotten und der vollständige Verlust von Schiffen bleiben offen.

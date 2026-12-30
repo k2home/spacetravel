@@ -1,56 +1,33 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
+import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
-import type { StorageContainer, StoredStack } from "./inventoryModel.js";
-import { formatMoney, multiplyMoney, parseMoney } from "./marketModel.js";
-
-type Container = StorageContainer & { name: string | null; stacks: StoredStack[] };
-type Offer = {
-  id: string;
-  shopName: string;
-  itemId: string;
-  itemName: string;
-  unitPriceMinorUnits: string;
-  remainingQuantity: number;
-  own: boolean;
-};
-type Station = {
-  id: string;
-  name: string;
-  systemName: string;
-  factionName: string;
-  containerIds: string[];
-  purchasePrices: Record<string, string>;
-  offers: Offer[];
-  requests: Offer[];
-};
-type OwnOffer = {
-  id: string;
-  stationId: string;
-  stationName: string;
-  itemName: string;
-  unitPriceMinorUnits: string;
-  remainingQuantity: number;
-};
-type Market = {
-  currency: { name: string; fractionDigits: number };
-  balanceMinorUnits: string;
-  stations: Station[];
-  containers: Container[];
-  ownOffers: OwnOffer[];
-  ownRequests: Array<OwnOffer & { deliveredQuantity: number }>;
-  items: Array<{ id: string; name: string }>;
-};
-type Run = (path: string, body: Record<string, unknown>, success: string) => void;
+import { DirectTrades } from "./DirectTrades.js";
+import type { StoredStack } from "./inventoryModel.js";
+import {
+  containerLabel,
+  formatMoney,
+  multiplyMoney,
+  parseMoney,
+  type Container,
+  type Market,
+  type Offer,
+  type Run,
+  type Station,
+} from "./marketModel.js";
+import { OwnShops } from "./OwnShops.js";
+import { RemoteMarket } from "./RemoteMarket.js";
+import { RequestForm } from "./RequestForm.js";
 
 function StackSale({
   stack,
   container,
   station,
+  others,
   price,
   money,
   fractionDigits,
@@ -60,6 +37,8 @@ function StackSale({
   stack: StoredStack;
   container: Container;
   station: Station;
+  /** Other storages here that can take the goods. */
+  others: Container[];
   price: string | undefined;
   money: (minorUnits: string) => string;
   fractionDigits: number;
@@ -69,6 +48,8 @@ function StackSale({
   const t = useTranslation();
   const [requested, setQuantity] = useState(stack.quantity);
   const [ownPrice, setOwnPrice] = useState("");
+  const [targetId, setTargetId] = useState("");
+  const target = others.find((entry) => entry.id === targetId) ?? others[0];
   const quantity = Math.min(Math.max(1, requested), stack.quantity);
   const unitPrice = parseMoney(ownPrice, fractionDigits);
   const body = {
@@ -82,7 +63,7 @@ function StackSale({
       <div>
         <strong>{t(stack.name)}</strong>
         <span>
-          {stack.quantity} {t("Einheiten")}, {container.name ?? t("Persönliches Inventar")}
+          {stack.quantity} {t("Einheiten")}, {containerLabel(container, t)}
         </span>
         <span>
           {price
@@ -129,6 +110,39 @@ function StackSale({
       >
         {t("Spielern anbieten")}
       </button>
+      {target ? (
+        <>
+          <label>
+            {t("Umlagern nach")}
+            <select value={target.id} onChange={(event) => setTargetId(event.target.value)}>
+              {others.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {containerLabel(entry, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() =>
+              run(
+                "/api/market/storage/move",
+                {
+                  stationId: station.id,
+                  sourceId: container.id,
+                  targetId: target.id,
+                  stackId: stack.id,
+                  quantity,
+                },
+                t("Ware wurde umgelagert."),
+              )
+            }
+          >
+            {t("Umlagern")}
+          </button>
+        </>
+      ) : null}
     </li>
   );
 }
@@ -186,7 +200,7 @@ function OfferPurchase({
             >
               {containers.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.name ?? t("Persönliches Inventar")}
+                  {containerLabel(entry, t)}
                 </option>
               ))}
             </select>
@@ -197,7 +211,12 @@ function OfferPurchase({
             onClick={() =>
               run(
                 "/api/market/purchase",
-                { offerId: offer.id, containerId: container?.id, quantity },
+                {
+                  offerId: offer.id,
+                  containerId: container?.id,
+                  quantity,
+                  expectedUnitPrice: offer.unitPriceMinorUnits,
+                },
                 t("Ware wurde gekauft."),
               )
             }
@@ -259,7 +278,7 @@ function RequestDelivery({
             <select value={source.stack.id} onChange={(event) => setStackId(event.target.value)}>
               {matching.map(({ container, stack }) => (
                 <option key={stack.id} value={stack.id}>
-                  {container.name ?? t("Persönliches Inventar")} ({stack.quantity})
+                  {containerLabel(container, t)} ({stack.quantity})
                 </option>
               ))}
             </select>
@@ -290,87 +309,13 @@ function RequestDelivery({
   );
 }
 
-function RequestForm({
-  station,
-  items,
-  balance,
-  money,
-  fractionDigits,
-  saving,
-  run,
-}: {
-  station: Station;
-  items: Market["items"];
-  balance: string;
-  money: (minorUnits: string) => string;
-  fractionDigits: number;
-  saving: boolean;
-  run: Run;
-}) {
-  const t = useTranslation();
-  const [selected, setSelected] = useState("");
-  const [requested, setQuantity] = useState(1);
-  const [price, setPrice] = useState("");
-  const itemId = selected || items[0]?.id;
-  const quantity = Math.max(1, Math.trunc(requested));
-  const unitPrice = parseMoney(price, fractionDigits);
-  const total = unitPrice ? multiplyMoney(unitPrice, quantity) : null;
-  return (
-    <form
-      className="market-request-form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        run(
-          "/api/market/requests",
-          { stationId: station.id, itemId, quantity, unitPriceMinorUnits: unitPrice },
-          t("Kaufgesuch wurde eingestellt."),
-        );
-      }}
-    >
-      <label>
-        {t("Ware")}
-        <select value={itemId} onChange={(event) => setSelected(event.target.value)}>
-          {items.map((item) => (
-            <option key={item.id} value={item.id}>
-              {t(item.name)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t("Menge")}
-        <input
-          type="number"
-          min={1}
-          value={quantity}
-          onChange={(event) => setQuantity(event.target.valueAsNumber || 1)}
-        />
-      </label>
-      <label>
-        {t("Eigener Preis je Einheit")}
-        <input
-          inputMode="decimal"
-          value={price}
-          onChange={(event) => setPrice(event.target.value)}
-        />
-      </label>
-      <button
-        type="submit"
-        disabled={saving || !itemId || total === null || BigInt(total) > BigInt(balance)}
-      >
-        {t("Kaufgesuch einstellen")}
-        {total ? " (" + money(total) + ")" : ""}
-      </button>
-      <small>{t("Der Gesamtbetrag wird reserviert, bis geliefert oder zurückgezogen wird.")}</small>
-    </form>
-  );
-}
-
 export function MarketPage() {
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
   const { data, error, reload } = useApiResource<Market>("/api/market");
+  useLiveReload(["events"], reload, 30_000);
+  const [searchParams] = useSearchParams();
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [actionError, setActionError] = useState("");
@@ -409,6 +354,7 @@ export function MarketPage() {
       ? formatMoney(minorUnits, data.currency.fractionDigits, language) + " " + data.currency.name
       : "";
 
+  if (searchParams.get("systemId")) return <RemoteMarket query={searchParams} />;
   return (
     <section className="market-page">
       <header>
@@ -454,7 +400,33 @@ export function MarketPage() {
                 <h2>{station.name}</h2>
                 <p>
                   {t("Fraktion")}: <Link to="/factions">{t(station.factionName)}</Link>
+                  {" · "}
+                  {t("Gebühr auf deine Verkäufe an Spieler")}: {station.feeBasisPoints / 100} %
                 </p>
+                {station.storageOpeningMinorUnits ? (
+                  <p>
+                    {t(
+                      "Mit einem eigenen Lager verwaltest du deinen Shop hier auch aus der Ferne.",
+                    )}{" "}
+                    <button
+                      type="button"
+                      disabled={
+                        saving ||
+                        !csrfToken ||
+                        BigInt(station.storageOpeningMinorUnits) > BigInt(data.balanceMinorUnits)
+                      }
+                      onClick={() =>
+                        run(
+                          "/api/market/storage/open",
+                          { stationId: station.id },
+                          t("Lager wurde eröffnet."),
+                        )
+                      }
+                    >
+                      {t("Lager eröffnen")} ({money(station.storageOpeningMinorUnits)})
+                    </button>
+                  </p>
+                ) : null}
                 <h3>{t("Deine Waren an dieser Station")}</h3>
                 {goods.length ? (
                   <ul>
@@ -464,6 +436,7 @@ export function MarketPage() {
                         stack={stack}
                         container={container}
                         station={station}
+                        others={containers.filter((entry) => entry.id !== container.id)}
                         price={station.purchasePrices[stack.itemId]}
                         money={money}
                         fractionDigits={data.currency.fractionDigits}
@@ -514,7 +487,7 @@ export function MarketPage() {
                   <p>{t("Zurzeit sucht hier niemand Ware.")}</p>
                 )}
                 <RequestForm
-                  station={station}
+                  stationId={station.id}
                   items={data.items}
                   balance={data.balanceMinorUnits}
                   money={money}
@@ -525,106 +498,14 @@ export function MarketPage() {
               </article>
             );
           })}
-          <article className="market-station">
-            <h2>{t("Deine offenen Angebote")}</h2>
-            {data.ownOffers.length ? (
-              <ul>
-                {data.ownOffers.map((offer) => {
-                  const target = data.stations
-                    .find((station) => station.id === offer.stationId)
-                    ?.containerIds.at(-1);
-                  return (
-                    <li key={offer.id}>
-                      <div>
-                        <strong>{t(offer.itemName)}</strong>
-                        <span>
-                          {offer.remainingQuantity} {t("Einheiten")}, {t("je Einheit")}{" "}
-                          {money(offer.unitPriceMinorUnits)}
-                        </span>
-                        <span>{offer.stationName}</span>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={saving || !csrfToken || !target}
-                        onClick={() =>
-                          run(
-                            "/api/market/offers/cancel",
-                            { offerId: offer.id, containerId: target },
-                            t("Angebot wurde zurückgezogen."),
-                          )
-                        }
-                      >
-                        {target ? t("Zurückziehen") : t("Zurückziehen nur vor Ort")}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p>{t("Du hast keine offenen Angebote.")}</p>
-            )}
-          </article>
-          {data.ownRequests.length ? (
-            <article className="market-station">
-              <h2>{t("Deine Kaufgesuche")}</h2>
-              <ul>
-                {data.ownRequests.map((request) => {
-                  const target = data.stations
-                    .find((station) => station.id === request.stationId)
-                    ?.containerIds.at(-1);
-                  return (
-                    <li key={request.id}>
-                      <div>
-                        <strong>{t(request.itemName)}</strong>
-                        <span>
-                          {t("Noch gesucht")}: {request.remainingQuantity}, {t("je Einheit")}{" "}
-                          {money(request.unitPriceMinorUnits)}
-                        </span>
-                        <span>
-                          {t("Zur Abholung bereit")}: {request.deliveredQuantity},{" "}
-                          {request.stationName}
-                        </span>
-                      </div>
-                      {request.deliveredQuantity > 0 ? (
-                        <button
-                          type="button"
-                          disabled={saving || !csrfToken || !target}
-                          onClick={() =>
-                            run(
-                              "/api/market/requests/collect",
-                              {
-                                offerId: request.id,
-                                containerId: target,
-                                quantity: request.deliveredQuantity,
-                              },
-                              t("Ware wurde abgeholt."),
-                            )
-                          }
-                        >
-                          {target ? t("Abholen") : t("Abholen nur vor Ort")}
-                        </button>
-                      ) : null}
-                      {request.remainingQuantity > 0 ? (
-                        <button
-                          type="button"
-                          disabled={saving || !csrfToken}
-                          onClick={() =>
-                            run(
-                              "/api/market/requests/cancel",
-                              { offerId: request.id },
-                              t("Kaufgesuch wurde zurückgezogen."),
-                            )
-                          }
-                        >
-                          {t("Zurückziehen")}
-                        </button>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </article>
-          ) : null}
+          <OwnShops
+            market={data}
+            money={money}
+            fractionDigits={data.currency.fractionDigits}
+            saving={saving || !csrfToken}
+            run={run}
+          />
+          <DirectTrades market={data} money={money} onTraded={reload} />
         </>
       ) : error ? null : (
         <p role="status">{t("Markt wird geladen …")}</p>

@@ -2645,6 +2645,35 @@ button:disabled {
 .market-station input {
   width: 110px;
 }
+.market-station input.shop-name {
+  width: min(260px, 100%);
+}
+.market-station p > button {
+  margin: 4px 0;
+}
+.own-shop {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.own-shop summary {
+  cursor: pointer;
+}
+.own-shop summary span {
+  display: block;
+  color: var(--muted);
+}
+.market-station .market-prices {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.market-station .market-prices li {
+  align-items: center;
+  justify-content: space-between;
+}
+.market-station select {
+  max-width: 100%;
+}
 .market-station button:disabled {
   opacity: 0.55;
 }

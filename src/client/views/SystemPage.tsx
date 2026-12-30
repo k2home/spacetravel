@@ -93,6 +93,12 @@ export function SystemPage() {
             >
               {t("Zur Sternenkarte")}
             </Link>
+            <Link
+              className="text-link"
+              to={"/market?" + new URLSearchParams({ systemId, x, y, z }).toString()}
+            >
+              {t("Markt ansehen")}
+            </Link>
           </header>
           <ExplorationPanel
             key={system.id}

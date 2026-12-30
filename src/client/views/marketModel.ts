@@ -1,3 +1,5 @@
+import type { StorageContainer, StoredStack } from "./inventoryModel.js";
+
 /** Formats an amount in smallest currency units without losing precision. */
 export function formatMoney(minorUnits: string, fractionDigits: number, language: string): string {
   const digits = minorUnits.padStart(fractionDigits + 1, "0");
@@ -18,4 +20,92 @@ export function parseMoney(input: string, fractionDigits: number): string | null
 
 export function multiplyMoney(minorUnits: string, quantity: number): string {
   return (BigInt(minorUnits) * BigInt(Math.max(0, Math.trunc(quantity)))).toString();
+}
+
+export type Container = StorageContainer & {
+  name: string | null;
+  ownerType: string;
+  stacks: StoredStack[];
+};
+export type Offer = {
+  id: string;
+  shopName: string;
+  itemId: string;
+  itemName: string;
+  unitPriceMinorUnits: string;
+  remainingQuantity: number;
+  own: boolean;
+};
+export type Station = {
+  id: string;
+  name: string;
+  systemName: string;
+  factionName: string;
+  feeBasisPoints: number;
+  storageOpeningMinorUnits: string | null;
+  containerIds: string[];
+  purchasePrices: Record<string, string>;
+  offers: Offer[];
+  requests: Offer[];
+};
+export type OwnOffer = {
+  id: string;
+  stationId: string;
+  stationName: string;
+  itemName: string;
+  unitPriceMinorUnits: string;
+  remainingQuantity: number;
+};
+export type Shop = {
+  id: string;
+  name: string;
+  stationId: string;
+  stationName: string;
+  systemName: string;
+  distance: number | null;
+  docked: boolean;
+  storage: {
+    containerId: string;
+    expansions: number;
+    expansionMinorUnits: string | null;
+  } | null;
+};
+export type Market = {
+  currency: { name: string; fractionDigits: number };
+  balanceMinorUnits: string;
+  stations: Station[];
+  containers: Container[];
+  shops: Shop[];
+  ownOffers: OwnOffer[];
+  ownRequests: Array<OwnOffer & { deliveredQuantity: number }>;
+  items: Array<{ id: string; name: string }>;
+};
+/** Sends a command and reloads the market. */
+export type Run = (path: string, body: Record<string, unknown>, success: string) => void;
+/** What every part of the market page needs. */
+export type MarketTools = {
+  money: (minorUnits: string) => string;
+  fractionDigits: number;
+  saving: boolean;
+  run: Run;
+};
+
+export function containerLabel(
+  container: Pick<Container, "name" | "ownerType">,
+  t: (text: string) => string,
+): string {
+  if (container.ownerType === "station") return t("Stationslager");
+  return container.name ?? t("Persönliches Inventar");
+}
+
+/** Occupied and available cargo units, one of which holds a tonne and a cubic metre. */
+export function cargoUnits(container: StorageContainer): { used: number; capacity: number } {
+  const share = Math.max(
+    container.usedWeightGrams / 1_000_000,
+    container.usedVolumeCm3 / 1_000_000,
+  );
+  return {
+    used: Math.ceil(share),
+    capacity: Math.floor(container.capacityWeightGrams / 1_000_000),
+  };
 }

@@ -147,6 +147,13 @@ function validateActor(actor: MarketActor): MarketActor {
   return { type: actor.type, id: requiredText(actor.id, "actorId") };
 }
 
+/** What the station keeps of a sale between players. The seller bears it. */
+export interface MarketFee {
+  readonly treasuryAccountId: string;
+  /** Hundredths of a percent of the price. */
+  readonly basisPoints: number;
+}
+
 /** Holds the money of open buy offers. */
 export const marketEscrowId = "market-escrow";
 
@@ -350,6 +357,9 @@ export class MarketService {
     readonly offerId: string;
     readonly buyerInventoryId: string;
     readonly quantity: number;
+    /** Price the buyer saw. The purchase fails if the seller has changed it since. */
+    readonly expectedUnitPrice?: string | undefined;
+    readonly fee?: MarketFee | undefined;
     readonly actor: MarketActor;
     readonly idempotencyKey: string;
   }): Promise<MarketPurchaseResult> {
@@ -388,6 +398,12 @@ export class MarketService {
       if (offer.owner_type === actor.type && offer.owner_id === actor.id) {
         throw new AppError("You cannot purchase your own offer", 409, "OWN_OFFER");
       }
+      if (
+        input.expectedUnitPrice !== undefined &&
+        input.expectedUnitPrice !== offer.unit_price_minor_units
+      ) {
+        throw new AppError("The price of this offer has changed", 409, "PRICE_CHANGED");
+      }
       if (quantity > offer.remaining_quantity) {
         throw new AppError(
           "Purchase quantity exceeds offer quantity",
@@ -413,6 +429,7 @@ export class MarketService {
         balance_minor_units::text FROM currency_accounts
         WHERE (owner_type = ${actor.type} AND owner_id = ${actor.id} AND currency_code = ${offer.currency_code})
            OR (owner_type = ${offer.owner_type} AND owner_id = ${offer.owner_id} AND currency_code = ${offer.currency_code})
+           OR id = ${input.fee?.treasuryAccountId ?? null}::uuid
         ORDER BY id FOR UPDATE`;
       const buyerAccount = accounts.find(
         (account) => account.owner_type === actor.type && account.owner_id === actor.id,
@@ -459,6 +476,14 @@ export class MarketService {
         (${moneyKey}, ${buyerAccount.id}::uuid, ${offer.currency_code}, 'debit', ${total.toString()}, ${buyerAfter}),
         (${moneyKey}, ${sellerAccount.id}::uuid, ${offer.currency_code}, 'credit', ${total.toString()}, ${sellerAfter})`;
 
+      const fee = await this.chargeFee(
+        tx,
+        input.fee,
+        sellerAccount.id,
+        { type: offer.owner_type, id: offer.owner_id },
+        total,
+        input.idempotencyKey,
+      );
       const remaining = offer.remaining_quantity - quantity;
       await tx`UPDATE market_offers SET remaining_quantity = ${remaining},
         status = ${remaining === 0 ? "closed" : "open"}, revision = revision + 1, updated_at = now()
@@ -486,10 +511,13 @@ export class MarketService {
       const transactionId = randomUUID();
       await tx`INSERT INTO market_transactions
         (id, idempotency_key, offer_id, buyer_type, buyer_id, seller_type, seller_id,
-         item_id, quantity, currency_code, unit_price_minor_units, total_price_minor_units)
+         item_id, quantity, currency_code, unit_price_minor_units, total_price_minor_units,
+         fee_minor_units)
         VALUES (${transactionId}::uuid, ${input.idempotencyKey}, ${offerId}::uuid,
           ${actor.type}, ${actor.id}, ${offer.owner_type}, ${offer.owner_id},
-          ${offer.item_id}, ${quantity}, ${offer.currency_code}, ${unitPrice.toString()}, ${total.toString()})`;
+          ${offer.item_id}, ${quantity}, ${offer.currency_code}, ${unitPrice.toString()}, ${total.toString()},
+          ${fee})`;
+      await this.notifyOwner(tx, offer, "market.sold", quantity, input.idempotencyKey);
       const result: MarketPurchaseResult = {
         transactionId,
         offerId,
@@ -641,6 +669,7 @@ export class MarketService {
     readonly inventoryContainerId: string;
     readonly stackId: string;
     readonly quantity: number;
+    readonly fee?: MarketFee | undefined;
     readonly actor: MarketActor;
     readonly idempotencyKey: string;
   }): Promise<void> {
@@ -700,7 +729,23 @@ export class MarketService {
       await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now()
         WHERE id = ${containerId}::uuid`;
       const total = (BigInt(offer.unit_price_minor_units) * BigInt(quantity)).toString();
+      // All accounts at once and in order, so that parallel deliveries cannot block each other.
+      const accounts = await tx<Array<{ id: string; owner_type: string }>>`
+        SELECT id, owner_type FROM currency_accounts WHERE currency_code = ${offer.currency_code}
+          AND ((owner_type = 'system' AND owner_id = ${marketEscrowId})
+            OR (owner_type = ${actor.type} AND owner_id = ${actor.id})
+            OR id = ${input.fee?.treasuryAccountId ?? null}::uuid)
+        ORDER BY id FOR UPDATE`;
       await this.payFromEscrow(tx, offer, actor, total, idempotencyKey);
+      const seller = accounts.find((account) => account.owner_type === actor.type)!;
+      const fee = await this.chargeFee(
+        tx,
+        input.fee,
+        seller.id,
+        actor,
+        BigInt(total),
+        idempotencyKey,
+      );
       const remaining = offer.remaining_quantity - quantity;
       await tx`UPDATE market_offers SET remaining_quantity = ${remaining},
         status = ${remaining === 0 ? "closed" : "open"}, revision = revision + 1, updated_at = now()
@@ -721,11 +766,13 @@ export class MarketService {
       );
       await tx`INSERT INTO market_transactions
         (id, idempotency_key, offer_id, buyer_type, buyer_id, seller_type, seller_id,
-         item_id, quantity, currency_code, unit_price_minor_units, total_price_minor_units)
+         item_id, quantity, currency_code, unit_price_minor_units, total_price_minor_units,
+         fee_minor_units)
         VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${offerId}::uuid,
           ${offer.owner_type}, ${offer.owner_id}, ${actor.type}, ${actor.id},
           ${offer.item_id}, ${quantity}, ${offer.currency_code},
-          ${offer.unit_price_minor_units}, ${total})`;
+          ${offer.unit_price_minor_units}, ${total}, ${fee})`;
+      await this.notifyOwner(tx, offer, "market.delivered", quantity, idempotencyKey);
       await this.saveOperation(tx, idempotencyKey, { offerId, quantity });
     });
   }
@@ -813,6 +860,88 @@ export class MarketService {
         revision = revision + 1, updated_at = now() WHERE id = ${offerId}::uuid`;
       await this.saveOperation(tx, idempotencyKey, { offerId });
     });
+  }
+
+  async renameShop(shopIdInput: string, nameInput: string, actorInput: MarketActor): Promise<void> {
+    const shopId = uuid(shopIdInput, "shopId");
+    const name = requiredText(nameInput, "shop name", 64);
+    const actor = validateActor(actorInput);
+    try {
+      const updated = await this.sql`UPDATE market_shops SET shop_name = ${name}, updated_at = now()
+        WHERE id = ${shopId}::uuid AND owner_type = ${actor.type} AND owner_id = ${actor.id}
+        RETURNING id`;
+      if (!updated.length) throw new AppError("Shop not found", 404, "SHOP_NOT_FOUND");
+    } catch (error) {
+      if (typeof error === "object" && error && "code" in error && error.code === "23505") {
+        throw new AppError("Shop name already exists at this station", 409, "SHOP_EXISTS");
+      }
+      throw error;
+    }
+  }
+
+  /** Only for sell offers. Buy offers have reserved their total price. */
+  async changePrice(offerIdInput: string, price: string, actorInput: MarketActor): Promise<void> {
+    const offerId = uuid(offerIdInput, "offerId");
+    const unitPrice = minorUnits(price);
+    const actor = validateActor(actorInput);
+    await this.sql.begin(async (tx) => {
+      const [offer] = await tx<Array<{ remaining_quantity: number; status: string }>>`
+        SELECT offer.remaining_quantity, offer.status
+        FROM market_offers offer JOIN market_shops shop ON shop.id = offer.shop_id
+        WHERE offer.id = ${offerId}::uuid AND offer.offer_side = 'sell'
+          AND shop.owner_type = ${actor.type} AND shop.owner_id = ${actor.id}
+        FOR UPDATE OF offer`;
+      if (!offer) throw new AppError("Market offer not found", 404, "OFFER_NOT_FOUND");
+      if (offer.status !== "open") {
+        throw new AppError("Market offer is not available", 409, "OFFER_UNAVAILABLE");
+      }
+      if (BigInt(unitPrice) * BigInt(offer.remaining_quantity) > maxMinorUnits) {
+        throw new AppError("Offer total exceeds supported range", 400, "MONEY_OVERFLOW");
+      }
+      await tx`UPDATE market_offers SET unit_price_minor_units = ${unitPrice},
+        revision = revision + 1, updated_at = now() WHERE id = ${offerId}::uuid`;
+    });
+  }
+
+  /** Returns the amount kept by the station. The caller has locked all accounts. */
+  private async chargeFee(
+    tx: TransactionSql,
+    fee: MarketFee | undefined,
+    sellerAccountId: string,
+    seller: MarketActor,
+    total: bigint,
+    idempotencyKey: string,
+  ): Promise<string> {
+    const amount = fee ? (total * BigInt(fee.basisPoints)) / 10_000n : 0n;
+    if (!fee || amount <= 0n) return "0";
+    await this.money.transferWithin(
+      tx,
+      sellerAccountId,
+      fee.treasuryAccountId,
+      seller,
+      amount.toString(),
+      "market:" + idempotencyKey + ":fee",
+    );
+    return amount.toString();
+  }
+
+  private async notifyOwner(
+    tx: TransactionSql,
+    offer: OfferRow,
+    type: "market.sold" | "market.delivered",
+    quantity: number,
+    key: string,
+  ): Promise<void> {
+    if (offer.owner_type !== "player") return;
+    await tx`INSERT INTO world_events
+      (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+      SELECT 'player', ${offer.owner_id}, ${type}, jsonb_build_object(
+          'stationName', station.name, 'itemName', definition.display_name,
+          'quantity', ${quantity}::integer),
+        ${type + ":" + key}, now()
+      FROM stations station, item_definitions definition
+      WHERE station.id = ${offer.station_id}::uuid AND definition.item_id = ${offer.item_id}
+        AND definition.version = ${offer.definition_version}`;
   }
 
   private async lockBuyOffer(

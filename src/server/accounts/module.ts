@@ -18,6 +18,8 @@ import type { PlayerStorageService } from "../inventory/storage.js";
 import { MiningService } from "../resources/mining.js";
 import type { MoneyService } from "../economy/service.js";
 import type { MarketService } from "../market/service.js";
+import { DirectTradeService } from "../market/direct.js";
+import { StationStorageService } from "../market/stores.js";
 import { TradeService } from "../market/trade.js";
 import { CraftingService } from "../crafting/service.js";
 import { CombatService } from "../combat/service.js";
@@ -77,8 +79,18 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         context.resolve<MoneyService>("money.service"),
         context.resolve<MarketService>("market.service"),
         factions,
+        new StationStorageService(sql, inventory),
+        inventory,
       );
       context.provide("market.trade", trade);
+      const directTrades = new DirectTradeService(
+        sql,
+        travel,
+        inventory,
+        context.resolve<MoneyService>("money.service"),
+        trade,
+      );
+      context.provide("market.direct", directTrades);
       const shipyard = new ShipyardService(
         sql,
         ships,
@@ -171,6 +183,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         travel,
         mining,
         trade,
+        directTrades,
         shipyard,
         crafting,
         missions,
