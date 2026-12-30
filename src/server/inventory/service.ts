@@ -23,6 +23,12 @@ export interface InventoryActor {
   readonly id: string;
 }
 
+/** Whose rights apply. A base owns its storage, but only players and crews act. */
+export interface InventoryParty {
+  readonly type: InventoryOwnerType;
+  readonly id: string;
+}
+
 export interface InventoryContainerView {
   readonly id: string;
   readonly ownerType: InventoryOwnerType;
@@ -227,7 +233,7 @@ export class InventoryService {
   async getWithin(
     tx: TransactionSql,
     containerId: string,
-    actor: InventoryActor,
+    actor: InventoryParty,
   ): Promise<InventoryContainerView> {
     const container = await this.authorize(tx, containerId, actor, "view", false);
     const rows = await tx<
@@ -311,10 +317,18 @@ export class InventoryService {
       readonly operationKey: string;
       readonly eventType: string;
       readonly metadata: Record<string, unknown>;
+      /** The owner of the storage, if it is not the actor. */
+      readonly authorizedAs?: InventoryParty;
     },
   ): Promise<number> {
     const { containerId, actor, itemId, operationKey } = input;
-    const container = await this.authorize(tx, containerId, actor, "deposit", true);
+    const container = await this.authorize(
+      tx,
+      containerId,
+      input.authorizedAs ?? actor,
+      "deposit",
+      true,
+    );
     const [definition] = await tx<
       DefinitionRow[]
     >`SELECT item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3
@@ -383,8 +397,8 @@ export class InventoryService {
       readonly sourceId: string;
       readonly targetId: string;
       readonly actor: InventoryActor;
-      readonly sourceActor: InventoryActor;
-      readonly targetActor: InventoryActor;
+      readonly sourceActor: InventoryParty;
+      readonly targetActor: InventoryParty;
       readonly stackId: string;
       readonly quantity: number;
       readonly idempotencyKey: string;
@@ -718,7 +732,7 @@ export class InventoryService {
   private async authorize(
     tx: TransactionSql,
     id: string,
-    actor: InventoryActor,
+    actor: InventoryParty,
     action: "view" | "deposit" | "withdraw",
     lock: boolean,
   ): Promise<ContainerRow> {

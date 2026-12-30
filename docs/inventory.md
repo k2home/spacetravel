@@ -28,6 +28,7 @@ in [Reisen](travel.md).
 ## Noch nicht enthalten
 
 - Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
-- Stations- und Basislager. Das gemeinsame Lager beschreibt [Crews](crews.md).
+- Lager in NPC-Stationen. Lager in eigenen Basen beschreibt [Planeten und Basen](bases.md), das gemeinsame
+  Lager [Crews](crews.md).
 - Weitere Quellen für Gegenstände neben dem [Rohstoffabbau](mining.md). Neue Spieler starten mit
   leeren Lagern.

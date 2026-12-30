@@ -45,6 +45,9 @@ type WorldNotification = {
       minedUnits: number;
       reason: "cargo_full" | "depleted" | "module_missing";
     }
+  | { type: "claim.completed"; orbit: number }
+  | { type: "claim.failed"; orbit: number }
+  | { type: "construction.finished"; baseName: string; module: "core" | "storage" | "extractor" }
   | { type: "crafting.finished"; shipName: string; itemName: string; quantity: number }
 );
 
@@ -108,6 +111,40 @@ function NotificationText({ notification }: { notification: Notification }) {
         <p>
           {t("Das Schiff wartet auf deine Entscheidung. Die Reise ruht so lange.")} {t("Ziel")}:{" "}
           {notification.systemName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "claim.completed" || notification.type === "claim.failed") {
+    const done = notification.type === "claim.completed";
+    return (
+      <>
+        <strong>
+          {done ? t("Planet beansprucht") : t("Beanspruchung gescheitert")}:{" "}
+          {notification.systemName}, {t("Orbit ")}
+          {notification.orbit}
+        </strong>
+        <p>
+          {done
+            ? t("Der Planet gehört jetzt dir und bietet Platz für Basen.")
+            : t("Dein Schiff ist nicht im System geblieben. Die Gebühr wurde erstattet.")}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "construction.finished") {
+    const modules = {
+      core: t("Basis"),
+      storage: t("Lagermodul"),
+      extractor: t("Förderanlage"),
+    };
+    return (
+      <>
+        <strong>
+          {t("Bau beendet")}: {notification.baseName}
+        </strong>
+        <p>
+          {modules[notification.module]} · {notification.systemName}
         </p>
       </>
     );
@@ -244,7 +281,7 @@ export function NotificationFeed({
       {!compact ? (
         <p className="notification-scope">
           {t(
-            "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe, Nachrichten und Freundschaftsanfragen sowie Entdeckungen in der Galaxie.",
+            "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe, neue Planeten und Bauten, Nachrichten und Freundschaftsanfragen sowie Entdeckungen in der Galaxie.",
           )}
         </p>
       ) : null}

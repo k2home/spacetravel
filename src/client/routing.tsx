@@ -1,6 +1,7 @@
 import { createHashRouter, type RouteObject } from "react-router-dom";
 import { AppShell } from "./shell/AppShell.js";
 import { AccountPage } from "./views/AccountPage.js";
+import { BasesPage } from "./views/BasesPage.js";
 import { CodexPage } from "./views/CodexPage.js";
 import { EventsPage } from "./views/EventsPage.js";
 import { CrewPage } from "./views/CrewPage.js";
@@ -17,7 +18,6 @@ import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { LogbookPage } from "./views/LogbookPage.js";
 import { MarketPage } from "./views/MarketPage.js";
-import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
 import { ShipsPage } from "./views/ShipsPage.js";
 import { SocialPage } from "./views/SocialPage.js";
@@ -45,12 +45,7 @@ export const appRoutes: RouteObject[] = [
       { path: "crew", element: <CrewPage /> },
       {
         path: "stations",
-        element: (
-          <SectionPage
-            title="Stationen und Basen"
-            description="Eigene Standorte und ihre Verwaltung."
-          />
-        ),
+        element: <BasesPage />,
       },
       { path: "account", element: <AccountPage /> },
       { path: "settings", element: <SettingsPage /> },

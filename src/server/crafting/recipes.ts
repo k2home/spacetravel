@@ -109,4 +109,11 @@ export const recipes: readonly Recipe[] = [
     materials: { [plate]: 12, [alloy]: 8, [circuit]: 6 },
     seconds: 1_500,
   },
+  {
+    id: "claim-beacon",
+    itemId: "consumable.claim-beacon",
+    output: 1,
+    materials: { [plate]: 4, [alloy]: 1, [circuit]: 4 },
+    seconds: 600,
+  },
 ];
