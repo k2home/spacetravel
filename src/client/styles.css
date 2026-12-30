@@ -961,3 +961,6 @@ button:disabled {
 .settings-group .secondary-button { justify-self: start; }
 .settings-note { color: var(--muted); font-size: 11px; line-height: 1.6; }
 @media (max-width: 700px) { .topbar-actions { gap: 5px; }.topbar-actions .account-link { padding: 7px 8px; font-size: 10px; } }
+
+.skip-link { position: fixed; z-index: 20; top: 8px; left: 8px; transform: translateY(-160%); padding: 10px 14px; border: 2px solid var(--accent); border-radius: 7px; color: #fff; background: #10243a; font-size: 13px; font-weight: 700; }
+.skip-link:focus { transform: translateY(0); }
