@@ -65,7 +65,9 @@ export function GalaxyPage() {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
-  const lastLoadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
+  const requestedCoordinates = useRef({ x: 0, y: 0, z: 0 });
+  const loadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
+  const hasLoadedSector = useRef(false);
   const sectorRequest = useRef(0);
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
@@ -79,20 +81,30 @@ export function GalaxyPage() {
   const discoveredIds = useMemo(() => discoveries.map((entry) => entry.systemId), [discoveries]);
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
     const requestId = ++sectorRequest.current;
-    lastLoadedCoordinates.current = coords;
+    const sameSector =
+      hasLoadedSector.current &&
+      coords.x === loadedCoordinates.current.x &&
+      coords.y === loadedCoordinates.current.y &&
+      coords.z === loadedCoordinates.current.z;
+    requestedCoordinates.current = coords;
     setLoading(true);
     setError("");
     setRetryableError(false);
-    setSelectedId(null);
-    setDiscovery(null);
-    setDiscoveries([]);
-    setPan({ x: 0, y: 0 });
+    if (!sameSector) {
+      setSelectedId(null);
+      setDiscovery(null);
+      setDiscoveries([]);
+      setSector(null);
+      setPan({ x: 0, y: 0 });
+    }
     try {
       const result = await apiRequest<{ sector: Sector }>(
         "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
       );
       if (requestId !== sectorRequest.current) return;
       setSector(result.sector);
+      loadedCoordinates.current = coords;
+      hasLoadedSector.current = true;
       try {
         const ids = result.sector.systems.map((system) => system.id).join(",");
         const bulk = await apiRequest<{ discoveries: Discovery[] }>(
@@ -100,11 +112,11 @@ export function GalaxyPage() {
         );
         if (requestId === sectorRequest.current) setDiscoveries(bulk.discoveries);
       } catch {
-        if (requestId === sectorRequest.current) setDiscoveries([]);
+        if (requestId === sectorRequest.current && !sameSector) setDiscoveries([]);
       }
     } catch (cause) {
       if (requestId !== sectorRequest.current) return;
-      setSector(null);
+      if (!sameSector) setSector(null);
       setRetryableError(cause instanceof Error && isRetryableApiError(cause));
       setError(
         cause instanceof ApiError && cause.status === 404
@@ -122,7 +134,7 @@ export function GalaxyPage() {
   }, [loadSector]);
   useEffect(() => {
     const unsubscribeFromResume = subscribeToResumeEvents(() => {
-      void loadSector(lastLoadedCoordinates.current);
+      void loadSector(requestedCoordinates.current);
     });
     return () => {
       sectorRequest.current++;
@@ -293,7 +305,7 @@ export function GalaxyPage() {
             <button
               type="button"
               className="secondary-button"
-              onClick={() => void loadSector(lastLoadedCoordinates.current)}
+              onClick={() => void loadSector(requestedCoordinates.current)}
             >
               {t("Erneut versuchen")}
             </button>
