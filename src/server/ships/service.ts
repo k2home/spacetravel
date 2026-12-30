@@ -265,9 +265,14 @@ export class PersonalShipService {
     if (ships.length === 0 && isShip(legacy)) ships.push(normalizeShip(legacy));
     if (ships.length === 0) ships.push(createShip(playerId, 0, "scout", "Pioneer"));
     const validShipIds = new Set(ships.map((ship) => ship.id));
+    const assignedShipIds = new Set<string>();
     const fleets = Array.isArray(current?.state.fleets)
       ? current!.state.fleets.filter(isFleet).map((fleet) => {
-          const shipIds = fleet.shipIds.filter((id) => validShipIds.has(id));
+          const shipIds = fleet.shipIds.filter((id) => {
+            if (!validShipIds.has(id) || assignedShipIds.has(id)) return false;
+            assignedShipIds.add(id);
+            return true;
+          });
           const leaderShipId =
             shipIds
               .map((id) => ships.find((ship) => ship.id === id))
