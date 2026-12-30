@@ -22,9 +22,7 @@ describe("client API transport", () => {
     const init = fetcher.mock.calls[0]?.[1];
     expect(init?.credentials).toBe("same-origin");
     expect(init?.cache).toBe("no-store");
-    expect(new Headers(init?.headers).get("X-CSRF-Token")).toBe(
-      "csrf-memory-token",
-    );
+    expect(new Headers(init?.headers).get("X-CSRF-Token")).toBe("csrf-memory-token");
     expect(init?.body).toBe(JSON.stringify({ playerName: "Pilot" }));
   });
 
@@ -56,16 +54,12 @@ describe("client API transport", () => {
 
   it("does not convert an intentional abort into a network failure", async () => {
     const controller = new AbortController();
-    const fetcher = vi.fn<typeof fetch>().mockRejectedValue(
-      new DOMException("The operation was aborted.", "AbortError"),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockRejectedValue(new DOMException("The operation was aborted.", "AbortError"));
     controller.abort();
     await expect(
-      apiRequest(
-        "/api/world/events/recent?limit=30",
-        { signal: controller.signal },
-        fetcher,
-      ),
+      apiRequest("/api/world/events/recent?limit=30", { signal: controller.signal }, fetcher),
     ).rejects.toMatchObject({ name: "AbortError" });
   });
 });

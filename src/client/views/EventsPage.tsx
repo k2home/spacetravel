@@ -55,19 +55,13 @@ export function EventsPage() {
       {error ? (
         <div className="events-state events-error" role="alert">
           <p>{error.message}</p>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => void reload()}
-          >
+          <button type="button" className="secondary-button" onClick={() => void reload()}>
             {t("Erneut versuchen")}
           </button>
         </div>
       ) : null}
       {!loading && !error && events.length === 0 ? (
-        <div className="events-state">
-          {t("Noch keine Entdeckungsereignisse vorhanden.")}
-        </div>
+        <div className="events-state">{t("Noch keine Entdeckungsereignisse vorhanden.")}</div>
       ) : null}
       {loading && events.length > 0 ? (
         <p className="resource-refreshing" role="status">
@@ -95,8 +89,7 @@ export function EventsPage() {
               </h2>
               <p>
                 {t("Sektor ")}
-                {event.sector.x} / {event.sector.y} / {event.sector.z} · {t("Entdecker")}:
-                {" "}
+                {event.sector.x} / {event.sector.y} / {event.sector.z} · {t("Entdecker")}:{" "}
                 {event.discovererName ?? t("Unbekannt")}
               </p>
               <Link className="text-link" to="/galaxy">

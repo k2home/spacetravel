@@ -76,11 +76,7 @@ function validateShip(ship: NavigationShipProfile): void {
   assertFinitePositive(ship.baseSpeed, "Base speed");
   assertFinitePositive(ship.fuelPerDistance, "Fuel rate");
   assertFinitePositive(ship.fuelEfficiency, "Fuel efficiency");
-  if (
-    !Number.isFinite(ship.maxSpeedFactor) ||
-    ship.maxSpeedFactor < 1 ||
-    ship.maxSpeedFactor > 2
-  ) {
+  if (!Number.isFinite(ship.maxSpeedFactor) || ship.maxSpeedFactor < 1 || ship.maxSpeedFactor > 2) {
     throw new Error("Maximum speed factor must be between 1 and 2");
   }
   if (!Number.isFinite(ship.engineDamage) || ship.engineDamage < 0 || ship.engineDamage > 1) {
@@ -112,11 +108,7 @@ function validateGraph(graph: NavigationGraph): Map<string, NavigationNode> {
     }
     assertFinitePositive(edge.distance, "Edge distance");
     assertFinitePositive(edge.fuelMultiplier, "Edge fuel multiplier");
-    if (
-      !Number.isFinite(edge.hazard) ||
-      edge.hazard < 0 ||
-      edge.hazard > 1
-    ) {
+    if (!Number.isFinite(edge.hazard) || edge.hazard < 0 || edge.hazard > 1) {
       throw new Error("Edge hazard must be between 0 and 1");
     }
   }
@@ -224,10 +216,7 @@ function shortestLeg(
   throw new Error("No reachable route between " + start + " and " + destination);
 }
 
-export function planRoute(
-  graph: NavigationGraph,
-  request: RouteRequest,
-): RoutePreview {
+export function planRoute(graph: NavigationGraph, request: RouteRequest): RoutePreview {
   const nodes = validateGraph(graph);
   validateShip(request.ship);
   if (!nodes.has(request.startNodeId) || !nodes.has(request.destinationNodeId)) {

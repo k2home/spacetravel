@@ -124,10 +124,7 @@ export class NavigationService {
     });
     let previous: PersistedTravel | null;
     try {
-      previous = await this.store.findByIdempotencyKey(
-        input.idempotencyKey,
-        requestFingerprint,
-      );
+      previous = await this.store.findByIdempotencyKey(input.idempotencyKey, requestFingerprint);
     } catch (cause) {
       if (cause instanceof AppError) throw cause;
       throw new AppError(

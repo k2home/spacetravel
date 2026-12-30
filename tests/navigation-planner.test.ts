@@ -84,11 +84,7 @@ describe("server-authoritative navigation planner", () => {
       destinationNodeId: "D",
       ship,
     });
-    expect(routes.map((route) => route.priority)).toEqual([
-      "fastest",
-      "fuel-efficient",
-      "safest",
-    ]);
+    expect(routes.map((route) => route.priority)).toEqual(["fastest", "fuel-efficient", "safest"]);
     expect(routes[0]?.durationSeconds).toBeLessThan(routes[2]!.durationSeconds);
     expect(routes[2]?.riskExposure).toBeLessThan(routes[0]!.riskExposure);
     expect(routes[1]?.fuelRequired).toBeLessThan(routes[0]!.fuelRequired);
@@ -199,9 +195,7 @@ describe("server-authoritative navigation planner", () => {
       planRoute(
         {
           ...graph,
-          edges: [
-            { from: "A", to: "D", distance: 1, fuelMultiplier: 1, hazard: 2 },
-          ],
+          edges: [{ from: "A", to: "D", distance: 1, fuelMultiplier: 1, hazard: 2 }],
         },
         { startNodeId: "A", destinationNodeId: "D", priority: "fastest", ship },
       ),

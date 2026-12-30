@@ -5,15 +5,7 @@ import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 type SurfaceTerrain =
-  | "rock"
-  | "dust"
-  | "crater"
-  | "ice"
-  | "snow"
-  | "water"
-  | "sand"
-  | "vegetation"
-  | "cloud";
+  "rock" | "dust" | "crater" | "ice" | "snow" | "water" | "sand" | "vegetation" | "cloud";
 
 const terrainLabels: Record<SurfaceTerrain, string> = {
   rock: "Fels",
@@ -53,16 +45,18 @@ export function PlanetSurfacePage() {
       ? "/api/world/planets/surface?" +
         new URLSearchParams({ systemId, planetId, x, y, z }).toString()
       : null;
-  const { data, loading, error: resourceError, reload } =
-    useApiResource<{ surface: PlanetSurfaceData }>(requestPath);
+  const {
+    data,
+    loading,
+    error: resourceError,
+    reload,
+  } = useApiResource<{ surface: PlanetSurfaceData }>(requestPath);
   const surface = data?.surface ?? null;
-  const error =
-    resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
+  const error = resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
   useEffect(() => {
     setSelectedZoneId(surface?.landingZones[0]?.id ?? null);
   }, [surface]);
-  const selectedZone =
-    surface?.landingZones.find((zone) => zone.id === selectedZoneId) ?? null;
+  const selectedZone = surface?.landingZones.find((zone) => zone.id === selectedZoneId) ?? null;
 
   return (
     <section className="planet-surface-page">
@@ -75,11 +69,7 @@ export function PlanetSurfacePage() {
       {error ? (
         <div className="surface-state surface-error" role="alert">
           <p>{error}</p>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => void reload()}
-          >
+          <button type="button" className="secondary-button" onClick={() => void reload()}>
             {t("Erneut versuchen")}
           </button>
         </div>
@@ -90,15 +80,12 @@ export function PlanetSurfacePage() {
             <div>
               <h1>{t("Planetenoberfläche")}</h1>
               <p>
-                {t(surface.planetType)} · {surface.width} × {surface.height}{" "}
-                {t("Geländefelder")} · {t("Generator v")}
+                {t(surface.planetType)} · {surface.width} × {surface.height} {t("Geländefelder")} ·{" "}
+                {t("Generator v")}
                 {surface.generatorVersion}
               </p>
             </div>
-            <Link
-              className="text-link"
-              to={`/system?x=${x}&y=${y}&z=${z}&systemId=${systemId}`}
-            >
+            <Link className="text-link" to={`/system?x=${x}&y=${y}&z=${z}&systemId=${systemId}`}>
               {t("Zur Systemansicht")}
             </Link>
           </header>
@@ -124,9 +111,7 @@ export function PlanetSurfacePage() {
                 {surface.landingZones.map((zone, index) => (
                   <button
                     type="button"
-                    className={
-                      selectedZoneId === zone.id ? "surface-site active" : "surface-site"
-                    }
+                    className={selectedZoneId === zone.id ? "surface-site active" : "surface-site"}
                     key={zone.id}
                     aria-pressed={selectedZoneId === zone.id}
                     onClick={() => setSelectedZoneId(zone.id)}

@@ -25,14 +25,16 @@ export function SystemPage() {
   const z = searchParams.get("z") ?? "";
   const requestPath =
     systemId && x && y && z
-      ? "/api/world/systems/detail?" +
-        new URLSearchParams({ systemId, x, y, z }).toString()
+      ? "/api/world/systems/detail?" + new URLSearchParams({ systemId, x, y, z }).toString()
       : null;
-  const { data, loading, error: resourceError, reload } =
-    useApiResource<{ system: SystemDetails }>(requestPath);
+  const {
+    data,
+    loading,
+    error: resourceError,
+    reload,
+  } = useApiResource<{ system: SystemDetails }>(requestPath);
   const system = data?.system ?? null;
-  const error =
-    resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
+  const error = resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
   const [tab, setTab] = useState<SystemTab>("overview");
 
   return (
@@ -46,11 +48,7 @@ export function SystemPage() {
       {error ? (
         <div className="system-state system-error" role="alert">
           <p>{error}</p>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => void reload()}
-          >
+          <button type="button" className="secondary-button" onClick={() => void reload()}>
             {t("Erneut versuchen")}
           </button>
         </div>
@@ -111,8 +109,7 @@ export function SystemPage() {
                   {t("System-ID")}: <span className="system-id">{system.id}</span>
                 </p>
                 <p>
-                  {t("Lokale Koordinaten")}: {system.localX}, {system.localY},{" "}
-                  {system.localZ}
+                  {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
                 </p>
                 <p>
                   {system.planets.length} {t("Planeten")}
@@ -126,9 +123,7 @@ export function SystemPage() {
           {tab === "planets" ? (
             <div className="system-detail-list">
               {system.planets.length === 0 ? (
-                <p className="system-state">
-                  {t("Keine Planeten in diesem System generiert.")}
-                </p>
+                <p className="system-state">{t("Keine Planeten in diesem System generiert.")}</p>
               ) : (
                 system.planets.map((planet) => (
                   <article className="system-info-card" key={planet.id}>

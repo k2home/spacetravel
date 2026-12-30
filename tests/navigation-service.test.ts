@@ -7,10 +7,7 @@ import {
   type PersistedTravel,
   type TravelStore,
 } from "../src/server/navigation/service.js";
-import type {
-  NavigationGraph,
-  NavigationShipProfile,
-} from "../src/server/navigation/planner.js";
+import type { NavigationGraph, NavigationShipProfile } from "../src/server/navigation/planner.js";
 
 const ship: NavigationShipProfile = {
   baseSpeed: 10,
@@ -62,10 +59,7 @@ class FakeContexts implements NavigationContextProvider {
 
 class FakeStore implements TravelStore {
   active: PersistedTravel | null = null;
-  private readonly keys = new Map<
-    string,
-    { fingerprint: string; trip: PersistedTravel }
-  >();
+  private readonly keys = new Map<string, { fingerprint: string; trip: PersistedTravel }>();
   async findByIdempotencyKey(
     idempotencyKey: string,
     requestFingerprint: string,
@@ -175,9 +169,9 @@ describe("server-authoritative navigation service", () => {
       idempotencyKey: "journey-key-0001",
     };
     await service.start(input);
-    await expect(
-      service.start({ ...input, destinationNodeId: "A" }),
-    ).rejects.toMatchObject({ code: "IDEMPOTENCY_CONFLICT" });
+    await expect(service.start({ ...input, destinationNodeId: "A" })).rejects.toMatchObject({
+      code: "IDEMPOTENCY_CONFLICT",
+    });
   });
 
   it("replays a committed request even when the world revision has since changed", async () => {
@@ -214,9 +208,9 @@ describe("server-authoritative navigation service", () => {
     await expect(
       service.start({ ...input, idempotencyKey: "journey-key-0002" }),
     ).rejects.toMatchObject({ code: "TRAVEL_ALREADY_ACTIVE" });
-    await expect(
-      service.start({ ...input, idempotencyKey: "short" }),
-    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(service.start({ ...input, idempotencyKey: "short" })).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+    });
   });
 
   it("does not start a journey when idempotency lookup is unavailable", async () => {
