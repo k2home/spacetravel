@@ -62,9 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setError(null);
       } else {
         setStatus("error");
-        setError(
-          t("Sitzungsstatus konnte nicht geladen werden."),
-        );
+        setError(t("Sitzungsstatus konnte nicht geladen werden."));
       }
     }
   }, [t]);

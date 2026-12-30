@@ -302,7 +302,8 @@ const englishOverrides: Record<string, string> = {
   NAVIGATION: "NAVIGATION",
   "Zum Inhalt springen": "Skip to content",
   "Sitzungsstatus konnte nicht geladen werden.": "Could not load session status.",
-  "Bitte erneut anmelden, um die Sitzung sicher zu beenden.": "Sign in again to end the session securely.",
+  "Bitte erneut anmelden, um die Sitzung sicher zu beenden.":
+    "Sign in again to end the session securely.",
   "EXPLORATION NETWORK": "EXPLORATION NETWORK",
 
   EINFÜHRUNG: "INTRODUCTION",
