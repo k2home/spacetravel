@@ -43,6 +43,10 @@ const starColors: Record<string, string> = {
   giant: "#ffad72",
   neutron: "#b8a4ff",
 };
+function readCoordinate(params: URLSearchParams, key: string): number {
+  const value = Number(params.get(key));
+  return Number.isSafeInteger(value) && Math.abs(value) <= 1_000_000 ? value : 0;
+}
 const regionNames: Record<string, string> = {
   core: "Galaktischer Kern",
   "spiral-arm": "Spiralarm",
@@ -52,19 +56,15 @@ const regionNames: Record<string, string> = {
 export function GalaxyPage() {
   const { account, csrfToken } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCoordinate = (key: string) => {
-    const value = Number(searchParams.get(key));
-    return Number.isSafeInteger(value) && Math.abs(value) <= 1_000_000 ? value : 0;
-  };
   const initialZoom = Number(searchParams.get("zoom"));
   const initialPan = { x: Number(searchParams.get("panX")), y: Number(searchParams.get("panY")) };
   const validPan = Object.values(initialPan).every((value) => Number.isFinite(value) && Math.abs(value) <= 100_000);
   const t = useTranslation();
   const { language } = usePreferences();
   const [sector, setSector] = useState<Sector | null>(null);
-  const [x, setX] = useState(() => String(initialCoordinate("x")));
-  const [y, setY] = useState(() => String(initialCoordinate("y")));
-  const [z, setZ] = useState(() => String(initialCoordinate("z")));
+  const [x, setX] = useState(() => String(readCoordinate(searchParams, "x")));
+  const [y, setY] = useState(() => String(readCoordinate(searchParams, "y")));
+  const [z, setZ] = useState(() => String(readCoordinate(searchParams, "z")));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryableError, setRetryableError] = useState(false);
