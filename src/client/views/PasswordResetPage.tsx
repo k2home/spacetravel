@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 export function PasswordResetPage() {
+  const t = useTranslation();
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const [password, setPassword] = useState("");
@@ -23,11 +25,11 @@ export function PasswordResetPage() {
   }
   return (
     <section className="section-placeholder auth-panel">
-      <div className="eyebrow">KONTO-WIEDERHERSTELLUNG</div>
-      <h1>Neues Passwort festlegen</h1>
+      <div className="eyebrow">{t("KONTO-WIEDERHERSTELLUNG")}</div>
+      <h1>{t("Neues Passwort festlegen")}</h1>
       {!token ? (
         <p className="form-error" role="alert">
-          Der Reset-Link enthält keinen Token oder ist unvollständig.
+          {t("Der Reset-Link enthält keinen Token oder ist unvollständig.")}
         </p>
       ) : done ? (
         <p role="status">
@@ -36,7 +38,7 @@ export function PasswordResetPage() {
         </p>
       ) : (
         <form className="auth-form" onSubmit={submit}>
-          <label htmlFor="reset-password">Neues Passwort (12–128 Zeichen)</label>
+          <label htmlFor="reset-password">{t("Neues Passwort (12–128 Zeichen)")}</label>
           <input
             id="reset-password"
             type="password"
@@ -53,13 +55,13 @@ export function PasswordResetPage() {
             </p>
           )}
           <button className="primary-button" disabled={busy}>
-            {busy ? "Wird gespeichert …" : "Passwort ändern"}
+            {busy ? t("Wird gespeichert …") : t("Passwort ändern")}
           </button>
         </form>
       )}
       <p>
         <Link className="text-link" to="/login">
-          Zur Anmeldung
+          {t("Zur Anmeldung")}
         </Link>
       </p>
     </section>
