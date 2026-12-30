@@ -25,6 +25,7 @@ export function AppShell() {
           : t("shell.signedOut");
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">{t("Zum Inhalt springen")}</a>
       <aside className="sidebar" aria-label={t("Hauptnavigation")}>
         <NavLink className="brand" to="/" end>
           <span className="brand-mark" aria-hidden="true">
