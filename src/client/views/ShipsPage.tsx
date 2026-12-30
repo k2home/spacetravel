@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { apiRequest } from "../api/http.js";
+import { MiningPanel } from "./MiningPanel.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import {
@@ -77,7 +78,7 @@ export function ShipsPage() {
   const modules = data?.modules ?? [];
   const [section, setSection] = useState<"ships" | "fleets">("ships");
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
-  const [detailTab, setDetailTab] = useState<"status" | "equipment" | "cargo">("status");
+  const [detailTab, setDetailTab] = useState<"status" | "equipment" | "cargo" | "mining">("status");
   const [shipName, setShipName] = useState("");
   const [fleetName, setFleetName] = useState("");
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
@@ -403,6 +404,15 @@ export function ShipsPage() {
               >
                 {t("Ladung")}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={detailTab === "mining"}
+                className={detailTab === "mining" ? "active" : ""}
+                onClick={() => setDetailTab("mining")}
+              >
+                {t("Abbau")}
+              </button>
             </div>
             {detailTab === "status" ? (
               <>
@@ -562,7 +572,7 @@ export function ShipsPage() {
                     </p>
                     <p>
                       {t(
-                        "Moduländerungen sind bis zur Anbindung von Inventar und Wirtschaft deaktiviert.",
+                        "Bis zur Anbindung der Wirtschaft lässt sich nur kostenlose Grundausstattung einbauen.",
                       )}
                     </p>
                     <p>
@@ -582,7 +592,22 @@ export function ShipsPage() {
                         </div>
                       ))}
                     </div>
-                    <button type="button" disabled>
+                    <button
+                      type="button"
+                      disabled={
+                        !csrfToken ||
+                        saving ||
+                        selectedModule.cost > 0 ||
+                        replacedModule?.id === selectedModule.id ||
+                        !selectedModule.compatibleClasses.includes(selectedShip.class)
+                      }
+                      onClick={() =>
+                        void perform("/api/ships/modules", "PUT", {
+                          shipId: selectedShip.id,
+                          moduleId: selectedModule.id,
+                        })
+                      }
+                    >
                       {saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}
                     </button>
                     <button
@@ -595,6 +620,9 @@ export function ShipsPage() {
                   </div>
                 ) : null}
               </div>
+            ) : null}
+            {detailTab === "mining" ? (
+              <MiningPanel key={selectedShip.id} shipId={selectedShip.id} onChanged={reload} />
             ) : null}
             {detailTab === "cargo" ? (
               <div className="ship-cargo-panel">

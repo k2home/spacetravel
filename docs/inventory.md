@@ -29,4 +29,5 @@ in [Reisen](travel.md).
 
 - Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
 - Stations-, Basis- und Crew-Lager.
-- Quellen für Gegenstände, etwa Abbau oder Markt. Neue Spieler starten mit leeren Lagern.
+- Weitere Quellen für Gegenstände neben dem [Rohstoffabbau](mining.md). Neue Spieler starten mit
+  leeren Lagern.
