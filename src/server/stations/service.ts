@@ -93,6 +93,9 @@ export class StationService {
 
   async get(idInput: string): Promise<StationView> {
     const id = requiredText(idInput, "stationId", 64);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      throw new AppError("Invalid stationId", 400, "VALIDATION_FAILED");
+    }
     const [row] = await this.sql<StationRow[]>`
       SELECT id, system_id, name, station_type, operator_type, operator_id, status, created_at
       FROM stations WHERE id = ${id}::uuid
@@ -126,7 +129,7 @@ export class StationService {
       operatorId: row.operator_id,
       status: row.status,
       services: services.map((service) => service.service_type),
-      createdAt: new Date(row.created_at).toISOString(),
+      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
     };
   }
 }
