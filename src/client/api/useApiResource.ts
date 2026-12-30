@@ -39,7 +39,9 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
     setLoading(true);
     setError(null);
     try {
-      const result = await apiRequest<T>(requestPath, { signal: controller.signal });
+      const result = await apiRequest<T>(requestPath, {
+        signal: controller.signal,
+      });
       if (generation.current === requestGeneration && !controller.signal.aborted) {
         setData(result);
       }

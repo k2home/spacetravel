@@ -11,7 +11,11 @@ describe("client API transport", () => {
     );
     const result = await apiRequest<{ ok: boolean }>(
       "/api/account/profile",
-      { method: "PATCH", body: { playerName: "Pilot" }, csrfToken: "csrf-memory-token" },
+      {
+        method: "PATCH",
+        body: { playerName: "Pilot" },
+        csrfToken: "csrf-memory-token",
+      },
       fetcher,
     );
     expect(result.ok).toBe(true);

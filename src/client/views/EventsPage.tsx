@@ -55,7 +55,11 @@ export function EventsPage() {
       {error ? (
         <div className="events-state events-error" role="alert">
           <p>{error.message}</p>
-          <button type="button" className="secondary-button" onClick={() => void reload()}>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void reload()}
+          >
             {t("Erneut versuchen")}
           </button>
         </div>
@@ -64,7 +68,9 @@ export function EventsPage() {
         <div className="events-state">{t("Noch keine Entdeckungsereignisse vorhanden.")}</div>
       ) : null}
       {loading && events.length > 0 ? (
-        <p className="resource-refreshing" role="status">{t("Aktualisierung läuft …")}</p>
+        <p className="resource-refreshing" role="status">
+          {t("Aktualisierung läuft …")}
+        </p>
       ) : null}
       <div className="events-list">
         {events.map((event) => (

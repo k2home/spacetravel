@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApiResource } from "../api/useApiResource.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+
 type SystemDetails = {
   id: string;
   name: string;
@@ -12,7 +13,9 @@ type SystemDetails = {
   planets: Array<{ id: string; type: string; orbitalIndex: number }>;
   locations: Array<{ id: string; type: string }>;
 };
+
 type SystemTab = "overview" | "planets" | "locations";
+
 export function SystemPage() {
   const t = useTranslation();
   const [searchParams] = useSearchParams();
@@ -27,7 +30,8 @@ export function SystemPage() {
   const { data, loading, error: resourceError, reload } =
     useApiResource<{ system: SystemDetails }>(requestPath);
   const system = data?.system ?? null;
-  const error = resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
+  const error =
+    resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
   const [tab, setTab] = useState<SystemTab>("overview");
 
   return (
@@ -41,7 +45,11 @@ export function SystemPage() {
       {error ? (
         <div className="system-state system-error" role="alert">
           <p>{error}</p>
-          <button type="button" className="secondary-button" onClick={() => void reload()}>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void reload()}
+          >
             {t("Erneut versuchen")}
           </button>
         </div>
