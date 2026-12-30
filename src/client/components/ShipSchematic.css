@@ -51,7 +51,9 @@
 }
 .ship-design-label {
   fill: #a9bfd5;
-  font: 10px ui-monospace, monospace;
+  font:
+    10px ui-monospace,
+    monospace;
   letter-spacing: 2px;
   text-transform: uppercase;
 }

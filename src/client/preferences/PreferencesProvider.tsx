@@ -498,16 +498,21 @@ const englishOverrides: Record<string, string> = {
   FLOTTENKOMMANDO: "FLEET COMMAND",
   "2D-SCHIFFSDARSTELLUNG": "2D SHIP VISUALIZATION",
   "Top-Down-Schemata": "Top-down schematics",
-  "Die folgenden Vektorgrafiken sind Designreferenzen für die spätere Schiffsverwaltung. Sie stellen keine vorhandenen Spielerschiffe dar.": "The following vector graphics are design references for the future ship management view. They do not represent existing player ships.",
+  "Die folgenden Vektorgrafiken sind Designreferenzen für die spätere Schiffsverwaltung. Sie stellen keine vorhandenen Spielerschiffe dar.":
+    "The following vector graphics are design references for the future ship management view. They do not represent existing player ships.",
   "SCHEMATISCHE REFERENZ": "SCHEMATIC REFERENCE",
   Aufklärer: "Scout",
   Kurier: "Courier",
   Fregatte: "Frigate",
-  "Kompakte Silhouette für Erkundungs- und Aufklärungsaufgaben.": "Compact silhouette for exploration and reconnaissance missions.",
-  "Ausgewogene Silhouette für Transport und Versorgung.": "Balanced silhouette for transport and supply.",
-  "Verstärkte Silhouette für Begleitschutz und längere Einsätze.": "Reinforced silhouette for escort and extended operations.",
+  "Kompakte Silhouette für Erkundungs- und Aufklärungsaufgaben.":
+    "Compact silhouette for exploration and reconnaissance missions.",
+  "Ausgewogene Silhouette für Transport und Versorgung.":
+    "Balanced silhouette for transport and supply.",
+  "Verstärkte Silhouette für Begleitschutz und längere Einsätze.":
+    "Reinforced silhouette for escort and extended operations.",
   "Schematische Draufsicht: ": "Schematic top-down view: ",
-  "Schiffsdaten, Besitz, Ressourcen, Schäden und Flottenaktionen werden erst angezeigt, wenn die autoritativen Schiffs- und Persistenzdienste angebunden sind.": "Ship data, ownership, resources, damage and fleet actions will appear once the authoritative ship and persistence services are connected.",
+  "Schiffsdaten, Besitz, Ressourcen, Schäden und Flottenaktionen werden erst angezeigt, wenn die autoritativen Schiffs- und Persistenzdienste angebunden sind.":
+    "Ship data, ownership, resources, damage and fleet actions will appear once the authoritative ship and persistence services are connected.",
   "Inventar und Lager": "Inventory and storage",
   "Handel und Märkte": "Trade and markets",
   "Missionen und Ereignisse": "Missions and events",
