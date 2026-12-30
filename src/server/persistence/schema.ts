@@ -191,6 +191,70 @@ export const systemDiscoveries = pgTable(
     }),
   ],
 );
+
+export const itemDefinitions = pgTable(
+  "item_definitions",
+  {
+    itemId: text("item_id").notNull(),
+    version: integer("version").notNull(),
+    displayName: text("display_name").notNull(),
+    category: text("category").notNull(),
+    stackLimit: integer("stack_limit").notNull(),
+    unitWeightGrams: bigint("unit_weight_grams", { mode: "number" }).notNull(),
+    unitVolumeCm3: bigint("unit_volume_cm3", { mode: "number" }).notNull(),
+    attributes: jsonb("attributes").$type<Record<string, unknown>>().notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.itemId, table.version] })],
+);
+
+export const inventoryContainers = pgTable("inventory_containers", {
+  id: uuid("id").primaryKey(),
+  ownerType: text("owner_type").notNull(),
+  ownerId: text("owner_id").notNull(),
+  capacityWeightGrams: bigint("capacity_weight_grams", { mode: "number" }).notNull(),
+  capacityVolumeCm3: bigint("capacity_volume_cm3", { mode: "number" }).notNull(),
+  revision: bigint("revision", { mode: "number" }).notNull().default(1),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const inventoryAccess = pgTable(
+  "inventory_access",
+  {
+    containerId: uuid("container_id").notNull().references(() => inventoryContainers.id, { onDelete: "cascade" }),
+    principalType: text("principal_type").notNull(),
+    principalId: text("principal_id").notNull(),
+    canView: boolean("can_view").notNull().default(true),
+    canDeposit: boolean("can_deposit").notNull().default(false),
+    canWithdraw: boolean("can_withdraw").notNull().default(false),
+    grantedBy: text("granted_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.containerId, table.principalType, table.principalId] })],
+);
+
+export const inventoryStacks = pgTable(
+  "inventory_stacks",
+  {
+    id: uuid("id").primaryKey(),
+    containerId: uuid("container_id").notNull().references(() => inventoryContainers.id, { onDelete: "restrict" }),
+    itemId: text("item_id").notNull(),
+    definitionVersion: integer("definition_version").notNull(),
+    quantity: integer("quantity").notNull(),
+    attributes: jsonb("attributes").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.itemId, table.definitionVersion],
+      foreignColumns: [itemDefinitions.itemId, itemDefinitions.version],
+    }),
+  ],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -206,4 +270,8 @@ export const schema = {
   accountSessions,
   passwordResetTokens,
   accountRecoveryCodes,
+  itemDefinitions,
+  inventoryContainers,
+  inventoryAccess,
+  inventoryStacks,
 };
