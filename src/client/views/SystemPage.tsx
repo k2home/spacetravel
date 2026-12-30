@@ -11,8 +11,8 @@ type SystemDetails = {
   localX: number;
   localY: number;
   localZ: number;
-  star: { type: string; luminosity: number };
-  planets: Array<{ id: string; type: string; orbitalIndex: number }>;
+  star: { type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron"; luminosity: number };
+  planets: Array<{ id: string; type: "rocky" | "gas-giant" | "ice" | "ocean"; orbitalIndex: number }>;
   locations: Array<{ id: string; type: string }>;
 };
 
