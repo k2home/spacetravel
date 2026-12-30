@@ -1925,3 +1925,10 @@ button:disabled {
     justify-content: flex-start;
   }
 }
+
+.notification-scope {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
