@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
+import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { PixiStarField } from "../components/PixiStarField.js";
@@ -117,21 +118,12 @@ export function GalaxyPage() {
     void loadSector({ x: 0, y: 0, z: 0 });
   }, [loadSector]);
   useEffect(() => {
-    const refreshWhenOnline = () => {
-      if (document.visibilityState === "visible") {
-        void loadSector(lastLoadedCoordinates.current);
-      }
-    };
-    window.addEventListener("online", refreshWhenOnline);
-    window.addEventListener("focus", refreshWhenOnline);
-    window.addEventListener("pageshow", refreshWhenOnline);
-    document.addEventListener("visibilitychange", refreshWhenOnline);
+    const unsubscribeFromResume = subscribeToResumeEvents(() =>
+      void loadSector(lastLoadedCoordinates.current),
+    );
     return () => {
       sectorRequest.current++;
-      window.removeEventListener("online", refreshWhenOnline);
-      window.removeEventListener("focus", refreshWhenOnline);
-      window.removeEventListener("pageshow", refreshWhenOnline);
-      document.removeEventListener("visibilitychange", refreshWhenOnline);
+      unsubscribeFromResume();
     };
   }, [loadSector]);
   async function submitSector(event: FormEvent) {
