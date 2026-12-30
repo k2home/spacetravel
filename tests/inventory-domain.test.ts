@@ -26,28 +26,53 @@ integration("inventory domain", () => {
     const service = new InventoryService(raw);
     const itemId = "test.ore." + randomUUID().replaceAll("-", "");
     await service.defineItem({
-      id: itemId, version: 1, name: "Test ore", category: "resource",
-      stackLimit: 10, unitWeightGrams: 250, unitVolumeCm3: 100,
+      id: itemId,
+      version: 1,
+      name: "Test ore",
+      category: "resource",
+      stackLimit: 10,
+      unitWeightGrams: 250,
+      unitVolumeCm3: 100,
     });
-    await expect(service.defineItem({
-      id: itemId, version: 1, name: "Changed ore", category: "resource",
-      stackLimit: 10, unitWeightGrams: 250, unitVolumeCm3: 100,
-    })).rejects.toMatchObject({ code: "ITEM_VERSION_EXISTS" });
+    await expect(
+      service.defineItem({
+        id: itemId,
+        version: 1,
+        name: "Changed ore",
+        category: "resource",
+        stackLimit: 10,
+        unitWeightGrams: 250,
+        unitVolumeCm3: 100,
+      }),
+    ).rejects.toMatchObject({ code: "ITEM_VERSION_EXISTS" });
     await service.defineItem({
-      id: itemId, version: 2, name: "Refined test ore", category: "material",
-      stackLimit: 5, unitWeightGrams: 200, unitVolumeCm3: 80,
+      id: itemId,
+      version: 2,
+      name: "Refined test ore",
+      category: "material",
+      stackLimit: 5,
+      unitWeightGrams: 200,
+      unitVolumeCm3: 80,
     });
     const owner: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const containerId = await service.createContainer({
-      ownerType: "player", ownerId: owner.id,
-      capacityWeightGrams: 10_000, capacityVolumeCm3: 10_000,
+      ownerType: "player",
+      ownerId: owner.id,
+      capacityWeightGrams: 10_000,
+      capacityVolumeCm3: 10_000,
     });
-    await expect(service.createContainer({
-      ownerType: "player", ownerId: owner.id,
-      capacityWeightGrams: 10_000, capacityVolumeCm3: 10_000,
-    })).rejects.toMatchObject({ code: "INVENTORY_ALREADY_EXISTS" });
+    await expect(
+      service.createContainer({
+        ownerType: "player",
+        ownerId: owner.id,
+        capacityWeightGrams: 10_000,
+        capacityVolumeCm3: 10_000,
+      }),
+    ).rejects.toMatchObject({ code: "INVENTORY_ALREADY_EXISTS" });
     expect(await service.get(containerId, owner)).toMatchObject({
-      ownerId: owner.id, usedWeightGrams: 0, usedVolumeCm3: 0,
+      ownerId: owner.id,
+      usedWeightGrams: 0,
+      usedVolumeCm3: 0,
     });
     await raw`DELETE FROM inventory_containers WHERE id=${containerId}`;
     await raw`DELETE FROM item_definitions WHERE item_id=${itemId}`;
@@ -58,58 +83,120 @@ integration("inventory domain", () => {
     const service = new InventoryService(raw);
     const itemId = "test.cargo." + randomUUID().replaceAll("-", "");
     await service.defineItem({
-      id: itemId, version: 1, name: "Test cargo", category: "commodity",
-      stackLimit: 10, unitWeightGrams: 100, unitVolumeCm3: 50,
+      id: itemId,
+      version: 1,
+      name: "Test cargo",
+      category: "commodity",
+      stackLimit: 10,
+      unitWeightGrams: 100,
+      unitVolumeCm3: 50,
     });
     const owner: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const targetOwner: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const outsider: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const operationPrefix = randomUUID();
     const sourceId = await service.createContainer({
-      ownerType: "player", ownerId: owner.id,
-      capacityWeightGrams: 5_000, capacityVolumeCm3: 5_000,
+      ownerType: "player",
+      ownerId: owner.id,
+      capacityWeightGrams: 5_000,
+      capacityVolumeCm3: 5_000,
     });
     const targetId = await service.createContainer({
-      ownerType: "player", ownerId: targetOwner.id,
-      capacityWeightGrams: 450, capacityVolumeCm3: 450,
+      ownerType: "player",
+      ownerId: targetOwner.id,
+      capacityWeightGrams: 450,
+      capacityVolumeCm3: 450,
     });
     try {
       await service.grantAccess(targetId, targetOwner, {
-        principal: owner, canView: true, canDeposit: true, canWithdraw: true,
+        principal: owner,
+        canView: true,
+        canDeposit: true,
+        canWithdraw: true,
       });
-      await service.add(sourceId, owner, itemId, 8, operationPrefix + ":add-one", { quality: "standard" });
-      await expect(service.add(sourceId, owner, itemId, 9, operationPrefix + ":add-one", { quality: "standard" })).rejects.toMatchObject({
+      await service.add(sourceId, owner, itemId, 8, operationPrefix + ":add-one", {
+        quality: "standard",
+      });
+      await expect(
+        service.add(sourceId, owner, itemId, 9, operationPrefix + ":add-one", {
+          quality: "standard",
+        }),
+      ).rejects.toMatchObject({
         code: "IDEMPOTENCY_CONFLICT",
       });
-      await service.add(sourceId, owner, itemId, 8, operationPrefix + ":add-one", { quality: "standard" });
-      await service.add(sourceId, owner, itemId, 5, operationPrefix + ":add-two", { quality: "standard" });
+      await service.add(sourceId, owner, itemId, 8, operationPrefix + ":add-one", {
+        quality: "standard",
+      });
+      await service.add(sourceId, owner, itemId, 5, operationPrefix + ":add-two", {
+        quality: "standard",
+      });
       const before = await service.get(sourceId, owner);
       expect(before.stacks.map((stack) => stack.quantity)).toEqual([10, 3]);
       await expect(service.get(targetId, outsider)).rejects.toMatchObject({ code: "FORBIDDEN" });
-      await expect(service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 5, operationPrefix + ":transfer-fail")).rejects.toMatchObject({
+      await expect(
+        service.transfer(
+          sourceId,
+          targetId,
+          owner,
+          before.stacks[0]!.id,
+          5,
+          operationPrefix + ":transfer-fail",
+        ),
+      ).rejects.toMatchObject({
         code: "CAPACITY_EXCEEDED",
       });
-      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, operationPrefix + ":transfer");
-      await service.transfer(sourceId, targetId, owner, before.stacks[0]!.id, 4, operationPrefix + ":transfer");
+      await service.transfer(
+        sourceId,
+        targetId,
+        owner,
+        before.stacks[0]!.id,
+        4,
+        operationPrefix + ":transfer",
+      );
+      await service.transfer(
+        sourceId,
+        targetId,
+        owner,
+        before.stacks[0]!.id,
+        4,
+        operationPrefix + ":transfer",
+      );
       const target = await service.get(targetId, owner);
       expect(target.usedWeightGrams).toBe(400);
       expect(target.usedVolumeCm3).toBe(200);
       expect(target.stacks).toHaveLength(1);
       expect(target.stacks[0]?.quantity).toBe(4);
-      const splitId = await service.split(targetId, owner, target.stacks[0]!.id, 1, operationPrefix + ":split");
-      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity).sort()).toEqual([1, 3]);
+      const splitId = await service.split(
+        targetId,
+        owner,
+        target.stacks[0]!.id,
+        1,
+        operationPrefix + ":split",
+      );
+      expect(
+        (await service.get(targetId, owner)).stacks.map((stack) => stack.quantity).sort(),
+      ).toEqual([1, 3]);
       await service.consume(targetId, owner, splitId, 1, operationPrefix + ":consume-one");
-      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([3]);
-      await expect(service.consume(targetId, owner, target.stacks[0]!.id, 4, operationPrefix + ":consume-two")).rejects.toMatchObject({
+      expect((await service.get(targetId, owner)).stacks.map((stack) => stack.quantity)).toEqual([
+        3,
+      ]);
+      await expect(
+        service.consume(targetId, owner, target.stacks[0]!.id, 4, operationPrefix + ":consume-two"),
+      ).rejects.toMatchObject({
         code: "INSUFFICIENT_ITEMS",
       });
       await service.resize(targetId, targetOwner, 500, 500);
       await service.revokeAccess(targetId, targetOwner, owner);
       await expect(service.get(targetId, owner)).rejects.toMatchObject({ code: "FORBIDDEN" });
-      const events = await raw`SELECT event_type FROM inventory_events WHERE container_id IN (${sourceId}, ${targetId})`;
+      const events =
+        await raw`SELECT event_type FROM inventory_events WHERE container_id IN (${sourceId}, ${targetId})`;
       expect(events.filter((event) => event.event_type === "items.added")).toHaveLength(2);
-      expect(events.filter((event) => event.event_type === "items.transferred.out")).toHaveLength(1);
-      await expect(raw`UPDATE inventory_events SET event_type='tampered' WHERE container_id=${sourceId}`).rejects.toThrow(/append-only/);
+      expect(events.filter((event) => event.event_type === "items.transferred.out")).toHaveLength(
+        1,
+      );
+      await expect(
+        raw`UPDATE inventory_events SET event_type='tampered' WHERE container_id=${sourceId}`,
+      ).rejects.toThrow(/append-only/);
     } finally {
       await raw`DELETE FROM inventory_stacks WHERE container_id IN (${sourceId}, ${targetId})`;
       await raw`DELETE FROM inventory_containers WHERE id IN (${sourceId}, ${targetId})`;
@@ -122,11 +209,15 @@ integration("inventory domain", () => {
     const service = new InventoryService(raw);
     const owner: InventoryActor = { type: "player", id: "player-" + randomUUID() };
     const containerId = await service.createContainer({
-      ownerType: "player", ownerId: owner.id,
-      capacityWeightGrams: 1, capacityVolumeCm3: 1,
+      ownerType: "player",
+      ownerId: owner.id,
+      capacityWeightGrams: 1,
+      capacityVolumeCm3: 1,
     });
     try {
-      await expect(service.add(containerId, owner, "unknown.item", 0, "invalid-add-0001")).rejects.toMatchObject({
+      await expect(
+        service.add(containerId, owner, "unknown.item", 0, "invalid-add-0001"),
+      ).rejects.toMatchObject({
         code: "INVALID_INVENTORY_VALUE",
       });
     } finally {
