@@ -28,6 +28,15 @@ export class GalaxyWorldService {
   previewSector(c: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
     return generateSector(this.rootSeed, c, version);
   }
+  getSystem(c: SectorCoordinates, systemId: string): GeneratedSector["systems"][number] {
+    if (!/^sys_[a-f0-9]{32}$/.test(systemId)) {
+      throw new AppError("Invalid system identity", 400, "VALIDATION_FAILED");
+    }
+    const system = this.previewSector(c).systems.find((entry) => entry.id === systemId);
+    if (!system) throw new AppError("System not found in sector", 404, "NOT_FOUND");
+    return system;
+  }
+
   async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {
     if (!/^sys_[a-f0-9]{32}$/.test(systemId))
       throw new AppError("Invalid system identity", 400, "VALIDATION_FAILED");
