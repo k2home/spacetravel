@@ -64,7 +64,10 @@ describe("galaxy view state", () => {
       readGalaxyCoordinate(params, "z"),
     ]).toEqual([12, -4, 900]);
   });
-  it.each(["NaN", "1.5", "1000001", "-1000001", ""])("falls back safely for invalid coordinate %s", (value) => {
-    expect(readGalaxyCoordinate(new URLSearchParams("x=" + value), "x")).toBe(0);
-  });
+  it.each(["NaN", "1.5", "1000001", "-1000001", ""])(
+    "falls back safely for invalid coordinate %s",
+    (value) => {
+      expect(readGalaxyCoordinate(new URLSearchParams("x=" + value), "x")).toBe(0);
+    },
+  );
 });
