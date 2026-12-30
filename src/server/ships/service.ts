@@ -169,6 +169,19 @@ export class PersonalShipService {
     });
   }
 
+  async renameShip(playerId: string, shipId: string, requestedName: string): Promise<ManagedShip> {
+    const name = validateName(requestedName, "Ship name");
+    return this.mutate(playerId, (ships) => {
+      const index = ships.findIndex((ship) => ship.id === shipId);
+      if (index < 0) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      if (ships.some((ship) => ship.id !== shipId && ship.name.toLowerCase() === name.toLowerCase()))
+        throw new AppError("Ship name already in use", 409, "DUPLICATE_SHIP_NAME");
+      const updated = { ...ships[index], name };
+      ships[index] = updated;
+      return updated;
+    });
+  }
+
   async create(playerId: string, requestedClass: ShipClass, requestedName: string): Promise<ManagedShip> {
     const name = validateName(requestedName, "Ship name");
     return this.mutate(playerId, (ships) => {
