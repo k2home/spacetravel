@@ -712,4 +712,3 @@ export function useTranslation() {
   const { language } = usePreferences();
   return useCallback((key: string) => translateMessage(language, key), [language]);
 }
-2026-12-30T16:21:44.4118201
