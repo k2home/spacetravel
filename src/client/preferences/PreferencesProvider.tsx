@@ -184,6 +184,7 @@ const englishOverrides: Record<string, string> = {
   "Angemeldet": "Signed in",
   "Verbindungsstatus wird vorbereitet": "Preparing connection status",
   "NAVIGATION": "NAVIGATION",
+  "Zum Inhalt springen": "Skip to content",
   "Hauptnavigation": "Main navigation",
   "Anfrage fehlgeschlagen.": "Request failed.",
   "Passwort konnte nicht geändert werden.": "Could not change password.",
