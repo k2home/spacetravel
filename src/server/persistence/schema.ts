@@ -192,7 +192,6 @@ export const systemDiscoveries = pgTable(
   ],
 );
 
-
 export const stations = pgTable("stations", {
   id: uuid("id").primaryKey(),
   systemId: text("system_id")

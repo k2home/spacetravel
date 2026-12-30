@@ -5,7 +5,8 @@ import { AppError } from "../errors.js";
 export type StationType = "orbital" | "planetary" | "outpost" | "shipyard";
 export type StationOperatorType = "npc" | "faction" | "player" | "crew";
 export type StationStatus = "operational" | "under_construction" | "disabled";
-export type StationServiceType = "trade" | "storage" | "repair" | "refuel" | "crafting" | "shipyard";
+export type StationServiceType =
+  "trade" | "storage" | "repair" | "refuel" | "crafting" | "shipyard";
 
 export interface CreateStationInput {
   readonly systemId: string;
@@ -178,9 +179,7 @@ export class StationService {
 
   async get(idInput: string): Promise<StationView> {
     const id = requiredText(idInput, "stationId", 64);
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
-    ) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
       throw new AppError("Invalid stationId", 400, "VALIDATION_FAILED");
     }
     const [row] = await this.sql<StationRow[]>`
