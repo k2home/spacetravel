@@ -35,7 +35,7 @@ export function AppShell() {
           </span>
           <span>
             <strong>SPACETRAVEL</strong>
-            <small>EXPLORATION NETWORK</small>
+            <small>{t("EXPLORATION NETWORK")}</small>
           </span>
         </NavLink>
         <div className="nav-caption">{t("shell.navCaption")}</div>
