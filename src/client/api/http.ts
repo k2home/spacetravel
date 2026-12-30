@@ -35,19 +35,27 @@ export async function apiRequest<T>(
       ...(options.signal ? { signal: options.signal } : {}),
     });
   } catch {
-    throw new ApiError("Der Server ist derzeit nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.", 0, "NETWORK_ERROR");
+    throw new ApiError(
+      "Der Server ist derzeit nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.",
+      0,
+      "NETWORK_ERROR",
+    );
   }
   const contentType = response.headers.get("content-type") ?? "";
   const payload: unknown = contentType.includes("application/json")
     ? await response.json().catch(() => null)
     : null;
   if (!response.ok) {
-    const record = typeof payload === "object" && payload !== null ? payload as Record<string, unknown> : {};
-    const nested = typeof record.error === "object" && record.error !== null
-      ? record.error as Record<string, unknown>
-      : record;
+    const record =
+      typeof payload === "object" && payload !== null ? (payload as Record<string, unknown>) : {};
+    const nested =
+      typeof record.error === "object" && record.error !== null
+        ? (record.error as Record<string, unknown>)
+        : record;
     throw new ApiError(
-      typeof nested.message === "string" ? nested.message : "Die Anfrage konnte nicht ausgeführt werden.",
+      typeof nested.message === "string"
+        ? nested.message
+        : "Die Anfrage konnte nicht ausgeführt werden.",
       response.status,
       typeof nested.code === "string" ? nested.code : undefined,
     );

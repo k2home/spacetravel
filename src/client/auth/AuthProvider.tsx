@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { apiRequest } from "../api/http.js";
 
 export type AccountProfile = {
@@ -16,7 +24,12 @@ type AuthContextValue = {
   csrfToken: string | null;
   error: string | null;
   signIn(email: string, password: string, totpCode?: string): Promise<void>;
-  register(input: { inviteToken: string; email: string; playerName: string; password: string }): Promise<void>;
+  register(input: {
+    inviteToken: string;
+    email: string;
+    playerName: string;
+    password: string;
+  }): Promise<void>;
   signOut(): Promise<void>;
   refreshAccount(): Promise<void>;
 };
@@ -38,17 +51,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (cause) {
       setAccount(null);
       setCsrfToken(null);
-      if (cause instanceof Error && "status" in cause && (cause as { status: number }).status === 401) {
+      if (
+        cause instanceof Error &&
+        "status" in cause &&
+        (cause as { status: number }).status === 401
+      ) {
         setStatus("anonymous");
         setError(null);
       } else {
         setStatus("error");
-        setError(cause instanceof Error ? cause.message : "Sitzungsstatus konnte nicht geladen werden.");
+        setError(
+          cause instanceof Error ? cause.message : "Sitzungsstatus konnte nicht geladen werden.",
+        );
       }
     }
   }, []);
 
-  useEffect(() => { void refreshAccount(); }, [refreshAccount]);
+  useEffect(() => {
+    void refreshAccount();
+  }, [refreshAccount]);
 
   const acceptCredentials = useCallback((credentials: Credentials) => {
     setAccount(credentials.account);
@@ -57,28 +78,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null);
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string, totpCode?: string) => {
-    const credentials = await apiRequest<Credentials>("/api/auth/login", {
-      method: "POST",
-      body: { email, password, ...(totpCode ? { totpCode } : {}) },
-    });
-    acceptCredentials(credentials);
-  }, [acceptCredentials]);
+  const signIn = useCallback(
+    async (email: string, password: string, totpCode?: string) => {
+      const credentials = await apiRequest<Credentials>("/api/auth/login", {
+        method: "POST",
+        body: { email, password, ...(totpCode ? { totpCode } : {}) },
+      });
+      acceptCredentials(credentials);
+    },
+    [acceptCredentials],
+  );
 
-  const register = useCallback(async (input: { inviteToken: string; email: string; playerName: string; password: string }) => {
-    const credentials = await apiRequest<Credentials>("/api/auth/register", { method: "POST", body: input });
-    acceptCredentials(credentials);
-  }, [acceptCredentials]);
+  const register = useCallback(
+    async (input: { inviteToken: string; email: string; playerName: string; password: string }) => {
+      const credentials = await apiRequest<Credentials>("/api/auth/register", {
+        method: "POST",
+        body: input,
+      });
+      acceptCredentials(credentials);
+    },
+    [acceptCredentials],
+  );
 
   const signOut = useCallback(async () => {
     if (!csrfToken) throw new Error("Bitte erneut anmelden, um die Sitzung sicher zu beenden.");
-    await apiRequest<{ status: string }>("/api/auth/logout", { method: "POST", csrfToken, body: {} });
+    await apiRequest<{ status: string }>("/api/auth/logout", {
+      method: "POST",
+      csrfToken,
+      body: {},
+    });
     setAccount(null);
     setCsrfToken(null);
     setStatus("anonymous");
   }, [csrfToken]);
 
-  const value = useMemo(() => ({ account, status, csrfToken, error, signIn, register, signOut, refreshAccount }), [account, status, csrfToken, error, signIn, register, signOut, refreshAccount]);
+  const value = useMemo(
+    () => ({ account, status, csrfToken, error, signIn, register, signOut, refreshAccount }),
+    [account, status, csrfToken, error, signIn, register, signOut, refreshAccount],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

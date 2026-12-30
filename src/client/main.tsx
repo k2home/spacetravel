@@ -9,5 +9,9 @@ const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error('Required application root element "#root" was not found.');
 
 createRoot(rootElement).render(
-  <StrictMode><AuthProvider><RouterProvider router={createAppRouter()} /></AuthProvider></StrictMode>,
+  <StrictMode>
+    <AuthProvider>
+      <RouterProvider router={createAppRouter()} />
+    </AuthProvider>
+  </StrictMode>,
 );
