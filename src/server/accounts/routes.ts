@@ -10,10 +10,10 @@ import {
 } from "../security.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
-import type { PersonalShipService } from "../ships/service.js";
+import type { PersonalShipService, ShipClass, ShipSlot } from "../ships/service.js";
 import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
-import { shipModules } from "../ships/service.js";
+import type { ShipyardService } from "../ships/shipyard.js";
 import type { TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -152,6 +152,7 @@ export function registerAccountRoutes(
     travel?: TravelService;
     mining?: MiningService;
     trade?: TradeService;
+    shipyard?: ShipyardService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -961,9 +962,8 @@ export function registerAccountRoutes(
     );
   }
 
-  if (options.mining && options.ships) {
+  if (options.mining) {
     const mining = options.mining;
-    const ships = options.ships;
     const sendOverview = async (response: ServerResponse, status: number, playerId: string) =>
       send(response, status, { ships: await mining.overview(playerId) });
     router.add(
@@ -1005,6 +1005,55 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
+  }
+
+  if (options.shipyard) {
+    const shipyard = options.shipyard;
+    router.add(
+      "GET",
+      "/api/shipyard",
+      async ({ response, principal }) => {
+        send(response, 200, await shipyard.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/shipyard/ships",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            deliveryShipId: stringField(value.deliveryShipId, "deliveryShipId", 64),
+            shipClass: stringField(value.shipClass, "shipClass", 16) as ShipClass,
+            name: stringField(value.name, "name", 64),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await shipyard.buyShip({ playerId, ...input });
+        send(context.response, 200, await shipyard.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/shipyard/modules",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            moduleId: stringField(value.moduleId, "moduleId", 64),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await shipyard.buyModule({ playerId, ...input });
+        send(context.response, 200, await shipyard.overview(playerId));
+      },
+      [authenticated],
+    );
     router.add(
       "PUT",
       "/api/ships/modules",
@@ -1017,14 +1066,25 @@ export function registerAccountRoutes(
             moduleId: stringField(value.moduleId, "moduleId", 64),
           })),
         );
-        // Priced modules follow with the economy; basic equipment is free.
-        if (shipModules.some((module) => module.id === input.moduleId && module.cost > 0)) {
-          throw new AppError("This module cannot be obtained yet", 409, "MODULE_UNAVAILABLE");
-        }
-        // Credits the yield of the previous module before it is replaced.
-        await mining.settle(playerId);
-        const ship = await ships.installModule(playerId, input.shipId, input.moduleId);
-        send(context.response, 200, { ship });
+        await shipyard.installModule(playerId, input.shipId, input.moduleId);
+        send(context.response, 200, await shipyard.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "DELETE",
+      "/api/ships/modules",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            slot: stringField(value.slot, "slot", 16) as ShipSlot,
+          })),
+        );
+        await shipyard.removeModule(playerId, input.shipId, input.slot);
+        send(context.response, 200, await shipyard.overview(playerId));
       },
       [authenticated],
     );

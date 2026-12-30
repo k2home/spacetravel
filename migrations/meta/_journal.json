@@ -78,6 +78,13 @@
       "when": 1798560010000,
       "tag": "0010_resource_mining",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798560011000,
+      "tag": "0011_ship_modules",
+      "breakpoints": true
     }
   ]
 }

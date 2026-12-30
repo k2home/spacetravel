@@ -205,6 +205,48 @@ function createShip(
   };
 }
 
+/** Builds an additional ship after checking the fleet limit and the name. */
+export function buildShip(
+  playerId: string,
+  ships: readonly ManagedShip[],
+  shipClass: ShipClass,
+  requestedName: string,
+): ManagedShip {
+  const name = validateName(requestedName, "Ship name");
+  if (ships.length >= 20) throw new AppError("Fleet ship limit reached", 409, "SHIP_LIMIT");
+  if (!["scout", "courier", "frigate"].includes(shipClass))
+    throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
+  if (ships.some((entry) => entry.name.toLowerCase() === name.toLowerCase()))
+    throw new AppError("Ship name already in use", 409, "DUPLICATE_SHIP_NAME");
+  return createShip(playerId, ships.length, shipClass, name);
+}
+
+/** Puts a module into its slot, or empties the slot, and derives the changed ship values. */
+export function fitModule(ship: ManagedShip, slot: ShipSlot, moduleId: string | null): ManagedShip {
+  const module = shipModules.find((entry) => entry.id === moduleId);
+  if (moduleId !== null) {
+    if (!module || module.slot !== slot) {
+      throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
+    }
+    if (!module.compatibleClasses.includes(ship.class)) {
+      throw new AppError("Module is not compatible with this ship", 409, "MODULE_INCOMPATIBLE");
+    }
+  }
+  const previous = shipModules.find((entry) => entry.id === ship.modules[slot]);
+  const change = (stat: string) => (module?.stats[stat] ?? 0) - (previous?.stats[stat] ?? 0);
+  const maxShield = ship.maxShield + change("shield");
+  const maxEnergy = ship.maxEnergy + change("energy");
+  return {
+    ...ship,
+    maxShield,
+    shield: Math.min(ship.shield, maxShield),
+    maxEnergy,
+    energy: Math.min(ship.energy, maxEnergy),
+    cargoCapacity: ship.cargoCapacity + change("cargo"),
+    modules: { ...ship.modules, [slot]: moduleId },
+  };
+}
+
 function isFleet(value: unknown): value is Fleet {
   if (typeof value !== "object" || value === null) return false;
   const fleet = value as Record<string, unknown>;
@@ -404,14 +446,8 @@ export class PersonalShipService {
     requestedClass: ShipClass,
     requestedName: string,
   ): Promise<ManagedShip> {
-    const name = validateName(requestedName, "Ship name");
     return this.mutate(playerId, (ships) => {
-      if (ships.length >= 20) throw new AppError("Fleet ship limit reached", 409, "SHIP_LIMIT");
-      if (!["scout", "courier", "frigate"].includes(requestedClass))
-        throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
-      const ship = createShip(playerId, ships.length, requestedClass, name);
-      if (ships.some((entry) => entry.name.toLowerCase() === name.toLowerCase()))
-        throw new AppError("Ship name already in use", 409, "DUPLICATE_SHIP_NAME");
+      const ship = buildShip(playerId, ships, requestedClass, requestedName);
       ships.push(ship);
       return ship;
     });
@@ -499,12 +535,7 @@ export class PersonalShipService {
       if (!module) throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
       const ship = ships[index];
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      if (!module.compatibleClasses.includes(ship.class))
-        throw new AppError("Module is not compatible with this ship", 409, "MODULE_INCOMPATIBLE");
-      const updated: ManagedShip = {
-        ...ship,
-        modules: { ...ship.modules, [module.slot]: module.id },
-      };
+      const updated = fitModule(ship, module.slot, module.id);
       ships[index] = updated;
       return updated;
     });
@@ -516,7 +547,7 @@ export class PersonalShipService {
       if (index < 0) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
       const ship = ships[index];
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      const updated: ManagedShip = { ...ship, modules: { ...ship.modules, [slot]: null } };
+      const updated = fitModule(ship, slot, null);
       ships[index] = updated;
       return updated;
     });

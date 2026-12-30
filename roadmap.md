@@ -61,7 +61,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
 - [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
-- [ ] Schiffe können gekauft und verkauft werden.
+- [ ] Schiffe können gekauft und verkauft werden. **Überarbeiten:** Der Kauf ist umgesetzt; der Verkauf fehlt.
 - [ ] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
 - [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
 - [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
@@ -523,7 +523,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Eigene Schiffe können automatische Transportaufträge ausführen; Spieler können eigene Logistikflotten betreiben und zusätzlich NPC-Transportdienste gegen Gebühr nutzen.
 - [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
 - [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
-- [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
+- [ ] Kauf und Verkauf von Schiffen transaktionssicher implementieren. **Überarbeiten:** Der Kauf ist umgesetzt; der Verkauf fehlt.
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
 - [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
@@ -534,15 +534,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können persönliche Forschungsschwerpunkte entwickeln; Crews können gemeinsame Forschungseinrichtungen und Spezialisierungen aufbauen.
 - **Beschlossen:** Es gibt keine starre technologische Endstufe. Seltene Materialien und fortgeschrittene Forschung ermöglichen fortlaufende Weiterentwicklung und neue Technologien.
 - **Beschlossen:** Baupläne sind grundsätzlich handelbar; auch extrem seltene Baupläne sind möglich.
-- [ ] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
-- [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
+- [x] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
+- [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren. **Überarbeiten:** Fracht-, Schild- und Antriebsmodule wirken; Angriffsmodule fehlen.
 - [x] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
 - [x] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
 - [x] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
 - [ ] Crafting-Module implementieren und feste Rezepte unterstützen.
 - [ ] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
-- [ ] Modulinstallation, -entfernung und -wechsel validieren. **Überarbeiten:** Der Einbau kostenloser Grundausstattung ist möglich; Kauf, Ausbau und Lagerung von Modulen fehlen.
-- [ ] Balancing-Regeln und Kosten für Upgrades definieren.
+- [x] Modulinstallation, -entfernung und -wechsel validieren.
+- [ ] Balancing-Regeln und Kosten für Upgrades definieren. **Überarbeiten:** Vorläufige Preise sind hinterlegt; das Balancing ist offen.
 - [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
 - [ ] 2D-Top-Down-Schiffsdarstellung implementieren.
 - [ ] 2.5D-Darstellung für geeignete Upgrade-/Konfigurationsmenüs ermöglichen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Schiffe und Module kaufen:** Spieler kaufen an Handelsstationen Schiffe und Module. Module liegen im Frachtraum und lassen sich ein-, um- und ausbauen; Fracht-, Schild- und Energiewerte folgen zentral daraus. Preise sind vorläufig. Schiffsverkauf, Waffenmodule und Betriebskosten bleiben offen.
 - **2026-12-30 – Handel an Stationen spielbar:** Spieler erhalten einmalig ein vorläufiges Startguthaben, verkaufen Rohstoffe an NPC-Stationen und handeln über eigene Angebote mit anderen Spielern. Voraussetzung ist ein Schiff vor Ort. Startguthaben und Ankaufspreise sind Annahmen und bleiben in Abschnitt 23 offen.
 - **2026-12-30 – Rohstoffabbau:** Sechs Rohstoffe kommen regional verteilt auf Planeten vor. Schiffe mit Bergbaulaser oder Gassammler bauen sie automatisch in den Frachtraum ab, auch offline. Vorkommen erschöpfen und regenerieren sich. Alle Werte sind vorläufig, die beiden Module bis zur Anbindung der Wirtschaft kostenlos.
 - **2026-12-30 – Reisen zwischen Sternsystemen:** Schiffe haben einen gespeicherten Standort und reisen mit Vorschau, wählbarer Geschwindigkeit, Treibstoffabzug und Offline-Fortschritt. Sternkarte, Schiffsliste und Reiseprotokoll zeigen den Stand; Fracht wechselt nur noch zwischen Schiffen im selben System. Balancingwerte sind vorläufig. Abbruch, Zwischenziele, Gefahren, Ereignisse und Flottenreisen bleiben offen.

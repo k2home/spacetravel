@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Sql } from "postgres";
+import type { Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 
 export type CurrencyKind = "galactic" | "regional" | "faction";
@@ -220,6 +220,20 @@ export class MoneyService {
   }
 
   async transfer(
+    sourceId: string,
+    targetId: string,
+    actor: MoneyActor,
+    amount: string,
+    idempotencyKey: string,
+  ): Promise<MoneyTransferResult> {
+    return this.sql.begin((tx) =>
+      this.transferWithin(tx, sourceId, targetId, actor, amount, idempotencyKey),
+    );
+  }
+
+  /** Like `transfer`, as part of the caller's transaction. Check `replayed` before acting on it. */
+  async transferWithin(
+    tx: TransactionSql,
     sourceIdInput: string,
     targetIdInput: string,
     actor: MoneyActor,
@@ -251,114 +265,112 @@ export class MoneyService {
       )
       .digest("hex");
 
-    return this.sql.begin(async (tx) => {
-      const inserted = await tx`INSERT INTO money_operations
+    const inserted = await tx`INSERT INTO money_operations
         (idempotency_key, fingerprint, action, actor_type, actor_id)
         VALUES (${idempotencyKey}, ${fingerprint}, 'money.transfer', ${actor.type}, ${actorId})
         ON CONFLICT (idempotency_key) DO NOTHING RETURNING idempotency_key`;
-      if (inserted.length === 0) {
-        const [existing] = await tx`SELECT fingerprint, action, actor_type, actor_id
+    if (inserted.length === 0) {
+      const [existing] = await tx`SELECT fingerprint, action, actor_type, actor_id
           FROM money_operations WHERE idempotency_key = ${idempotencyKey}`;
-        if (
-          !existing ||
-          existing.fingerprint !== fingerprint ||
-          existing.action !== "money.transfer" ||
-          existing.actor_type !== actor.type ||
-          existing.actor_id !== actorId
-        ) {
-          throw new AppError(
-            "Idempotency key was already used for a different operation",
-            409,
-            "IDEMPOTENCY_CONFLICT",
-          );
-        }
-        const entries = await tx<LedgerEntryRow[]>`SELECT account_id, entry_type,
+      if (
+        !existing ||
+        existing.fingerprint !== fingerprint ||
+        existing.action !== "money.transfer" ||
+        existing.actor_type !== actor.type ||
+        existing.actor_id !== actorId
+      ) {
+        throw new AppError(
+          "Idempotency key was already used for a different operation",
+          409,
+          "IDEMPOTENCY_CONFLICT",
+        );
+      }
+      const entries = await tx<LedgerEntryRow[]>`SELECT account_id, entry_type,
           amount_minor_units::text, currency_code, balance_after_minor_units::text
           FROM money_ledger_entries WHERE operation_key = ${idempotencyKey}`;
-        const debit = entries.find(
-          (entry) => entry.account_id === sourceId && entry.entry_type === "debit",
-        );
-        const credit = entries.find(
-          (entry) => entry.account_id === targetId && entry.entry_type === "credit",
-        );
-        if (!debit || !credit) {
-          throw new AppError("Money operation is incomplete", 500, "MONEY_LEDGER_INCONSISTENT");
-        }
-        return {
-          operationKey: idempotencyKey,
-          fromAccountId: sourceId,
-          toAccountId: targetId,
-          amountMinorUnits: debit.amount_minor_units,
-          currencyCode: debit.currency_code,
-          fromBalanceMinorUnits: debit.balance_after_minor_units,
-          toBalanceMinorUnits: credit.balance_after_minor_units,
-          replayed: true,
-        };
+      const debit = entries.find(
+        (entry) => entry.account_id === sourceId && entry.entry_type === "debit",
+      );
+      const credit = entries.find(
+        (entry) => entry.account_id === targetId && entry.entry_type === "credit",
+      );
+      if (!debit || !credit) {
+        throw new AppError("Money operation is incomplete", 500, "MONEY_LEDGER_INCONSISTENT");
       }
+      return {
+        operationKey: idempotencyKey,
+        fromAccountId: sourceId,
+        toAccountId: targetId,
+        amountMinorUnits: debit.amount_minor_units,
+        currencyCode: debit.currency_code,
+        fromBalanceMinorUnits: debit.balance_after_minor_units,
+        toBalanceMinorUnits: credit.balance_after_minor_units,
+        replayed: true,
+      };
+    }
 
-      const rows = await tx<AccountRow[]>`SELECT id, owner_type, owner_id, currency_code,
+    const rows = await tx<AccountRow[]>`SELECT id, owner_type, owner_id, currency_code,
         balance_minor_units::text, revision::text FROM currency_accounts
         WHERE id IN (${sourceId}::uuid, ${targetId}::uuid)
         ORDER BY id FOR UPDATE`;
-      const source = rows.find((row) => row.id === sourceId);
-      const target = rows.find((row) => row.id === targetId);
-      if (!source || !target) {
-        throw new AppError("Money account not found", 404, "MONEY_ACCOUNT_NOT_FOUND");
-      }
-      const authorized =
-        (actor.type === "player" || actor.type === "crew") &&
-        source.owner_type === actor.type &&
-        source.owner_id === actorId;
-      const systemAuthorized =
-        actor.type === "system" &&
-        (source.owner_type === "system" || source.owner_type === "treasury") &&
-        source.owner_id === actorId;
-      if (!authorized && !systemAuthorized) {
-        throw new AppError("Only the source account owner can transfer funds", 403, "FORBIDDEN");
-      }
-      if (source.currency_code !== target.currency_code) {
-        throw new AppError("Currency conversion is required", 409, "CURRENCY_MISMATCH");
-      }
-      const [currency] = await tx<Array<{ enabled: boolean }>>`
+    const source = rows.find((row) => row.id === sourceId);
+    const target = rows.find((row) => row.id === targetId);
+    if (!source || !target) {
+      throw new AppError("Money account not found", 404, "MONEY_ACCOUNT_NOT_FOUND");
+    }
+    const authorized =
+      (actor.type === "player" || actor.type === "crew") &&
+      source.owner_type === actor.type &&
+      source.owner_id === actorId;
+    const systemAuthorized =
+      actor.type === "system" &&
+      (source.owner_type === "system" || source.owner_type === "treasury") &&
+      source.owner_id === actorId;
+    if (!authorized && !systemAuthorized) {
+      throw new AppError("Only the source account owner can transfer funds", 403, "FORBIDDEN");
+    }
+    if (source.currency_code !== target.currency_code) {
+      throw new AppError("Currency conversion is required", 409, "CURRENCY_MISMATCH");
+    }
+    const [currency] = await tx<Array<{ enabled: boolean }>>`
         SELECT enabled FROM currencies WHERE currency_code = ${source.currency_code} FOR SHARE
       `;
-      if (!currency || !currency.enabled) {
-        throw new AppError("Currency is unavailable", 409, "CURRENCY_DISABLED");
-      }
+    if (!currency || !currency.enabled) {
+      throw new AppError("Currency is unavailable", 409, "CURRENCY_DISABLED");
+    }
 
-      const sourceBalance = BigInt(source.balance_minor_units);
-      const targetBalance = BigInt(target.balance_minor_units);
-      const amountValue = BigInt(amount);
-      if (sourceBalance < amountValue) {
-        throw new AppError("Insufficient funds", 409, "INSUFFICIENT_FUNDS");
-      }
-      if (targetBalance + amountValue > maxMinorUnits) {
-        throw new AppError("Target balance exceeds supported range", 409, "MONEY_OVERFLOW");
-      }
-      const fromBalance = (sourceBalance - amountValue).toString();
-      const toBalance = (targetBalance + amountValue).toString();
+    const sourceBalance = BigInt(source.balance_minor_units);
+    const targetBalance = BigInt(target.balance_minor_units);
+    const amountValue = BigInt(amount);
+    if (sourceBalance < amountValue) {
+      throw new AppError("Insufficient funds", 409, "INSUFFICIENT_FUNDS");
+    }
+    if (targetBalance + amountValue > maxMinorUnits) {
+      throw new AppError("Target balance exceeds supported range", 409, "MONEY_OVERFLOW");
+    }
+    const fromBalance = (sourceBalance - amountValue).toString();
+    const toBalance = (targetBalance + amountValue).toString();
 
-      await tx`UPDATE currency_accounts SET balance_minor_units = ${fromBalance},
+    await tx`UPDATE currency_accounts SET balance_minor_units = ${fromBalance},
         revision = revision + 1, updated_at = now() WHERE id = ${sourceId}::uuid`;
-      await tx`UPDATE currency_accounts SET balance_minor_units = ${toBalance},
+    await tx`UPDATE currency_accounts SET balance_minor_units = ${toBalance},
         revision = revision + 1, updated_at = now() WHERE id = ${targetId}::uuid`;
-      await tx`INSERT INTO money_ledger_entries
+    await tx`INSERT INTO money_ledger_entries
         (operation_key, account_id, currency_code, entry_type, amount_minor_units, balance_after_minor_units)
         VALUES
         (${idempotencyKey}, ${sourceId}::uuid, ${source.currency_code}, 'debit', ${amount}, ${fromBalance}),
         (${idempotencyKey}, ${targetId}::uuid, ${target.currency_code}, 'credit', ${amount}, ${toBalance})`;
 
-      return {
-        operationKey: idempotencyKey,
-        fromAccountId: sourceId,
-        toAccountId: targetId,
-        amountMinorUnits: amount,
-        currencyCode: source.currency_code,
-        fromBalanceMinorUnits: fromBalance,
-        toBalanceMinorUnits: toBalance,
-        replayed: false,
-      };
-    });
+    return {
+      operationKey: idempotencyKey,
+      fromAccountId: sourceId,
+      toAccountId: targetId,
+      amountMinorUnits: amount,
+      currencyCode: source.currency_code,
+      fromBalanceMinorUnits: fromBalance,
+      toBalanceMinorUnits: toBalance,
+      replayed: false,
+    };
   }
 
   async setExchangeRate(input: ExchangeRateInput): Promise<ExchangeRateView> {
