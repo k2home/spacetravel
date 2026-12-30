@@ -3,6 +3,7 @@ import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
 import { MiningPanel } from "./MiningPanel.js";
+import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import {
@@ -119,10 +120,7 @@ export function ShipsPage() {
     setShipName(selectedShip?.name ?? "");
   }, [selectedShip?.id, selectedShip?.name]);
 
-  useEffect(() => {
-    const interval = window.setInterval(() => void reload(), 15_000);
-    return () => window.clearInterval(interval);
-  }, [reload]);
+  useLiveReload(["events"], reload, 15_000);
 
   async function perform(
     path: string,

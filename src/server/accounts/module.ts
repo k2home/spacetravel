@@ -7,7 +7,7 @@ import type { HttpRouter } from "../router.js";
 import { PostgresAuditSink } from "../persistence/audit.js";
 import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
-import { registerAccountRoutes } from "./routes.js";
+import { cookieValue, registerAccountRoutes, sessionCookieName } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
@@ -22,6 +22,8 @@ import { CraftingService } from "../crafting/service.js";
 import { CombatService } from "../combat/service.js";
 import { CrewService } from "../crews/service.js";
 import { ExplorationService } from "../exploration/service.js";
+import { LiveHub } from "../live/hub.js";
+import { rateLimit } from "../security.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { ShipyardService } from "../ships/shipyard.js";
@@ -125,8 +127,23 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         inventory,
       );
       context.provide("crews.service", crews);
+      const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
+      const handshakeLimit = rateLimit({ capacity: 60, refillPerSecond: 1 });
+      context.provide(
+        "live.hub",
+        new LiveHub({
+          sql,
+          authenticate: async (request) => {
+            const token = cookieValue(request, sessionCookieName(secureCookies));
+            return token ? service.authenticateSession(token) : null;
+          },
+          activeSessions: (ids) => service.activeSessions(ids),
+          limitHandshake: (request) => handshakeLimit({ request }, async () => {}),
+          ...(config.publicAppUrl ? { publicAppUrl: config.publicAppUrl } : {}),
+        }),
+      );
       registerAccountRoutes(router, service, {
-        secureCookies: config.secureCookies ?? config.nodeEnv === "production",
+        secureCookies,
         galaxy,
         ships,
         stations,

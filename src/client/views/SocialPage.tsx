@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
+import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
@@ -31,12 +32,7 @@ export function SocialPage() {
   const [busy, setBusy] = useState(false);
   const refresh = useCallback(() => void reload(), [reload]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void reload();
-    }, overviewRefreshMs);
-    return () => window.clearInterval(timer);
-  }, [reload]);
+  useLiveReload(["social"], reload, overviewRefreshMs);
 
   const known = data
     ? [

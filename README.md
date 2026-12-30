@@ -18,6 +18,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Kampf und Piraten](docs/combat.md) – Gefahrenzonen, Kampfrunden, Schaden und Reparatur.
 - [Erkundung](docs/exploration.md) – Scans, Funde, Datenverkauf und Sichtbarkeit.
 - [Chat und Freunde](docs/social.md) – Nachrichten, Kontakte, Aufbewahrung und Verwaltung.
+- [Sofortige Aktualisierung](docs/live.md) – WebSocket-Hinweise, Schutz und Betrieb hinter einem Proxy.
 - [Crews](docs/crews.md) – Ränge, Rechte, Kasse, Lager, Protokoll und Auflösung.
 - [Schiffe, Module und Werft](docs/shipyard.md) – Kauf, Umbau und vorläufige Preise.
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
@@ -122,7 +123,7 @@ Backups are stored in `/opt/spacetravel/backups/`; copy them to separate storage
 
 ### HTTPS and production exposure
 
-The initial setup is intended for a trusted LAN and uses HTTP with `SECURE_COOKIES=false`. Before exposing SpaceTravel to the internet, put it behind a correctly configured HTTPS reverse proxy, set `PUBLIC_APP_URL` to the HTTPS origin and set `SECURE_COOKIES=true`. Restrict access to the server and keep the `.env` file and database backups private.
+The initial setup is intended for a trusted LAN and uses HTTP with `SECURE_COOKIES=false`. Before exposing SpaceTravel to the internet, put it behind a correctly configured HTTPS reverse proxy, set `PUBLIC_APP_URL` to the HTTPS origin and set `SECURE_COOKIES=true`. The proxy should forward WebSocket upgrades for `/api/live`; without them the game falls back to polling. Restrict access to the server and keep the `.env` file and database backups private.
 
 ### Uninstall
 

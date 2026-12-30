@@ -129,7 +129,7 @@ function send(response: ServerResponse, status: number, body: unknown): void {
   response.end(JSON.stringify(body));
 }
 
-function cookieValue(request: IncomingMessage, name: string): string | null {
+export function cookieValue(request: IncomingMessage, name: string): string | null {
   const header = request.headers.cookie;
   if (!header) return null;
   for (const part of header.split(";")) {
@@ -139,6 +139,8 @@ function cookieValue(request: IncomingMessage, name: string): string | null {
   }
   return null;
 }
+
+export const sessionCookieName = (secure: boolean) => (secure ? "__Host-st_session" : "st_session");
 
 function setSessionCookie(
   response: ServerResponse,
@@ -204,7 +206,7 @@ export function registerAccountRoutes(
     updateAgentToken?: string;
   },
 ): void {
-  const cookieName = options.secureCookies ? "__Host-st_session" : "st_session";
+  const cookieName = sessionCookieName(options.secureCookies);
   const credentialRateLimit = rateLimit({ capacity: 10, refillPerSecond: 0.1, maxBuckets: 5_000 });
   const authenticated: Middleware = async (context, next) => {
     const token = cookieValue(context.request, cookieName);

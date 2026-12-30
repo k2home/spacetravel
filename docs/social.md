@@ -48,4 +48,4 @@ Audit-Protokoll ohne den Text festgehalten wird. Für private Nachrichten gibt e
 
 ## Noch nicht enthalten
 
-- Echtzeitübermittlung über WebSocket; der Client fragt alle fünf Sekunden nach.
+- Sichtbarer Zustellstatus. Neue Nachrichten meldet die [sofortige Aktualisierung](live.md).

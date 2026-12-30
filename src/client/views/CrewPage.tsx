@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
+import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
@@ -1107,12 +1108,7 @@ export function CrewPage() {
   const [actionError, setActionError] = useState("");
   const busy = useRef(false);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void reload();
-    }, refreshMs);
-    return () => window.clearInterval(timer);
-  }, [reload]);
+  useLiveReload(["crew"], reload, refreshMs);
 
   const run: Run = async (action, body, success) => {
     if (!csrfToken || busy.current) return false;

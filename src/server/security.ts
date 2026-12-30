@@ -79,7 +79,9 @@ interface Bucket {
   updatedAt: number;
 }
 
-export function rateLimit(options: RateLimitOptions): Middleware {
+export function rateLimit(
+  options: RateLimitOptions,
+): (context: Pick<HttpContext, "request" | "principal">, next: Next) => Promise<void> {
   const maxBuckets = options.maxBuckets ?? 10_000;
   if (
     !Number.isFinite(options.capacity) ||
