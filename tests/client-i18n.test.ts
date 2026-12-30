@@ -1,6 +1,19 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { guideTopics } from "../src/client/content/guide.js";
-import { translateMessage } from "../src/client/preferences/PreferencesProvider.js";
+import {
+  hasTranslation,
+  translateMessage,
+} from "../src/client/preferences/PreferencesProvider.js";
+
+function collectClientSourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return collectClientSourceFiles(path);
+    return /\\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+}
 
 describe("client localization", () => {
   it("translates every introduction and codex topic into English", () => {
@@ -28,6 +41,20 @@ describe("client localization", () => {
     for (const label of labels) {
       expect(translateMessage("en", label), label).not.toBe(label);
     }
+  });
+
+  it("provides an English translation for every literal client translation key", () => {
+    const keys = new Set<string>();
+    const pattern = /\\bt\\(\\s*("(?:\\\\.|[^"\\\\])*")/gs;
+    for (const path of collectClientSourceFiles("src/client")) {
+      const source = readFileSync(path, "utf8");
+      for (const match of source.matchAll(pattern)) {
+        keys.add(JSON.parse(match[1]!) as string);
+      }
+    }
+
+    const missing = [...keys].filter((key) => !hasTranslation("en", key));
+    expect(missing).toEqual([]);
   });
 
   it("keeps German source text unchanged in the German locale", () => {
