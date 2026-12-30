@@ -130,3 +130,10 @@ Ein erneuter Versuch wird nur bei transienten Transport-, Timeout-, Rate-Limit- 
 angeboten; fachliche 4xx-Fehler werden nicht mit einem sinnlosen Retry versehen. Die Sternenkarte
 wendet dieselbe Regel an und behält bei einem fehlgeschlagenen Refresh des gleichen Sektors die
 zuletzt bestätigte Sektordarstellung und Entdeckungen bei.
+
+Die Inventaransicht verwendet derzeit die serverautoritativen Frachtkapazitätswerte aus der
+Schiffsübersicht. Sie fasst belegte und freie Kapazität zusammen und stellt die Kapazität jedes
+Schiffs in Listen- oder Rasterdarstellung dar. Einzelne Gegenstände, Stapel, persönliche oder
+Stationslager und Transferaktionen werden ausdrücklich nicht simuliert: Dafür fehlen noch das
+serverseitige Inventarmodell und transaktionsgesicherte Inventaroperationen. Die Oberfläche
+kennzeichnet diese Grenze sichtbar, statt leere oder erfundene Bestände als echte Daten auszugeben.
