@@ -7,6 +7,7 @@ import { DashboardPage } from "./views/DashboardPage.js";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.js";
 import { GalaxyPage } from "./views/GalaxyPage.js";
 import { InviteAcceptPage } from "./views/InviteAcceptPage.js";
+import { InventoryPage } from "./views/InventoryPage.js";
 import { LoginPage } from "./views/LoginPage.js";
 import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
@@ -29,15 +30,7 @@ export const appRoutes: RouteObject[] = [
         path: "ships",
         element: <ShipsPage />,
       },
-      {
-        path: "inventory",
-        element: (
-          <SectionPage
-            title="Inventar und Lager"
-            description="Gegenstände, Fracht und verfügbare Lagerkapazitäten."
-          />
-        ),
-      },
+      { path: "inventory", element: <InventoryPage /> },
       {
         path: "market",
         element: (
