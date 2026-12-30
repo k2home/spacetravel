@@ -229,7 +229,6 @@ const englishOverrides: Record<string, string> = {
   "Leuchtkraft ": "Luminosity ",
   "Orbit ": "Orbit ",
   "Höhenlage": "Vertical coordinate",
-  "Entdeckt am ": "Discovered on ",
   "Bitte erneut anmelden, um eine Entdeckung zu registrieren.": "Sign in again to register a discovery.",
 
 };
