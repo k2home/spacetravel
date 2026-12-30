@@ -71,12 +71,14 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
     };
     window.addEventListener("online", refreshWhenOnline);
     window.addEventListener("focus", refreshWhenOnline);
+    document.addEventListener("visibilitychange", refreshWhenOnline);
     return () => {
       generation.current++;
       activeRequest.current?.abort();
       activeRequest.current = null;
       window.removeEventListener("online", refreshWhenOnline);
       window.removeEventListener("focus", refreshWhenOnline);
+      document.removeEventListener("visibilitychange", refreshWhenOnline);
     };
   }, [reload]);
 
