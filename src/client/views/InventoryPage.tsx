@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApiResource } from "../api/useApiResource.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { capacityPercent, sumCargoCapacity } from "./inventoryModel.js";
 
 type CargoShip = {
   id: string;
@@ -11,18 +12,12 @@ type CargoShip = {
 };
 type ShipsResponse = { ships: CargoShip[] };
 
-function capacityPercent(used: number, capacity: number): number {
-  if (!Number.isFinite(used) || !Number.isFinite(capacity) || capacity <= 0) return 0;
-  return Math.min(100, Math.max(0, (used / capacity) * 100));
-}
-
 export function InventoryPage() {
   const t = useTranslation();
   const { data, loading, error, reload } = useApiResource<ShipsResponse>("/api/ships");
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const ships = useMemo(() => data?.ships ?? [], [data]);
-  const totalUsed = ships.reduce((sum, ship) => sum + ship.cargoUsed, 0);
-  const totalCapacity = ships.reduce((sum, ship) => sum + ship.cargoCapacity, 0);
+  const totals = sumCargoCapacity(ships);
 
   return (
     <section className="inventory-page">
@@ -55,7 +50,7 @@ export function InventoryPage() {
           <section className="inventory-summary" aria-label={t("Frachtübersicht")}>
             <div>
               <span>{t("Belegte Frachtkapazität")}</span>
-              <strong>{totalUsed} / {totalCapacity}</strong>
+              <strong>{totals.used} / {totals.capacity}</strong>
             </div>
             <div>
               <span>{t("Verwaltete Schiffe")}</span>
@@ -63,7 +58,7 @@ export function InventoryPage() {
             </div>
             <div>
               <span>{t("Freie Kapazität")}</span>
-              <strong>{Math.max(0, totalCapacity - totalUsed)}</strong>
+              <strong>{totals.available}</strong>
             </div>
           </section>
 
