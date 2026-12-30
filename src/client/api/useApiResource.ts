@@ -71,6 +71,7 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
     };
     window.addEventListener("online", refreshWhenOnline);
     window.addEventListener("focus", refreshWhenOnline);
+    window.addEventListener("pageshow", refreshWhenOnline);
     document.addEventListener("visibilitychange", refreshWhenOnline);
     return () => {
       generation.current++;
@@ -78,6 +79,7 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
       activeRequest.current = null;
       window.removeEventListener("online", refreshWhenOnline);
       window.removeEventListener("focus", refreshWhenOnline);
+      window.removeEventListener("pageshow", refreshWhenOnline);
       document.removeEventListener("visibilitychange", refreshWhenOnline);
     };
   }, [reload]);
