@@ -77,6 +77,16 @@ describe("multi-ship and fleet management", () => {
     expect(overview.modules.length).toBeGreaterThan(0);
   });
 
+  it("renames a selected ship and rejects duplicate names", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const created = await service.create("player-a", "courier", "Longhaul");
+    const renamed = await service.renameShip("player-a", created.id, "Cargo Runner");
+    expect(renamed.name).toBe("Cargo Runner");
+    await expect(service.renameShip("player-a", created.id, "Pioneer")).rejects.toMatchObject({
+      code: "DUPLICATE_SHIP_NAME",
+    });
+  });
+
   it("creates fleets and moves a ship between fleets without duplicate membership", async () => {
     const service = new PersonalShipService(memoryStore());
     const ship = await service.get("player-a");
