@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
 export function InviteAcceptPage() {
+  const t = useTranslation();
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const { account, register } = useAuth();
@@ -30,8 +32,8 @@ export function InviteAcceptPage() {
   }
   return (
     <section className="section-placeholder auth-panel">
-      <div className="eyebrow">KONTO ERSTELLEN</div>
-      <h1>Einladung annehmen</h1>
+      <div className="eyebrow">{t("KONTO ERSTELLEN")}</div>
+      <h1>{t("Einladung annehmen")}</h1>
       {!token ? (
         <p className="form-error" role="alert">
           Der Einladungslink enthält keinen Token. Bitte öffne den vollständigen Link aus deiner
@@ -39,7 +41,7 @@ export function InviteAcceptPage() {
         </p>
       ) : (
         <form className="auth-form" onSubmit={submit}>
-          <label htmlFor="invite-email">E-Mail-Adresse</label>
+          <label htmlFor="invite-email">{t("E-Mail-Adresse")}</label>
           <input
             id="invite-email"
             type="email"
@@ -49,7 +51,7 @@ export function InviteAcceptPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <label htmlFor="invite-name">Spielername</label>
+          <label htmlFor="invite-name">{t("Spielername")}</label>
           <input
             id="invite-name"
             required
@@ -58,7 +60,7 @@ export function InviteAcceptPage() {
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
           />
-          <label htmlFor="invite-password">Passwort (12–128 Zeichen)</label>
+          <label htmlFor="invite-password">{t("Passwort (12–128 Zeichen)")}</label>
           <input
             id="invite-password"
             type="password"
@@ -75,13 +77,13 @@ export function InviteAcceptPage() {
             </p>
           )}
           <button className="primary-button" disabled={busy}>
-            {busy ? "Konto wird erstellt …" : "Konto erstellen"}
+            {busy ? t("Konto wird erstellt …") : t("Konto erstellen")}
           </button>
         </form>
       )}
       <p>
         <Link className="text-link" to="/login">
-          Zur Anmeldung
+          {t("Zur Anmeldung")}
         </Link>
       </p>
     </section>
