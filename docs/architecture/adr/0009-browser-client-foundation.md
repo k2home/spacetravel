@@ -15,6 +15,7 @@ der bestehenden Server-Routen startbar und baubar sein.
 - React bildet die interaktive Browseroberfläche.
 - Vite übernimmt den Entwicklungsserver und den produktiven Client-Build.
 - React Router verwaltet die Client-Routen.
+- PixiJS 8 übernimmt spezialisiertes 2D-Rendering; semantische SVG-Overlays halten zentrale Auswahlaktionen tastaturbedienbar.
 - In der ersten Ausbaustufe wird Hash-Routing verwendet. Damit funktionieren direkte Navigation,
   Reloads und unbekannte Client-Routen auch dann, wenn der bestehende Server noch keinen
   HTML-Fallback für Client-Routen anbietet.
@@ -30,6 +31,6 @@ der bestehenden Server-Routen startbar und baubar sein.
   implementierte Ansichten werden ausdrücklich als solche gekennzeichnet.
 - Hash-URLs sind zunächst Teil der Client-Navigation. Ein späterer Wechsel auf History-Routing
   setzt eine abgestimmte statische Auslieferung bzw. einen sicheren SPA-Fallback voraus.
-- PixiJS wird erst mit dem ersten spezialisierten 2D-Rendering-Arbeitspaket ergänzt, nicht als
-  ungenutzte Abhängigkeit in die Grundstruktur aufgenommen.
+- PixiJS wurde mit der ersten spezialisierten 2D-Ansicht (Sternenkarte) ergänzt und wird dort
+  tatsächlich für die Szenendarstellung verwendet.
 - Die Client- und Serverbuilds können unabhängig voneinander geprüft und ausgeliefert werden.
