@@ -1,3 +1,4 @@
+import type { TransactionSql } from "postgres";
 import { recipes } from "../crafting/recipes.js";
 import { tradeConfig } from "../market/trade.js";
 import { shipModules } from "../ships/service.js";
@@ -22,4 +23,21 @@ function value(itemId: string): number {
   if (!recipe) return 0;
   const materials = Object.entries(recipe.materials);
   return materials.reduce((sum, [id, count]) => sum + value(id) * count, 0) / recipe.output;
+}
+
+/** Removes containers with their content and returns what the content is worth. */
+export async function clearStock(
+  tx: TransactionSql,
+  containerIds: readonly string[],
+): Promise<bigint> {
+  const ids = [...containerIds];
+  await tx`SELECT 1 FROM inventory_containers WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+  const stacks = await tx<Array<{ item_id: string; quantity: number }>>`
+    DELETE FROM inventory_stacks WHERE container_id = ANY(${ids}::uuid[])
+    RETURNING item_id, quantity`;
+  await tx`DELETE FROM inventory_containers WHERE id = ANY(${ids}::uuid[])`;
+  return stacks.reduce(
+    (sum, stack) => sum + salvagePrice(stack.item_id) * BigInt(stack.quantity),
+    0n,
+  );
 }

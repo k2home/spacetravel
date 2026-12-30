@@ -5,7 +5,8 @@ import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import { storageConfig, usedCargoUnits } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
-import { salvagePrice } from "./salvage.js";
+import { sellBases } from "../bases/sale.js";
+import { clearStock } from "./salvage.js";
 
 /** Rights are granted by ranks and additional roles. The leader always has all of them. */
 export const crewRights = [
@@ -18,6 +19,8 @@ export const crewRights = [
   "storage_goods",
   "storage_capacity",
   "storage_log",
+  "bases_build",
+  "bases_operate",
   "description",
   "announce",
   "pin",
@@ -68,7 +71,7 @@ interface PositionRow {
   daily_limit: string;
   share: number;
 }
-interface CrewRow {
+export interface CrewRow {
   id: string;
   name: string;
   emblem: string;
@@ -84,7 +87,7 @@ interface MemberRow {
   joined_at: Date | string;
 }
 /** A member inside a transaction, with the crew row locked. */
-interface Actor {
+export interface Actor {
   readonly id: string;
   readonly name: string;
   readonly crew: CrewRow;
@@ -130,8 +133,10 @@ export class CrewService {
         dissolved_at: Date | string;
         payouts: unknown;
         goods: string;
+        bases: string;
       }>
-    >`SELECT *, goods_minor_units::text AS goods FROM crew_settlements
+    >`SELECT *, goods_minor_units::text AS goods,
+        bases_minor_units::text AS bases FROM crew_settlements
       WHERE payouts @> ${JSON.stringify([{ playerId }])}::text::jsonb
       ORDER BY dissolved_at DESC LIMIT 5`;
     return {
@@ -150,6 +155,7 @@ export class CrewService {
         crewName: row.crew_name,
         dissolvedAt: new Date(row.dissolved_at).toISOString(),
         goodsMinorUnits: row.goods,
+        basesMinorUnits: row.bases,
         payouts: row.payouts as Array<{
           playerId: string;
           playerName: string;
@@ -575,30 +581,12 @@ export class CrewService {
       if (units !== fromUnits) return;
       const next = nextExtension(units);
       if (!next) throw new AppError("The storage has its full size", 409, "STORAGE_LIMIT");
-      const accounts = await tx<Array<{ id: string; owner_type: string }>>`
-        SELECT id, owner_type FROM currency_accounts
-        WHERE currency_code = ${tradeConfig.currency.code}
-          AND ((owner_type = 'crew' AND owner_id = ${crewId})
-            OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId}))`;
-      const source = accounts.find((account) => account.owner_type === "crew");
-      const target = accounts.find((account) => account.owner_type === "treasury");
-      if (!source || !target) throw new Error("Money accounts are missing");
       await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now(),
           capacity_weight_grams = ${String(next.units * storageConfig.cargoUnitWeightGrams)},
           capacity_volume_cm3 = ${String(next.units * storageConfig.cargoUnitVolumeCm3)}
         WHERE id = ${storageId}::uuid`;
-      await this.money.transferWithin(
-        tx,
-        source.id,
-        target.id,
-        { type: "crew", id: crewId },
-        next.costMinorUnits,
-        `crew:${crewId}:storage:${next.units}`,
-      );
-      await tx`INSERT INTO crew_transactions
-        (id, crew_id, player_id, amount_minor_units, created_at, kind)
-        VALUES (${randomUUID()}::uuid, ${crewId}::uuid, ${playerId}::uuid,
-          ${"-" + next.costMinorUnits}, ${this.now().toISOString()}, 'storage')`;
+      const key = `crew:${crewId}:storage:${next.units}`;
+      await this.pay(tx, crewId, playerId, next.costMinorUnits, key, "storage");
       await this.log(tx, crewId, "decision", "storage.extended", actor.name, String(next.units));
     });
   }
@@ -614,7 +602,9 @@ export class CrewService {
       const members = await this.members(tx, crew.id);
       const positions = await this.positions(tx, crew.id);
       const storageId = await this.storageId(tx, crew.id);
-      const goods = await this.clearStorage(tx, storageId);
+      const sale = await sellBases(tx, crew.id);
+      const goods = sale.goods + (await clearStock(tx, [storageId]));
+      const proceeds = sale.bases + goods;
       // All accounts at once and in order, so parallel trades of members cannot deadlock.
       const accounts = await tx<
         Array<{ id: string; owner_type: string; owner_id: string; balance: string }>
@@ -625,18 +615,18 @@ export class CrewService {
             OR (owner_type = 'player' AND owner_id = ANY(${members.map((member) => member.player_id)}::text[])))
         ORDER BY id FOR UPDATE`;
       const treasury = accounts.find((account) => account.owner_type === "crew")!;
-      if (goods > 0n) {
+      if (proceeds > 0n) {
         await this.money.transferWithin(
           tx,
           accounts.find((account) => account.owner_type === "treasury")!.id,
           treasury.id,
           { type: "system", id: tradeConfig.treasuryId },
-          goods.toString(),
+          proceeds.toString(),
           `crew:${crew.id}:goods-sold`,
         );
       }
       const amounts = shareOut(
-        BigInt(treasury.balance) + goods,
+        BigInt(treasury.balance) + proceeds,
         members.map((member) => ({
           id: member.player_id,
           share: positions.find((position) => position.id === member.rank_id)!.share,
@@ -657,8 +647,9 @@ export class CrewService {
         );
       }
       await tx`INSERT INTO crew_settlements
-        (id, crew_name, dissolved_at, goods_minor_units, payouts)
+        (id, crew_name, dissolved_at, goods_minor_units, bases_minor_units, payouts)
         VALUES (${crew.id}::uuid, ${crew.name}, ${this.now().toISOString()}, ${goods.toString()},
+          ${sale.bases.toString()},
           ${JSON.stringify(
             members.map((member) => ({
               playerId: member.player_id,
@@ -674,6 +665,62 @@ export class CrewService {
       await tx`DELETE FROM crew_members WHERE crew_id = ${crew.id}::uuid`;
       await tx`DELETE FROM crews WHERE id = ${crew.id}::uuid`;
     });
+  }
+
+  /** What other parts of the game show about the own crew. */
+  async membership(playerId: string): Promise<{
+    readonly id: string;
+    readonly name: string;
+    readonly rights: ReadonlySet<CrewRight>;
+    readonly treasuryMinorUnits: string;
+  } | null> {
+    const [member] = await this.sql`SELECT 1 FROM crew_members WHERE player_id = ${playerId}::uuid`;
+    if (!member) return null;
+    try {
+      return await this.act(playerId, async (tx, { crew, rights }) => {
+        const [treasury] = await tx<Array<{ balance: string }>>`
+          SELECT balance_minor_units::text AS balance FROM currency_accounts
+          WHERE owner_type = 'crew' AND owner_id = ${crew.id}`;
+        return { id: crew.id, name: crew.name, rights, treasuryMinorUnits: treasury!.balance };
+      });
+    } catch (error) {
+      // The membership can end in between.
+      if (error instanceof AppError) return null;
+      throw error;
+    }
+  }
+
+  /**
+   * Books between the treasury and the game. A negative amount returns money to the treasury.
+   * The crew row must be locked.
+   */
+  async pay(
+    tx: TransactionSql,
+    crewId: string,
+    playerId: string,
+    amountMinorUnits: string,
+    key: string,
+    kind: "storage" | "base",
+  ): Promise<void> {
+    const refund = amountMinorUnits.startsWith("-");
+    const amount = amountMinorUnits.replace("-", "");
+    const accounts = await tx<Array<{ id: string; owner_type: string }>>`
+      SELECT id, owner_type FROM currency_accounts
+      WHERE currency_code = ${tradeConfig.currency.code}
+        AND ((owner_type = 'crew' AND owner_id = ${crewId})
+          OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId}))`;
+    const crew = accounts.find((account) => account.owner_type === "crew");
+    const system = accounts.find((account) => account.owner_type === "treasury");
+    if (!crew || !system) throw new Error("Money accounts are missing");
+    const [from, to] = refund ? [system, crew] : [crew, system];
+    const actor = refund
+      ? ({ type: "system", id: tradeConfig.treasuryId } as const)
+      : ({ type: "crew", id: crewId } as const);
+    await this.money.transferWithin(tx, from.id, to.id, actor, amount, key);
+    await tx`INSERT INTO crew_transactions
+      (id, crew_id, player_id, amount_minor_units, created_at, kind)
+      VALUES (${randomUUID()}::uuid, ${crewId}::uuid, ${playerId}::uuid,
+        ${refund ? amount : "-" + amount}, ${this.now().toISOString()}, ${kind})`;
   }
 
   async sweep(): Promise<void> {
@@ -696,7 +743,7 @@ export class CrewService {
       const mayView = actor.rights.has("treasury_view");
       const contributions = await tx<Array<{ player_id: string; amount: string }>>`
         SELECT player_id, sum(amount_minor_units)::text AS amount FROM crew_transactions
-        WHERE crew_id = ${crew.id}::uuid AND amount_minor_units > 0
+        WHERE crew_id = ${crew.id}::uuid AND kind = 'cash' AND amount_minor_units > 0
           AND (${mayView} OR player_id = ${playerId}::uuid) GROUP BY player_id`;
       const transactions = mayView
         ? await tx<
@@ -756,7 +803,13 @@ export class CrewService {
               event.occurred_at, (SELECT display_name FROM item_definitions item
                 WHERE item.item_id = event.item_id ORDER BY version DESC LIMIT 1) AS item_name
             FROM inventory_events event JOIN accounts account ON account.id::text = event.actor_id
-            WHERE event.container_id = ${storageId}::uuid AND event.actor_type = 'player'
+            WHERE event.actor_type = 'player'
+              AND event.container_id IN (SELECT ${storageId}::uuid UNION ALL
+                SELECT container.id FROM planet_claims claim
+                JOIN bases base ON base.planet_id = claim.planet_id
+                JOIN inventory_containers container
+                  ON container.owner_type = 'base' AND container.owner_id = base.id::text
+                WHERE claim.owner_type = 'crew' AND claim.owner_id = ${crew.id})
             ORDER BY event.occurred_at DESC, event.id DESC LIMIT ${crewConfig.logSize}`
         : [];
       return {
@@ -834,7 +887,7 @@ export class CrewService {
   }
 
   /** Runs with the crew row locked, so rights cannot change halfway through. */
-  private async act<T>(
+  async act<T>(
     playerId: string,
     action: (tx: TransactionSql, actor: Actor) => Promise<T>,
   ): Promise<T> {
@@ -1054,19 +1107,6 @@ export class CrewService {
     return container.id;
   }
 
-  /** Removes the storage and returns what its content is worth. */
-  private async clearStorage(tx: TransactionSql, storageId: string): Promise<bigint> {
-    await tx`SELECT 1 FROM inventory_containers WHERE id = ${storageId}::uuid FOR UPDATE`;
-    const stacks = await tx<Array<{ item_id: string; quantity: number }>>`
-      DELETE FROM inventory_stacks WHERE container_id = ${storageId}::uuid
-      RETURNING item_id, quantity`;
-    await tx`DELETE FROM inventory_containers WHERE id = ${storageId}::uuid`;
-    return stacks.reduce(
-      (sum, stack) => sum + salvagePrice(stack.item_id) * BigInt(stack.quantity),
-      0n,
-    );
-  }
-
   private async members(tx: TransactionSql, crewId: string): Promise<MemberRow[]> {
     return tx<MemberRow[]>`SELECT member.player_id, account.player_name, member.rank_id,
         member.status_text, member.joined_at,
@@ -1091,7 +1131,7 @@ export class CrewService {
     return account.player_name;
   }
 
-  private async log(
+  async log(
     tx: TransactionSql,
     crewId: string,
     kind: "decision" | "action",

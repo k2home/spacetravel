@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import type { CrewRight, CrewService } from "../crews/service.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService, InventoryStackView } from "../inventory/service.js";
@@ -30,6 +31,7 @@ interface ClaimRow {
   orbital_index: number;
   status: "reserved" | "owned";
   attempt_id: string;
+  pilot_id: string;
   ship_id: string;
   fee: string;
   started_at: Date | string;
@@ -50,6 +52,14 @@ interface ModuleRow {
   kind: BaseModuleKind;
   finishes_at: Date | string;
   completed: boolean;
+}
+
+/** Who acts on a planet. For a crew its row is locked and the right has been checked. */
+interface Party {
+  readonly type: "player" | "crew";
+  readonly id: string;
+  readonly playerId: string;
+  readonly playerName: string;
 }
 
 export interface CostView {
@@ -83,6 +93,11 @@ export interface BaseView {
   } | null;
 }
 export interface OwnPlanetView {
+  readonly owner: { readonly type: "player" | "crew"; readonly name: string | null };
+  /** What this player may do here. */
+  readonly rights: { readonly build: boolean; readonly operate: boolean; readonly goods: boolean };
+  /** The account that pays for constructions. */
+  readonly balanceMinorUnits: string;
   readonly planetId: string;
   readonly systemId: string;
   readonly systemName: string;
@@ -119,6 +134,7 @@ export class BaseService {
     private readonly inventory: InventoryService,
     private readonly trade: TradeService,
     private readonly money: MoneyService,
+    private readonly crews: CrewService,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -127,11 +143,26 @@ export class BaseService {
     const market = await this.trade.overview(playerId);
     const names = await this.itemNames();
     const travelling = (await this.travel.overview(playerId)).ships;
+    const crew = await this.crews.membership(playerId);
     const claims = await this.sql<ClaimRow[]>`SELECT *, fee_minor_units::text AS fee
-      FROM planet_claims WHERE owner_type = 'player' AND owner_id = ${playerId}
-      ORDER BY status DESC, started_at, planet_id`;
+      FROM planet_claims WHERE (owner_type = 'player' AND owner_id = ${playerId})
+        OR (owner_type = 'crew' AND owner_id = ${crew?.id ?? ""})
+      ORDER BY owner_type DESC, status DESC, started_at, planet_id`;
     const planets: OwnPlanetView[] = [];
-    for (const claim of claims) planets.push(await this.planetView(claim, names));
+    for (const claim of claims) {
+      const shared = claim.owner_type === "crew" ? crew : null;
+      const may = (right: CrewRight) => !shared || shared.rights.has(right);
+      planets.push({
+        ...(await this.planetView(claim, names)),
+        owner: { type: claim.owner_type, name: shared?.name ?? null },
+        rights: {
+          build: may("bases_build"),
+          operate: may("bases_operate"),
+          goods: may("storage_goods"),
+        },
+        balanceMinorUnits: shared?.treasuryMinorUnits ?? market.balanceMinorUnits,
+      });
+    }
 
     const docked = travelling.filter((ship) => !ship.trip);
     const systems = new Map(docked.map((ship) => [ship.location.systemId, ship.location]));
@@ -198,6 +229,13 @@ export class BaseService {
         storage: cost(moduleCosts.storage),
         extractor: cost(moduleCosts.extractor),
       },
+      crew: crew
+        ? {
+            name: crew.name,
+            balanceMinorUnits: crew.treasuryMinorUnits,
+            mayClaim: crew.rights.has("bases_build"),
+          }
+        : null,
       planets,
       nearby,
       /** Storages that can exchange goods with a base in the same system. */
@@ -216,7 +254,7 @@ export class BaseService {
   }
 
   /** Reserves a planet. It becomes property if the ship stays until the end. */
-  async claim(playerId: string, shipId: string, planetId: string): Promise<void> {
+  async claim(playerId: string, shipId: string, planetId: string, forCrew = false): Promise<void> {
     await this.settle(playerId);
     const { location, system } = await this.shipSystem(playerId, shipId);
     const planet = system.planets.find((entry) => entry.id === planetId);
@@ -225,24 +263,25 @@ export class BaseService {
       throw new AppError("This system has to be scanned first", 409, "SYSTEM_UNCHARTED");
     }
     const holdId = await this.hold(playerId, shipId);
-    await this.sql.begin(async (tx) => {
-      await this.lockShip(tx, playerId, system.id, shipId);
+    await this.as(playerId, forCrew ? "crew" : "player", "bases_build", async (tx, party) => {
+      await this.lockPlayer(tx, playerId);
+      await this.assertPresent(tx, playerId, system.id, shipId);
       const attemptId = randomUUID();
       const startedAt = this.now();
       const fee = minorUnits(baseConfig.planets[planet.type].claimCredits);
       const reserved = await tx`INSERT INTO planet_claims
         (planet_id, owner_type, owner_id, system_id, location, planet_type, orbital_index, status,
-         attempt_id, ship_id, fee_minor_units, started_at, completes_at)
-        VALUES (${planet.id}, 'player', ${playerId}, ${system.id},
+         attempt_id, pilot_id, ship_id, fee_minor_units, started_at, completes_at)
+        VALUES (${planet.id}, ${party.type}, ${party.id}, ${system.id},
           ${JSON.stringify(location)}::text::jsonb, ${planet.type}, ${planet.orbitalIndex},
-          'reserved', ${attemptId}::uuid, ${shipId}, ${fee}, ${startedAt.toISOString()},
+          'reserved', ${attemptId}::uuid, ${playerId}, ${shipId}, ${fee}, ${startedAt.toISOString()},
           ${later(startedAt, baseConfig.claimSeconds)})
         ON CONFLICT DO NOTHING RETURNING planet_id`;
       if (reserved.length === 0) {
         const [existing] = await tx<ClaimRow[]>`SELECT * FROM planet_claims
           WHERE planet_id = ${planet.id}`;
         // A repeated request changes nothing.
-        if (existing?.owner_type === "player" && existing.owner_id === playerId) return;
+        if (existing?.owner_type === party.type && existing.owner_id === party.id) return;
         if (existing) throw new AppError("This planet is already taken", 409, "PLANET_TAKEN");
         throw new AppError("Only one claim at a time is possible", 409, "CLAIM_LIMIT");
       }
@@ -258,7 +297,9 @@ export class BaseService {
       if (!beacon) {
         throw new AppError("The ship needs a claim beacon in its hold", 409, "INSUFFICIENT_ITEMS");
       }
-      await this.trade.charge(tx, playerId, fee, `claim:${attemptId}:fee`);
+      await this.charge(tx, party, fee, `claim:${attemptId}:fee`);
+      const place = `${location.name}, Orbit ${planet.orbitalIndex + 1}`;
+      await this.log(tx, party, "base.claimed", place);
     });
   }
 
@@ -275,9 +316,10 @@ export class BaseService {
     const name = baseName(input.name);
     await this.settle(playerId);
     const holdId = await this.hold(playerId, input.shipId);
-    await this.sql.begin(async (tx) => {
+    const type = await this.ownerType(input);
+    await this.as(playerId, type, "bases_build", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
-      const claim = await this.ownPlanet(tx, playerId, input.planetId);
+      const claim = await this.ownPlanet(tx, party, input.planetId);
       const site = sitesOf(claim.planet_id, claim.planet_type).find(
         (entry) => entry.id === input.site,
       );
@@ -295,7 +337,8 @@ export class BaseService {
       await tx`INSERT INTO inventory_containers
         (id, owner_type, owner_id, capacity_weight_grams, capacity_volume_cm3)
         VALUES (${randomUUID()}::uuid, 'base', ${id}, 0, 0)`;
-      await this.construct(tx, playerId, holdId, id, id, "core", cost, startedAt);
+      await this.construct(tx, party, holdId, id, id, "core", cost, startedAt);
+      await this.log(tx, party, "base.built", name);
     });
   }
 
@@ -315,9 +358,10 @@ export class BaseService {
     const kind = input.kind;
     await this.settle(playerId);
     const holdId = await this.hold(playerId, input.shipId);
-    await this.sql.begin(async (tx) => {
+    const type = await this.ownerType(input);
+    await this.as(playerId, type, "bases_build", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
-      const { claim } = await this.ownBase(tx, playerId, input.baseId);
+      const { base, claim } = await this.ownBase(tx, party, input.baseId);
       const modules = await tx<ModuleRow[]>`SELECT * FROM base_modules
         WHERE base_id = ${input.baseId}::uuid`;
       const [known] = await tx<ModuleRow[]>`SELECT * FROM base_modules
@@ -332,28 +376,32 @@ export class BaseService {
       }
       await this.assertPresent(tx, playerId, claim.system_id, input.shipId);
       const cost = moduleCosts[kind];
-      await this.construct(tx, playerId, holdId, input.baseId, input.id, kind, cost, this.now());
+      await this.construct(tx, party, holdId, input.baseId, input.id, kind, cost, this.now());
+      await this.log(tx, party, "base.extended", base.name);
     });
   }
 
   /** A resting base neither produces nor costs anything. */
   async setOperating(playerId: string, baseId: string, operating: boolean): Promise<void> {
     await this.settle(playerId);
-    await this.sql.begin(async (tx) => {
-      const { base } = await this.ownBase(tx, playerId, baseId);
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "bases_operate", async (tx, party) => {
+      const { base } = await this.ownBase(tx, party, baseId);
       if (base.operating === operating) return;
       const now = this.now();
       // The first hour starts now. Time without operation is not made up for.
       const from = Math.max(now.getTime(), new Date(base.settled_at).getTime());
       await tx`UPDATE bases SET operating = ${operating},
         settled_at = ${new Date(from).toISOString()} WHERE id = ${baseId}::uuid`;
+      await this.log(tx, party, operating ? "base.started" : "base.stopped", base.name);
     });
   }
 
   async rename(playerId: string, baseId: string, nameInput: string): Promise<void> {
     const name = baseName(nameInput);
-    await this.sql.begin(async (tx) => {
-      await this.ownBase(tx, playerId, baseId);
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "bases_build", async (tx, party) => {
+      await this.ownBase(tx, party, baseId);
       await tx`UPDATE bases SET name = ${name} WHERE id = ${baseId}::uuid`;
     });
   }
@@ -373,7 +421,9 @@ export class BaseService {
     const mine =
       playerId === undefined
         ? this.sql``
-        : this.sql`AND claim.owner_type = 'player' AND claim.owner_id = ${playerId}`;
+        : this.sql`AND ((claim.owner_type = 'player' AND claim.owner_id = ${playerId})
+            OR (claim.owner_type = 'crew' AND claim.owner_id = (SELECT crew_id::text
+              FROM crew_members WHERE player_id = ${playerId}::uuid)))`;
     const claims = await this.sql<Array<{ planet_id: string }>>`SELECT planet_id
       FROM planet_claims claim WHERE status = 'reserved' AND completes_at <= ${now.toISOString()}
       ${mine} ORDER BY completes_at, planet_id`;
@@ -391,20 +441,25 @@ export class BaseService {
   }
 
   private async completeClaim(planetId: string): Promise<void> {
-    const [owner] = await this.sql<Array<{ owner_id: string }>>`SELECT owner_id
-      FROM planet_claims WHERE planet_id = ${planetId}`;
-    if (!owner) return;
+    const [found] = await this.sql<Array<Pick<ClaimRow, "owner_type" | "owner_id" | "pilot_id">>>`
+      SELECT owner_type, owner_id, pilot_id FROM planet_claims WHERE planet_id = ${planetId}`;
+    if (!found) return;
     await this.sql.begin(async (tx) => {
+      // Crew actions lock the crew before the player.
+      if (found.owner_type === "crew") {
+        await tx`SELECT 1 FROM crews WHERE id = ${found.owner_id}::uuid FOR UPDATE`;
+      }
       // A departure locks the same row.
-      await this.lockPlayer(tx, owner.owner_id);
+      await this.lockPlayer(tx, found.pilot_id);
       const [claim] = await tx<ClaimRow[]>`SELECT *, fee_minor_units::text AS fee
         FROM planet_claims WHERE planet_id = ${planetId} AND status = 'reserved'
-          AND owner_id = ${owner.owner_id} AND completes_at <= ${this.now().toISOString()}
+          AND owner_type = ${found.owner_type} AND owner_id = ${found.owner_id}
+          AND pilot_id = ${found.pilot_id} AND completes_at <= ${this.now().toISOString()}
         FOR UPDATE`;
       if (!claim) return;
       const [stayed] = await tx`SELECT 1 FROM ship_positions position
         JOIN player_states player ON player.player_id::text = position.player_id
-        WHERE position.ship_id = ${claim.ship_id} AND position.player_id = ${claim.owner_id}
+        WHERE position.ship_id = ${claim.ship_id} AND position.player_id = ${claim.pilot_id}
           AND EXISTS (SELECT 1 FROM jsonb_array_elements(player.state->'ships') AS ship
             WHERE ship->>'id' = position.ship_id)
           AND NOT EXISTS (SELECT 1 FROM ship_trips trip WHERE trip.ship_id = position.ship_id
@@ -416,7 +471,11 @@ export class BaseService {
         await tx`DELETE FROM planet_claims WHERE planet_id = ${planetId}`;
         // The beacon is lost, the fee is not.
         const key = `claim:${claim.attempt_id}:refund`;
-        await this.trade.payReward(tx, claim.owner_id, claim.fee, key);
+        if (claim.owner_type === "player") {
+          await this.trade.payReward(tx, claim.owner_id, claim.fee, key);
+        } else {
+          await this.crews.pay(tx, claim.owner_id, claim.pilot_id, "-" + claim.fee, key, "base");
+        }
       }
       await this.notify(
         tx,
@@ -523,7 +582,7 @@ export class BaseService {
 
   private async construct(
     tx: TransactionSql,
-    playerId: string,
+    party: Party,
     holdId: string,
     baseId: string,
     moduleId: string,
@@ -537,7 +596,7 @@ export class BaseService {
     for (const [itemId, quantity] of Object.entries(cost.materials)) {
       const taken = await this.inventory.take(tx, {
         containerId: holdId,
-        actor: { type: "player", id: playerId },
+        actor: { type: "player", id: party.playerId },
         itemId,
         quantity,
         operationKey: `construction:${moduleId}:${itemId}`,
@@ -548,12 +607,7 @@ export class BaseService {
         throw new AppError("The ship's hold lacks materials", 409, "INSUFFICIENT_ITEMS");
       }
     }
-    await this.trade.charge(
-      tx,
-      playerId,
-      minorUnits(cost.credits),
-      `construction:${moduleId}:cost`,
-    );
+    await this.charge(tx, party, minorUnits(cost.credits), `construction:${moduleId}:cost`);
   }
 
   private async move(playerId: string, input: GoodsInput, direction: "in" | "out"): Promise<void> {
@@ -564,9 +618,10 @@ export class BaseService {
     );
     const container = containers.find((entry) => entry.id === input.containerId);
     if (!container) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
-    await this.sql.begin(async (tx) => {
+    const type = await this.ownerType(input);
+    await this.as(playerId, type, "storage_goods", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
-      const { claim } = await this.ownBase(tx, playerId, input.baseId);
+      const { claim } = await this.ownBase(tx, party, input.baseId);
       await this.assertPresent(tx, playerId, claim.system_id, carrierOf(container, containers));
       const baseContainer = await this.container(tx, input.baseId);
       const player = { type: "player", id: playerId } as const;
@@ -587,7 +642,7 @@ export class BaseService {
   private async planetView(
     claim: ClaimRow,
     names: ReadonlyMap<string, string>,
-  ): Promise<OwnPlanetView> {
+  ): Promise<Omit<OwnPlanetView, "owner" | "rights" | "balanceMinorUnits">> {
     const rows = await this.sql<BaseRow[]>`SELECT * FROM bases
       WHERE planet_id = ${claim.planet_id} ORDER BY created_at, id`;
     const modules = await this.sql<ModuleRow[]>`SELECT * FROM base_modules
@@ -648,36 +703,72 @@ export class BaseService {
     };
   }
 
-  private async ownPlanet(
-    tx: TransactionSql,
-    playerId: string,
-    planetId: string,
-  ): Promise<ClaimRow> {
+  private async ownPlanet(tx: TransactionSql, party: Party, planetId: string): Promise<ClaimRow> {
     const [claim] = await tx<ClaimRow[]>`SELECT * FROM planet_claims
-      WHERE planet_id = ${planetId} AND owner_type = 'player' AND owner_id = ${playerId}
+      WHERE planet_id = ${planetId} AND owner_type = ${party.type} AND owner_id = ${party.id}
         AND status = 'owned' FOR UPDATE`;
     if (!claim) throw new AppError("This planet is not yours", 404, "PLANET_NOT_FOUND");
     return claim;
   }
 
-  private async ownBase(tx: TransactionSql, playerId: string, baseId: string) {
+  private async ownBase(tx: TransactionSql, party: Party, baseId: string) {
     const [base] = await tx<BaseRow[]>`SELECT base.* FROM bases base
       JOIN planet_claims claim ON claim.planet_id = base.planet_id
-      WHERE base.id = ${baseId}::uuid AND claim.owner_type = 'player'
-        AND claim.owner_id = ${playerId} FOR UPDATE OF base`;
+      WHERE base.id = ${baseId}::uuid AND claim.owner_type = ${party.type}
+        AND claim.owner_id = ${party.id} FOR UPDATE OF base`;
     if (!base) throw new AppError("Base not found", 404, "BASE_NOT_FOUND");
     const [claim] = await tx<ClaimRow[]>`SELECT * FROM planet_claims
       WHERE planet_id = ${base.planet_id}`;
     return { base, claim: claim! };
   }
 
-  private async lockPlayer(tx: TransactionSql, playerId: string): Promise<void> {
-    await tx`SELECT 1 FROM player_states WHERE player_id = ${playerId}::uuid FOR UPDATE`;
+  /** Decides which lock and which right an action needs. Ownership is checked again inside. */
+  private async ownerType(target: {
+    readonly planetId?: string;
+    readonly baseId?: string;
+  }): Promise<Party["type"]> {
+    const [claim] = await this.sql<Array<{ owner_type: Party["type"] }>>`SELECT owner_type
+      FROM planet_claims WHERE planet_id = coalesce(${target.planetId ?? null}::text,
+        (SELECT planet_id FROM bases WHERE id = ${target.baseId ?? null}::uuid))`;
+    return claim?.owner_type ?? "player";
   }
 
-  private async lockShip(tx: TransactionSql, playerId: string, systemId: string, shipId: string) {
-    await this.lockPlayer(tx, playerId);
-    await this.assertPresent(tx, playerId, systemId, shipId);
+  private async as(
+    playerId: string,
+    type: Party["type"],
+    right: CrewRight,
+    action: (tx: TransactionSql, party: Party) => Promise<void>,
+  ): Promise<void> {
+    if (type === "player") {
+      const party = { type, id: playerId, playerId, playerName: "" };
+      await this.sql.begin((tx) => action(tx, party));
+      return;
+    }
+    await this.crews.act(playerId, async (tx, actor) => {
+      if (!actor.rights.has(right)) {
+        throw new AppError("Your crew rights do not allow this", 403, "CREW_FORBIDDEN");
+      }
+      await action(tx, { type, id: actor.crew.id, playerId, playerName: actor.name });
+    });
+  }
+
+  private async charge(
+    tx: TransactionSql,
+    party: Party,
+    amountMinorUnits: string,
+    key: string,
+  ): Promise<void> {
+    if (party.type === "player") await this.trade.charge(tx, party.id, amountMinorUnits, key);
+    else await this.crews.pay(tx, party.id, party.playerId, amountMinorUnits, key, "base");
+  }
+
+  private async log(tx: TransactionSql, party: Party, type: string, subject: string) {
+    if (party.type === "player") return;
+    await this.crews.log(tx, party.id, "decision", type, party.playerName, subject);
+  }
+
+  private async lockPlayer(tx: TransactionSql, playerId: string): Promise<void> {
+    await tx`SELECT 1 FROM player_states WHERE player_id = ${playerId}::uuid FOR UPDATE`;
   }
 
   private async assertPresent(
@@ -733,7 +824,13 @@ export class BaseService {
     at: Date,
     details: Record<string, string> = {},
   ): Promise<void> {
-    if (claim.owner_type !== "player") return;
+    const receivers =
+      claim.owner_type === "player"
+        ? [claim.owner_id]
+        : (
+            await tx<Array<{ player_id: string }>>`SELECT player_id::text FROM crew_members
+              WHERE crew_id = ${claim.owner_id}::uuid ORDER BY player_id`
+          ).map((member) => member.player_id);
     const payload = {
       systemId: claim.system_id,
       systemName: claim.location.name,
@@ -741,11 +838,13 @@ export class BaseService {
       orbit: claim.orbital_index + 1,
       ...details,
     };
-    await tx`INSERT INTO world_events
-      (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
-      VALUES ('player', ${claim.owner_id}, ${type}, ${JSON.stringify(payload)}::text::jsonb,
-        ${type + ":" + key}, ${at.toISOString()})
-      ON CONFLICT (idempotency_key) DO NOTHING`;
+    for (const receiver of receivers) {
+      await tx`INSERT INTO world_events
+        (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+        VALUES ('player', ${receiver}, ${type}, ${JSON.stringify(payload)}::text::jsonb,
+          ${`${type}:${key}:${receiver}`}, ${at.toISOString()})
+        ON CONFLICT (idempotency_key) DO NOTHING`;
+    }
   }
 }
 

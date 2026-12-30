@@ -19,6 +19,10 @@ export type Base = {
   production: { itemName: string; unitsPerHour: number; hourlyCostMinorUnits: string } | null;
 };
 export type OwnPlanet = {
+  owner: { type: "player" | "crew"; name: string | null };
+  rights: { build: boolean; operate: boolean; goods: boolean };
+  /** The account that pays here: the own one or the treasury of the crew. */
+  balanceMinorUnits: string;
   planetId: string;
   systemId: string;
   systemName: string;
@@ -45,6 +49,7 @@ export type Bases = {
   claimSeconds: number;
   maxModules: number;
   costs: Record<SiteKind | "storage" | "extractor", Cost>;
+  crew: { name: string; balanceMinorUnits: string; mayClaim: boolean } | null;
   planets: OwnPlanet[];
   nearby: Array<{
     systemName: string;
