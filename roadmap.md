@@ -53,50 +53,50 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 
 ### 1.1 Verbindliche Produktentscheidungen
 
-- [ ] Eine gemeinsame Galaxie für alle Spieler.
-- [ ] Die Galaxie verwendet intern ein dreidimensionales Koordinatensystem; die Sternkarte stellt sie als zweidimensionale Projektion dar.
-- [ ] Die Galaxie ist praktisch unendlich und besteht aus prozedural erzeugten Sektoren, die bei Bedarf generiert werden.
-- [ ] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
-- [ ] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
-- [ ] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
-- [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
-- [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
+- [x] Eine gemeinsame Galaxie für alle Spieler.
+- [x] Die Galaxie verwendet intern ein dreidimensionales Koordinatensystem; die Sternkarte stellt sie als zweidimensionale Projektion dar.
+- [x] Die Galaxie ist praktisch unendlich und besteht aus prozedural erzeugten Sektoren, die bei Bedarf generiert werden.
+- [ ] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen. **Überarbeiten:** Ein Lasttest fehlt noch.
+- [x] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
+- [x] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
+- [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt. **Überarbeiten:** Planetenoberflächen zeigen erzeugte Landestellen; Aktionen an diesen Orten fehlen.
+- [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten. **Überarbeiten:** Mehrere Schiffe mit gleichzeitigen Reisen, Abbau und Herstellung sind umgesetzt; selbstständige Aufträge und ihre laufenden Kosten fehlen.
 - [x] Schiffe können gekauft und verkauft werden.
-- [ ] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
-- [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
-- [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
-- [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
+- [x] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
+- [x] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
+- [x] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
+- [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen. **Überarbeiten:** Fracht, Schilde und Antrieb sind umgesetzt; Angriffsmodule fehlen.
 - [x] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
 - [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
 - [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen. **Überarbeiten:** Feste Rezepte, Stations- und Bordwerkstatt sind umgesetzt; Qualitätsstufen und Attribute fehlen.
 - [ ] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
-- [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
+- [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben. **Überarbeiten:** Kauf- und Verkaufsangebote an Stationen sind umgesetzt; eigene Shops fehlen.
 - [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
-- [ ] Kein PvP zwischen Spielern.
-- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten.
+- [x] Kein PvP zwischen Spielern.
+- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten. **Überarbeiten:** Piraten sind umgesetzt; Händler, Militär und eigenständige Aktivitäten fehlen.
 - [ ] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten. **Überarbeiten:** Gebiet und Fracht bestimmen Angriffe, Gebietszentren sind geschützt; Schiffsstärke und verfolgende Militärschiffe fehlen.
-- [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern.
+- [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern. **Überarbeiten:** Fraktionen beherrschen feste Gebiete; Entwicklung, Kriege und Eroberungen fehlen.
 - [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
-- [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
+- [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können. **Überarbeiten:** Transport, Erkundung und Sammeln sind umgesetzt; gefährliche Einsätze und gemeinsame Ereignisse fehlen.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
-- [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
+- [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler. **Überarbeiten:** Reisen, Abbau, Herstellung, Basen und Fristen laufen offline weiter; NPCs, Märkte und Fraktionen entwickeln sich noch nicht.
 - [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen und Auflösung sind umgesetzt; gemeinsame Schiffe und Projekte fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
-- [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
-- [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
+- [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen. **Überarbeiten:** Schiffe, Basen und Crews haben ausbaubare Lager; Lager in NPC-Stationen fehlen.
+- [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos. **Überarbeiten:** Frachtverlust und Bergung sind umgesetzt; der vollständige Schiffsverlust fehlt.
 - [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
-- [ ] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
-- [ ] Zugang ausschließlich privat/invite-only.
-- [ ] Admin-Webpanel.
-- [ ] Deutsch und Englisch.
-- [ ] Kein Modding-System als Produktumfang.
-- [ ] Audio und Soundeffekte.
-- [ ] Seed-basierte prozedurale Generierung.
-- [ ] Generatorversionierung: bestehende Galaxien/Systeme bleiben unverändert; neu entdeckte Galaxien/Systeme können mit einer neueren Generatorversion erzeugt werden.
-- [ ] Transaktionssicherheit für wirtschaftliche und spielrelevante Operationen.
-- [ ] Interest Management: Clients erhalten nur für sie relevante Weltzustände.
-- [ ] Persistente Weltzustände werden serverseitig abgebildet.
-- [ ] Seed-basierte Testwelten.
+- [x] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
+- [x] Zugang ausschließlich privat/invite-only.
+- [ ] Admin-Webpanel. **Überarbeiten:** Einladungen und Serverupdates lassen sich auf der Kontoseite auslösen; ein eigener Adminbereich fehlt.
+- [x] Deutsch und Englisch.
+- [x] Kein Modding-System als Produktumfang.
+- [ ] Audio und Soundeffekte. **Überarbeiten:** Lautstärke und Testton sind vorhanden; Musik und Effekte fehlen.
+- [x] Seed-basierte prozedurale Generierung.
+- [x] Generatorversionierung: bestehende Galaxien/Systeme bleiben unverändert; neu entdeckte Galaxien/Systeme können mit einer neueren Generatorversion erzeugt werden.
+- [x] Transaktionssicherheit für wirtschaftliche und spielrelevante Operationen.
+- [ ] Interest Management: Clients erhalten nur für sie relevante Weltzustände. **Überarbeiten:** Sektoren, Ereignisse und Livehinweise werden gezielt geladen; andere Schiffe sind noch nicht sichtbar.
+- [x] Persistente Weltzustände werden serverseitig abgebildet.
+- [x] Seed-basierte Testwelten.
 
 ### 1.2 Nicht-Ziele und Grenzen
 
@@ -116,16 +116,16 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 2.1 Architekturprinzipien
 
-- [ ] Client-Server-Architektur mit autoritativem Server.
-- [ ] Klare Trennung von Präsentation, Anwendungslogik, Domänenlogik und Infrastruktur.
-- [ ] Domänenmodule mit expliziten Schnittstellen und möglichst geringer gegenseitiger Kopplung.
-- [ ] Gemeinsame, versionierte Verträge für Client-Server-Kommunikation.
-- [ ] Serverseitige Validierung sämtlicher spielrelevanter Eingaben.
-- [ ] Idempotente Verarbeitung dort, wo Wiederholungen durch Netzwerkfehler auftreten können.
-- [ ] Explizite Fehler- und Ereignismodelle.
-- [ ] Konfiguration über Umgebungsvariablen bzw. sichere Konfigurationsmechanismen; keine Secrets im Quellcode.
-- [ ] Beobachtbarkeit über strukturierte Logs, Metriken und nachvollziehbare Fehlerberichte.
-- [ ] Architekturentscheidungen in kurzen ADRs (Architecture Decision Records) dokumentieren.
+- [x] Client-Server-Architektur mit autoritativem Server.
+- [x] Klare Trennung von Präsentation, Anwendungslogik, Domänenlogik und Infrastruktur.
+- [x] Domänenmodule mit expliziten Schnittstellen und möglichst geringer gegenseitiger Kopplung.
+- [ ] Gemeinsame, versionierte Verträge für Client-Server-Kommunikation. **Überarbeiten:** Antworttypen sind im Client getrennt beschrieben und nicht versioniert.
+- [x] Serverseitige Validierung sämtlicher spielrelevanter Eingaben.
+- [x] Idempotente Verarbeitung dort, wo Wiederholungen durch Netzwerkfehler auftreten können.
+- [x] Explizite Fehler- und Ereignismodelle.
+- [x] Konfiguration über Umgebungsvariablen bzw. sichere Konfigurationsmechanismen; keine Secrets im Quellcode.
+- [ ] Beobachtbarkeit über strukturierte Logs, Metriken und nachvollziehbare Fehlerberichte. **Überarbeiten:** Strukturierte Logs sind vorhanden; Metriken und Fehlerberichte fehlen.
+- [x] Architekturentscheidungen in kurzen ADRs (Architecture Decision Records) dokumentieren.
 
 ### 2.2 Beschlossene Grundentscheidungen
 
@@ -138,18 +138,18 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Backend-Framework festlegen: `node:http` ist durch ADR-0003 verbindlich beschlossen und entspricht der Implementierung. Veraltete Fastify-Verweise im Änderungsprotokoll wurden als fehlerhafte historische Notiz gekennzeichnet und dürfen nicht als aktuelle Architekturentscheidung gelten.
 - [x] Echtzeitkommunikation festlegen: REST für reguläre Anfragen und WebSocket für Echtzeitereignisse.
 - [x] WebSocket-Transport implementieren: authentifizierte Verbindungen, Session-/Berechtigungsprüfung, Origin-/Handshake-Schutz, Nachrichtenvalidierung, Größen-/Rate-Limits, Heartbeat, Reconnect-/Resync-Vertrag und Integrationstests ergänzen. Umgesetzt als Hinweiskanal, siehe `docs/live.md`; Daten laufen weiter über REST.
-- [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
-- [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
+- [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen. **Überarbeiten:** Eingaben werden mit eigenen Prüfungen validiert; gemeinsame Verträge fehlen.
+- [x] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
 - [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
 - [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen (Vitest für Unit-/Integrationstests ist festgelegt; ein End-to-End-Framework folgt mit den Client-/Serverabläufen).
 
 ### 2.3 Betrieb und Installation
 
 - [x] Deployment- und Hosting-Architektur festgelegt: modularer Monolith auf einem Linux-Server, containerisiert mit Docker Compose; Backend, Client-Auslieferung und PostgreSQL als getrennte Dienste, Reverse Proxy für HTTPS sowie REST/WebSocket. Skalierung auf mehrere Anwendungsserver erst bei nachgewiesenem Bedarf.
-- [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert.
-- [ ] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft.
+- [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert. **Überarbeiten:** `scripts/install.sh` ist vorhanden und wird in der CI unter Ubuntu geprüft; der Umfang der Abfragen ist noch abzugleichen.
+- [ ] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft. **Überarbeiten:** Das Skript sichert die Datenbank, aktualisiert und prüft den Dienst; eine Rückkehr zum alten Stand bei Fehlern fehlt.
 - [ ] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
-- [ ] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen.
+- [ ] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen. **Überarbeiten:** Vor Updates entsteht eine Sicherung; ein geprüfter Wiederherstellungstest fehlt.
 - [ ] Installation und Updates idempotent bzw. sicher wiederholbar gestalten; bestehende Konfigurationen und Daten dürfen nicht unbeabsichtigt überschrieben werden.
 - [ ] Skripte so gestalten, dass sie nur notwendige Entscheidungen abfragen (z. B. Domain, Admin-/Datenbank-Zugang oder gewünschte Installationspfade, soweit erforderlich) und sichere Standardwerte für den Rest verwenden; konkrete Fragen erst beim Entwurf der Skripte festlegen.
 - [ ] Gewählte Betriebsdetails und Gründe in ADRs dokumentieren.
@@ -171,7 +171,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Beispielkonfiguration ohne Secrets bereitstellen.
 - [x] Umgebungsvariablen und Konfigurationsschema dokumentieren und validieren.
 - [x] CI-Pipeline für Lint, Typecheck, Tests und Build einrichten (vollständiger CI-Lauf auf dem Phase-1-Stand erfolgreich).
-- [ ] Implementation-Dashboard und Roadmap konsistent halten: Status/Arbeitspakete müssen aus derselben Quelle stammen oder bei jeder Änderung gemeinsam aktualisiert und automatisiert auf Abweichungen geprüft werden; die lokale Dashboard-Ansicht darf nicht als Synchronisation mit GitHub ausgegeben werden.
+- [x] Implementation-Dashboard und Roadmap konsistent halten: Status/Arbeitspakete müssen aus derselben Quelle stammen oder bei jeder Änderung gemeinsam aktualisiert und automatisiert auf Abweichungen geprüft werden; die lokale Dashboard-Ansicht darf nicht als Synchronisation mit GitHub ausgegeben werden.
 - [x] Branch-, Commit- und Review-Konventionen dokumentieren.
 - [x] Fehlerbehandlung und Logging-Grundlagen vereinheitlichen.
 - [x] Abhängigkeitsupdates und Sicherheitsprüfungen in CI berücksichtigen (Dependabot aktiv; CI prüft das unveränderte Lockfile mit `npm audit --audit-level=high`; Updates erfolgen separat per Pull Request).
@@ -191,8 +191,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Request-/Command-Validierung zentral und konsistent gestalten.
 - [x] Health- und Readiness-Endpunkte bereitstellen.
 - [x] In-Process-Jobrunner mit kontrollierter Parallelität und begrenzten Wiederholungen bereitstellen (nur technische Jobs; keine persistente Spielzeit oder Offline-Simulation).
-- [ ] Persistente Jobverarbeitung für zeitbasierte Spielprozesse ergänzen: durable Queue bzw. gespeicherte Fälligkeiten, atomare Claims/Leases, Wiederaufnahme nach Prozessabsturz, Retry-/Dead-Letter-Verhalten und Mehrprozessschutz implementieren und mit Restart-/Parallelitätstests nachweisen.
-- [ ] Offline-Weltfortschritt auf Basis persistierter Zeit-/Ereignisstände implementieren; Jobrunner/Scheduler allein gelten nicht als abgeschlossene Offline-Simulation.
+- [ ] Persistente Jobverarbeitung für zeitbasierte Spielprozesse ergänzen: durable Queue bzw. gespeicherte Fälligkeiten, atomare Claims/Leases, Wiederaufnahme nach Prozessabsturz, Retry-/Dead-Letter-Verhalten und Mehrprozessschutz implementieren und mit Restart-/Parallelitätstests nachweisen. **Überarbeiten:** Fälligkeiten liegen je Spielsystem in der Datenbank und werden nach einem Neustart unter Zeilensperren nachgeholt; Dead-Letter-Verhalten und Nachweise für mehrere Prozesse fehlen.
+- [ ] Offline-Weltfortschritt auf Basis persistierter Zeit-/Ereignisstände implementieren; Jobrunner/Scheduler allein gelten nicht als abgeschlossene Offline-Simulation. **Überarbeiten:** Umgesetzt für Reisen, Abbau, Herstellung, Basen, Angebote und Crew-Fristen; NPCs, Märkte und Fraktionen fehlen.
 - [x] In-Process-Scheduler als technische Laufzeitgrundlage bereitstellen (nur kurzlebige technische Jobs; keine persistente Spielzeit oder Offline-Simulation).
 - **Beschlossen:** Zeitbasierte Offline-Aufträge laufen unbegrenzt weiter, solange alle Voraussetzungen erfüllt sind. Es gibt kein pauschales Laufzeitlimit; tatsächliche Ressourcen-, Lager-, Treibstoff-, Wartungs- und Kapazitätsgrenzen gelten weiterhin.
 - [x] Serverzeit als maßgebliche Zeitquelle definieren.
@@ -210,7 +210,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Datenbankzugriff hinter klaren Repository-/Service-Schnittstellen kapseln.
 - [x] Schema-Migrationen versionieren und automatisiert testen.
 - [x] Transaktionsgrundlagen und atomare Schreibmuster für vorhandene Persistenzoperationen bereitstellen.
-- [ ] Bei Einführung der Wirtschaftssysteme Credits/Geldbewegungen, Inventaränderungen, Kauf/Verkauf, Crafting und Eigentumswechsel jeweils in atomaren Datenbanktransaktionen implementieren; Konsistenzregeln, Idempotenz, Rollback und konkurrierende Zugriffe durch Integrations- und Konkurrenztests nachweisen.
+- [x] Bei Einführung der Wirtschaftssysteme Credits/Geldbewegungen, Inventaränderungen, Kauf/Verkauf, Crafting und Eigentumswechsel jeweils in atomaren Datenbanktransaktionen implementieren; Konsistenzregeln, Idempotenz, Rollback und konkurrierende Zugriffe durch Integrations- und Konkurrenztests nachweisen.
 - [x] Nebenläufigkeitskontrolle für konkurrierende Updates implementieren.
 - [x] Eindeutige Idempotenzschlüssel für kritische Transaktionen vorsehen.
 - [x] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
@@ -245,7 +245,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Verbindungsabbrüche und Wiederverbindung unterstützen.
 - [x] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
 - [x] Serverseitigen Schutz gegen Session-Fixation, CSRF und Credential-Angriffe umsetzen.
-- [ ] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte.
+- [ ] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte. **Überarbeiten:** React gibt Texte sicher aus und der Client setzt kein rohes HTML ein; Browsertests mit schädlichen Eingaben fehlen.
 - [x] Sicherheitsrelevante Kontoaktionen protokollieren.
 
 - [x] Optionale TOTP-Zwei-Faktor-Authentifizierung mit verschlüsselten Secrets und einmaligen Recovery-Codes implementieren.
@@ -414,7 +414,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
 - [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
 - [ ] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen. **Überarbeiten:** Kursänderungen sind umgesetzt; Zwischenziele fehlen.
-- [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen.
+- [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen. **Überarbeiten:** Piraten halten Schiffe an und verlangen eine Entscheidung; Hindernisse gibt es noch nicht.
 - [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
 - [x] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
 - [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen. **Überarbeiten:** Ankünfte und beendeter Abbau werden gemeldet; weitere Reiseereignisse gibt es noch nicht.
@@ -424,13 +424,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
 - [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
 - [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antriebsmodul, Heckschaden und Stufenwahl wirken; Schiffsmasse und Reisesituation fehlen.
-- [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen.
-- [ ] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
+- [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen. **Überarbeiten:** Der Mehrverbrauch und ein sparsamer Antrieb wirken; weitere Ausrüstung hat noch keinen Einfluss.
+- [x] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
 - [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten. **Überarbeiten:** Die Geschwindigkeitsstufe ist unterwegs änderbar; benannte Prioritäten fehlen.
 - [ ] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
-- [ ] Zufällige Reiseereignisse anhand von Strecke, Reisezeit, Region und Gefahrenstufe auslösen.
+- [ ] Zufällige Reiseereignisse anhand von Strecke, Reisezeit, Region und Gefahrenstufe auslösen. **Überarbeiten:** Piratenangriffe hängen von Strecke, Gebiet und Fracht ab; weitere Ereignisse fehlen.
 - [ ] Ungefährliche Begegnungen automatisch und ohne Reiseunterbrechung behandeln.
-- [ ] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen.
+- [ ] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen. **Überarbeiten:** Umgesetzt für Piraten; weitere Begegnungen fehlen.
 - [ ] Bei interessanten Entdeckungen während der Reise anhalten und eine Spielerentscheidung über Besuch oder Untersuchung abwarten.
 - [ ] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen. **Überarbeiten:** Das Protokoll enthält Strecke, Ankunft und Treibstoff; Reiseereignisse gibt es noch nicht.
 - [ ] Automatische Umgebungsscans während der Reise abhängig von Schiffsausrüstung und verfügbaren Ressourcen ermöglichen.
@@ -453,11 +453,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei Gefahren während einer Flottenreise alle Schiffe anhalten und eine Spielerentscheidung abwarten.
 - [ ] Individuelle Zielbefehle für einzelne Schiffe während einer Flottenreise jederzeit ermöglichen.
 - [ ] Flottenschiffe während der Reise möglichst eng zusammenhalten.
-- [ ] Die Zuordnung von Schiffen zu Flotten ausschließlich manuell durch Spieler ermöglichen.
+- [x] Die Zuordnung von Schiffen zu Flotten ausschließlich manuell durch Spieler ermöglichen.
 - [ ] Änderungen der Flottenzusammensetzung während einer Reise ermöglichen, sofern die Situation es erlaubt.
-- [ ] Keine individuellen Schiffrollen innerhalb von Flotten vorsehen.
-- [ ] Das größte oder stärkste Schiff automatisch als Führungsschiff bestimmen.
-- [ ] Flotten dauerhaft speichern und bis zur manuellen Änderung wiederverwendbar halten.
+- [x] Keine individuellen Schiffrollen innerhalb von Flotten vorsehen.
+- [x] Das größte oder stärkste Schiff automatisch als Führungsschiff bestimmen.
+- [x] Flotten dauerhaft speichern und bis zur manuellen Änderung wiederverwendbar halten.
 - [ ] Treibstoffkosten gemeinsamer Flottenreisen abhängig von privatem oder Crew-Eigentum der Schiffe abrechnen.
 - [ ] Gemeinsame Vorräte für jede Flotte bereitstellen und verwalten.
 - [ ] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen.
@@ -473,26 +473,26 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
 - [x] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
 - [ ] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
-- [ ] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
-- [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen.
-- [ ] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
-- [ ] Planeten und Monde auf Systemkarten schematisch mit gut erkennbaren, nicht maßstabsgetreuen Abständen anordnen.
-- [ ] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen.
-- [ ] Himmelskörperpositionen ohne sichtbare Bewegungsanimation nur bei Bedarf aktualisieren.
+- [x] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
+- [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen. **Überarbeiten:** Die Liste ist vorhanden; die Auswahl auf der Karte fehlt.
+- [x] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
+- [x] Planeten und Monde auf Systemkarten schematisch mit gut erkennbaren, nicht maßstabsgetreuen Abständen anordnen.
+- [ ] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen. **Überarbeiten:** Planetenbahnen sind umgesetzt; Monde gibt es noch nicht.
+- [x] Himmelskörperpositionen ohne sichtbare Bewegungsanimation nur bei Bedarf aktualisieren.
 - [ ] Frei verschiebbare und drehbare Systemkarten zur räumlichen Orientierung implementieren.
-- [ ] Kartenbeschriftungen abhängig von Zoomlevel und verfügbarem Platz automatisch ein- und ausblenden.
+- [x] Kartenbeschriftungen abhängig von Zoomlevel und verfügbarem Platz automatisch ein- und ausblenden.
 - [ ] Überlappende und dicht beieinanderliegende Kartenmarker situations- und zoomabhängig übersichtlich anordnen.
-- [ ] Kartenobjektarten durch kombinierte Symbol-, Form- und Farbgestaltung unterscheiden.
-- [ ] Ausgewählte Kartenobjekte durch einen deutlich sichtbaren Rahmen oder eine Markierung hervorheben.
+- [ ] Kartenobjektarten durch kombinierte Symbol-, Form- und Farbgestaltung unterscheiden. **Überarbeiten:** Farben und Ringe unterscheiden Sterne, Entdeckungen und Ereignisse; eigene Symbole und Formen fehlen.
+- [x] Ausgewählte Kartenobjekte durch einen deutlich sichtbaren Rahmen oder eine Markierung hervorheben.
 - **Beschlossen:** Die Sternkarte kann auf Desktop-Geräten sowohl mit dem Mausrad als auch über Zoom-Schaltflächen vergrößert und verkleinert werden; auf Touch-Geräten stehen sowohl Zwei-Finger-Zoomgesten als auch Zoom-Schaltflächen zur Verfügung.
 - **Beschlossen:** Auf Desktop-Geräten wird die Sternkarte durch Ziehen mit gedrückter linker Maustaste auf einer freien Kartenfläche verschoben; auf Touch-Geräten erfolgt das Verschieben durch Ziehen mit einem Finger auf einer freien Kartenfläche.
-- [ ] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
+- [x] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [x] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten in `travelConfig`; Kalibrierung offen.
 - [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten; Auftanken ist bis zur Preisfestlegung kostenlos.
 - [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren. **Überarbeiten:** Beginn, Abschluss, Kursänderung und Startfehler sind umgesetzt; Anhalten fehlt.
 - [x] Offline-Fortschritt für laufende Reisen berücksichtigen.
-- [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
+- [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen. **Überarbeiten:** Umgesetzt für Piratenangriffe; weitere Ereignisse fehlen.
 - [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern. **Überarbeiten:** Reisen und Frachtverschiebungen sind serverseitig geprüft; Entdeckungen verlangen noch keine Anwesenheit.
 - [x] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
 - [ ] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
@@ -519,12 +519,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen (Runde 111):** Wertvolle und einzigartige Gegenstände unterliegen grundsätzlich denselben Verlustregeln, können aber durch geeignete Sicherungs- oder Bergungsmodule geschützt werden.
 ## 9. Raumschiffe, Module und Upgrades
 
-- [ ] Schiffsdefinitionen und Schiffsinstanzen trennen.
+- [x] Schiffsdefinitionen und Schiffsinstanzen trennen.
 - **Beschlossen:** Eigene Schiffe können automatische Transportaufträge ausführen; Spieler können eigene Logistikflotten betreiben und zusätzlich NPC-Transportdienste gegen Gebühr nutzen.
-- [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
-- [ ] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
+- [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme. **Überarbeiten:** Mehrere Schiffe sind umgesetzt; autonome Aufträge und Fernsteuerung fehlen.
+- [x] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [x] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
-- [ ] Schiffsattribute und abgeleitete Werte zentral berechnen.
+- [ ] Schiffsattribute und abgeleitete Werte zentral berechnen. **Überarbeiten:** Werte werden serverseitig je Spielsystem berechnet; eine gemeinsame Stelle fehlt.
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
 - [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
 - **Beschlossen:** Technologiefortschritt kombiniert den Kauf verfügbarer Technik, zeit- und ressourcenbasierte Forschung sowie konkrete Forschungsprojekte.
@@ -544,9 +544,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Modulinstallation, -entfernung und -wechsel validieren.
 - [ ] Balancing-Regeln und Kosten für Upgrades definieren. **Überarbeiten:** Vorläufige Preise sind hinterlegt; das Balancing ist offen.
 - [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
-- [ ] 2D-Top-Down-Schiffsdarstellung implementieren.
-- [ ] 2.5D-Darstellung für geeignete Upgrade-/Konfigurationsmenüs ermöglichen.
-- [ ] Schiffsstatus und Schadenszustände darstellen.
+- [x] 2D-Top-Down-Schiffsdarstellung implementieren.
+- [x] 2.5D-Darstellung für geeignete Upgrade-/Konfigurationsmenüs ermöglichen.
+- [x] Schiffsstatus und Schadenszustände darstellen.
 
 **Vorher verstehen:** Abschnitte 5, 8, 10, 11, 12 und 13.
 
@@ -565,10 +565,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
 - [x] Ressourcenarten und Abbauprodukte definieren.
 - [x] Inventaroperationen serverseitig validieren.
-- [ ] Einlagern, Auslagern, Verschieben und Aufteilen von Stapeln implementieren.
-- [ ] Kapazitäts- und Überlaufregeln implementieren.
+- [x] Einlagern, Auslagern, Verschieben und Aufteilen von Stapeln implementieren.
+- [x] Kapazitäts- und Überlaufregeln implementieren.
 - [x] Inventaränderungen transaktionssicher speichern.
-- [ ] Gegenstandsverbrauch und -erzeugung auditierbar machen.
+- [x] Gegenstandsverbrauch und -erzeugung auditierbar machen.
 - [x] Schutz vor Duplikation, Race Conditions und verlorenen Gegenständen implementieren.
 
 **Vorher verstehen:** Abschnitte 5, 9, 11, 12 und 13.
@@ -578,10 +578,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 11. Raumstationen, Außenposten und Landezonen
 
 - [x] Stations- und Außenpostentypen definieren.
-- [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren.
+- [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren. **Überarbeiten:** Erzeugte Landestellen sind auf der Planetenoberfläche auswählbar; Aktionen dort fehlen.
 - [x] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
 - [x] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
-- [ ] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten.
+- [ ] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten. **Überarbeiten:** Angebote mit Bestand und Preis sind serverseitig umgesetzt; eigene Shops fehlen.
 - [ ] Stationsnutzung und Miet-/Gebührenmodell definieren.
 - [x] Crafting über geeignete Stationen ermöglichen.
 - [ ] Stationsinventare und Lagerregeln implementieren.
@@ -631,7 +631,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Es gibt keine besonderen Warnungen oder zusätzlichen Schutzmechanismen gegen unvorteilhafte bzw. irreführende Angebote; Spieler tragen selbst die Verantwortung für ihre Handelsentscheidungen.
 - [x] Einzelne Warenangebote mit frei wählbarer Menge sowie vollständig spielerseitig festgelegtem Preis und Angebotsumfang implementieren; Kauf- und Verkaufsangebote bei Annahme transaktionssicher buchen.
 - [ ] Marktansichten direkt je Station bereitstellen und Preis, verfügbare Menge, Standort sowie Entfernung anzeigen; keine zentrale galaktische Handelssuche implementieren. **Überarbeiten:** Die Ansicht zeigt nur Stationen, an denen ein eigenes Schiff liegt; Fernansicht und Entfernung fehlen.
-- [ ] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
+- [x] Keine besonderen Warnungen oder zusätzlichen Angebots-Schutzmechanismen ergänzen; grundlegende serverseitige Validierung und Transaktionssicherheit bleiben verpflichtend.
 - [x] Marktpreise nicht vom Client übernehmen.
 - **Beschlossen:** Produktionsketten, Lagergrenzen und Transportaufträge können miteinander verknüpft und automatisiert werden.
 - [ ] Spielerbetriebene Shops an Stationen mit mehreren Kauf- und Verkaufsangeboten, Preisen, Beständen und Transaktionsregeln implementieren; vollständige NPC-Angestellten-/Shopverwaltung ist nicht vorausgesetzt. **Überarbeiten:** Mehrere Kauf- und Verkaufsangebote je Station sind spielbar; eine eigene Shopverwaltung mit Lager fehlt.
@@ -643,8 +643,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [ ] NPC-Händler und Fraktionsmärkte integrieren. **Überarbeiten:** NPC-Stationen kaufen Rohstoffe zu festen vorläufigen Preisen; NPC-Verkauf und Fraktionsmärkte fehlen.
 - [ ] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
-- [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
-- [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen.
+- [ ] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren. **Überarbeiten:** Duplikate und negative Bestände verhindert die Datenbank; Arbitrage ist nur für die festen Stationspreise geprüft.
+- [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen. **Überarbeiten:** Jede Buchung und Warenbewegung wird festgehalten; eine Admin-Diagnose fehlt.
 - [ ] Seed-/Testökonomien für reproduzierbare Tests bereitstellen.
 
 **Vorher verstehen:** Abschnitte 5, 10, 11, 14 und 18.
@@ -676,7 +676,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 14. NPCs, Fraktionen, Missionen und Ereignisse
 
-- [ ] NPC-Grundmodell und Rollen definieren.
+- [ ] NPC-Grundmodell und Rollen definieren. **Überarbeiten:** Piraten haben Werte und Verhalten; ein gemeinsames Modell für weitere Rollen fehlt.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen und reagieren auf Angebot, Nachfrage und regionale Versorgung.
 - **Beschlossen:** Piraten führen zufällige Angriffe auf Spieler und NPCs in gefährlichen Gebieten durch. Es gibt keine Kopfgelder oder dynamischen Fahndungen; Militär- und Sicherheits-NPCs schützen weiterhin Gebiete und können Piraten bekämpfen.
 - [ ] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
@@ -724,10 +724,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Entdeckungsdaten und historische Informationen persistieren.
 - [x] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
 - [ ] **Überarbeiten:** Erkundung bringt vorläufig Credits, Rohstoffe, Bauteile, Artefakte und Ruf. Baupläne, Technologiezugang und galaxisweit einzigartige Entdeckungen fehlen noch.
-- [ ] Langfristigen Spielerfortschritt ohne klassisches Charakter-Levelsystem über Ausrüstung, Schiffe, Module, Besitz und freigeschaltete Handlungsmöglichkeiten abbilden.
+- [x] Langfristigen Spielerfortschritt ohne klassisches Charakter-Levelsystem über Ausrüstung, Schiffe, Module, Besitz und freigeschaltete Handlungsmöglichkeiten abbilden.
 - [x] Karten- und Logbuchansichten implementieren.
 - [x] Systeminformationen schrittweise durch Erkundung freischalten.
-- [ ] Entdeckungsfortschritt bei Generatorupdates erhalten.
+- [x] Entdeckungsfortschritt bei Generatorupdates erhalten.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8 und 14.
 
@@ -830,7 +830,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 16.5 Schiffe, Ausrüstung und Flottenverwaltung
 
-- [ ] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
+- [x] Schiffsübersicht und Verwaltung mehrerer Schiffe erstellen.
 - **Beschlossen:** Die zentrale Schiffsübersicht stellt mehrere eigene Schiffe als kompakte Liste mit den wichtigsten Statusinformationen dar.
 - **Beschlossen:** In der Schiffsverwaltung wird über getrennte Registerkarten zwischen einzelnen Schiffen und Flotten gewechselt.
 - **Beschlossen:** Der Informationsumfang je Schiff in der Übersicht passt sich automatisch an verfügbaren Platz und aktuelle Ansicht an und wechselt zwischen kompakter und erweiterter Darstellung.
@@ -872,7 +872,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Inventar- und Lageroberflächen erstellen. **Überarbeiten:** Anzeige, Filter, Verschieben und Teilen vorhanden; Drag-and-drop, Mehrfachauswahl und weitere Lager fehlen.
 ### 16.7 Märkte, Handel und Wirtschaft
 
-- [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
+- [ ] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen. **Überarbeiten:** Preis, Menge und Standort sind sichtbar; die Entfernung fehlt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fraktionen werden in einer zentralen Übersicht mit den wichtigsten Informationen zu Name, Kontrolle, Beziehungen und persönlichem Ruf dargestellt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Fraktionsübersicht bietet kompakte Einträge und eine vollständige Detailansicht mit bekannten Systemen, Stationen, Beziehungen, Konflikten, Ruf und verfügbaren Diensten.
 - **Aus bisherigen Antwortmustern abgeleitet:** Fraktionsdetails und Rufinformationen aktualisieren sich bei relevanten Veränderungen automatisch.
@@ -1127,11 +1127,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
 - [x] Zusätzliche Rollen bis zu einer ausdrücklichen Änderung oder einem Entzug dauerhaft bestehen lassen.
 - [x] Vollständige Rollen und Zuständigkeiten für alle Crew-Mitglieder sichtbar darstellen.
-- [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln.
+- [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln. **Überarbeiten:** Rechte wirken bei jeder Aktion sofort, laufende Vorgänge enden wie begonnen; für Schiffe und Projekte steht das noch aus.
 - [x] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
 - [x] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
 - [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
-- [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern.
+- [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern. **Überarbeiten:** Umgesetzt für Lager, Planeten und Basen; Schiffe fehlen.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
 - [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
@@ -1181,7 +1181,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [x] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [x] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
-- [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
+- [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen. **Überarbeiten:** Umgesetzt für Kasse, Lager und Basen; Schiffe und Flotten fehlen.
 - [x] Crew-Mitglieder und Einladungen verwalten.
 - [x] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
 - [x] Crew-Aufnahmen ohne zusätzliche, von der Crew festgelegte Zulassungsbedingungen ermöglichen.
@@ -1213,7 +1213,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] **Überarbeiten:** Bei dauerhaft deaktiviertem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. Eine Regel für gelöschte Konten fehlt noch, da es keine Kontolöschung gibt.
 - [x] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
-- [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
+- [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Planeten und Basen; Schiffe und Projekte fehlen noch.
 - [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
 - [ ] **Überarbeiten:** Planeten, Basen und Lagerbestände werden verkauft und der Erlös verteilt; gemeinsame Schiffe folgen, sobald es sie gibt.
 - [x] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
@@ -1225,7 +1225,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
 - [x] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
 - [x] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
-- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren.
+- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager und Gebäude; die übrigen Bereiche folgen mit ihren Funktionen.
 - [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
 - [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
 - [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
@@ -1254,8 +1254,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Freundschaftsanfragen, Zusagen und neue private Nachrichten sowie Einladung, Aufnahme, Ausschluss, Leitungswechsel und Auflösung einer Crew erzeugen Benachrichtigungen, ebenso Crew-Termine, Aufgaben, Abstimmungen und Stellvertretungen.
 - [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
 - [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
-- [ ] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
-- [ ] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten.
+- [x] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
+- [ ] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten. **Überarbeiten:** Der Status liegt auf dem Server; die Oberfläche bietet noch einen Knopf zum Markieren als gelesen.
 - [ ] Aufbewahrungs- und Löschfristen abhängig von der Benachrichtigungsart automatisch anwenden.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6, 16 und 18.
@@ -1265,27 +1265,27 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 18. Sicherheit, Datenschutz und Missbrauchsschutz
 
 - [ ] Bedrohungsmodell für Client, API, Echtzeitverbindungen und Adminzugänge erstellen.
-- [ ] Serverautorität für alle Spielregeln erzwingen.
-- [ ] Authentifizierung, Autorisierung und Rollenprüfungen zentral umsetzen.
-- [ ] Eingaben und Payloads strikt validieren.
-- [ ] Rate Limits und Missbrauchsschutz für kritische Endpunkte implementieren.
-- [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten.
-- [ ] Sichere Speicherung und Rotation von Secrets vorsehen.
-- [ ] Adminaktionen mit Audit-Logs versehen.
-- [ ] Wirtschaftliche Operationen und Besitzänderungen gegen Replay und Race Conditions absichern.
-- [ ] Private Nachrichten und sensible Kontodaten vor unbefugtem Zugriff schützen.
+- [x] Serverautorität für alle Spielregeln erzwingen.
+- [x] Authentifizierung, Autorisierung und Rollenprüfungen zentral umsetzen.
+- [x] Eingaben und Payloads strikt validieren.
+- [x] Rate Limits und Missbrauchsschutz für kritische Endpunkte implementieren.
+- [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten. **Überarbeiten:** Umgesetzt und serverseitig getestet; Browsertests gegen XSS fehlen.
+- [ ] Sichere Speicherung und Rotation von Secrets vorsehen. **Überarbeiten:** Secrets kommen aus der Umgebung und liegen gehasht oder verschlüsselt; ein geprüfter Schlüsselwechsel fehlt.
+- [ ] Adminaktionen mit Audit-Logs versehen. **Überarbeiten:** Kontostatus, Einladungen und Moderation werden protokolliert; weitere Adminaktionen folgen mit dem Adminbereich.
+- [x] Wirtschaftliche Operationen und Besitzänderungen gegen Replay und Race Conditions absichern.
+- [x] Private Nachrichten und sensible Kontodaten vor unbefugtem Zugriff schützen.
 - [ ] Datenschutzfreundliche Logs ohne unnötige personenbezogene Inhalte sicherstellen.
-- [ ] Datenaufbewahrung und Löschprozesse definieren.
-- [ ] Sicherheitsupdates und Dependency-Scanning in den Entwicklungsprozess aufnehmen.
+- [ ] Datenaufbewahrung und Löschprozesse definieren. **Überarbeiten:** Das Konzept steht in `docs/persistence.md`; Fristen und Umsetzung für Konten fehlen.
+- [x] Sicherheitsupdates und Dependency-Scanning in den Entwicklungsprozess aufnehmen.
 - [ ] Backup-Zugriffe und Produktionszugänge restriktiv gestalten.
-- [ ] Einladungssystem gegen Enumeration und Missbrauch absichern.
-- [ ] Optionale Zwei-Faktor-Authentifizierung per Authenticator-App sicher implementieren.
+- [x] Einladungssystem gegen Enumeration und Missbrauch absichern.
+- [x] Optionale Zwei-Faktor-Authentifizierung per Authenticator-App sicher implementieren.
 - [ ] Accountlöschung jederzeit nach ausdrücklicher Bestätigung durch den Spieler ermöglichen und sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig löschen.
 - Nicht vorgesehen: Automatische Deaktivierung oder Löschung inaktiver Accounts.
 - Nicht vorgesehen: Eigenständige Kontodaten-Ansicht oder Datenexport für Spieler.
-- [ ] Passwort-Zurücksetzung über zeitlich begrenzte, einmalig verwendbare E-Mail-Links absichern.
+- [x] Passwort-Zurücksetzung über zeitlich begrenzte, einmalig verwendbare E-Mail-Links absichern.
 - [ ] Account-Löschung mit ausdrücklicher Bestätigung und nachvollziehbarem, endgültigem Löschprozess umsetzen; sämtliche zugehörigen Spielbesitztümer und Spieldaten löschen.
-- [ ] Datensparsamkeit durchsetzen: nur notwendige Kontodaten speichern und nicht öffentlich ausgeben.
+- [x] Datensparsamkeit durchsetzen: nur notwendige Kontodaten speichern und nicht öffentlich ausgeben.
 - **Beschlossen:** Eine Zwei-Faktor-Authentifizierung wird allen Spielern optional angeboten.
 - **Beschlossen:** Inaktive Accounts bleiben unbegrenzt bestehen und werden nicht automatisch deaktiviert oder gelöscht.
 - **Beschlossen:** Spieler können die Löschung ihres Accounts jederzeit selbst mit einer ausdrücklichen Bestätigung beantragen.
@@ -1299,22 +1299,22 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 19. Administration, Betrieb und Moderation
 
 - [ ] Geschützten Adminbereich implementieren.
-- [ ] Rollenbasierte Adminberechtigungen definieren.
+- [x] Rollenbasierte Adminberechtigungen definieren.
 - [ ] Spieler suchen und Kontostatus einsehen können.
-- [ ] Einladungen erstellen, widerrufen und verwalten können.
+- [ ] Einladungen erstellen, widerrufen und verwalten können. **Überarbeiten:** Erstellen ist möglich, eine neue Einladung ersetzt die alte; Liste und Widerruf fehlen.
 - [ ] Galaxie und Sternensysteme einsehen und administrativ bearbeiten können.
 - [ ] NPCs und Fraktionen verwalten können.
 - [ ] Wirtschaft und Transaktionen überwachen können.
 - [ ] Missionen und dynamische Ereignisse administrativ auslösen können.
 - [ ] Logs, Fehler und Serverstatus einsehen können.
-- [ ] Spieler sperren, entsperren oder deaktivieren können.
+- [ ] Spieler sperren, entsperren oder deaktivieren können. **Überarbeiten:** Die Schnittstelle ist vorhanden; eine Oberfläche fehlt.
 - [ ] Missbrauchsmeldungen und Moderationsfälle bearbeiten können.
 - [ ] Weltzustände und Systemstatus diagnostizieren können.
 - [ ] Wirtschaftliche Transaktionen nachvollziehen können.
 - [ ] Administrative Korrekturen nur mit Berechtigung, Audit-Log und Begründung zulassen.
 - [ ] Hintergrundjobs und Generatorstatus überwachen können.
 - [ ] Betriebsmetriken und Fehlerübersichten bereitstellen.
-- [ ] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern.
+- [ ] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern. **Überarbeiten:** Umgesetzt für die vorhandenen Schnittstellen; der Adminbereich fehlt.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6 und 18.
 
@@ -1325,14 +1325,14 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Lastannahmen und Zielmetriken für mindestens 20 gleichzeitige Spieler dokumentieren.
 - [ ] Architektur so gestalten, dass höhere Spielerzahlen möglich bleiben.
 - [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren.
-- [ ] Nur relevante Zustandsänderungen an verbundene Clients übertragen.
+- [ ] Nur relevante Zustandsänderungen an verbundene Clients übertragen. **Überarbeiten:** Livehinweise gehen nur an betroffene Spieler; sichtbare Schiffe anderer Spieler gibt es noch nicht.
 - [ ] Datenbankzugriffe und häufige Abfragen messen und optimieren.
-- [ ] Hintergrundjobs begrenzen und überwachen.
-- [ ] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
+- [ ] Hintergrundjobs begrenzen und überwachen. **Überarbeiten:** Die Zahl gleichzeitiger Jobs ist begrenzt; eine Überwachung fehlt.
+- [x] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
 - **Beschlossen:** Die Offline-Welt nutzt ein hybrides Simulationsmodell aus ereignisbasierter Fortschreibung und regelmäßigen Updates relevanter Systeme.
 - [ ] Serverseitige Tick-/Update-Strategie und Intervalle für relevante Systeme definieren.
-- [ ] Backpressure und Limits für Echtzeitnachrichten implementieren.
-- [ ] Wiederverbindung und kurzzeitige Ausfälle robust behandeln.
+- [x] Backpressure und Limits für Echtzeitnachrichten implementieren.
+- [x] Wiederverbindung und kurzzeitige Ausfälle robust behandeln.
 - [ ] Lasttests mit reproduzierbaren Seed-Testwelten erstellen.
 - [ ] Engpässe anhand von Messungen statt Vermutungen beheben.
 - [ ] Backup- und Restore-Prozesse regelmäßig testen.
@@ -1353,7 +1353,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Hintergrundmusik und ortsabhängige Umgebungsatmosphäre integrieren.
 - [ ] Umfangreiche Soundeffekte für relevante Spielaktionen integrieren.
 - [ ] Getrennte Lautstärkeregler für Musik, Effekte und Umgebungsgeräusche bereitstellen.
-- [ ] Audioeinstellungen dauerhaft speichern.
+- [ ] Audioeinstellungen dauerhaft speichern. **Überarbeiten:** Eine Gesamtlautstärke wird im Browser gespeichert; getrennte Regler fehlen.
 - [ ] Audio nur bei passenden Zuständen und ohne unnötige Netzwerkabhängigkeit abspielen.
 - [ ] Performance und Barrierefreiheit berücksichtigen.
 
@@ -1363,21 +1363,21 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 22. Teststrategie, Release und Wartung
 
-- [ ] Unit-Tests für Domänenlogik und Berechnungen erstellen.
-- [ ] Integrationstests für Persistenz, Transaktionen und Services erstellen.
-- [ ] API- und Client-Server-Verträge testen.
-- [ ] Tests für konkurrierende wirtschaftliche Operationen erstellen.
-- [ ] Tests für Wiederverbindung und doppelte Requests erstellen.
-- [ ] Generatoren mit festen Seeds und erwarteten Ergebnissen testen.
-- [ ] Generatorversionen und Rückwärtskompatibilität testen.
-- [ ] Offline-Fortschritt mit kontrollierter Zeit simulieren und testen.
+- [x] Unit-Tests für Domänenlogik und Berechnungen erstellen.
+- [x] Integrationstests für Persistenz, Transaktionen und Services erstellen.
+- [ ] API- und Client-Server-Verträge testen. **Überarbeiten:** API-Tests je Spielsystem sind vorhanden; ein Abgleich mit den Typen des Clients fehlt.
+- [x] Tests für konkurrierende wirtschaftliche Operationen erstellen.
+- [x] Tests für Wiederverbindung und doppelte Requests erstellen.
+- [x] Generatoren mit festen Seeds und erwarteten Ergebnissen testen.
+- [x] Generatorversionen und Rückwärtskompatibilität testen.
+- [x] Offline-Fortschritt mit kontrollierter Zeit simulieren und testen.
 - [ ] End-to-End-Tests für zentrale Spielerabläufe erstellen.
 - [ ] Seed-basierte Testwelten für reproduzierbare Szenarien bereitstellen.
 - [ ] Last- und Stabilitätstests für Multiplayer-Sitzungen erstellen.
-- [ ] Sicherheitsrelevante Regressionstests ergänzen.
-- [ ] CI muss relevante Tests und Builds ausführen.
+- [x] Sicherheitsrelevante Regressionstests ergänzen.
+- [x] CI muss relevante Tests und Builds ausführen.
 - [ ] Release- und Rollback-Prozess dokumentieren.
-- [ ] Datenbankmigrationen vor Release testen.
+- [ ] Datenbankmigrationen vor Release testen. **Überarbeiten:** Die CI spielt alle Migrationen auf einer leeren Datenbank ein; ein Test mit Bestandsdaten fehlt.
 - [ ] Produktions- und Testumgebungen strikt trennen.
 - [ ] Release-Checkliste und Wartungsprozess dokumentieren.
 
@@ -1416,7 +1416,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 
 1. Repository- und Engineering-Grundlagen (Abschnitt 3).
 2. Architekturentscheidungen und Backend-Grundsystem (Abschnitte 2 und 4).
-3. Persistenz, Migrationen und Testinfrastruktur (Abschnitte 5 und 22).
+3. Persistenz, Migrationen und Testinfrastruktur (Abschnitt 5).
 4. Konten, Einladungen und Sitzungen (Abschnitt 6).
 5. Seed- und generatorversionsbasierte Weltgenerierung (Abschnitt 7).
 6. Grundlegender Client, Navigation und Sternkarte (Abschnitte 8 und 16).
@@ -1428,17 +1428,58 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 12. Adminbereich, Sicherheitshärtung und Betrieb (Abschnitte 18 und 19).
 13. Performance, Skalierung, Audio und Release-Reife (Abschnitte 20 bis 22).
 
+### Bearbeitungsstand der Arbeitspakete
+
+Die Umsetzung läuft in Arbeitspaketen. Diese Tabelle, die Phasen oben und alle Markierungen der Abschnitte 2 bis 22 speisen das
+[Implementation-Dashboard](docs/implementation-dashboard.html). Nach jeder Änderung an dieser Datei erzeugt `npm run dashboard` es neu; ein
+automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pakete können sich ändern.
+
+| Paket | Inhalt | Phase | Stand |
+| --- | --- | --- | --- |
+| 1 | Ressourcenkatalog und Reparatur des Hauptzweigs | 7 | Umgesetzt (PR 32) |
+| 2 | Stationsmarkt mit Verkaufsangeboten | 8 | Umgesetzt (PR 33) |
+| 3 | Inventar ansehen, verschieben und teilen | 7 | Umgesetzt (PR 34) |
+| 4 | Reisen zwischen Sternsystemen | 6 | Umgesetzt (PR 35) |
+| 5 | Rohstoffabbau mit Schiffsmodulen | 7 | Umgesetzt (PR 36) |
+| 6 | Handel an Stationen | 8 | Umgesetzt (PR 37) |
+| 7 | Schiffe und Module kaufen | 7 | Umgesetzt (PR 38) |
+| 8 | Kursänderung und Benachrichtigungen | 6 | Umgesetzt (PR 39) |
+| 9 | Kaufgesuche und Schiffsverkauf | 8 | Umgesetzt (PR 40) |
+| 10 | Herstellung mit festen Rezepten | 7 | Umgesetzt (PR 41) |
+| 11 | Missionen von NPC-Stationen | 9 | Umgesetzt (PR 42) |
+| 12 | Fraktionen und persönlicher Ruf | 9 | Umgesetzt (PR 43) |
+| 13 | Kampf und Piraten | 9 | Umgesetzt (PR 44) |
+| 14 | Erkundung mit Scans und Logbuch | 10 | Umgesetzt (PR 45) |
+| 15 | Chat, private Nachrichten und Freunde | 11 | Umgesetzt (PR 46) |
+| 16 | Crews mit Rängen, Rechten und Kasse | 11 | Umgesetzt (PR 47) |
+| 17 | Gemeinsames Crew-Lager | 11 | Umgesetzt (PR 48) |
+| 18 | Sofortige Aktualisierung über WebSocket | 2 | Umgesetzt (PR 49) |
+| 19 | Planeten beanspruchen und Basen bauen | 7 | Umgesetzt (PR 50) |
+| 20 | Basen für Crews | 11 | Umgesetzt (PR 51) |
+| 21 | Herstellung in eigenen Basen | 7 | Umgesetzt (PR 52) |
+| 22 | Aufgaben, Termine und Abstimmungen für Crews | 11 | Umgesetzt (PR 53) |
+| 23 | Roadmap abgeglichen, Dashboard aus der Roadmap erzeugt | 1 | Umgesetzt |
+| 24 | Gemeinsame Schiffe für Crews | 11 | Als Nächstes |
+| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Geplant |
+| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Geplant |
+| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Geplant |
+| 28 | Regionale Preise und NPC-Wirtschaft | 8 | Geplant |
+| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Geplant |
+| 30 | Forschung, Personal und Projekte für Crews | 11 | Geplant |
+| 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Geplant |
+| 32 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
+
 ### Minimaler spielbarer vertikaler Schnitt
 
-- [ ] Ein Spieler kann sich über eine Einladung anmelden.
-- [ ] Der Server erstellt oder lädt einen persistenten Spielerzustand.
-- [ ] Der Spieler sieht eine deterministisch generierte Sternkarte.
-- [ ] Der Spieler kann ein System auswählen und dorthin reisen.
-- [ ] Ein Schiff und sein Zustand werden serverseitig verwaltet.
-- [ ] Der Spieler kann einen einfachen Gegenstand oder eine Ressource erhalten und im Inventar sehen.
-- [ ] Ein zweiter eingeladener Spieler kann dieselbe Welt betreten und relevante Zustände sehen.
-- [ ] Wiederverbindung lädt den korrekten persistenten Zustand.
-- [ ] Tests belegen, dass Clients keine Spielwerte eigenmächtig verändern können.
+- [x] Ein Spieler kann sich über eine Einladung anmelden.
+- [x] Der Server erstellt oder lädt einen persistenten Spielerzustand.
+- [x] Der Spieler sieht eine deterministisch generierte Sternkarte.
+- [x] Der Spieler kann ein System auswählen und dorthin reisen.
+- [x] Ein Schiff und sein Zustand werden serverseitig verwaltet.
+- [x] Der Spieler kann einen einfachen Gegenstand oder eine Ressource erhalten und im Inventar sehen.
+- [x] Ein zweiter eingeladener Spieler kann dieselbe Welt betreten und relevante Zustände sehen.
+- [x] Wiederverbindung lädt den korrekten persistenten Zustand.
+- [x] Tests belegen, dass Clients keine Spielwerte eigenmächtig verändern können.
 
 ---
 
@@ -1458,6 +1499,8 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 26. Audit der Phasen 1–5 (2026-12-30)
+
+> Dieser Abschnitt hält den Stand vor den Arbeitspaketen fest. Aktuell sind die Markierungen der einzelnen Abschnitte und der Bearbeitungsstand in Abschnitt 24.
 
 **Prüfgrundlage:** Default-Branch `main`, vorheriger Audit-Stand `654d7542b5a5ce19f80b7a4ddc018c6762b82716`; die erneute Prüfung und Roadmap-Korrektur erfolgten auf Basis des aktuellen `main`-Quellbaums. Geprüft wurden Roadmap-Abschnitte 2–7, Quellbaum, Paketmanifest/Lockfile, Migrationen, Tests, CI-Workflow und die zugehörigen Architektur-/Betriebsdokumente. Die Phasen-Zuordnung folgt den Phase-Markierungen in `docs/backend-runtime.md`, `docs/persistence.md` und `docs/accounts-and-sessions.md`: Phase 1 = Abschnitt 3; Phase 2 = Abschnitte 2/4; Phase 3 = Abschnitt 5; Phase 4 = Abschnitt 6; Phase 5 = Abschnitt 7.
 
@@ -1488,6 +1531,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Bearbeitungsstand abgeglichen:** Alle offenen Punkte wurden mit dem Code verglichen und als umgesetzt oder teilweise umgesetzt markiert. Abschnitt 24 führt jetzt die Arbeitspakete mit ihrem Stand. Das Implementation-Dashboard wird vollständig aus der Roadmap erzeugt und zeigt keine nur im Browser gespeicherten Häkchen mehr.
 - **2026-12-30 – Planung für Crews:** Crews haben einen gemeinsamen Kalender mit Zu- und Absagen und Erinnerungen; Bauten und Herstellung erscheinen dort automatisch. Aufgaben für andere gelten erst nach deren Zustimmung. Abstimmungen kennen wählbare Wahlberechtigte und drei Mehrheitsregeln, ihr Ergebnis ist eine Empfehlung. Die Leitung kann Rechte auf Zeit verleihen, ausgenommen Auszahlungen. Fristen und Obergrenzen sind vorläufig.
 - **2026-12-30 – Herstellung in Basen:** Ein neues Fabrikmodul stellt Waren aus dem Lager der Basis her, auch ohne Schiff vor Ort. Betriebskosten richten sich nach der Dauer. Bei Crew-Basen zahlt die Kasse, und das Recht für den Betrieb entscheidet. Module lassen sich abreißen, ihr Material ist verloren. Kosten und Zeiten sind vorläufig; Automatisierung und Produktionsketten bleiben offen.
 - **2026-12-30 – Basen für Crews:** Berechtigte Mitglieder beanspruchen Planeten für die Crew, bauen Basen und steuern den Betrieb. Gebühr, Bau und laufende Kosten trägt die Crew-Kasse. Die Lager der Basen sind zusätzliche, standortgebundene Crew-Lager. Bei der Auflösung werden Planeten, Basen und Bestände verkauft und die Planeten wieder frei. Der Verkaufswert ist vorläufig. Abriss von Modulen und gemeinsame Schiffe bleiben offen.
