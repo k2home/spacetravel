@@ -3,7 +3,7 @@ import type { Sql } from "postgres";
 import { GalaxyWorldService } from "../src/server/world/service.js";
 
 describe("personal world progress", () => {
-  it("returns only discoveries belonging to the requested account", async () => {
+  it("returns account-specific discoveries", async () => {
     const unsafe = vi.fn().mockResolvedValue([
       {
         system_id: "sys_0123456789abcdef0123456789abcdef",
