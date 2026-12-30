@@ -236,11 +236,32 @@ const englishOverrides: Record<string, string> = {
   "Bitte erneut anmelden, um eine Entdeckung zu registrieren.": "Sign in again to register a discovery.",
 
 };
+const germanOverrides: Record<string, string> = {
+  active: "Aktiv",
+  suspended: "Gesperrt",
+  disabled: "Deaktiviert",
+  player: "Spieler",
+  moderator: "Moderator",
+  admin: "Administrator",
+  "red-dwarf": "Roter Zwerg",
+  yellow: "Gelber Stern",
+  blue: "Blauer Stern",
+  giant: "Riesenstern",
+  neutron: "Neutronenstern",
+  rocky: "Gesteinsplanet",
+  "gas-giant": "Gasriese",
+  ice: "Eisplanet",
+  ocean: "Ozeanplanet",
+  "orbital-site": "Orbitale Einrichtung",
+  settlement: "Siedlung",
+  anomaly: "Anomalie",
+  wreck: "Wrack",
+};
 export function useTranslation() {
   const {language}=usePreferences();
   return useCallback((key: string) => {
     const translated = messages[language][key as keyof typeof messages.de];
     if (translated) return translated;
-    return language === "en" ? englishOverrides[key] ?? key : key;
+    return language === "en" ? englishOverrides[key] ?? key : germanOverrides[key] ?? key;
   }, [language]);
 }
