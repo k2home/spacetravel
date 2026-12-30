@@ -557,3 +557,27 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.ship-module-stats {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #101c2c;
+}
+.ship-module-stats h4 {
+  margin: 0 0 3px;
+  font-size: 11px;
+}
+.ship-module-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.ship-module-stats strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
