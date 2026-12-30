@@ -46,8 +46,16 @@ class FakeContexts implements NavigationContextProvider {
 class FakeStore implements TravelStore {
   active: PersistedTravel | null = null;
   private readonly keys = new Map<string, { fingerprint: string; trip: PersistedTravel }>();
-  async getActiveForShip(): Promise<PersistedTravel | null> {
-    return this.active;
+  async findByIdempotencyKey(
+    idempotencyKey: string,
+    requestFingerprint: string,
+  ): Promise<PersistedTravel | null> {
+    const existing = this.keys.get(idempotencyKey);
+    if (!existing) return null;
+    if (existing.fingerprint !== requestFingerprint) {
+      throw new AppError("Idempotency key was reused", 409, "IDEMPOTENCY_CONFLICT");
+    }
+    return existing.trip;
   }
   async createOrGet(input: {
     idempotencyKey: string;
@@ -151,7 +159,7 @@ describe("server-authoritative navigation service", () => {
 
   it("does not claim success when persistence fails", async () => {
     const store: TravelStore = {
-      async getActiveForShip() {
+      async findByIdempotencyKey() {
         return null;
       },
       async createOrGet() {
