@@ -78,9 +78,7 @@ export function ShipsPage() {
   const [section, setSection] = useState<"ships" | "fleets">("ships");
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<"status" | "equipment" | "cargo">("status");
-  const [name, setName] = useState("");
   const [shipName, setShipName] = useState("");
-  const [shipClass, setShipClass] = useState<ShipClass>("scout");
   const [fleetName, setFleetName] = useState("");
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
