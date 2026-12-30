@@ -489,6 +489,15 @@ export function registerAccountRoutes(
       },
       [authenticated, requirePermission("world:discover")],
     );
+    router.add(
+      "GET",
+      "/api/world/discoveries/mine",
+      async ({ response, principal }) => {
+        const discoveries = await options.galaxy!.getPlayerDiscoveries(principal!.subject);
+        send(response, 200, { discoveries });
+      },
+      [authenticated],
+    );
     router.add("GET", "/api/world/systems/discovery", async ({ request, response }) => {
       const systemId =
         new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
