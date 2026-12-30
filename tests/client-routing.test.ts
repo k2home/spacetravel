@@ -15,6 +15,7 @@ describe("browser client routes", () => {
     "/inventory",
     "/market",
     "/missions",
+    "/factions",
     "/crew",
     "/stations",
     "/account",

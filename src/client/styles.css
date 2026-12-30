@@ -2324,6 +2324,9 @@ button:disabled {
   display: grid;
   gap: 16px;
 }
+.market-page p a {
+  text-decoration: underline;
+}
 .market-page > * {
   margin: 0;
 }
@@ -2358,6 +2361,19 @@ button:disabled {
   display: grid;
   flex: 1 1 200px;
   gap: 3px;
+}
+.faction meter {
+  width: 100%;
+  max-width: 360px;
+}
+.faction dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 12px 0;
+}
+.faction dd {
+  margin: 0;
 }
 .market-request-form {
   display: flex;

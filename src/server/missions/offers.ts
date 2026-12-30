@@ -15,11 +15,15 @@ export interface MissionOffer {
   readonly quantity: number;
   readonly distance: number;
   readonly rewardMinorUnits: string;
+  /** Only for players whom the station's faction trusts. */
+  readonly trustedOnly: boolean;
 }
 
 /** Provisional balancing values (roadmap section 23). All mission tuning belongs here. */
 export const missionConfig = {
   offersPerStation: 4,
+  /** One more offer goes only to players with a good reputation and pays better. */
+  trustedRewardFactor: 1.5,
   windowHours: 6,
   maxActive: 5,
   cargoItemId: "mission.cargo",
@@ -51,7 +55,9 @@ export function stationOffers(
   window: number,
 ): MissionOffer[] {
   const others = systems.filter((entry) => entry.location.systemId !== origin.systemId);
-  return Array.from({ length: missionConfig.offersPerStation }, (_, slot) => {
+  return Array.from({ length: missionConfig.offersPerStation + 1 }, (_, slot) => {
+    const trustedOnly = slot === missionConfig.offersPerStation;
+    const factor = trustedOnly ? missionConfig.trustedRewardFactor : 1;
     const key = `${origin.systemId}:${window}:${slot}`;
     const digest = createHash("sha256").update(`spacetravel/mission/v1/${key}`).digest("hex");
     const fraction = (index: number) =>
@@ -76,7 +82,10 @@ export function stationOffers(
         itemId,
         quantity,
         distance: Number(distance.toFixed(1)),
-        rewardMinorUnits: String(Math.max(1, Math.round(credits(distance) * minorPerCredit))),
+        rewardMinorUnits: String(
+          Math.max(1, Math.round(credits(distance) * factor * minorPerCredit)),
+        ),
+        trustedOnly,
       };
     };
 

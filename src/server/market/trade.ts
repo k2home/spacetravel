@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql } from "postgres";
+import { adjustedPay, controllingFaction } from "../factions/factions.js";
+import type { FactionService } from "../factions/service.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { PlayerStorageService, PlayerStorageView } from "../inventory/storage.js";
@@ -40,6 +42,7 @@ export interface TradeStationView {
   readonly id: string;
   readonly name: string;
   readonly systemName: string;
+  readonly factionName: string;
   /** Storages of ships docked here. Only these can take part in trade. */
   readonly containerIds: readonly string[];
   readonly purchasePrices: Readonly<Record<string, string>>;
@@ -95,6 +98,7 @@ export class TradeService {
     private readonly stations: StationService,
     private readonly money: MoneyService,
     private readonly market: MarketService,
+    private readonly factions: FactionService,
   ) {}
 
   async overview(playerId: string): Promise<TradeOverview> {
@@ -140,15 +144,18 @@ export class TradeService {
       unitPriceMinorUnits: offer.unit_price,
       remainingQuantity: offer.remaining_quantity,
     });
+    const reputations = await this.factions.reputations(playerId);
     const stations: TradeStationView[] = [];
     for (const { location, containerIds } of docked) {
+      const faction = controllingFaction(location);
       for (const station of await this.tradeStations(location)) {
         stations.push({
           id: station.id,
           name: station.name,
           systemName: location.name,
+          factionName: faction.name,
           containerIds,
-          purchasePrices: this.purchasePrices(station),
+          purchasePrices: this.purchasePrices(station, reputations.get(faction.id) ?? 0),
           offers: await marked(station.id, "sell"),
           requests: await marked(station.id, "buy"),
         });
@@ -176,10 +183,16 @@ export class TradeService {
     readonly idempotencyKey: string;
   }): Promise<void> {
     const { treasuryAccountId } = await this.wallet(input.playerId);
-    const station = await this.assertDocked(input.playerId, input.stationId, input.containerId);
+    const { station, location } = await this.assertDocked(
+      input.playerId,
+      input.stationId,
+      input.containerId,
+    );
     if (station.operatorType !== "npc") {
       throw new AppError("This station does not buy goods itself", 409, "ITEM_NOT_WANTED");
     }
+    const points =
+      (await this.factions.reputations(input.playerId)).get(controllingFaction(location).id) ?? 0;
     await this.market.sellToStation({
       stationId: input.stationId,
       inventoryContainerId: input.containerId,
@@ -187,7 +200,11 @@ export class TradeService {
       quantity: input.quantity,
       currencyCode: tradeConfig.currency.code,
       treasuryAccountId,
-      unitPrice: (itemId) => stationPrice(station.systemId, itemId),
+      unitPrice: (itemId) => {
+        const price = stationPrice(station.systemId, itemId);
+        return price === null ? null : adjustedPay(price, points);
+      },
+      onSold: (tx, total) => this.factions.goodsSold(tx, input.playerId, location, total),
       actor: { type: "player", id: input.playerId },
       idempotencyKey: input.idempotencyKey,
     });
@@ -402,12 +419,12 @@ export class TradeService {
     return list();
   }
 
-  private purchasePrices(station: StationView): Record<string, string> {
+  private purchasePrices(station: StationView, points: number): Record<string, string> {
     if (station.operatorType !== "npc") return {};
     return Object.fromEntries(
       Object.keys(tradeConfig.stationPrices).map((itemId) => [
         itemId,
-        stationPrice(station.systemId, itemId)!,
+        adjustedPay(stationPrice(station.systemId, itemId)!, points),
       ]),
     );
   }
@@ -424,14 +441,14 @@ export class TradeService {
     playerId: string,
     stationId: string,
     containerId?: string,
-  ): Promise<StationView> {
+  ): Promise<{ station: StationView; location: SystemLocation }> {
     const station = await this.stations.get(stationId);
     const { docked } = await this.docked(playerId);
     const here = docked.find((entry) => entry.location.systemId === station.systemId);
     if (!here || (containerId !== undefined && !here.containerIds.includes(containerId))) {
       throw new AppError("Your ship must be docked at this station", 409, "NOT_DOCKED");
     }
-    return station;
+    return { station, location: here.location };
   }
 
   private async ownShop(playerId: string, stationId: string): Promise<string> {

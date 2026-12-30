@@ -873,6 +873,8 @@ export class MarketService {
     readonly currencyCode: string;
     readonly treasuryAccountId: string;
     readonly unitPrice: (itemId: string) => string | null;
+    /** Runs in the same transaction, once per completed sale. */
+    readonly onSold?: (tx: TransactionSql, totalMinorUnits: string) => Promise<void>;
     readonly actor: MarketActor;
     readonly idempotencyKey: string;
   }): Promise<{ itemId: string; quantity: number; totalPriceMinorUnits: string }> {
@@ -968,6 +970,7 @@ export class MarketService {
         quantity,
         totalPriceMinorUnits: total.toString(),
       };
+      await input.onSold?.(tx, result.totalPriceMinorUnits);
       await this.saveOperation(tx, input.idempotencyKey, result);
       return result;
     });

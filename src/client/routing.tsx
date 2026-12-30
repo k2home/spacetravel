@@ -4,6 +4,7 @@ import { AccountPage } from "./views/AccountPage.js";
 import { CodexPage } from "./views/CodexPage.js";
 import { EventsPage } from "./views/EventsPage.js";
 import { DashboardPage } from "./views/DashboardPage.js";
+import { FactionsPage } from "./views/FactionsPage.js";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.js";
 import { GalaxyPage } from "./views/GalaxyPage.js";
 import { InviteAcceptPage } from "./views/InviteAcceptPage.js";
@@ -34,6 +35,7 @@ export const appRoutes: RouteObject[] = [
       },
       { path: "inventory", element: <InventoryPage /> },
       { path: "market", element: <MarketPage /> },
+      { path: "factions", element: <FactionsPage /> },
       { path: "missions", element: <MissionsPage /> },
       {
         path: "crew",

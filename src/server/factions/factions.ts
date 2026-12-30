@@ -1,0 +1,117 @@
+import { createHash } from "node:crypto";
+import { travelConfig, type SystemLocation } from "../navigation/travel.js";
+
+export type ReputationLevel = "hostile" | "unfriendly" | "neutral" | "friendly" | "allied";
+
+export interface Faction {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly allyId: string;
+  readonly rivalId: string;
+}
+
+/** Provisional factions. Names, relations and values stay open in roadmap section 23. */
+export const factions: readonly Faction[] = [
+  {
+    id: "trade-league",
+    name: "Handelsliga",
+    description: "Händler und Reedereien, die offene Handelswege sichern.",
+    allyId: "science-union",
+    rivalId: "miners-guild",
+  },
+  {
+    id: "science-union",
+    name: "Forschungsunion",
+    description: "Wissenschaftler, die unbekannte Systeme erforschen.",
+    allyId: "trade-league",
+    rivalId: "frontier-alliance",
+  },
+  {
+    id: "miners-guild",
+    name: "Bergbaugilde",
+    description: "Bergleute und Hüttenbetriebe mit eigenen Stationen.",
+    allyId: "frontier-alliance",
+    rivalId: "trade-league",
+  },
+  {
+    id: "frontier-alliance",
+    name: "Grenzallianz",
+    description: "Siedler, die abgelegene Systeme gemeinsam verwalten.",
+    allyId: "miners-guild",
+    rivalId: "science-union",
+  },
+];
+
+export const reputationConfig = {
+  limit: 1_000,
+  missionCompleted: 20,
+  /** Share of a mission's effect on the ally and, reversed, on the rival of the client. */
+  allyShare: 0.25,
+  rivalShare: -0.5,
+  missionCancelled: -10,
+  /** Sales to a station bring one point per this amount in the smallest currency unit. */
+  saleMinorUnitsPerPoint: 5_000,
+  /** Lowest points of each level, and the factor for station prices and mission rewards. */
+  levels: [
+    { level: "allied", from: 500, payFactor: 1.1 },
+    { level: "friendly", from: 100, payFactor: 1.05 },
+    { level: "neutral", from: -99, payFactor: 1 },
+    { level: "unfriendly", from: -499, payFactor: 0.9 },
+    { level: "hostile", from: -1_000, payFactor: 0.8 },
+  ] satisfies ReadonlyArray<{ level: ReputationLevel; from: number; payFactor: number }>,
+  /** Lowest points for missions that a faction gives only to trusted players. */
+  trustedFrom: 100,
+  territoriesPerSector: 3,
+} as const;
+
+export function standing(points: number) {
+  const levels = reputationConfig.levels;
+  return levels.find((entry) => points >= entry.from) ?? levels[levels.length - 1]!;
+}
+
+export function adjustedPay(minorUnits: string, points: number): string {
+  return String(Math.max(1, Math.round(Number(minorUnits) * standing(points).payFactor)));
+}
+
+/** Changes that one action for a faction causes, including its ally and its rival. */
+export function missionEffects(factionId: string): ReadonlyMap<string, number> {
+  const faction = factionById(factionId);
+  const points = reputationConfig.missionCompleted;
+  return new Map([
+    [faction.id, points],
+    [faction.allyId, Math.round(points * reputationConfig.allyShare)],
+    [faction.rivalId, Math.round(points * reputationConfig.rivalShare)],
+  ]);
+}
+
+export function factionById(id: string): Faction {
+  const faction = factions.find((entry) => entry.id === id);
+  if (!faction) throw new Error("Unknown faction " + id);
+  return faction;
+}
+
+/**
+ * Each sector is divided into connected territories. An inhabited system belongs to the faction
+ * whose centre is closest. The result follows from the position, so nothing has to be stored.
+ */
+export function controllingFaction(
+  location: Pick<SystemLocation, "sector" | "localX" | "localY" | "localZ">,
+): Faction {
+  const { x, y, z } = location.sector;
+  const digest = createHash("sha256").update(`spacetravel/factions/v1/${x},${y},${z}`).digest();
+  const first = digest.readUInt32BE(0) % factions.length;
+  const centres = Array.from({ length: reputationConfig.territoriesPerSector }, (_, index) => {
+    const at = (axis: number) =>
+      (digest.readUInt16BE(4 + index * 6 + axis * 2) / 0xffff - 0.5) * travelConfig.sectorEdgeUnits;
+    return {
+      faction: factions[(first + index) % factions.length]!,
+      distance: Math.hypot(
+        at(0) - location.localX,
+        at(1) - location.localY,
+        at(2) - location.localZ,
+      ),
+    };
+  });
+  return centres.reduce((best, entry) => (entry.distance < best.distance ? entry : best)).faction;
+}

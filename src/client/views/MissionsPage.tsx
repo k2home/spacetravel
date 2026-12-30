@@ -15,7 +15,7 @@ type Task = {
   quantity: number;
   rewardMinorUnits: string;
 };
-type Offer = Task & { key: string; distance: number };
+type Offer = Task & { key: string; distance: number; trustedOnly: boolean };
 type Mission = Task & {
   id: string;
   status: "active" | "completed" | "cancelled";
@@ -24,6 +24,7 @@ type Mission = Task & {
 type Station = {
   id: string;
   name: string;
+  factionName: string;
   ships: Array<{ id: string; name: string }>;
   offers: Offer[];
 };
@@ -82,6 +83,9 @@ function StationOffers({
   return (
     <article className="market-station">
       <h2>{station.name}</h2>
+      <p>
+        {t("Fraktion")}: <Link to="/factions">{t(station.factionName)}</Link>
+      </p>
       <h3>{t("Angebote")}</h3>
       {station.ships.length > 1 ? (
         <label>
@@ -101,6 +105,7 @@ function StationOffers({
             <li key={offer.key}>
               <div>
                 <TaskDetails task={offer} currency={data.currency} />
+                {offer.trustedOnly ? <small>{t("Nur bei gutem Ruf")}</small> : null}
                 {offer.distance > 0 ? (
                   <small>
                     {offer.distance.toLocaleString(language)} {t("Lichteinheiten")}
@@ -170,6 +175,9 @@ export function MissionsPage() {
         <p>
           {t("Stationen vergeben Aufträge an Schiffe vor Ort. Die Angebote wechseln regelmäßig.")}
         </p>
+        <p>
+          <Link to="/factions">{t("Fraktionen und Ruf")}</Link>
+        </p>
       </header>
       {error || actionError ? (
         <p className="form-error" role="alert">
@@ -236,7 +244,9 @@ export function MissionsPage() {
               <p>{t("Du hast noch keine Mission angenommen.")}</p>
             )}
             <small>
-              {t("Abbrechen entfernt die Missionsfracht. Das Angebot kommt nicht zurück.")}
+              {t(
+                "Abbrechen entfernt die Missionsfracht und kostet Ruf. Das Angebot kommt nicht zurück.",
+              )}
             </small>
           </article>
           {data.stations.length === 0 ? (
