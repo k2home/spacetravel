@@ -9,6 +9,8 @@ import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
 import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import { PlayerStateRepository } from "../persistence/repositories.js";
+import { PersonalShipService } from "../ships/service.js";
 
 export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
   return {
@@ -29,9 +31,13 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       );
       context.provide("accounts.service", service);
       const galaxy = context.resolve<GalaxyWorldService>("world.galaxy");
+      const playerStates = context.resolve<PlayerStateRepository>("persistence.playerStates");
+      const ships = new PersonalShipService(playerStates);
+      context.provide("ships.personal", ships);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
         galaxy,
+        ships,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),
         ...(config.updateAgentToken ? { updateAgentToken: config.updateAgentToken } : {}),
       });
