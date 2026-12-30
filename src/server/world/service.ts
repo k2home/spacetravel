@@ -77,6 +77,12 @@ type WorldNotificationView = NotificationBase &
         readonly baseName: string;
         readonly module: string;
       }
+    | {
+        readonly type: "production.finished";
+        readonly baseName: string;
+        readonly itemName: string;
+        readonly quantity: number;
+      }
   );
 
 /** Discoveries are public. Events of the aggregate "player" belong to one account only. */
@@ -439,6 +445,20 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     // Written by CrewService.
     const { crewName } = row.payload as { crewName: string };
     return { ...base, type: row.event_type, crewName };
+  }
+  if (row.event_type === "production.finished") {
+    // Written by BaseService.
+    const payload = row.payload as {
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      baseName: string;
+      itemName: string;
+      quantity: number;
+    };
+    const { systemId, systemName, sector, baseName, itemName, quantity } = payload;
+    const place = { ...base, systemId, systemName, sector };
+    return { ...place, type: row.event_type, baseName, itemName, quantity };
   }
   if (
     row.event_type === "claim.completed" ||

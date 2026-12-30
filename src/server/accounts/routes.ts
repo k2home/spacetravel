@@ -1500,6 +1500,21 @@ export function registerAccountRoutes(
       (playerId, input) => bases.extend(playerId, input),
     );
     action(
+      "demolish",
+      (value) => ({ ...baseIn(value), moduleId: uuidField(value.moduleId, "moduleId") }),
+      (playerId, input) => bases.demolish(playerId, input.baseId, input.moduleId),
+    );
+    action(
+      "produce",
+      (value) => ({
+        ...baseIn(value),
+        id: uuidField(value.id, "id"),
+        recipeId: stringField(value.recipeId, "recipeId", 64),
+        runs: quantityField(value.runs),
+      }),
+      (playerId, input) => bases.produce(playerId, input),
+    );
+    action(
       "operate",
       (value) => ({ ...baseIn(value), operating: booleanField(value.operating, "operating") }),
       (playerId, input) => bases.setOperating(playerId, input.baseId, input.operating),

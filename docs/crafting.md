@@ -35,3 +35,5 @@ wert sind wie der Erlös beim Wiederverkauf. Alle NPC-Stationen besitzen eine We
 - Qualitätsstufen, zufällige Attribute, Baupläne und Forschung.
 - Abbruch laufender Aufträge und Warteschlangen.
 - Nutzungsgebühren der Stationen.
+
+Fabriken in eigenen Basen beschreibt [Planeten und Basen](bases.md).

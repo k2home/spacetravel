@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { craftingConfig, recipes } from "../crafting/recipes.js";
 import type { CrewRight, CrewService } from "../crews/service.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
@@ -54,6 +55,17 @@ interface ModuleRow {
   completed: boolean;
 }
 
+interface JobRow {
+  id: string;
+  base_id: string;
+  recipe_id: string;
+  item_id: string;
+  runs: number;
+  quantity: number;
+  delivered: number;
+  finishes_at: Date | string;
+}
+
 /** Who acts on a planet. For a crew its row is locked and the right has been checked. */
 interface Party {
   readonly type: "player" | "crew";
@@ -84,6 +96,14 @@ export interface BaseView {
     readonly id: string;
     readonly kind: BaseModuleKind;
     readonly completed: boolean;
+    readonly finishesAt: string;
+  }>;
+  /** Jobs that are running or wait for room in the storage. */
+  readonly jobs: ReadonlyArray<{
+    readonly id: string;
+    readonly itemName: string;
+    readonly quantity: number;
+    readonly delivered: number;
     readonly finishesAt: string;
   }>;
   readonly production: {
@@ -228,7 +248,19 @@ export class BaseService {
         orbital: cost(baseCosts.orbital),
         storage: cost(moduleCosts.storage),
         extractor: cost(moduleCosts.extractor),
+        factory: cost(moduleCosts.factory),
       },
+      maxRuns: craftingConfig.maxRuns,
+      /** Costs apply to one run. */
+      recipes: recipes.map((recipe) => ({
+        id: recipe.id,
+        itemName: names.get(recipe.itemId) ?? recipe.itemId,
+        output: recipe.output,
+        cost: {
+          ...cost({ credits: 0, materials: recipe.materials, seconds: recipe.seconds }),
+          creditsMinorUnits: jobCost(recipe.seconds, 1),
+        },
+      })),
       crew: crew
         ? {
             name: crew.name,
@@ -352,7 +384,7 @@ export class BaseService {
       readonly kind: string;
     },
   ): Promise<void> {
-    if (input.kind !== "storage" && input.kind !== "extractor") {
+    if (input.kind !== "storage" && input.kind !== "extractor" && input.kind !== "factory") {
       throw new AppError("Unknown module", 400, "VALIDATION_FAILED");
     }
     const kind = input.kind;
@@ -378,6 +410,102 @@ export class BaseService {
       const cost = moduleCosts[kind];
       await this.construct(tx, party, holdId, input.baseId, input.id, kind, cost, this.now());
       await this.log(tx, party, "base.extended", base.name);
+    });
+  }
+
+  /** Tears down a finished module. Its materials are lost. */
+  async demolish(playerId: string, baseId: string, moduleId: string): Promise<void> {
+    await this.settle(playerId);
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "bases_build", async (tx, party) => {
+      const { base } = await this.ownBase(tx, party, baseId);
+      const modules = await tx<ModuleRow[]>`SELECT * FROM base_modules
+        WHERE base_id = ${baseId}::uuid AND completed`;
+      const module = modules.find((entry) => entry.id === moduleId);
+      // A repetition finds nothing to do.
+      if (!module) return;
+      if (module.kind === "core") {
+        throw new AppError("The core module cannot be removed", 409, "MODULE_REQUIRED");
+      }
+      const rest = modules.filter((entry) => entry !== module);
+      const jobs = await this.openJobs(tx, [baseId]);
+      if (jobs.length > rest.filter((entry) => entry.kind === "factory").length) {
+        throw new AppError("The factory is still working", 409, "BASE_BUSY");
+      }
+      const stock = await this.inventory.getWithin(tx, await this.container(tx, baseId), {
+        type: "base",
+        id: baseId,
+      });
+      if (usedCargoUnits(stock) > capacityUnits(rest)) {
+        throw new AppError("The rest of the storage is too small", 409, "CAPACITY_EXCEEDED");
+      }
+      await tx`DELETE FROM base_modules WHERE id = ${moduleId}::uuid`;
+      await this.resize(tx, baseId, rest);
+      await this.log(tx, party, "base.demolished", base.name);
+    });
+  }
+
+  /** Makes goods from the storage of the base. No ship has to be present. */
+  async produce(
+    playerId: string,
+    input: {
+      /** Chosen by the client and kept for a repetition. */
+      readonly id: string;
+      readonly baseId: string;
+      readonly recipeId: string;
+      readonly runs: number;
+    },
+  ): Promise<void> {
+    const { id, baseId, runs } = input;
+    const recipe = recipes.find((entry) => entry.id === input.recipeId);
+    if (!recipe) throw new AppError("Recipe not found", 404, "RECIPE_NOT_FOUND");
+    if (!Number.isInteger(runs) || runs < 1 || runs > craftingConfig.maxRuns) {
+      throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
+    }
+    // Opens the wallet on first use.
+    await this.trade.overview(playerId);
+    await this.settle(playerId);
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "bases_operate", async (tx, party) => {
+      const { base } = await this.ownBase(tx, party, baseId);
+      const [known] = await tx<JobRow[]>`SELECT * FROM base_jobs WHERE id = ${id}::uuid`;
+      if (known) {
+        if (known.base_id === baseId && known.recipe_id === recipe.id && known.runs === runs)
+          return;
+        throw new AppError("This id is already in use", 409, "IDEMPOTENCY_CONFLICT");
+      }
+      const [factories] = await tx<Array<{ count: number }>>`SELECT count(*)::int AS count
+        FROM base_modules WHERE base_id = ${baseId}::uuid AND completed AND kind = 'factory'`;
+      if (factories!.count === 0) {
+        throw new AppError("The base needs a factory", 409, "MODULE_REQUIRED");
+      }
+      if ((await this.openJobs(tx, [baseId])).length >= factories!.count) {
+        throw new AppError("All factories are working", 409, "BASE_BUSY");
+      }
+      const container = await this.container(tx, baseId);
+      for (const [itemId, needed] of Object.entries(recipe.materials)) {
+        const taken = await this.inventory.take(tx, {
+          containerId: container,
+          actor: { type: "player", id: playerId },
+          authorizedAs: { type: "base", id: baseId },
+          itemId,
+          quantity: needed * runs,
+          operationKey: `base-job:${id}:${itemId}`,
+          eventType: "items.consumed",
+          metadata: { baseId, recipeId: recipe.id },
+        });
+        if (!taken) {
+          throw new AppError("The storage of the base lacks materials", 409, "INSUFFICIENT_ITEMS");
+        }
+      }
+      await this.charge(tx, party, jobCost(recipe.seconds, runs), `base-job:${id}:cost`);
+      const startedAt = this.now();
+      await tx`INSERT INTO base_jobs
+        (id, base_id, recipe_id, item_id, runs, quantity, started_at, finishes_at)
+        VALUES (${id}::uuid, ${baseId}::uuid, ${recipe.id}, ${recipe.itemId}, ${runs},
+          ${recipe.output * runs}, ${startedAt.toISOString()},
+          ${later(startedAt, recipe.seconds * runs)})`;
+      await this.log(tx, party, "base.produced", base.name);
     });
   }
 
@@ -432,6 +560,8 @@ export class BaseService {
       JOIN planet_claims claim ON claim.planet_id = base.planet_id
       WHERE (EXISTS (SELECT 1 FROM base_modules module WHERE module.base_id = base.id
           AND NOT module.completed AND module.finishes_at <= ${now.toISOString()})
+        OR EXISTS (SELECT 1 FROM base_jobs job WHERE job.base_id = base.id
+          AND job.delivered < job.quantity AND job.finishes_at <= ${now.toISOString()})
         OR (base.operating
           AND base.settled_at <= ${new Date(now.getTime() - 3_600_000).toISOString()}
           AND EXISTS (SELECT 1 FROM base_modules module
@@ -499,13 +629,7 @@ export class BaseService {
         RETURNING *`;
       const modules = await tx<ModuleRow[]>`SELECT * FROM base_modules
         WHERE base_id = ${id}::uuid AND completed`;
-      if (finished.length) {
-        const units = capacityUnits(modules);
-        await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now(),
-            capacity_weight_grams = ${String(units * storageConfig.cargoUnitWeightGrams)},
-            capacity_volume_cm3 = ${String(units * storageConfig.cargoUnitVolumeCm3)}
-          WHERE owner_type = 'base' AND owner_id = ${id}`;
-      }
+      if (finished.length) await this.resize(tx, id, modules);
       for (const module of finished) {
         await this.notify(
           tx,
@@ -516,11 +640,63 @@ export class BaseService {
           { baseName: base.name, module: module.kind },
         );
       }
+      // Finished goods go first, since their materials are already spent.
+      for (const job of await this.openJobs(tx, [id])) {
+        if (new Date(job.finishes_at) <= now) await this.deliver(tx, base, claim!, job);
+      }
       const extractors = modules.filter((module) => module.kind === "extractor");
       if (base.operating && extractors.length) {
         await this.bookProduction(tx, base, claim!, extractors, now);
       }
     });
+  }
+
+  /** What does not fit into the storage waits until there is room. */
+  private async deliver(
+    tx: TransactionSql,
+    base: BaseRow,
+    claim: ClaimRow,
+    job: JobRow,
+  ): Promise<void> {
+    const stored = await this.inventory.addFitting(tx, {
+      containerId: await this.container(tx, base.id),
+      actor: owner(claim),
+      authorizedAs: { type: "base", id: base.id },
+      itemId: job.item_id,
+      quantity: job.quantity - job.delivered,
+      operationKey: `base-job:${job.id}:out:${job.delivered}`,
+      eventType: "items.crafted",
+      metadata: { baseId: base.id, recipeId: job.recipe_id },
+    });
+    if (stored === 0) return;
+    const delivered = job.delivered + stored;
+    await tx`UPDATE base_jobs SET delivered = ${delivered} WHERE id = ${job.id}::uuid`;
+    if (delivered < job.quantity) return;
+    const [item] = await tx<Array<{ display_name: string }>>`SELECT display_name
+      FROM item_definitions WHERE item_id = ${job.item_id} ORDER BY version DESC LIMIT 1`;
+    await this.notify(tx, claim, "production.finished", job.id, new Date(job.finishes_at), {
+      baseName: base.name,
+      itemName: item!.display_name,
+      quantity: job.quantity,
+    });
+  }
+
+  private openJobs(tx: Sql | TransactionSql, baseIds: readonly string[]) {
+    return tx<JobRow[]>`SELECT * FROM base_jobs
+      WHERE base_id = ANY(${[...baseIds]}::uuid[]) AND delivered < quantity
+      ORDER BY finishes_at, id`;
+  }
+
+  private async resize(
+    tx: TransactionSql,
+    baseId: string,
+    completed: readonly ModuleRow[],
+  ): Promise<void> {
+    const units = capacityUnits(completed);
+    await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now(),
+        capacity_weight_grams = ${String(units * storageConfig.cargoUnitWeightGrams)},
+        capacity_volume_cm3 = ${String(units * storageConfig.cargoUnitVolumeCm3)}
+      WHERE owner_type = 'base' AND owner_id = ${baseId}`;
   }
 
   private async bookProduction(
@@ -647,6 +823,10 @@ export class BaseService {
       WHERE planet_id = ${claim.planet_id} ORDER BY created_at, id`;
     const modules = await this.sql<ModuleRow[]>`SELECT * FROM base_modules
       WHERE base_id = ANY(${rows.map((row) => row.id)}::uuid[]) ORDER BY started_at, id`;
+    const jobs = await this.openJobs(
+      this.sql,
+      rows.map((row) => row.id),
+    );
     const bases: BaseView[] = [];
     for (const row of rows) {
       const own = modules.filter((module) => module.base_id === row.id);
@@ -673,6 +853,15 @@ export class BaseService {
           completed: module.completed,
           finishesAt: iso(module.finishes_at),
         })),
+        jobs: jobs
+          .filter((job) => job.base_id === row.id)
+          .map((job) => ({
+            id: job.id,
+            itemName: names.get(job.item_id) ?? job.item_id,
+            quantity: job.quantity,
+            delivered: job.delivered,
+            finishesAt: iso(job.finishes_at),
+          })),
         production: extractors.length
           ? {
               itemName: names.get(resource) ?? resource,
@@ -819,10 +1008,10 @@ export class BaseService {
   private async notify(
     tx: TransactionSql,
     claim: ClaimRow,
-    type: "claim.completed" | "claim.failed" | "construction.finished",
+    type: "claim.completed" | "claim.failed" | "construction.finished" | "production.finished",
     key: string,
     at: Date,
-    details: Record<string, string> = {},
+    details: Record<string, string | number> = {},
   ): Promise<void> {
     const receivers =
       claim.owner_type === "player"
@@ -861,6 +1050,10 @@ export function sitesOf(planetId: string, type: PlanetType): SiteView[] {
     })),
   ];
 }
+
+/** Operating costs of a job, rounded up to the smallest unit of the currency. */
+const jobCost = (seconds: number, runs: number) =>
+  String(Math.ceil((Number(minorUnits(baseConfig.factoryHourlyCredits)) * seconds * runs) / 3_600));
 
 function capacityUnits(completed: readonly ModuleRow[]): number {
   if (!completed.some((module) => module.kind === "core")) return 0;

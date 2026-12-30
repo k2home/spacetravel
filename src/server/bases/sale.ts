@@ -1,4 +1,5 @@
 import type { TransactionSql } from "postgres";
+import { recipes } from "../crafting/recipes.js";
 import { clearStock, salvagePrice } from "../crews/salvage.js";
 import { tradeConfig } from "../market/trade.js";
 import { resaleShare } from "../ships/shipyard.js";
@@ -35,6 +36,19 @@ export async function sellBases(
     tx,
     containers.map((container) => container.id),
   );
+  // Running jobs are cancelled. The materials of what is not delivered yet count as goods.
+  const jobs = await tx<
+    Array<{ recipe_id: string; runs: number; quantity: number; delivered: number }>
+  >`SELECT recipe_id, runs, quantity, delivered FROM base_jobs
+    WHERE base_id = ANY(${ids}::uuid[]) AND delivered < quantity`;
+  let refund = 0n;
+  for (const job of jobs) {
+    const recipe = recipes.find((entry) => entry.id === job.recipe_id);
+    const open = BigInt(job.quantity - job.delivered);
+    for (const [itemId, needed] of Object.entries(recipe?.materials ?? {})) {
+      refund += (salvagePrice(itemId) * BigInt(needed * job.runs) * open) / BigInt(job.quantity);
+    }
+  }
   let value = 0n;
   for (const claim of claims) {
     value += claim.status === "owned" ? resale(Number(claim.fee)) : BigInt(claim.fee);
@@ -46,7 +60,7 @@ export async function sellBases(
   }
   await tx`DELETE FROM bases WHERE id = ANY(${ids}::uuid[])`;
   await tx`DELETE FROM planet_claims WHERE planet_id = ANY(${planets}::text[])`;
-  return { bases: value, goods };
+  return { bases: value, goods: goods + refund };
 }
 
 /** Never more than the construction has cost. */

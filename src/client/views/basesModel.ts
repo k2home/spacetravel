@@ -5,7 +5,7 @@ export type Cost = {
   materials: Array<{ itemId: string; name: string; quantity: number }>;
 };
 export type SiteKind = "surface" | "orbital";
-export type ModuleKind = "core" | "storage" | "extractor";
+export type ModuleKind = "core" | "storage" | "extractor" | "factory";
 export type PlanetType = "rocky" | "gas-giant" | "ice" | "ocean";
 export type Base = {
   id: string;
@@ -16,6 +16,14 @@ export type Base = {
   usedUnits: number;
   stacks: Stack[];
   modules: Array<{ id: string; kind: ModuleKind; completed: boolean; finishesAt: string }>;
+  /** Running, or waiting for room in the storage. */
+  jobs: Array<{
+    id: string;
+    itemName: string;
+    quantity: number;
+    delivered: number;
+    finishesAt: string;
+  }>;
   production: { itemName: string; unitsPerHour: number; hourlyCostMinorUnits: string } | null;
 };
 export type OwnPlanet = {
@@ -48,7 +56,10 @@ export type Bases = {
   balanceMinorUnits: string;
   claimSeconds: number;
   maxModules: number;
-  costs: Record<SiteKind | "storage" | "extractor", Cost>;
+  costs: Record<SiteKind | "storage" | "extractor" | "factory", Cost>;
+  maxRuns: number;
+  /** Costs apply to one run. */
+  recipes: Array<{ id: string; itemName: string; output: number; cost: Cost }>;
   crew: { name: string; balanceMinorUnits: string; mayClaim: boolean } | null;
   planets: OwnPlanet[];
   nearby: Array<{
@@ -66,6 +77,13 @@ export type Bases = {
   }>;
   containers: Container[];
 };
+
+/** The cost of several runs of a recipe. */
+export const costOfRuns = (cost: Cost, runs: number): Cost => ({
+  creditsMinorUnits: String(Number(cost.creditsMinorUnits) * runs),
+  seconds: cost.seconds * runs,
+  materials: cost.materials.map((entry) => ({ ...entry, quantity: entry.quantity * runs })),
+});
 
 /** What is missing to pay for a construction. Only a hint, because the server checks again. */
 export function missingFor(

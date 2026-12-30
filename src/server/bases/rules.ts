@@ -1,6 +1,6 @@
 import type { PlanetType } from "../world/surface.js";
 
-export type BaseModuleKind = "core" | "storage" | "extractor";
+export type BaseModuleKind = "core" | "storage" | "extractor" | "factory";
 export type BaseSiteKind = "surface" | "orbital";
 
 export interface BuildCost {
@@ -34,6 +34,8 @@ export const baseConfig = {
   storageModuleUnits: 60,
   /** Energy, staff and supplies of one extractor, in credits. Only charged while it produces. */
   extractorHourlyCredits: 6,
+  /** The same for a factory, charged for the whole job when it starts. */
+  factoryHourlyCredits: 6,
   sweepMs: 15_000,
 } as const;
 
@@ -56,6 +58,11 @@ export const moduleCosts: Readonly<Record<Exclude<BaseModuleKind, "core">, Build
     credits: 300,
     materials: { [plate]: 8, [alloy]: 2, [circuit]: 4 },
     seconds: 1_800,
+  },
+  factory: {
+    credits: 500,
+    materials: { [plate]: 10, [alloy]: 4, [circuit]: 6 },
+    seconds: 2_400,
   },
 };
 
