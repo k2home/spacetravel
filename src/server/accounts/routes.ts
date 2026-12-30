@@ -134,7 +134,7 @@ export function registerAccountRoutes(
         throw new AppError("Host update agent is not configured", 503, "UPDATE_AGENT_UNAVAILABLE");
       let result: Response;
       try {
-        result = await fetch(options.updateAgentUrl.replace(/\\/$/, "") + "/update", {
+        result = await fetch(options.updateAgentUrl + "/update", {
           method: "POST",
           headers: { Authorization: "Bearer " + options.updateAgentToken },
           signal: AbortSignal.timeout(5_000),
@@ -158,7 +158,7 @@ export function registerAccountRoutes(
         throw new AppError("Host update agent is not configured", 503, "UPDATE_AGENT_UNAVAILABLE");
       let result: Response;
       try {
-        result = await fetch(options.updateAgentUrl.replace(/\\/$/, "") + "/status", {
+        result = await fetch(options.updateAgentUrl + "/status", {
           headers: { Authorization: "Bearer " + options.updateAgentToken },
           signal: AbortSignal.timeout(5_000),
         });
