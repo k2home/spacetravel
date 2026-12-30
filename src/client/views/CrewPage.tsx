@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { Chat } from "./Chat.js";
 import { GoodsForm } from "./GoodsForm.js";
+import { useDevelopmentLabels } from "./developmentModel.js";
 import { formatMoney, parseMoney } from "./marketModel.js";
 
 type Position = {
@@ -15,6 +16,7 @@ type Position = {
   name: string;
   rights: string[];
   dailyLimitMinorUnits: string;
+  researchLimitMinorUnits: string;
   share: number;
 };
 type Member = {
@@ -58,8 +60,8 @@ type Crew = {
   };
   transactions: Array<{
     id: string;
-    kind: "cash" | "storage" | "base" | "ship";
-    playerName: string;
+    kind: "cash" | "storage" | "base" | "ship" | "research" | "staff" | "project";
+    playerName: string | null;
     amountMinorUnits: string;
     createdAt: string;
   }>;
@@ -91,6 +93,7 @@ type Overview = {
     goodsMinorUnits: string;
     basesMinorUnits: string;
     shipsMinorUnits: string;
+    projectsMinorUnits: string;
     payouts: Array<{ playerId: string; playerName: string; amountMinorUnits: string }>;
   }>;
   crew: Crew | null;
@@ -133,6 +136,12 @@ export function useCrewLabels() {
     bases_operate: t("Betrieb der Basen steuern"),
     ships_use: t("Crew-Schiffe steuern"),
     ships_trade: t("Crew-Schiffe kaufen und verkaufen"),
+    research: t("Forschung starten"),
+    staff_hire: t("Personal einstellen"),
+    staff_dismiss: t("Personal entlassen"),
+    staff_assign: t("Personal einteilen"),
+    projects_start: t("Projekte starten und abbrechen"),
+    projects_tasks: t("Aufgaben in Projekten verteilen"),
     calendar: t("Termine planen"),
     polls: t("Abstimmungen starten"),
     description: t("Beschreibung ändern"),
@@ -168,6 +177,15 @@ export function useCrewLabels() {
     "ship.repaired": t("Crew-Schiff repariert"),
     "ship.taken": t("Crew-Schiff übernommen"),
     "ship.returned": t("Crew-Schiff zurückgegeben"),
+    "research.started": t("Forschung begonnen"),
+    "research.finished": t("Forschung abgeschlossen"),
+    "staff.hired": t("Personal eingestellt"),
+    "staff.dismissed": t("Personal entlassen"),
+    "staff.assigned": t("Personal eingeteilt"),
+    "project.started": t("Projekt gestartet"),
+    "project.finished": t("Projekt abgeschlossen"),
+    "project.cancelled": t("Projekt abgebrochen"),
+    "project.task": t("Aufgabe in einem Projekt verteilt"),
     "event.created": t("Termin geplant"),
     "event.removed": t("Termin abgesagt"),
     "poll.opened": t("Abstimmung gestartet"),
@@ -402,10 +420,14 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
             {crew.transactions.map((entry) => (
               <li key={entry.id}>
                 <span>
-                  {new Date(entry.createdAt).toLocaleDateString(language)} · {entry.playerName}
+                  {new Date(entry.createdAt).toLocaleDateString(language)} ·{" "}
+                  {entry.playerName ?? t("Gehälter")}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                   {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}
                   {entry.kind === "ship" ? ` · ${t("Schiffe der Crew")}` : ""}
+                  {entry.kind === "research" ? ` · ${t("Forschung")}` : ""}
+                  {entry.kind === "staff" ? ` · ${t("Personal")}` : ""}
+                  {entry.kind === "project" ? ` · ${t("Projekte")}` : ""}
                 </span>
                 <span>{money(entry.amountMinorUnits)}</span>
               </li>
@@ -664,16 +686,17 @@ function PositionEditor({
   const { fractionDigits } = data.currency;
   const [name, setName] = useState(position?.name ?? "");
   const [rights, setRights] = useState<string[]>(position?.rights ?? []);
-  const [limit, setLimit] = useState(
-    position && position.dailyLimitMinorUnits !== "0"
-      ? formatMoney(position.dailyLimitMinorUnits, fractionDigits, "en").replaceAll(",", "")
-      : "0",
-  );
+  const amountOf = (value: string | undefined) =>
+    value && value !== "0" ? formatMoney(value, fractionDigits, "en").replaceAll(",", "") : "0";
+  const [limit, setLimit] = useState(amountOf(position?.dailyLimitMinorUnits));
+  const [budget, setBudget] = useState(amountOf(position?.researchLimitMinorUnits));
   const [share, setShare] = useState(String(position?.share ?? 1));
-  const minorUnits = /^0+([.,]0*)?$/.test(limit.trim()) ? "0" : parseMoney(limit, fractionDigits);
+  const parse = (value: string) =>
+    /^0+([.,]0*)?$/.test(value.trim()) ? "0" : parseMoney(value, fractionDigits);
+  const [minorUnits, researchUnits] = [parse(limit), parse(budget)];
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (minorUnits === null) return;
+    if (minorUnits === null || researchUnits === null) return;
     const saved = await run(
       "position",
       {
@@ -682,6 +705,7 @@ function PositionEditor({
         name,
         rights,
         dailyLimitMinorUnits: minorUnits,
+        researchLimitMinorUnits: researchUnits,
         share: Number(share),
       },
       t("Änderung gespeichert."),
@@ -732,6 +756,16 @@ function PositionEditor({
             />
           </label>
         ) : null}
+        {rights.includes("research") ? (
+          <label>
+            {t("Forschungsbudget je Tag")}{" "}
+            <input
+              inputMode="decimal"
+              value={budget}
+              onChange={(event) => setBudget(event.target.value)}
+            />
+          </label>
+        ) : null}
         {kind === "rank" ? (
           <label>
             {t("Anteil bei Auflösung")}{" "}
@@ -745,7 +779,10 @@ function PositionEditor({
           </label>
         ) : null}
         <div className="encounter-actions">
-          <button type="submit" disabled={minorUnits === null || !name.trim()}>
+          <button
+            type="submit"
+            disabled={minorUnits === null || researchUnits === null || !name.trim()}
+          >
             {t("Speichern")}
           </button>
           {position?.kind === "rank" ? (
@@ -783,6 +820,7 @@ function CrewView({
 }) {
   const t = useTranslation();
   const labels = useCrewLabels();
+  const development = useDevelopmentLabels();
   const { language } = usePreferences();
   const [leaving, setLeaving] = useState(false);
   const self = crew.members.find((entry) => entry.id === selfId);
@@ -839,12 +877,14 @@ function CrewView({
                       dateStyle: "short",
                       timeStyle: "short",
                     })}{" "}
-                    · {entry.actorName}
+                    {entry.actorName ? `· ${entry.actorName}` : ""}
                     {entry.kind === "action" ? ` · ${t("nur für Berechtigte")}` : ""}
                   </small>
                   <span>
                     {labels.events[entry.type] ?? entry.type}
-                    {entry.subject ? `: ${entry.subject}` : ""}
+                    {entry.subject
+                      ? `: ${/^(research|project)\./.test(entry.type) ? development.subject(entry.subject) : entry.subject}`
+                      : ""}
                   </span>
                 </li>
               ))}
@@ -1098,6 +1138,8 @@ export function CrewPage() {
               <Link to="/crew/plan">{t("Aufgaben, Termine und Abstimmungen")}</Link>
               {" · "}
               <Link to="/crew/ships">{t("Schiffe der Crew")}</Link>
+              {" · "}
+              <Link to="/crew/development">{t("Forschung, Personal und Projekte")}</Link>
             </>
           ) : null}
         </p>
@@ -1193,6 +1235,13 @@ export function CrewPage() {
             <p>
               {t("Erlös aus Schiffen")}:{" "}
               {formatMoney(entry.shipsMinorUnits, data.currency.fractionDigits, language)}{" "}
+              {data.currency.name}
+            </p>
+          ) : null}
+          {entry.projectsMinorUnits !== "0" ? (
+            <p>
+              {t("Erstattung für Forschung und Projekte")}:{" "}
+              {formatMoney(entry.projectsMinorUnits, data.currency.fractionDigits, language)}{" "}
               {data.currency.name}
             </p>
           ) : null}

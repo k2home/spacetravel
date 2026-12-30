@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql } from "postgres";
+import { quicker, technologyLevels } from "../crews/technology.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
@@ -88,6 +89,7 @@ export class CraftingService {
     const jobs = await this.sql<JobRow[]>`SELECT DISTINCT ON (ship_id) *
       FROM crafting_jobs WHERE player_id = ${playerId}
       ORDER BY ship_id, (status = 'running') DESC, started_at DESC`;
+    const levels = await technologyLevels(this.sql, { type: "player", id: playerId });
     const names = new Map(market.items.map((item) => [item.id, item.name]));
     const nameOf = (itemId: string) => names.get(itemId) ?? itemId;
     const used = new Set(recipes.flatMap((recipe) => Object.keys(recipe.materials)));
@@ -99,7 +101,7 @@ export class CraftingService {
         id: recipe.id,
         itemName: nameOf(recipe.itemId),
         output: recipe.output,
-        seconds: recipe.seconds,
+        seconds: quicker(recipe.seconds, levels.materials),
         materials: Object.entries(recipe.materials).map(([itemId, quantity]) => ({
           itemId,
           name: nameOf(itemId),
@@ -221,8 +223,10 @@ export class CraftingService {
         }
       }
       const startedAt = this.now();
+      const levels = await technologyLevels(tx, { type: "player", id: playerId });
+      const seconds = quicker(recipe.seconds, levels.materials);
       const factor = place === "ship" ? craftingConfig.shipDurationFactor : 1;
-      const finishesAt = new Date(startedAt.getTime() + recipe.seconds * runs * factor * 1_000);
+      const finishesAt = new Date(startedAt.getTime() + seconds * runs * factor * 1_000);
       await tx`INSERT INTO crafting_jobs
         (id, idempotency_key, player_id, ship_id, recipe_id, place, item_id, quantity,
          started_at, finishes_at)

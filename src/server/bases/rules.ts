@@ -1,6 +1,6 @@
 import type { PlanetType } from "../world/surface.js";
 
-export type BaseModuleKind = "core" | "storage" | "extractor" | "factory";
+export type BaseModuleKind = "core" | "storage" | "extractor" | "factory" | "lab";
 export type BaseSiteKind = "surface" | "orbital";
 
 export interface BuildCost {
@@ -64,6 +64,12 @@ export const moduleCosts: Readonly<Record<Exclude<BaseModuleKind, "core">, Build
     materials: { [plate]: 10, [alloy]: 4, [circuit]: 6 },
     seconds: 2_400,
   },
+  /** Only for crews, because research belongs to them. */
+  lab: {
+    credits: 800,
+    materials: { [plate]: 8, [alloy]: 4, [circuit]: 12 },
+    seconds: 3_600,
+  },
 };
 
 export interface ProductionInput {
@@ -98,7 +104,10 @@ export function produce(input: ProductionInput): {
     if (running === 0) continue;
     if (cost + price > input.balance) break;
     cost += price;
-    units += running * input.unitsPerHour;
+    // The absolute hour decides about fractions, so nothing is lost if every hour is booked alone.
+    const index = Math.floor(start / hourMs);
+    const rate = running * input.unitsPerHour;
+    units += Math.floor(rate * (index + 1) + 1e-6) - Math.floor(rate * index + 1e-6);
   }
   return { units, cost, settledMs: input.fromMs + hours * hourMs };
 }

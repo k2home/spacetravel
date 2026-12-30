@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [x] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen und Auflösung sind umgesetzt; gemeinsame Projekte fehlen noch.
+- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung sowie Forschung, Personal und Projekten sind umgesetzt; gemeinsame Flotten, Expeditionen und Verteidigung fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos. **Überarbeiten:** Frachtverlust und Bergung sind umgesetzt; der vollständige Schiffsverlust fehlt.
@@ -534,8 +534,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können persönliche Forschungsschwerpunkte entwickeln; Crews können gemeinsame Forschungseinrichtungen und Spezialisierungen aufbauen.
 - **Beschlossen:** Es gibt keine starre technologische Endstufe. Seltene Materialien und fortgeschrittene Forschung ermöglichen fortlaufende Weiterentwicklung und neue Technologien.
 - **Beschlossen:** Baupläne sind grundsätzlich handelbar; auch extrem seltene Baupläne sind möglich.
+- [ ] Forschungsnetzwerk mit Voraussetzungen, Spezialisierungen und unbegrenzten Stufen implementieren. **Überarbeiten:** Crews erforschen sechs Technologien in eigenen Laboren; persönliche Forschungsschwerpunkte und die Freischaltung durch Kauf, Missionen, Erkundung und Ruf fehlen.
+- [ ] Handelbare Baupläne mit Qualitätsstufen, Seltenheiten und besonderen Varianten implementieren.
 - [x] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
-- [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren. **Überarbeiten:** Fracht-, Schild- und Antriebsmodule wirken; Angriffsmodule fehlen.
+- [x] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
 - [x] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
 - [x] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
 - [x] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
@@ -1121,13 +1123,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
 - [x] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [x] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
-- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen und Protokolle sind umgesetzt; Rechte für Personal, Handel und Forschung folgen mit diesen Funktionen.
+- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal und Projekte sind umgesetzt; Rechte für gemeinsamen Handel, Flotten und Verteidigung folgen mit diesen Funktionen.
 - [x] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
 - [x] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
 - [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
 - [x] Zusätzliche Rollen bis zu einer ausdrücklichen Änderung oder einem Entzug dauerhaft bestehen lassen.
 - [x] Vollständige Rollen und Zuständigkeiten für alle Crew-Mitglieder sichtbar darstellen.
-- [ ] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln. **Überarbeiten:** Rechte wirken bei jeder Aktion sofort, und Crew-Schiffe kehren beim Verlust des Rechts zurück; für Projekte steht das noch aus.
+- [x] Änderungen an Crew-Rängen, Rollen und Berechtigungen sofort wirksam machen; laufende Aktionen und bereits autorisierte Vorgänge sicher behandeln.
 - [x] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
 - [x] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
 - [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
@@ -1139,20 +1141,20 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
 - [x] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
 - [x] Produktion und Betriebsabläufe gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen verwalten.
-- [ ] Start gemeinsamer Forschungsprojekte anhand individueller Crew-Berechtigungen autorisieren.
-- [ ] Einsatz von Crew-Forschungsbudgets und -ressourcen anhand individueller Berechtigungen und Limits autorisieren.
-- [ ] Forschungsergebnisse als Crew-Eigentum verwalten und allen Crew-Mitgliedern persönlich zugänglich machen.
-- [ ] Verwaltung und Veränderung gemeinsamer Forschungsanlagen und Labore anhand individueller Berechtigungen autorisieren.
-- [ ] Einstellung von NPC-Personal anhand individueller Crew-Berechtigungen autorisieren.
-- [ ] Entlassung von NPC-Personal und Kündigung von Personalverträgen anhand individueller Crew-Berechtigungen autorisieren.
-- [ ] Zuweisung von NPC-Personal zu Schiffen, Basen, Stationen und Projekten anhand individueller Berechtigungen autorisieren.
-- [ ] Gehälter und laufende Kosten des gemeinsamen Crew-Personals automatisch vollständig aus der Crew-Kasse bezahlen.
-- [ ] Gemeinsames NPC-Personal bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Bestand belassen.
-- [ ] Start gemeinsamer Crew-Projekte anhand individueller Berechtigungen autorisieren.
-- [ ] Verteilung und Änderung von Aufgaben innerhalb gemeinsamer Crew-Projekte anhand individueller Berechtigungen autorisieren.
-- [ ] Kosten gemeinsamer Crew-Projekte automatisch vollständig aus der Crew-Kasse bezahlen.
-- [ ] Fortschritt gemeinsamer Crew-Projekte für alle Crew-Mitglieder vollständig sichtbar machen.
-- [ ] Bei Austritt oder Ausschluss eines Projektverantwortlichen laufende Projekte unverändert fortsetzen und die Verantwortung an die Crew zurückgeben.
+- [x] Start gemeinsamer Forschungsprojekte anhand individueller Crew-Berechtigungen autorisieren.
+- [x] Einsatz von Crew-Forschungsbudgets und -ressourcen anhand individueller Berechtigungen und Limits autorisieren.
+- [x] Forschungsergebnisse als Crew-Eigentum verwalten und allen Crew-Mitgliedern persönlich zugänglich machen.
+- [x] Verwaltung und Veränderung gemeinsamer Forschungsanlagen und Labore anhand individueller Berechtigungen autorisieren.
+- [x] Einstellung von NPC-Personal anhand individueller Crew-Berechtigungen autorisieren.
+- [x] Entlassung von NPC-Personal und Kündigung von Personalverträgen anhand individueller Crew-Berechtigungen autorisieren.
+- [x] Zuweisung von NPC-Personal zu Schiffen, Basen, Stationen und Projekten anhand individueller Berechtigungen autorisieren.
+- [x] Gehälter und laufende Kosten des gemeinsamen Crew-Personals automatisch vollständig aus der Crew-Kasse bezahlen.
+- [x] Gemeinsames NPC-Personal bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Bestand belassen.
+- [x] Start gemeinsamer Crew-Projekte anhand individueller Berechtigungen autorisieren.
+- [x] Verteilung und Änderung von Aufgaben innerhalb gemeinsamer Crew-Projekte anhand individueller Berechtigungen autorisieren.
+- [x] Kosten gemeinsamer Crew-Projekte automatisch vollständig aus der Crew-Kasse bezahlen.
+- [x] Fortschritt gemeinsamer Crew-Projekte für alle Crew-Mitglieder vollständig sichtbar machen.
+- [x] Bei Austritt oder Ausschluss eines Projektverantwortlichen laufende Projekte unverändert fortsetzen und die Verantwortung an die Crew zurückgeben.
 - [ ] Käufe und Verkäufe gemeinsamer Crew-Waren anhand individueller Berechtigungen autorisieren.
 - [ ] Einrichtung und Änderung gemeinsamer Handelsrouten und automatischer Handelsaufträge anhand individueller Berechtigungen autorisieren.
 - [ ] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
@@ -1173,12 +1175,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Kosten gemeinsamer Verteidigungsmaßnahmen automatisch vollständig aus der Crew-Kasse bezahlen.
 - [ ] Automatische Reaktionen auf Angriffe und erkannte Gefahren anhand konfigurierbarer Verteidigungsregeln umsetzen.
 - [ ] Gemeinsame Verteidigungsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
-- [ ] Detaillierte Crew-Vermögens- und Finanzübersichten anhand individueller Berechtigungen schützen.
-- [ ] Wirtschaftliche Berichte und Auswertungen über die Crew automatisch generieren.
-- [ ] Sämtliche gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte in einer Crew-Übersicht erfassen.
-- [ ] Gesamtbeträge laufender Kosten und finanzieller Verpflichtungen allen Mitgliedern anzeigen; detaillierte Aufschlüsselungen nur Berechtigten zugänglich machen.
-- [ ] Alle Crew-Mitglieder automatisch vor drohenden finanziellen Engpässen und hohen Ausgaben warnen.
-- [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
+- [x] Detaillierte Crew-Vermögens- und Finanzübersichten anhand individueller Berechtigungen schützen.
+- [x] Wirtschaftliche Berichte und Auswertungen über die Crew automatisch generieren.
+- [x] Sämtliche gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte in einer Crew-Übersicht erfassen.
+- [x] Gesamtbeträge laufender Kosten und finanzieller Verpflichtungen allen Mitgliedern anzeigen; detaillierte Aufschlüsselungen nur Berechtigten zugänglich machen.
+- [x] Alle Crew-Mitglieder automatisch vor drohenden finanziellen Engpässen und hohen Ausgaben warnen.
+- [x] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [x] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [x] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Basen und Schiffe; Flotten fehlen.
@@ -1213,19 +1215,19 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] **Überarbeiten:** Bei dauerhaft deaktiviertem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. Eine Regel für gelöschte Konten fehlt noch, da es keine Kontolöschung gibt.
 - [x] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
-- [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Planeten, Basen und Schiffe; Projekte fehlen noch.
+- [x] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
 - [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
 - [x] Planeten, Basen, Schiffe und Lagerbestände bei der Auflösung verkaufen und den Erlös verteilen.
 - [x] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
-- [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
-- [ ] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
+- [x] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
+- [x] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
 - [x] Ehemaligen Crew-Mitgliedern das vollständige abschließende Abwicklungsprotokoll zugänglich machen.
 - [x] Persönliche Beitragsübersichten ohne individuelle Leistungsbewertung gemeinsamer Crew-Ergebnisse bereitstellen.
 - [x] Finanzielle Beiträge und Einzahlungen pro Mitglied erfassen und in der persönlichen Beitragsübersicht darstellen; keine individuelle Auswertung anderer Tätigkeitsbereiche vornehmen.
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
 - [x] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
 - [x] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
-- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager, Gebäude und Schiffe; die übrigen Bereiche folgen mit ihren Funktionen.
+- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager, Gebäude, Schiffe, Forschung, Personal und Projekte; Handel und Verteidigung folgen mit ihren Funktionen.
 - [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
 - [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
 - [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
@@ -1464,9 +1466,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Umgesetzt (PR 57) |
 | 27 | Direkthandel, Shops und Lager an Stationen | 8 | Umgesetzt (PR 58) |
 | 28 | Regionale Preise und NPC-Wirtschaft | 8 | Umgesetzt (PR 59) |
-| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Umgesetzt |
-| 30 | Forschung, Personal und Projekte für Crews | 11 | Als Nächstes |
-| 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Geplant |
+| 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Umgesetzt (PR 60) |
+| 30 | Forschung, Personal und Projekte für Crews | 11 | Umgesetzt |
+| 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Als Nächstes |
 | 32 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
@@ -1531,6 +1533,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Forschung, Personal und Projekte für Crews:** Crews erforschen in eigenen Laboren sechs Technologien ohne letzte Stufe. Die Ergebnisse nützen allen Mitgliedern, auch bei persönlichen Vorhaben. NPC-Angestellte beschleunigen Fabriken, Forschung und Projekte oder verbilligen Reparaturen; ihr Gehalt zahlt die Kasse stündlich, ohne Geld ruhen sie. Für Projekte liefern Mitglieder Material gegen Bezahlung aus der Kasse, danach entstehen Einrichtungen mit dauerhaftem Nutzen. Eine Übersicht zeigt Vermögen und laufende Kosten, dazu kommen Wirtschaftsbericht und Warnungen bei Engpässen und hohen Ausgaben. Die Auflösung erstattet nicht verbrauchte Anteile. Kosten, Dauer und Wirkungen sind vorläufig; persönliche Forschung, Baupläne, Expeditionen, Handel und Verteidigung der Crew bleiben offen.
 - **2026-12-31 – Fraktionsentwicklung, Ereignisse und weitere Missionen:** Beziehungen zwischen Fraktionen verändern sich stündlich, auch ohne Spieler. Rivalen führen Kriege und erobern Gebiete, NPC-Flotten kämpfen, jagen Piraten und werden repariert. Kriege, Piratenüberfälle, Hilfsaktionen in Krisen und Anomalien erscheinen in der Ereignisübersicht und auf der Sternkarte. Alle Spieler können sie beeinflussen und teilen sich einen Bonus nach Beitrag. Neu sind Jagd- und Eskortmissionen mit sicherem Kampf, Zusatzaufträge bei Ereignissen und ein Auftragsnetzwerk zum Annehmen aus der Ferne. Reparaturpreise richten sich nach dem Ruf. Alle Werte sind vorläufig.
 - **2026-12-31 – Regionale Preise und NPC-Wirtschaft:** Jeder Sektor hat eigene Vorräte, Produktion, Verbrauch und Konjunktur. Preise folgen der Knappheit und verändern sich mit jedem Geschäft. Stationen verkaufen jetzt auch Rohstoffe und Bauteile. NPC-Händler gleichen Preisunterschiede zwischen Nachbarregionen aus, Krisen verstärken sich gegenseitig, und die Wirtschaft läuft auch ohne Spieler weiter. Für eigene Angebote gibt es Preisvorschläge. Alle Werte sind vorläufig.
 - **2026-12-30 – Direkthandel, Shops und Lager an Stationen:** Spieler eröffnen Lager an Stationen und verwalten damit ihre Shops von überall. Preise lassen sich ändern, entfernte Märkte einzeln ansehen. Zwei Spieler im selben System tauschen Ware und Geld direkt. Stationen behalten eine Gebühr nach Ruf, und Verkäufe, Lieferungen und Tauschvorschläge erscheinen als Benachrichtigung. Gebühren, Lagergrößen und Preise sind vorläufig.

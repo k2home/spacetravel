@@ -13,11 +13,12 @@ const minorUnits = 10 ** tradeConfig.currency.fractionDigits;
  */
 export function salvagePrice(itemId: string): bigint {
   return BigInt(
-    Math.floor(value(itemId) * (1 - tradeConfig.stationPriceSpread) * priceLimits.minimum),
+    Math.floor(referencePrice(itemId) * (1 - tradeConfig.stationPriceSpread) * priceLimits.minimum),
   );
 }
 
-function value(itemId: string): number {
+/** Usual worth of one item in the smallest unit of the currency, without regional differences. */
+export function referencePrice(itemId: string): number {
   const price = tradeConfig.stationPrices[itemId];
   if (price !== undefined) return price;
   const module = shipModules.find((entry) => "module." + entry.id === itemId);
@@ -25,7 +26,9 @@ function value(itemId: string): number {
   const recipe = recipes.find((entry) => entry.itemId === itemId);
   if (!recipe) return 0;
   const materials = Object.entries(recipe.materials);
-  return materials.reduce((sum, [id, count]) => sum + value(id) * count, 0) / recipe.output;
+  return (
+    materials.reduce((sum, [id, count]) => sum + referencePrice(id) * count, 0) / recipe.output
+  );
 }
 
 /** Removes containers with their content and returns what the content is worth. */
