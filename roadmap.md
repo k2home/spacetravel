@@ -135,7 +135,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** PostgreSQL als persistente Datenbank und Drizzle als Datenzugriffsschicht/ORM.
 - **Beschlossen:** Linuxserver als Zielplattform für den Spielserver.
 - [x] Frontend-Build-System festlegen: Vite.
-- [x] Backend-Laufzeitdetails festlegen; **Überarbeiten:** Framework-Entscheidung ist widersprüchlich (ADR-0003 legt `node:http` fest, spätere Roadmap-Zeile Runde 105 nennt Fastify; die Implementierung verwendet `node:http`, nicht Fastify). Entscheidung vereinheitlichen und Dokumentation/Code daran anpassen.
+- [ ] Backend-Framework verbindlich festlegen und konsistent dokumentieren: ADR-0003, Abschnitt 2.2 und Änderungsprotokoll müssen dieselbe Entscheidung enthalten. Aktuell verwenden ADR und Code `node:http`, während Runde 105 Fastify nennt. Entweder `node:http` ausdrücklich bestätigen und Fastify-Vermerk korrigieren oder Fastify samt Migration, Abhängigkeitsänderung und Tests implementieren.
 - [x] Echtzeitkommunikation festlegen: REST für reguläre Anfragen und WebSocket für Echtzeitereignisse.
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen.
 - [ ] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
@@ -188,8 +188,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Authentifizierungs- und Autorisierungsmiddleware bereitstellen.
 - [x] Request-/Command-Validierung zentral und konsistent gestalten.
 - [x] Health- und Readiness-Endpunkte bereitstellen.
-- [x] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen.
-- [x] Scheduler für zeitbasierte Spielprozesse bereitstellen.
+- [x] Hintergrundjobs mit kontrollierter Parallelität und Wiederholungsstrategie unterstützen (derzeit prozesslokal).\n- [ ] Persistente Jobverarbeitung für zeitbasierte Spielprozesse ergänzen: durable Queue bzw. gespeicherte Fälligkeiten, atomare Claims/Leases, Wiederaufnahme nach Prozessabsturz, Retry-/Dead-Letter-Verhalten und Mehrprozessschutz implementieren und mit Restart-/Parallelitätstests nachweisen.\n- [ ] Offline-Weltfortschritt auf Basis persistierter Zeit-/Ereignisstände implementieren; Jobrunner/Scheduler allein gelten nicht als abgeschlossene Offline-Simulation.
+- [x] Scheduler für zeitbasierte Spielprozesse bereitstellen (derzeit prozesslokal).
 - **Beschlossen:** Zeitbasierte Offline-Aufträge laufen unbegrenzt weiter, solange alle Voraussetzungen erfüllt sind. Es gibt kein pauschales Laufzeitlimit; tatsächliche Ressourcen-, Lager-, Treibstoff-, Wartungs- und Kapazitätsgrenzen gelten weiterhin.
 - [x] Serverzeit als maßgebliche Zeitquelle definieren.
 - [x] Idempotenzmechanismus für kritische Commands bereitstellen.
@@ -205,12 +205,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Datenmodell und Persistenzgrenzen der Domänen definieren.
 - [x] Datenbankzugriff hinter klaren Repository-/Service-Schnittstellen kapseln.
 - [x] Schema-Migrationen versionieren und automatisiert testen.
-- [x] Transaktionsgrundlagen und atomare Schreibmuster für vorhandene Persistenzoperationen bereitstellen. **Überarbeiten:** Transaktionen für Geld, Inventar, Handel und Crafting sind noch nicht implementiert, da diese Domänen fehlen; konkrete Domänenoperationen und Rollback-/Nebenläufigkeitstests nach Einführung ergänzen.
+- [x] Transaktionsgrundlagen und atomare Schreibmuster für vorhandene Persistenzoperationen bereitstellen.\n- [ ] Bei Einführung der Wirtschaftssysteme Credits/Geldbewegungen, Inventaränderungen, Kauf/Verkauf, Crafting und Eigentumswechsel jeweils in atomaren Datenbanktransaktionen implementieren; Konsistenzregeln, Idempotenz, Rollback und konkurrierende Zugriffe durch Integrations- und Konkurrenztests nachweisen.
 - [x] Nebenläufigkeitskontrolle für konkurrierende Updates implementieren.
 - [x] Eindeutige Idempotenzschlüssel für kritische Transaktionen vorsehen.
 - [x] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
 - [x] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
-- [x] Backup- und Aufbewahrungsabläufe dokumentieren. **Überarbeiten:** automatisierte bzw. regelmäßig nachweisbare Restore-Tests fehlen; Backup/Restore vor Updates und Migrationen praktisch testen und dokumentieren.
+- [x] Backup- und Aufbewahrungsabläufe dokumentieren.\n- [ ] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren.\n- [ ] Restore-Prüfung regelmäßig und vor riskanten Updates/Migrationen ausführen; soweit sinnvoll als automatisierten Betriebscheck in CI oder Deployment integrieren.
 - [x] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
 - [x] Seed- und Generatorversionsdaten dauerhaft speichern.
 - [x] Weltzustände, Spielerzustände und Ereignishistorie nachvollziehbar persistieren.
@@ -237,7 +237,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Spielerprofil und grundlegende Identität implementieren.
 - [x] Verbindungsabbrüche und Wiederverbindung unterstützen.
 - [x] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
-- [x] Serverseitigen Schutz gegen Session-Fixation, CSRF und Credential-Angriffe umsetzen. **Überarbeiten:** XSS-Schutz kann für die noch fehlende Browseroberfläche nicht als vollständig umgesetzt gelten; sichere Textdarstellung/DOM-Nutzung und Browsertests in der Client-Phase nachweisen.
+- [x] Serverseitigen Schutz gegen Session-Fixation, CSRF und Credential-Angriffe umsetzen.\n- [ ] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte.
 - [x] Sicherheitsrelevante Kontoaktionen protokollieren.
 
 - [x] Optionale TOTP-Zwei-Faktor-Authentifizierung mit verschlüsselten Secrets und einmaligen Recovery-Codes implementieren.
@@ -288,7 +288,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Gleichzeitige Entdeckungsversuche transaktionssicher auflösen.
 - [x] HTTP-Integrationstests für Authentifizierung, ungültige System-IDs und parallele Entdeckungsanfragen bereitstellen.
 - [x] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
-- [x] Öffentliche Entdeckungsdaten serverseitig kontrolliert bereitstellen, ohne versteckte Weltzustände preiszugeben. **Überarbeiten:** die Sichtbarkeit *im Spiel* ist noch nicht umgesetzt; es existiert nur ein JSON-Leseendpunkt, aber kein Browserclient/Entdeckungs-UI.
+- [x] Öffentliche Entdeckungsdaten serverseitig kontrolliert bereitstellen, ohne versteckte Weltzustände preiszugeben.\n- [ ] Entdeckungen im Spiel sichtbar machen: öffentliche Discovery-API in Sternkarte, Sektoransicht und Systemdetailansicht integrieren; Erstentdecker und Entdeckungszeitpunkt anzeigen, ohne unveröffentlichte Weltzustände offenzulegen. UI-, Berechtigungs- und API-Integrationstests ergänzen.
 
 **Vorher verstehen:** Abschnitte 2, 5, 8, 15 und 20.
 
