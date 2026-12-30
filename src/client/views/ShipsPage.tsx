@@ -71,7 +71,9 @@ export function ShipsPage() {
       await reload();
     } catch (cause) {
       setSaveError(
-        cause instanceof Error ? cause.message : t("Schiffsname konnte nicht gespeichert werden."),
+        cause instanceof Error
+          ? cause.message
+          : t("Schiffsname konnte nicht gespeichert werden."),
       );
     } finally {
       setSaving(false);
@@ -88,10 +90,15 @@ export function ShipsPage() {
         </div>
       </header>
 
-      <section className="personal-ship-panel" aria-labelledby="personal-ship-title">
+      <section
+        className="personal-ship-panel"
+        aria-labelledby="personal-ship-title"
+      >
         <div className="eyebrow">{t("PERSÖNLICHER SCHIFFSBESTAND")}</div>
         <h2 id="personal-ship-title">{t("Dein Schiff")}</h2>
-        {loading && !ship ? <p role="status">{t("Schiffsdaten werden geladen …")}</p> : null}
+        {loading && !ship ? (
+          <p role="status">{t("Schiffsdaten werden geladen …")}</p>
+        ) : null}
         {error ? (
           <p className="personal-ship-error" role="alert">
             {error.message}
@@ -156,7 +163,9 @@ export function ShipsPage() {
                 </button>
               </div>
               {!csrfToken ? (
-                <small>{t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}</small>
+                <small>
+                  {t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}
+                </small>
               ) : null}
               {feedback ? (
                 <p className="personal-ship-success" role="status">
@@ -208,7 +217,9 @@ export function ShipsPage() {
           )}
         </p>
         <ShipUpgradeDeckPreview
-          label={t("Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks")}
+          label={t(
+            "Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks",
+          )}
           slotLabels={{
             drive: t("Antrieb"),
             reactor: t("Reaktor"),
