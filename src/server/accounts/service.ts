@@ -389,7 +389,7 @@ export class AccountService {
     if (!/^[A-Za-z0-9_-]{32,64}$/.test(sessionToken)) {
       throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");
     }
-    const csrfToken = randomToken(24);
+    const csrfToken = tokenHash("spacetravel-csrf-v1:" + sessionToken);
     const updated = await this.sql`
       UPDATE account_sessions
       SET csrf_hash = ${tokenHash(csrfToken)}
