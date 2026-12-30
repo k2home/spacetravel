@@ -38,7 +38,7 @@ function terrainAt(type: PlanetType, elevation: number): SurfaceTerrain {
   return elevation > 0.65 ? "vegetation" : elevation > 0.25 ? "sand" : "water";
 }
 export function generatePlanetSurface(planetId: string, planetType: PlanetType): PlanetSurface {
-  if (!/^pl_[a-f0-9]{32}$/.test(planetId)) throw new Error("Invalid planet identity");
+  if (!/^pln_[a-f0-9]{32}$/.test(planetId)) throw new Error("Invalid planet identity");
   const random = randomStream("spacetravel/planet-surface/v" + PLANET_SURFACE_GENERATOR_VERSION + "/" + planetId);
   const phaseX = random() * Math.PI * 2;
   const phaseY = random() * Math.PI * 2;
