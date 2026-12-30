@@ -240,6 +240,46 @@ export function registerAccountRoutes(
   );
 
   if (options.galaxy) {
+    router.add("GET", "/api/world/sectors/preview", async ({ request, response }) => {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const coordinates = (["x", "y", "z"] as const).reduce(
+        (result, key) => {
+          const raw = url.searchParams.get(key);
+          const value = raw === null || raw.trim() === "" ? Number.NaN : Number(raw);
+          if (!Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+            throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+          }
+          result[key] = value;
+          return result;
+        },
+        { x: 0, y: 0, z: 0 },
+      );
+      const sector = options.galaxy!.previewSector(coordinates);
+      send(response, 200, {
+        sector: {
+          id: sector.id,
+          coordinates: sector.coordinates,
+          generatorVersion: sector.generatorVersion,
+          galacticRegion: sector.galacticRegion,
+          systems: sector.systems.map((system) => ({
+            id: system.id,
+            name: system.name,
+            localX: system.localX,
+            localY: system.localY,
+            localZ: system.localZ,
+            star: system.star,
+            planets: system.planets.map(({ id, type, orbitalIndex }) => ({
+              id,
+              type,
+              orbitalIndex,
+            })),
+            locations: system.locations.map(({ id, type }) => ({ id, type })),
+            npcPresence: system.npcPresence,
+          })),
+        },
+      });
+    });
+
     router.add(
       "POST",
       "/api/world/systems/discover",
