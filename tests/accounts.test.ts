@@ -284,6 +284,39 @@ integration("Phase 4 account and session flows", () => {
     const invalidEventLimit = await fetch(baseUrl + "/api/world/events/recent?limit=0");
     expect(invalidEventLimit.status).toBe(400);
 
+    const systemDetailResponse = await fetch(
+      baseUrl +
+        "/api/world/systems/detail?x=" +
+        coordinates.x +
+        "&y=" +
+        coordinates.y +
+        "&z=" +
+        coordinates.z +
+        "&systemId=" +
+        targetSystem.id,
+    );
+    expect(systemDetailResponse.status).toBe(200);
+    const systemDetail = (await systemDetailResponse.json()) as {
+      system: Record<string, unknown>;
+    };
+    expect(systemDetail.system).toMatchObject({
+      id: targetSystem.id,
+      name: targetSystem.name,
+    });
+    expect(systemDetail.system).not.toHaveProperty("npcPresence");
+    expect(systemDetail.system).not.toHaveProperty("seed");
+    const unknownSystemDetail = await fetch(
+      baseUrl +
+        "/api/world/systems/detail?x=" +
+        coordinates.x +
+        "&y=" +
+        coordinates.y +
+        "&z=" +
+        coordinates.z +
+        "&systemId=sys_00000000000000000000000000000000",
+    );
+    expect(unknownSystemDetail.status).toBe(404);
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
