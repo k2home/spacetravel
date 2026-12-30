@@ -59,7 +59,7 @@ export function GalaxyPage() {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
-  const [discovery, setDiscovery] = useState<Discovery | null>(null);
+  const [discovery, setDiscovery] = useState<Discovery | null>(null);\n  const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState("");
   const [notice, setNotice] = useState("");
@@ -77,7 +77,7 @@ export function GalaxyPage() {
       const result = await apiRequest<{ sector: Sector }>(
         "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
       );
-      setSector(result.sector);
+      setSector(result.sector);\n      try {\n        const ids = result.sector.systems.map((system) => system.id).join(",");\n        const bulk = await apiRequest<{ discoveries: Discovery[] }>(\n          "/api/world/systems/discoveries?ids=" + ids,\n        );\n        setDiscoveries(bulk.discoveries);\n      } catch {\n        setDiscoveries([]);\n      }
     } catch (cause) {
       setSector(null);
       setError(
@@ -145,7 +145,7 @@ export function GalaxyPage() {
       const current = await apiRequest<{ discovery: Discovery | null }>(
         "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
       );
-      setDiscovery(current.discovery);
+      setDiscovery(current.discovery);\n      if (current.discovery) {\n        setDiscoveries((previous) => [\n          ...previous.filter((entry) => entry.systemId !== current.discovery!.systemId),\n          current.discovery!,\n        ]);\n      }
       setNotice(
         result.alreadyDiscovered
           ? "Dieses System war bereits entdeckt."
