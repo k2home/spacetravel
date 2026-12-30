@@ -100,14 +100,18 @@ export function createApplication(config: ServerConfig): Application {
           } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
             if (!pathname.startsWith("/api/") && !pathname.startsWith("/setup") && !extname(pathname)) {
-              const index = await readFile(resolve(root, "index.html"));
-              response.writeHead(200, {
-                "content-type": "text/html; charset=utf-8",
-                "cache-control": "no-cache",
-                "x-content-type-options": "nosniff",
-              });
-              response.end(request.method === "HEAD" ? undefined : index);
-              return;
+              try {
+                const index = await readFile(resolve(root, "index.html"));
+                response.writeHead(200, {
+                  "content-type": "text/html; charset=utf-8",
+                  "cache-control": "no-cache",
+                  "x-content-type-options": "nosniff",
+                });
+                response.end(request.method === "HEAD" ? undefined : index);
+                return;
+              } catch (indexError) {
+                if ((indexError as NodeJS.ErrnoException).code !== "ENOENT") throw indexError;
+              }
             }
           }
         }
