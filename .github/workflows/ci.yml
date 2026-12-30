@@ -51,8 +51,10 @@ jobs:
       - name: Validate installer and host update agent
         run: |
           bash -n scripts/install.sh scripts/update.sh
-          python3 -m py_compile scripts/update-agent.py
+          python3 -m py_compile scripts/update-agent.py scripts/test-update-agent.py
+          python3 scripts/test-update-agent.py
           POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose config --quiet
+          POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose build app
       - name: Apply database migrations
         run: npm run db:migrate
       - name: Run quality checks
