@@ -11,6 +11,8 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
+import type { InventoryService } from "../inventory/service.js";
+import { usedCargoUnits, type PlayerStorageService } from "../inventory/storage.js";
 import type {
   StationService,
   StationServiceType,
@@ -32,6 +34,30 @@ function stringField(value: unknown, name: string, max = 4096): string {
     throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
   }
   return value;
+}
+
+function uuidField(value: unknown, name: string): string {
+  const text = stringField(value, name, 36).toLowerCase();
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(text)) {
+    throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
+  }
+  return text;
+}
+
+function quantityField(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
+  }
+  return value;
+}
+
+/** Scopes client keys to the player so nobody can occupy another player's operation keys. */
+function playerOperationKey(playerId: string, value: unknown): string {
+  const key = stringField(value, "idempotencyKey", 64);
+  if (!/^[A-Za-z0-9._-]{8,64}$/.test(key)) {
+    throw new AppError("A valid idempotency key is required", 400, "INVALID_IDEMPOTENCY_KEY");
+  }
+  return "player:" + playerId + ":" + key;
 }
 
 function send(response: ServerResponse, status: number, body: unknown): void {
@@ -103,6 +129,8 @@ export function registerAccountRoutes(
     galaxy?: GalaxyWorldService;
     ships?: PersonalShipService;
     stations?: StationService;
+    inventory?: InventoryService;
+    storage?: PlayerStorageService;
     updateAgentUrl?: string;
     updateAgentToken?: string;
   },
@@ -645,7 +673,22 @@ export function registerAccountRoutes(
       "GET",
       "/api/ships",
       async ({ response, principal }) => {
-        send(response, 200, await options.ships!.overview(principal!.subject));
+        const overview = await options.ships!.overview(principal!.subject);
+        if (!options.storage) {
+          send(response, 200, overview);
+          return;
+        }
+        const storages = await options.storage.list(principal!.subject, overview.ships);
+        const used = new Map(
+          storages.map((storage) => [storage.ownerId, usedCargoUnits(storage)] as const),
+        );
+        send(response, 200, {
+          ...overview,
+          ships: overview.ships.map((ship) => ({
+            ...ship,
+            cargoUsed: used.get(ship.id) ?? ship.cargoUsed,
+          })),
+        });
       },
       [authenticated],
     );
@@ -700,6 +743,72 @@ export function registerAccountRoutes(
           ? await options.ships!.assign(context.principal!.subject, input.fleetId, input.shipId)
           : await options.ships!.unassign(context.principal!.subject, input.fleetId, input.shipId);
         send(context.response, 200, { fleet });
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.ships && options.inventory && options.storage) {
+    const { ships, inventory, storage } = options;
+    const listStorage = async (playerId: string) =>
+      storage.list(playerId, (await ships.overview(playerId)).ships);
+    router.add(
+      "GET",
+      "/api/inventory",
+      async ({ response, principal }) => {
+        send(response, 200, { containers: await listStorage(principal!.subject) });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/inventory/transfer",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            sourceId: uuidField(value.sourceId, "sourceId"),
+            targetId: uuidField(value.targetId, "targetId"),
+            stackId: uuidField(value.stackId, "stackId"),
+            quantity: quantityField(value.quantity),
+            key: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await inventory.transfer(
+          input.sourceId,
+          input.targetId,
+          { type: "player", id: playerId },
+          input.stackId,
+          input.quantity,
+          input.key,
+        );
+        send(context.response, 200, { containers: await listStorage(playerId) });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/inventory/split",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            containerId: uuidField(value.containerId, "containerId"),
+            stackId: uuidField(value.stackId, "stackId"),
+            quantity: quantityField(value.quantity),
+            key: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        const stackId = await inventory.split(
+          input.containerId,
+          { type: "player", id: playerId },
+          input.stackId,
+          input.quantity,
+          input.key,
+        );
+        send(context.response, 200, { stackId, containers: await listStorage(playerId) });
       },
       [authenticated],
     );
