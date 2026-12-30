@@ -36,12 +36,32 @@ jedem Fall erhalten. Spieler können die Förderung auch selbst anhalten.
 Waren lassen sich nur ein- und ausladen, wenn ein Schiff im System steht. Die allgemeine Inventar-API lehnt
 Zugriffe auf Basislager ab.
 
+## Basen einer Crew
+
+Mitglieder mit dem Recht `bases_build` beanspruchen Planeten für die Crew und bauen dort. Die Crew-Kasse bezahlt
+Gebühr, Bau und Betrieb. Besitzbake und Material kommen aus dem Schiff des Mitglieds und gehen an die Crew über.
+
+| Recht           | Erlaubt                                    |
+| --------------- | ------------------------------------------ |
+| `bases_build`   | beanspruchen, bauen, ausbauen, umbenennen  |
+| `bases_operate` | Förderung anhalten und fortsetzen          |
+| `storage_goods` | Waren ein- und ausladen, wie im Crew-Lager |
+| `storage_log`   | Lagerbewegungen sehen, auch die der Basen  |
+
+Alle Mitglieder sehen Standorte, Bestand und Betriebskosten und erhalten die Mitteilungen. Austritt und
+Ausschluss ändern nichts am Besitz. Eine Crew hat ebenfalls höchstens eine Reservierung gleichzeitig, unabhängig
+von denen ihrer Mitglieder.
+
+Bei der Auflösung verkauft das Spiel alle Planeten und Basen unter ihrem Aufwand, dazu die eingelagerten Waren.
+Der Erlös wird mit der Kasse verteilt, die Planeten sind wieder frei. Offene Reservierungen erstatten die volle
+Gebühr. Die Bewertung steht in `src/server/bases/sale.ts`.
+
 ## Schnittstellen
 
 | Route                               | Zweck                                                   |
 | ----------------------------------- | ------------------------------------------------------- |
 | `GET /api/bases`                    | eigene Planeten und Basen, Planeten in der Nähe, Kosten |
-| `POST /api/bases/claim`             | Planet reservieren                                      |
+| `POST /api/bases/claim`             | Planet reservieren, mit `forCrew` für die Crew          |
 | `POST /api/bases/build`, `extend`   | Basis oder Modul bauen                                  |
 | `POST /api/bases/operate`, `rename` | Förderung schalten, Basis umbenennen                    |
 | `POST /api/bases/store`, `take`     | Waren ein- und ausladen                                 |
@@ -56,4 +76,5 @@ Zugriffe auf Basislager ab.
 ## Offen
 
 - Monde, da die Galaxie noch keine erzeugt.
-- Crew-Basen, Herstellung, Handel und Verteidigung in Basen, Abriss und Übertragung.
+- Herstellung, Handel und Verteidigung in Basen, Abriss und Übertragung.
+- Laufende Betriebskosten erscheinen auf der Seite der Basen, aber nicht einzeln im Kassenbuch der Crew.

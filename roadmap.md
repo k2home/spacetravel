@@ -80,8 +80,8 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [ ] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager und Auflösung sind umgesetzt; gemeinsame Schiffe, Basen und Projekte fehlen noch.
-- [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen; Crew-Besitz, Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
+- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen und Auflösung sind umgesetzt; gemeinsame Schiffe und Projekte fehlen noch.
+- [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [ ] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
@@ -586,7 +586,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Crafting über geeignete Stationen ermöglichen.
 - [ ] Stationsinventare und Lagerregeln implementieren.
 - [x] Spielerbasen und Spielerstationen sowohl auf Planeten als auch im Weltraum unterstützen.
-- [ ] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren. **Überarbeiten:** Zugriff hat nur der Besitzer; Crew-Besitz mit Einzelrechten fehlt.
+- [x] Besitz, Berechtigungen und Zugriffsrechte für Spielerstationen definieren.
 - **Beschlossen:** Ein Planet oder Mond kann genau einem Spieler oder einer Crew gehören; mehrere parallele Besitzbereiche auf demselben Himmelskörper sind nicht vorgesehen.
 - **Beschlossen:** Die Beanspruchung eines Planeten oder Mondes erfordert geeignete Schiffe bzw. spezielle Ausrüstung sowie Ressourcen und eine Gebühr. Der Aufwand kann abhängig von Größe und Attraktivität des Himmelskörpers variieren.
 - **Beschlossen:** Ein einmal erworbener Besitz bleibt dauerhaft erhalten; Inaktivität oder ausbleibende Zahlungen führen nicht automatisch zum Verlust des Planeten/Mondes. Besitzgebühren oder Verfallsfristen gibt es nicht.
@@ -1135,10 +1135,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
 - [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
 - [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
-- [ ] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
-- [ ] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
+- [x] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
+- [x] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
 - [ ] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
-- [ ] Produktion und Betriebsabläufe gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen verwalten.
+- [x] Produktion und Betriebsabläufe gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen verwalten.
 - [ ] Start gemeinsamer Forschungsprojekte anhand individueller Crew-Berechtigungen autorisieren.
 - [ ] Einsatz von Crew-Forschungsbudgets und -ressourcen anhand individueller Berechtigungen und Limits autorisieren.
 - [ ] Forschungsergebnisse als Crew-Eigentum verwalten und allen Crew-Mitgliedern persönlich zugänglich machen.
@@ -1179,8 +1179,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Gesamtbeträge laufender Kosten und finanzieller Verpflichtungen allen Mitgliedern anzeigen; detaillierte Aufschlüsselungen nur Berechtigten zugänglich machen.
 - [ ] Alle Crew-Mitglieder automatisch vor drohenden finanziellen Engpässen und hohen Ausgaben warnen.
 - [ ] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
-- [ ] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
-- [ ] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
+- [x] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
+- [x] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
 - [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [x] Crew-Mitglieder und Einladungen verwalten.
 - [x] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
@@ -1201,9 +1201,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
 - [x] Crew-Lager auf gemeinsames Crew-Eigentum beschränken und persönliche Gegenstände dort technisch verhindern.
 - [x] Zugriff auf Crew-Lager anhand individueller Lagerberechtigungen autorisieren und Entnahmen innerhalb der jeweiligen Rechte ermöglichen.
-- [ ] **Überarbeiten:** Warenverwaltung, Kapazität und Einsicht in Bewegungen sind getrennte Rechte. Ein Recht für Lagerplätze folgt mit den standortgebundenen Crew-Lagern.
+- [x] Warenverwaltung, Kapazität, Lagerplätze (Bau von Basen) und Einsicht in Bewegungen sind getrennte Rechte.
 - [x] Ein kleines, global erreichbares Crew-Lager mit begrenzter, erweiterbarer Kapazität implementieren.
-- [ ] Zusätzliche standortgebundene Crew-Lager in eigenen Basen und Stationen errichtbar machen und in das gemeinsame Crew-Lagersystem integrieren.
+- [x] Zusätzliche standortgebundene Crew-Lager in eigenen Basen und Stationen errichtbar machen und in das gemeinsame Crew-Lagersystem integrieren.
 - [x] Lagerbestände für alle Crew-Mitglieder sichtbar machen; Lagerbewegungen nur für entsprechend Berechtigte anzeigen.
 - [x] Neue Mitglieder ohne verpflichtende Probezeit mit den Rechten ihrer zugewiesenen Rolle ausstatten.
 - [x] Nachfolge durch die aktuelle Crew-Leitung bestimmen und unmittelbar mit der Ernennung übertragen können.
@@ -1215,7 +1215,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
 - [ ] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
 - [x] Bei Crew-Auflösung das verbleibende Kassenvermögen nach Rang oder individuell festgelegten Anteilen verteilen.
-- [ ] Gemeinsame Schiffe, Basen, Stationen und sonstige veräußerbare Vermögenswerte verkaufen und den Erlös verteilen.
+- [ ] **Überarbeiten:** Planeten, Basen und Lagerbestände werden verkauft und der Erlös verteilt; gemeinsame Schiffe folgen, sobald es sie gibt.
 - [x] Gemeinsame Lagerbestände und Ressourcen verkaufen und den Erlös verteilen.
 - [ ] Laufende Projekte und Aufträge bei Crew-Auflösung abbrechen und offene Verpflichtungen/Verbindlichkeiten mit dem verfügbaren Crew-Vermögen anteilig erfüllen; persönliche Vermögenswerte unangetastet lassen.
 - [ ] Bei abgebrochenen gemeinsamen Forschungs- und Bauprojekten bereits investierte Ressourcen anteilig erstatten.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Basen für Crews:** Berechtigte Mitglieder beanspruchen Planeten für die Crew, bauen Basen und steuern den Betrieb. Gebühr, Bau und laufende Kosten trägt die Crew-Kasse. Die Lager der Basen sind zusätzliche, standortgebundene Crew-Lager. Bei der Auflösung werden Planeten, Basen und Bestände verkauft und die Planeten wieder frei. Der Verkaufswert ist vorläufig. Abriss von Modulen und gemeinsame Schiffe bleiben offen.
 - **2026-12-30 – Planeten und Basen:** Spieler beanspruchen freie Planeten mit einer hergestellten Besitzbake und einer Gebühr. Bis zum Abschluss ist der Planet nur reserviert, danach gehört er dauerhaft genau einem Besitzer. Auf Bauplätzen am Boden und im Orbit entstehen Basen mit Lager- und Fördermodulen, die auch offline arbeiten. Betriebskosten fallen nur bei Förderung an; ohne Geld ruht die Anlage, ohne dass Besitz verloren geht. Alle Werte sind vorläufig. Monde, Crew-Basen, Herstellung, Handel und Verteidigung bleiben offen.
 - **2026-12-30 – Sofortige Aktualisierung:** Eine WebSocket-Verbindung meldet Änderungen an Ereignissen, Chat, privaten Nachrichten, Freundschaften und Crews. Sie überträgt nur Hinweise, die Daten holt der Client weiter über REST. Sitzung, Herkunft und Grenzen werden geprüft, nach Abbrüchen verbindet sich der Client neu, und ohne Verbindung fragt er wie bisher regelmäßig nach. Ein sichtbarer Zustellstatus bleibt offen.
 - **2026-12-30 – Crew-Lager:** Jede Crew hat ein kleines, von überall erreichbares Lager. Den Bestand sehen alle, ein- und auslagern dürfen nur Berechtigte, und Eingelagertes gehört der Crew. Die Crew-Kasse bezahlt Erweiterungen bis zu einer Obergrenze. Bei der Auflösung wird der Bestand unter Marktpreis verkauft und der Erlös verteilt. Größe, Kosten und Preisabschlag sind vorläufig; standortgebundene Lager folgen mit Basen und Stationen.

@@ -2611,3 +2611,10 @@ button:disabled {
   display: block;
   margin: 10px 0;
 }
+
+.market-station li > .base-claims {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

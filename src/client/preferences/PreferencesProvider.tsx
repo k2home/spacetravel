@@ -1268,7 +1268,7 @@ const englishOverrides: Record<string, string> = {
   "Lagerbewegungen einsehen": "View storage movements",
   "Crew-Lager erweitert": "Crew storage extended",
   "Lager erweitert": "Storage extended",
-  "Erlös aus dem Crew-Lager": "Proceeds from the crew storage",
+  "Erlös aus Lagerbeständen": "Proceeds from stored goods",
   "Die Auflösung wirkt sofort. Das Crew-Lager wird unter Marktpreis verkauft. Der Erlös und das Guthaben der Kasse gehen nach den Anteilen der Ränge an die Mitglieder.":
     "This takes effect at once. The crew storage is sold below market price. The proceeds and the treasury balance go to the members by the shares of their ranks.",
   "Ware eingelagert.": "Goods stored.",
@@ -1352,6 +1352,19 @@ const englishOverrides: Record<string, string> = {
     "Your ship did not stay in the system. The fee was refunded.",
   "Bau beendet": "Construction finished",
   Besitzbake: "Claim beacon",
+  "Die Crew-Kasse reicht nicht.": "The crew treasury does not cover this.",
+  "Eingelagerte Waren gehören der Crew.": "Stored goods belong to the crew.",
+  "Reserviert. Der Planet gehört der Crew, wenn das Schiff im System bleibt, noch":
+    "Reserved. The planet belongs to the crew if the ship stays in the system for another",
+  "Für die Crew beanspruchen": "Claim for the crew",
+  "Planeten beanspruchen und Basen bauen": "Claim planets and build bases",
+  "Betrieb der Basen steuern": "Control the operation of bases",
+  "Bau einer Basis begonnen": "Construction of a base started",
+  "Ausbau einer Basis begonnen": "Extension of a base started",
+  "Förderung fortgesetzt": "Extraction resumed",
+  "Förderung angehalten": "Extraction stopped",
+  "Planeten und Basen": "Planets and bases",
+  "Erlös aus Planeten und Basen": "Proceeds from planets and bases",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };
