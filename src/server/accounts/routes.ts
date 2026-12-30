@@ -592,6 +592,18 @@ export function registerAccountRoutes(
       [authenticated],
     );
     router.add(
+      "PATCH",
+      "/api/ships/name",
+      async (context) => {
+        const input = await readBody(context, objectSchema((value) => ({
+          shipId: stringField(value.shipId, "shipId", 64),
+          name: stringField(value.name, "name", 64),
+        })));
+        send(context.response, 200, { ship: await options.ships!.renameShip(context.principal!.subject, input.shipId, input.name) });
+      },
+      [authenticated],
+    );
+    router.add(
       "POST",
       "/api/fleets",
       async (context) => {
