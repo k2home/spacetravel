@@ -311,6 +311,10 @@ const englishOverrides: Record<string, string> = {
   "Die Einführung ist optional und kann jederzeit übersprungen werden. Sie verändert keinen Spielinhalt und keinen Spielfortschritt.":
     "The introduction is optional and can be skipped at any time. It does not change game content or game progress.",
   "WISSEN UND SPIELHILFE": "KNOWLEDGE AND HELP",
+  "Nach Themen suchen": "Search topics",
+  "Begriff oder Thema eingeben": "Enter a term or topic",
+  "Keine passenden Themen gefunden.": "No matching topics found.",
+
   Nachschlagewerk: "Codex",
   "Grundlagen, Abläufe und Sicherheitsregeln der Spielsysteme an einem Ort.":
     "Core concepts, workflows and security rules for game systems in one place.",
