@@ -727,7 +727,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 16. Browser-Client, UI und Darstellung
 
 - [x] Client-Grundstruktur und Routing implementieren.
-- [ ] Login-, Einladungs- und Sitzungsoberflächen erstellen.
+- [x] Login-, Einladungs- und Sitzungsoberflächen erstellen.
 - **Beschlossen:** Neue Spieler erhalten eine Einführung, die jederzeit übersprungen werden kann.
 - **Beschlossen:** Die Einführung deckt Schiffe, Module und Ausrüstung, Reisen und Sternenkarte, Ressourcenabbau und Crafting, Handel und Wirtschaft, Missionen und Fraktionen, Crews und soziale Funktionen, Basenbau und Besitz sowie Automatisierung und selbstständige Schiffe ab.
 - **Beschlossen:** Es gibt ein jederzeit aufrufbares Nachschlagewerk für Spielsysteme und grundlegende Abläufe; weitere Tutorial-Formen wie geführte Schritt-für-Schritt-Aufgaben, kontextuelle Hinweise oder Übungsbereiche sind nicht festgelegt.
@@ -737,7 +737,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Navigation verwendet auf großen Bildschirmen eine dauerhaft sichtbare Navigationsleiste und passt sich auf kleinen Bildschirmen an eine platzsparende mobile Navigation an.
 - **Aus bisherigen Antwortmustern abgeleitet:** Häufig benötigte Bereiche und aktuelle wichtige Vorgänge sind zusätzlich über das zentrale Dashboard direkt erreichbar; die Schnellzugriffe ersetzen nicht die vollständige Hauptnavigation.
 - **Aus bisherigen Antwortmustern abgeleitet:** Beim Wechsel zwischen Detailansichten und übergeordneten Ansichten bleibt der vorherige Kontext soweit sinnvoll erhalten; Zurück-Navigation stellt die vorherige Ansicht einschließlich ihres Auswahl- bzw. Kartenkontexts wieder her.
-- [ ] Hauptmenü und Spielnavigation implementieren.
+- [x] Hauptmenü und Spielnavigation implementieren.
 - **Beschlossen:** Die Spieloberfläche verwendet ein zentrales Dashboard mit Gesamtübersicht und Schnellzugriffen; frei verschiebbare oder vollständig konfigurierbare Dashboard-Module sind nicht vorgesehen.
 - **Beschlossen:** Automatische Benachrichtigungen werden ausschließlich für besonders wichtige Ereignisse ausgelöst; weniger wichtige Vorgänge lösen keine Benachrichtigung aus.
 - **Beschlossen:** Benachrichtigungen zu besonders wichtigen Ereignissen werden auch während der Offline-Zeit vollständig gesammelt und dem Spieler beim nächsten Login nachträglich zugestellt.
@@ -754,9 +754,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Es gibt keine gesonderten Einstellungen zur Reduzierung oder individuellen Anpassung von Animationen und visuellen Effekten.
 - **Beschlossen:** Wichtige Audioinformationen müssen nicht zusätzlich visuell dargestellt oder durch visuelle Hinweise ersetzbar sein.
 - **Beschlossen:** Es gibt keine zusätzlichen Einstellungen für größere Bedienelemente, größere Abstände oder eine umfassend anpassbare Bedienoberfläche.
-- [ ] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
+- [x] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
 - [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
-- [ ] Systemansicht und lokale Landezonenansicht implementieren.
+- [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
 - **Beschlossen:** Gebäude und Einrichtungen können sowohl direkt über ihre grafische Darstellung als auch über eine separate Liste ausgewählt werden.
@@ -848,18 +848,18 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist nach Spielbereichen und Themen gegliedert und bietet eine Suche nach Begriffen und Inhalten.
 - **Aus bisherigen Antwortmustern abgeleitet:** Ein ausgewählter Nachschlageeintrag öffnet eine Detailansicht mit vollständiger Erklärung und Verweisen auf verwandte Themen sowie passende Spielbereiche.
 - **Aus bisherigen Antwortmustern abgeleitet:** Das Nachschlagewerk ist unabhängig vom Tutorial jederzeit erreichbar; seine Inhalte können ohne Beeinflussung des laufenden Spiels geöffnet und wieder geschlossen werden.
-- [ ] Überspringbare Spieleinführung und jederzeit aufrufbares Nachschlagewerk für alle festgelegten Kernthemen bereitstellen.
+- [x] Überspringbare Spieleinführung und jederzeit aufrufbares Nachschlagewerk für alle festgelegten Kernthemen bereitstellen.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die persönliche Aufgabenliste ist nach Spielbereichen gegliedert und zeigt pro Eintrag Ziel, kurze Erklärung und den aktuellen Erledigungsstatus.
 - **Aus bisherigen Antwortmustern abgeleitet:** Aufgaben bieten, sofern möglich, einen direkten Einstieg in die passende Spielansicht oder Aktion.
 - **Aus bisherigen Antwortmustern abgeleitet:** Spieler können empfohlene Aufgaben überspringen oder ignorieren; daraus entstehen keine Nachteile und es werden keine Spielinhalte gesperrt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Aufgabenliste passt ihre Empfehlungen an den aktuellen Spielfortschritt und bereits erledigte Aufgaben an.
-- [ ] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
+- [x] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
 - [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
 - [ ] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
-- [ ] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
+- [x] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
 - [ ] Deutsch und Englisch vollständig unterstützen.
-- [ ] Lokalisierbare Texte von Code und Spieldaten trennen.
-- [ ] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
+- [x] Lokalisierbare Texte von Code und Spieldaten trennen.
+- [x] Audioeinstellungen und grundlegende Soundsteuerung bereitstellen.
 
 **Phase-6-Entscheidungsstand:** Die fachlichen und technischen Grundentscheidungen für Client-Grundstruktur, Sternkartenebenen und -projektion, Systemauswahl, Routenalternativen sowie serverseitigen Reisebeginn und Client-Synchronisierung sind ausreichend festgelegt, um Phase 6 zu implementieren. Numerische Reise-Balancingwerte bleiben konfigurierbare Kalibrierungsparameter und blockieren den ersten funktionsfähigen Navigationsablauf nicht. Dies ist eine Feststellung der Umsetzungsreife der Spezifikation, keine Behauptung, dass die Implementierungsaufgaben bereits erledigt sind.
 
