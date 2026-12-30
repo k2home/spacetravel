@@ -73,6 +73,7 @@ export function GalaxyPage() {
     setError("");
     setSelectedId(null);
     setDiscovery(null);
+    setDiscoveries([]);
     setPan({ x: 0, y: 0 });
     try {
       const result = await apiRequest<{ sector: Sector }>(
