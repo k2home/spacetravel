@@ -177,9 +177,9 @@ integration("station market domain", () => {
       actor: setup.seller,
       idempotencyKey: "market-cancel-" + randomUUID(),
     });
-    expect((await inventoryService.get(setup.sellerInventoryId, setup.seller)).stacks).toMatchObject([
-      { itemId: setup.itemId, quantity: 3 },
-    ]);
+    expect(
+      (await inventoryService.get(setup.sellerInventoryId, setup.seller)).stacks,
+    ).toMatchObject([{ itemId: setup.itemId, quantity: 3 }]);
     expect(await marketService.listOffers(setup.stationId)).toHaveLength(0);
     const [transaction] = await raw`SELECT quantity, total_price_minor_units::text AS total
       FROM market_transactions WHERE id = ${purchase.transactionId}::uuid`;
@@ -240,7 +240,8 @@ integration("station market domain", () => {
     ]);
     expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
     expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
-    const deliveredOne = (await inventoryService.get(setup.buyerInventoryId, setup.buyer)).stacks.length;
+    const deliveredOne = (await inventoryService.get(setup.buyerInventoryId, setup.buyer)).stacks
+      .length;
     const deliveredTwo = (await inventoryService.get(secondInventoryId, secondBuyer)).stacks.length;
     expect(deliveredOne + deliveredTwo).toBe(1);
     expect((await moneyService.getAccount(setup.sellerAccount.id)).balanceMinorUnits).toBe("10");
