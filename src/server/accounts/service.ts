@@ -385,6 +385,26 @@ export class AccountService {
     };
   }
 
+  async issueCsrfToken(sessionToken: string, accountId: string): Promise<string> {
+    if (!/^[A-Za-z0-9_-]{32,64}$/.test(sessionToken)) {
+      throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");
+    }
+    const csrfToken = randomToken(24);
+    const updated = await this.sql`
+      UPDATE account_sessions
+      SET csrf_hash = ${tokenHash(csrfToken)}
+      WHERE token_hash = ${tokenHash(sessionToken)}
+        AND account_id = ${accountId}::uuid
+        AND revoked_at IS NULL
+        AND expires_at > ${this.clock.now().toISOString()}
+      RETURNING id
+    `;
+    if (updated.length !== 1) {
+      throw new AppError("Session is invalid or expired", 401, "UNAUTHENTICATED");
+    }
+    return csrfToken;
+  }
+
   async verifyCsrf(sessionToken: string, csrfToken: string | undefined): Promise<boolean> {
     if (!csrfToken || csrfToken.length < 24 || csrfToken.length > 128) return false;
     const [row] = await this
