@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest, isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -47,6 +47,7 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
         csrfToken,
       });
       await reload();
+      window.dispatchEvent(new Event("spacetravel:notifications-updated"));
     } catch (cause) {
       setActionError(
         cause instanceof Error ? cause.message : t("Benachrichtigungen konnten nicht aktualisiert werden."),
@@ -154,7 +155,12 @@ export function NotificationFeed({ limit = 30, compact = false }: { limit?: numb
 
 export function NotificationLink() {
   const t = useTranslation();
-  const { data } = useApiResource<NotificationFeedData>("/api/notifications?limit=1");
+  const { data, reload } = useApiResource<NotificationFeedData>("/api/notifications?limit=1");
+  useEffect(() => {
+    const refresh = () => void reload();
+    window.addEventListener("spacetravel:notifications-updated", refresh);
+    return () => window.removeEventListener("spacetravel:notifications-updated", refresh);
+  }, [reload]);
   return (
     <Link className="account-link notification-nav-link" to="/events" aria-label={t("Benachrichtigungen")}>
       {t("Benachrichtigungen")}
