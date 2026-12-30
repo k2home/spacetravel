@@ -111,3 +111,14 @@ bleiben sichtbar; bei fehlgeschlagenen Lesevorgängen kann die Ansicht erneut la
 optimistische Mutationen eingeführt werden, müssen sie den letzten bestätigten Zustand sichern,
 bei Fehlern vollständig zurückrollen und anschließend den autoritativen Serverzustand erneut
 einlesen. Ressourcen- oder Besitzaktionen dürfen nicht automatisch wiederholt werden.
+
+## Lade-, Leer- und Fehlerzustände
+
+API-Leseansichten verwenden den gemeinsamen Ressourcenlebenszyklus: initiales Laden wird als
+Status angekündigt, gültige Daten bleiben bei einer Aktualisierung derselben Ressource sichtbar,
+und ein Wechsel des Ressourcenpfads verwirft nicht mehr passende Daten. Leere Ergebnisse werden
+als eigener Zustand statt als Fehler dargestellt. Fehler erscheinen im betroffenen Inhaltsbereich.
+Ein erneuter Versuch wird nur bei transienten Transport-, Timeout-, Rate-Limit- und Serverfehlern
+angeboten; fachliche 4xx-Fehler werden nicht mit einem sinnlosen Retry versehen. Die Sternenkarte
+wendet dieselbe Regel an und behält bei einem fehlgeschlagenen Refresh des gleichen Sektors die
+zuletzt bestätigte Sektordarstellung und Entdeckungen bei.
