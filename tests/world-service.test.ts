@@ -12,7 +12,10 @@ describe("personal world progress", () => {
         player_name: "Pilot",
       },
     ]);
-    const service = new GalaxyWorldService({ unsafe } as unknown as Sql, "test-galaxy-seed-that-is-long-enough");
+    const service = new GalaxyWorldService(
+      { unsafe } as unknown as Sql,
+      "test-galaxy-seed-that-is-long-enough",
+    );
 
     await expect(service.getPlayerDiscoveries("account-1")).resolves.toEqual([
       {
@@ -22,12 +25,18 @@ describe("personal world progress", () => {
         firstDiscoverer: true,
       },
     ]);
-    expect(unsafe).toHaveBeenCalledWith(expect.stringContaining("WHERE d.discoverer_id=$1"), ["account-1"]);
+    expect(unsafe).toHaveBeenCalledWith(
+      expect.stringContaining("WHERE d.discoverer_id=$1"),
+      ["account-1"],
+    );
   });
 
   it("rejects an invalid account identity", async () => {
     const unsafe = vi.fn();
-    const service = new GalaxyWorldService({ unsafe } as unknown as Sql, "test-galaxy-seed-that-is-long-enough");
+    const service = new GalaxyWorldService(
+      { unsafe } as unknown as Sql,
+      "test-galaxy-seed-that-is-long-enough",
+    );
     await expect(service.getPlayerDiscoveries("")).rejects.toThrow(/discoverer identity/i);
     expect(unsafe).not.toHaveBeenCalled();
   });
