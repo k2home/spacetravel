@@ -295,9 +295,7 @@ integration("Phase 4 account and session flows", () => {
   });
 
   it("serves deterministic public sector previews without exposing generator seeds", async () => {
-    const preview = await fetch(
-      baseUrl + "/api/world/sectors/preview?x=3401&y=-912&z=8",
-    );
+    const preview = await fetch(baseUrl + "/api/world/sectors/preview?x=3401&y=-912&z=8");
     expect(preview.status).toBe(200);
     const body = (await preview.json()) as {
       sector: {

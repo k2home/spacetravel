@@ -1,45 +1,497 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.js";
 
 type Sector = {
-  id:string; coordinates:{x:number;y:number;z:number}; generatorVersion:number; galacticRegion:string;
-  systems:Array<{id:string;name:string;localX:number;localY:number;localZ:number;star:{type:string;luminosity:number};planets:Array<{id:string;type:string;orbitalIndex:number}>;locations:Array<{id:string;type:string}>;npcPresence:boolean}>;
+  id: string;
+  coordinates: { x: number; y: number; z: number };
+  generatorVersion: number;
+  galacticRegion: string;
+  systems: Array<{
+    id: string;
+    name: string;
+    localX: number;
+    localY: number;
+    localZ: number;
+    star: { type: string; luminosity: number };
+    planets: Array<{ id: string; type: string; orbitalIndex: number }>;
+    locations: Array<{ id: string; type: string }>;
+    npcPresence: boolean;
+  }>;
 };
-type Discovery = {systemId:string;discoveredAt:string;discovererName:string|null;firstDiscoverer:boolean};
-const starColors:Record<string,string>={"red-dwarf":"#e77b63",yellow:"#f3d37a",blue:"#83c9ff",giant:"#ffad72",neutron:"#b8a4ff"};
-const regionNames:Record<string,string>={core:"Galaktischer Kern","spiral-arm":"Spiralarm",cluster:"Sternhaufen",sparse:"Dünn besiedelt"};
-export function GalaxyPage(){
- const {account,csrfToken}=useAuth();
- const [sector,setSector]=useState<Sector|null>(null);const [x,setX]=useState("0");const [y,setY]=useState("0");const [z,setZ]=useState("0");
- const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [selectedId,setSelectedId]=useState<string|null>(null);
- const [zoom,setZoom]=useState(1);const [pan,setPan]=useState({x:0,y:0});const drag=useRef<{x:number;y:number;panX:number;panY:number}|null>(null);
- const [discovery,setDiscovery]=useState<Discovery|null>(null);const [discovering,setDiscovering]=useState(false);const [discoveryError,setDiscoveryError]=useState("");const [notice,setNotice]=useState("");
- const selected=useMemo(()=>sector?.systems.find(system=>system.id===selectedId)??null,[sector,selectedId]);
- const loadSector=useCallback(async(coords:{x:number;y:number;z:number})=>{
-  setLoading(true);setError("");setSelectedId(null);setDiscovery(null);setPan({x:0,y:0});
-  try{const result=await apiRequest<{sector:Sector}>("/api/world/sectors/preview?x="+coords.x+"&y="+coords.y+"&z="+coords.z);setSector(result.sector);}
-  catch(cause){setSector(null);setError(cause instanceof ApiError&&cause.status===404?"Die Weltvorschau ist auf diesem Server nicht verfügbar.":cause instanceof Error?cause.message:"Sektor konnte nicht geladen werden.");}
-  finally{setLoading(false);}
- },[]);
- useEffect(()=>{void loadSector({x:0,y:0,z:0});},[loadSector]);
- async function submitSector(event:FormEvent){event.preventDefault();const coords={x:Number(x),y:Number(y),z:Number(z)};if(Object.values(coords).some(value=>!Number.isSafeInteger(value)||Math.abs(value)>1_000_000)){setError("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein.");return;}await loadSector(coords);}
- useEffect(()=>{if(!selected){setDiscovery(null);return;}let active=true;void apiRequest<{discovery:Discovery|null}>("/api/world/systems/discovery?systemId="+encodeURIComponent(selected.id)).then(result=>{if(active)setDiscovery(result.discovery);}).catch(()=>{if(active)setDiscovery(null);});return()=>{active=false;};},[selected]);
- async function discover(){if(!selected||!sector||!csrfToken)return;setDiscovering(true);setDiscoveryError("");setNotice("");try{const result=await apiRequest<{systemId:string;discoveredAt:string;firstDiscoverer:boolean;alreadyDiscovered:boolean}>("/api/world/systems/discover",{method:"POST",csrfToken,body:{...sector.coordinates,systemId:selected.id}});const current=await apiRequest<{discovery:Discovery|null}>("/api/world/systems/discovery?systemId="+encodeURIComponent(selected.id));setDiscovery(current.discovery);setNotice(result.alreadyDiscovered?"Dieses System war bereits entdeckt.":"System erfolgreich entdeckt.");}catch(cause){setDiscoveryError(cause instanceof Error?cause.message:"Entdeckung fehlgeschlagen.");}finally{setDiscovering(false);}}
- function pointerDown(event:ReactPointerEvent<SVGSVGElement>){drag.current={x:event.clientX,y:event.clientY,panX:pan.x,panY:pan.y};event.currentTarget.setPointerCapture(event.pointerId);}
- function pointerMove(event:ReactPointerEvent<SVGSVGElement>){if(!drag.current)return;setPan({x:drag.current.panX+event.clientX-drag.current.x,y:drag.current.panY+event.clientY-drag.current.y});}
- function pointerUp(event:ReactPointerEvent<SVGSVGElement>){drag.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}
- return <div className="galaxy-page">
-  <header className="galaxy-heading"><div><div className="eyebrow">GALAKTISCHE NAVIGATION</div><h1>Sternenkarte</h1><p>Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen Generatorversion.</p></div><div className="galaxy-meta">{sector?<> <span>{regionNames[sector.galacticRegion]??sector.galacticRegion}</span><span>{sector.systems.length} Systeme</span><span>Generator v{sector.generatorVersion}</span></>:null}</div></header>
-  <form className="sector-controls" onSubmit={submitSector}><div className="sector-coordinate"><label htmlFor="sector-x">Sektor X</label><input id="sector-x" type="number" min={-1000000} max={1000000} step={1} value={x} onChange={e=>setX(e.target.value)}/></div><div className="sector-coordinate"><label htmlFor="sector-y">Sektor Y</label><input id="sector-y" type="number" min={-1000000} max={1000000} step={1} value={y} onChange={e=>setY(e.target.value)}/></div><div className="sector-coordinate"><label htmlFor="sector-z">Sektor Z</label><input id="sector-z" type="number" min={-1000000} max={1000000} step={1} value={z} onChange={e=>setZ(e.target.value)}/></div><button className="primary-button" disabled={loading}>{loading?"Lädt …":"Sektor anzeigen"}</button></form>
-  {error&&<p className="form-error" role="alert">{error}</p>}
-  {loading&&!sector?<section className="galaxy-map-placeholder" aria-live="polite">Sternensysteme werden generiert …</section>:sector&&<div className="galaxy-workspace">
-   <section className="galaxy-map-wrap" aria-label="Interaktive Sternenkarte"><div className="galaxy-map-toolbar"><span>Sektor {sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}</span><div><button type="button" className="map-control" aria-label="Herauszoomen" onClick={()=>setZoom(value=>Math.max(1,value-0.25))}>−</button><span>{Math.round(zoom*100)} %</span><button type="button" className="map-control" aria-label="Hineinzoomen" onClick={()=>setZoom(value=>Math.min(2.5,value+0.25))}>+</button><button type="button" className="map-control" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Zentrieren</button></div></div>
-    <svg className="galaxy-map" viewBox="0 0 800 600" role="group" aria-label="Sternensysteme; mit Maus oder Finger verschieben"><defs><radialGradient id="galaxy-nebula"><stop offset="0" stopColor="#28547a" stopOpacity=".5"/><stop offset="1" stopColor="#0b1727" stopOpacity="0"/></radialGradient></defs><rect width="800" height="600" fill="#091421"/><ellipse cx="400" cy="300" rx="340" ry="210" fill="url(#galaxy-nebula)"/><g opacity=".18" stroke="#7094b4" strokeDasharray="3 8"><path d="M0 300H800M400 0V600"/><ellipse cx="400" cy="300" rx="200" ry="140" fill="none"/><ellipse cx="400" cy="300" rx="300" ry="210" fill="none"/></g><g transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}>{sector.systems.map(system=>{const sx=400+system.localX/300,sy=300-system.localY/400;const radius=Math.max(2.5,Math.min(8,2+Math.sqrt(system.star.luminosity)*1.6));return <g key={system.id} className={selectedId===system.id?"system-marker selected":"system-marker"}><circle cx={sx} cy={sy} r={Math.max(radius+7,12)} fill="transparent" onClick={()=>setSelectedId(system.id)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSelectedId(system.id);}}} role="button" tabIndex={0} aria-label={system.name+", "+system.star.type+", "+system.planets.length+" Planeten"}/><circle cx={sx} cy={sy} r={radius+3} fill={starColors[system.star.type]??"#d4e5f4"} opacity=".12" pointerEvents="none"/><circle cx={sx} cy={sy} r={radius} fill={starColors[system.star.type]??"#d4e5f4"} stroke={selectedId===system.id?"#ffffff":"#263c50"} strokeWidth={selectedId===system.id?2:1} pointerEvents="none"/>{selectedId===system.id&&<text x={sx+12} y={sy-12} className="system-label">{system.name}</text>}</g>;})}</g></svg>
-    <div className="galaxy-map-legend"><span><i className="legend-dot red"/> Roter Zwerg</span><span><i className="legend-dot yellow"/> Gelber Stern</span><span><i className="legend-dot blue"/> Blauer Stern</span><span><i className="legend-dot giant"/> Riese</span><span><i className="legend-dot neutron"/> Neutronenstern</span></div>
-   </section>
-   {selected&&<aside className="system-detail" aria-label="Systemdetails"><div className="detail-topline"><span className="eyebrow">SYSTEMDETAILS</span><button type="button" className="map-control" onClick={()=>setSelectedId(null)} aria-label="Details schließen">×</button></div><h2>{selected.name}</h2><p className="system-id">{selected.id}</p><div className="system-star"><span className="legend-dot" style={{background:starColors[selected.star.type]??"#d4e5f4"}}/><div><strong>{selected.star.type}</strong><span>Leuchtkraft {selected.star.luminosity.toFixed(2)}</span></div></div><div className="system-stats"><div><strong>{selected.planets.length}</strong><span>Planeten</span></div><div><strong>{selected.locations.length}</strong><span>Orte</span></div><div><strong>{selected.localZ.toLocaleString("de-DE")}</strong><span>Höhenlage</span></div></div><h3>Planeten</h3><ul className="system-list">{selected.planets.map(planet=><li key={planet.id}><span>{planet.type}</span><small>Orbit {planet.orbitalIndex+1}</small></li>)}</ul><h3>Orte und Besonderheiten</h3><ul className="system-list">{selected.locations.map(location=><li key={location.id}>{location.type}</li>)}</ul><div className="discovery-status">{discovery?<>Entdeckt am {new Intl.DateTimeFormat("de-DE",{dateStyle:"medium"}).format(new Date(discovery.discoveredAt))}{discovery.discovererName?" von "+discovery.discovererName:""}{discovery.firstDiscoverer?" · Erstentdeckung":""}</>:<>Noch keine öffentliche Entdeckung registriert.</>}</div>{account? <button className="primary-button" disabled={discovering||Boolean(discovery)||!csrfToken} onClick={()=>void discover()}>{discovering?"Entdeckung wird bestätigt …":discovery?"Bereits entdeckt":"System entdecken"}</button>:<Link className="primary-link" to="/login">Anmelden, um zu entdecken</Link>}{!csrfToken&&account&&<p className="form-error">Bitte erneut anmelden, um eine Entdeckung zu registrieren.</p>}{discoveryError&&<p className="form-error" role="alert">{discoveryError}</p>}{notice&&<p className="form-success" role="status">{notice}</p>}</aside>}
-  </div>}
- </div>;
+type Discovery = {
+  systemId: string;
+  discoveredAt: string;
+  discovererName: string | null;
+  firstDiscoverer: boolean;
+};
+const starColors: Record<string, string> = {
+  "red-dwarf": "#e77b63",
+  yellow: "#f3d37a",
+  blue: "#83c9ff",
+  giant: "#ffad72",
+  neutron: "#b8a4ff",
+};
+const regionNames: Record<string, string> = {
+  core: "Galaktischer Kern",
+  "spiral-arm": "Spiralarm",
+  cluster: "Sternhaufen",
+  sparse: "Dünn besiedelt",
+};
+export function GalaxyPage() {
+  const { account, csrfToken } = useAuth();
+  const [sector, setSector] = useState<Sector | null>(null);
+  const [x, setX] = useState("0");
+  const [y, setY] = useState("0");
+  const [z, setZ] = useState("0");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const [discovery, setDiscovery] = useState<Discovery | null>(null);
+  const [discovering, setDiscovering] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState("");
+  const [notice, setNotice] = useState("");
+  const selected = useMemo(
+    () => sector?.systems.find((system) => system.id === selectedId) ?? null,
+    [sector, selectedId],
+  );
+  const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
+    setLoading(true);
+    setError("");
+    setSelectedId(null);
+    setDiscovery(null);
+    setPan({ x: 0, y: 0 });
+    try {
+      const result = await apiRequest<{ sector: Sector }>(
+        "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
+      );
+      setSector(result.sector);
+    } catch (cause) {
+      setSector(null);
+      setError(
+        cause instanceof ApiError && cause.status === 404
+          ? "Die Weltvorschau ist auf diesem Server nicht verfügbar."
+          : cause instanceof Error
+            ? cause.message
+            : "Sektor konnte nicht geladen werden.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    void loadSector({ x: 0, y: 0, z: 0 });
+  }, [loadSector]);
+  async function submitSector(event: FormEvent) {
+    event.preventDefault();
+    const coords = { x: Number(x), y: Number(y), z: Number(z) };
+    if (
+      Object.values(coords).some(
+        (value) => !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000,
+      )
+    ) {
+      setError("Sektorkoordinaten müssen ganze Zahlen zwischen −1.000.000 und 1.000.000 sein.");
+      return;
+    }
+    await loadSector(coords);
+  }
+  useEffect(() => {
+    if (!selected) {
+      setDiscovery(null);
+      return;
+    }
+    let active = true;
+    void apiRequest<{ discovery: Discovery | null }>(
+      "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
+    )
+      .then((result) => {
+        if (active) setDiscovery(result.discovery);
+      })
+      .catch(() => {
+        if (active) setDiscovery(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selected]);
+  async function discover() {
+    if (!selected || !sector || !csrfToken) return;
+    setDiscovering(true);
+    setDiscoveryError("");
+    setNotice("");
+    try {
+      const result = await apiRequest<{
+        systemId: string;
+        discoveredAt: string;
+        firstDiscoverer: boolean;
+        alreadyDiscovered: boolean;
+      }>("/api/world/systems/discover", {
+        method: "POST",
+        csrfToken,
+        body: { ...sector.coordinates, systemId: selected.id },
+      });
+      const current = await apiRequest<{ discovery: Discovery | null }>(
+        "/api/world/systems/discovery?systemId=" + encodeURIComponent(selected.id),
+      );
+      setDiscovery(current.discovery);
+      setNotice(
+        result.alreadyDiscovered
+          ? "Dieses System war bereits entdeckt."
+          : "System erfolgreich entdeckt.",
+      );
+    } catch (cause) {
+      setDiscoveryError(cause instanceof Error ? cause.message : "Entdeckung fehlgeschlagen.");
+    } finally {
+      setDiscovering(false);
+    }
+  }
+  function pointerDown(event: ReactPointerEvent<SVGSVGElement>) {
+    drag.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function pointerMove(event: ReactPointerEvent<SVGSVGElement>) {
+    if (!drag.current) return;
+    setPan({
+      x: drag.current.panX + event.clientX - drag.current.x,
+      y: drag.current.panY + event.clientY - drag.current.y,
+    });
+  }
+  function pointerUp(event: ReactPointerEvent<SVGSVGElement>) {
+    drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+  return (
+    <div className="galaxy-page">
+      <header className="galaxy-heading">
+        <div>
+          <div className="eyebrow">GALAKTISCHE NAVIGATION</div>
+          <h1>Sternenkarte</h1>
+          <p>
+            Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen
+            Generatorversion.
+          </p>
+        </div>
+        <div className="galaxy-meta">
+          {sector ? (
+            <>
+              {" "}
+              <span>{regionNames[sector.galacticRegion] ?? sector.galacticRegion}</span>
+              <span>{sector.systems.length} Systeme</span>
+              <span>Generator v{sector.generatorVersion}</span>
+            </>
+          ) : null}
+        </div>
+      </header>
+      <form className="sector-controls" onSubmit={submitSector}>
+        <div className="sector-coordinate">
+          <label htmlFor="sector-x">Sektor X</label>
+          <input
+            id="sector-x"
+            type="number"
+            min={-1000000}
+            max={1000000}
+            step={1}
+            value={x}
+            onChange={(e) => setX(e.target.value)}
+          />
+        </div>
+        <div className="sector-coordinate">
+          <label htmlFor="sector-y">Sektor Y</label>
+          <input
+            id="sector-y"
+            type="number"
+            min={-1000000}
+            max={1000000}
+            step={1}
+            value={y}
+            onChange={(e) => setY(e.target.value)}
+          />
+        </div>
+        <div className="sector-coordinate">
+          <label htmlFor="sector-z">Sektor Z</label>
+          <input
+            id="sector-z"
+            type="number"
+            min={-1000000}
+            max={1000000}
+            step={1}
+            value={z}
+            onChange={(e) => setZ(e.target.value)}
+          />
+        </div>
+        <button className="primary-button" disabled={loading}>
+          {loading ? "Lädt …" : "Sektor anzeigen"}
+        </button>
+      </form>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      {loading && !sector ? (
+        <section className="galaxy-map-placeholder" aria-live="polite">
+          Sternensysteme werden generiert …
+        </section>
+      ) : (
+        sector && (
+          <div className="galaxy-workspace">
+            <section className="galaxy-map-wrap" aria-label="Interaktive Sternenkarte">
+              <div className="galaxy-map-toolbar">
+                <span>
+                  Sektor {sector.coordinates.x} / {sector.coordinates.y} / {sector.coordinates.z}
+                </span>
+                <div>
+                  <button
+                    type="button"
+                    className="map-control"
+                    aria-label="Herauszoomen"
+                    onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
+                  >
+                    −
+                  </button>
+                  <span>{Math.round(zoom * 100)} %</span>
+                  <button
+                    type="button"
+                    className="map-control"
+                    aria-label="Hineinzoomen"
+                    onClick={() => setZoom((value) => Math.min(2.5, value + 0.25))}
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    className="map-control"
+                    onClick={() => {
+                      setZoom(1);
+                      setPan({ x: 0, y: 0 });
+                    }}
+                  >
+                    Zentrieren
+                  </button>
+                </div>
+              </div>
+              <svg
+                className="galaxy-map"
+                viewBox="0 0 800 600"
+                role="group"
+                aria-label="Sternensysteme; mit Maus oder Finger verschieben"
+              >
+                <defs>
+                  <radialGradient id="galaxy-nebula">
+                    <stop offset="0" stopColor="#28547a" stopOpacity=".5" />
+                    <stop offset="1" stopColor="#0b1727" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="800" height="600" fill="#091421" />
+                <ellipse cx="400" cy="300" rx="340" ry="210" fill="url(#galaxy-nebula)" />
+                <g opacity=".18" stroke="#7094b4" strokeDasharray="3 8">
+                  <path d="M0 300H800M400 0V600" />
+                  <ellipse cx="400" cy="300" rx="200" ry="140" fill="none" />
+                  <ellipse cx="400" cy="300" rx="300" ry="210" fill="none" />
+                </g>
+                <g
+                  transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
+                >
+                  {sector.systems.map((system) => {
+                    const sx = 400 + system.localX / 300,
+                      sy = 300 - system.localY / 400;
+                    const radius = Math.max(
+                      2.5,
+                      Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
+                    );
+                    return (
+                      <g
+                        key={system.id}
+                        className={
+                          selectedId === system.id ? "system-marker selected" : "system-marker"
+                        }
+                      >
+                        <circle
+                          cx={sx}
+                          cy={sy}
+                          r={Math.max(radius + 7, 12)}
+                          fill="transparent"
+                          onClick={() => setSelectedId(system.id)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              setSelectedId(system.id);
+                            }
+                          }}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={
+                            system.name +
+                            ", " +
+                            system.star.type +
+                            ", " +
+                            system.planets.length +
+                            " Planeten"
+                          }
+                        />
+                        <circle
+                          cx={sx}
+                          cy={sy}
+                          r={radius + 3}
+                          fill={starColors[system.star.type] ?? "#d4e5f4"}
+                          opacity=".12"
+                          pointerEvents="none"
+                        />
+                        <circle
+                          cx={sx}
+                          cy={sy}
+                          r={radius}
+                          fill={starColors[system.star.type] ?? "#d4e5f4"}
+                          stroke={selectedId === system.id ? "#ffffff" : "#263c50"}
+                          strokeWidth={selectedId === system.id ? 2 : 1}
+                          pointerEvents="none"
+                        />
+                        {selectedId === system.id && (
+                          <text x={sx + 12} y={sy - 12} className="system-label">
+                            {system.name}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                </g>
+              </svg>
+              <div className="galaxy-map-legend">
+                <span>
+                  <i className="legend-dot red" /> Roter Zwerg
+                </span>
+                <span>
+                  <i className="legend-dot yellow" /> Gelber Stern
+                </span>
+                <span>
+                  <i className="legend-dot blue" /> Blauer Stern
+                </span>
+                <span>
+                  <i className="legend-dot giant" /> Riese
+                </span>
+                <span>
+                  <i className="legend-dot neutron" /> Neutronenstern
+                </span>
+              </div>
+            </section>
+            {selected && (
+              <aside className="system-detail" aria-label="Systemdetails">
+                <div className="detail-topline">
+                  <span className="eyebrow">SYSTEMDETAILS</span>
+                  <button
+                    type="button"
+                    className="map-control"
+                    onClick={() => setSelectedId(null)}
+                    aria-label="Details schließen"
+                  >
+                    ×
+                  </button>
+                </div>
+                <h2>{selected.name}</h2>
+                <p className="system-id">{selected.id}</p>
+                <div className="system-star">
+                  <span
+                    className="legend-dot"
+                    style={{ background: starColors[selected.star.type] ?? "#d4e5f4" }}
+                  />
+                  <div>
+                    <strong>{selected.star.type}</strong>
+                    <span>Leuchtkraft {selected.star.luminosity.toFixed(2)}</span>
+                  </div>
+                </div>
+                <div className="system-stats">
+                  <div>
+                    <strong>{selected.planets.length}</strong>
+                    <span>Planeten</span>
+                  </div>
+                  <div>
+                    <strong>{selected.locations.length}</strong>
+                    <span>Orte</span>
+                  </div>
+                  <div>
+                    <strong>{selected.localZ.toLocaleString("de-DE")}</strong>
+                    <span>Höhenlage</span>
+                  </div>
+                </div>
+                <h3>Planeten</h3>
+                <ul className="system-list">
+                  {selected.planets.map((planet) => (
+                    <li key={planet.id}>
+                      <span>{planet.type}</span>
+                      <small>Orbit {planet.orbitalIndex + 1}</small>
+                    </li>
+                  ))}
+                </ul>
+                <h3>Orte und Besonderheiten</h3>
+                <ul className="system-list">
+                  {selected.locations.map((location) => (
+                    <li key={location.id}>{location.type}</li>
+                  ))}
+                </ul>
+                <div className="discovery-status">
+                  {discovery ? (
+                    <>
+                      Entdeckt am{" "}
+                      {new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(
+                        new Date(discovery.discoveredAt),
+                      )}
+                      {discovery.discovererName ? " von " + discovery.discovererName : ""}
+                      {discovery.firstDiscoverer ? " · Erstentdeckung" : ""}
+                    </>
+                  ) : (
+                    <>Noch keine öffentliche Entdeckung registriert.</>
+                  )}
+                </div>
+                {account ? (
+                  <button
+                    className="primary-button"
+                    disabled={discovering || Boolean(discovery) || !csrfToken}
+                    onClick={() => void discover()}
+                  >
+                    {discovering
+                      ? "Entdeckung wird bestätigt …"
+                      : discovery
+                        ? "Bereits entdeckt"
+                        : "System entdecken"}
+                  </button>
+                ) : (
+                  <Link className="primary-link" to="/login">
+                    Anmelden, um zu entdecken
+                  </Link>
+                )}
+                {!csrfToken && account && (
+                  <p className="form-error">
+                    Bitte erneut anmelden, um eine Entdeckung zu registrieren.
+                  </p>
+                )}
+                {discoveryError && (
+                  <p className="form-error" role="alert">
+                    {discoveryError}
+                  </p>
+                )}
+                {notice && (
+                  <p className="form-success" role="status">
+                    {notice}
+                  </p>
+                )}
+              </aside>
+            )}
+          </div>
+        )
+      )}
+    </div>
+  );
 }

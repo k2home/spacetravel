@@ -88,7 +88,11 @@ export function AccountPage() {
     }
   }
   if (status === "checking") {
-    return <section className="section-placeholder" aria-live="polite">Kontositzung wird geprüft …</section>;
+    return (
+      <section className="section-placeholder" aria-live="polite">
+        Kontositzung wird geprüft …
+      </section>
+    );
   }
   if (!account) return <Navigate to="/login" replace />;
   const canInvite = account.roles.includes("admin");
