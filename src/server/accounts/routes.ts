@@ -11,7 +11,12 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
-import type { StationService, StationServiceType, StationStatus } from "../stations/service.js";
+import type {
+  StationService,
+  StationServiceType,
+  StationStatus,
+  StationView,
+} from "../stations/service.js";
 
 const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
   parse(value) {
@@ -75,6 +80,20 @@ function clearSessionCookie(response: ServerResponse, name: string, secure: bool
     "set-cookie",
     name + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : ""),
   );
+}
+
+
+function publicStation(station: StationView) {
+  return {
+    id: station.id,
+    systemId: station.systemId,
+    name: station.name,
+    type: station.type,
+    operatorType: station.operatorType,
+    status: station.status,
+    services: station.services,
+    createdAt: station.createdAt,
+  };
 }
 
 export function registerAccountRoutes(
@@ -589,11 +608,13 @@ export function registerAccountRoutes(
     router.add("GET", "/api/world/systems/stations", async ({ request, response }) => {
       const systemId =
         new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
-      send(response, 200, { stations: await options.stations!.listInSystem(systemId) });
+      const stations = await options.stations!.listInSystem(systemId);
+      send(response, 200, { stations: stations.map(publicStation) });
     });
     router.add("GET", "/api/stations/detail", async ({ request, response }) => {
       const id = new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
-      send(response, 200, { station: await options.stations!.get(id) });
+      const station = await options.stations!.get(id);
+      send(response, 200, { station: publicStation(station) });
     });
   }
 

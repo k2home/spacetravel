@@ -112,6 +112,19 @@ integration("station domain", () => {
       code: "FORBIDDEN",
     });
 
+    const constructionId = await service.create({
+      systemId,
+      name: "Construction Test Station",
+      type: "orbital",
+      operatorType: "player",
+      operatorId,
+      status: "under_construction",
+      services: ["trade"],
+    });
+    await expect(
+      service.update(constructionId, operatorId, { status: "operational" }),
+    ).rejects.toMatchObject({ code: "CONSTRUCTION_INCOMPLETE" });
+
     expect(await service.update(id, operatorId, { status: "disabled" })).toMatchObject({
       status: "disabled",
       services: [],

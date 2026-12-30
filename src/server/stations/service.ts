@@ -153,6 +153,17 @@ export class StationService {
       }
 
       const status = input.status ?? station.status;
+
+      if (
+        input.status === "under_construction" ||
+        (station.status === "under_construction" && input.status !== undefined)
+      ) {
+        throw new AppError(
+          "Construction status can only be changed by the construction workflow",
+          409,
+          "CONSTRUCTION_INCOMPLETE",
+        );
+      }
       if (input.status !== undefined) {
         await tx`UPDATE stations SET status = ${status}, updated_at = now() WHERE id = ${id}::uuid`;
       }
