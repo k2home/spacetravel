@@ -249,6 +249,21 @@ integration("Phase 4 account and session flows", () => {
     expect(publicDiscovery.discovery).not.toHaveProperty("seed");
     expect(publicDiscovery.discovery).not.toHaveProperty("npcPresence");
 
+    const bulkDiscoveriesResponse = await fetch(
+      baseUrl + "/api/world/systems/discoveries?ids=" + targetSystem.id + "," + concurrentSystem.id,
+    );
+    expect(bulkDiscoveriesResponse.status).toBe(200);
+    const bulkDiscoveries = (await bulkDiscoveriesResponse.json()) as {
+      discoveries: Array<{ systemId: string; firstDiscoverer: boolean }>;
+    };
+    expect(bulkDiscoveries.discoveries.map((entry) => entry.systemId).sort()).toEqual(
+      [targetSystem.id, concurrentSystem.id].sort(),
+    );
+    const invalidBulkDiscoveries = await fetch(
+      baseUrl + "/api/world/systems/discoveries?ids=invalid",
+    );
+    expect(invalidBulkDiscoveries.status).toBe(400);
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
