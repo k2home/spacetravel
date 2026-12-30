@@ -37,7 +37,9 @@ describe("personal world progress", () => {
       { unsafe } as unknown as Sql,
       "test-galaxy-seed-that-is-long-enough",
     );
-    await expect(service.getPlayerDiscoveries("")).rejects.toThrow(/discoverer identity/i);
+    await expect(service.getPlayerDiscoveries("")).rejects.toThrow(
+      /discoverer identity/i,
+    );
     expect(unsafe).not.toHaveBeenCalled();
   });
 });
