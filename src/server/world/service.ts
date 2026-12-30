@@ -21,6 +21,38 @@ export interface PublicSystemDiscovery {
   readonly discovererName: string | null;
   readonly firstDiscoverer: boolean;
 }
+interface NotificationBase {
+  readonly id: number;
+  readonly systemId: string;
+  readonly systemName: string;
+  readonly sector: SectorCoordinates;
+  readonly occurredAt: string;
+  readonly read: boolean;
+}
+export type NotificationView = NotificationBase &
+  (
+    | {
+        readonly type: "system.discovered";
+        readonly regionName: string;
+        readonly discovererName: string | null;
+        readonly firstDiscoverer: boolean;
+      }
+    | { readonly type: "trip.completed"; readonly shipName: string }
+    | {
+        readonly type: "mining.finished";
+        readonly shipName: string;
+        readonly resourceName: string;
+        readonly minedUnits: number;
+        readonly reason: string;
+      }
+  );
+
+/** Discoveries are public. Events of the aggregate "player" belong to one account only. */
+const visibleEvents = (accountParameter: string) =>
+  "((e.aggregate_type='system' AND e.event_type='system.discovered') OR (e.aggregate_type='player' AND e.aggregate_id=" +
+  accountParameter +
+  "))";
+
 export class GalaxyWorldService {
   constructor(
     private readonly sql: Sql,
@@ -76,18 +108,7 @@ export class GalaxyWorldService {
     accountId: string,
     limit: number,
   ): Promise<{
-    notifications: Array<{
-      id: number;
-      type: "system.discovered";
-      systemId: string;
-      systemName: string;
-      regionName: string;
-      sector: SectorCoordinates;
-      occurredAt: string;
-      discovererName: string | null;
-      firstDiscoverer: boolean;
-      read: boolean;
-    }>;
+    notifications: NotificationView[];
     unreadCount: number;
     latestEventId: number;
   }> {
@@ -103,30 +124,18 @@ export class GalaxyWorldService {
     );
     const lastSeenEventId = Number(state?.last_seen_event_id ?? 0);
     const [summary] = await this.sql.unsafe(
-      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$1) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered'",
-      [lastSeenEventId],
+      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$1) AS unread_count FROM world_events e WHERE " +
+        visibleEvents("$2"),
+      [lastSeenEventId, accountId],
     );
     const rows = await this.sql.unsafe(
-      "SELECT e.id,e.aggregate_id,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,sec.state->>'galacticRegion' AS region_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id<=$2) AS is_read FROM world_events e JOIN world_systems ws ON ws.system_id=e.aggregate_id JOIN world_sectors sec ON sec.x=ws.sector_x AND sec.y=ws.sector_y AND sec.z=ws.sector_z LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE e.aggregate_type='system' AND e.event_type='system.discovered' ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
-      [limit, lastSeenEventId],
+      "SELECT e.id,e.aggregate_id,e.event_type,e.payload,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,sec.state->>'galacticRegion' AS region_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id<=$2) AS is_read FROM world_events e LEFT JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN world_sectors sec ON sec.x=ws.sector_x AND sec.y=ws.sector_y AND sec.z=ws.sector_z LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE " +
+        visibleEvents("$3") +
+        " AND (e.aggregate_type='player' OR sec.x IS NOT NULL) ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
+      [limit, lastSeenEventId, accountId],
     );
     return {
-      notifications: rows.map((row) => ({
-        id: Number(row.id),
-        type: "system.discovered" as const,
-        systemId: String(row.aggregate_id),
-        systemName: String(row.system_name ?? row.aggregate_id),
-        regionName: String(row.region_name ?? "Unknown region"),
-        sector: {
-          x: Number(row.sector_x),
-          y: Number(row.sector_y),
-          z: Number(row.sector_z),
-        },
-        occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
-        discovererName: row.player_name === null ? null : String(row.player_name),
-        firstDiscoverer: String(row.first_discoverer) === "true",
-        read: Boolean(row.is_read),
-      })),
+      notifications: rows.map((row) => toNotification(row)),
       unreadCount: Number(summary?.unread_count ?? 0),
       latestEventId: Number(summary?.latest_event_id ?? 0),
     };
@@ -142,7 +151,9 @@ export class GalaxyWorldService {
       throw new AppError("Invalid notification read position", 400, "VALIDATION_FAILED");
     }
     const [latest] = await this.sql.unsafe(
-      "SELECT COALESCE(MAX(id),0) AS latest_event_id FROM world_events WHERE aggregate_type='system' AND event_type='system.discovered'",
+      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id FROM world_events e WHERE " +
+        visibleEvents("$1"),
+      [accountId],
     );
     const safeEventId = Math.min(throughEventId, Number(latest?.latest_event_id ?? 0));
     await this.sql.unsafe(
@@ -150,8 +161,10 @@ export class GalaxyWorldService {
       [accountId, safeEventId],
     );
     const [summary] = await this.sql.unsafe(
-      "SELECT COUNT(*) AS unread_count FROM world_events e WHERE e.aggregate_type='system' AND e.event_type='system.discovered' AND e.id>(SELECT last_seen_event_id FROM account_notification_state WHERE account_id=$1::uuid)",
-      [accountId],
+      "SELECT COUNT(*) AS unread_count FROM world_events e WHERE " +
+        visibleEvents("$2") +
+        " AND e.id>(SELECT last_seen_event_id FROM account_notification_state WHERE account_id=$1::uuid)",
+      [accountId, accountId],
     );
     return Number(summary?.unread_count ?? 0);
   }
@@ -351,4 +364,39 @@ export class GalaxyWorldService {
       };
     });
   }
+}
+
+function toNotification(row: Record<string, unknown>): NotificationView {
+  const base = {
+    id: Number(row.id),
+    occurredAt: new Date(row.occurred_at as Date | string).toISOString(),
+    read: Boolean(row.is_read),
+  };
+  if (row.event_type === "trip.completed" || row.event_type === "mining.finished") {
+    // Written by TravelService and MiningService.
+    const payload = row.payload as {
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      shipName: string | null;
+      resourceName: string;
+      minedUnits: number;
+      reason: string;
+    };
+    const { systemId, systemName, sector } = payload;
+    const personal = { ...base, systemId, systemName, sector, shipName: payload.shipName ?? "" };
+    if (row.event_type === "trip.completed") return { ...personal, type: "trip.completed" };
+    const { resourceName, minedUnits, reason } = payload;
+    return { ...personal, type: "mining.finished", resourceName, minedUnits, reason };
+  }
+  return {
+    ...base,
+    type: "system.discovered",
+    systemId: String(row.aggregate_id),
+    systemName: String(row.system_name ?? row.aggregate_id),
+    regionName: String(row.region_name ?? "Unknown region"),
+    sector: { x: Number(row.sector_x), y: Number(row.sector_y), z: Number(row.sector_z) },
+    discovererName: row.player_name === null ? null : String(row.player_name),
+    firstDiscoverer: String(row.first_discoverer) === "true",
+  };
 }

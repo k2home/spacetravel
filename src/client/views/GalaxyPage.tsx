@@ -139,7 +139,10 @@ export function GalaxyPage() {
     const wait = Math.min(...arrivals) - Date.parse(travelState.serverTime);
     // Browsers limit timers to 2^31 ms; a long journey simply refreshes in between.
     const timer = window.setTimeout(
-      () => void reloadTravel(),
+      () => {
+        void reloadTravel();
+        window.dispatchEvent(new Event("spacetravel:notifications-updated"));
+      },
       Math.min(Math.max(wait, 0) + 500, 3_600_000),
     );
     return () => window.clearTimeout(timer);

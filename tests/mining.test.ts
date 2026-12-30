@@ -205,6 +205,8 @@ integration("automatic mining", () => {
       finishReason: "stopped",
       minedUnits: 75,
     });
+    // Stopping it oneself is no news.
+    expect((await galaxy.getNotificationFeed(target.playerId, 10)).notifications).toEqual([]);
     const [view] = await mining.overview(target.playerId);
     const { available } = view!.deposits.find(
       (entry) => entry.planetId === target.planetId && entry.resourceId === "iron-ore",
@@ -240,6 +242,9 @@ integration("automatic mining", () => {
     // A scout holds 20 t, one unit of ore weighs 100 kg.
     expect(await cargo(target.playerId)).toBe(200);
     expect(await operation(target.playerId)).toMatchObject({ finishReason: "cargo_full" });
+    expect((await galaxy.getNotificationFeed(target.playerId, 10)).notifications).toMatchObject([
+      { type: "mining.finished", reason: "cargo_full", minedUnits: 200, resourceName: "Eisenerz" },
+    ]);
     await depart();
     await expect(start(target)).rejects.toMatchObject({ code: "SHIP_IN_TRANSIT" });
     expect((await mining.overview(target.playerId))[0]).toMatchObject({

@@ -54,6 +54,8 @@ export interface TripView {
   readonly status: PersistedTravel["status"];
   readonly startedAt: string;
   readonly arrivesAt: string;
+  /** Arrival, or the moment of a course change for cancelled journeys. */
+  readonly finishedAt: string | null;
 }
 
 export interface TravelingShipView {
@@ -87,6 +89,7 @@ interface TripRow {
   status: PersistedTravel["status"];
   started_at: Date | string;
   arrives_at: Date | string;
+  finished_at: Date | string | null;
 }
 
 interface StoredPlayerState {
@@ -105,6 +108,48 @@ export function distanceBetween(from: SystemLocation, to: SystemLocation): numbe
       axis(from.sector.z, from.localZ) - axis(to.sector.z, to.localZ),
     ) / travelConfig.unitsPerLightUnit
   );
+}
+
+/** Point in open space that a travelling ship has reached. Start of the journey after a course change. */
+export function positionOnRoute(
+  tripId: string,
+  origin: SystemLocation,
+  destination: SystemLocation,
+  progress: number,
+): SystemLocation {
+  const edge = travelConfig.sectorEdgeUnits;
+  const between = (axis: "x" | "y" | "z", local: "localX" | "localY" | "localZ") => {
+    const from = origin.sector[axis] * edge + origin[local];
+    const to = destination.sector[axis] * edge + destination[local];
+    const value = from + (to - from) * progress;
+    const sector = Math.round(value / edge);
+    return { sector, local: Math.round(value - sector * edge) };
+  };
+  const [x, y, z] = [between("x", "localX"), between("y", "localY"), between("z", "localZ")];
+  return {
+    systemId: "trip:" + tripId,
+    name: "Freier Raum",
+    generatorVersion: origin.generatorVersion,
+    sector: { x: x.sector, y: y.sector, z: z.sector },
+    localX: x.local,
+    localY: y.local,
+    localZ: z.local,
+  };
+}
+
+/** Fuel is charged for the distance actually covered; the rest returns to the tank. */
+function interrupted(row: TripRow, at: number) {
+  const start = new Date(row.started_at).getTime();
+  const share = (at - start) / Math.max(1, new Date(row.arrives_at).getTime() - start);
+  const progress = Math.min(1, Math.max(0, share));
+  const reserved = Number(row.fuel_reserved);
+  const consumed = Math.min(reserved, roundFuel(reserved * progress));
+  return {
+    arrived: progress >= 1,
+    consumed,
+    unused: reserved - consumed,
+    location: positionOnRoute(row.id, row.origin, row.destination, progress),
+  };
 }
 
 export function shipProfile(ship: ManagedShip): NavigationShipProfile {
@@ -142,6 +187,7 @@ function toTripView(row: TripRow): TripView {
     status: row.status,
     startedAt: iso(row.started_at),
     arrivesAt: iso(row.arrives_at),
+    finishedAt: row.finished_at === null ? null : iso(row.finished_at),
   };
 }
 
@@ -184,7 +230,7 @@ export class TravelService {
         WHERE player_id = ${playerId} AND status IN ('running', 'paused')`;
     const log = await this.sql<TripRow[]>`SELECT * FROM ship_trips
       WHERE player_id = ${playerId} AND status IN ('completed', 'cancelled')
-      ORDER BY arrives_at DESC, id LIMIT ${travelConfig.tripLogSize}`;
+      ORDER BY finished_at DESC, id LIMIT ${travelConfig.tripLogSize}`;
     return {
       serverTime: this.now().toISOString(),
       ships: ships.map((ship) => {
@@ -248,6 +294,7 @@ export class TravelService {
     };
   }
 
+  /** Starts a journey. For a travelling ship this changes course or speed from where it is now. */
   async start(input: {
     readonly playerId: string;
     readonly shipId: string;
@@ -341,7 +388,21 @@ export class TravelService {
       ), arrived AS (
         UPDATE ship_trips SET status = 'completed', finished_at = arrives_at
         FROM due WHERE ship_trips.id = due.id
-        RETURNING ship_trips.ship_id, ship_trips.destination, ship_trips.arrives_at
+        RETURNING ship_trips.*
+      ), notified AS (
+        INSERT INTO world_events
+          (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+        SELECT 'player', arrived.player_id, 'trip.completed', jsonb_build_object(
+            'shipName', (SELECT ship->>'name' FROM player_states,
+              jsonb_array_elements(player_states.state->'ships') AS ship
+              WHERE player_states.player_id::text = arrived.player_id
+                AND ship->>'id' = arrived.ship_id),
+            'systemId', arrived.destination->>'systemId',
+            'systemName', arrived.destination->>'name',
+            'sector', arrived.destination->'sector'),
+          'trip.completed:' || arrived.id, arrived.arrives_at
+        FROM arrived
+        ON CONFLICT (idempotency_key) DO NOTHING
       )
       UPDATE ship_positions SET location = arrived.destination, updated_at = arrived.arrives_at
       FROM arrived WHERE ship_positions.ship_id = arrived.ship_id
@@ -382,13 +443,16 @@ export class TravelService {
     const destination = toLocation(sector, this.galaxy.getSystem(sector, systemId));
     const ship = await this.ownedShip(playerId, shipId);
     await this.settleArrivals(playerId);
-    const [active] = await this.sql`SELECT 1 FROM ship_trips
+    const [active] = await this.sql<TripRow[]>`SELECT * FROM ship_trips
       WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;
-    if (active) throw new AppError("The ship is already travelling", 409, "SHIP_IN_TRANSIT");
+    if (active?.status === "paused") {
+      throw new AppError("The ship is already travelling", 409, "SHIP_IN_TRANSIT");
+    }
+    const current = active ? interrupted(active, this.now().getTime()) : null;
     const [position] = await this.sql<Array<{ location: SystemLocation }>>`
       SELECT location FROM ship_positions WHERE ship_id = ${shipId} AND player_id = ${playerId}`;
     if (!position) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-    const origin = position.location;
+    const origin = current?.location ?? position.location;
     if (origin.systemId === destination.systemId) {
       throw new AppError("The ship is already in this system", 409, "ALREADY_AT_DESTINATION");
     }
@@ -418,7 +482,7 @@ export class TravelService {
           .update(JSON.stringify([travelConfig, origin.systemId, destination.systemId, profile]))
           .digest("hex"),
         currentNodeId: origin.systemId,
-        availableFuel: ship.fuel,
+        availableFuel: roundFuel(ship.fuel + (current?.unused ?? 0)),
         ship: profile,
       },
     };
@@ -450,7 +514,7 @@ export class TravelService {
           if (mining) {
             throw new AppError("Stop mining before starting a journey", 409, "SHIP_BUSY");
           }
-          const origin = await this.lockIdlePosition(tx, trip.actorId, trip.shipId);
+          const { origin, unused } = await this.lockDeparture(tx, trip);
           if (origin.systemId !== trip.startNodeId) {
             throw new AppError(
               "Navigation conditions changed; calculate the route again",
@@ -458,7 +522,8 @@ export class TravelService {
               "ROUTE_STALE",
             );
           }
-          if (player.ship.fuel < trip.fuelReserved) {
+          const availableFuel = roundFuel(player.ship.fuel + unused);
+          if (availableFuel < trip.fuelReserved) {
             throw new AppError("Insufficient fuel", 409, "INSUFFICIENT_FUEL");
           }
           await this.saveFuel(
@@ -466,7 +531,7 @@ export class TravelService {
             trip.actorId,
             player.state,
             trip.shipId,
-            player.ship.fuel - trip.fuelReserved,
+            availableFuel - trip.fuelReserved,
           );
           const arrivesAt = new Date(
             new Date(trip.startedAt).getTime() + trip.route.durationSeconds * 1_000,
@@ -497,6 +562,30 @@ export class TravelService {
     const ship = ships.find((entry) => entry.id === shipId);
     if (!row || !ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
     return { state: row.state, ship };
+  }
+
+  /** Ends a running journey where the ship is now, so that the next one can start from there. */
+  private async lockDeparture(
+    tx: TransactionSql,
+    trip: Omit<PersistedTravel, "id">,
+  ): Promise<{ origin: SystemLocation; unused: number }> {
+    const [active] = await tx<TripRow[]>`SELECT * FROM ship_trips
+      WHERE ship_id = ${trip.shipId} AND status = 'running' FOR UPDATE`;
+    if (!active) {
+      const origin = await this.lockIdlePosition(tx, trip.actorId, trip.shipId);
+      return { origin, unused: 0 };
+    }
+    const current = interrupted(active, Date.parse(trip.startedAt));
+    if (current.arrived || current.location.systemId !== trip.startNodeId) {
+      throw new AppError(
+        "Navigation conditions changed; calculate the route again",
+        409,
+        "ROUTE_STALE",
+      );
+    }
+    await tx`UPDATE ship_trips SET status = 'cancelled', fuel_reserved = ${current.consumed},
+      finished_at = ${trip.startedAt} WHERE id = ${active.id}::uuid`;
+    return { origin: current.location, unused: current.unused };
   }
 
   /** Locks trips before positions, in the same order as settleArrivals. */

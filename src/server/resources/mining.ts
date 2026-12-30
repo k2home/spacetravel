@@ -231,7 +231,7 @@ export class MiningService {
       const now = this.now();
       const resource = resourceOf(operation.resource_id);
       if (!ship || !hold || !hasModule(ship, resource.moduleId)) {
-        await this.finish(tx, id, "module_missing", now);
+        await this.finish(tx, id, "module_missing", now, ship?.name);
         return;
       }
       const elapsed = Math.max(0, now.getTime() - time(operation.settled_at));
@@ -273,7 +273,7 @@ export class MiningService {
           SET mined_units = mined_units + ${mined}, settled_at = ${settledAt.toISOString()}
           WHERE id = ${id}::uuid`;
       }
-      if (reason) await this.finish(tx, id, reason, now);
+      if (reason) await this.finish(tx, id, reason, now, ship.name);
     });
   }
 
@@ -282,9 +282,30 @@ export class MiningService {
     id: string,
     reason: MiningFinishReason,
     now: Date,
+    shipName = "",
   ): Promise<void> {
-    await tx`UPDATE mining_operations SET status = 'finished', finish_reason = ${reason},
-      finished_at = ${now.toISOString()} WHERE id = ${id}::uuid`;
+    const [row] = await tx<OperationRow[]>`UPDATE mining_operations
+      SET status = 'finished', finish_reason = ${reason}, finished_at = ${now.toISOString()}
+      WHERE id = ${id}::uuid RETURNING *`;
+    // The player knows about operations they stopped themselves.
+    if (!row || reason === "stopped") return;
+    const [position] = await tx<Array<{ location: SystemLocation }>>`
+      SELECT location FROM ship_positions WHERE ship_id = ${row.ship_id}`;
+    if (!position) return;
+    const payload = {
+      shipName,
+      systemId: position.location.systemId,
+      systemName: position.location.name,
+      sector: position.location.sector,
+      resourceName: resourceOf(row.resource_id).name,
+      minedUnits: Number(row.mined_units),
+      reason,
+    };
+    await tx`INSERT INTO world_events
+      (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+      VALUES ('player', ${row.player_id}, 'mining.finished',
+        ${JSON.stringify(payload)}::text::jsonb, ${"mining.finished:" + id}, ${now.toISOString()})
+      ON CONFLICT (idempotency_key) DO NOTHING`;
   }
 
   private generatedDeposits(location: SystemLocation): Deposit[] {
