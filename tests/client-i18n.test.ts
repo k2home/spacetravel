@@ -2,10 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { guideTopics } from "../src/client/content/guide.js";
-import {
-  hasTranslation,
-  translateMessage,
-} from "../src/client/preferences/PreferencesProvider.js";
+import { hasTranslation, translateMessage } from "../src/client/preferences/PreferencesProvider.js";
 
 function collectClientSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
