@@ -811,6 +811,7 @@ export const crewTransactions = pgTable("crew_transactions", {
     .references(() => accounts.id, { onDelete: "cascade" }),
   amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  kind: text("kind").notNull().default("cash"),
 });
 
 export const crewLog = pgTable("crew_log", {
@@ -830,6 +831,7 @@ export const crewSettlements = pgTable("crew_settlements", {
   crewName: text("crew_name").notNull(),
   dissolvedAt: timestamp("dissolved_at", { withTimezone: true, mode: "date" }).notNull(),
   payouts: jsonb("payouts").notNull(),
+  goodsMinorUnits: bigint("goods_minor_units", { mode: "bigint" }).notNull().default(0n),
 });
 
 export const chatMessages = pgTable("chat_messages", {

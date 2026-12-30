@@ -25,6 +25,9 @@ nur die Leitung. Sie hat immer alle Rechte.
 | `deputy` | bei Ausfall oder Austritt der Leitung nachrücken |
 | `treasury_withdraw` | bis zum Tageslimit auszahlen |
 | `treasury_view` | Kassenbuch und fremde Einzahlungen sehen |
+| `storage_goods` | Waren ein- und auslagern |
+| `storage_capacity` | Lager auf Kosten der Kasse erweitern |
+| `storage_log` | einzelne Lagerbewegungen sehen |
 | `description`, `announce`, `pin`, `log` | Beschreibung, Mitteilungen, Anheften, Aktionsprotokoll |
 
 Ohne Leitung zu sein, verwaltet ein Mitglied nur niedrigere Ränge und vergibt oder entzieht nur Rechte und
@@ -43,10 +46,21 @@ Alle Mitglieder zahlen ein und sehen den Kontostand. Es zählt das höchste Limi
 gerechnet über die letzten 24 Stunden. Jede Buchung trägt eine Kennung, daher bucht eine Wiederholung nicht
 doppelt.
 
+## Lager
+
+Jede Crew hat ein zentrales Lager, das von überall erreichbar ist. Den Bestand sehen alle Mitglieder.
+Eingelagertes gehört sofort der Crew, Entnommenes dem Mitglied. Als Gegenstelle zählen nur das eigene
+Inventar und die Frachträume eigener Schiffe. Aus einem laufenden Kampf lässt sich nichts verschieben.
+
+Größe, Schrittweite, Obergrenze und Kosten stehen in `crewConfig.storage`. Eine Erweiterung zahlt die
+Kasse. Sie zählt nicht gegen das persönliche Tageslimit und erscheint in Kassenbuch und Protokoll.
+
 ## Auflösung
 
-Nur die Leitung löst auf und bestätigt mit dem Namen der Crew. Das Guthaben wird nach den Anteilen der
-Ränge verteilt, der unteilbare Rest geht an die Leitung. Ehemalige Mitglieder sehen die Abrechnung weiterhin.
+Nur die Leitung löst auf und bestätigt mit dem Namen der Crew. Das Lager wird zu Preisen aus
+`src/server/crews/salvage.ts` verkauft, die nie über dem niedrigsten Stationspreis liegen. Erlös und
+Guthaben werden nach den Anteilen der Ränge verteilt, der unteilbare Rest geht an die Leitung. Ehemalige
+Mitglieder sehen die Abrechnung weiterhin.
 
 ## Protokoll
 
@@ -58,9 +72,10 @@ Einträge lassen sich nicht ändern.
 `GET /api/crew` liefert den eigenen Stand, `GET /api/crews?name=` das öffentliche Verzeichnis. Alle Aktionen
 laufen über `POST /api/crew/<aktion>` und antworten mit dem neuen Stand: `found`, `edit`, `invite`, `reject`,
 `apply`, `decline`, `exclude`, `appeal`, `decide`, `leave`, `lead`, `assign`, `position`, `raise`,
-`remove-position`, `status`, `announce`, `pin`, `deposit`, `withdraw`, `dissolve`.
+`remove-position`, `status`, `announce`, `pin`, `deposit`, `withdraw`, `store`, `take`,
+`extend-storage`, `dissolve`.
 
 ## Noch nicht enthalten
 
-- Crew-Lager, Crew-Schiffe, Basen, Forschung und Personal.
+- Standortgebundene Crew-Lager, Crew-Schiffe, Basen, Forschung und Personal.
 - Kalender, Aufgaben, Abstimmungen und befristete Stellvertretungen.

@@ -317,7 +317,7 @@ export class SocialService {
         : crewId
           ? socialConfig.crewMessageMs
           : socialConfig.globalMessageMs;
-      await tx`INSERT INTO chat_messages 
+      await tx`INSERT INTO chat_messages
         (id, sender_id, recipient_id, crew_id, body, sent_at, expires_at)
         VALUES (${id}::uuid, ${senderId}::uuid, ${recipientId}::uuid, ${crewId}::uuid, ${text},
           ${now.toISOString()}, ${after(now, lifetime)})`;

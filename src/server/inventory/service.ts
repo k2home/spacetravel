@@ -220,33 +220,40 @@ export class InventoryService {
   }
 
   async get(containerId: string, actor: InventoryActor): Promise<InventoryContainerView> {
-    return this.sql.begin(async (tx) => {
-      const container = await this.authorize(tx, containerId, actor, "view", false);
-      const rows = await tx<
-        StackRow[]
-      >`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
-        d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
-        FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
-        WHERE s.container_id=${containerId} ORDER BY s.item_id, s.id`;
-      let usedWeight = 0n;
-      let usedVolume = 0n;
-      const stacks = rows.map((row) => {
-        usedWeight += BigInt(row.unit_weight_grams) * BigInt(row.quantity);
-        usedVolume += BigInt(row.unit_volume_cm3) * BigInt(row.quantity);
-        return this.toStack(row);
-      });
-      return {
-        id: container.id,
-        ownerType: container.owner_type,
-        ownerId: container.owner_id,
-        capacityWeightGrams: numberFromBigint(container.capacity_weight_grams, "Weight capacity"),
-        capacityVolumeCm3: numberFromBigint(container.capacity_volume_cm3, "Volume capacity"),
-        usedWeightGrams: numberFromBigint(usedWeight.toString(), "Used weight"),
-        usedVolumeCm3: numberFromBigint(usedVolume.toString(), "Used volume"),
-        revision: numberFromBigint(container.revision, "Inventory revision"),
-        stacks,
-      };
+    return this.sql.begin((tx) => this.getWithin(tx, containerId, actor));
+  }
+
+  /** Like `get`, as part of the caller's transaction. */
+  async getWithin(
+    tx: TransactionSql,
+    containerId: string,
+    actor: InventoryActor,
+  ): Promise<InventoryContainerView> {
+    const container = await this.authorize(tx, containerId, actor, "view", false);
+    const rows = await tx<
+      StackRow[]
+    >`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
+      d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
+      FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+      WHERE s.container_id=${containerId} ORDER BY s.item_id, s.id`;
+    let usedWeight = 0n;
+    let usedVolume = 0n;
+    const stacks = rows.map((row) => {
+      usedWeight += BigInt(row.unit_weight_grams) * BigInt(row.quantity);
+      usedVolume += BigInt(row.unit_volume_cm3) * BigInt(row.quantity);
+      return this.toStack(row);
     });
+    return {
+      id: container.id,
+      ownerType: container.owner_type,
+      ownerId: container.owner_id,
+      capacityWeightGrams: numberFromBigint(container.capacity_weight_grams, "Weight capacity"),
+      capacityVolumeCm3: numberFromBigint(container.capacity_volume_cm3, "Volume capacity"),
+      usedWeightGrams: numberFromBigint(usedWeight.toString(), "Used weight"),
+      usedVolumeCm3: numberFromBigint(usedVolume.toString(), "Used volume"),
+      revision: numberFromBigint(container.revision, "Inventory revision"),
+      stacks,
+    };
   }
 
   async add(
@@ -352,81 +359,111 @@ export class InventoryService {
     quantity: number,
     idempotencyKey: string,
   ): Promise<void> {
+    await this.sql.begin((tx) =>
+      this.transferWithin(tx, {
+        sourceId,
+        targetId,
+        actor,
+        sourceActor: actor,
+        targetActor: actor,
+        stackId,
+        quantity,
+        idempotencyKey,
+      }),
+    );
+  }
+
+  /**
+   * Moves items as part of the caller's transaction. The caller may name another authorized
+   * party for one side, for example the crew. The operation stays recorded under `actor`.
+   */
+  async transferWithin(
+    tx: TransactionSql,
+    input: {
+      readonly sourceId: string;
+      readonly targetId: string;
+      readonly actor: InventoryActor;
+      readonly sourceActor: InventoryActor;
+      readonly targetActor: InventoryActor;
+      readonly stackId: string;
+      readonly quantity: number;
+      readonly idempotencyKey: string;
+    },
+  ): Promise<void> {
+    const { sourceId, targetId, actor, stackId, quantity, idempotencyKey } = input;
     if (sourceId === targetId)
       throw new AppError("Source and target inventory must differ", 400, "INVALID_TRANSFER");
     safeInteger(quantity, "Quantity", 1, 10_000);
-    await this.sql.begin(async (tx) => {
-      const ids = [sourceId, targetId].sort();
-      const locked: ContainerRow[] = [];
-      for (const id of ids) {
-        const [row] = await tx<
-          ContainerRow[]
-        >`SELECT * FROM inventory_containers WHERE id=${id} FOR UPDATE`;
-        if (!row) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
-        locked.push(row);
-      }
-      const target = locked.find((row) => row.id === targetId)!;
-      await this.authorize(tx, sourceId, actor, "withdraw", true);
-      await this.authorize(tx, targetId, actor, "deposit", true);
-      if (
-        !(await this.claimOperation(tx, idempotencyKey, "items.transferred", actor, {
-          sourceId,
-          targetId,
-          stackId,
-          quantity,
-        }))
-      )
-        return;
-      const [stack] = await tx<
-        StackRow[]
-      >`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
-        d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
-        FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
-        WHERE s.id=${stackId} AND s.container_id=${sourceId} FOR UPDATE OF s`;
-      if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
-      if (quantity > stack.quantity)
-        throw new AppError("Transfer quantity exceeds stack quantity", 409, "INSUFFICIENT_ITEMS");
-      const definition: DefinitionRow = {
-        item_id: stack.item_id,
-        version: stack.definition_version,
-        display_name: stack.display_name,
-        category: stack.category,
-        stack_limit: stack.stack_limit,
-        unit_weight_grams: stack.unit_weight_grams,
-        unit_volume_cm3: stack.unit_volume_cm3,
-      };
-      await this.assertCapacity(tx, target, definition, quantity);
-      if (quantity === stack.quantity) {
-        await tx`DELETE FROM inventory_stacks WHERE id=${stackId}`;
-      } else {
-        await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
-      }
-      await this.addStacks(tx, targetId, definition, quantity, stack.attributes);
-      await this.touch(tx, sourceId);
-      await this.touch(tx, targetId);
-      await this.recordEvent(
-        tx,
-        idempotencyKey,
-        "items.transferred.out",
+    const ids = [sourceId, targetId].sort();
+    const locked: ContainerRow[] = [];
+    for (const id of ids) {
+      const [row] = await tx<
+        ContainerRow[]
+      >`SELECT * FROM inventory_containers WHERE id=${id} FOR UPDATE`;
+      if (!row) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
+      locked.push(row);
+    }
+    const target = locked.find((row) => row.id === targetId)!;
+    await this.authorize(tx, sourceId, input.sourceActor, "withdraw", true);
+    await this.authorize(tx, targetId, input.targetActor, "deposit", true);
+    if (
+      !(await this.claimOperation(tx, idempotencyKey, "items.transferred", actor, {
         sourceId,
-        actor,
-        stack.item_id,
-        quantity,
-        { targetId, stackId },
-        "source",
-      );
-      await this.recordEvent(
-        tx,
-        idempotencyKey,
-        "items.transferred.in",
         targetId,
-        actor,
-        stack.item_id,
+        stackId,
         quantity,
-        { sourceId, stackId },
-        "target",
-      );
-    });
+      }))
+    )
+      return;
+    const [stack] = await tx<
+      StackRow[]
+    >`SELECT s.id, s.container_id, s.item_id, s.definition_version, s.quantity, s.attributes,
+      d.display_name, d.category, d.stack_limit, d.unit_weight_grams, d.unit_volume_cm3
+      FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+      WHERE s.id=${stackId} AND s.container_id=${sourceId} FOR UPDATE OF s`;
+    if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
+    if (quantity > stack.quantity)
+      throw new AppError("Transfer quantity exceeds stack quantity", 409, "INSUFFICIENT_ITEMS");
+    const definition: DefinitionRow = {
+      item_id: stack.item_id,
+      version: stack.definition_version,
+      display_name: stack.display_name,
+      category: stack.category,
+      stack_limit: stack.stack_limit,
+      unit_weight_grams: stack.unit_weight_grams,
+      unit_volume_cm3: stack.unit_volume_cm3,
+    };
+    await this.assertCapacity(tx, target, definition, quantity);
+    if (quantity === stack.quantity) {
+      await tx`DELETE FROM inventory_stacks WHERE id=${stackId}`;
+    } else {
+      await tx`UPDATE inventory_stacks SET quantity=quantity-${quantity}, updated_at=now() WHERE id=${stackId}`;
+    }
+    await this.addStacks(tx, targetId, definition, quantity, stack.attributes);
+    await this.touch(tx, sourceId);
+    await this.touch(tx, targetId);
+    await this.recordEvent(
+      tx,
+      idempotencyKey,
+      "items.transferred.out",
+      sourceId,
+      actor,
+      stack.item_id,
+      quantity,
+      { targetId, stackId },
+      "source",
+    );
+    await this.recordEvent(
+      tx,
+      idempotencyKey,
+      "items.transferred.in",
+      targetId,
+      actor,
+      stack.item_id,
+      quantity,
+      { sourceId, stackId },
+      "target",
+    );
   }
 
   async split(

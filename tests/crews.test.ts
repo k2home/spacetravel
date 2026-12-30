@@ -5,9 +5,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
 import { crewConfig, CrewService, shareOut } from "../src/server/crews/service.js";
+import { recipes } from "../src/server/crafting/recipes.js";
+import { salvagePrice } from "../src/server/crews/salvage.js";
 import type { MoneyService } from "../src/server/economy/service.js";
-import type { TradeService } from "../src/server/market/trade.js";
+import { tradeConfig, type TradeService } from "../src/server/market/trade.js";
+import type { InventoryService } from "../src/server/inventory/service.js";
+import type { PlayerStorageService } from "../src/server/inventory/storage.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
+import type { TravelService } from "../src/server/navigation/travel.js";
+import type { PersonalShipService } from "../src/server/ships/service.js";
 import type { SocialService } from "../src/server/social/service.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
@@ -37,6 +43,8 @@ describe.skipIf(!databaseUrl)("crews", () => {
   let trade: TradeService;
   let social: SocialService;
   let crews: CrewService;
+  let inventory: InventoryService;
+  let storage: PlayerStorageService;
   let clock = new Date();
 
   async function player() {
@@ -105,10 +113,13 @@ describe.skipIf(!databaseUrl)("crews", () => {
     sql = app.modules.resolve<Sql>("persistence.client");
     trade = app.modules.resolve<TradeService>("market.trade");
     social = app.modules.resolve<SocialService>("social.service");
+    inventory = app.modules.resolve<InventoryService>("inventory.service");
+    storage = app.modules.resolve<PlayerStorageService>("inventory.storage");
     crews = new CrewService(
       sql,
       app.modules.resolve<MoneyService>("money.service"),
       trade,
+      inventory,
       () => clock,
     );
   });
@@ -303,6 +314,166 @@ describe.skipIf(!databaseUrl)("crews", () => {
     expect((await crewOf(ben)).isLeader).toBe(false);
     await sql`UPDATE accounts SET status = 'disabled' WHERE id = ${anna}::uuid`;
     expect((await crewOf(ben)).isLeader).toBe(true);
+  });
+
+  describe("storage", () => {
+    const ore = "resource.iron-ore";
+    /** The personal inventory with some ore in it. */
+    async function withOre(id: string, quantity: number) {
+      const [own] = await storage.list(id, []);
+      await inventory.add(own!.id, { type: "player", id }, ore, quantity, "test:" + randomUUID());
+      return own!.id;
+    }
+    const stackIn = async (id: string, containerId: string) =>
+      (await inventory.get(containerId, { type: "player", id })).stacks[0]!;
+    const goods = (containerId: string, stackId: string, quantity: number) => ({
+      id: randomUUID(),
+      containerId,
+      stackId,
+      quantity,
+    });
+    const stored = async (id: string) =>
+      (await crewOf(id)).storage.stacks.reduce((sum, stack) => sum + stack.quantity, 0);
+
+    it("is moved only by members with the right and never twice", async () => {
+      const { leader, members } = await crewWith(2);
+      const [anna, ben] = members as [string, string];
+      const [own, other] = [await withOre(anna, 50), await withOre(ben, 5)];
+      const stack = await stackIn(anna, own);
+      await expect(crews.storeGoods(anna, goods(own, stack.id, 5))).rejects.toMatchObject({
+        code: "CREW_FORBIDDEN",
+      });
+      const role = await grant(leader, anna, ["storage_goods"]);
+      const input = goods(own, stack.id, 30);
+      await Promise.all([crews.storeGoods(anna, input), crews.storeGoods(anna, input)]);
+      expect(await stored(ben)).toBe(30);
+      expect((await stackIn(anna, own)).quantity).toBe(20);
+      const crewStack = (await crewOf(anna)).storage.stacks[0]!;
+      const attempts = await Promise.allSettled(
+        Array.from({ length: 4 }, () => crews.takeGoods(anna, goods(own, crewStack.id, 12))),
+      );
+      expect(attempts.filter((attempt) => attempt.status === "fulfilled")).toHaveLength(2);
+      expect(await stored(anna)).toBe(6);
+      // Neither foreign inventories nor the storage of the crew itself can be named.
+      const foreign = await stackIn(ben, other);
+      await expect(crews.storeGoods(anna, goods(other, foreign.id, 1))).rejects.toMatchObject({
+        code: "FORBIDDEN",
+      });
+      await expect(crews.takeGoods(anna, goods(other, crewStack.id, 1))).rejects.toMatchObject({
+        code: "FORBIDDEN",
+      });
+      const [container] = await sql<Array<{ id: string }>>`SELECT id FROM inventory_containers
+        WHERE owner_type = 'crew' AND owner_id = ${(await crewOf(anna)).id}`;
+      await expect(
+        crews.takeGoods(anna, goods(container!.id, crewStack.id, 1)),
+      ).rejects.toMatchObject({ code: "INVENTORY_NOT_FOUND" });
+      await expect(
+        inventory.transfer(
+          container!.id,
+          own,
+          { type: "player", id: anna },
+          crewStack.id,
+          1,
+          "x".repeat(9),
+        ),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      expect((await crewOf(anna)).storage.movements).toEqual([]);
+      const { movements } = (await crewOf(leader)).storage;
+      expect(movements.map((entry) => [entry.stored, entry.quantity])).toEqual([
+        [false, 12],
+        [false, 12],
+        [true, 30],
+      ]);
+      await crews.savePosition(leader, "role", role, position);
+      await expect(crews.takeGoods(anna, goods(own, crewStack.id, 1))).rejects.toMatchObject({
+        code: "CREW_FORBIDDEN",
+      });
+    });
+
+    it("is out of reach for a ship in a fight, but not on a journey", async () => {
+      const { leader } = await crewWith(0);
+      const ships = app.modules.resolve<PersonalShipService>("ships.personal");
+      const ship = (await ships.overview(leader)).ships[0]!;
+      const hold = (await storage.list(leader, [ship])).find(
+        (entry) => entry.ownerType === "ship",
+      )!;
+      await inventory.add(hold.id, { type: "player", id: leader }, ore, 5, "test:" + randomUUID());
+      const stack = await stackIn(leader, hold.id);
+      await app.modules.resolve<TravelService>("navigation.travel").overview(leader);
+      await sql`INSERT INTO ship_trips (id, idempotency_key, request_fingerprint, ship_id, player_id,
+          origin, destination, route, graph_revision, fuel_reserved, status, started_at, arrives_at)
+        VALUES (${randomUUID()}::uuid, ${"trip:" + randomUUID()}, 'test', ${ship.id}, ${leader},
+          '{}', '{}', '{}', 'test', 0, 'paused', now(), now() + interval '1 day')`;
+      await expect(crews.storeGoods(leader, goods(hold.id, stack.id, 1))).rejects.toMatchObject({
+        code: "SHIP_BUSY",
+      });
+      await sql`UPDATE ship_trips SET status = 'running' WHERE ship_id = ${ship.id}`;
+      await crews.storeGoods(leader, goods(hold.id, stack.id, 5));
+      expect(await stored(leader)).toBe(5);
+    });
+
+    it("grows for money from the treasury up to a limit", async () => {
+      const { startUnits, stepUnits, stepCostMinorUnits, maxUnits } = crewConfig.storage;
+      const { id, leader, members } = await crewWith(1);
+      const anna = members[0]!;
+      await expect(crews.extendStorage(anna, startUnits)).rejects.toMatchObject({
+        code: "CREW_FORBIDDEN",
+      });
+      await expect(crews.extendStorage(leader, startUnits)).rejects.toMatchObject({
+        code: "INSUFFICIENT_FUNDS",
+      });
+      expect((await crewOf(leader)).storage.capacityUnits).toBe(startUnits);
+      await grant(leader, anna, ["storage_capacity", "treasury_withdraw"], "100");
+      await crews.deposit(leader, randomUUID(), String(stepCostMinorUnits + 500));
+      await Promise.all([
+        crews.extendStorage(anna, startUnits),
+        crews.extendStorage(anna, startUnits),
+      ]);
+      // The extension leaves the personal limit untouched.
+      expect(await crewOf(anna)).toMatchObject({
+        treasuryMinorUnits: "500",
+        withdrawableMinorUnits: "100",
+        storage: {
+          capacityUnits: startUnits + stepUnits,
+          extension: { costMinorUnits: String(2 * stepCostMinorUnits) },
+        },
+      });
+      // Both bookings carry the same time of the test clock.
+      expect((await crewOf(leader)).transactions.map((entry) => entry.kind).sort()).toEqual([
+        "cash",
+        "storage",
+      ]);
+      await sql`UPDATE inventory_containers SET capacity_weight_grams = ${maxUnits * 1_000_000},
+        capacity_volume_cm3 = ${maxUnits * 1_000_000} WHERE owner_type = 'crew' AND owner_id = ${id}`;
+      await expect(crews.extendStorage(leader, maxUnits)).rejects.toMatchObject({
+        code: "STORAGE_LIMIT",
+      });
+    });
+
+    it("is sold when the crew is dissolved", async () => {
+      const { id, leader, members } = await crewWith(1);
+      const own = await withOre(leader, 10);
+      await crews.storeGoods(leader, goods(own, (await stackIn(leader, own)).id, 10));
+      const before = await balance(members[0]!);
+      await crews.dissolve(leader, (await crewOf(leader)).name);
+      const proceeds = salvagePrice(ore) * 10n;
+      expect((await balance(members[0]!)) - before).toBe(proceeds / 2n);
+      expect((await crews.overview(leader)).settlements).toMatchObject([
+        { goodsMinorUnits: proceeds.toString() },
+      ]);
+      const left = await sql`SELECT 1 FROM inventory_containers WHERE owner_id = ${id}`;
+      expect(left).toHaveLength(0);
+    });
+
+    it("never pays more than a station", () => {
+      for (const [itemId, price] of Object.entries(tradeConfig.stationPrices)) {
+        expect(Number(salvagePrice(itemId))).toBeLessThanOrEqual(
+          price * (1 - tradeConfig.stationPriceSpread),
+        );
+      }
+      for (const recipe of recipes) expect(salvagePrice(recipe.itemId)).toBeGreaterThan(0n);
+      expect(salvagePrice("unknown.item")).toBe(0n);
+    });
   });
 
   it("share out the treasury when they are dissolved", async () => {

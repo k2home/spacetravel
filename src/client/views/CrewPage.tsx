@@ -25,6 +25,8 @@ type Member = {
   lastActiveAt: string | null;
   contributedMinorUnits: string | null;
 };
+type Stack = { id: string; name: string; quantity: number };
+type OwnContainer = { id: string; name: string | null; stacks: Stack[] };
 type Crew = {
   id: string;
   name: string;
@@ -38,8 +40,23 @@ type Crew = {
   members: Member[];
   requests: Array<{ playerId: string; playerName: string; kind: "invitation" | "application" }>;
   appeals: Array<{ id: string; playerName: string; reason: string; appeal: string }>;
+  storage: {
+    capacityUnits: number;
+    usedUnits: number;
+    extension: { units: number; costMinorUnits: string } | null;
+    stacks: Stack[];
+    movements: Array<{
+      id: string;
+      playerName: string;
+      itemName: string;
+      quantity: number;
+      stored: boolean;
+      at: string;
+    }>;
+  };
   transactions: Array<{
     id: string;
+    kind: "cash" | "storage";
     playerName: string;
     amountMinorUnits: string;
     createdAt: string;
@@ -69,6 +86,7 @@ type Overview = {
     id: string;
     crewName: string;
     dissolvedAt: string;
+    goodsMinorUnits: string;
     payouts: Array<{ playerId: string; playerName: string; amountMinorUnits: string }>;
   }>;
   crew: Crew | null;
@@ -104,6 +122,9 @@ function useLabels() {
     deputy: t("Stellvertretung"),
     treasury_withdraw: t("Geld auszahlen"),
     treasury_view: t("Kassenbuch einsehen"),
+    storage_goods: t("Waren ein- und auslagern"),
+    storage_capacity: t("Lager erweitern"),
+    storage_log: t("Lagerbewegungen einsehen"),
     description: t("Beschreibung ändern"),
     announce: t("Mitteilungen veröffentlichen"),
     pin: t("Nachrichten anheften"),
@@ -124,6 +145,7 @@ function useLabels() {
     "leader.changed": t("Neue Leitung"),
     "position.saved": t("Rang oder Rolle geändert"),
     "position.deleted": t("Rang oder Rolle gelöscht"),
+    "storage.extended": t("Crew-Lager erweitert"),
     announcement: t("Mitteilung"),
   };
   return { rights, events };
@@ -352,8 +374,206 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
               <li key={entry.id}>
                 <span>
                   {new Date(entry.createdAt).toLocaleDateString(language)} · {entry.playerName}
+                  {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                 </span>
                 <span>{money(entry.amountMinorUnits)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </article>
+  );
+}
+
+/** Moves one stack, or part of it, between the crew storage and an own container. */
+function GoodsForm({
+  action,
+  sources,
+  targets,
+  run,
+}: {
+  action: "store" | "take";
+  sources: Array<{ containerId: string; label: string; stack: Stack }>;
+  targets: Array<{ id: string; label: string }>;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const [stackId, setStackId] = useState("");
+  const [targetId, setTargetId] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const pending = useRef<{ key: string; id: string } | null>(null);
+  // The chosen stack may be gone after a refresh.
+  const source = sources.find((entry) => entry.stack.id === stackId) ?? sources[0];
+  const target = targets.find((entry) => entry.id === targetId) ?? targets[0];
+  const amount = Number(quantity);
+  const valid = source && Number.isInteger(amount) && amount > 0 && amount <= source.stack.quantity;
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const containerId = action === "store" ? source?.containerId : target?.id;
+    if (!source || !containerId || !valid) return;
+    const input = { containerId, stackId: source.stack.id, quantity: amount };
+    const key = JSON.stringify(input);
+    if (pending.current?.key !== key) pending.current = { key, id: crypto.randomUUID() };
+    const success = action === "store" ? t("Ware eingelagert.") : t("Ware entnommen.");
+    if (await run(action, { id: pending.current.id, ...input }, success)) {
+      pending.current = null;
+      setQuantity("1");
+    }
+  }
+  if (!source) {
+    return action === "store" ? <p>{t("Du hast nichts zum Einlagern.")}</p> : null;
+  }
+  return (
+    <form className="crew-form" onSubmit={(event) => void submit(event)}>
+      <label>
+        {action === "store" ? t("Ware einlagern") : t("Ware entnehmen")}
+        <select value={source.stack.id} onChange={(event) => setStackId(event.target.value)}>
+          {sources.map((entry) => (
+            <option key={entry.stack.id} value={entry.stack.id}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {action === "take" ? (
+        <label>
+          {t("Ziel")}
+          <select value={target?.id} onChange={(event) => setTargetId(event.target.value)}>
+            {targets.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <label>
+        {t("Menge")}
+        <input
+          type="number"
+          min={1}
+          max={source.stack.quantity}
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+        />
+      </label>
+      <button type="button" onClick={() => setQuantity(String(source.stack.quantity))}>
+        {t("Alles")}
+      </button>
+      <button type="submit" disabled={!valid}>
+        {action === "store" ? t("Einlagern") : t("Entnehmen")}
+      </button>
+    </form>
+  );
+}
+
+/** Reads the own containers again whenever the crew data was refreshed. */
+function GoodsForms({ crew, run }: { crew: Crew; run: Run }) {
+  const t = useTranslation();
+  const own = useApiResource<{ containers: OwnContainer[] }>("/api/inventory");
+  const { reload } = own;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else void reload();
+  }, [crew, reload]);
+  if (!own.data) return null;
+  const label = (container: OwnContainer) => container.name ?? t("Persönliches Inventar");
+  const line = (stack: Stack) => `${stack.quantity} × ${t(stack.name)}`;
+  return (
+    <>
+      <GoodsForm
+        action="store"
+        run={run}
+        targets={[]}
+        sources={own.data.containers.flatMap((container) =>
+          container.stacks.map((stack) => ({
+            containerId: container.id,
+            label: `${line(stack)}, ${label(container)}`,
+            stack,
+          })),
+        )}
+      />
+      <GoodsForm
+        action="take"
+        run={run}
+        targets={own.data.containers.map((entry) => ({ id: entry.id, label: label(entry) }))}
+        sources={crew.storage.stacks.map((stack) => ({
+          containerId: "",
+          label: line(stack),
+          stack,
+        }))}
+      />
+      <small>
+        {t(
+          "Eingelagerte Waren gehören der Crew. Persönliche Gegenstände bleiben im eigenen Lager.",
+        )}
+      </small>
+    </>
+  );
+}
+
+function CrewStorage({ crew, data, run }: { crew: Crew; data: Overview; run: Run }) {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  const { storage } = crew;
+  const { extension } = storage;
+  return (
+    <article className="market-station">
+      <h2>{t("Crew-Lager")}</h2>
+      <p>
+        {t("Von überall erreichbar")}. {t("Belegt")}:{" "}
+        <strong>
+          {storage.usedUnits} / {storage.capacityUnits}
+        </strong>{" "}
+        {t("Frachteinheiten")}
+      </p>
+      {storage.stacks.length ? (
+        <ul>
+          {storage.stacks.map((stack) => (
+            <li key={stack.id}>
+              <span>{t(stack.name)}</span>
+              <span>{stack.quantity}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{t("Das Crew-Lager ist leer.")}</p>
+      )}
+      {crew.rights.includes("storage_goods") ? <GoodsForms crew={crew} run={run} /> : null}
+      {crew.rights.includes("storage_capacity") && extension ? (
+        <p>
+          <button
+            type="button"
+            disabled={BigInt(crew.treasuryMinorUnits) < BigInt(extension.costMinorUnits)}
+            onClick={() =>
+              void run(
+                "extend-storage",
+                { fromUnits: storage.capacityUnits },
+                t("Crew-Lager erweitert."),
+              )
+            }
+          >
+            {t("Erweitern auf")} {extension.units}
+          </button>{" "}
+          {formatMoney(extension.costMinorUnits, data.currency.fractionDigits, language)}{" "}
+          {data.currency.name} {t("aus der Crew-Kasse")}
+        </p>
+      ) : null}
+      {crew.rights.includes("storage_log") && storage.movements.length ? (
+        <details>
+          <summary>{t("Lagerbewegungen")}</summary>
+          <ul>
+            {storage.movements.map((entry) => (
+              <li key={entry.id}>
+                <span>
+                  {new Date(entry.at).toLocaleDateString(language)} · {entry.playerName}
+                </span>
+                <span>
+                  {entry.stored ? "+" : "−"}
+                  {entry.quantity} {t(entry.itemName)}
+                </span>
               </li>
             ))}
           </ul>
@@ -648,6 +868,7 @@ function CrewView({
         </article>
         <Chat crew selfId={selfId} mayPin={may("pin")} />
         <Treasury crew={crew} data={data} run={run} />
+        <CrewStorage crew={crew} data={data} run={run} />
         {card(
           t("Crew-Protokoll"),
           <>
@@ -839,7 +1060,7 @@ function CrewView({
                   <summary>{t("Crew auflösen")}</summary>
                   <p>
                     {t(
-                      "Die Auflösung wirkt sofort. Das Guthaben der Kasse geht nach den Anteilen der Ränge an die Mitglieder.",
+                      "Die Auflösung wirkt sofort. Das Crew-Lager wird unter Marktpreis verkauft. Der Erlös und das Guthaben der Kasse gehen nach den Anteilen der Ränge an die Mitglieder.",
                     )}
                   </p>
                   <TextAction
@@ -1009,6 +1230,13 @@ export function CrewPage() {
             {t("Aufgelöste Crew")}: {entry.crewName}
           </h2>
           <small>{new Date(entry.dissolvedAt).toLocaleDateString(language)}</small>
+          {entry.goodsMinorUnits !== "0" ? (
+            <p>
+              {t("Erlös aus dem Crew-Lager")}:{" "}
+              {formatMoney(entry.goodsMinorUnits, data.currency.fractionDigits, language)}{" "}
+              {data.currency.name}
+            </p>
+          ) : null}
           <ul>
             {entry.payouts.map((payout) => (
               <li key={payout.playerId}>

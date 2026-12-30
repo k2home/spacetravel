@@ -1405,6 +1405,19 @@ export function registerAccountRoutes(
     action("withdraw", booking, (playerId, input) =>
       crews.withdraw(playerId, input.id, input.amount),
     );
+    const goods = (value: Record<string, unknown>) => ({
+      id: idIn(value),
+      containerId: uuidField(value.containerId, "containerId"),
+      stackId: uuidField(value.stackId, "stackId"),
+      quantity: quantityField(value.quantity),
+    });
+    action("store", goods, (playerId, input) => crews.storeGoods(playerId, input));
+    action("take", goods, (playerId, input) => crews.takeGoods(playerId, input));
+    action(
+      "extend-storage",
+      (value) => quantityField(value.fromUnits),
+      (playerId, fromUnits) => crews.extendStorage(playerId, fromUnits),
+    );
     action(
       "dissolve",
       (value) => stringField(value.name, "name", 64),
