@@ -777,8 +777,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Die Ortsansicht passt sich automatisch an Hoch- und Querformat auf Smartphones und Tablets an.
 - **Beschlossen:** Bedienelemente für Touch-Geräte werden automatisch anhand von Bildschirm und Eingabemethode angepasst.
 - **Beschlossen:** Bei knappem Platz wird die Ortsansicht entsprechend verkleinert, wenn die Detailseitenleiste geöffnet ist.
-- [ ] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen.
-- [ ] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen.
+- [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
+- [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (getestete perspektivische Upgrade-Deck-Referenz).
 - **Beschlossen:** Der grundlegende Grafikstil ist detaillierte Science-Fiction mit realistisch gestalteten Raumschiffen und Umgebungen.
 - **Beschlossen:** Galaxie- und Sternensystemkarten verbinden eine räumlich nachvollziehbare, realistische Darstellung mit stilisierten Spielelementen.
 - **Beschlossen:** Schiffe und Stationen werden als detaillierte 2D-Grafiken aus der Draufsicht dargestellt; unterschiedliche automatische Detailstufen je nach Zoom sind nicht festgelegt.
