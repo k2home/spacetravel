@@ -2,6 +2,7 @@ import { createHashRouter, type RouteObject } from "react-router-dom";
 import { AppShell } from "./shell/AppShell.js";
 import { AccountPage } from "./views/AccountPage.js";
 import { CodexPage } from "./views/CodexPage.js";
+import { EventsPage } from "./views/EventsPage.js";
 import { DashboardPage } from "./views/DashboardPage.js";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.js";
 import { GalaxyPage } from "./views/GalaxyPage.js";
@@ -80,6 +81,7 @@ export const appRoutes: RouteObject[] = [
       { path: "tutorial", element: <TutorialPage /> },
       { path: "codex", element: <CodexPage /> },
       { path: "tasks", element: <TasksPage /> },
+      { path: "events", element: <EventsPage /> },
     ],
   },
   { path: "/login", element: <LoginPage /> },
