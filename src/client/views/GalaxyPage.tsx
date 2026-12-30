@@ -417,13 +417,13 @@ export function GalaxyPage() {
                   <i className="legend-dot blue" /> {t("Blauer Stern")}
                 </span>
                 <span>
-                  <i className="legend-dot giant" /> Riese
+                  <i className="legend-dot giant" /> {t("Riese")}
                 </span>
                 <span>
                   <i className="legend-dot neutron" /> {t("Neutronenstern")}
                 </span>
                 <span>
-                  <i className="legend-ring" /> Entdeckt
+                  <i className="legend-ring" /> {t("Entdeckt")}
                 </span>
               </div>
             </section>
@@ -466,7 +466,7 @@ export function GalaxyPage() {
                     <span>{t("Höhenlage")}</span>
                   </div>
                 </div>
-                <h3>Planeten</h3>
+                <h3>{t("Planeten")}</h3>
                 <ul className="system-list">
                   {selected.planets.map((planet) => (
                     <li key={planet.id}>
