@@ -5,7 +5,16 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
-type Notification = {
+type SocialNotification = {
+  id: number;
+  occurredAt: string;
+  read: boolean;
+  type: "friend.requested" | "friend.accepted" | "message.received";
+  playerId: string;
+  playerName: string;
+};
+type Notification = SocialNotification | WorldNotification;
+type WorldNotification = {
   id: number;
   systemId: string;
   systemName: string;
@@ -42,6 +51,18 @@ type NotificationFeedData = {
 
 function NotificationText({ notification }: { notification: Notification }) {
   const t = useTranslation();
+  if (!("sector" in notification)) {
+    const titles = {
+      "friend.requested": t("Freundschaftsanfrage"),
+      "friend.accepted": t("Freundschaft bestätigt"),
+      "message.received": t("Neue private Nachricht"),
+    };
+    return (
+      <strong>
+        {titles[notification.type]}: {notification.playerName}
+      </strong>
+    );
+  }
   const { x, y, z } = notification.sector;
   const place = `${t("Sektor ")}${x} / ${y} / ${z}`;
   if (notification.type === "trip.completed") {
@@ -201,7 +222,7 @@ export function NotificationFeed({
       {!compact ? (
         <p className="notification-scope">
           {t(
-            "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe sowie Entdeckungen in der Galaxie.",
+            "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe, Nachrichten und Freundschaftsanfragen sowie Entdeckungen in der Galaxie.",
           )}
         </p>
       ) : null}
@@ -253,17 +274,31 @@ export function NotificationFeed({
                 {!notification.read ? <span className="notification-new">{t("Neu")}</span> : null}
               </div>
               <NotificationText notification={notification} />
-              <Link
-                className="text-link"
-                to={`/galaxy?${new URLSearchParams({
-                  x: String(notification.sector.x),
-                  y: String(notification.sector.y),
-                  z: String(notification.sector.z),
-                  systemId: notification.systemId,
-                }).toString()}`}
-              >
-                {t("Auf Sternenkarte anzeigen")}
-              </Link>
+              {"sector" in notification ? (
+                <Link
+                  className="text-link"
+                  to={`/galaxy?${new URLSearchParams({
+                    x: String(notification.sector.x),
+                    y: String(notification.sector.y),
+                    z: String(notification.sector.z),
+                    systemId: notification.systemId,
+                  }).toString()}`}
+                >
+                  {t("Auf Sternenkarte anzeigen")}
+                </Link>
+              ) : (
+                <Link
+                  className="text-link"
+                  to={
+                    "/social" +
+                    (notification.type === "message.received"
+                      ? "?with=" + notification.playerId
+                      : "")
+                  }
+                >
+                  {t("Chat und Freunde")}
+                </Link>
+              )}
             </div>
           </article>
         ))}

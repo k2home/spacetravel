@@ -19,6 +19,7 @@ import { MarketPage } from "./views/MarketPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
 import { ShipsPage } from "./views/ShipsPage.js";
+import { SocialPage } from "./views/SocialPage.js";
 import { SystemPage } from "./views/SystemPage.js";
 import { TasksPage } from "./views/TasksPage.js";
 import { TutorialPage } from "./views/TutorialPage.js";
@@ -37,6 +38,7 @@ export const appRoutes: RouteObject[] = [
       { path: "inventory", element: <InventoryPage /> },
       { path: "market", element: <MarketPage /> },
       { path: "factions", element: <FactionsPage /> },
+      { path: "social", element: <SocialPage /> },
       { path: "logbook", element: <LogbookPage /> },
       { path: "missions", element: <MissionsPage /> },
       {
