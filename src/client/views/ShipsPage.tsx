@@ -109,8 +109,8 @@ export function ShipsPage() {
     path: string,
     method: "POST" | "PUT" | "DELETE" | "PATCH",
     body: Record<string, unknown>,
-  ) {
-    if (!csrfToken || saving) return;
+  ): Promise<boolean> {
+    if (!csrfToken || saving) return false;
     setSaving(true);
     setFeedback(null);
     setActionError(null);
@@ -119,10 +119,12 @@ export function ShipsPage() {
       setFeedback(t("Änderung wurde gespeichert."));
       setSelectedModuleId(null);
       await reload();
+      return true;
     } catch (cause) {
       setActionError(
         cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
       );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -131,8 +133,7 @@ export function ShipsPage() {
   async function createFleet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (fleetName.trim().length < 2) return;
-    await perform("/api/fleets", "POST", { name: fleetName });
-    setFleetName("");
+    if (await perform("/api/fleets", "POST", { name: fleetName })) setFleetName("");
   }
 
   const selectedModule = modules.find((module) => module.id === selectedModuleId) ?? null;
