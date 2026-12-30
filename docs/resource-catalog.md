@@ -14,5 +14,4 @@ referenzieren weiterhin die konkrete Gegenstandsdefinition. Die Filterung nach F
 Regionstag und Himmelskörpertyp liefert nur aktive Ressourcen.
 
 Das Extraktionsprofil ist in diesem Fundament ein validiertes JSON-Objekt. Konkrete
-Abbaumodule, Laufzeiten, Erschöpfung und Regeneration werden in den Folgepaketen des
-Ressourcenabbaus implementiert.
+Abbaumodule, Laufzeiten, Erschöpfung und Regeneration beschreibt [Rohstoffabbau](mining.md).

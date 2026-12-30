@@ -290,6 +290,60 @@ export class InventoryService {
     });
   }
 
+  /**
+   * Adds as many units as fit, inside the caller's transaction, and returns that number.
+   * `operationKey` must be unique per call; the caller guards against repetition.
+   */
+  async addFitting(
+    tx: TransactionSql,
+    input: {
+      readonly containerId: string;
+      readonly actor: InventoryActor;
+      readonly itemId: string;
+      readonly quantity: number;
+      readonly operationKey: string;
+      readonly eventType: string;
+      readonly metadata: Record<string, unknown>;
+    },
+  ): Promise<number> {
+    const { containerId, actor, itemId, operationKey } = input;
+    const container = await this.authorize(tx, containerId, actor, "deposit", true);
+    const [definition] = await tx<
+      DefinitionRow[]
+    >`SELECT item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3
+      FROM item_definitions WHERE item_id=${itemId} AND active=true`;
+    if (!definition) throw new AppError("Item definition not found", 404, "ITEM_NOT_FOUND");
+    const { weight, volume } = await this.usage(tx, containerId);
+    const fitting = (
+      capacity: string | number | bigint,
+      used: bigint,
+      unit: string | number | bigint,
+    ) => {
+      if (BigInt(unit) === 0n) return input.quantity;
+      const free = BigInt(capacity) - used;
+      return free <= 0n ? 0 : Math.min(input.quantity, Number(free / BigInt(unit)));
+    };
+    const quantity = Math.min(
+      fitting(container.capacity_weight_grams, weight, definition.unit_weight_grams),
+      fitting(container.capacity_volume_cm3, volume, definition.unit_volume_cm3),
+    );
+    if (quantity <= 0) return 0;
+    await this.claimOperation(tx, operationKey, input.eventType, actor, { containerId, quantity });
+    await this.addStacks(tx, containerId, definition, quantity, {});
+    await this.touch(tx, containerId);
+    await this.recordEvent(
+      tx,
+      operationKey,
+      input.eventType,
+      containerId,
+      actor,
+      itemId,
+      quantity,
+      input.metadata,
+    );
+    return quantity;
+  }
+
   async transfer(
     sourceId: string,
     targetId: string,
@@ -594,21 +648,30 @@ export class InventoryService {
     return container;
   }
 
+  private async usage(
+    tx: TransactionSql,
+    containerId: string,
+  ): Promise<{ weight: bigint; volume: bigint }> {
+    const [used] = await tx`SELECT
+      COALESCE(SUM(s.quantity::numeric * d.unit_weight_grams::numeric),0)::text AS weight,
+      COALESCE(SUM(s.quantity::numeric * d.unit_volume_cm3::numeric),0)::text AS volume
+      FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
+      WHERE s.container_id=${containerId}`;
+    return {
+      weight: BigInt(String(used?.weight ?? "0")),
+      volume: BigInt(String(used?.volume ?? "0")),
+    };
+  }
+
   private async assertCapacity(
     tx: TransactionSql,
     container: ContainerRow,
     definition: DefinitionRow,
     quantity: number,
   ): Promise<void> {
-    const [used] = await tx`SELECT
-      COALESCE(SUM(s.quantity::numeric * d.unit_weight_grams::numeric),0)::text AS weight,
-      COALESCE(SUM(s.quantity::numeric * d.unit_volume_cm3::numeric),0)::text AS volume
-      FROM inventory_stacks s JOIN item_definitions d ON d.item_id=s.item_id AND d.version=s.definition_version
-      WHERE s.container_id=${container.id}`;
-    const weight =
-      BigInt(String(used?.weight ?? "0")) + BigInt(definition.unit_weight_grams) * BigInt(quantity);
-    const volume =
-      BigInt(String(used?.volume ?? "0")) + BigInt(definition.unit_volume_cm3) * BigInt(quantity);
+    const used = await this.usage(tx, container.id);
+    const weight = used.weight + BigInt(definition.unit_weight_grams) * BigInt(quantity);
+    const volume = used.volume + BigInt(definition.unit_volume_cm3) * BigInt(quantity);
     if (
       weight > BigInt(container.capacity_weight_grams) ||
       volume > BigInt(container.capacity_volume_cm3)

@@ -445,6 +445,11 @@ export class TravelService {
           const player = await this.lockShip(tx, trip.actorId, trip.shipId);
           const previous = await find(tx, idempotencyKey, requestFingerprint);
           if (previous) return { trip: previous, replayed: true };
+          const [mining] = await tx`SELECT 1 FROM mining_operations
+            WHERE ship_id = ${trip.shipId} AND status = 'running'`;
+          if (mining) {
+            throw new AppError("Stop mining before starting a journey", 409, "SHIP_BUSY");
+          }
           const origin = await this.lockIdlePosition(tx, trip.actorId, trip.shipId);
           if (origin.systemId !== trip.startNodeId) {
             throw new AppError(

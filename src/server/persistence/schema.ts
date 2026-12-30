@@ -540,6 +540,44 @@ export const shipTrips = pgTable("ship_trips", {
   finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
 });
 
+export const resourceDeposits = pgTable(
+  "resource_deposits",
+  {
+    planetId: text("planet_id").notNull(),
+    resourceId: text("resource_id").notNull(),
+    available: doublePrecision("available").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.planetId, table.resourceId] })],
+);
+
+export const miningOperations = pgTable(
+  "mining_operations",
+  {
+    id: uuid("id").primaryKey(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    playerId: text("player_id").notNull(),
+    shipId: text("ship_id").notNull(),
+    planetId: text("planet_id").notNull(),
+    resourceId: text("resource_id").notNull(),
+    unitsPerHour: doublePrecision("units_per_hour").notNull(),
+    capacity: doublePrecision("capacity").notNull(),
+    regenerationPerHour: doublePrecision("regeneration_per_hour").notNull(),
+    minedUnits: bigint("mined_units", { mode: "bigint" }).notNull().default(0n),
+    status: text("status").notNull().default("running"),
+    finishReason: text("finish_reason"),
+    startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+    settledAt: timestamp("settled_at", { withTimezone: true, mode: "date" }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.planetId, table.resourceId],
+      foreignColumns: [resourceDeposits.planetId, resourceDeposits.resourceId],
+    }).onDelete("restrict"),
+  ],
+);
+
 export const schema = {
   playerStates,
   worldSectors,
@@ -576,4 +614,6 @@ export const schema = {
   marketTransactions,
   shipPositions,
   shipTrips,
+  resourceDeposits,
+  miningOperations,
 };

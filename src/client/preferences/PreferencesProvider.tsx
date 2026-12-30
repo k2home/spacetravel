@@ -193,6 +193,34 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  Bergbaulaser: "Mining laser",
+  Gassammler: "Gas collector",
+  "Abbau beendet.": "Mining stopped.",
+  "Der Frachtraum ist voll.": "The cargo hold is full.",
+  "Das Vorkommen ist erschöpft und regeneriert sich mit der Zeit.":
+    "The deposit is depleted and regenerates over time.",
+  "Das nötige Abbaumodul ist nicht mehr eingebaut.":
+    "The required mining module is no longer installed.",
+  "Vorkommen werden geladen …": "Loading deposits …",
+  Rohstoffabbau: "Mining",
+  "Abbau läuft": "Mining in progress",
+  "Letzter Abbau": "Last operation",
+  Einheiten: "units",
+  "Abbau beenden": "Stop mining",
+  "Während einer Reise ist kein Abbau möglich.": "Mining is not possible during a journey.",
+  "Vorkommen bei": "Deposits at",
+  "Hier gibt es keine abbaubaren Vorkommen.": "There are no mineable deposits here.",
+  "Anderes System suchen": "Find another system",
+  "pro Stunde": "per hour",
+  Abbauen: "Mine",
+  Einbauen: "Install",
+  Abbau: "Mining",
+  "Bergbaulaser und Gassammler gehören zur Grundausstattung und belegen denselben Modulplatz.":
+    "Mining laser and gas collector are basic equipment and share the same module slot.",
+  Eisenerz: "Iron ore",
+  Titanerz: "Titanium ore",
+  Wassereis: "Water ice",
+  Resonanzkristall: "Resonance crystal",
   "Reise planen": "Plan journey",
   Schiff: "Ship",
   Unterwegs: "In transit",
@@ -269,8 +297,8 @@ const englishOverrides: Record<string, string> = {
   Richtwert: "Reference cost",
   "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.":
     "Costs are indicative only and are not charged until the economy service is connected.",
-  "Moduländerungen sind bis zur Anbindung von Inventar und Wirtschaft deaktiviert.":
-    "Module changes are disabled until inventory and economy services are connected.",
+  "Bis zur Anbindung der Wirtschaft lässt sich nur kostenlose Grundausstattung einbauen.":
+    "Until the economy is connected, only free basic equipment can be installed.",
   Schiffe: "Ships",
   Flotten: "Fleets",
   Schiffsverwaltung: "Ship management",

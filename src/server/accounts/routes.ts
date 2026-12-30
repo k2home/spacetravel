@@ -11,6 +11,8 @@ import {
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService } from "../ships/service.js";
+import type { MiningService } from "../resources/mining.js";
+import { shipModules } from "../ships/service.js";
 import type { TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -147,6 +149,7 @@ export function registerAccountRoutes(
     ships?: PersonalShipService;
     stations?: StationService;
     travel?: TravelService;
+    mining?: MiningService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -693,6 +696,7 @@ export function registerAccountRoutes(
       async ({ response, principal }) => {
         const stored = await options.ships!.overview(principal!.subject);
         const activities = await options.travel?.activities(principal!.subject);
+        const mining = await options.mining?.overview(principal!.subject);
         const overview = {
           ...stored,
           ships: stored.ships.map((ship) => ({
@@ -713,6 +717,23 @@ export function registerAccountRoutes(
           ships: overview.ships.map((ship) => ({
             ...ship,
             cargoUsed: used.get(ship.id) ?? ship.cargoUsed,
+            ...(mining?.some(
+              (entry) => entry.shipId === ship.id && entry.operation?.status === "running",
+            )
+              ? {
+                  // The hold fills up while mining, so its level is the progress.
+                  activity: {
+                    label: "Rohstoffabbau",
+                    status: "in_progress",
+                    progress: Math.min(
+                      100,
+                      Math.round(
+                        ((used.get(ship.id) ?? 0) / Math.max(1, ship.cargoCapacity)) * 100,
+                      ),
+                    ),
+                  },
+                }
+              : {}),
           })),
         });
       },
@@ -840,6 +861,75 @@ export function registerAccountRoutes(
         );
         await travel.refuel(playerId, input.shipId);
         send(context.response, 200, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.mining && options.ships) {
+    const mining = options.mining;
+    const ships = options.ships;
+    const sendOverview = async (response: ServerResponse, status: number, playerId: string) =>
+      send(response, status, { ships: await mining.overview(playerId) });
+    router.add(
+      "GET",
+      "/api/mining",
+      ({ response, principal }) => sendOverview(response, 200, principal!.subject),
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/mining/start",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            planetId: stringField(value.planetId, "planetId", 40),
+            resourceId: stringField(value.resourceId, "resourceId", 64),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await mining.start({ playerId, ...input });
+        await sendOverview(context.response, 200, playerId);
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/mining/stop",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ shipId: stringField(value.shipId, "shipId", 64) })),
+        );
+        await mining.stop(playerId, input.shipId);
+        await sendOverview(context.response, 200, playerId);
+      },
+      [authenticated],
+    );
+    router.add(
+      "PUT",
+      "/api/ships/modules",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            moduleId: stringField(value.moduleId, "moduleId", 64),
+          })),
+        );
+        // Priced modules follow with the economy; basic equipment is free.
+        if (shipModules.some((module) => module.id === input.moduleId && module.cost > 0)) {
+          throw new AppError("This module cannot be obtained yet", 409, "MODULE_UNAVAILABLE");
+        }
+        // Credits the yield of the previous module before it is replaced.
+        await mining.settle(playerId);
+        const ship = await ships.installModule(playerId, input.shipId, input.moduleId);
+        send(context.response, 200, { ship });
       },
       [authenticated],
     );

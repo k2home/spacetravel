@@ -336,7 +336,7 @@ export function InventoryPage() {
                       {stacks.map((stack) => (
                         <li className="inventory-stack" key={stack.id}>
                           <div className="inventory-stack-heading">
-                            <strong>{stack.name}</strong>
+                            <strong>{t(stack.name)}</strong>
                             <span>× {stack.quantity.toLocaleString(language)}</span>
                           </div>
                           <p>

@@ -2259,3 +2259,38 @@ button:disabled {
   flex-wrap: wrap;
   gap: 8px;
 }
+.mining-panel ul {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.mining-panel li,
+.mining-operation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.mining-panel li > div {
+  display: grid;
+  gap: 3px;
+}
+.mining-panel button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+  font-size: 13px;
+}
+.mining-panel button:disabled {
+  opacity: 0.55;
+}

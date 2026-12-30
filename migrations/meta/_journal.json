@@ -71,6 +71,13 @@
       "when": 1798560009000,
       "tag": "0009_ship_travel",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798560010000,
+      "tag": "0010_resource_mining",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
 import { rateLimit, type HttpContext } from "./security.js";
 import { createPersistenceModule } from "./persistence/module.js";
+import { miningSweepMs, type MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
 import { createAccountModule } from "./accounts/module.js";
 
@@ -155,6 +156,12 @@ export function createApplication(config: ServerConfig): Application {
           ),
         );
         await modules.register(createAccountModule(config, router));
+        const mining = modules.resolve<MiningService>("resources.mining");
+        scheduler.schedule(
+          miningSweepMs,
+          { name: "resource-mining", run: () => mining.settle() },
+          jobs,
+        );
         const travel = modules.resolve<TravelService>("navigation.travel");
         scheduler.schedule(
           travelConfig.arrivalSweepMs,

@@ -66,8 +66,8 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
 - [ ] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
 - [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
-- [ ] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
-- [ ] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
+- [x] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
+- [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
 - [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen.
 - [ ] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
 - [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
@@ -536,12 +536,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Baupläne sind grundsätzlich handelbar; auch extrem seltene Baupläne sind möglich.
 - [ ] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
 - [ ] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
-- [ ] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
-- [ ] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
-- [ ] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
+- [x] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
+- [x] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
+- [x] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
 - [ ] Crafting-Module implementieren und feste Rezepte unterstützen.
 - [ ] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
-- [ ] Modulinstallation, -entfernung und -wechsel validieren.
+- [ ] Modulinstallation, -entfernung und -wechsel validieren. **Überarbeiten:** Der Einbau kostenloser Grundausstattung ist möglich; Kauf, Ausbau und Lagerung von Modulen fehlen.
 - [ ] Balancing-Regeln und Kosten für Upgrades definieren.
 - [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
 - [ ] 2D-Top-Down-Schiffsdarstellung implementieren.
@@ -563,7 +563,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
 - [ ] Spieler-, Schiffs-, Stations- und Lagerinventare unterstützen. **Überarbeiten:** Spieler- und Schiffsinventare vorhanden; Stations- und weitere Lager fehlen.
 - **Beschlossen:** Ressourcen sind stark regional verteilt; bestimmte Regionen sind für bestimmte Rohstoffe bekannt. Konkrete Vorkommen und Häufigkeiten werden durch die Galaxiegenerierung festgelegt.
-- [ ] Ressourcenarten und Abbauprodukte definieren.
+- [x] Ressourcenarten und Abbauprodukte definieren.
 - [x] Inventaroperationen serverseitig validieren.
 - [ ] Einlagern, Auslagern, Verschieben und Aufteilen von Stapeln implementieren.
 - [ ] Kapazitäts- und Überlaufregeln implementieren.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Rohstoffabbau:** Sechs Rohstoffe kommen regional verteilt auf Planeten vor. Schiffe mit Bergbaulaser oder Gassammler bauen sie automatisch in den Frachtraum ab, auch offline. Vorkommen erschöpfen und regenerieren sich. Alle Werte sind vorläufig, die beiden Module bis zur Anbindung der Wirtschaft kostenlos.
 - **2026-12-30 – Reisen zwischen Sternsystemen:** Schiffe haben einen gespeicherten Standort und reisen mit Vorschau, wählbarer Geschwindigkeit, Treibstoffabzug und Offline-Fortschritt. Sternkarte, Schiffsliste und Reiseprotokoll zeigen den Stand; Fracht wechselt nur noch zwischen Schiffen im selben System. Balancingwerte sind vorläufig. Abbruch, Zwischenziele, Gefahren, Ereignisse und Flottenreisen bleiben offen.
 - **2026-12-30 – Inventar spielbar angebunden:** Persönliches Inventar und Schiffslager sind über die API und die Inventaransicht nutzbar (Anzeigen, Filtern, Verschieben, Teilen). Vorläufige Kapazitäten stehen zentral in `src/server/inventory/storage.ts`. Gegenstandsquellen, weitere Lagerarten, Drag-and-drop und Standortprüfung bleiben offen.
 - **2026-12-30 – Stationsmärkte (Verkaufsangebote):** Stationsgebundene Shops, Waren-Escrow, atomare Käufe mit doppelter Geldbuchung, Inventarzustellung, Stornierung und Konkurrenzschutz ergänzt. Buy Offers, Gebühren, Marktoberflächen und dynamische Preisbildung bleiben offen.
