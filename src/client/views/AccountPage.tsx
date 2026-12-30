@@ -28,7 +28,7 @@ export function AccountPage() {
       setSessions(result.sessions);
       setError("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Sitzungen konnten nicht geladen werden.");
+      setError(cause instanceof Error ? cause.message : t("Sitzungen konnten nicht geladen werden."));
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export function AccountPage() {
       await loadSessions();
       await refreshAccount();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Sitzung konnte nicht widerrufen werden.");
+      setError(cause instanceof Error ? cause.message : t("Sitzung konnte nicht widerrufen werden."));
     } finally {
       setBusy(false);
     }
@@ -74,7 +74,7 @@ export function AccountPage() {
       setMessage(t("Einladung wurde zur Zustellung übergeben."));
       setInviteEmail("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Einladung konnte nicht erstellt werden.");
+      setError(cause instanceof Error ? cause.message : t("Einladung konnte nicht erstellt werden."));
     } finally {
       setBusy(false);
     }
@@ -85,7 +85,7 @@ export function AccountPage() {
     try {
       await signOut();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Abmeldung fehlgeschlagen.");
+      setError(cause instanceof Error ? cause.message : t("Abmeldung fehlgeschlagen."));
     } finally {
       setBusy(false);
     }
