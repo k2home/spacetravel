@@ -72,8 +72,6 @@ jobs:
         run: bash scripts/test-ubuntu-install.sh
       - name: Apply database migrations
         run: npm run db:migrate
-      - name: Inspect final ship test formatting
-        run: npx prettier tests/ships.test.ts
       - name: Run quality checks
         run: npm run check
       - name: Run persistence diagnostics
