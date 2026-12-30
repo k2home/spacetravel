@@ -54,6 +54,39 @@ describe("client localization", () => {
     expect(missing).toEqual([]);
   });
 
+  it("translates procedural world and ship labels into English", () => {
+    const labels = [
+      "red-dwarf",
+      "yellow",
+      "blue",
+      "giant",
+      "neutron",
+      "rocky",
+      "gas-giant",
+      "ice",
+      "ocean",
+      "orbital-site",
+      "settlement",
+      "anomaly",
+      "wreck",
+      "Fels",
+      "Staub",
+      "Krater",
+      "Eis",
+      "Schnee",
+      "Wasser",
+      "Sand",
+      "Vegetation",
+      "Wolken",
+      "Aufklärer",
+      "Kurier",
+      "Fregatte",
+    ];
+    for (const label of labels) {
+      expect(hasTranslation("en", label), label).toBe(true);
+    }
+  });
+
   it("keeps German source text unchanged in the German locale", () => {
     expect(translateMessage("de", "Planetenoberfläche")).toBe("Planetenoberfläche");
     expect(translateMessage("de", "Ereignisübersicht")).toBe("Ereignisübersicht");
