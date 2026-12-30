@@ -178,7 +178,6 @@ const englishOverrides: Record<string, string> = {
   "Anmelden, um zu entdecken": "Sign in to discover",
   "Erstentdeckung": "First discovery",
   "von ": "by ",
-  "Sitzung nicht verfügbar": "Session unavailable",
   "Verbindung": "Connection",
   "Nicht angemeldet": "Signed out",
   "Angemeldet": "Signed in",
@@ -216,8 +215,6 @@ const englishOverrides: Record<string, string> = {
   "Orbit ": "Orbit ",
   "Höhenlage": "Vertical coordinate",
   "Entdeckt am ": "Discovered on ",
-  "Noch keine öffentliche Entdeckung registriert.": "No public discovery has been recorded yet.",
-  "Entdeckung wird bestätigt …": "Confirming discovery …",
   "Bitte erneut anmelden, um eine Entdeckung zu registrieren.": "Sign in again to register a discovery.",
 
 };
