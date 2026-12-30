@@ -1,22 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { guideTopics } from "../content/guide.js";
+import { filterGuideTopics, guideTopics } from "../content/guide.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 export function CodexPage() {
   const t = useTranslation();
   const { language } = usePreferences();
   const [query, setQuery] = useState("");
-  const filteredTopics = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase(language === "de" ? "de-DE" : "en-US");
-    if (!normalized) return guideTopics;
-    return guideTopics.filter((topic) =>
-      [topic.title, topic.summary, ...topic.details]
-        .map((value) => t(value))
-        .join(" ")
-        .toLocaleLowerCase(language === "de" ? "de-DE" : "en-US")
-        .includes(normalized),
-    );
-  }, [language, query, t]);
+  const filteredTopics = useMemo(
+    () => filterGuideTopics(query, t, language === "de" ? "de-DE" : "en-US"),
+    [language, query, t],
+  );
   return (
     <section className="codex-page">
       <header className="codex-heading">
