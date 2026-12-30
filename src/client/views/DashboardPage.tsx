@@ -32,11 +32,18 @@ const shortcuts = [
 export function DashboardPage() {
   const t = useTranslation();
   const [tutorialDismissed, setTutorialDismissed] = useState(() => {
-    try { return window.localStorage.getItem("spacetravel.tutorial.dismissed.v1") === "true"; }
-    catch { return false; }
+    try {
+      return window.localStorage.getItem("spacetravel.tutorial.dismissed.v1") === "true";
+    } catch {
+      return false;
+    }
   });
   function dismissTutorial() {
-    try { window.localStorage.setItem("spacetravel.tutorial.dismissed.v1", "true"); } catch { /* Dismissal is local and optional. */ }
+    try {
+      window.localStorage.setItem("spacetravel.tutorial.dismissed.v1", "true");
+    } catch {
+      /* Dismissal is local and optional. */
+    }
     setTutorialDismissed(true);
   }
   return (
@@ -62,12 +69,24 @@ export function DashboardPage() {
       <section className="tutorial-prompt" aria-labelledby="tutorial-prompt-title">
         <div>
           <div className="eyebrow">{t("ERSTE SCHRITTE")}</div>
-          <h2 id="tutorial-prompt-title">{t(tutorialDismissed ? "Einführung erneut öffnen" : "Deine Einführung")}</h2>
-          <p>{t("Lerne die wichtigsten Spielbereiche kennen. Die Einführung ist freiwillig und jederzeit überspringbar.")}</p>
+          <h2 id="tutorial-prompt-title">
+            {t(tutorialDismissed ? "Einführung erneut öffnen" : "Deine Einführung")}
+          </h2>
+          <p>
+            {t(
+              "Lerne die wichtigsten Spielbereiche kennen. Die Einführung ist freiwillig und jederzeit überspringbar.",
+            )}
+          </p>
         </div>
         <div className="tutorial-prompt-actions">
-          <Link className="primary-link" to="/tutorial">{t(tutorialDismissed ? "Einführung öffnen" : "Einführung starten")}</Link>
-          {!tutorialDismissed && <button type="button" className="secondary-button" onClick={dismissTutorial}>{t("Überspringen")}</button>}
+          <Link className="primary-link" to="/tutorial">
+            {t(tutorialDismissed ? "Einführung öffnen" : "Einführung starten")}
+          </Link>
+          {!tutorialDismissed && (
+            <button type="button" className="secondary-button" onClick={dismissTutorial}>
+              {t("Überspringen")}
+            </button>
+          )}
         </div>
       </section>
       <section className="dashboard-resources" aria-label={t("Weitere Hilfen")}>
