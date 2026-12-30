@@ -15,6 +15,7 @@ import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
+import type { MissionService } from "../missions/service.js";
 import type { TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -155,6 +156,7 @@ export function registerAccountRoutes(
     trade?: TradeService;
     shipyard?: ShipyardService;
     crafting?: CraftingService;
+    missions?: MissionService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1100,6 +1102,51 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
+  }
+
+  if (options.missions) {
+    const missions = options.missions;
+    router.add(
+      "GET",
+      "/api/missions",
+      async ({ response, principal }) => {
+        send(response, 200, await missions.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/missions/accept",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            offerKey: stringField(value.offerKey, "offerKey", 200),
+            shipId: stringField(value.shipId, "shipId", 64),
+          })),
+        );
+        await missions.accept(playerId, input.offerKey, input.shipId);
+        send(context.response, 200, await missions.overview(playerId));
+      },
+      [authenticated],
+    );
+    for (const action of ["complete", "cancel"] as const) {
+      router.add(
+        "POST",
+        "/api/missions/" + action,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          const missionId = await readBody(
+            context,
+            objectSchema((value) => uuidField(value.missionId, "missionId")),
+          );
+          await missions[action](playerId, missionId);
+          send(context.response, 200, await missions.overview(playerId));
+        },
+        [authenticated],
+      );
+    }
   }
 
   if (options.shipyard) {

@@ -19,6 +19,7 @@ import type { MoneyService } from "../economy/service.js";
 import type { MarketService } from "../market/service.js";
 import { TradeService } from "../market/trade.js";
 import { CraftingService } from "../crafting/service.js";
+import { MissionService } from "../missions/service.js";
 import { ShipyardService } from "../ships/shipyard.js";
 import type { StationService } from "../stations/service.js";
 
@@ -74,6 +75,17 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       context.provide("ships.shipyard", shipyard);
       const crafting = new CraftingService(sql, ships, storage, inventory, trade);
       context.provide("crafting.service", crafting);
+      const missions = new MissionService(
+        sql,
+        galaxy,
+        ships,
+        travel,
+        storage,
+        inventory,
+        trade,
+        context.resolve<MoneyService>("money.service"),
+      );
+      context.provide("missions.service", missions);
       registerAccountRoutes(router, service, {
         secureCookies: config.secureCookies ?? config.nodeEnv === "production",
         galaxy,
@@ -84,6 +96,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         trade,
         shipyard,
         crafting,
+        missions,
         inventory,
         storage,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),

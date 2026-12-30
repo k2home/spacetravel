@@ -57,7 +57,7 @@ export const guideTopics: GuideTopic[] = [
     details: [
       "Missionen besitzen Anforderungen, Ziele, Status und Belohnungen.",
       "Fraktionsbeziehungen können Zugänge, Angebote und Ereignisse beeinflussen.",
-      "Die Missions- und Fraktionsansichten werden angebunden, sobald die entsprechenden Serververträge verfügbar sind.",
+      "Aufträge nimmst du an einer Station an, an der eines deiner Schiffe liegt. Die Belohnung erhältst du am Ziel.",
     ],
     route: "/missions",
   },

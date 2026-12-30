@@ -686,13 +686,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Dynamische Fraktionsentwicklung auch während Offline-Zeiträumen unterstützen.
 - [ ] Fraktionskriege und territoriale Eroberungen als mögliche Weltzustände unterstützen.
 - [ ] Fraktionsabhängige Missionen und Services unterstützen.
-- [ ] Missionsangebote kombinieren feste NPC-Auftraggeber, ein galaktisches Auftragsnetzwerk und dynamische Ereignis-/Spieleraktionsmissionen.
-- [ ] Prozedural generierte Transport-, Erkundungs-, Sammel- und Liefermissionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
+- [ ] Missionsangebote kombinieren feste NPC-Auftraggeber, ein galaktisches Auftragsnetzwerk und dynamische Ereignis-/Spieleraktionsmissionen. **Überarbeiten:** Feste NPC-Auftraggeber sind umgesetzt; Auftragsnetzwerk und dynamische Missionen fehlen.
+- [x] Prozedural generierte Transport-, Erkundungs-, Sammel- und Liefermissionen mit nachvollziehbaren Voraussetzungen und Zielen erstellen.
 - [ ] Gefährliche Missionen mit Piraten, Eskorten und automatischen PvE-Kämpfen unterstützen.
 - [ ] Fraktionsmissionen mit Auswirkungen auf Ruf und Beziehungen unterstützen.
 - [ ] Dynamische, gemeinsam von Spielern beeinflussbare Welt- und Systemereignisse als Missions-/Aufgabenanlässe unterstützen.
-- [ ] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
-- [ ] Missionsbelohnungen transaktionssicher vergeben.
+- [x] Missionszustände, Annahme, Fortschritt, Abschluss und Abbruch serverseitig verwalten.
+- [x] Missionsbelohnungen transaktionssicher vergeben.
 - [ ] NPC-Verhalten mit klaren Zustandsmaschinen oder vergleichbaren testbaren Modellen implementieren.
 - **Beschlossen:** Gemeinschaftliche Ereignisse und größere Herausforderungen sind freiwillig; Spieler können sich zur gemeinsamen Bewältigung zusammenschließen, eine Teilnahme oder Crew-Mitgliedschaft ist keine Voraussetzung.
 - **Beschlossen:** Galaktische und regionale Ereignisse werden in einer zentralen Ereignisübersicht dargestellt und zusätzlich an den betroffenen Orten auf der Sternenkarte markiert.
@@ -703,7 +703,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
 - [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
-- [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen.
+- [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen. **Überarbeiten:** Missionen sind abgedeckt; NPC-Szenarien fehlen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8, 12, 13 und 15.
 
@@ -881,7 +881,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Neue wichtige Logbucheinträge werden automatisch ergänzt; bestehende Einträge bleiben unverändert nachvollziehbar.
 ### 16.8 Missionen, Fraktionen und persönliches Logbuch
 
-- [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen.
+- [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen. **Überarbeiten:** Die Missionsansicht ist umgesetzt; Fraktionen und Logbuch fehlen.
 ### 16.9 Crews, Kommunikation und soziale Funktionen
 
 - [ ] Crew-, Chat- und Nachrichtenoberflächen erstellen.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Missionen von NPC-Stationen:** Stationen vergeben wechselnde Liefer-, Transport- und Erkundungsaufträge. Annahme, Fortschritt, Abschluss und Abbruch prüft der Server, Belohnungen werden genau einmal ausgezahlt. Alle Werte sind vorläufig. Ruf, Fraktions- und Kampfmissionen bleiben offen. Außerdem behoben: Gleichzeitige erste Marktaufrufe auf einem neuen Server und Lagerzugriffe während eines Schiffsverkaufs konnten mit einem Fehler enden.
 - **2026-12-30 – Herstellung mit festen Rezepten:** Spieler stellen Bauteile und Module aus Rohstoffen her, an Stationen mit Werkstatt oder langsamer mit einer Bordwerkstatt. Aufträge laufen in Echtzeit und auch offline weiter. Rezepte und Zeiten sind vorläufig; Qualitätsstufen, Baupläne und Forschung bleiben offen.
 - **2026-12-30 – Kaufgesuche und Schiffsverkauf:** Spieler stellen Kaufgesuche mit reserviertem Geld ein, andere liefern gegen sofortige Zahlung, und die Ware wartet an der Station. Schiffe lassen sich mit ihren Modulen an Handelsstationen verkaufen; das letzte Schiff bleibt erhalten. Der Wiederverkaufswert ist vorläufig.
 - **2026-12-30 – Kurs ändern und Benachrichtigungen:** Fliegende Schiffe können umkehren, ein neues Ziel oder eine andere Geschwindigkeit wählen; berechnet wird nur die zurückgelegte Strecke. Ankünfte und automatisch beendeter Abbau erscheinen auch nach Abwesenheit im persönlichen Benachrichtigungszentrum. Zwischenziele, Anhalten und Reiseereignisse bleiben offen.

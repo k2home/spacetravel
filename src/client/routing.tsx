@@ -9,6 +9,7 @@ import { GalaxyPage } from "./views/GalaxyPage.js";
 import { InviteAcceptPage } from "./views/InviteAcceptPage.js";
 import { InventoryPage } from "./views/InventoryPage.js";
 import { LoginPage } from "./views/LoginPage.js";
+import { MissionsPage } from "./views/MissionsPage.js";
 import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
@@ -33,15 +34,7 @@ export const appRoutes: RouteObject[] = [
       },
       { path: "inventory", element: <InventoryPage /> },
       { path: "market", element: <MarketPage /> },
-      {
-        path: "missions",
-        element: (
-          <SectionPage
-            title="Missionen und Ereignisse"
-            description="Aufträge, Fraktionen und wichtige Ereignisse."
-          />
-        ),
-      },
+      { path: "missions", element: <MissionsPage /> },
       {
         path: "crew",
         element: (
