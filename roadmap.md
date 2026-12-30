@@ -756,10 +756,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Es gibt keine gesonderten Einstellungen zur Reduzierung oder individuellen Anpassung von Animationen und visuellen Effekten.
 - **Beschlossen:** Wichtige Audioinformationen müssen nicht zusätzlich visuell dargestellt oder durch visuelle Hinweise ersetzbar sein.
 - **Beschlossen:** Es gibt keine zusätzlichen Einstellungen für größere Bedienelemente, größere Abstände oder eine umfassend anpassbare Bedienoberfläche.
-### 16.3 Galaxie, Sternkarte, Sternensysteme und lokale Orte
+### 16.2 Galaxie, Sternkarte, Sternensysteme und lokale Orte
 
 - [x] Interaktive Sternkarte für Navigation und Erkundung erstellen; aktive bzw. relevante Ereignisse an ihren betroffenen Orten markieren.
-### 16.2 Dashboard, Benachrichtigungen und Ereignisübersicht
+### 16.3 Dashboard, Benachrichtigungen und Ereignisübersicht
 
 - [ ] Zentrale Übersicht für galaktische und regionale Ereignisse implementieren.
 - [x] Systemansicht und lokale Landezonenansicht implementieren.
