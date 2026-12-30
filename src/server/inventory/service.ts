@@ -311,7 +311,6 @@ export class InventoryService {
         if (!row) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
         locked.push(row);
       }
-      const source = locked.find((row) => row.id === sourceId)!;
       const target = locked.find((row) => row.id === targetId)!;
       await this.authorize(tx, sourceId, actor, "withdraw", true);
       await this.authorize(tx, targetId, actor, "deposit", true);
