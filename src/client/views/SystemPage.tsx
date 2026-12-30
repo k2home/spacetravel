@@ -12,7 +12,11 @@ type SystemDetails = {
   localY: number;
   localZ: number;
   star: { type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron"; luminosity: number };
-  planets: Array<{ id: string; type: "rocky" | "gas-giant" | "ice" | "ocean"; orbitalIndex: number }>;
+  planets: Array<{
+    id: string;
+    type: "rocky" | "gas-giant" | "ice" | "ocean";
+    orbitalIndex: number;
+  }>;
   locations: Array<{ id: string; type: string }>;
 };
 
@@ -113,7 +117,10 @@ export function SystemPage() {
           </nav>
           {tab === "overview" ? (
             <>
-              <section className="system-visual-section" aria-label={t("Grafische Systemübersicht")}>
+              <section
+                className="system-visual-section"
+                aria-label={t("Grafische Systemübersicht")}
+              >
                 <div className="eyebrow">{t("ORBITALE SYSTEMANSICHT")}</div>
                 <SystemOrbitMap
                   starType={system.star.type}
@@ -122,32 +129,36 @@ export function SystemPage() {
                   starLabel={t("Zentralstern")}
                   orbitLabel={t("Orbit")}
                 />
-                <p>{t("Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.")}</p>
+                <p>
+                  {t(
+                    "Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.",
+                  )}
+                </p>
               </section>
               <div className="system-overview-grid">
-              <article className="system-info-card">
-                <div className="eyebrow">{t("ZENTRALSTERN")}</div>
-                <h2>{t(system.star.type)}</h2>
-                <p>
-                  {t("Leuchtkraft ")}
-                  {system.star.luminosity.toFixed(2)}
-                </p>
-              </article>
-              <article className="system-info-card">
-                <div className="eyebrow">{t("SYSTEMDATEN")}</div>
-                <p>
-                  {t("System-ID")}: <span className="system-id">{system.id}</span>
-                </p>
-                <p>
-                  {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
-                </p>
-                <p>
-                  {system.planets.length} {t("Planeten")}
-                </p>
-                <p>
-                  {system.locations.length} {t("Orte")}
-                </p>
-              </article>
+                <article className="system-info-card">
+                  <div className="eyebrow">{t("ZENTRALSTERN")}</div>
+                  <h2>{t(system.star.type)}</h2>
+                  <p>
+                    {t("Leuchtkraft ")}
+                    {system.star.luminosity.toFixed(2)}
+                  </p>
+                </article>
+                <article className="system-info-card">
+                  <div className="eyebrow">{t("SYSTEMDATEN")}</div>
+                  <p>
+                    {t("System-ID")}: <span className="system-id">{system.id}</span>
+                  </p>
+                  <p>
+                    {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
+                  </p>
+                  <p>
+                    {system.planets.length} {t("Planeten")}
+                  </p>
+                  <p>
+                    {system.locations.length} {t("Orte")}
+                  </p>
+                </article>
               </div>
             </>
           ) : null}
