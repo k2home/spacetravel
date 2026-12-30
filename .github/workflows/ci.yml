@@ -57,10 +57,6 @@ jobs:
           POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose build app
       - name: Apply database migrations
         run: npm run db:migrate
-      - name: Preview Prettier corrections
-        run: |
-          npx prettier --write "src/**/*.{ts,tsx,css}" "tests/**/*.{ts,tsx}" "eslint.config.js" "vite.config.ts" "vitest.config.ts" "package.json" "tsconfig*.json" "docs/architecture/**/*.md" "docs/client-architecture.md" "index.html" ".github/workflows/*.yml"
-          git diff --no-color -- src/client/views/AccountPage.tsx src/server/accounts/routes.ts src/server/accounts/service.ts src/server/app.ts src/server/config.ts
       - name: Run quality checks
         run: npm run check
       - name: Run persistence diagnostics
