@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_DIR="${SPACETRAVEL_DIR:-${RUNNER_TEMP:-/tmp}/spacetravel-install-test}"
+INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel-ci-test}"
 export SPACETRAVEL_DIR="$INSTALL_DIR"
 
 cleanup() {
@@ -26,6 +26,7 @@ command -v systemctl >/dev/null || {
 
 bash "$SCRIPT_DIR/install.sh"
 systemctl is-active --quiet spacetravel-update-agent.service
+cd "$INSTALL_DIR"
 curl --fail --silent http://127.0.0.1:3000/health >/dev/null
 curl --fail --silent --output /tmp/spacetravel-install-setup.html http://127.0.0.1:3000/setup
 grep -q "SpaceTravel" /tmp/spacetravel-install-setup.html
