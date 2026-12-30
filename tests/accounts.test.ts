@@ -317,6 +317,30 @@ integration("Phase 4 account and session flows", () => {
     );
     expect(unknownSystemDetail.status).toBe(404);
 
+    const targetPlanet = targetSystem.planets[0]!;
+    const surfaceResponse = await fetch(
+      baseUrl +
+        "/api/world/planets/surface?x=" +
+        coordinates.x +
+        "&y=" +
+        coordinates.y +
+        "&z=" +
+        coordinates.z +
+        "&systemId=" +
+        targetSystem.id +
+        "&planetId=" +
+        targetPlanet.id,
+    );
+    expect(surfaceResponse.status).toBe(200);
+    const surfacePayload = (await surfaceResponse.json()) as {
+      surface: { planetId: string; width: number; height: number; terrain: unknown[] };
+    };
+    expect(surfacePayload.surface.planetId).toBe(targetPlanet.id);
+    expect(surfacePayload.surface.terrain).toHaveLength(
+      surfacePayload.surface.width * surfacePayload.surface.height,
+    );
+    expect(surfacePayload.surface).not.toHaveProperty("seed");
+
     const csrfDenied = await fetch(baseUrl + "/api/account/profile", {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie: playerCookie },
