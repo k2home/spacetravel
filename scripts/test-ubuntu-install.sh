@@ -4,6 +4,7 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel-ci-test}"
 export SPACETRAVEL_DIR="$INSTALL_DIR"
+export SPACETRAVEL_BRANCH="phase-6/client-foundation"
 
 cleanup() {
   systemctl disable --now spacetravel-update-agent.service >/dev/null 2>&1 || true
