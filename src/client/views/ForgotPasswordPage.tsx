@@ -19,7 +19,7 @@ export function ForgotPasswordPage() {
       });
       setSent(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Anfrage fehlgeschlagen.");
+      setError(cause instanceof Error ? cause.message : t("Anfrage fehlgeschlagen."));
     } finally {
       setBusy(false);
     }
