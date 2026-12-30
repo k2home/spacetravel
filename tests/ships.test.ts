@@ -53,8 +53,9 @@ describe("personal ship service", () => {
         if ((stored?.version ?? 0) !== expectedVersion) {
           throw new AppError("Player state version is stale", 409, "PERSISTENCE_CONFLICT");
         }
-        stored = { state, version: expectedVersion + 1 };
-        return stored;
+        const saved = { state, version: expectedVersion + 1 };
+        stored = saved;
+        return saved;
       },
     };
     const service = new PersonalShipService(states);
