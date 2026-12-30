@@ -854,7 +854,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Spieler können empfohlene Aufgaben überspringen oder ignorieren; daraus entstehen keine Nachteile und es werden keine Spielinhalte gesperrt.
 - **Aus bisherigen Antwortmustern abgeleitet:** Die Aufgabenliste passt ihre Empfehlungen an den aktuellen Spielfortschritt und bereits erledigte Aufgaben an.
 - [x] Persönliche Aufgabenliste mit empfohlenen nächsten Schritten implementieren; Tutorial-Abschluss darf keine Spielfortschrittsvoraussetzung sein.
-- [ ] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen.
+- [x] Optimistische UI-Updates nur mit sicherem Rollback/Abgleich einsetzen (bis dahin ausschließlich serverbestätigte Zustandsänderungen).
 - [x] Clientzustand nach Wiederverbindung aus autoritativen Serverdaten rekonstruieren.
 - [x] Grundlegende Accessibility, Tastaturbedienung und responsive Layouts berücksichtigen; einstellbare Schriftgröße integrieren.
 - [x] Deutsch und Englisch vollständig unterstützen.
