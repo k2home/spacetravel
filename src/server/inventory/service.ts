@@ -115,14 +115,16 @@ export class InventoryService {
     safeInteger(input.unitWeightGrams, "Unit weight");
     safeInteger(input.unitVolumeCm3, "Unit volume");
     await this.sql.begin(async (tx) => {
+      const serialized = JSON.stringify(input.attributes ?? {});
+      if (serialized === undefined || !input.attributes || Array.isArray(input.attributes) || typeof input.attributes !== "object" && input.attributes !== undefined) {
+        throw new AppError("Item attributes must be a JSON object", 400, "VALIDATION_FAILED");
+      }
+      const existing = await tx`SELECT 1 FROM item_definitions WHERE item_id=${id} AND version=${input.version}`;
+      if (existing.length) throw new AppError("Item definition versions are immutable", 409, "ITEM_VERSION_EXISTS");
       await tx`UPDATE item_definitions SET active = false WHERE item_id = ${id} AND active = true`;
       await tx`INSERT INTO item_definitions(item_id, version, display_name, category, stack_limit, unit_weight_grams, unit_volume_cm3, attributes, active)
         VALUES(${id}, ${input.version}, ${name}, ${input.category}, ${input.stackLimit},
-          ${String(input.unitWeightGrams)}, ${String(input.unitVolumeCm3)}, ${JSON.stringify(input.attributes ?? {})}::jsonb, true)
-        ON CONFLICT(item_id, version) DO UPDATE SET display_name = EXCLUDED.display_name,
-          category = EXCLUDED.category, stack_limit = EXCLUDED.stack_limit,
-          unit_weight_grams = EXCLUDED.unit_weight_grams, unit_volume_cm3 = EXCLUDED.unit_volume_cm3,
-          attributes = EXCLUDED.attributes, active = true`;
+          ${String(input.unitWeightGrams)}, ${String(input.unitVolumeCm3)}, ${serialized}::jsonb, true)`;
     });
   }
 
@@ -260,9 +262,11 @@ export class InventoryService {
       : await tx<ContainerRow[]>`SELECT * FROM inventory_containers WHERE id=${id}`;
     if (!container) throw new AppError("Inventory not found", 404, "INVENTORY_NOT_FOUND");
     if (container.owner_type === actor.type && container.owner_id === actor.id) return container;
-    const column = action === "view" ? "can_view" : action === "deposit" ? "can_deposit" : "can_withdraw";
-    const rows = await tx`SELECT 1 FROM inventory_access WHERE container_id=${id}
-      AND principal_type=${actor.type} AND principal_id=${actor.id} AND ${tx.unsafe(column)}=true`;
+    const rows = action === "view"
+      ? await tx`SELECT 1 FROM inventory_access WHERE container_id=${id} AND principal_type=${actor.type} AND principal_id=${actor.id} AND can_view=true`
+      : action === "deposit"
+        ? await tx`SELECT 1 FROM inventory_access WHERE container_id=${id} AND principal_type=${actor.type} AND principal_id=${actor.id} AND can_deposit=true`
+        : await tx`SELECT 1 FROM inventory_access WHERE container_id=${id} AND principal_type=${actor.type} AND principal_id=${actor.id} AND can_withdraw=true`;
     if (rows.length === 0) throw new AppError("Inventory access denied", 403, "FORBIDDEN");
     return container;
   }
@@ -282,6 +286,18 @@ export class InventoryService {
 
   private async addStacks(tx: Sql, containerId: string, definition: DefinitionRow, quantity: number, attributes: Record<string, unknown>): Promise<void> {
     let remaining = quantity;
+    const matches = await tx`SELECT id, quantity FROM inventory_stacks
+      WHERE container_id=${containerId} AND item_id=${definition.item_id}
+        AND definition_version=${definition.version} AND attributes=${JSON.stringify(attributes)}::jsonb
+      ORDER BY created_at, id FOR UPDATE`;
+    for (const match of matches) {
+      if (remaining === 0) break;
+      const available = definition.stack_limit - Number(match.quantity);
+      if (available <= 0) continue;
+      const amount = Math.min(remaining, available);
+      await tx`UPDATE inventory_stacks SET quantity=quantity+${amount}, updated_at=now() WHERE id=${match.id}`;
+      remaining -= amount;
+    }
     while (remaining > 0) {
       const amount = Math.min(remaining, definition.stack_limit);
       await tx`INSERT INTO inventory_stacks(id, container_id, item_id, definition_version, quantity, attributes)
