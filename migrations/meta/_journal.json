@@ -183,6 +183,13 @@
       "when": 1798560025000,
       "tag": "0025_crew_ships",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798560026000,
+      "tag": "0026_journeys_with_stops",
+      "breakpoints": true
     }
   ]
 }

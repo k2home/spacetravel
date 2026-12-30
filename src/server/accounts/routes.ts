@@ -25,7 +25,7 @@ import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
-import type { TravelService } from "../navigation/travel.js";
+import { travelConfig, type TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates, StarSystem } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
 import {
@@ -110,6 +110,23 @@ function sectorField(read: (key: "x" | "y" | "z") => unknown): SectorCoordinates
     return value;
   };
   return { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") };
+}
+
+/** Stops of a route before its destination. */
+function stopList(value: unknown) {
+  if (!Array.isArray(value) || value.length >= travelConfig.maxStops) {
+    throw new AppError("Invalid stops", 400, "VALIDATION_FAILED");
+  }
+  return value.map((entry: unknown) => {
+    const stop = (typeof entry === "object" && entry !== null ? entry : {}) as Record<
+      string,
+      unknown
+    >;
+    return {
+      sector: sectorField((key) => stop[key]),
+      systemId: stringField(stop.systemId, "systemId", 40),
+    };
+  });
 }
 
 /** Scopes client keys to the player so nobody can occupy another player's operation keys. */
@@ -842,10 +859,39 @@ export function registerAccountRoutes(
             assigned: value.assigned === true,
           })),
         );
-        const fleet = input.assigned
-          ? await options.ships!.assign(context.principal!.subject, input.fleetId, input.shipId)
-          : await options.ships!.unassign(context.principal!.subject, input.fleetId, input.shipId);
+        const { fleetId, shipId, assigned } = input;
+        const playerId = context.principal!.subject;
+        const fleet = options.travel
+          ? await options.travel.changeFleet(playerId, fleetId, shipId, assigned)
+          : assigned
+            ? await options.ships!.assign(playerId, fleetId, shipId)
+            : await options.ships!.unassign(playerId, fleetId, shipId);
         send(context.response, 200, { fleet });
+      },
+      [authenticated],
+    );
+    router.add(
+      "PUT",
+      "/api/fleets/rules",
+      async (context) => {
+        const { fleetId, ...rules } = await readBody(
+          context,
+          objectSchema((value) => {
+            const speedFactor = Number(value.speedFactor);
+            if (!travelConfig.speedFactors.some((entry) => entry === speedFactor)) {
+              throw new AppError("Invalid speedFactor", 400, "VALIDATION_FAILED");
+            }
+            return {
+              fleetId: stringField(value.fleetId, "fleetId", 64),
+              speedFactor,
+              refuel: value.refuel === true,
+              shareFuel: value.shareFuel === true,
+            };
+          }),
+        );
+        send(context.response, 200, {
+          fleet: await options.ships!.setFleetRules(context.principal!.subject, fleetId, rules),
+        });
       },
       [authenticated],
     );
@@ -870,11 +916,22 @@ export function registerAccountRoutes(
           const raw = query.get(key);
           return raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
         });
+        const fleetId = query.has("fleetId")
+          ? stringField(query.get("fleetId"), "fleetId", 64)
+          : undefined;
+        // One parameter per stop: x,y,z,systemId
+        const stops = stopList(
+          query.getAll("stop").map((entry) => {
+            const [x, y, z, systemId] = entry.split(",");
+            return { x: Number(x), y: Number(y), z: Number(z), systemId };
+          }),
+        );
         const preview = await travel.preview(
           principal!.subject,
-          stringField(query.get("shipId"), "shipId", 64),
+          fleetId === undefined ? stringField(query.get("shipId"), "shipId", 64) : "",
           sector,
           stringField(query.get("systemId"), "systemId", 40),
+          { fleetId, stops, refuel: query.get("refuel") === "true" },
         );
         send(response, 200, preview);
       },
@@ -891,10 +948,15 @@ export function registerAccountRoutes(
             if (typeof value.speedFactor !== "number") {
               throw new AppError("Invalid speedFactor", 400, "VALIDATION_FAILED");
             }
+            const fleetId =
+              value.fleetId === undefined ? undefined : stringField(value.fleetId, "fleetId", 64);
             return {
-              shipId: stringField(value.shipId, "shipId", 64),
+              fleetId,
+              shipId: fleetId === undefined ? stringField(value.shipId, "shipId", 64) : "",
               sector: sectorField((key) => value[key]),
               systemId: stringField(value.systemId, "systemId", 40),
+              stops: stopList(value.stops ?? []),
+              refuel: value.refuel === true,
               speedFactor: value.speedFactor,
               graphRevision: stringField(value.graphRevision, "graphRevision", 64),
               idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
@@ -903,6 +965,20 @@ export function registerAccountRoutes(
         );
         const { replayed } = await travel.start({ playerId, ...input });
         send(context.response, replayed ? 200 : 201, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/navigation/resume",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ shipId: stringField(value.shipId, "shipId", 64) })),
+        );
+        await travel.resume(playerId, input.shipId);
+        send(context.response, 200, await travel.overview(playerId));
       },
       [authenticated],
     );

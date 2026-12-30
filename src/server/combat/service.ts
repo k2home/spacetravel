@@ -4,8 +4,9 @@ import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
+import { lockConvoy, resumeTrips } from "../navigation/convoy.js";
 import { travelConfig, type SystemLocation } from "../navigation/travel.js";
-import type { ManagedShip, PersonalShipService } from "../ships/service.js";
+import type { Fleet, ManagedShip, PersonalShipService } from "../ships/service.js";
 import {
   attackValue,
   automaticAction,
@@ -64,6 +65,9 @@ interface PausedTrip {
   started_at: Date | string;
   arrives_at: Date | string;
   paused_at: Date | string;
+  convoy_id: string | null;
+  fleet_id: string | null;
+  destination: SystemLocation;
 }
 
 /** Pirate attacks on travelling ships. The ship waits until its owner has decided. */
@@ -154,8 +158,8 @@ export class CombatService {
         throw new AppError("Encounter not found", 404, "ENCOUNTER_NOT_FOUND");
       }
       if (encounter.status !== "waiting" || encounter.round !== input.round) return;
-      const [trip] = await tx<PausedTrip[]>`SELECT id, started_at, arrives_at, paused_at
-        FROM ship_trips WHERE id = ${encounter.trip_id}::uuid AND status = 'paused' FOR UPDATE`;
+      const [trip] = await tx<PausedTrip[]>`SELECT * FROM ship_trips
+        WHERE id = ${encounter.trip_id}::uuid AND status = 'paused' FOR UPDATE`;
       const ships = player.state.ships as ManagedShip[];
       const ship = ships.find((entry) => entry.id === encounter.ship_id);
       const hold = containers.find(
@@ -208,10 +212,16 @@ export class CombatService {
       if (status === "defeated") {
         // The position still names the last visited system, where the ship is recovered.
         await tx`UPDATE ship_trips SET status = 'cancelled', paused_at = NULL,
-          finished_at = ${now.toISOString()} WHERE id = ${trip.id}::uuid`;
+          stops = '[]'::jsonb, finished_at = ${now.toISOString()} WHERE id = ${trip.id}::uuid`;
+        if (trip.convoy_id) await this.haltFleet(tx, playerId, player.state, trip, ship.name, now);
       } else if (status !== "waiting") {
         const slowed = damaged.damageZones.includes("aft") && !ship.damageZones.includes("aft");
-        await this.resume(tx, trip, now, slowed ? 1 / (1 - travelConfig.damagedEngine) : 1);
+        await resumeTrips(
+          tx,
+          trip.convoy_id ? await lockConvoy(tx, trip.convoy_id) : [trip],
+          now,
+          slowed ? 1 / (1 - travelConfig.damagedEngine) : 1,
+        );
       }
       await tx`UPDATE ship_encounters SET status = ${status}, round = ${state.rounds.length},
         state = ${JSON.stringify(state)}::text::jsonb,
@@ -220,17 +230,25 @@ export class CombatService {
     });
   }
 
-  /** Continues at the same position. `factor` stretches the rest after damage to the drive. */
-  private async resume(tx: TransactionSql, trip: PausedTrip, now: Date, factor: number) {
-    const started = new Date(trip.started_at).getTime();
-    const total = Math.max(1, new Date(trip.arrives_at).getTime() - started);
-    const progress = Math.min(1, (new Date(trip.paused_at).getTime() - started) / total);
-    const duration = total * factor;
-    await tx`UPDATE ship_trips SET status = 'running', paused_at = NULL,
-      departed_at = COALESCE(departed_at, started_at),
-      started_at = ${new Date(now.getTime() - progress * duration).toISOString()},
-      arrives_at = ${new Date(now.getTime() + (1 - progress) * duration).toISOString()}
-      WHERE id = ${trip.id}::uuid`;
+  /** The other ships of the fleet stay where they are until their owner decides. */
+  private async haltFleet(
+    tx: TransactionSql,
+    playerId: string,
+    state: Record<string, unknown>,
+    trip: PausedTrip,
+    shipName: string,
+    now: Date,
+  ): Promise<void> {
+    const halted = await tx`UPDATE ship_trips SET halted = true
+      WHERE convoy_id = ${trip.convoy_id}::uuid AND status = 'paused' RETURNING id`;
+    if (halted.length === 0) return;
+    const fleet = ((state.fleets ?? []) as Fleet[]).find((entry) => entry.id === trip.fleet_id);
+    const { systemId, name: systemName, sector } = trip.destination;
+    const payload = { shipName, fleetName: fleet?.name ?? "", systemId, systemName, sector };
+    await tx`INSERT INTO world_events
+      (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+      VALUES ('player', ${playerId}, 'fleet.halted', ${JSON.stringify(payload)}::text::jsonb,
+        ${"fleet.halted:" + trip.id}, ${now.toISOString()})`;
   }
 
   /** Empties the hold. The personal inventory is not affected. */

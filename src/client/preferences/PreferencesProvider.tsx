@@ -308,8 +308,6 @@ const englishOverrides: Record<string, string> = {
   "Umkehren nach": "Turn back to",
   "Umkehren fehlgeschlagen.": "Turning back failed.",
   "freiem Raum": "open space",
-  "Dieses Schiff ist unterwegs. Eine neue Reise beginnt an seiner aktuellen Position, unverbrauchter Treibstoff bleibt erhalten.":
-    "This ship is travelling. A new journey starts at its current position and unused fuel is kept.",
   "Reise konnte nicht gestartet werden.": "The journey could not be started.",
   "Auftanken fehlgeschlagen.": "Refuelling failed.",
   "Schiffe und Reisen": "Ships and journeys",
@@ -1501,6 +1499,39 @@ const englishOverrides: Record<string, string> = {
     "You lack the crew right to buy and sell ships.",
   "Lieferung zum Standort von": "Deliver to the location of",
   "Aus der Crew-Kasse kaufen": "Buy with the crew treasury",
+  "Schiff oder Flotte": "Ship or fleet",
+  Flotte: "Fleet",
+  Zwischenziele: "Stops",
+  "Nach oben": "Move up",
+  "Zwischenziel entfernen": "Remove stop",
+  "Wähle auf der Karte das nächste System oder starte die Reise bis hierher.":
+    "Select the next system on the map or start the journey to this point.",
+  "Als Zwischenziel merken": "Add as a stop",
+  "An Zwischenzielen auftanken": "Refuel at stops",
+  "Bereits unterwegs. Eine neue Reise beginnt an der aktuellen Position, unverbrauchter Treibstoff bleibt erhalten.":
+    "Already under way. A new journey starts at the current position, unused fuel is kept.",
+  "Abschnitte und Verbrauch": "Sections and consumption",
+  "Der Treibstoff reicht nicht. Vorschlag mit Tankstopps:":
+    "Not enough fuel. Suggestion with refuelling stops:",
+  "Vorschlag übernehmen": "Use suggestion",
+  Bisher: "Before",
+  "Angehalten, weil ein Schiff der Flotte ausgefallen ist":
+    "Halted because a ship of the fleet was lost",
+  Angehalten: "Halted",
+  "am letzten Ziel": "at the last destination",
+  "Weiterflug fehlgeschlagen.": "Continuing failed.",
+  Weiterfliegen: "Continue",
+  Reiseregeln: "Travel rules",
+  "Treibstoff untereinander teilen": "Share fuel with each other",
+  Bereit: "Ready",
+  "Die Flotte fliegt mit dem Tempo des langsamsten Schiffs. Reisen startest du auf der Sternkarte.":
+    "The fleet flies at the pace of its slowest ship. Start journeys on the star map.",
+  "Reise unterbrochen": "Journey interrupted",
+  "Der Treibstoff reicht nicht bis zum nächsten Ziel.":
+    "The fuel does not suffice for the next destination.",
+  "Flotte hält an": "Fleet halts",
+  "Ausgefallenes Schiff": "Lost ship",
+  "Schiff verlässt die Flotte": "Ship leaves the fleet",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

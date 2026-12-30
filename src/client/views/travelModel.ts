@@ -19,6 +19,24 @@ export type Trip = {
   /** Set while the ship waits for a decision about an attack. */
   pausedAt?: string | null;
   finishedAt: string | null;
+  /** Stops after `destination`, the last one is the final destination. */
+  stops?: SystemLocation[];
+  finalArrivesAt?: string;
+  refuel?: boolean;
+  speedFactor?: number;
+  /** Ships of a fleet that travel together share this id. */
+  convoyId?: string | null;
+  fleetId?: string | null;
+  /** Waits for a command because another ship of the fleet was lost. */
+  halted?: boolean;
+};
+export type FleetRules = { speedFactor: number; refuel: boolean; shareFuel: boolean };
+export type TravelingFleet = {
+  id: string;
+  name: string;
+  shipIds: string[];
+  leaderShipId: string | null;
+  rules: FleetRules;
 };
 export type TravelingShip = {
   shipId: string;
@@ -28,7 +46,42 @@ export type TravelingShip = {
   location: SystemLocation;
   trip: Trip | null;
 };
-export type TravelState = { serverTime: string; ships: TravelingShip[]; log: Trip[] };
+export type TravelState = {
+  serverTime: string;
+  ships: TravelingShip[];
+  fleets: TravelingFleet[];
+  log: Trip[];
+};
+/** What a travel command moves. */
+export type TravelUnit = { kind: "ship" | "fleet"; id: string };
+/** The route being planned on the map. It survives the selection of another system. */
+export type RoutePlan = {
+  unit: TravelUnit | null;
+  stops: SystemLocation[];
+  refuel: boolean | null;
+};
+
+export type ShipGroup = { fleet: TravelingFleet | null; ships: TravelingShip[] };
+
+/** Ships that travel together appear as one entry with the leader first. */
+export function groupShips(travel: Pick<TravelState, "ships" | "fleets">): ShipGroup[] {
+  const groups = new Map<string, ShipGroup>();
+  for (const ship of travel.ships) {
+    const convoyId = ship.trip?.convoyId;
+    const fleet = convoyId
+      ? (travel.fleets.find((entry) => entry.id === ship.trip?.fleetId) ?? null)
+      : null;
+    const key = fleet ? convoyId! : ship.shipId;
+    const group = groups.get(key);
+    if (!group) groups.set(key, { fleet, ships: [ship] });
+    else if (ship.shipId === fleet?.leaderShipId) group.ships.unshift(ship);
+    else group.ships.push(ship);
+  }
+  return [...groups.values()];
+}
+
+/** Final destination of a journey with stops. */
+export const finalStop = (trip: Trip): SystemLocation => trip.stops?.at(-1) ?? trip.destination;
 
 /** After a course change a journey starts at a point in open space instead of a system. */
 export const startsInOpenSpace = (trip: Trip) => trip.origin.systemId.startsWith("trip:");

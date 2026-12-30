@@ -2192,7 +2192,8 @@ button:disabled {
     flex-direction: column;
   }
 }
-.travel-layer line {
+.travel-layer polyline {
+  fill: none;
   stroke: #7fd4ff;
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
@@ -2200,6 +2201,51 @@ button:disabled {
 .travel-layer path {
   fill: #7fd4ff;
   stroke: #07111d;
+  cursor: pointer;
+}
+.travel-layer path.selected {
+  fill: #ffd37f;
+}
+.travel-stops {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.travel-stops li > span {
+  margin-right: 8px;
+}
+.travel-stops button {
+  margin-left: 4px;
+}
+.travel-check,
+.fleet-rules label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fleet-rules {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.fleet-rules p {
+  margin: 0;
+}
+.fleet-rules select {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+}
+.travel-suggestion {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 .travel-panel,
 .travel-panel fieldset {

@@ -71,7 +71,15 @@ type WorldNotificationView = NotificationBase &
         readonly discovererName: string | null;
         readonly firstDiscoverer: boolean;
       }
-    | { readonly type: "trip.completed" | "encounter.started"; readonly shipName: string }
+    | {
+        readonly type: "trip.completed" | "trip.halted" | "encounter.started";
+        readonly shipName: string;
+      }
+    | {
+        readonly type: "fleet.halted" | "fleet.deviation";
+        readonly shipName: string;
+        readonly fleetName: string;
+      }
     | {
         readonly type: "mining.finished";
         readonly shipName: string;
@@ -508,15 +516,19 @@ function toNotification(row: Record<string, unknown>): NotificationView {
   if (
     row.event_type === "encounter.started" ||
     row.event_type === "trip.completed" ||
+    row.event_type === "trip.halted" ||
+    row.event_type === "fleet.halted" ||
+    row.event_type === "fleet.deviation" ||
     row.event_type === "mining.finished" ||
     row.event_type === "crafting.finished"
   ) {
-    // Written by TravelService, MiningService and CraftingService.
+    // Written by TravelService, CombatService, MiningService and CraftingService.
     const payload = row.payload as {
       systemId: string;
       systemName: string;
       sector: SectorCoordinates;
       shipName: string | null;
+      fleetName?: string;
       resourceName: string;
       minedUnits: number;
       reason: string;
@@ -525,7 +537,14 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     };
     const { systemId, systemName, sector } = payload;
     const personal = { ...base, systemId, systemName, sector, shipName: payload.shipName ?? "" };
-    if (row.event_type === "trip.completed" || row.event_type === "encounter.started") {
+    if (row.event_type === "fleet.halted" || row.event_type === "fleet.deviation") {
+      return { ...personal, type: row.event_type, fleetName: payload.fleetName ?? "" };
+    }
+    if (
+      row.event_type === "trip.completed" ||
+      row.event_type === "trip.halted" ||
+      row.event_type === "encounter.started"
+    ) {
       return { ...personal, type: row.event_type };
     }
     if (row.event_type === "crafting.finished") {

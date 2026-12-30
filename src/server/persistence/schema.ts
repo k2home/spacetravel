@@ -541,6 +541,12 @@ export const shipTrips = pgTable("ship_trips", {
   finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
   pausedAt: timestamp("paused_at", { withTimezone: true, mode: "date" }),
   departedAt: timestamp("departed_at", { withTimezone: true, mode: "date" }),
+  stops: jsonb("stops").notNull(),
+  refuel: boolean("refuel").notNull().default(false),
+  speedFactor: doublePrecision("speed_factor").notNull().default(1),
+  convoyId: uuid("convoy_id"),
+  fleetId: text("fleet_id"),
+  halted: boolean("halted").notNull().default(false),
 });
 
 export const resourceDeposits = pgTable(

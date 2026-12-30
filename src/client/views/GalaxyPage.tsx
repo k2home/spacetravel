@@ -16,7 +16,7 @@ import { usePreferences, useTranslation } from "../preferences/PreferencesProvid
 import { PixiStarField } from "../components/PixiStarField.js";
 import { DiscoveryNote, type Discovery } from "./DiscoveryNote.js";
 import { ShipLocations, TravelMapLayer, TravelPanel } from "./TravelPanel.js";
-import { mapPoint, type SystemLocation, type TravelState } from "./travelModel.js";
+import { mapPoint, type RoutePlan, type SystemLocation, type TravelState } from "./travelModel.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
@@ -122,6 +122,7 @@ export function GalaxyPage() {
   );
   const travel = useApiResource<TravelState>(account ? "/api/navigation" : null);
   const { data: travelState, reload: reloadTravel } = travel;
+  const [plan, setPlan] = useState<RoutePlan>({ unit: null, stops: [], refuel: null });
   useEffect(() => {
     if (!travelState) return;
     const arrivals = travelState.ships.flatMap((ship) =>
@@ -516,7 +517,12 @@ export function GalaxyPage() {
                       );
                     })}
                     {travelState ? (
-                      <TravelMapLayer travel={travelState} viewed={sector.coordinates} />
+                      <TravelMapLayer
+                        travel={travelState}
+                        viewed={sector.coordinates}
+                        selected={plan.unit}
+                        onSelect={(unit) => setPlan({ ...plan, unit, refuel: null })}
+                      />
                     ) : null}
                   </g>
                 </svg>
@@ -623,7 +629,16 @@ export function GalaxyPage() {
                   <TravelPanel
                     key={selected.id}
                     travel={travelState}
-                    destination={{ sector: sector.coordinates, systemId: selected.id }}
+                    destination={{
+                      systemId: selected.id,
+                      name: selected.name,
+                      sector: sector.coordinates,
+                      localX: selected.localX,
+                      localY: selected.localY,
+                      localZ: selected.localZ,
+                    }}
+                    plan={plan}
+                    onPlan={setPlan}
                     onChanged={reloadTravel}
                   />
                 ) : null}
@@ -664,7 +679,14 @@ export function GalaxyPage() {
         </p>
       ) : null}
       {travelState ? (
-        <ShipLocations travel={travelState} onShow={showOnMap} onChanged={reloadTravel} />
+        <ShipLocations
+          travel={travelState}
+          onShow={(location, unit) => {
+            setPlan({ ...plan, unit, refuel: null });
+            showOnMap(location);
+          }}
+          onChanged={reloadTravel}
+        />
       ) : null}
     </div>
   );
