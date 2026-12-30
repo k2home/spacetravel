@@ -2618,3 +2618,51 @@ button:disabled {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.plan-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.plan-form > label:not(.crew-check) {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.plan-form > label > input:not([type="checkbox"]),
+.plan-form > label > textarea {
+  color-scheme: dark;
+  width: 100%;
+}
+
+.plan-form textarea {
+  background: #17243a;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: inherit;
+  font: inherit;
+  padding: 0.6rem 0.7rem;
+}
+
+.plan-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.market-station li.plan-poll {
+  align-items: stretch;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.plan-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.plan-options button[aria-pressed="true"],
+.base-claims button[aria-pressed="true"] {
+  outline: 2px solid currentcolor;
+}

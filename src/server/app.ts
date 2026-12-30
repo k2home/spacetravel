@@ -16,6 +16,7 @@ import { miningSweepMs, type MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
 import { baseConfig } from "./bases/rules.js";
 import type { BaseService } from "./bases/service.js";
+import { planningConfig, type CrewPlanningService } from "./crews/planning.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
 import { socialConfig, type SocialService } from "./social/service.js";
 import { createAccountModule } from "./accounts/module.js";
@@ -194,6 +195,17 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           crewConfig.sweepMs,
           { name: "crew-log-expiry", run: () => crews.sweep() },
+          jobs,
+        );
+        const planning = modules.resolve<CrewPlanningService>("crews.planning");
+        scheduler.schedule(
+          planningConfig.sweepMs,
+          { name: "crew-planning", run: () => planning.settle() },
+          jobs,
+        );
+        scheduler.schedule(
+          crewConfig.sweepMs,
+          { name: "crew-planning-expiry", run: () => planning.sweep() },
           jobs,
         );
         const travel = modules.resolve<TravelService>("navigation.travel");

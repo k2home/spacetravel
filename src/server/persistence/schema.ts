@@ -890,6 +890,78 @@ export const crewSettlements = pgTable("crew_settlements", {
   basesMinorUnits: bigint("bases_minor_units", { mode: "bigint" }).notNull().default(0n),
 });
 
+export const crewTasks = pgTable("crew_tasks", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  creatorId: uuid("creator_id").notNull(),
+  assigneeId: uuid("assignee_id").notNull(),
+  title: text("title").notNull(),
+  note: text("note").notNull().default(""),
+  dueAt: timestamp("due_at", { withTimezone: true, mode: "date" }),
+  reminded: boolean("reminded").notNull().default(false),
+  status: text("status").notNull(),
+  changedAt: timestamp("changed_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const crewEvents = pgTable("crew_events", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  note: text("note").notNull().default(""),
+  startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" }).notNull(),
+  reminded: boolean("reminded").notNull().default(false),
+});
+
+export const crewEventAnswers = pgTable(
+  "crew_event_answers",
+  {
+    eventId: uuid("event_id").notNull(),
+    crewId: uuid("crew_id").notNull(),
+    playerId: uuid("player_id").notNull(),
+    attending: boolean("attending").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.eventId, table.playerId] })],
+);
+
+export const crewPolls = pgTable("crew_polls", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  creatorName: text("creator_name").notNull(),
+  question: text("question").notNull(),
+  options: text("options").array().notNull(),
+  positionIds: uuid("position_ids").array().notNull(),
+  majority: text("majority").notNull(),
+  secret: boolean("secret").notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }).notNull(),
+  tally: integer("tally").array(),
+  eligible: integer("eligible"),
+  winner: integer("winner"),
+});
+
+export const crewVotes = pgTable(
+  "crew_votes",
+  {
+    pollId: uuid("poll_id").notNull(),
+    crewId: uuid("crew_id").notNull(),
+    playerId: uuid("player_id").notNull(),
+    choice: integer("choice").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.pollId, table.playerId] })],
+);
+
+export const crewDeputies = pgTable("crew_deputies", {
+  playerId: uuid("player_id").primaryKey(),
+  crewId: uuid("crew_id").notNull(),
+  rights: text("rights").array().notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
 export const chatMessages = pgTable("chat_messages", {
   id: uuid("id").primaryKey(),
   position: bigserial("position", { mode: "number" }).notNull().unique(),
@@ -966,4 +1038,10 @@ export const schema = {
   crewTransactions,
   crewLog,
   crewSettlements,
+  crewTasks,
+  crewEvents,
+  crewEventAnswers,
+  crewPolls,
+  crewVotes,
+  crewDeputies,
 };

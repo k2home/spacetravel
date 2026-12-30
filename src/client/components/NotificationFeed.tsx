@@ -22,7 +22,16 @@ type CrewNotification = {
   type: "crew.invited" | "crew.joined" | "crew.excluded" | "crew.leader" | "crew.dissolved";
   crewName: string;
 };
-type Notification = SocialNotification | CrewNotification | WorldNotification;
+type PlanningNotification = {
+  id: number;
+  occurredAt: string;
+  read: boolean;
+  type: "crew.task.offered" | "crew.task.due" | "crew.event" | "crew.poll" | "crew.deputy";
+  crewName: string;
+  subject: string;
+};
+type Notification =
+  SocialNotification | CrewNotification | PlanningNotification | WorldNotification;
 type WorldNotification = {
   id: number;
   systemId: string;
@@ -64,6 +73,24 @@ type NotificationFeedData = {
 
 function NotificationText({ notification }: { notification: Notification }) {
   const t = useTranslation();
+  if ("subject" in notification) {
+    const titles = {
+      "crew.task.offered": t("Aufgabe wartet auf deine Zustimmung"),
+      "crew.task.due": t("Erinnerung an eine Aufgabe"),
+      "crew.event": t("Crew-Termin beginnt bald"),
+      "crew.poll": t("Neue Abstimmung"),
+      "crew.deputy": t("Vorübergehende Stellvertretung übernommen"),
+    };
+    return (
+      <>
+        <strong>{titles[notification.type]}</strong>
+        <p>
+          {notification.subject ? `${notification.subject} · ` : ""}
+          {notification.crewName}
+        </p>
+      </>
+    );
+  }
   if ("crewName" in notification) {
     const titles = {
       "crew.invited": t("Einladung in eine Crew"),
