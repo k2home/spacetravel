@@ -631,53 +631,6 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
-    router.add(
-      "PUT",
-      "/api/ships/module",
-      async (context) => {
-        const input = await readBody(
-          context,
-          objectSchema((value) => ({
-            shipId: stringField(value.shipId, "shipId", 64),
-            moduleId: stringField(value.moduleId, "moduleId", 64),
-          })),
-        );
-        send(context.response, 200, {
-          ship: await options.ships!.installModule(
-            context.principal!.subject,
-            input.shipId,
-            input.moduleId,
-          ),
-        });
-      },
-      [authenticated],
-    );
-    router.add(
-      "DELETE",
-      "/api/ships/module",
-      async (context) => {
-        const input = await readBody(
-          context,
-          objectSchema((value) => {
-            const slot = stringField(value.slot, "slot", 16);
-            if (!["drive", "reactor", "utility", "cargo"].includes(slot))
-              throw new AppError("Invalid module slot", 400, "INVALID_MODULE_SLOT");
-            return {
-              shipId: stringField(value.shipId, "shipId", 64),
-              slot: slot as "drive" | "reactor" | "utility" | "cargo",
-            };
-          }),
-        );
-        send(context.response, 200, {
-          ship: await options.ships!.removeModule(
-            context.principal!.subject,
-            input.shipId,
-            input.slot,
-          ),
-        });
-      },
-      [authenticated],
-    );
   }
 
   router.add(
