@@ -111,6 +111,7 @@ integration("inventory domain", () => {
       expect(events.filter((event) => event.event_type === "items.transferred.out")).toHaveLength(1);
       await expect(raw`UPDATE inventory_events SET event_type='tampered' WHERE container_id=${sourceId}`).rejects.toThrow(/append-only/);
     } finally {
+      await raw`DELETE FROM inventory_stacks WHERE container_id IN (${sourceId}, ${targetId})`;
       await raw`DELETE FROM inventory_containers WHERE id IN (${sourceId}, ${targetId})`;
       await raw`DELETE FROM item_definitions WHERE item_id=${itemId}`;
     }
