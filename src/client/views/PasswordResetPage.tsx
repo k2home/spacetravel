@@ -18,7 +18,7 @@ export function PasswordResetPage() {
       await apiRequest("/api/auth/password/reset", { method: "POST", body: { token, password } });
       setDone(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Passwort konnte nicht geändert werden.");
+      setError(cause instanceof Error ? cause.message : t("Passwort konnte nicht geändert werden."));
     } finally {
       setBusy(false);
     }
