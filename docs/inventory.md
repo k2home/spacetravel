@@ -1,0 +1,30 @@
+# Spielerinventar und Schiffslager
+
+Jeder Spieler besitzt ein persönliches Inventar und je Schiff einen Frachtraum. Der Server legt
+beide beim ersten Abruf an. Welche Schiffe berücksichtigt werden, bestimmt ausschließlich der
+serverseitige Schiffszustand. Zugriff auf Frachträume erhält nur der Eigentümer des Schiffs.
+
+## HTTP-Schnittstelle
+
+| Methode und Pfad | Zweck |
+| --- | --- |
+| `GET /api/inventory` | Eigene Lager mit Beständen und Kapazitäten |
+| `POST /api/inventory/transfer` | Menge aus einem Stapel in ein anderes eigenes Lager verschieben |
+| `POST /api/inventory/split` | Stapel innerhalb eines Lagers teilen |
+
+Schreibende Aufrufe benötigen Sitzung, CSRF-Token und einen `idempotencyKey` mit 8 bis 64 Zeichen.
+Schlüssel gelten je Spieler. Eine Wiederholung mit demselben Schlüssel führt die Aktion nicht
+erneut aus. Kapazität, Besitz und Menge prüft immer der Server.
+
+## Kapazitäten
+
+Die Werte stehen zentral in `src/server/inventory/storage.ts` und sind vorläufig, bis Abschnitt 23
+der Roadmap die Lagerkapazitäten festlegt: Eine Frachteinheit fasst 1 t und 1 m³, das persönliche
+Inventar 10 Einheiten. `cargoUsed` in `GET /api/ships` wird aus dem tatsächlichen Bestand berechnet.
+
+## Noch nicht enthalten
+
+- Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
+- Stations-, Basis- und Crew-Lager.
+- Quellen für Gegenstände, etwa Abbau oder Markt. Neue Spieler starten mit leeren Lagern.
+- Standortprüfung beim Verschieben. Sie ist erforderlich, sobald Schiffe reisen können.
