@@ -100,11 +100,11 @@ export function GalaxyPage() {
     setError("");
     setRetryableError(false);
     if (!sameSector) {
-      setSelectedId(null);
+      if (hasLoadedSector.current) setSelectedId(null);
       setDiscovery(null);
       setDiscoveries([]);
       setSector(null);
-      setPan({ x: 0, y: 0 });
+      if (hasLoadedSector.current) setPan({ x: 0, y: 0 });
     }
     try {
       const result = await apiRequest<{ sector: Sector }>(
