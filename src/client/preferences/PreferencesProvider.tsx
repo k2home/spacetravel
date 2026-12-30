@@ -177,6 +177,19 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  "KOMMANDOZENTRALE": "COMMAND CENTER",
+  "Benachrichtigungen": "Notifications",
+  "Ungelesene Ereignisse: ": "Unread events: ",
+  "Du bist auf dem neuesten Stand.": "You are all caught up.",
+  "Benachrichtigungen werden geladen …": "Loading notifications …",
+  "Noch keine galaktischen Ereignisse vorhanden.": "No galactic events yet.",
+  "Alle als gelesen markieren": "Mark all as read",
+  "Wird gespeichert …": "Saving …",
+  "Sitzung bitte erneut laden.": "Please refresh your session.",
+  "Neu": "New",
+  "Auf Sternenkarte anzeigen": "Show on star map",
+  "Alle Ereignisse anzeigen": "View all events",
+
   SPIELBEREICH: "GAME AREA",
   "WILLKOMMEN AN BORD": "WELCOME ABOARD",
   "Dein Platz im Universum.": "Your place in the universe.",
