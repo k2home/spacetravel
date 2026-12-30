@@ -1,0 +1,31 @@
+name: Phase 6 source formatter
+
+on:
+  push:
+    branches:
+      - phase-6/client-foundation
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --write src/client/components/ShipSchematic.tsx src/client/components/ShipSchematic.css src/client/views/ShipsPage.tsx src/client/routing.tsx src/client/preferences/PreferencesProvider.tsx tests/client-ship-schematic.test.ts tests/client-i18n.test.ts
+      - name: Commit formatted files
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/client/components/ShipSchematic.tsx src/client/components/ShipSchematic.css src/client/views/ShipsPage.tsx src/client/routing.tsx src/client/preferences/PreferencesProvider.tsx tests/client-ship-schematic.test.ts tests/client-i18n.test.ts
+          git commit -m "chore: format ship schematic client files"
+          git push
