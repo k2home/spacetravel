@@ -127,6 +127,13 @@
       "when": 1798560017000,
       "tag": "0017_social",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798560018000,
+      "tag": "0018_crews",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@ export const socialConfig = {
   avatars: ["astronaut", "rocket", "satellite", "planet", "comet", "star", "alien", "robot"],
   maxMessageLength: 500,
   globalMessageMs: 60 * 60_000,
+  crewMessageMs: 24 * 60 * 60_000,
   /** Unread private messages wait this long for delivery. */
   privateMessageMs: 7 * 24 * 60 * 60_000,
   readMessageMs: 24 * 60 * 60_000,
@@ -34,6 +35,7 @@ export interface MessageView {
   readonly sender: PlayerView;
   readonly text: string;
   readonly sentAt: string;
+  readonly pinned: boolean;
 }
 
 export interface SocialOverview {
@@ -137,11 +139,15 @@ export class SocialService {
   }
 
   /** Finds a player by the exact name; upper and lower case do not matter. */
-  async find(name: string): Promise<PlayerView> {
+  async find(query: { readonly name: string } | { readonly id: string }): Promise<PlayerView> {
     const [row] = await this.sql<PlayerRow[]>`
       SELECT account.id, account.player_name, profile.avatar
       FROM accounts account LEFT JOIN player_profiles profile ON profile.account_id = account.id
-      WHERE lower(account.player_name) = lower(${name.trim()}) AND account.status = 'active'`;
+      WHERE account.status = 'active' AND ${
+        "id" in query
+          ? this.sql`account.id = ${query.id}::uuid`
+          : this.sql`lower(account.player_name) = lower(${query.name.trim()})`
+      }`;
     if (!row) throw notFound();
     return toPlayer(row);
   }
@@ -210,12 +216,28 @@ export class SocialService {
 
   async globalMessages(): Promise<MessageView[]> {
     const rows = await this.sql<MessageRow[]>`SELECT * FROM (
-        SELECT message.id, message.position, message.body, message.sent_at,
+        SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
           account.id AS sender_id, account.player_name, profile.avatar
         FROM chat_messages message JOIN accounts account ON account.id = message.sender_id
         LEFT JOIN player_profiles profile ON profile.account_id = account.id
-        WHERE message.recipient_id IS NULL AND message.expires_at > ${this.now().toISOString()}
+        WHERE message.recipient_id IS NULL AND message.crew_id IS NULL
+          AND message.expires_at > ${this.now().toISOString()}
         ORDER BY message.position DESC LIMIT ${socialConfig.pageSize}) latest ORDER BY position`;
+    return rows.map(toMessage);
+  }
+
+  /** Pinned messages stay until somebody takes the pin off. */
+  async crewMessages(playerId: string): Promise<MessageView[]> {
+    const rows = await this.sql<MessageRow[]>`SELECT * FROM (
+        SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
+          account.id AS sender_id, account.player_name, profile.avatar
+        FROM crew_members member JOIN chat_messages message ON message.crew_id = member.crew_id
+        JOIN accounts account ON account.id = message.sender_id
+        LEFT JOIN player_profiles profile ON profile.account_id = account.id
+        WHERE member.player_id = ${playerId}::uuid
+          AND (message.pinned OR message.expires_at > ${this.now().toISOString()})
+        ORDER BY message.pinned DESC, message.position DESC
+        LIMIT ${socialConfig.pageSize}) latest ORDER BY position`;
     return rows.map(toMessage);
   }
 
@@ -227,7 +249,7 @@ export class SocialService {
       WHERE recipient_id = ${playerId}::uuid AND sender_id = ${partnerId}::uuid
         AND read_at IS NULL AND expires_at > ${now.toISOString()}`;
     const rows = await this.sql<MessageRow[]>`SELECT * FROM (
-        SELECT message.id, message.position, message.body, message.sent_at,
+        SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
           account.id AS sender_id, account.player_name, profile.avatar
         FROM chat_messages message JOIN accounts account ON account.id = message.sender_id
         LEFT JOIN player_profiles profile ON profile.account_id = account.id
@@ -238,11 +260,12 @@ export class SocialService {
     return rows.map(toMessage);
   }
 
-  /** Without a recipient the message goes to the global chat. The id makes repeats harmless. */
+  /** Without a recipient the message goes to the global chat or to the sender's crew. The id makes repeats harmless. */
   async send(input: {
     readonly id: string;
     readonly senderId: string;
     readonly recipientId: string | null;
+    readonly toCrew?: boolean;
     readonly text: string;
   }): Promise<void> {
     const { id, senderId, recipientId } = input;
@@ -258,13 +281,20 @@ export class SocialService {
       if (recipientId) await this.lockPair(tx, senderId, recipientId);
       // Serializes the messages of one sender, so parallel requests cannot pass the limit.
       await tx`SELECT 1 FROM accounts WHERE id = ${senderId}::uuid FOR NO KEY UPDATE`;
+      const crewId = input.toCrew ? await this.crewOf(tx, senderId) : null;
       const [existing] = await tx<
-        Array<{ sender_id: string; recipient_id: string | null; body: string }>
-      >`SELECT sender_id, recipient_id, body FROM chat_messages WHERE id = ${id}::uuid`;
+        Array<{
+          sender_id: string;
+          recipient_id: string | null;
+          crew_id: string | null;
+          body: string;
+        }>
+      >`SELECT sender_id, recipient_id, crew_id, body FROM chat_messages WHERE id = ${id}::uuid`;
       if (existing) {
         if (
           existing.sender_id === senderId &&
           existing.recipient_id === recipientId &&
+          existing.crew_id === crewId &&
           existing.body === text
         ) {
           return;
@@ -282,9 +312,14 @@ export class SocialService {
         await tx`SELECT 1 FROM chat_messages WHERE recipient_id = ${recipientId}::uuid
         AND sender_id = ${senderId}::uuid AND read_at IS NULL
         AND expires_at > ${now.toISOString()} LIMIT 1`;
-      const lifetime = recipientId ? socialConfig.privateMessageMs : socialConfig.globalMessageMs;
-      await tx`INSERT INTO chat_messages (id, sender_id, recipient_id, body, sent_at, expires_at)
-        VALUES (${id}::uuid, ${senderId}::uuid, ${recipientId}::uuid, ${text},
+      const lifetime = recipientId
+        ? socialConfig.privateMessageMs
+        : crewId
+          ? socialConfig.crewMessageMs
+          : socialConfig.globalMessageMs;
+      await tx`INSERT INTO chat_messages 
+        (id, sender_id, recipient_id, crew_id, body, sent_at, expires_at)
+        VALUES (${id}::uuid, ${senderId}::uuid, ${recipientId}::uuid, ${crewId}::uuid, ${text},
           ${now.toISOString()}, ${after(now, lifetime)})`;
       // One notice per unread conversation, without the text of the message.
       if (recipientId && !unread) {
@@ -296,7 +331,7 @@ export class SocialService {
   /** Administrators manage the global chat. Private messages stay out of their reach. */
   async removeGlobal(adminId: string, messageId: string): Promise<void> {
     const removed = await this.sql<Array<{ sender_id: string }>>`DELETE FROM chat_messages
-      WHERE id = ${messageId}::uuid AND recipient_id IS NULL RETURNING sender_id`;
+      WHERE id = ${messageId}::uuid AND recipient_id IS NULL AND crew_id IS NULL RETURNING sender_id`;
     if (removed.length === 0) return;
     await this.audit.record(adminId, "chat.message.removed", "chat_message", messageId, {
       senderId: removed[0]!.sender_id,
@@ -304,7 +339,16 @@ export class SocialService {
   }
 
   async sweep(): Promise<void> {
-    await this.sql`DELETE FROM chat_messages WHERE expires_at <= ${this.now().toISOString()}`;
+    await this.sql`DELETE FROM chat_messages
+      WHERE NOT pinned AND expires_at <= ${this.now().toISOString()}`;
+  }
+
+  /** The lock keeps the membership until the message is stored. */
+  private async crewOf(tx: TransactionSql, playerId: string): Promise<string> {
+    const [member] = await tx<Array<{ crew_id: string }>>`SELECT crew_id FROM crew_members
+      WHERE player_id = ${playerId}::uuid FOR SHARE`;
+    if (!member) throw new AppError("You are not in a crew", 409, "NOT_IN_CREW");
+    return member.crew_id;
   }
 
   private async active(tx: TransactionSql, playerId: string): Promise<void> {
@@ -353,6 +397,7 @@ interface MessageRow {
   id: string;
   body: string;
   sent_at: Date | string;
+  pinned: boolean;
   sender_id: string;
   player_name: string;
   avatar: string | null;
@@ -371,6 +416,7 @@ function toMessage(row: MessageRow): MessageView {
     sender: toPlayer({ ...row, id: row.sender_id }),
     text: row.body,
     sentAt: new Date(row.sent_at).toISOString(),
+    pinned: row.pinned,
   };
 }
 

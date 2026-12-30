@@ -1,0 +1,66 @@
+# Crews
+
+Regeln und vorläufige Werte stehen in `src/server/crews/service.ts`, der Crew-Chat in
+`src/server/social/service.ts` (siehe [Chat und Freunde](social.md)).
+
+## Mitgliedschaft
+
+- Jeder Spieler kann kostenlos eine Crew gründen und gehört vorläufig höchstens einer Crew an.
+- Aufgenommen wird, wer eingeladen ist und zustimmt oder wessen Bewerbung angenommen wird. Neue Mitglieder
+  erhalten den untersten Rang.
+- Abgelehnte Bewerbungen werden sofort gelöscht. Bewerber können der Leitung vorher schreiben.
+- Ein Ausschluss braucht einen Grund und wirkt sofort. Danach ist ein Einspruch möglich, über den die
+  Leitung endgültig entscheidet. Ein angenommener Einspruch führt zu einer neuen Einladung.
+
+## Ränge, Rollen und Rechte
+
+Jedes Mitglied hat einen Rang und beliebig viele Rollen. Beide bündeln Einzelrechte. Die Struktur ändert
+nur die Leitung. Sie hat immer alle Rechte.
+
+| Recht | Erlaubt |
+| --- | --- |
+| `members` | einladen, Bewerbungen entscheiden |
+| `exclude` | Mitglieder ausschließen |
+| `assign` | Ränge und Rollen vergeben |
+| `deputy` | bei Ausfall oder Austritt der Leitung nachrücken |
+| `treasury_withdraw` | bis zum Tageslimit auszahlen |
+| `treasury_view` | Kassenbuch und fremde Einzahlungen sehen |
+| `description`, `announce`, `pin`, `log` | Beschreibung, Mitteilungen, Anheften, Aktionsprotokoll |
+
+Ohne Leitung zu sein, verwaltet ein Mitglied nur niedrigere Ränge und vergibt oder entzieht nur Rechte und
+Limits, die es selbst besitzt. Rechte werden bei jeder Anfrage unter einer Sperre der Crew neu geprüft und
+gelten deshalb sofort.
+
+## Leitung
+
+Die Leitung kann jederzeit übergeben werden. Tritt sie aus oder wird ihr Konto dauerhaft deaktiviert,
+übernimmt das ranghöchste Mitglied mit dem Recht `deputy`. Ohne ein solches Mitglied ist ein Austritt erst
+nach einer Übergabe oder Auflösung möglich.
+
+## Kasse
+
+Alle Mitglieder zahlen ein und sehen den Kontostand. Es zählt das höchste Limit aus Rang und Rollen,
+gerechnet über die letzten 24 Stunden. Jede Buchung trägt eine Kennung, daher bucht eine Wiederholung nicht
+doppelt.
+
+## Auflösung
+
+Nur die Leitung löst auf und bestätigt mit dem Namen der Crew. Das Guthaben wird nach den Anteilen der
+Ränge verteilt, der unteilbare Rest geht an die Leitung. Ehemalige Mitglieder sehen die Abrechnung weiterhin.
+
+## Protokoll
+
+Entscheidungen und Mitteilungen sehen alle Mitglieder. Aktionen sehen nur Berechtigte, und zwar 30 Tage lang.
+Einträge lassen sich nicht ändern.
+
+## HTTP-Schnittstelle
+
+`GET /api/crew` liefert den eigenen Stand, `GET /api/crews?name=` das öffentliche Verzeichnis. Alle Aktionen
+laufen über `POST /api/crew/<aktion>` und antworten mit dem neuen Stand: `found`, `edit`, `invite`, `reject`,
+`apply`, `decline`, `exclude`, `appeal`, `decide`, `leave`, `lead`, `assign`, `position`, `raise`,
+`remove-position`, `status`, `announce`, `pin`, `deposit`, `withdraw`, `dissolve`.
+
+## Noch nicht enthalten
+
+- Crew-Lager, Crew-Schiffe, Basen, Forschung und Personal.
+- Kalender, Aufgaben, Abstimmungen und befristete Stellvertretungen.

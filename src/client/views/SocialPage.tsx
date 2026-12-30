@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
-import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { avatarSymbols, Chat, PlayerName, type Player } from "./Chat.js";
 
-type Player = { id: string; name: string; avatar: string };
 type Overview = {
   self: Player & { hideOnline: boolean };
   avatars: string[];
@@ -16,163 +16,9 @@ type Overview = {
   conversations: Array<Player & { unread: number }>;
   nearby: Player[];
 };
-type Message = { id: string; sender: Player; text: string; sentAt: string };
 type Action = "request" | "accept" | "remove" | "block" | "unblock";
 
-const messageRefreshMs = 5_000;
 const overviewRefreshMs = 20_000;
-const symbols: Record<string, string> = {
-  astronaut: "🧑‍🚀",
-  rocket: "🚀",
-  satellite: "🛰️",
-  planet: "🪐",
-  comet: "☄️",
-  star: "⭐",
-  alien: "👽",
-  robot: "🤖",
-};
-
-function PlayerName({ player }: { player: Player }) {
-  return (
-    <span className="social-player">
-      <span aria-hidden="true">{symbols[player.avatar] ?? "✦"}</span> {player.name}
-    </span>
-  );
-}
-
-function Chat({
-  partner,
-  selfId,
-  isAdmin,
-  onRead,
-}: {
-  partner: Player | null;
-  selfId: string;
-  isAdmin: boolean;
-  onRead: () => void;
-}) {
-  const t = useTranslation();
-  const { language } = usePreferences();
-  const { csrfToken } = useAuth();
-  const { data, error, reload } = useApiResource<{ messages: Message[] }>(
-    "/api/social/messages" + (partner ? "?with=" + partner.id : ""),
-  );
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState("");
-  const pending = useRef<{ id: string; text: string } | null>(null);
-  const list = useRef<HTMLOListElement>(null);
-  const latest = data?.messages.at(-1)?.id;
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void reload();
-    }, messageRefreshMs);
-    return () => window.clearInterval(timer);
-  }, [reload]);
-  useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
-    if (partner && latest) onRead();
-  }, [latest, partner?.id, onRead]);
-
-  async function send(event: FormEvent) {
-    event.preventDefault();
-    const body = text.trim();
-    if (!csrfToken || !body || busy) return;
-    // The same text keeps its id until the server has confirmed it.
-    if (pending.current?.text !== body) pending.current = { id: crypto.randomUUID(), text: body };
-    setBusy(true);
-    setActionError("");
-    try {
-      await apiRequest("/api/social/messages", {
-        method: "POST",
-        csrfToken,
-        body: { id: pending.current.id, text: body, ...(partner ? { to: partner.id } : {}) },
-      });
-      pending.current = null;
-      setText("");
-      await reload();
-    } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function removeMessage(messageId: string) {
-    if (!csrfToken) return;
-    try {
-      await apiRequest("/api/admin/chat/remove", {
-        method: "POST",
-        csrfToken,
-        body: { messageId },
-      });
-      await reload();
-    } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
-      );
-    }
-  }
-
-  return (
-    <article className="market-station social-chat">
-      <h2>{partner ? <PlayerName player={partner} /> : t("Globaler Chat")}</h2>
-      <small>
-        {partner
-          ? t("Gelesene Nachrichten verschwinden nach einem Tag, ungelesene nach einer Woche.")
-          : t("Alle Spieler lesen mit. Nachrichten verschwinden nach einer Stunde.")}
-      </small>
-      {error || actionError ? (
-        <p className="form-error" role="alert">
-          {actionError || error?.message}
-        </p>
-      ) : null}
-      <ol ref={list} aria-live="polite" tabIndex={0} aria-label={t("Nachrichten")}>
-        {data?.messages.map((message) => (
-          <li key={message.id} className={message.sender.id === selfId ? "own" : ""}>
-            <small>
-              <PlayerName player={message.sender} />{" "}
-              <time dateTime={message.sentAt}>
-                {new Date(message.sentAt).toLocaleString(language, {
-                  dateStyle: "short",
-                  timeStyle: "short",
-                })}
-              </time>
-              {isAdmin && !partner ? (
-                <button
-                  type="button"
-                  className="social-remove"
-                  onClick={() => void removeMessage(message.id)}
-                >
-                  {t("Entfernen")}
-                </button>
-              ) : null}
-            </small>
-            <span>{message.text}</span>
-          </li>
-        ))}
-      </ol>
-      {data?.messages.length === 0 ? <p>{t("Noch keine Nachrichten.")}</p> : null}
-      <form onSubmit={(event) => void send(event)}>
-        <label>
-          <span>{t("Nachricht")}</span>
-          <input
-            value={text}
-            maxLength={500}
-            autoComplete="off"
-            onChange={(event) => setText(event.target.value)}
-          />
-        </label>
-        <button type="submit" className="primary-button" disabled={busy || !text.trim()}>
-          {t("Senden")}
-        </button>
-      </form>
-    </article>
-  );
-}
-
 export function SocialPage() {
   const t = useTranslation();
   const { account, csrfToken } = useAuth();
@@ -203,7 +49,13 @@ export function SocialPage() {
         ...(found ? [found] : []),
       ]
     : [];
-  const partner = known.find((entry) => entry.id === searchParams.get("with")) ?? null;
+  const partnerId = searchParams.get("with");
+  const listed = known.find((entry) => entry.id === partnerId) ?? null;
+  // A link can lead to somebody who is in none of the lists.
+  const linked = useApiResource<{ player: Player }>(
+    data && partnerId && !listed ? "/api/social/player?id=" + encodeURIComponent(partnerId) : null,
+  );
+  const partner = listed ?? (partnerId ? (linked.data?.player ?? null) : null);
   const open = (id: string | null) => setSearchParams(id ? { with: id } : {});
 
   async function run(action: () => Promise<unknown>, success = "") {
@@ -276,7 +128,7 @@ export function SocialPage() {
         <div className="social-layout">
           <div>
             <nav className="social-conversations" aria-label={t("Unterhaltungen")}>
-              <button type="button" aria-pressed={!partner} onClick={() => open(null)}>
+              <button type="button" aria-pressed={!partnerId} onClick={() => open(null)}>
                 {t("Globaler Chat")}
               </button>
               {data.conversations.map((entry) => (
@@ -296,13 +148,17 @@ export function SocialPage() {
                 </button>
               ))}
             </nav>
-            <Chat
-              key={partner?.id ?? "global"}
-              partner={partner}
-              selfId={data.self.id}
-              isAdmin={account?.roles.includes("admin") ?? false}
-              onRead={refresh}
-            />
+            {partnerId && !partner ? (
+              <p role="status">{linked.error?.message ?? t("Kontakte werden geladen …")}</p>
+            ) : (
+              <Chat
+                key={partner?.id ?? "global"}
+                partner={partner}
+                selfId={data.self.id}
+                isAdmin={account?.roles.includes("admin") ?? false}
+                onRead={refresh}
+              />
+            )}
           </div>
           <div>
             <article className="market-station">
@@ -433,7 +289,7 @@ export function SocialPage() {
                     disabled={busy || !csrfToken}
                     onClick={() => saveProfile(avatar, data.self.hideOnline)}
                   >
-                    {symbols[avatar] ?? "✦"}
+                    {avatarSymbols[avatar] ?? "✦"}
                   </button>
                 ))}
               </div>

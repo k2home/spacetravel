@@ -714,6 +714,124 @@ export const playerBlocks = pgTable(
   (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] })],
 );
 
+export const crews = pgTable("crews", {
+  id: uuid("id").primaryKey(),
+  name: text("name").notNull(),
+  emblem: text("emblem").notNull(),
+  description: text("description").notNull().default(""),
+  leaderId: uuid("leader_id")
+    .notNull()
+    .references(() => accounts.id),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const crewPositions = pgTable("crew_positions", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+  rights: text("rights").array().notNull().default([]),
+  dailyLimitMinorUnits: bigint("daily_limit_minor_units", { mode: "bigint" }).notNull(),
+  share: integer("share").notNull().default(1),
+});
+
+export const crewMembers = pgTable(
+  "crew_members",
+  {
+    playerId: uuid("player_id")
+      .primaryKey()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    crewId: uuid("crew_id")
+      .notNull()
+      .references(() => crews.id, { onDelete: "cascade" }),
+    rankId: uuid("rank_id").notNull(),
+    statusText: text("status_text").notNull().default(""),
+    joinedAt: timestamp("joined_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.crewId, table.rankId],
+      foreignColumns: [crewPositions.crewId, crewPositions.id],
+    }),
+  ],
+);
+
+export const crewMemberRoles = pgTable(
+  "crew_member_roles",
+  {
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => crewMembers.playerId, { onDelete: "cascade" }),
+    roleId: uuid("role_id")
+      .notNull()
+      .references(() => crewPositions.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.roleId] })],
+);
+
+export const crewRequests = pgTable(
+  "crew_requests",
+  {
+    crewId: uuid("crew_id")
+      .notNull()
+      .references(() => crews.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.crewId, table.playerId] })],
+);
+
+export const crewExclusions = pgTable("crew_exclusions", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  playerId: uuid("player_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  excludedAt: timestamp("excluded_at", { withTimezone: true, mode: "date" }).notNull(),
+  appeal: text("appeal"),
+  decision: text("decision"),
+});
+
+export const crewTransactions = pgTable("crew_transactions", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  playerId: uuid("player_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const crewLog = pgTable("crew_log", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  eventType: text("event_type").notNull(),
+  actorName: text("actor_name").notNull(),
+  subject: text("subject").notNull().default(""),
+  occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const crewSettlements = pgTable("crew_settlements", {
+  id: uuid("id").primaryKey(),
+  crewName: text("crew_name").notNull(),
+  dissolvedAt: timestamp("dissolved_at", { withTimezone: true, mode: "date" }).notNull(),
+  payouts: jsonb("payouts").notNull(),
+});
+
 export const chatMessages = pgTable("chat_messages", {
   id: uuid("id").primaryKey(),
   position: bigserial("position", { mode: "number" }).notNull().unique(),
@@ -721,6 +839,8 @@ export const chatMessages = pgTable("chat_messages", {
     .notNull()
     .references(() => accounts.id, { onDelete: "cascade" }),
   recipientId: uuid("recipient_id").references(() => accounts.id, { onDelete: "cascade" }),
+  crewId: uuid("crew_id").references(() => crews.id, { onDelete: "cascade" }),
+  pinned: boolean("pinned").notNull().default(false),
   body: text("body").notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true, mode: "date" }).notNull(),
   readAt: timestamp("read_at", { withTimezone: true, mode: "date" }),
@@ -775,4 +895,13 @@ export const schema = {
   friendships,
   playerBlocks,
   chatMessages,
+  crews,
+  crewPositions,
+  crewMembers,
+  crewMemberRoles,
+  crewRequests,
+  crewExclusions,
+  crewTransactions,
+  crewLog,
+  crewSettlements,
 };

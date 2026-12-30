@@ -2443,6 +2443,56 @@ button:disabled {
 .social-search {
   margin-top: 8px;
 }
+.crew-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 10px 0;
+}
+.crew-form label {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 4px;
+}
+.social-page .crew-form input,
+.social-page .crew-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.crew-form textarea {
+  padding: 8px 10px;
+  border: 1px solid #2a3b52;
+  border-radius: 8px;
+  background: #14243a;
+  color: inherit;
+  font: inherit;
+}
+.crew-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.crew-positions details,
+.social-layout li details {
+  margin: 8px 0;
+}
+.crew-positions form,
+.social-layout li details {
+  display: grid;
+  gap: 8px;
+}
+.crew-log {
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.crew-log li {
+  display: grid;
+  overflow-wrap: anywhere;
+}
 .social-chat ol {
   display: grid;
   gap: 10px;

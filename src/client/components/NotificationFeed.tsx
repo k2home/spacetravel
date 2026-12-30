@@ -13,7 +13,14 @@ type SocialNotification = {
   playerId: string;
   playerName: string;
 };
-type Notification = SocialNotification | WorldNotification;
+type CrewNotification = {
+  id: number;
+  occurredAt: string;
+  read: boolean;
+  type: "crew.invited" | "crew.joined" | "crew.excluded" | "crew.leader" | "crew.dissolved";
+  crewName: string;
+};
+type Notification = SocialNotification | CrewNotification | WorldNotification;
 type WorldNotification = {
   id: number;
   systemId: string;
@@ -51,6 +58,20 @@ type NotificationFeedData = {
 
 function NotificationText({ notification }: { notification: Notification }) {
   const t = useTranslation();
+  if ("crewName" in notification) {
+    const titles = {
+      "crew.invited": t("Einladung in eine Crew"),
+      "crew.joined": t("In die Crew aufgenommen"),
+      "crew.excluded": t("Aus der Crew ausgeschlossen"),
+      "crew.leader": t("Du leitest jetzt die Crew"),
+      "crew.dissolved": t("Crew aufgelöst"),
+    };
+    return (
+      <strong>
+        {titles[notification.type]}: {notification.crewName}
+      </strong>
+    );
+  }
   if (!("sector" in notification)) {
     const titles = {
       "friend.requested": t("Freundschaftsanfrage"),
@@ -285,6 +306,10 @@ export function NotificationFeed({
                   }).toString()}`}
                 >
                   {t("Auf Sternenkarte anzeigen")}
+                </Link>
+              ) : "crewName" in notification ? (
+                <Link className="text-link" to="/crew">
+                  {t("Zur Crew")}
                 </Link>
               ) : (
                 <Link
