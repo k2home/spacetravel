@@ -12,6 +12,7 @@ import { NotFoundPage } from "./views/NotFoundPage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { SectionPage } from "./views/SectionPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
+import { SystemPage } from "./views/SystemPage.js";
 import { TasksPage } from "./views/TasksPage.js";
 import { TutorialPage } from "./views/TutorialPage.js";
 
@@ -82,6 +83,7 @@ export const appRoutes: RouteObject[] = [
       { path: "codex", element: <CodexPage /> },
       { path: "tasks", element: <TasksPage /> },
       { path: "events", element: <EventsPage /> },
+      { path: "system", element: <SystemPage /> },
     ],
   },
   { path: "/login", element: <LoginPage /> },
