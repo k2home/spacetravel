@@ -47,7 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshAccount = useCallback(async () => {
     try {
       const result = await apiRequest<{ account: AccountProfile }>("/api/account/me");
+      const csrf = await apiRequest<{ csrfToken: string }>("/api/account/csrf");
       setAccount(result.account);
+      setCsrfToken(csrf.csrfToken);
       setStatus("authenticated");
       setError(null);
     } catch (cause) {
