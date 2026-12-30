@@ -578,32 +578,6 @@ export function registerAccountRoutes(
       [authenticated],
     );
     router.add(
-      "POST",
-      "/api/ships",
-      async (context) => {
-        const input = await readBody(
-          context,
-          objectSchema((value) => {
-            const shipClass = stringField(value.class, "class", 16);
-            if (!["scout", "courier", "frigate"].includes(shipClass))
-              throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
-            return {
-              name: stringField(value.name, "name", 64),
-              shipClass: shipClass as "scout" | "courier" | "frigate",
-            };
-          }),
-        );
-        send(context.response, 201, {
-          ship: await options.ships!.create(
-            context.principal!.subject,
-            input.shipClass,
-            input.name,
-          ),
-        });
-      },
-      [authenticated],
-    );
-    router.add(
       "PATCH",
       "/api/ships/name",
       async (context) => {
