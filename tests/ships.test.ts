@@ -66,6 +66,13 @@ describe("personal ship service", () => {
 });
 
 describe("multi-ship and fleet management", () => {
+  it("initializes the starter ship safely when requests race", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const [first, second] = await Promise.all([service.get("player-race"), service.get("player-race")]);
+    expect(first.id).toBe(second.id);
+    expect((await service.overview("player-race")).ships).toHaveLength(1);
+  });
+
   it("migrates the starter ship and persists additional ships", async () => {
     const service = new PersonalShipService(memoryStore());
     const starter = await service.get("player-a");
@@ -97,6 +104,18 @@ describe("multi-ship and fleet management", () => {
     expect(overview.fleets.find((fleet) => fleet.id === first.id)?.shipIds).toEqual([]);
     expect(overview.fleets.find((fleet) => fleet.id === second.id)?.shipIds).toEqual([ship.id]);
     expect(overview.fleets.find((fleet) => fleet.id === second.id)?.leaderShipId).toBe(ship.id);
+  });
+
+  it("automatically selects the strongest ship as fleet leader", async () => {
+    const service = new PersonalShipService(memoryStore());
+    const scout = await service.get("player-a");
+    const frigate = await service.create("player-a", "frigate", "Guardian");
+    const fleet = await service.createFleet("player-a", "Escort");
+    await service.assign("player-a", fleet.id, scout.id);
+    const assigned = await service.assign("player-a", fleet.id, frigate.id);
+    expect(assigned.leaderShipId).toBe(frigate.id);
+    const unassigned = await service.unassign("player-a", fleet.id, frigate.id);
+    expect(unassigned.leaderShipId).toBe(scout.id);
   });
 
   it("installs compatible modules and rejects incompatible modules", async () => {
