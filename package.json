@@ -14,7 +14,7 @@
     "dev": "tsx watch src/server/main.ts",
     "dev:client": "vite --host 127.0.0.1",
     "format": "prettier --write .",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" \"eslint.config.js\" \"vite.config.ts\" \"vitest.config.ts\" \"package.json\" \"tsconfig*.json\" \"docs/architecture/**/*.md\" \"docs/client-architecture.md\" \"index.html\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.ts\" \"eslint.config.js\" \"vite.config.ts\" \"vitest.config.ts\" \"package.json\" \"tsconfig*.json\" \"docs/architecture/**/*.md\" \"docs/client-architecture.md\" \"index.html\" \".github/workflows/*.yml\"",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -23,6 +23,7 @@
     "start": "node dist/server/main.js",
     "db:migrate": "tsx src/server/persistence/migrate.ts",
     "db:diagnose": "tsx src/server/persistence/diagnostics.ts",
+    "dashboard": "tsx scripts/dashboard.ts",
     "accounts:bootstrap": "tsx src/server/accounts/bootstrap.ts"
   },
   "devDependencies": {

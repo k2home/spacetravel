@@ -26,7 +26,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)
 
-> **Statuspflege:** Die Roadmap ist die fachliche Quelle der Wahrheit. Jede abgeschlossene Umsetzung wird in derselben Änderung sowohl in `roadmap.md` als auch im Dashboard-Quelltext dokumentiert. Browserseitige Filter und lokale Ansichten werden nicht nach GitHub synchronisiert.
+> **Statuspflege:** Die Roadmap ist die fachliche Quelle der Wahrheit. Das Dashboard wird daraus mit `npm run dashboard` erzeugt; ein Test meldet, wenn beide voneinander abweichen.
 
 ## Installation (Ubuntu / Debian)
 
