@@ -7,8 +7,10 @@ import { usePreferences, useTranslation } from "../preferences/PreferencesProvid
 import {
   formatDuration,
   mapPoint,
+  startsInOpenSpace,
   tripProgress,
   type SystemLocation,
+  type Trip,
   type TravelState,
   type TravelingShip,
 } from "./travelModel.js";
@@ -71,22 +73,22 @@ export function TravelPanel({
     systemId: destination.systemId,
   };
   const preview = useApiResource<Preview>(
-    ship && !ship.trip && !here
+    ship && !here
       ? "/api/navigation/preview?" +
           new URLSearchParams(
             Object.entries(target).map(([key, value]) => [key, String(value)]),
           ).toString()
       : null,
   );
-  // Refuelling changes which options are affordable.
-  const fuel = ship?.fuel;
+  // Refuelling, departure and arrival change the options.
+  const condition = `${ship?.shipId}:${ship?.fuel}:${ship?.trip?.id}`;
   const { reload } = preview;
-  const previewedFuel = useRef(fuel);
+  const previewed = useRef(condition);
   useEffect(() => {
-    if (previewedFuel.current === fuel) return;
-    previewedFuel.current = fuel;
+    if (previewed.current === condition) return;
+    previewed.current = condition;
     void reload();
-  }, [fuel, reload]);
+  }, [condition, reload]);
   if (!ship) return null;
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
 
@@ -130,7 +132,13 @@ export function TravelPanel({
           ))}
         </select>
       </label>
-      {ship.trip ? <p>{t("Dieses Schiff ist bereits unterwegs.")}</p> : null}
+      {ship.trip ? (
+        <p>
+          {t(
+            "Dieses Schiff ist unterwegs. Eine neue Reise beginnt an seiner aktuellen Position, unverbrauchter Treibstoff bleibt erhalten.",
+          )}
+        </p>
+      ) : null}
       {here ? <p>{t("Dieses Schiff befindet sich in diesem System.")}</p> : null}
       {preview.loading && !preview.data ? <p role="status">{t("Route wird berechnet …")}</p> : null}
       {preview.error ? (
@@ -169,7 +177,7 @@ export function TravelPanel({
             disabled={saving || preview.loading || !csrfToken || !option?.affordable}
             onClick={() => void start()}
           >
-            {t("Reise starten")}
+            {ship.trip ? t("Kurs ändern") : t("Reise starten")}
           </button>
         </>
       ) : null}
@@ -200,6 +208,36 @@ export function ShipLocations({
   const [error, setError] = useState("");
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
   const shipName = (id: string) => travel.ships.find((ship) => ship.shipId === id)?.name ?? id;
+
+  const originName = (trip: Trip) =>
+    startsInOpenSpace(trip) ? t("freiem Raum") : trip.origin.name;
+
+  /** Course change back to the last visited system at normal speed. */
+  async function turnBack(ship: TravelingShip) {
+    if (!csrfToken || saving) return;
+    setSaving(true);
+    setError("");
+    const { sector, systemId } = ship.location;
+    const target = { shipId: ship.shipId, ...sector, systemId };
+    const query = new URLSearchParams(
+      Object.entries(target).map(([key, value]) => [key, String(value)]),
+    );
+    try {
+      const { graphRevision } = await apiRequest<Preview>(
+        "/api/navigation/preview?" + query.toString(),
+      );
+      await apiRequest("/api/navigation/start", {
+        method: "POST",
+        csrfToken,
+        body: { ...target, speedFactor: 1, graphRevision, idempotencyKey: createIdempotencyKey() },
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("Umkehren fehlgeschlagen."));
+    } finally {
+      await onChanged();
+      setSaving(false);
+    }
+  }
 
   async function refuel(ship: TravelingShip) {
     if (!csrfToken || saving) return;
@@ -235,7 +273,7 @@ export function ShipLocations({
               {ship.trip ? (
                 <>
                   <span>
-                    {t("Unterwegs von")} {ship.trip.origin.name} {t("nach")}{" "}
+                    {t("Unterwegs von")} {originName(ship.trip)} {t("nach")}{" "}
                     {ship.trip.destination.name}
                   </span>
                   <progress
@@ -267,7 +305,18 @@ export function ShipLocations({
               >
                 {ship.trip ? t("Ziel auf Karte zeigen") : t("Auf Karte zeigen")}
               </button>
-              {ship.trip ? null : (
+              {ship.trip ? (
+                ship.trip.destination.systemId === ship.location.systemId ? null : (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={saving || !csrfToken}
+                    onClick={() => void turnBack(ship)}
+                  >
+                    {t("Umkehren nach")} {ship.location.name}
+                  </button>
+                )
+              ) : (
                 <button
                   type="button"
                   className="secondary-button"
@@ -290,9 +339,11 @@ export function ShipLocations({
             {travel.log.map((trip) => (
               <li key={trip.id}>
                 <span>
-                  {time.format(new Date(trip.arrivesAt))}: {shipName(trip.shipId)},{" "}
-                  {trip.origin.name} {t("nach")} {trip.destination.name}, {t("Treibstoff")}{" "}
+                  {time.format(new Date(trip.finishedAt ?? trip.arrivesAt))}:{" "}
+                  {shipName(trip.shipId)}, {originName(trip)} {t("nach")} {trip.destination.name},{" "}
+                  {t("Treibstoff")}{" "}
                   {trip.fuelUsed.toLocaleString(language, { maximumFractionDigits: 1 })}
+                  {trip.status === "cancelled" ? ` (${t("Kurs geändert")})` : ""}
                 </span>
               </li>
             ))}

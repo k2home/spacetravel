@@ -9,6 +9,7 @@ import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageView } from "../src/server/inventory/storage.js";
 import {
   distanceBetween,
+  positionOnRoute,
   travelConfig,
   TravelService,
   type SystemLocation,
@@ -33,6 +34,15 @@ describe("travel calculations", () => {
     expect(distanceBetween(location(0, 0), location(-2, 0))).toBeCloseTo(480);
   });
 
+  it("locates a travelling ship across sector borders", () => {
+    const from = location(0, 100_000);
+    const to = location(1, -100_000);
+    const middle = positionOnRoute("id", from, to, 0.75);
+    expect(middle).toMatchObject({ systemId: "trip:id", sector: { x: 1, y: 0, z: 0 } });
+    expect(distanceBetween(from, middle)).toBeCloseTo(30);
+    expect(distanceBetween(middle, to)).toBeCloseTo(10);
+  });
+
   it("keeps progress in range and joins neighbouring sectors on the map", () => {
     const trip = {
       id: "trip",
@@ -44,6 +54,7 @@ describe("travel calculations", () => {
       status: "running" as const,
       startedAt: "2026-01-01T00:00:00.000Z",
       arrivesAt: "2026-01-01T00:10:00.000Z",
+      finishedAt: null,
     };
     const start = Date.parse(trip.startedAt);
     expect([-1, 5, 11].map((minutes) => tripProgress(trip, start + minutes * 60_000))).toEqual([
@@ -190,9 +201,6 @@ integration("travel between systems", () => {
     expect(running.location.systemId).toBe(ship.location.systemId);
     expect(running.trip?.destination.systemId).toBe(systems[0]!.id);
     expect((await ships.get(id)).fuel).toBe(running.fuel);
-    await expect(travel.preview(id, ship.shipId, sector, systems[1]!.id)).rejects.toMatchObject({
-      code: "SHIP_IN_TRANSIT",
-    });
     await expect(travel.refuel(id, ship.shipId)).rejects.toMatchObject({
       code: "SHIP_IN_TRANSIT",
     });
@@ -208,6 +216,81 @@ integration("travel between systems", () => {
     expect(arrived.ships[0]).toMatchObject({ trip: null, location: { systemId: systems[0]!.id } });
     expect(arrived.log).toMatchObject([{ id: left.trip.id, status: "completed" }]);
     expect((await travel.start(input)).replayed).toBe(true);
+
+    const feed = await galaxy.getNotificationFeed(id, 10);
+    expect(feed.unreadCount).toBe(1);
+    expect(feed.notifications).toMatchObject([
+      {
+        type: "trip.completed",
+        shipName: ship.name,
+        systemId: systems[0]!.id,
+        systemName: systems[0]!.name,
+        occurredAt: running.trip!.arrivesAt,
+        read: false,
+      },
+    ]);
+    // Notifications about own ships stay private.
+    const stranger = await createPlayer();
+    expect(await galaxy.getNotificationFeed(stranger.id, 10)).toMatchObject({
+      notifications: [],
+      unreadCount: 0,
+    });
+    expect(await galaxy.markNotificationsRead(id, feed.latestEventId)).toBe(0);
+  });
+
+  it("changes course from open space and charges only the covered distance", async () => {
+    const { id } = await createPlayer();
+    const { ship, systems } = await destinations(id);
+    const first = await travel.start(await order(id, ship.shipId, systems.at(-1)!.id));
+    const before = (await travel.overview(id)).ships[0]!;
+    const half = (Date.parse(before.trip!.startedAt) + Date.parse(before.trip!.arrivesAt)) / 2;
+    clock = new Date(half);
+
+    // Turning back to the origin; a parallel command to another system must lose.
+    const [back, away] = await Promise.all([
+      order(id, ship.shipId, ship.location.systemId),
+      order(id, ship.shipId, systems[0]!.id),
+    ]);
+    const results = await Promise.allSettled([travel.start(back), travel.start(away)]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    const after = await travel.overview(id);
+    expect(after.log).toMatchObject([
+      { id: first.trip.id, status: "cancelled", finishedAt: new Date(half).toISOString() },
+    ]);
+    expect(after.log[0]!.fuelUsed).toBeCloseTo(first.trip.fuelReserved / 2, 2);
+    const { trip, fuel } = after.ships[0]!;
+    expect(trip!.origin.systemId).toBe("trip:" + first.trip.id);
+    expect(fuel).toBeCloseTo(100 - after.log[0]!.fuelUsed - trip!.fuelUsed, 2);
+
+    // Speed can change on the way to the same destination as well.
+    const target = trip!.destination.systemId;
+    clock = new Date(half + 1_000);
+    await travel.start(await order(id, ship.shipId, target, 1.5));
+    const faster = (await travel.overview(id)).ships[0]!.trip!;
+    expect(Date.parse(faster.arrivesAt)).toBeLessThan(Date.parse(trip!.arrivesAt));
+    clock = new Date(faster.arrivesAt);
+    expect((await travel.overview(id)).ships[0]).toMatchObject({
+      trip: null,
+      location: { systemId: target },
+    });
+    // Only the arrival is announced, not the course changes.
+    expect((await galaxy.getNotificationFeed(id, 10)).notifications).toHaveLength(1);
+  });
+
+  it("refuses a course change without enough fuel or after arrival", async () => {
+    const { id } = await createPlayer();
+    const { ship, systems } = await destinations(id);
+    const { trip } = await travel.start(await order(id, ship.shipId, systems.at(-1)!.id));
+    await sql`UPDATE player_states
+      SET state = jsonb_set(state, '{ships,0,fuel}', '0'::jsonb) WHERE player_id = ${id}`;
+    const { arrivesAt } = (await travel.overview(id)).ships[0]!.trip!;
+    const start = Date.parse(trip.startedAt);
+    clock = new Date(start + (Date.parse(arrivesAt) - start) * 0.9);
+    const back = await order(id, ship.shipId, ship.location.systemId);
+    await expect(travel.start(back)).rejects.toMatchObject({ code: "INSUFFICIENT_FUEL" });
+    expect((await travel.overview(id)).ships[0]!.trip!.id).toBe(trip.id);
+    clock = new Date(arrivesAt);
+    await expect(travel.start(back)).rejects.toMatchObject({ code: "ROUTE_STALE" });
   });
 
   it("allows only one of two competing journeys", async () => {

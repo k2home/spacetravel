@@ -115,11 +115,14 @@ describe("persistent notification feed", () => {
       expect.stringContaining("account_notification_state"),
       ["account-1"],
     );
-    expect(unsafe).toHaveBeenNthCalledWith(2, expect.stringContaining("COUNT(*) FILTER"), [10]);
+    expect(unsafe).toHaveBeenNthCalledWith(2, expect.stringContaining("COUNT(*) FILTER"), [
+      10,
+      "account-1",
+    ]);
     expect(unsafe).toHaveBeenNthCalledWith(
       3,
       expect.stringContaining("ORDER BY e.occurred_at DESC"),
-      [20, 10],
+      [20, 10, "account-1"],
     );
   });
 

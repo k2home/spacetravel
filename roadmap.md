@@ -413,20 +413,20 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
 - [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
 - [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
-- [ ] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen.
+- [ ] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen. **Überarbeiten:** Kursänderungen sind umgesetzt; Zwischenziele fehlen.
 - [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen.
 - [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
 - [x] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
-- [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen.
-- [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln.
-- [ ] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
-- [ ] Freie Wahl eines neuen Rückkehrziels unterstützen.
+- [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen. **Überarbeiten:** Ankünfte und beendeter Abbau werden gemeldet; weitere Reiseereignisse gibt es noch nicht.
+- [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln. **Überarbeiten:** Umkehren und Kurswechsel hängen vom Treibstoff ab; Einschränkungen durch Schiff und Gefahren fehlen.
+- [x] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
+- [x] Freie Wahl eines neuen Rückkehrziels unterstützen.
 - [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
 - [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
 - [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antriebsmodul, Heckschaden und Stufenwahl wirken; Schiffsmasse und Reisesituation fehlen.
 - [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen.
 - [ ] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
-- [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
+- [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten. **Überarbeiten:** Die Geschwindigkeitsstufe ist unterwegs änderbar; benannte Prioritäten fehlen.
 - [ ] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
 - [ ] Zufällige Reiseereignisse anhand von Strecke, Reisezeit, Region und Gefahrenstufe auslösen.
 - [ ] Ungefährliche Begegnungen automatisch und ohne Reiseunterbrechung behandeln.
@@ -439,7 +439,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Bei während der Reise entdeckten Gefahren automatisch anhalten und eine Spielerentscheidung abwarten.
 - [ ] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
 - [x] Bei Erreichen des Reiseziels die Reise beenden und das Schiff auf weitere Anweisungen warten lassen.
-- [ ] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren. **Überarbeiten:** Sternkarte und Reiseprotokoll zeigen Ankünfte; eine Meldung in allen Ansichten fehlt.
+- [x] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren.
 - [ ] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
 - [x] Anschlussreisen nur nach manuellem Start durch den Spieler ausführen.
 - [ ] Nach Reiseabschluss automatisch sinnvolle Reiseeinstellungen für die nächste Reise übernehmen.
@@ -490,7 +490,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten in `travelConfig`; Kalibrierung offen.
 - [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten; Auftanken ist bis zur Preisfestlegung kostenlos.
-- [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren. **Überarbeiten:** Beginn, Abschluss und Startfehler sind umgesetzt; Abbruch und Anhalten fehlen.
+- [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren. **Überarbeiten:** Beginn, Abschluss, Kursänderung und Startfehler sind umgesetzt; Anhalten fehlt.
 - [x] Offline-Fortschritt für laufende Reisen berücksichtigen.
 - [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
 - [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern. **Überarbeiten:** Reisen und Frachtverschiebungen sind serverseitig geprüft; Entdeckungen verlangen noch keine Anwesenheit.
@@ -792,7 +792,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
   - [x] CSRF-Berechtigung für wiederhergestellte Sitzungen sicher erneuern, ohne Sitzungstoken im Browser-Speicher abzulegen.
   - [x] Ereignisfeed bei erneutem Fokus bzw. wiederhergestellter Verbindung aktualisieren und Fehler mit sicherem Retry behandeln.
   - [x] Benachrichtigungs-API, regionale Zuordnung, Lese-Wasserstände und CSRF-Rotation automatisiert testen.
-  - **Umfang:** Derzeit werden Systementdeckungen als tatsächlich erzeugter Ereignistyp angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
+  - **Umfang:** Derzeit werden Systementdeckungen, Ankünfte eigener Schiffe und automatisch beendeter Abbau angezeigt. Weitere Ereignistypen werden erst aufgenommen, wenn die jeweiligen Spielsysteme entsprechende world_events erzeugen.
 - [x] Systemansicht und lokale Landezonenansicht implementieren.
 - **Beschlossen:** Die Detailansicht eines lokalen Ortes öffnet als eigene Ansicht und ersetzt die bisherige Systemansicht vorübergehend.
 - **Beschlossen:** Im Mittelpunkt der lokalen Detailansicht steht eine grafische Übersicht des Ortes mit wichtigen Gebäuden und Einrichtungen.
@@ -1253,7 +1253,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Nachrichteninhalte sicher rendern und XSS verhindern.
 - [ ] Benachrichtigungen für relevante soziale Ereignisse bereitstellen.
 - [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
-- [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern.
+- [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
 - [ ] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
 - [ ] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten.
 - [ ] Aufbewahrungs- und Löschfristen abhängig von der Benachrichtigungsart automatisch anwenden.
@@ -1488,6 +1488,7 @@ Die Reihenfolge ist eine Abhängigkeitsorientierung, kein Zwang zu einem einzige
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Kurs ändern und Benachrichtigungen:** Fliegende Schiffe können umkehren, ein neues Ziel oder eine andere Geschwindigkeit wählen; berechnet wird nur die zurückgelegte Strecke. Ankünfte und automatisch beendeter Abbau erscheinen auch nach Abwesenheit im persönlichen Benachrichtigungszentrum. Zwischenziele, Anhalten und Reiseereignisse bleiben offen.
 - **2026-12-30 – Schiffe und Module kaufen:** Spieler kaufen an Handelsstationen Schiffe und Module. Module liegen im Frachtraum und lassen sich ein-, um- und ausbauen; Fracht-, Schild- und Energiewerte folgen zentral daraus. Preise sind vorläufig. Schiffsverkauf, Waffenmodule und Betriebskosten bleiben offen.
 - **2026-12-30 – Handel an Stationen spielbar:** Spieler erhalten einmalig ein vorläufiges Startguthaben, verkaufen Rohstoffe an NPC-Stationen und handeln über eigene Angebote mit anderen Spielern. Voraussetzung ist ein Schiff vor Ort. Startguthaben und Ankaufspreise sind Annahmen und bleiben in Abschnitt 23 offen.
 - **2026-12-30 – Rohstoffabbau:** Sechs Rohstoffe kommen regional verteilt auf Planeten vor. Schiffe mit Bergbaulaser oder Gassammler bauen sie automatisch in den Frachtraum ab, auch offline. Vorkommen erschöpfen und regenerieren sich. Alle Werte sind vorläufig, die beiden Module bis zur Anbindung der Wirtschaft kostenlos.

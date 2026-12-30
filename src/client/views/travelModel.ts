@@ -16,6 +16,7 @@ export type Trip = {
   status: "running" | "paused" | "completed" | "cancelled";
   startedAt: string;
   arrivesAt: string;
+  finishedAt: string | null;
 };
 export type TravelingShip = {
   shipId: string;
@@ -26,6 +27,9 @@ export type TravelingShip = {
   trip: Trip | null;
 };
 export type TravelState = { serverTime: string; ships: TravelingShip[]; log: Trip[] };
+
+/** After a course change a journey starts at a point in open space instead of a system. */
+export const startsInOpenSpace = (trip: Trip) => trip.origin.systemId.startsWith("trip:");
 
 /** Share of the journey between 0 and 1 at the given time. */
 export function tripProgress(trip: Trip, now: number): number {

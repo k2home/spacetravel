@@ -7,22 +7,86 @@ import { usePreferences, useTranslation } from "../preferences/PreferencesProvid
 
 type Notification = {
   id: number;
-  type: "system.discovered";
   systemId: string;
   systemName: string;
-  regionName: string;
   sector: { x: number; y: number; z: number };
   occurredAt: string;
-  discovererName: string | null;
-  firstDiscoverer: boolean;
   read: boolean;
-};
+} & (
+  | {
+      type: "system.discovered";
+      regionName: string;
+      discovererName: string | null;
+      firstDiscoverer: boolean;
+    }
+  | { type: "trip.completed"; shipName: string }
+  | {
+      type: "mining.finished";
+      shipName: string;
+      resourceName: string;
+      minedUnits: number;
+      reason: "cargo_full" | "depleted" | "module_missing";
+    }
+);
+
+/** Arrivals and finished mining happen on the server without any action on this page. */
+const refreshMs = 30_000;
 
 type NotificationFeedData = {
   notifications: Notification[];
   unreadCount: number;
   latestEventId: number;
 };
+
+function NotificationText({ notification }: { notification: Notification }) {
+  const t = useTranslation();
+  const { x, y, z } = notification.sector;
+  const place = `${t("Sektor ")}${x} / ${y} / ${z}`;
+  if (notification.type === "trip.completed") {
+    return (
+      <>
+        <strong>
+          {t("Schiff angekommen")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("System")}: {notification.systemName} · {place}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "mining.finished") {
+    const reasons = {
+      cargo_full: t("Der Frachtraum ist voll."),
+      depleted: t("Das Vorkommen ist erschöpft und regeneriert sich mit der Zeit."),
+      module_missing: t("Das nötige Abbaumodul ist nicht mehr eingebaut."),
+    };
+    return (
+      <>
+        <strong>
+          {t("Abbau beendet")}: {notification.shipName}
+        </strong>
+        <p>
+          {notification.minedUnits} × {t(notification.resourceName)} · {notification.systemName}.{" "}
+          {reasons[notification.reason]}
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <strong>
+        {t("System entdeckt")}: {notification.systemName}
+      </strong>
+      <p>
+        {place}
+        {" · "}
+        {t("Region")}: {notification.regionName}
+        {" · "}
+        {t("Entdecker")}: {notification.discovererName ?? t("Unbekannt")}
+      </p>
+    </>
+  );
+}
 
 export function NotificationFeed({
   limit = 30,
@@ -110,7 +174,7 @@ export function NotificationFeed({
       {!compact ? (
         <p className="notification-scope">
           {t(
-            "Der Ereignisfeed verbindet galaktische Entdeckungen mit ihrer Region und den Sektorkoordinaten.",
+            "Hier findest du Ankünfte und beendeten Abbau deiner Schiffe sowie Entdeckungen in der Galaxie.",
           )}
         </p>
       ) : null}
@@ -136,7 +200,7 @@ export function NotificationFeed({
         </p>
       ) : null}
       {!loading && !error && feed.length === 0 ? (
-        <p className="notification-state">{t("Noch keine galaktischen Ereignisse vorhanden.")}</p>
+        <p className="notification-state">{t("Noch keine Ereignisse vorhanden.")}</p>
       ) : null}
 
       <div className="notification-list">
@@ -156,22 +220,12 @@ export function NotificationFeed({
                     timeStyle: "short",
                   }).format(new Date(notification.occurredAt))}
                 </time>
-                {notification.firstDiscoverer ? (
+                {notification.type === "system.discovered" && notification.firstDiscoverer ? (
                   <span className="event-first">{t("Erstentdeckung")}</span>
                 ) : null}
                 {!notification.read ? <span className="notification-new">{t("Neu")}</span> : null}
               </div>
-              <strong>
-                {t("System entdeckt")}: {notification.systemName}
-              </strong>
-              <p>
-                {t("Sektor ")}
-                {notification.sector.x} / {notification.sector.y} / {notification.sector.z}
-                {" · "}
-                {t("Region")}: {notification.regionName}
-                {" · "}
-                {t("Entdecker")}: {notification.discovererName ?? t("Unbekannt")}
-              </p>
+              <NotificationText notification={notification} />
               <Link
                 className="text-link"
                 to={`/galaxy?${new URLSearchParams({
@@ -202,7 +256,11 @@ export function NotificationLink() {
   useEffect(() => {
     const refresh = () => void reload();
     window.addEventListener("spacetravel:notifications-updated", refresh);
-    return () => window.removeEventListener("spacetravel:notifications-updated", refresh);
+    const timer = window.setInterval(refresh, refreshMs);
+    return () => {
+      window.removeEventListener("spacetravel:notifications-updated", refresh);
+      window.clearInterval(timer);
+    };
   }, [reload]);
   return (
     <Link
