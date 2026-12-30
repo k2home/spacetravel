@@ -71,9 +71,7 @@ export function ShipsPage() {
       await reload();
     } catch (cause) {
       setSaveError(
-        cause instanceof Error
-          ? cause.message
-          : t("Schiffsname konnte nicht gespeichert werden."),
+        cause instanceof Error ? cause.message : t("Schiffsname konnte nicht gespeichert werden."),
       );
     } finally {
       setSaving(false);
@@ -90,15 +88,10 @@ export function ShipsPage() {
         </div>
       </header>
 
-      <section
-        className="personal-ship-panel"
-        aria-labelledby="personal-ship-title"
-      >
+      <section className="personal-ship-panel" aria-labelledby="personal-ship-title">
         <div className="eyebrow">{t("PERSÖNLICHER SCHIFFSBESTAND")}</div>
         <h2 id="personal-ship-title">{t("Dein Schiff")}</h2>
-        {loading && !ship ? (
-          <p role="status">{t("Schiffsdaten werden geladen …")}</p>
-        ) : null}
+        {loading && !ship ? <p role="status">{t("Schiffsdaten werden geladen …")}</p> : null}
         {error ? (
           <p className="personal-ship-error" role="alert">
             {error.message}
@@ -123,11 +116,13 @@ export function ShipsPage() {
               </div>
             </div>
             <div className="personal-ship-vitals">
-              {([
-                ["Hülle", ship.hull, ship.maxHull],
-                ["Schilde", ship.shield, ship.maxShield],
-                ["Treibstoff", ship.fuel, ship.maxFuel],
-              ] as const).map(([label, current, maximum]) => (
+              {(
+                [
+                  ["Hülle", ship.hull, ship.maxHull],
+                  ["Schilde", ship.shield, ship.maxShield],
+                  ["Treibstoff", ship.fuel, ship.maxFuel],
+                ] as const
+              ).map(([label, current, maximum]) => (
                 <div className="personal-ship-vital" key={label}>
                   <div>
                     <span>{t(label)}</span>
