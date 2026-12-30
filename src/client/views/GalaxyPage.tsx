@@ -181,9 +181,10 @@ export function GalaxyPage() {
   }
   function pointerMove(event: ReactPointerEvent<SVGSVGElement>) {
     if (!drag.current) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
     setPan({
-      x: drag.current.panX + event.clientX - drag.current.x,
-      y: drag.current.panY + event.clientY - drag.current.y,
+      x: drag.current.panX + ((event.clientX - drag.current.x) * 800) / bounds.width,
+      y: drag.current.panY + ((event.clientY - drag.current.y) * 600) / bounds.height,
     });
   }
   function pointerUp() {
