@@ -12,6 +12,7 @@ export interface ServerConfig {
   galaxySeed?: string;
   updateAgentUrl?: string;
   updateAgentToken?: string;
+  secureCookies: boolean;
 }
 
 function positiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -25,6 +26,8 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const nodeEnv = env.NODE_ENV ?? "development";
+  const secureCookies = env.SECURE_COOKIES === undefined ? nodeEnv === "production" : env.SECURE_COOKIES === "true";
+  if (env.SECURE_COOKIES !== undefined && !["true", "false"].includes(env.SECURE_COOKIES)) throw new Error("SECURE_COOKIES must be true or false");
   if (!["development", "test", "production"].includes(nodeEnv)) throw new Error("Invalid NODE_ENV");
 
   const host = env.HOST ?? "127.0.0.1";
@@ -98,6 +101,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     host,
     port,
     nodeEnv: nodeEnv as ServerConfig["nodeEnv"],
+    secureCookies,
     shutdownTimeoutMs: positiveInteger(env.SHUTDOWN_TIMEOUT_MS, 10_000, "SHUTDOWN_TIMEOUT_MS"),
     jobConcurrency: positiveInteger(env.JOB_CONCURRENCY, 2, "JOB_CONCURRENCY"),
     ...(databaseUrl ? { databaseUrl } : {}),
