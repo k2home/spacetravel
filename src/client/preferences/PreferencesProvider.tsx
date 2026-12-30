@@ -179,6 +179,12 @@ const messages = {
 const englishOverrides: Record<string, string> = {
   "Verwalte Schiffe, Ausrüstung und gemeinsame Flotten.":
     "Manage ships, equipment and shared fleets.",
+  "Wertevergleich": "Stat comparison",
+  speed: "Speed",
+  fuelEfficiency: "Fuel efficiency",
+  energy: "Energy",
+  shield: "Shields",
+  cargo: "Cargo capacity",
   Richtwert: "Reference cost",
   "Die Kosten sind ein Vorschauwert und werden vor Anbindung der Wirtschaft noch nicht abgebucht.":
     "Costs are indicative only and are not charged until the economy service is connected.",
