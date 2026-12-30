@@ -15,7 +15,9 @@ export function LoginPage() {
   const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (account && status === "authenticated") return <Navigate to={returnTo ?? "/account"} replace />;
+  if (account && status === "authenticated") {
+    return <Navigate to={returnTo ?? "/account"} replace />;
+  }
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
