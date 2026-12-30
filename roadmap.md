@@ -73,8 +73,8 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben. **Überarbeiten:** Kauf- und Verkaufsangebote an Stationen sind umgesetzt; eigene Shops fehlen.
 - [ ] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
 - [x] Kein PvP zwischen Spielern.
-- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten. **Überarbeiten:** Piraten sind umgesetzt; Händler, Militär und eigenständige Aktivitäten fehlen.
-- [ ] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten. **Überarbeiten:** Gebiet und Fracht bestimmen Angriffe, Gebietszentren sind geschützt; Schiffsstärke und verfolgende Militärschiffe fehlen.
+- [ ] NPC-Piraten, Händler und Militär sowie weitere NPC-Rollen; NPCs betreiben eigenständige Handels-, Transport- und Wirtschaftsaktivitäten. **Überarbeiten:** Piraten, Drohnen und Sicherheitskräfte sind umgesetzt, Händler nur als Begegnung; eigenständige Handels- und Transportaktivitäten fehlen.
+- [x] Piraten wählen Angriffe abhängig von Gebiet, Schiffs-/Verteidigungsstärke und Fracht; Militär und Sicherheitskräfte schützen Gebiete und verfolgen Piraten.
 - [ ] Fraktionen kontrollieren bestimmte Systeme und Stationen, entwickeln sich dynamisch auch offline und können Kriege führen sowie Gebiete erobern. **Überarbeiten:** Fraktionen beherrschen feste Gebiete; Entwicklung, Kriege und Eroberungen fehlen.
 - [ ] Spieleraktionen wie Missionen und Handel beeinflussen Ruf und Fraktionsbeziehungen. **Überarbeiten:** Der persönliche Ruf ist umgesetzt; Beziehungen zwischen Fraktionen sind noch fest.
 - [ ] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können. **Überarbeiten:** Transport, Erkundung und Sammeln sind umgesetzt; gefährliche Einsätze und gemeinsame Ereignisse fehlen.
@@ -414,10 +414,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
 - [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
 - [x] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen.
-- [ ] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen. **Überarbeiten:** Piraten halten Schiffe an und verlangen eine Entscheidung; Hindernisse gibt es noch nicht.
+- [x] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen.
 - [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
 - [x] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
-- [ ] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen. **Überarbeiten:** Ankünfte, Angriffe, Treibstoffmangel, angehaltene Flotten und beendeter Abbau werden gemeldet; weitere Reiseereignisse gibt es noch nicht.
+- [x] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen.
 - [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln. **Überarbeiten:** Umkehren und Kurswechsel hängen vom Treibstoff ab; Einschränkungen durch Schiff und Gefahren fehlen.
 - [x] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
 - [x] Freie Wahl eines neuen Rückkehrziels unterstützen.
@@ -426,18 +426,18 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antriebsmodul, Heckschaden und Stufenwahl wirken; Schiffsmasse und Reisesituation fehlen.
 - [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen. **Überarbeiten:** Der Mehrverbrauch und ein sparsamer Antrieb wirken; weitere Ausrüstung hat noch keinen Einfluss.
 - [x] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
-- [ ] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten. **Überarbeiten:** Die Geschwindigkeitsstufe ist unterwegs änderbar; benannte Prioritäten fehlen.
-- [ ] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
-- [ ] Zufällige Reiseereignisse anhand von Strecke, Reisezeit, Region und Gefahrenstufe auslösen. **Überarbeiten:** Piratenangriffe hängen von Strecke, Gebiet und Fracht ab; weitere Ereignisse fehlen.
-- [ ] Ungefährliche Begegnungen automatisch und ohne Reiseunterbrechung behandeln.
-- [ ] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen. **Überarbeiten:** Umgesetzt für Piraten; weitere Begegnungen fehlen.
-- [ ] Bei interessanten Entdeckungen während der Reise anhalten und eine Spielerentscheidung über Besuch oder Untersuchung abwarten.
-- [ ] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen. **Überarbeiten:** Das Protokoll enthält Strecke, Ankunft und Treibstoff; Reiseereignisse gibt es noch nicht.
-- [ ] Automatische Umgebungsscans während der Reise abhängig von Schiffsausrüstung und verfügbaren Ressourcen ermöglichen.
-- [ ] Behandlung neu entdeckter Orte abhängig von Entdeckungstyp und Schiffsausrüstung festlegen.
-- [ ] Automatische Sammlung von Erkundungsdaten nur mit geeigneter Sensor- und Forschungsausrüstung ermöglichen.
-- [ ] Bei während der Reise entdeckten Gefahren automatisch anhalten und eine Spielerentscheidung abwarten.
-- [ ] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
+- [x] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
+- [x] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
+- [x] Zufällige Reiseereignisse anhand von Strecke, Reisezeit, Region und Gefahrenstufe auslösen.
+- [x] Ungefährliche Begegnungen automatisch und ohne Reiseunterbrechung behandeln.
+- [x] Bei gefährlichen Begegnungen das Schiff anhalten und eine Spielerentscheidung abwarten lassen.
+- [x] Bei interessanten Entdeckungen während der Reise anhalten und eine Spielerentscheidung über Besuch oder Untersuchung abwarten.
+- [x] Vollständige Reiseprotokolle mit sämtlichen Ereignissen nach Reiseabschluss bereitstellen.
+- [x] Automatische Umgebungsscans während der Reise abhängig von Schiffsausrüstung und verfügbaren Ressourcen ermöglichen.
+- [x] Behandlung neu entdeckter Orte abhängig von Entdeckungstyp und Schiffsausrüstung festlegen.
+- [x] Automatische Sammlung von Erkundungsdaten nur mit geeigneter Sensor- und Forschungsausrüstung ermöglichen.
+- [x] Bei während der Reise entdeckten Gefahren automatisch anhalten und eine Spielerentscheidung abwarten.
+- [x] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
 - [x] Bei Erreichen des Reiseziels die Reise beenden und das Schiff auf weitere Anweisungen warten lassen.
 - [x] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren.
 - [ ] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
@@ -492,7 +492,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten; Auftanken ist bis zur Preisfestlegung kostenlos.
 - [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren. **Überarbeiten:** Beginn, Abschluss, Kursänderung und Startfehler sind umgesetzt; Anhalten fehlt.
 - [x] Offline-Fortschritt für laufende Reisen berücksichtigen.
-- [ ] Reiseereignisse und Begegnungen sicher serverseitig auslösen. **Überarbeiten:** Umgesetzt für Piratenangriffe; weitere Ereignisse fehlen.
+- [x] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
 - [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern. **Überarbeiten:** Reisen und Frachtverschiebungen sind serverseitig geprüft; Entdeckungen verlangen noch keine Anwesenheit.
 - [x] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
 - [ ] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
@@ -654,7 +654,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 13. Kampf, Gefahren und Verteidigung
 
 - [x] PvE-Kampfmodell definieren; PvP bleibt ausgeschlossen.
-- [ ] NPC-Piraten, NPC-Militär und weitere feindliche Begegnungen implementieren. **Überarbeiten:** Piraten greifen reisende Schiffe an; Militär und weitere Begegnungen fehlen.
+- [x] NPC-Piraten, NPC-Militär und weitere feindliche Begegnungen implementieren.
 - [x] Angriffs- und Verteidigungswerte aus Schiffsmodulen berechnen.
 - [x] Kampfauflösung serverseitig durchführen.
 - [x] Kampfzustände und Ereignisse nachvollziehbar speichern.
@@ -676,10 +676,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 14. NPCs, Fraktionen, Missionen und Ereignisse
 
-- [ ] NPC-Grundmodell und Rollen definieren. **Überarbeiten:** Piraten haben Werte und Verhalten; ein gemeinsames Modell für weitere Rollen fehlt.
+- [ ] NPC-Grundmodell und Rollen definieren. **Überarbeiten:** Piraten, Drohnen und Sicherheitskräfte haben Werte und Verhalten; ein gemeinsames Modell für wirtschaftliche Rollen fehlt.
 - **Beschlossen:** NPCs betreiben eigenständige Handels-, Produktions- und Transportnetzwerke mit wirtschaftlichen Zielen und reagieren auf Angebot, Nachfrage und regionale Versorgung.
 - **Beschlossen:** Piraten führen zufällige Angriffe auf Spieler und NPCs in gefährlichen Gebieten durch. Es gibt keine Kopfgelder oder dynamischen Fahndungen; Militär- und Sicherheits-NPCs schützen weiterhin Gebiete und können Piraten bekämpfen.
-- [ ] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
+- [x] Militär- und Sicherheits-NPCs schützen Gebiete und verfolgen Piraten.
 - **Beschlossen:** NPCs können eigene Stationen, Flotten und wirtschaftliche Aktivitäten besitzen und betreiben und in eigenständige Handels-, Produktions- und Transportnetzwerke eingebunden sein.
 - [x] Fraktionen mit kontrollierten Systemen und Stationen, Zugehörigkeiten und Beziehungen definieren.
 - [x] Ruf-/Reputationssystem implementieren; Spielerhandlungen, insbesondere Missionen und Handel, beeinflussen den Ruf.
@@ -703,7 +703,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Welt- und Systemereignisse zeitgesteuert auslösen.
 - [ ] NPC-Aktivität mit Offline-Fortschritt und Interest Management vereinbaren.
 - [ ] NPC-Handel, Transporte, Piratenaktivität, Militärreaktionen, Stationsbetrieb und Flottenbewegungen auch offline fortschreiben.
-- [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen. **Überarbeiten:** Missionen sind abgedeckt; NPC-Szenarien fehlen.
+- [ ] Seed-basierte Testfälle für Missionen und NPC-Szenarien erstellen. **Überarbeiten:** Missionen und Begegnungen sind abgedeckt; Szenarien der NPC-Wirtschaft fehlen.
 
 **Vorher verstehen:** Abschnitte 5, 7, 8, 12, 13 und 15.
 
@@ -1460,9 +1460,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 22 | Aufgaben, Termine und Abstimmungen für Crews | 11 | Umgesetzt (PR 53) |
 | 23 | Roadmap abgeglichen, Dashboard aus der Roadmap erzeugt | 1 | Umgesetzt |
 | 24 | Gemeinsame Schiffe für Crews | 11 | Umgesetzt (PR 55) |
-| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Umgesetzt |
-| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Als Nächstes |
-| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Geplant |
+| 25 | Flottenreisen und Routen mit Zwischenzielen | 6 | Umgesetzt (PR 56) |
+| 26 | Reiseereignisse, Militär und weitere Begegnungen | 9 | Umgesetzt |
+| 27 | Direkthandel, Shops und Lager an Stationen | 8 | Als Nächstes |
 | 28 | Regionale Preise und NPC-Wirtschaft | 8 | Geplant |
 | 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Geplant |
 | 30 | Forschung, Personal und Projekte für Crews | 11 | Geplant |
@@ -1531,6 +1531,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-30 – Reiseereignisse, Militär und weitere Begegnungen:** Unterwegs helfen Händler und Patrouillen, treibt Fracht vorbei und warten Trümmerfelder, Wracks oder Anomalien auf eine Entscheidung. Tiefenscanner erfassen Systeme im Vorbeiflug. Sicherheitskräfte greifen in Kämpfe ein und verfolgen Piraten nach Angriffen, starke Schiffe schrecken sie ab, und in gefährlichen Gebieten greifen Drohnen an. Das Reiseprotokoll zeigt alle Ereignisse. Häufigkeiten und Wirkungen sind vorläufig.
 - **2026-12-30 – Flottenreisen und Routen mit Zwischenzielen:** Schiffe und Flotten fliegen Routen mit bis zu 20 Zielen, auf Wunsch mit Auftanken unterwegs; für zu weite Ziele schlägt die Vorschau Tankstopps vor. Flotten reisen gemeinsam im Tempo des langsamsten Schiffs, teilen Treibstoff und speichern Reiseregeln. Ein Angriff hält alle an, nach einem Ausfall wartet die Flotte auf einen Befehl. Schiffe und Flotten sind auf der Karte auswählbar. Die technische Höchstzahl der Ziele ist vorläufig; gemeinsame Vorräte, Reparaturhilfe und Crew-Flotten bleiben offen.
 - **2026-12-30 – Gemeinsame Schiffe für Crews:** Crews kaufen, reparieren und verkaufen Schiffe über die Kasse. Berechtigte Mitglieder übernehmen freie Schiffe und steuern sie wie eigene. Endet Mitgliedschaft oder Recht, kehrt das Schiff samt Fracht zurück, laufende Reisen gehen weiter. Bei der Auflösung wird es verkauft. Höchstzahl und der Umgang mit Fracht sind vorläufig; gemeinsame Flotten und der vollständige Verlust von Schiffen bleiben offen.
 - **2026-12-30 – Bearbeitungsstand abgeglichen:** Alle offenen Punkte wurden mit dem Code verglichen und als umgesetzt oder teilweise umgesetzt markiert. Abschnitt 24 führt jetzt die Arbeitspakete mit ihrem Stand. Das Implementation-Dashboard wird vollständig aus der Roadmap erzeugt und zeigt keine nur im Browser gespeicherten Häkchen mehr.

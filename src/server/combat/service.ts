@@ -4,13 +4,14 @@ import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
-import { lockConvoy, resumeTrips } from "../navigation/convoy.js";
+import { dropEvents, lockConvoy, resumeTrips } from "../navigation/convoy.js";
 import { travelConfig, type SystemLocation } from "../navigation/travel.js";
 import type { Fleet, ManagedShip, PersonalShipService } from "../ships/service.js";
 import {
   attackValue,
   automaticAction,
   combatConfig,
+  patrolArrives,
   resolveRound,
   retreatChance,
   shipStatus,
@@ -23,7 +24,7 @@ import {
 } from "./rules.js";
 
 export type EncounterAction = CombatAction | "auto" | "surrender";
-type EncounterStatus = "waiting" | "won" | "escaped" | "surrendered" | "defeated";
+type EncounterStatus = "waiting" | "won" | "escaped" | "surrendered" | "defeated" | "rescued";
 
 export interface EncounterView {
   readonly id: string;
@@ -177,11 +178,15 @@ export class CombatService {
       };
       let status: EncounterStatus;
       if (action === "surrender") {
+        if (encounter.state.enemy.kind === "drones") {
+          throw new AppError("Drones do not negotiate", 409, "NO_SURRENDER");
+        }
         if (!(await this.loseCargo(tx, playerId, hold.id, encounter.id))) {
           throw new AppError("The pirates demand cargo, but the hold is empty", 409, "NO_CARGO");
         }
         status = "surrendered";
       } else {
+        let rescued = false;
         do {
           current = resolveRound(
             current.ship,
@@ -190,8 +195,11 @@ export class CombatService {
             action === "auto" ? "hull" : target,
             this.random,
           );
-        } while (action === "auto" && current.outcome === "waiting");
-        status = current.outcome;
+          rescued =
+            current.outcome === "waiting" &&
+            patrolArrives(encounter.danger, current.state.rounds.length, this.random);
+        } while (action === "auto" && current.outcome === "waiting" && !rescued);
+        status = rescued ? "rescued" : current.outcome;
       }
 
       let state = current.state;
@@ -213,6 +221,7 @@ export class CombatService {
         // The position still names the last visited system, where the ship is recovered.
         await tx`UPDATE ship_trips SET status = 'cancelled', paused_at = NULL,
           stops = '[]'::jsonb, finished_at = ${now.toISOString()} WHERE id = ${trip.id}::uuid`;
+        await dropEvents(tx, [trip.id]);
         if (trip.convoy_id) await this.haltFleet(tx, playerId, player.state, trip, ship.name, now);
       } else if (status !== "waiting") {
         const slowed = damaged.damageZones.includes("aft") && !ship.damageZones.includes("aft");
@@ -285,7 +294,9 @@ export class CombatService {
     encounter: EncounterRow,
   ) {
     const taken: Array<{ itemId: string; quantity: number }> = [];
-    for (const { itemId, quantity } of combatConfig.loot[encounter.danger]) {
+    for (const { itemId, quantity } of combatConfig.loot[
+      encounter.state.enemy.kind === "drones" ? "drones" : encounter.danger
+    ]) {
       const stored = await this.inventory.addFitting(tx, {
         containerId: holdId,
         actor: { type: "player", id: playerId },

@@ -21,6 +21,8 @@ export interface CombatRound {
 
 export interface EncounterState {
   readonly enemy: {
+    /** Missing in older encounters, which were all with pirates. */
+    readonly kind?: "pirates" | "drones";
     readonly name: string;
     readonly hull: number;
     readonly maxHull: number;
@@ -53,6 +55,17 @@ export const combatConfig = {
     guarded: { name: "Piratenspäher", hull: 60, attack: 14 },
     dangerous: { name: "Piratenkorsar", hull: 120, attack: 22 },
   },
+  /** Old war machines far from any settlement. They want no cargo. */
+  drones: { name: "Kampfdrohne", hull: 90, attack: 26, share: 0.25 },
+  /** Ships with more firepower than this are attacked less often, down to the lowest share. */
+  deterrenceFrom: 12,
+  lowestDeterrence: 0.4,
+  /** Security forces join a fight in a guarded territory from this round on. */
+  patrolFrom: 2,
+  patrolChance: 0.3,
+  /** After an attack they chase the pirates of the sector for this time. */
+  huntHours: 6,
+  huntedFactor: 0.5,
   /** Attack of the built-in weapons, before weapon modules. */
   baseAttack: { scout: 8, courier: 10, frigate: 18 },
   /** Hits vary by up to this share. */
@@ -74,6 +87,7 @@ export const combatConfig = {
       { itemId: "component.titanium-alloy", quantity: 4 },
       { itemId: "component.circuit", quantity: 2 },
     ],
+    drones: [{ itemId: "component.circuit", quantity: 4 }],
   },
   /** Fee for recovering a defeated ship. Players who cannot pay are recovered for free. */
   recoveryCredits: 150,
@@ -89,18 +103,39 @@ export function dangerOf(location: SystemLocation, inhabited: boolean): Danger {
   return distanceShare <= combatConfig.guardedWithin ? "guarded" : "dangerous";
 }
 
+/** Pirates avoid well-armed ships and fleets. */
+export function deterrence(ships: readonly ManagedShip[]): number {
+  const strength = ships.reduce((sum, ship) => sum + attackValue(ship), 0);
+  return Math.max(
+    combatConfig.lowestDeterrence,
+    Math.min(1, combatConfig.deterrenceFrom / Math.max(1, strength)),
+  );
+}
+
+export function patrolArrives(danger: Danger, rounds: number, random: () => number): boolean {
+  if (danger === "dangerous" || rounds < combatConfig.patrolFrom) return false;
+  return random() < combatConfig.patrolChance;
+}
+
 /** `cargoShare` is the used part of the hold between 0 and 1. */
-export function attackChance(danger: Danger, distance: number, cargoShare: number): number {
+export function attackChance(
+  danger: Danger,
+  distance: number,
+  cargoShare: number,
+  strengthFactor = 1,
+): number {
   const { emptyHoldFactor } = combatConfig;
   const interest = emptyHoldFactor + (1 - emptyHoldFactor) * Math.min(1, Math.max(0, cargoShare));
-  const perLeg = combatConfig.attackChance[danger] * interest;
+  const perLeg = combatConfig.attackChance[danger] * interest * strengthFactor;
   return 1 - (1 - perLeg) ** (distance / 100);
 }
 
-export function createEncounter(danger: Danger): EncounterState {
-  const { name, hull, attack } = combatConfig.pirates[danger];
+export function createEncounter(danger: Danger, random = 0): EncounterState {
+  const drones = danger === "dangerous" && random > 1 - combatConfig.drones.share;
+  const { name, hull, attack } = drones ? combatConfig.drones : combatConfig.pirates[danger];
   return {
     enemy: {
+      kind: drones ? "drones" : "pirates",
       name,
       hull,
       maxHull: hull,

@@ -549,6 +549,17 @@ export const shipTrips = pgTable("ship_trips", {
   halted: boolean("halted").notNull().default(false),
 });
 
+export const tripEvents = pgTable("trip_events", {
+  id: uuid("id").primaryKey(),
+  tripId: uuid("trip_id")
+    .notNull()
+    .references(() => shipTrips.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  status: text("status").notNull().default("planned"),
+  detail: jsonb("detail").notNull(),
+  happensAt: timestamp("happens_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
 export const resourceDeposits = pgTable(
   "resource_deposits",
   {
@@ -1029,6 +1040,7 @@ export const schema = {
   marketTransactions,
   shipPositions,
   shipTrips,
+  tripEvents,
   resourceDeposits,
   miningOperations,
   craftingJobs,

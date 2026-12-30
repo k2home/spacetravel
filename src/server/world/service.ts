@@ -72,7 +72,7 @@ type WorldNotificationView = NotificationBase &
         readonly firstDiscoverer: boolean;
       }
     | {
-        readonly type: "trip.completed" | "trip.halted" | "encounter.started";
+        readonly type: "trip.completed" | "trip.halted" | "trip.decision" | "encounter.started";
         readonly shipName: string;
       }
     | {
@@ -517,6 +517,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     row.event_type === "encounter.started" ||
     row.event_type === "trip.completed" ||
     row.event_type === "trip.halted" ||
+    row.event_type === "trip.decision" ||
     row.event_type === "fleet.halted" ||
     row.event_type === "fleet.deviation" ||
     row.event_type === "mining.finished" ||
@@ -543,6 +544,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     if (
       row.event_type === "trip.completed" ||
       row.event_type === "trip.halted" ||
+      row.event_type === "trip.decision" ||
       row.event_type === "encounter.started"
     ) {
       return { ...personal, type: row.event_type };

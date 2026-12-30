@@ -1,4 +1,4 @@
-import { SECTOR_EDGE_UNITS, type SectorCoordinates } from "../world/generator.js";
+import { SECTOR_EDGE_UNITS, type SectorCoordinates, type StarSystem } from "../world/generator.js";
 
 /** Provisional balancing values (roadmap section 23). All travel tuning belongs here. */
 export const travelConfig = {
@@ -71,5 +71,17 @@ export function positionOnRoute(
     localX: x.local,
     localY: y.local,
     localZ: z.local,
+  };
+}
+
+export function toLocation(sector: SectorCoordinates, system: StarSystem): SystemLocation {
+  return {
+    systemId: system.id,
+    name: system.name,
+    generatorVersion: system.generatorVersion,
+    sector: { x: sector.x, y: sector.y, z: sector.z },
+    localX: system.localX,
+    localY: system.localY,
+    localZ: system.localZ,
   };
 }

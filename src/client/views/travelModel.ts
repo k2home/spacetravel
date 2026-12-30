@@ -6,6 +6,20 @@ export type SystemLocation = {
   localY: number;
   localZ: number;
 };
+export type TripEvent = {
+  id: string;
+  kind: "trader" | "patrol" | "cargo" | "scan" | "hazard" | "discovery" | "attack";
+  at: string;
+  detail: {
+    place?: "wreck" | "anomaly";
+    choice?: "through" | "detour" | "investigate" | "ignore";
+    fuel?: number;
+    hull?: number;
+    items?: Array<{ itemName: string; quantity: number }>;
+    systemName?: string;
+    outcome?: string;
+  };
+};
 export type Trip = {
   id: string;
   shipId: string;
@@ -27,8 +41,11 @@ export type Trip = {
   /** Ships of a fleet that travel together share this id. */
   convoyId?: string | null;
   fleetId?: string | null;
-  /** Waits for a command because another ship of the fleet was lost. */
+  /** Waits for a command, because of an event or the loss of another ship of the fleet. */
   halted?: boolean;
+  /** Event that waits for a choice. */
+  decision?: TripEvent | null;
+  events?: TripEvent[];
 };
 export type FleetRules = { speedFactor: number; refuel: boolean; shareFuel: boolean };
 export type TravelingFleet = {
