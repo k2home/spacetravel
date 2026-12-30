@@ -1932,3 +1932,14 @@ button:disabled {
   font-size: 11px;
   line-height: 1.5;
 }
+
+@media (max-width: 700px) {
+  .notification-nav-link {
+    padding: 7px 9px;
+    font-size: 0;
+  }
+  .notification-nav-link::before {
+    content: "✉";
+    font-size: 14px;
+  }
+}
