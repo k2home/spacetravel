@@ -38,6 +38,7 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "audit:read",
     "invite:create",
     "account:manage",
+    "server:update",
     "world:discover",
   ],
 };
