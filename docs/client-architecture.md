@@ -63,6 +63,10 @@ liegen unter src/client/api und src/client/auth.
 - npm run dev:client startet nur den Client-Entwicklungsserver; das Backend wird separat
   gestartet.
 
+Die Einstellungsansicht bietet Deutsch/Englisch, eine einstellbare Schriftgröße sowie
+grundlegende Soundsteuerung mit Lautstärke und Testton. Diese nicht sensiblen Präferenzen werden
+lokal im Browser gespeichert; Authentifizierungs- und Sitzungstokens gehören ausdrücklich nicht
+zu diesen Einstellungen.
 Die Sternenkarte ist die erste angebundene Spielansicht. Sie lädt Sektorvorschauen
 über die öffentliche Welt-API, rendert generierte Sternensysteme als interaktive 2D-Karte und
 zeigt Stern-, Planeten- und Ortsdaten in der Systemdetailansicht. Eine Entdeckung wird nur über
