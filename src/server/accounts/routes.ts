@@ -20,6 +20,7 @@ import type { CombatService, EncounterAction } from "../combat/service.js";
 import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
 import type { CrewPlanningService } from "../crews/planning.js";
+import type { CrewShipService } from "../crews/ships.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { FactionService } from "../factions/service.js";
@@ -204,6 +205,7 @@ export function registerAccountRoutes(
     crews?: CrewService;
     bases?: BaseService;
     planning?: CrewPlanningService;
+    crewShips?: CrewShipService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     updateAgentUrl?: string;
@@ -1431,6 +1433,56 @@ export function registerAccountRoutes(
     );
   }
 
+  if (options.crewShips) {
+    const crewShips = options.crewShips;
+    router.add(
+      "GET",
+      "/api/crew/ships",
+      async ({ response, principal }) => {
+        send(response, 200, await crewShips.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/crew/ships/" + name,
+        async (context) => {
+          await run(context.principal!.subject, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, { ok: true });
+        },
+        [authenticated],
+      );
+    const byShip = (value: Record<string, unknown>) => ({
+      shipId: stringField(value.shipId, "shipId", 64),
+    });
+    const paid = (value: Record<string, unknown>) => ({
+      ...byShip(value),
+      idempotencyKey: uuidField(value.idempotencyKey, "idempotencyKey"),
+    });
+    action(
+      "buy",
+      (value) => ({
+        deliveryShipId: stringField(value.deliveryShipId, "deliveryShipId", 64),
+        shipClass: stringField(value.shipClass, "shipClass", 16) as ShipClass,
+        name: stringField(value.name, "name", 64),
+        idempotencyKey: uuidField(value.idempotencyKey, "idempotencyKey"),
+      }),
+      (playerId, input) => crewShips.buy(playerId, input),
+    );
+    action("sell", paid, (playerId, input) =>
+      crewShips.sell(playerId, input.shipId, input.idempotencyKey),
+    );
+    action("repair", paid, (playerId, input) =>
+      crewShips.repair(playerId, input.shipId, input.idempotencyKey),
+    );
+    action("take", byShip, (playerId, input) => crewShips.takeControl(playerId, input.shipId));
+    action("release", byShip, (playerId, input) => crewShips.release(playerId, input.shipId));
+  }
   if (options.planning) {
     const planning = options.planning;
     router.add(

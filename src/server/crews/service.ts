@@ -6,6 +6,7 @@ import type { InventoryService } from "../inventory/service.js";
 import { storageConfig, usedCargoUnits } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { sellBases } from "../bases/sale.js";
+import { reclaimShips, sellShips } from "./fleet.js";
 import { clearStock } from "./salvage.js";
 
 /** Rights are granted by ranks and additional roles. The leader always has all of them. */
@@ -21,6 +22,8 @@ export const crewRights = [
   "storage_log",
   "bases_build",
   "bases_operate",
+  "ships_use",
+  "ships_trade",
   "calendar",
   "polls",
   "description",
@@ -139,9 +142,10 @@ export class CrewService {
         payouts: unknown;
         goods: string;
         bases: string;
+        ships: string;
       }>
     >`SELECT *, goods_minor_units::text AS goods,
-        bases_minor_units::text AS bases FROM crew_settlements
+        bases_minor_units::text AS bases, ships_minor_units::text AS ships FROM crew_settlements
       WHERE payouts @> ${JSON.stringify([{ playerId }])}::text::jsonb
       ORDER BY dissolved_at DESC LIMIT 5`;
     return {
@@ -161,6 +165,7 @@ export class CrewService {
         dissolvedAt: new Date(row.dissolved_at).toISOString(),
         goodsMinorUnits: row.goods,
         basesMinorUnits: row.bases,
+        shipsMinorUnits: row.ships,
         payouts: row.payouts as Array<{
           playerId: string;
           playerName: string;
@@ -317,6 +322,7 @@ export class CrewService {
     await this.act(playerId, async (tx, actor) => {
       assertRight(actor, "exclude");
       const target = await this.subordinate(tx, actor, targetId);
+      await reclaimShips(tx, actor.crew.id, targetId, this.now());
       await tx`DELETE FROM crew_members WHERE player_id = ${targetId}::uuid`;
       await tx`INSERT INTO crew_exclusions (id, crew_id, player_id, reason, excluded_at)
         VALUES (${randomUUID()}::uuid, ${actor.crew.id}::uuid, ${targetId}::uuid, ${reason},
@@ -378,6 +384,7 @@ export class CrewService {
         }
         await this.handOver(tx, actor.crew, deputy, actor.name);
       }
+      await reclaimShips(tx, actor.crew.id, playerId, this.now());
       await tx`DELETE FROM crew_members WHERE player_id = ${playerId}::uuid`;
       await this.log(tx, actor.crew.id, "decision", "member.left", actor.name);
     });
@@ -608,8 +615,9 @@ export class CrewService {
       const positions = await this.positions(tx, crew.id);
       const storageId = await this.storageId(tx, crew.id);
       const sale = await sellBases(tx, crew.id);
-      const goods = sale.goods + (await clearStock(tx, [storageId]));
-      const proceeds = sale.bases + goods;
+      const fleet = await sellShips(tx, crew.id, this.now());
+      const goods = sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
+      const proceeds = sale.bases + fleet.ships + goods;
       // All accounts at once and in order, so parallel trades of members cannot deadlock.
       const accounts = await tx<
         Array<{ id: string; owner_type: string; owner_id: string; balance: string }>
@@ -652,9 +660,10 @@ export class CrewService {
         );
       }
       await tx`INSERT INTO crew_settlements
-        (id, crew_name, dissolved_at, goods_minor_units, bases_minor_units, payouts)
+        (id, crew_name, dissolved_at, goods_minor_units, bases_minor_units,
+          ships_minor_units, payouts)
         VALUES (${crew.id}::uuid, ${crew.name}, ${this.now().toISOString()}, ${goods.toString()},
-          ${sale.bases.toString()},
+          ${sale.bases.toString()}, ${fleet.ships.toString()},
           ${JSON.stringify(
             members.map((member) => ({
               playerId: member.player_id,
@@ -705,7 +714,7 @@ export class CrewService {
     playerId: string,
     amountMinorUnits: string,
     key: string,
-    kind: "storage" | "base",
+    kind: "storage" | "base" | "ship",
   ): Promise<void> {
     const refund = amountMinorUnits.startsWith("-");
     const amount = amountMinorUnits.replace("-", "");

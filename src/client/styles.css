@@ -2613,6 +2613,7 @@ button:disabled {
 }
 
 .market-station li > .base-claims {
+  max-width: 100%;
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;

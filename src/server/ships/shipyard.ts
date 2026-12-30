@@ -152,8 +152,12 @@ export class ShipyardService {
       if (replayed) return;
       const ship = player.ships.find((entry) => entry.id === shipId);
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      const remaining = player.ships.filter((entry) => entry.id !== shipId);
-      if (remaining.length === 0) {
+      if (ship.crewId) throw crewShip();
+      // An own ship has to come first, because it carries the personal inventory.
+      const remaining = player.ships
+        .filter((entry) => entry.id !== shipId)
+        .sort((left, right) => Number(Boolean(left.crewId)) - Number(Boolean(right.crewId)));
+      if (!remaining[0] || remaining[0].crewId) {
         throw new AppError("Your last ship cannot be sold", 409, "LAST_SHIP");
       }
       const [busy] = await tx`SELECT 1 FROM mining_operations
@@ -176,7 +180,7 @@ export class ShipyardService {
           AND service.service_type = 'trade' AND service.enabled`;
       if (!station) throw notDocked();
       // The personal inventory travels with the first ship and must not jump between systems.
-      if (player.ships[0]!.id === shipId && systemOf(remaining[0]!.id) !== here) {
+      if (player.ships[0]!.id === shipId && systemOf(remaining[0].id) !== here) {
         throw new AppError(
           "Your next ship must be in the same system to take over the personal inventory",
           409,
@@ -289,6 +293,7 @@ export class ShipyardService {
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
       const previousId = ship.modules[slot] ?? null;
       if (previousId === moduleId) return;
+      if (previousId !== null && ship.crewId) throw crewShip();
       const [trip] = await tx`SELECT 1 FROM ship_trips
         WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;
       if (trip) throw new AppError("The ship is travelling", 409, "SHIP_IN_TRANSIT");
@@ -418,6 +423,10 @@ export class ShipyardService {
     await tx`UPDATE player_states SET state = ${JSON.stringify(next)}::text::jsonb,
       version = version + 1, updated_at = now() WHERE player_id = ${playerId}`;
   }
+}
+
+function crewShip(): AppError {
+  return new AppError("This belongs to your crew", 409, "CREW_PROPERTY");
 }
 
 function notDocked(): AppError {

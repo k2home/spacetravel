@@ -58,7 +58,7 @@ type Crew = {
   };
   transactions: Array<{
     id: string;
-    kind: "cash" | "storage" | "base";
+    kind: "cash" | "storage" | "base" | "ship";
     playerName: string;
     amountMinorUnits: string;
     createdAt: string;
@@ -90,6 +90,7 @@ type Overview = {
     dissolvedAt: string;
     goodsMinorUnits: string;
     basesMinorUnits: string;
+    shipsMinorUnits: string;
     payouts: Array<{ playerId: string; playerName: string; amountMinorUnits: string }>;
   }>;
   crew: Crew | null;
@@ -130,6 +131,8 @@ export function useCrewLabels() {
     storage_log: t("Lagerbewegungen einsehen"),
     bases_build: t("Planeten beanspruchen und Basen bauen"),
     bases_operate: t("Betrieb der Basen steuern"),
+    ships_use: t("Crew-Schiffe steuern"),
+    ships_trade: t("Crew-Schiffe kaufen und verkaufen"),
     calendar: t("Termine planen"),
     polls: t("Abstimmungen starten"),
     description: t("Beschreibung ändern"),
@@ -160,6 +163,11 @@ export function useCrewLabels() {
     "base.produced": t("Herstellung in einer Basis begonnen"),
     "base.started": t("Förderung fortgesetzt"),
     "base.stopped": t("Förderung angehalten"),
+    "ship.bought": t("Crew-Schiff gekauft"),
+    "ship.sold": t("Crew-Schiff verkauft"),
+    "ship.repaired": t("Crew-Schiff repariert"),
+    "ship.taken": t("Crew-Schiff übernommen"),
+    "ship.returned": t("Crew-Schiff zurückgegeben"),
     "event.created": t("Termin geplant"),
     "event.removed": t("Termin abgesagt"),
     "poll.opened": t("Abstimmung gestartet"),
@@ -397,6 +405,7 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
                   {new Date(entry.createdAt).toLocaleDateString(language)} · {entry.playerName}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                   {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}
+                  {entry.kind === "ship" ? ` · ${t("Schiffe der Crew")}` : ""}
                 </span>
                 <span>{money(entry.amountMinorUnits)}</span>
               </li>
@@ -1087,6 +1096,8 @@ export function CrewPage() {
             <>
               {" · "}
               <Link to="/crew/plan">{t("Aufgaben, Termine und Abstimmungen")}</Link>
+              {" · "}
+              <Link to="/crew/ships">{t("Schiffe der Crew")}</Link>
             </>
           ) : null}
         </p>
@@ -1175,6 +1186,13 @@ export function CrewPage() {
             <p>
               {t("Erlös aus Planeten und Basen")}:{" "}
               {formatMoney(entry.basesMinorUnits, data.currency.fractionDigits, language)}{" "}
+              {data.currency.name}
+            </p>
+          ) : null}
+          {entry.shipsMinorUnits !== "0" ? (
+            <p>
+              {t("Erlös aus Schiffen")}:{" "}
+              {formatMoney(entry.shipsMinorUnits, data.currency.fractionDigits, language)}{" "}
               {data.currency.name}
             </p>
           ) : null}

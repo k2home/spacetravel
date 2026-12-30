@@ -888,6 +888,7 @@ export const crewSettlements = pgTable("crew_settlements", {
   payouts: jsonb("payouts").notNull(),
   goodsMinorUnits: bigint("goods_minor_units", { mode: "bigint" }).notNull().default(0n),
   basesMinorUnits: bigint("bases_minor_units", { mode: "bigint" }).notNull().default(0n),
+  shipsMinorUnits: bigint("ships_minor_units", { mode: "bigint" }).notNull().default(0n),
 });
 
 export const crewTasks = pgTable("crew_tasks", {
@@ -960,6 +961,15 @@ export const crewDeputies = pgTable("crew_deputies", {
   crewId: uuid("crew_id").notNull(),
   rights: text("rights").array().notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const crewShips = pgTable("crew_ships", {
+  shipId: text("ship_id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "restrict" }),
+  pilotId: uuid("pilot_id"),
+  state: jsonb("state").$type<Record<string, unknown>>(),
 });
 
 export const chatMessages = pgTable("chat_messages", {
@@ -1044,4 +1054,5 @@ export const schema = {
   crewPolls,
   crewVotes,
   crewDeputies,
+  crewShips,
 };
