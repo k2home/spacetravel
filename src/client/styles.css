@@ -1810,6 +1810,7 @@ button:disabled {
   justify-content: space-between;
   gap: 16px;
 }
+.notification-panel-heading h1,
 .notification-panel-heading h2 {
   margin: 3px 0 4px;
   color: #edf5ff;
