@@ -124,6 +124,51 @@ describe("multi-ship and fleet management", () => {
     });
   });
 
+  it("repairs duplicate fleet membership when loading persisted state", async () => {
+    const source = new PersonalShipService(memoryStore());
+    const starter = await source.get("player-a");
+    const second = await source.create("player-a", "courier", "Longhaul");
+    let stored: { state: Record<string, unknown>; version: number } = {
+      state: {
+        ships: [starter, second],
+        fleets: [
+          {
+            id: "fleet-one",
+            name: "First",
+            shipIds: [starter.id, second.id],
+            leaderShipId: second.id,
+            createdAt: "2026-12-30T00:00:00.000Z",
+          },
+          {
+            id: "fleet-two",
+            name: "Second",
+            shipIds: [second.id],
+            leaderShipId: second.id,
+            createdAt: "2026-12-30T00:00:01.000Z",
+          },
+        ],
+      },
+      version: 3,
+    };
+    const states: PlayerStateStore = {
+      async get() {
+        return stored;
+      },
+      async save(_playerId, state, expectedVersion) {
+        if (stored.version !== expectedVersion) {
+          throw new AppError("Player state version is stale", 409, "PERSISTENCE_CONFLICT");
+        }
+        const saved = { state, version: expectedVersion + 1 };
+        stored = saved;
+        return saved;
+      },
+    };
+    const overview = await new PersonalShipService(states).overview("player-a");
+    expect(overview.fleets[0]?.shipIds).toEqual([starter.id, second.id]);
+    expect(overview.fleets[1]?.shipIds).toEqual([]);
+    expect(stored.state.fleets).toEqual(overview.fleets);
+  });
+
   it("creates fleets and moves a ship between fleets without duplicate membership", async () => {
     const service = new PersonalShipService(memoryStore());
     const ship = await service.get("player-a");
