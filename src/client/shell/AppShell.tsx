@@ -25,7 +25,7 @@ export function AppShell() {
           : t("shell.signedOut");
   return (
     <div className="app-shell">
-      <aside className="sidebar" aria-label="Hauptnavigation">
+      <aside className="sidebar" aria-label={t("Hauptnavigation")}>
         <NavLink className="brand" to="/" end>
           <span className="brand-mark" aria-hidden="true">
             ✦
