@@ -42,5 +42,6 @@ Einführung eigener Werften auch als Werft.
 
 ## Noch nicht enthalten
 
-- Verkauf an andere Spieler, Betriebskosten, Reparatur und Bauzeiten.
-- Waffenmodule, Modulqualität und Forschung.
+- Verkauf an andere Spieler und Bauzeiten.
+
+Wartung und Betriebskosten beschreibt [Betrieb und Verlust von Schiffen](ship-care.md).

@@ -36,6 +36,8 @@ type Encounter = {
   attack: number;
   retreatChance: number;
   boostAvailable: boolean;
+  lossChance: number;
+  destroyed: boolean;
   rounds: Round[];
   loot: Array<{ itemName: string; quantity: number }>;
   recoveryCredits: number;
@@ -165,6 +167,17 @@ export function EncounterPanel({
                   {encounter.enemy.weaponsDisabled ? ` (${t("Waffen ausgefallen")})` : ""}
                 </dd>
               </dl>
+              {encounter.lossChance > 0 ? (
+                <p>
+                  {t("Gefahr des Schiffsverlusts nach einer Niederlage")}:{" "}
+                  <strong>
+                    {encounter.lossChance.toLocaleString(language, {
+                      style: "percent",
+                      maximumFractionDigits: 1,
+                    })}
+                  </strong>
+                </p>
+              ) : null}
               <div className="encounter-actions">
                 {button(t("Angreifen"), "attack")}
                 {button(
@@ -210,7 +223,10 @@ export function EncounterPanel({
                         .map((item) => `${item.quantity} × ${t(item.itemName)}`)
                         .join(", ")}`
                     : ""}
-                  {encounter.status === "defeated"
+                  {encounter.destroyed
+                    ? `. ${t("Schiff zerstört. Du kannst es unter Schiffe wiederherstellen.")}`
+                    : ""}
+                  {encounter.status === "defeated" && !encounter.destroyed
                     ? `. ${t("Fracht verloren, Schiff geborgen")}: ${encounter.recoveryCredits} Credits`
                     : ""}
                 </li>

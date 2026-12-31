@@ -46,4 +46,6 @@ Spielerzustand der steuernden Person. Ein Fremdschlüssel verhindert, dass jeman
 
 - Ausbau von Modulen aus Crew-Schiffen.
 - Gemeinsame Flotten und Einsätze der Crew.
-- Vollständiger Verlust und Wiederherstellung von Schiffen.
+- Autonome Aufträge.
+
+Betriebskosten, Verlust und gemeinsame Wiederherstellung beschreibt [Betrieb und Verlust von Schiffen](ship-care.md).

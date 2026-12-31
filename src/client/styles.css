@@ -2979,3 +2979,65 @@ button:disabled {
   border-color: #ffffff;
   outline: none;
 }
+
+.ship-care,
+.lost-ships {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ship-care h3,
+.ship-care p,
+.lost-ships h3,
+.lost-ships p {
+  margin: 0;
+}
+.ship-care dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.ship-care dd {
+  margin: 0;
+}
+.ship-care ul,
+.lost-ships ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ship-care li,
+.lost-ships li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lost-ships li > div {
+  display: grid;
+  gap: 4px;
+}
+.lost-ships input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+}
+.ship-care button,
+.lost-ships button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+}
+.ship-care button:disabled,
+.lost-ships button:disabled {
+  opacity: 0.5;
+}

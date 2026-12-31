@@ -61,6 +61,11 @@ alles gegen Bezahlung wieder her. Offene Reparaturen mindern den Verkaufswert.
 Jedes Schiff besitzt eine schwache Grundbewaffnung und einen Waffenplatz für Impulslaser, Ionenkanone
 oder Railgun. Waffen lassen sich kaufen oder [herstellen](crafting.md).
 
+## Verlust des Schiffs
+
+In gefährlichen Gebieten kann eine Niederlage das ganze Schiff zerstören. Regeln und Wiederherstellung
+stehen unter [Betrieb und Verlust von Schiffen](ship-care.md).
+
 ## HTTP-Schnittstelle
 
 | Methode und Pfad | Zweck |
@@ -77,7 +82,6 @@ Alle Werte, die Gefahrenzonen und die Bergungsgebühr gelten, bis Abschnitt 23 d
 
 ## Noch nicht enthalten
 
-- Vollständiger Schiffsverlust in besonders gefährlichen Gebieten.
 - Bergung verlorener Fracht durch Besitzer oder andere Spieler.
 - Angriffe auf NPCs, Basen und Lager.
 - Flottenkämpfe, weitere Waffenarten und Ausfälle von Sensoren und Lebenserhaltung.

@@ -568,7 +568,44 @@ export const shipTrips = pgTable("ship_trips", {
   convoyId: uuid("convoy_id"),
   fleetId: text("fleet_id"),
   halted: boolean("halted").notNull().default(false),
+  upkeepDue: boolean("upkeep_due").notNull().default(true),
 });
+
+export const shipCosts = pgTable("ship_costs", {
+  tripId: uuid("trip_id")
+    .primaryKey()
+    .references(() => shipTrips.id, { onDelete: "cascade" }),
+  shipId: text("ship_id").notNull(),
+  payerType: text("payer_type").notNull(),
+  payerId: uuid("payer_id").notNull(),
+  amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
+  paid: boolean("paid").notNull(),
+  chargedAt: timestamp("charged_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const lostShips = pgTable("lost_ships", {
+  id: uuid("id").primaryKey(),
+  shipId: text("ship_id").notNull(),
+  playerId: uuid("player_id"),
+  crewId: uuid("crew_id"),
+  state: jsonb("state").notNull(),
+  systemName: text("system_name").notNull(),
+  costMinorUnits: bigint("cost_minor_units", { mode: "bigint" }).notNull(),
+  lostAt: timestamp("lost_at", { withTimezone: true, mode: "date" }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const lostShipPayments = pgTable(
+  "lost_ship_payments",
+  {
+    lostShipId: uuid("lost_ship_id")
+      .notNull()
+      .references(() => lostShips.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id").notNull(),
+    amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.lostShipId, table.playerId] })],
+);
 
 export const economyClock = pgTable("economy_clock", {
   id: integer("id").primaryKey(),
@@ -1317,4 +1354,7 @@ export const schema = {
   crewVotes,
   crewDeputies,
   crewShips,
+  shipCosts,
+  lostShips,
+  lostShipPayments,
 };

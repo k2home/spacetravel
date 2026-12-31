@@ -37,6 +37,9 @@ import type { BaseService } from "../bases/service.js";
 import type { CrewDevelopmentService } from "../crews/development.js";
 import type { CrewPlanningService } from "../crews/planning.js";
 import type { CrewShipService } from "../crews/ships.js";
+import type { LostShipService } from "../ships/losses.js";
+import type { Supply, SupplyService } from "../ships/supplies.js";
+import type { UpkeepService } from "../ships/upkeep.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
 import type { IncidentService } from "../factions/incidents.js";
@@ -188,6 +191,9 @@ export function registerAccountRoutes(
     bases?: BaseService;
     planning?: CrewPlanningService;
     crewShips?: CrewShipService;
+    upkeep?: UpkeepService;
+    supplies?: SupplyService;
+    lostShips?: LostShipService;
     development?: CrewDevelopmentService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
@@ -852,6 +858,7 @@ export function registerAccountRoutes(
               speedFactor,
               refuel: value.refuel === true,
               shareFuel: value.shareFuel === true,
+              useSupplies: value.useSupplies === true,
             };
           }),
         );
@@ -1700,6 +1707,94 @@ export function registerAccountRoutes(
     );
   }
 
+  if (options.upkeep) {
+    const upkeep = options.upkeep;
+    router.add(
+      "GET",
+      "/api/ships/costs",
+      async ({ response, principal }) => {
+        send(response, 200, await upkeep.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+  }
+  if (options.supplies) {
+    const supplies = options.supplies;
+    router.add(
+      "GET",
+      "/api/ships/supplies",
+      async ({ response, principal }) => {
+        send(response, 200, await supplies.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/ships/supplies",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            supply: stringField(value.supply, "supply", 32) as Supply,
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await supplies.use(playerId, input.shipId, input.supply, input.idempotencyKey);
+        send(context.response, 200, await supplies.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+  if (options.lostShips) {
+    const lostShips = options.lostShips;
+    const lists = [
+      ["/api/ships/lost", (playerId: string) => lostShips.own(playerId)],
+      ["/api/crew/ships/lost", (playerId: string) => lostShips.ofCrew(playerId)],
+    ] as const;
+    for (const [path, list] of lists) {
+      router.add(
+        "GET",
+        path,
+        async ({ response, principal }) => {
+          send(response, 200, await list(principal!.subject));
+        },
+        [authenticated],
+      );
+    }
+    router.add(
+      "POST",
+      "/api/ships/lost",
+      async (context) => {
+        const { id } = await readBody(
+          context,
+          objectSchema((value) => ({ id: uuidField(value.id, "id") })),
+        );
+        await lostShips.rebuild(context.principal!.subject, id);
+        send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/crew/ships/lost",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            lostShipId: uuidField(value.id, "id"),
+            source: stringField(value.source, "source", 16) as "wallet" | "treasury",
+            credits: Number(value.credits),
+            idempotencyKey: uuidField(value.idempotencyKey, "idempotencyKey"),
+          })),
+        );
+        await lostShips.contribute(context.principal!.subject, input);
+        send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+  }
   if (options.crewShips) {
     const crewShips = options.crewShips;
     router.add(

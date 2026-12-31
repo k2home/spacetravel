@@ -36,6 +36,8 @@ export interface EncounterState {
   readonly rounds: readonly CombatRound[];
   readonly loot: ReadonlyArray<{ readonly itemId: string; readonly quantity: number }>;
   readonly recoveryCredits: number;
+  /** Set if the defeat destroyed the ship. */
+  readonly lostShipName?: string;
   /** The mission that led into this fight. */
   readonly missionId?: string;
 }
