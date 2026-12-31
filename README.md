@@ -114,6 +114,7 @@ Useful settings:
 | `PUBLIC_APP_URL` | Public base URL used when generating links. |
 | `MAIL_WEBHOOK_URL` | Mail delivery webhook endpoint. Configure a real reachable provider before using email-based account recovery/invitations. |
 | `MAIL_WEBHOOK_TOKEN` | Bearer token for the mail webhook. |
+| `HTTP_PORT`, `HTTPS_PORT` | Host ports of the HTTPS proxy (default `80` and `443`). Certificates need the default ports to be reachable from the internet. |
 | `SPACETRAVEL_DOMAIN`, `COMPOSE_PROFILES`, `TRUST_PROXY` | Set by the installer when a domain is given, see below. |
 | `SECURE_COOKIES` | Keep `false` for initial LAN access over HTTP. Set to `true` when HTTPS is correctly configured. |
 

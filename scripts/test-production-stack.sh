@@ -66,14 +66,15 @@ rm -f "$backup"
 echo "Backup and restore test passed."
 
 # With a domain the bundled proxy serves the game over HTTPS. For localhost it signs its own certificate.
-export SPACETRAVEL_DOMAIN=localhost
+# Build machines may already use the usual ports.
+export SPACETRAVEL_DOMAIN=localhost HTTP_PORT=8080 HTTPS_PORT=8443
 docker compose --profile https up -d proxy
 secure=false
 for _ in $(seq 1 30); do
-  if curl --fail --silent --insecure https://localhost/health >/dev/null; then secure=true; break; fi
+  if curl --fail --silent --insecure https://localhost:8443/health >/dev/null; then secure=true; break; fi
   sleep 1
 done
 [[ "$secure" == true ]] || { docker compose --profile https logs --no-color proxy; echo "HTTPS proxy failed." >&2; exit 1; }
-curl --silent --insecure --head https://localhost/ | grep -qi '^strict-transport-security:'
-curl --silent --output /dev/null --write-out '%{redirect_url}' http://localhost/ | grep -q '^https://localhost/'
+curl --silent --insecure --head https://localhost:8443/ | grep -qi '^strict-transport-security:'
+curl --silent --output /dev/null --write-out '%{redirect_url}' http://localhost:8080/ | grep -q '^https://localhost/'
 echo "HTTPS proxy test passed."
