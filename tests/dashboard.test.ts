@@ -25,6 +25,17 @@ describe("implementation dashboard", () => {
     expect(updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it("lists every suggestion once with a known state", async () => {
+    const { suggestions } = readRoadmap(await readFile(roadmapUrl, "utf8"));
+    expect(suggestions.length).toBeGreaterThan(0);
+    expect(new Set(suggestions.map((entry) => entry.id)).size).toBe(suggestions.length);
+    for (const entry of suggestions) {
+      expect(entry.status).toMatch(
+        /^(Entscheidung offen|Angenommen|In Arbeit|Umgesetzt \(PR \d+\)|Zurückgestellt|Abgelehnt)$/,
+      );
+    }
+  });
+
   it("tells done, partial and open items apart and embeds text safely", () => {
     const roadmap = readRoadmap(
       [

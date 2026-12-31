@@ -22,11 +22,19 @@ export interface WorkPackage {
   readonly phase: number;
   readonly status: string;
 }
+/** A suggestion waits for a decision before it becomes a work package. */
+export interface Suggestion {
+  readonly id: string;
+  readonly area: string;
+  readonly title: string;
+  readonly status: string;
+}
 export interface Roadmap {
   readonly updated: string;
   readonly phases: Phase[];
   readonly sections: Section[];
   readonly packages: WorkPackage[];
+  readonly suggestions: Suggestion[];
 }
 
 const partialLabel = "**Überarbeiten:**";
@@ -35,6 +43,7 @@ export function readRoadmap(markdown: string): Roadmap {
   const sections: Section[] = [];
   const phases: Phase[] = [];
   const packages: WorkPackage[] = [];
+  const suggestions: Suggestion[] = [];
   let updated = "";
   let current: Section | undefined;
   for (const line of markdown.split(/\r?\n/)) {
@@ -72,6 +81,10 @@ export function readRoadmap(markdown: string): Roadmap {
         });
       }
     }
+    if (current?.number === 28) {
+      const row = /^\| ([A-Z]\d+) \| (.+?) \| (.+?) \| (.+?) \|$/.exec(line);
+      if (row) suggestions.push({ id: row[1]!, area: row[2]!, title: row[3]!, status: row[4]! });
+    }
     if (current?.number === 27) {
       updated ||= /^- \*\*(\d{4}-\d{2}-\d{2})/.exec(line)?.[1] ?? "";
     }
@@ -81,6 +94,7 @@ export function readRoadmap(markdown: string): Roadmap {
     updated,
     phases,
     packages,
+    suggestions,
     sections: sections.filter((section) => counted.has(section.number)),
   };
 }
