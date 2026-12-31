@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { crewCargo, crewOfHold, hasCrewRight } from "../crews/rights.js";
 import { AppError } from "../errors.js";
 
 export type InventoryOwnerType = "player" | "ship" | "crew" | "station" | "base";
@@ -420,6 +421,7 @@ export class InventoryService {
     const target = locked.find((row) => row.id === targetId)!;
     await this.authorize(tx, sourceId, input.sourceActor, "withdraw", true);
     await this.authorize(tx, targetId, input.targetActor, "deposit", true);
+    await this.assertCrewCargo(tx, sourceId, target, actor);
     if (
       !(await this.claimOperation(tx, idempotencyKey, "items.transferred", actor, {
         sourceId,
@@ -640,10 +642,13 @@ export class InventoryService {
       readonly metadata: Record<string, unknown>;
       /** The owner of the storage, if it is not the actor. */
       readonly authorizedAs?: InventoryParty;
+      /** The player alone benefits, so cargo of a crew ship must not be used. */
+      readonly personal?: boolean;
     },
   ): Promise<boolean> {
     const { containerId, actor, itemId, quantity, operationKey, eventType } = input;
     await this.authorize(tx, containerId, input.authorizedAs ?? actor, "withdraw", true);
+    if (input.personal && (await crewOfHold(tx, containerId))) throw crewCargo();
     const stacks = await tx`SELECT id, quantity FROM inventory_stacks
       WHERE container_id=${containerId} AND item_id=${itemId} AND attributes = '{}'::jsonb
       ORDER BY quantity, created_at, id FOR UPDATE`;
@@ -729,6 +734,24 @@ export class InventoryService {
     await tx`INSERT INTO inventory_events(event_key, operation_key, container_id, actor_type, actor_id, event_type, item_id, quantity, metadata)
       VALUES(${operationKey + ":" + suffix}, ${operationKey}, ${containerId}, ${actor.type}, ${actor.id},
         ${eventType}, ${itemId}, ${quantity}, ${JSON.stringify(metadata)}::text::jsonb)`;
+  }
+
+  /** Cargo of a crew ship leaves the crew only through members who may take its goods. */
+  private async assertCrewCargo(
+    tx: TransactionSql,
+    sourceId: string,
+    target: ContainerRow,
+    actor: InventoryActor,
+  ): Promise<void> {
+    const crewId = await crewOfHold(tx, sourceId);
+    if (!crewId || (target.owner_type === "crew" && target.owner_id === crewId)) return;
+    if ((await crewOfHold(tx, target.id)) === crewId) return;
+    const [base] = await tx`SELECT 1 FROM bases base
+      JOIN planet_claims claim ON claim.planet_id = base.planet_id
+      WHERE ${target.owner_type} = 'base' AND base.id::text = ${target.owner_id}
+        AND claim.owner_type = 'crew' AND claim.owner_id = ${crewId}`;
+    if (base || (await hasCrewRight(tx, crewId, actor.id, "storage_goods"))) return;
+    throw crewCargo();
   }
 
   private async authorize(

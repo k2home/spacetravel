@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { TransactionSql } from "postgres";
+import { tradeConfig } from "../market/trade.js";
+import { developmentConfig } from "./technology.js";
 
 export type CrewNotice =
   | "crew.research"
@@ -26,4 +28,19 @@ export async function notifyCrew(
     FROM crew_members member JOIN crews crew ON crew.id = member.crew_id
     WHERE crew.id = ${crewId}::uuid
       AND (${playerId}::uuid IS NULL OR member.player_id = ${playerId}::uuid)`;
+}
+
+/** Members learn about expenses that are large in themselves and for the treasury. */
+export async function announceExpense(
+  tx: TransactionSql,
+  crewId: string,
+  amount: bigint,
+  balance: bigint,
+  now: Date,
+): Promise<void> {
+  const { credits, share } = developmentConfig.highExpense;
+  const scale = 10 ** tradeConfig.currency.fractionDigits;
+  if (Number(amount) < credits * scale || Number(amount) < Number(balance) * share) return;
+  const subject = `${Math.round(Number(amount) / scale)} ${tradeConfig.currency.name}`;
+  await notifyCrew(tx, crewId, "crew.expense", subject, now);
 }

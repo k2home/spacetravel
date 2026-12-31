@@ -4,13 +4,15 @@ import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import { storageConfig, usedCargoUnits } from "../inventory/storage.js";
+import { marketEscrowId } from "../market/service.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { sellBases } from "../bases/sale.js";
 import { refundPayments } from "../ships/losses.js";
 import { reclaimShips, sellShips } from "./fleet.js";
-import { notifyCrew } from "./notices.js";
+import { announceExpense } from "./notices.js";
 import { clearStock } from "./salvage.js";
 import { developmentConfig, facilityLevel } from "./technology.js";
+import { closeOffers } from "./trading.js";
 import { cancelDevelopment } from "./windup.js";
 
 /** Rights are granted by ranks and additional roles. The leader always has all of them. */
@@ -28,6 +30,8 @@ export const crewRights = [
   "bases_operate",
   "ships_use",
   "ships_trade",
+  "trade",
+  "trade_offers",
   "calendar",
   "polls",
   "research",
@@ -644,7 +648,8 @@ export class CrewService {
     const projects = await cancelDevelopment(tx, crew.id, this.now());
     const sale = await sellBases(tx, crew.id);
     const fleet = await sellShips(tx, crew.id, this.now());
-    const goods = sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
+    const shops = await closeOffers(tx, crew.id);
+    const goods = shops.goods + sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
     const proceeds = sale.bases + fleet.ships + goods + projects;
     // Ships that were not rebuilt are given up. Contributors get their own money back.
     const lost = await tx<Array<{ id: string; player_id: string | null }>>`
@@ -662,6 +667,7 @@ export class CrewService {
       FROM currency_accounts WHERE currency_code = ${tradeConfig.currency.code}
         AND ((owner_type = 'crew' AND owner_id = ${crew.id})
           OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
+          OR (owner_type = 'system' AND owner_id = ${marketEscrowId})
           OR (owner_type = 'player' AND owner_id = ANY(${owners}::text[])))
       ORDER BY id FOR UPDATE`;
     await refundPayments(
@@ -680,8 +686,18 @@ export class CrewService {
         `crew:${crew.id}:goods-sold`,
       );
     }
+    if (shops.reserved > 0n) {
+      await this.money.transferWithin(
+        tx,
+        accounts.find((account) => account.owner_type === "system")!.id,
+        treasury.id,
+        { type: "system", id: marketEscrowId },
+        shops.reserved.toString(),
+        `crew:${crew.id}:offers-closed`,
+      );
+    }
     const amounts = shareOut(
-      BigInt(treasury.balance) + proceeds,
+      BigInt(treasury.balance) + proceeds + shops.reserved,
       members.map((member) => ({
         id: member.player_id,
         share: positions.find((position) => position.id === member.rank_id)!.share,
@@ -803,16 +819,8 @@ export class CrewService {
       (id, crew_id, player_id, amount_minor_units, created_at, kind)
       VALUES (${randomUUID()}::uuid, ${crewId}::uuid, ${playerId}::uuid,
         ${refund ? amount : "-" + amount}, ${this.now().toISOString()}, ${kind})`;
-    const { credits, share } = developmentConfig.highExpense;
-    const scale = 10 ** tradeConfig.currency.fractionDigits;
-    if (
-      !refund &&
-      playerId !== null &&
-      Number(amount) >= credits * scale &&
-      Number(amount) >= Number(crew.balance) * share
-    ) {
-      const subject = `${Math.round(Number(amount) / scale)} ${tradeConfig.currency.name}`;
-      await notifyCrew(tx, crewId, "crew.expense", subject, this.now());
+    if (!refund && playerId !== null) {
+      await announceExpense(tx, crewId, BigInt(amount), BigInt(crew.balance), this.now());
     }
   }
 

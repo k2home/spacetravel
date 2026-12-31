@@ -1123,7 +1123,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
 - [x] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [x] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
-- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal und Projekte sind umgesetzt; Rechte für gemeinsamen Handel, Flotten und Verteidigung folgen mit diesen Funktionen.
+- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal, Projekte und Handel sind umgesetzt; Rechte für Flotten und Verteidigung folgen mit diesen Funktionen.
 - [x] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
 - [x] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
 - [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
@@ -1133,7 +1133,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Crew-Kasse als gemeinsames, transaktionssicheres Vermögen zusätzlich zu den persönlichen Spielerbeständen unterstützen; Einzahlungen für alle Mitglieder erlauben und Auszahlungen anhand individueller Berechtigungen und Limits autorisieren.
 - [x] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
 - [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
-- [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern. **Überarbeiten:** Umgesetzt für Lager, Planeten, Basen und Schiffe; Fracht an Bord eines Crew-Schiffs kann die steuernde Person noch auf eigene Rechnung verkaufen.
+- [x] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen. **Überarbeiten:** Gemeinsame Schiffe sind umgesetzt; gemeinsame Flotten fehlen.
 - [x] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
 - [x] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
@@ -1155,10 +1155,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Kosten gemeinsamer Crew-Projekte automatisch vollständig aus der Crew-Kasse bezahlen.
 - [x] Fortschritt gemeinsamer Crew-Projekte für alle Crew-Mitglieder vollständig sichtbar machen.
 - [x] Bei Austritt oder Ausschluss eines Projektverantwortlichen laufende Projekte unverändert fortsetzen und die Verantwortung an die Crew zurückgeben.
-- [ ] Käufe und Verkäufe gemeinsamer Crew-Waren anhand individueller Berechtigungen autorisieren.
+- [x] Käufe und Verkäufe gemeinsamer Crew-Waren anhand individueller Berechtigungen autorisieren.
 - [ ] Einrichtung und Änderung gemeinsamer Handelsrouten und automatischer Handelsaufträge anhand individueller Berechtigungen autorisieren.
-- [ ] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
-- [ ] Verwaltung gemeinsamer Handelsbestände und Handelsangebote anhand individueller Berechtigungen autorisieren.
+- [x] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
+- [x] Verwaltung gemeinsamer Handelsbestände und Handelsangebote anhand individueller Berechtigungen autorisieren.
 - [ ] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
 - [x] Veröffentlichung offizieller Crew-Ankündigungen anhand individueller Berechtigungen autorisieren.
 - [x] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
@@ -1227,7 +1227,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
 - [x] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
 - [x] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
-- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager, Gebäude, Schiffe, Forschung, Personal und Projekte; Handel und Verteidigung folgen mit ihren Funktionen.
+- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager, Gebäude, Schiffe, Forschung, Personal, Projekte und Handel; Verteidigung folgt mit ihrer Funktion.
 - [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
 - [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
 - [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
@@ -1477,10 +1477,12 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Umgesetzt (PR 66) |
 | 36 | Qualität, Baupläne und persönliche Forschung | 7 | Umgesetzt (PR 67) |
 | 37 | Betriebskosten, Verschleiß, Flottenvorräte und Schiffsverlust | 12 | Umgesetzt (PR 68) |
-| 38 | Autonome Schiffsaufträge | 2 | Umgesetzt |
-| 39 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Als Nächstes |
-| 40 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
-| 41 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
+| 38 | Autonome Schiffsaufträge | 2 | Umgesetzt (PR 69) |
+| 39 | Gemeinsamer Handel der Crew und Schutz ihrer Fracht | 4 | Umgesetzt |
+| 40 | Handelsrouten, Flotten und Expeditionen der Crew | 8 | Als Nächstes |
+| 41 | Verteidigung der Crew und Basismodule dafür | 6 | Geplant |
+| 42 | Monde und Landezonen | 6 | Geplant |
+| 43 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1544,6 +1546,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Gemeinsamer Handel der Crew:** Wer ein Crew-Schiff steuert, handelt mit dessen Fracht für die Crew. Käufe zahlt die Crew-Kasse, Erlöse gehen dorthin, und jeder Handel steht im Kassenbuch und im Aktionsprotokoll. Die Crew kann auch Angebote und Kaufgesuche für andere Spieler einstellen. Zwei neue Rechte regeln, wer handeln und wer Angebote verwalten darf. Fracht aus Crew-Schiffen gelangt nicht mehr ohne Berechtigung in private Hände. Das bisherige Paket 39 ist dafür in drei Pakete aufgeteilt.
 - **2026-12-31 – Autonome Schiffsaufträge:** Schiffe mit Navigationscomputer arbeiten eine Liste von Zielen selbst ab: anfliegen, einkaufen, verkaufen und abbauen, auf Wunsch immer wieder und auch, während der Spieler offline ist. Preisgrenzen, automatisches Tanken und selbstständiger Kampf sind einstellbar. Bei Hindernissen versuchen sie es erneut und pausieren dann mit einer Meldung samt Grund. Regeln und Wartezeiten sind vorläufig.
 - **2026-12-31 – Betriebskosten, Flottenvorräte und Schiffsverlust:** Reisen kosten je nach Schiffsgröße, Ausrüstung und Dauer Credits; die Vorschau nennt sie als Summe und je Schiff. Private Schiffe zahlt der Spieler, Crew-Schiffe die Kasse. Schiffe verschleißen und werden an Stationen gewartet. Reparatursätze und Treibstoffzellen lassen sich herstellen und innerhalb einer Flotte teilen, auf Wunsch automatisch; eine Bordwerkstatt verdoppelt die Reparatur. In gefährlichen Gebieten kann eine Niederlage das Schiff zerstören. Es lässt sich 14 Tage lang gegen Bezahlung wiederherstellen, bei Crew-Schiffen gemeinsam. Rettungsbake und Sicherungstresor mindern Risiko und Verlust. Alle Werte sind vorläufig. Autonome Aufträge sind jetzt ein eigenes Paket.
 - **2026-12-31 – Qualität, Baupläne und eigene Forschung:** Acht Module gibt es auch fein und meisterhaft, dazu zwei besondere Varianten. Bessere Stücke gelingen zufällig oder sicher mit einem Bauplan. Baupläne sind handelbar und stammen von Stationen, gefährlichen Missionen und Anomalien; sehr seltene verkaufen Stationen nur bei gutem Ruf. Spieler erforschen sechs eigene Themen ohne letzte Stufe und wählen einen Schwerpunkt. Werte, Preise und Chancen sind vorläufig.

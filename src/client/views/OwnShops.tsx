@@ -186,21 +186,30 @@ function OpenRequest({
 
 function OwnShop({ shop, market, ...tools }: { shop: Shop; market: Market } & MarketTools) {
   const t = useTranslation();
-  const { money, saving, run } = tools;
+  const { money, run } = tools;
+  const saving = tools.saving || (shop.crew && !market.crew?.mayManageOffers);
   const [name, setName] = useState(shop.name);
   const store = market.containers.find((entry) => entry.id === shop.storage?.containerId);
-  const offers = market.ownOffers.filter((offer) => offer.stationId === shop.stationId);
-  const requests = market.ownRequests.filter((offer) => offer.stationId === shop.stationId);
+  const offers = market.ownOffers.filter((offer) => offer.shopId === shop.id);
+  const requests = market.ownRequests.filter((offer) => offer.shopId === shop.id);
   // An own storage makes every action possible from afar.
   const target =
     store?.id ??
-    market.stations.find((station) => station.id === shop.stationId)?.containerIds.at(-1);
+    market.stations
+      .find((station) => station.id === shop.stationId)
+      ?.containerIds.filter(
+        (id) => market.containers.find((entry) => entry.id === id)?.crew === shop.crew,
+      )
+      .at(-1);
   const space = store ? cargoUnits(store) : null;
   const expansion = shop.storage?.expansionMinorUnits;
   return (
     <details className="own-shop">
       <summary>
-        <strong>{shop.name}</strong>
+        <strong>
+          {shop.name}
+          {shop.crew ? ` (${t("Crew")})` : ""}
+        </strong>
         <span>
           {shop.stationName} ·{" "}
           {shop.docked
@@ -270,13 +279,17 @@ function OwnShop({ shop, market, ...tools }: { shop: Shop; market: Market } & Ma
           )}
         </>
       ) : (
-        <p>{t("Ohne eigenes Lager verwaltest du diesen Shop nur vor Ort.")}</p>
+        <p>
+          {shop.crew
+            ? t("Waren der Crew nimmst du hier nur mit einem Crew-Schiff vor Ort an Bord.")
+            : t("Ohne eigenes Lager verwaltest du diesen Shop nur vor Ort.")}
+        </p>
       )}
       <h3>{t("Deine offenen Angebote")}</h3>
       {offers.length ? (
         <ul>
           {offers.map((offer) => (
-            <OpenOffer key={offer.id} offer={offer} target={target} {...tools} />
+            <OpenOffer key={offer.id} offer={offer} target={target} {...tools} saving={saving} />
           ))}
         </ul>
       ) : (
@@ -287,7 +300,13 @@ function OwnShop({ shop, market, ...tools }: { shop: Shop; market: Market } & Ma
           <h3>{t("Deine Kaufgesuche")}</h3>
           <ul>
             {requests.map((request) => (
-              <OpenRequest key={request.id} request={request} target={target} {...tools} />
+              <OpenRequest
+                key={request.id}
+                request={request}
+                target={target}
+                {...tools}
+                saving={saving}
+              />
             ))}
           </ul>
         </>

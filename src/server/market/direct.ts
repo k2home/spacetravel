@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import type { MoneyService } from "../economy/service.js";
+import { crewCargo, crewOfHold } from "../crews/rights.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { TravelService } from "../navigation/travel.js";
@@ -199,6 +200,7 @@ export class DirectTradeService {
       if (!place || !(await this.travel.shipsInSystem(tx, partnerId, place.systemId)).length) {
         throw notHere();
       }
+      if (await crewOfHold(tx, containerId)) throw crewCargo();
       const now = this.now();
       const [open] = await tx<Array<{ count: number }>>`SELECT count(*)::integer AS count
         FROM direct_trades WHERE proposer_id = ${playerId} AND status = 'open'
@@ -273,6 +275,7 @@ export class DirectTradeService {
           quantity,
           operationKey: `trade:${tradeId}:${from.playerId}:out`,
           eventType: "trade.direct.out",
+          personal: true,
           metadata: { tradeId, partnerId: to.playerId },
         });
         if (!taken) throw missingGoods();

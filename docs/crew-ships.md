@@ -38,8 +38,8 @@ Spielerzustand der steuernden Person. Ein Fremdschlüssel verhindert, dass jeman
 ## Vorläufige Annahmen
 
 - Höchstens 20 Schiffe je Crew (`crewShipConfig`).
-- Fracht an Bord gehört der Crew. Wer das Schiff steuert, darf sie trotzdem umladen und verkaufen; der Erlös geht an
-  diese Person.
+- Fracht an Bord gehört der Crew, auch wenn ein Mitglied sie abgebaut oder eingeladen hat. Gehandelt wird sie nur
+  für die Crew, siehe [Gemeinsamer Handel](crew-trade.md).
 - Eine Bergung nach verlorenem Kampf zahlt die steuernde Person.
 
 ## Noch nicht enthalten

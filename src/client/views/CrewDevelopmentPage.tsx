@@ -52,6 +52,7 @@ function Finances({ data }: Section) {
     research: t("Forschung"),
     staff: t("Personal"),
     project: t("Projekte"),
+    trade: t("Handel"),
     production: t("Förderung"),
   };
   const { assets } = data;
