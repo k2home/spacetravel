@@ -47,7 +47,12 @@ export type Trip = {
   decision?: TripEvent | null;
   events?: TripEvent[];
 };
-export type FleetRules = { speedFactor: number; refuel: boolean; shareFuel: boolean };
+export type FleetRules = {
+  speedFactor: number;
+  refuel: boolean;
+  shareFuel: boolean;
+  useSupplies?: boolean;
+};
 export type TravelingFleet = {
   id: string;
   name: string;

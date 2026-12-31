@@ -5,6 +5,7 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { LostShips } from "./LostShips.js";
 import { formatMoney } from "./marketModel.js";
 
 type ShipClass = "scout" | "courier" | "frigate";
@@ -229,6 +230,11 @@ export function CrewShipsPage() {
               ) : (
                 <p>{t("Die Crew besitzt noch keine Schiffe.")}</p>
               )}
+              <LostShips
+                owner="crew"
+                version={data.ships.map((ship) => ship.id).join()}
+                onChanged={reload}
+              />
             </article>
           </div>
           <div>

@@ -6,6 +6,7 @@ import type { InventoryService } from "../inventory/service.js";
 import { storageConfig, usedCargoUnits } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { sellBases } from "../bases/sale.js";
+import { refundPayments } from "../ships/losses.js";
 import { reclaimShips, sellShips } from "./fleet.js";
 import { notifyCrew } from "./notices.js";
 import { clearStock } from "./salvage.js";
@@ -645,6 +646,15 @@ export class CrewService {
     const fleet = await sellShips(tx, crew.id, this.now());
     const goods = sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
     const proceeds = sale.bases + fleet.ships + goods + projects;
+    // Ships that were not rebuilt are given up. Contributors get their own money back.
+    const lost = await tx<Array<{ id: string; player_id: string | null }>>`
+      SELECT ship.id, payment.player_id FROM lost_ships ship
+      LEFT JOIN lost_ship_payments payment ON payment.lost_ship_id = ship.id
+      WHERE ship.crew_id = ${crew.id}::uuid ORDER BY ship.id FOR UPDATE OF ship`;
+    const owners = [
+      ...members.map((member) => member.player_id),
+      ...lost.flatMap((entry) => entry.player_id ?? []),
+    ];
     // All accounts at once and in order, so parallel trades of members cannot deadlock.
     const accounts = await tx<
       Array<{ id: string; owner_type: string; owner_id: string; balance: string }>
@@ -652,8 +662,13 @@ export class CrewService {
       FROM currency_accounts WHERE currency_code = ${tradeConfig.currency.code}
         AND ((owner_type = 'crew' AND owner_id = ${crew.id})
           OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
-          OR (owner_type = 'player' AND owner_id = ANY(${members.map((member) => member.player_id)}::text[])))
+          OR (owner_type = 'player' AND owner_id = ANY(${owners}::text[])))
       ORDER BY id FOR UPDATE`;
+    await refundPayments(
+      tx,
+      this.trade,
+      lost.map((entry) => entry.id),
+    );
     const treasury = accounts.find((account) => account.owner_type === "crew")!;
     if (proceeds > 0n) {
       await this.money.transferWithin(

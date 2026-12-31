@@ -41,7 +41,10 @@ import { rateLimit } from "../security.js";
 import { IncidentService } from "../factions/incidents.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
+import { LostShipService } from "../ships/losses.js";
 import { ShipyardService } from "../ships/shipyard.js";
+import { SupplyService } from "../ships/supplies.js";
+import { UpkeepService } from "../ships/upkeep.js";
 import { SocialService } from "../social/service.js";
 import type { StationService } from "../stations/service.js";
 
@@ -212,6 +215,12 @@ export function createAccountModule(
       context.provide("crews.planning", planning);
       const crewShips = new CrewShipService(sql, crews, ships, shipyard);
       context.provide("crews.ships", crewShips);
+      const upkeep = new UpkeepService(sql, trade, crews);
+      context.provide("ships.upkeep", upkeep);
+      const supplies = new SupplyService(sql, ships, storage, inventory);
+      context.provide("ships.supplies", supplies);
+      const lostShips = new LostShipService(sql, trade, crews);
+      context.provide("ships.lost", lostShips);
       const development = new CrewDevelopmentService(sql, crews, inventory, trade);
       context.provide("crews.development", development);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
@@ -267,6 +276,9 @@ export function createAccountModule(
         bases,
         planning,
         crewShips,
+        upkeep,
+        supplies,
+        lostShips,
         development,
         social,
         crews,

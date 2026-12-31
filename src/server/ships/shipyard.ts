@@ -10,6 +10,7 @@ import type { InventoryService } from "../inventory/service.js";
 import { storageConfig, type PlayerStorageService } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
+import { maintenanceCost } from "./costs.js";
 import {
   buildShip,
   fitModule,
@@ -33,16 +34,20 @@ export const resaleShare = 0.5;
 /** Provisional repair prices in credits. */
 export const repairPrices = { hullPoint: 4, damagedZone: 40 } as const;
 
-export function repairCost(ship: Pick<ManagedShip, "hull" | "maxHull" | "damageZones">): number {
+/** Includes the maintenance of worn parts. */
+export function repairCost(
+  ship: Pick<ManagedShip, "class" | "hull" | "maxHull" | "damageZones" | "wear">,
+): number {
   return Math.ceil(
     (ship.maxHull - ship.hull) * repairPrices.hullPoint +
-      ship.damageZones.length * repairPrices.damagedZone,
+      ship.damageZones.length * repairPrices.damagedZone +
+      maintenanceCost(ship),
   );
 }
 
 /** Credits paid for a ship including installed modules, less the repairs it needs. */
 export function resaleValue(
-  ship: Pick<ManagedShip, "class" | "modules" | "hull" | "maxHull" | "damageZones">,
+  ship: Pick<ManagedShip, "class" | "modules" | "hull" | "maxHull" | "damageZones" | "wear">,
 ): number {
   const modules = Object.values(ship.modules).reduce(
     (sum, id) => sum + (shipModules.find((module) => module.id === id)?.cost ?? 0),
@@ -259,7 +264,13 @@ export class ShipyardService {
         player.state,
         player.ships.map((entry) =>
           entry.id === shipId
-            ? { ...entry, hull: entry.maxHull, damageZones: [], status: "operational" as const }
+            ? {
+                ...entry,
+                hull: entry.maxHull,
+                damageZones: [],
+                wear: 0,
+                status: "operational" as const,
+              }
             : entry,
         ),
       );

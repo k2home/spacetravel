@@ -203,6 +203,7 @@ export class CrewShipService {
         ...ship,
         hull: ship.maxHull,
         damageZones: [],
+        wear: 0,
         status: "operational" as const,
       };
       if (state) {
