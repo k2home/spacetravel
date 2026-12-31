@@ -41,8 +41,10 @@ import type { NavigationShipProfile } from "./planner.js";
 import {
   distanceBetween,
   positionOnRoute,
+  spaceOf,
   toLocation,
   travelConfig,
+  type SpaceKind,
   type SystemLocation,
 } from "./space.js";
 
@@ -124,6 +126,9 @@ export interface TravelingShipView {
   readonly name: string;
   readonly fuel: number;
   readonly maxFuel: number;
+  readonly hull: number;
+  readonly maxHull: number;
+  readonly damageZones: readonly string[];
   /** Last confirmed system. While a trip is running this is its origin. */
   readonly location: SystemLocation;
   /** Place in this system. Null while a trip is running or if none was chosen. */
@@ -150,6 +155,7 @@ export interface TravelOption {
   }>;
   readonly legs: ReadonlyArray<{
     readonly name: string;
+    readonly space: SpaceKind;
     readonly distance: number;
     readonly durationSeconds: number;
     /** Only an expedition computer knows these. */
@@ -237,6 +243,10 @@ export function shipProfile(ship: ManagedShip, load = 0): NavigationShipProfile 
     maxSpeedFactor: travelConfig.maxSpeedFactor,
     engineDamage: ship.damageZones.includes("aft") ? travelConfig.damagedEngine : 0,
     navigationLevel: moduleStat(ship, "navigation"),
+    strain: Object.entries(ship.modules).reduce(
+      (sum, [slot, module]) => sum + (module ? (travelConfig.strain[slot] ?? 0) : 0),
+      1,
+    ),
   };
 }
 
@@ -355,10 +365,29 @@ export interface SaferRoute {
 }
 
 /** Credits for an emergency delivery that fills the tank. */
-export const emergencyPrice = (fuel: number, maxFuel: number) =>
+export const emergencyPrice = (fuel: number, maxFuel: number, openSpace = false) =>
   Math.ceil(
-    travelConfig.emergencyCall.base + (maxFuel - fuel) * travelConfig.emergencyCall.perFuel,
+    (travelConfig.emergencyCall.base + (maxFuel - fuel) * travelConfig.emergencyCall.perFuel) *
+      (openSpace ? travelConfig.openSpaceCallFactor : 1),
   );
+
+/** Whether ships on their way can change course now. Ships that wait in space always can. */
+function assertManoeuvrable(
+  active: readonly TripRow[],
+  ships: readonly ManagedShip[],
+  at: number,
+): void {
+  const [trip] = active;
+  if (!trip || trip.halted) return;
+  if (ships.some((ship) => ship.damageZones.includes("aft"))) {
+    throw new AppError("A ship with a damaged drive cannot change course", 409, "DRIVE_DAMAGED");
+  }
+  const start = new Date(trip.started_at).getTime();
+  const share = (at - start) / Math.max(1, new Date(trip.arrives_at).getTime() - start);
+  if (share >= travelConfig.approachFrom && share < 1) {
+    throw new AppError("The ship is already approaching its destination", 409, "ON_APPROACH");
+  }
+}
 
 interface JourneyRisk {
   readonly danger: Danger;
@@ -374,6 +403,11 @@ interface JourneyRisk {
 
 /** Travel between star systems. Positions, fuel and arrival times are decided by the server only. */
 export class TravelService {
+  /** Buys supplies for ships that refuel at an inhabited stop. The player row is locked. */
+  restock:
+    ((tx: TransactionSql, playerId: string, shipIds: readonly string[]) => Promise<void>) | null =
+    null;
+
   constructor(
     private readonly sql: Sql,
     private readonly galaxy: GalaxyWorldService,
@@ -427,13 +461,16 @@ export class TravelService {
           name: ship.name,
           fuel: ship.fuel,
           maxFuel: ship.maxFuel,
+          hull: ship.hull,
+          maxHull: ship.maxHull,
+          damageZones: ship.damageZones,
           location,
           place: trip ? null : place,
           heading: trip ? heading : null,
           emergencyCredits:
-            trip || ship.fuel >= ship.maxFuel || this.isInhabited(location)
+            (trip ? !trip.halted : this.isInhabited(location)) || ship.fuel >= ship.maxFuel
               ? null
-              : emergencyPrice(ship.fuel, ship.maxFuel),
+              : emergencyPrice(ship.fuel, ship.maxFuel, trip !== undefined),
           trip: trip ? toTripView(trip, events) : null,
         };
       }),
@@ -536,6 +573,7 @@ export class TravelService {
     if (departure.origin.systemId === stops[0]!.systemId) {
       throw new AppError("The ship is already in this system", 409, "ALREADY_AT_DESTINATION");
     }
+    assertManoeuvrable(departure.active, ships, this.now().getTime());
     const loads = await this.loads(this.sql, ids);
     const travellers = ships.map((ship) =>
       toTraveller(ship, loads.get(ship.id), departure.unused.get(ship.id)),
@@ -608,6 +646,7 @@ export class TravelService {
         affordable: plan.affordable,
         legs: plan.legs.map((leg, index) => ({
           name: stops[index]!.name,
+          space: spaceOf(stops[index]!.sector),
           distance: leg.distance,
           durationSeconds: leg.durationSeconds,
           ...(navigationLevel > 1
@@ -669,7 +708,7 @@ export class TravelService {
     const place =
       input.placeId === undefined
         ? null
-        : await this.knownPlace(input.sector, input.systemId, input.placeId);
+        : await this.knownPlace(playerId, input.sector, input.systemId, input.placeId);
     const all = await this.ships.overview(playerId);
     await this.ensurePositions(playerId, all.ships);
     await this.settleArrivals(playerId);
@@ -688,6 +727,7 @@ export class TravelService {
       const positions = await tx<Array<{ location: SystemLocation }>>`SELECT location
         FROM ship_positions WHERE ship_id = ANY(${ids}::text[]) ORDER BY ship_id FOR UPDATE`;
       const departure = this.departure(ids, active, positions, now.getTime());
+      assertManoeuvrable(departure.active, ships, now.getTime());
       const loads = await this.loads(tx, ids);
       const travellers = ships.map((ship) =>
         toTraveller(ship, loads.get(ship.id), departure.unused.get(ship.id)),
@@ -757,7 +797,7 @@ export class TravelService {
       throw new AppError("Your ship must be in this system", 409, "SHIP_NOT_PRESENT");
     }
     const { sector, systemId } = first.location;
-    const place = await this.knownPlace(sector, systemId, input.placeId);
+    const place = await this.knownPlace(playerId, sector, systemId, input.placeId);
     await this.sql.begin(async (tx) => {
       const state = await this.lockPlayer(tx, playerId);
       const ids = selectShips(
@@ -778,6 +818,7 @@ export class TravelService {
 
   /** The same answer for places that do not exist and for those nobody has charted yet. */
   private async knownPlace(
+    playerId: string,
     sector: SectorCoordinates,
     systemId: string,
     placeId: string,
@@ -786,6 +827,13 @@ export class TravelService {
     const place = placeIn(system, placeId);
     if (!place || (place.kind !== "station" && !(await this.galaxy.isCharted(system)))) {
       throw new AppError("No such place is known here", 404, "LOCATION_NOT_FOUND");
+    }
+    if (place.kind === "landing-zone") {
+      const [row] = await this.sql<Array<{ taken: boolean }>>`
+        SELECT place_taken(${place.id}, ${playerId}) AS taken`;
+      if (row!.taken) {
+        throw new AppError("Another owner's base stands there", 409, "PLACE_TAKEN");
+      }
     }
     return place;
   }
@@ -902,12 +950,14 @@ export class TravelService {
     await this.sql.begin(async (tx) => {
       const state = await this.lockPlayer(tx, playerId);
       const { ships } = selectShips(state.ships, [], shipId, undefined);
-      const location = await this.lockIdlePosition(tx, playerId, shipId);
-      if (this.isInhabited(location)) {
+      const [halted] = await tx`SELECT 1 FROM ship_trips WHERE ship_id = ${shipId}
+        AND player_id = ${playerId} AND status = 'paused' AND halted FOR UPDATE`;
+      if (!halted && this.isInhabited(await this.lockIdlePosition(tx, playerId, shipId))) {
         throw new AppError("Ships refuel for free here", 409, "SUPPLY_AVAILABLE");
       }
       const { fuel, maxFuel } = ships[0]!;
-      if (fuel >= maxFuel || !(await pay(tx, emergencyPrice(fuel, maxFuel)))) return;
+      if (fuel >= maxFuel || !(await pay(tx, emergencyPrice(fuel, maxFuel, halted !== undefined))))
+        return;
       await this.saveFuel(tx, playerId, state, new Map([[shipId, maxFuel]]));
     });
   }
@@ -1153,6 +1203,13 @@ export class TravelService {
       updated_at = ${at} WHERE ship_id = ANY(${trips.map((trip) => trip.ship_id)}::text[])`;
     if (event.stops.length > 0) {
       const inhabited = this.isInhabited(event.destination);
+      if (event.refuel && inhabited) {
+        await this.restock?.(
+          tx,
+          playerId,
+          members.map((ship) => ship.id),
+        );
+      }
       const loads = await this.loads(
         tx,
         members.map((ship) => ship.id),
@@ -1267,7 +1324,7 @@ export class TravelService {
     return route;
   }
 
-  private isInhabited(location: SystemLocation): boolean {
+  isInhabited(location: SystemLocation): boolean {
     return this.galaxy
       .previewSector(location.sector, location.generatorVersion)
       .systems.some((entry) => entry.id === location.systemId && entry.npcPresence);

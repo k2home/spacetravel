@@ -29,6 +29,8 @@ export interface NavigationShipProfile {
   readonly maxSpeedFactor: number;
   readonly engineDamage: number;
   readonly navigationLevel: number;
+  /** Factor for the extra fuel at high speed. Heavy equipment raises it. */
+  readonly strain?: number;
 }
 
 export interface RouteRequest {
@@ -122,7 +124,7 @@ function edgeMetrics(
 ): LegMetrics {
   const damageFactor = Math.max(0.25, 1 - ship.engineDamage * 0.7);
   const effectiveSpeed = ship.baseSpeed * speedFactor * damageFactor;
-  const speedFuelPenalty = 1 + (speedFactor - 1) ** 2 * 1.5;
+  const speedFuelPenalty = 1 + (speedFactor - 1) ** 2 * 1.5 * (ship.strain ?? 1);
   return {
     distance: edge.distance,
     durationSeconds: (edge.distance / effectiveSpeed) * 3600,

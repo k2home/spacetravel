@@ -110,9 +110,15 @@ export function LandingPanel({
                 : ""}
             </p>
           ) : null}
-          {zone?.built ? <p>{t("Auf dieser Landestelle steht eine Basis.")}</p> : null}
+          {zone?.built ? (
+            <p>
+              {data.owner?.own
+                ? t("Auf dieser Landestelle steht eine Basis.")
+                : t("Dort steht eine fremde Basis. Landen ist hier nicht möglich.")}
+            </p>
+          ) : null}
           <div className="landing-actions">
-            {ship && !there ? (
+            {ship && !there && !(zone?.built && !data.owner?.own) ? (
               <button
                 type="button"
                 className="primary-button"

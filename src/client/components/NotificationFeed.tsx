@@ -98,6 +98,7 @@ type WorldNotification = {
   | { type: "order.finished"; shipName: string; reason: string }
   | { type: "order.paused"; shipName: string; reason: string }
   | { type: "trip.halted"; shipName: string }
+  | { type: "place.taken"; shipName: string }
   | { type: "trip.decision"; shipName: string }
   | { type: "fleet.halted"; shipName: string; fleetName: string }
   | { type: "fleet.deviation"; shipName: string; fleetName: string }
@@ -253,6 +254,19 @@ function NotificationText({ notification }: { notification: Notification }) {
         <p>
           {t("Der Treibstoff reicht nicht bis zum nächsten Ziel.")} {t("Standort")}:{" "}
           {notification.systemName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "place.taken") {
+    return (
+      <>
+        <strong>
+          {t("Landestelle belegt")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("Dort steht jetzt eine fremde Basis. Das Schiff wartet im Orbit auf dich.")}{" "}
+          {t("Standort")}: {notification.systemName}
         </p>
       </>
     );

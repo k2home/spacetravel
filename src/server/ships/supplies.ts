@@ -6,6 +6,8 @@ import { lockPlayerShips, savePlayerShips } from "../crews/fleet.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
+import { tradeConfig, type TradeService } from "../market/trade.js";
+import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { Fleet, ManagedShip, PersonalShipService } from "./service.js";
 
 export type Supply = "repair-kit" | "fuel-cell";
@@ -21,6 +23,10 @@ export const supplyConfig = {
   /** With the rule of the fleet ships help themselves below these shares. */
   repairBelow: 0.6,
   refuelBelow: 0.25,
+  /** Credits for one unit at a station. Making them is cheaper. */
+  credits: { "repair-kit": 60, "fuel-cell": 20 } satisfies Record<Supply, number>,
+  /** Largest amount of each kind that a ship keeps in stock. */
+  maxStock: 10,
   sweepMs: 30_000,
 } as const;
 
@@ -39,6 +45,8 @@ export class SupplyService {
     private readonly ships: PersonalShipService,
     private readonly storage: PlayerStorageService,
     private readonly inventory: InventoryService,
+    private readonly travel: TravelService,
+    private readonly trade: TradeService,
   ) {}
 
   async overview(playerId: string) {
@@ -107,8 +115,105 @@ export class SupplyService {
     });
   }
 
+  /**
+   * Buys what the rules of the fleets ask for. The player row has to be locked, and the ships have
+   * to be at a station. Ships of a crew are left out, since nobody approved the expense.
+   * Without enough money or room nothing happens.
+   */
+  async restock(tx: TransactionSql, playerId: string, shipIds: readonly string[]): Promise<void> {
+    const state = await lockPlayerShips(tx, playerId);
+    const fleets = (state.fleets ?? []) as Fleet[];
+    const wanted = state.ships.flatMap((ship) => {
+      const stock = fleets.find((fleet) => fleet.shipIds.includes(ship.id))?.rules?.restock ?? 0;
+      return shipIds.includes(ship.id) && !ship.crewId && stock > 0 ? [{ id: ship.id, stock }] : [];
+    });
+    if (wanted.length === 0) return;
+    const holds = await tx<
+      Array<{ id: string; ship_id: string; item_id: string | null; count: number }>
+    >`
+      SELECT hold.id, hold.owner_id AS ship_id, stack.item_id,
+        COALESCE(sum(stack.quantity), 0)::int AS count
+      FROM inventory_containers hold
+      LEFT JOIN inventory_stacks stack ON stack.container_id = hold.id
+        AND stack.item_id = ANY(${supplies.map(itemOf)}::text[])
+      WHERE hold.owner_type = 'ship' AND hold.owner_id = ANY(${wanted.map((entry) => entry.id)}::text[])
+      GROUP BY hold.id, stack.item_id ORDER BY hold.id`;
+    const missing = wanted.flatMap(({ id, stock }) =>
+      supplies.flatMap((supply) => {
+        const own = holds.filter((hold) => hold.ship_id === id);
+        const have = own.find((hold) => hold.item_id === itemOf(supply))?.count ?? 0;
+        return own[0] && have < stock
+          ? [{ containerId: own[0].id, supply, quantity: stock - have }]
+          : [];
+      }),
+    );
+    if (missing.length === 0) return;
+    const key = `restock:${randomUUID()}`;
+    try {
+      await tx.savepoint(async (step) => {
+        let credits = 0;
+        for (const [index, { containerId, supply, quantity }] of missing.entries()) {
+          const bought = await this.inventory.addFitting(step, {
+            containerId,
+            actor: { type: "player", id: playerId },
+            itemId: itemOf(supply),
+            quantity,
+            operationKey: `${key}:${index}`,
+            eventType: "supply.bought",
+            metadata: { supply },
+          });
+          credits += bought * supplyConfig.credits[supply];
+        }
+        if (credits > 0) {
+          const amount = BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits);
+          await this.trade.charge(step, playerId, amount.toString(), `${key}:price`);
+        }
+      });
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+    }
+  }
+
+  /** Ships that stay at a station buy there as well. */
+  private async restockDocked(): Promise<void> {
+    const rows = await this.sql<
+      Array<{ player_id: string; ship_id: string; location: SystemLocation }>
+    >`
+      SELECT position.player_id, position.ship_id, position.location
+      FROM player_states player
+      CROSS JOIN LATERAL jsonb_array_elements(player.state->'fleets') AS fleet
+      JOIN ship_positions position ON fleet->'shipIds' ? position.ship_id
+        AND position.player_id = player.player_id::text
+      WHERE (fleet->'rules'->>'restock')::int > 0
+        AND NOT EXISTS (SELECT 1 FROM ship_trips trip
+          WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))
+        AND EXISTS (SELECT 1 FROM unnest(${supplies.map(itemOf)}::text[]) AS item
+          WHERE (fleet->'rules'->>'restock')::int > (SELECT COALESCE(sum(stack.quantity), 0)
+            FROM inventory_containers hold JOIN inventory_stacks stack
+              ON stack.container_id = hold.id AND stack.item_id = item
+            WHERE hold.owner_type = 'ship' AND hold.owner_id = position.ship_id))
+      ORDER BY position.player_id, position.ship_id`;
+    const docked = rows.filter((row) => this.travel.isInhabited(row.location));
+    for (const playerId of new Set(docked.map((row) => row.player_id))) {
+      const entries = docked.filter((row) => row.player_id === playerId);
+      await this.sql.begin(async (tx) => {
+        await lockPlayerShips(tx, playerId);
+        const present = new Set<string>();
+        for (const systemId of new Set(entries.map((entry) => entry.location.systemId))) {
+          for (const id of await this.travel.shipsInSystem(tx, playerId, systemId)) present.add(id);
+        }
+        await this.restock(
+          tx,
+          playerId,
+          entries.map((entry) => entry.ship_id).filter((id) => present.has(id)),
+        );
+      });
+    }
+  }
+
   /** Helps ships of fleets whose rules allow it. */
   async settle(): Promise<void> {
+    await this.restockDocked();
     const players = await this.sql<Array<{ id: string; ships: ManagedShip[]; fleets: Fleet[] }>>`
       SELECT player_id AS id, state->'ships' AS ships, state->'fleets' AS fleets FROM player_states
       WHERE state->'fleets' @> '[{"rules":{"useSupplies":true}}]'::jsonb`;

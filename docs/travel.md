@@ -152,6 +152,19 @@ Grundgeschwindigkeit, Verbrauch, Geschwindigkeitsstufen und Notreserve. Sie sind
 Abschnitt 23 der Roadmap sie festlegt. Auftanken ist bis zur Einführung von Preisen kostenlos.
 Bewohnte Systeme füllen den Tank, unbewohnte nur bis zur Notreserve, damit kein Schiff strandet.
 
+## Einschränkungen und Umgebung
+
+- Mit beschädigtem Antrieb (Schaden am Heck) hält ein fliegendes Schiff seinen Kurs. Dasselbe gilt für alle Schiffe auf
+  den letzten fünf Prozent eines Abschnitts. Wer im Raum wartet, kann immer ein neues Ziel wählen.
+- Etwa 15 Prozent der Sektoren liegen in einem Nebel, der den Flug dorthin um 20 Prozent verlangsamt. In etwa 10 Prozent
+  beschleunigt eine Strömung ihn um 20 Prozent. Der Heimatsektor ist immer frei. Die Vorschau nennt betroffene Ziele.
+- Hohe Geschwindigkeit kostet mit schwerer Ausrüstung mehr zusätzlichen Treibstoff: Waffen- und Frachtmodule erhöhen
+  ihn um je 25 Prozent, Zusatzmodule um 10 Prozent.
+- Ein angehaltenes Schiff kann auch zwischen den Systemen einen Notruf absetzen. Er kostet dort das Anderthalbfache und
+  füllt den Tank; danach fliegt das Schiff auf Wunsch weiter.
+- Steht am Ziel inzwischen eine fremde Basis, wartet das Schiff im Orbit und der Pilot erhält eine Meldung. Auf fremd
+  bebauten Landestellen kann niemand landen. Mitglieder einer Crew dürfen auf deren Basen landen.
+
 ## Fracht
 
 Gegenstände lassen sich nur zwischen Schiffen im selben System verschieben. Das persönliche
@@ -160,8 +173,5 @@ Transaktion; ein genau gleichzeitig startendes Schiff kann sie knapp überholen.
 
 ## Noch nicht enthalten
 
-- Freiwilliges Anhalten im freien Raum sowie Einschränkungen des Kurswechsels durch Schiff oder Gefahren.
-- Notrufe aus dem freien Raum.
+- Freiwilliges Anhalten im freien Raum.
 - Weitere Arten von Ereignissen und Hindernissen.
-- Gemeinsame Vorräte und Reparaturhilfe in Flotten und Crew-Flotten.
-- Anwesenheit als Voraussetzung für Entdeckungen.
