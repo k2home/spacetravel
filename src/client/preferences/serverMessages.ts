@@ -287,7 +287,7 @@ const germanMessages: Readonly<Record<string, string>> = {
   "The project needs less": "So viel braucht das Projekt nicht.",
   "The raid is over": "Der Angriff ist vorbei.",
   "The rest of the storage is too small": "Der übrige Lagerplatz reicht nicht.",
-  "The shield boost is used up": "Die Schildverstärkung ist verbraucht.",
+  "The ship has not enough energy": "Dem Schiff fehlt die Energie dafür.",
   "The ship carries too few of these goods": "Das Schiff hat zu wenig davon an Bord.",
   "The ship has to land there first": "Das Schiff muss dort zuerst landen.",
   "The ship is already approaching its destination":

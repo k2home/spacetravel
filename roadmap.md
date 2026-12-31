@@ -1500,8 +1500,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 52 | Sternenkarte: Start am eigenen Standort und neue Darstellung | 12 | Umgesetzt (PR 84) |
 | 53 | Einstieg und Bedienung: Kommandozentrale, Einführung mit Belohnungen, Menü, Nachschlagewerk (A1 bis A6) | 12 | Umgesetzt (PR 86) |
 | 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Umgesetzt (PR 88) |
-| 55 | Missionen und Kampf (C1 bis C6) | 12 | Als Nächstes |
-| 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Geplant |
+| 55 | Missionen und Kampf (C1 bis C6) | 12 | Umgesetzt (PR 89) |
+| 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Als Nächstes |
 | 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Geplant |
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Geplant |
 | 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Geplant |
@@ -1572,6 +1572,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Missionen und Kampf (Paket 55):** Vor gefährlichen Missionen stehen Gegner, Siegchance und ein Tipp zur Ausrüstung. Jägerschwärme, Panzerkorvetten, Störschiffe und Drohnen haben je eine Waffe als Schwäche; die Stärke der Gegner schwankt. Energie gilt im Kampf für Salven und Schildverstärkung, ein Reaktor beschleunigt auch den Abbau. Kämpfe laufen als kurze Animation und lassen sich erneut ansehen. Jede Fraktion erzählt eine Geschichte in vier Missionen, der letzte Teil bringt einen Bauplan. Angebote nennen Reisezeit und Lohn je Stunde, die Reise lässt sich direkt planen.
 - **2026-12-31 – Galaxie und Erkundung (Paket 54):** Bewohnte Systeme tragen sprechende Namen aus Eigenname und Sektorname, unbewohnte ein Kürzel; beide folgen eindeutig aus der Lage, der Generator bleibt unverändert. Wer in einem unbewohnten System die erste Basis baut, wählt aus fünf Zufallsvorschlägen einen Namen, den es nur einmal gibt. Pulsare, Riesensterne, Dunkelwolken sowie Ring-, Vulkan-, Kristall- und Lebenswelten haben eigene Wirkungen. 15 neue Reiseereignisse mit Entscheidungen und drei Fortsetzungen kommen hinzu. Stationen nennen die nächsten unentdeckten unbewohnten Systeme, und eine Merkliste hält Systeme mit Notizen fest, auf Wunsch sichtbar für die Crew. Alle neuen Zahlen sind im Adminbereich einstellbar.
 - **2026-12-31 – Spielwerte im Adminbereich (Paket 63, I2, Vorgabe von K 42):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
 - **2026-12-31 – Einstieg und Bedienung (Paket 53):** Die Startseite zeigt Schiffe, laufende Vorgänge, neue Ereignisse und den nächsten sinnvollen Schritt. Die Einführung besteht aus fünf Schritten, die der Server selbst erkennt und einmalig belohnt; sie ersetzt die persönliche Aufgabenliste. Das Nachschlagewerk liest seine Zahlen aus den geltenden Regeln.
@@ -1811,12 +1812,12 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | B3 | Galaxie, Reisen und Erkundung | Etwa 15 weitere Reiseereignisse mit Entscheidungen | Umgesetzt (PR 88) |
 | B4 | Galaxie, Reisen und Erkundung | Hinweise der Stationen auf unbewohnte Systeme | Umgesetzt (PR 88) |
 | B5 | Galaxie, Reisen und Erkundung | Merkliste für Systeme mit Notizen | Umgesetzt (PR 88) |
-| C1 | Kampf und Missionen | Siegchance und Tipp zur Ausrüstung vor gefährlichen Missionen | Angenommen |
-| C2 | Kampf und Missionen | Energie und Kompaktreaktor bekommen eine Wirkung | Angenommen |
-| C3 | Kampf und Missionen | Gegnertypen mit Schwächen für mehr Taktik | Angenommen |
-| C4 | Kampf und Missionen | Kampfbericht als kurze Animation | Angenommen |
-| C5 | Kampf und Missionen | Missionsketten der Fraktionen mit Geschichte | Angenommen |
-| C6 | Kampf und Missionen | Mission annehmen und Reise direkt planen, Lohn je Stunde anzeigen | Angenommen |
+| C1 | Kampf und Missionen | Siegchance und Tipp zur Ausrüstung vor gefährlichen Missionen | Umgesetzt (PR 89) |
+| C2 | Kampf und Missionen | Energie und Kompaktreaktor bekommen eine Wirkung | Umgesetzt (PR 89) |
+| C3 | Kampf und Missionen | Gegnertypen mit Schwächen für mehr Taktik | Umgesetzt (PR 89) |
+| C4 | Kampf und Missionen | Kampfbericht als kurze Animation | Umgesetzt (PR 89) |
+| C5 | Kampf und Missionen | Missionsketten der Fraktionen mit Geschichte | Umgesetzt (PR 89) |
+| C6 | Kampf und Missionen | Mission annehmen und Reise direkt planen, Lohn je Stunde anzeigen | Umgesetzt (PR 89) |
 | D1 | Schiffe und Ausrüstung | Schiffsklassen mit unterschiedlicher Geschwindigkeit, Tank und Schilden | Angenommen |
 | D2 | Schiffe und Ausrüstung | Bergbauschiff, Frachter und Forschungsschiff als neue Klassen | Angenommen |
 | D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Angenommen |

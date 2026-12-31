@@ -2759,6 +2759,16 @@ export function registerAccountRoutes(
       [authenticated],
     );
     router.add(
+      "GET",
+      "/api/encounters/forecast",
+      async ({ request, response, principal }) => {
+        const shipId = new URL(request.url ?? "/", "http://localhost").searchParams.get("shipId");
+        const forecast = await combat.forecast(principal!.subject, shipId ?? "");
+        reply(response, "/api/encounters/forecast", forecast);
+      },
+      [authenticated],
+    );
+    router.add(
       "POST",
       "/api/encounters/action",
       async (context) => {

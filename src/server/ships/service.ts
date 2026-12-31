@@ -106,7 +106,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     id: "compact-reactor",
     name: "Compact reactor",
     slot: "reactor",
-    description: "Reliable energy generation.",
+    description: "More energy for shield boosts, volleys and faster mining.",
     compatibleClasses: ["scout", "courier", "frigate"],
     stats: { energy: 20 },
     cost: 160,

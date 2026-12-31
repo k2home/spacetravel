@@ -4,10 +4,12 @@ import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
+import { reputationConfig } from "../src/server/factions/factions.js";
 import type { FactionService } from "../src/server/factions/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
 import type { TradeService } from "../src/server/market/trade.js";
+import { chainConfig } from "../src/server/missions/chains.js";
 import { missionConfig, missionWindow, stationOffers } from "../src/server/missions/offers.js";
 import { MissionService } from "../src/server/missions/service.js";
 import type { SystemLocation, TravelService } from "../src/server/navigation/travel.js";
@@ -283,6 +285,83 @@ integration("missions", () => {
     await expect(missions.accept(playerId, offer("transport").key, shipId)).rejects.toMatchObject({
       code: "NOT_DOCKED",
     });
+  });
+
+  it("shows travel time and the enemy of dangerous missions, which then really waits", async () => {
+    const { playerId, shipId, offer } = await createPlayer();
+    const [station] = (await missions.overview(playerId)).stations;
+    const fight = station!.offers.find((entry) => entry.fight)!;
+    expect(["guarded", "dangerous"]).toContain(fight.fight!.danger);
+    expect(fight.travel).toMatchObject([{ shipId }]);
+    expect(fight.travel[0]!.seconds).toBeGreaterThan(0);
+    expect(offer("explore")).toMatchObject({ fight: null, story: null });
+    await missions.accept(playerId, fight.key, shipId);
+    const { target } = await latest(playerId);
+    const travel = app.modules.resolve<TravelService>("navigation.travel");
+    const { risk } = await travel.preview(playerId, shipId, target.sector, target.systemId);
+    expect(risk).toMatchObject({ mission: true, attackChance: 1, fight: fight.fight });
+  });
+
+  it("tells the story of a faction step by step", async () => {
+    const { playerId, shipId } = await createPlayer();
+    const story = async () => {
+      const overview = await missions.overview(playerId);
+      return {
+        offer: overview.stations[0]!.offers.find((entry) => entry.story),
+        progress: overview.stories,
+      };
+    };
+    const { offer } = await story();
+    const { factionId } = offer!.story!;
+    const progressOf = async () =>
+      (await story()).progress.find((entry) => entry.factionId === factionId)!;
+    expect(offer!.story!.step).toBe(0);
+    await missions.accept(playerId, offer!.key, shipId);
+    expect((await story()).offer).toBeUndefined();
+    expect(await progressOf()).toMatchObject({ done: 0, total: 4, active: true });
+
+    // A cancelled part returns with the next offers.
+    await missions.cancel(playerId, (await latest(playerId)).id);
+    expect(await progressOf()).toMatchObject({ done: 0, active: false });
+    const start = clock;
+    clock = new Date(clock.getTime() + missionConfig.windowHours * 3_600_000);
+    const again = (await story()).offer!;
+    expect(again).toMatchObject({ story: { factionId, step: 0 } });
+    expect(again.key).not.toBe(offer!.key);
+    await missions.accept(playerId, again.key, shipId);
+    await sql`UPDATE missions SET status = 'completed', finished_at = now()
+      WHERE player_id = ${playerId} AND offer_key = ${again.key}`;
+    expect(await progressOf()).toMatchObject({ done: 1, reputationFrom: 20 });
+    expect((await story()).offer).toBeUndefined();
+
+    // The last part brings a blueprint and more reputation than usual.
+    await sql`INSERT INTO player_reputations (player_id, faction_id, points)
+      VALUES (${playerId}, ${factionId}, 200)
+      ON CONFLICT (player_id, faction_id) DO UPDATE SET points = 200`;
+    expect((await story()).offer!.story).toEqual({ factionId, step: 1 });
+    const home = again.origin;
+    await sql`INSERT INTO missions (id, player_id, offer_key, mission_type, origin, target, item_id,
+        quantity, reward_minor_units, accepted_at, status, finished_at)
+      SELECT gen_random_uuid(), ${playerId}, 'x:1:story-' || ${factionId}::text || '-' || n,
+        'collect', ${JSON.stringify(home)}::text::jsonb, ${JSON.stringify(home)}::text::jsonb,
+        'resource.iron-ore', 1, 1, now(), CASE WHEN n = 3 THEN 'active' ELSE 'completed' END,
+        CASE WHEN n = 3 THEN NULL ELSE now() END FROM generate_series(1, 3) AS n`;
+    const last = (await missions.overview(playerId)).missions.find(
+      (entry) => entry.status === "active",
+    )!;
+    expect(last.story).toEqual({ factionId, step: 3 });
+    await add(playerId, "resource.iron-ore", 1);
+    await missions.complete(playerId, last.id);
+    expect(await progressOf()).toMatchObject({
+      done: 4,
+      reputationFrom: null,
+      reputation: 200 + reputationConfig.missionCompleted + chainConfig.finalReputation,
+    });
+    const containers = await storage.list(playerId, (await ships.overview(playerId)).ships);
+    expect(
+      containers.flatMap((entry) => entry.stacks).some((stack) => /blueprint/.test(stack.itemId)),
+    ).toBe(true);
+    clock = start;
   });
 
   it("serves missions over HTTP", async () => {

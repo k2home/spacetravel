@@ -13,15 +13,20 @@ import { destroyShip } from "../ships/losses.js";
 import { setAdrift } from "../salvage/adrift.js";
 import { usableShield } from "../ships/failures.js";
 import { lossChance, lossConfig } from "../ships/lossRules.js";
-import type { Fleet, ManagedShip, PersonalShipService } from "../ships/service.js";
+import type { Fleet, ManagedShip, PersonalShipService, ShipClass } from "../ships/service.js";
+import { enemyMatchups, weaponOf, type WeaponKind } from "./enemies.js";
+import { forecastAll, type FightForecast } from "./forecast.js";
 import {
   attackValue,
   automaticAction,
   combatConfig,
+  energyCost,
+  energyLeft,
   patrolArrives,
   resolveRound,
   retreatChance,
   shipStatus,
+  weaponFactor,
   type CombatAction,
   type CombatRound,
   type CombatTarget,
@@ -49,10 +54,19 @@ export interface EncounterView {
   readonly attack: number;
   readonly retreatChance: number;
   readonly boostAvailable: boolean;
+  readonly volleyAvailable: boolean;
+  readonly energy: number;
+  readonly maxEnergy: number;
+  readonly weapon: WeaponKind | null;
+  readonly weakness: WeaponKind | null;
+  readonly resistance: WeaponKind | null;
   /** Chance that a defeat destroys the ship, and whether it did. */
   readonly lossChance: number;
   readonly destroyed: boolean;
   readonly rounds: readonly CombatRound[];
+  /** For the replay of the fight. Null before the first round and in older fights. */
+  readonly start: { readonly shield: number; readonly hull: number } | null;
+  readonly shipClass: ShipClass;
   readonly loot: ReadonlyArray<{ readonly itemName: string; readonly quantity: number }>;
   readonly recoveryCredits: number;
   readonly startedAt: string;
@@ -110,6 +124,8 @@ export class CombatService {
     return {
       encounters: rows.map((row) => {
         const ship = ships.find((entry) => entry.id === row.ship_id);
+        const energy = ship ? energyLeft(ship, row.state) : 0;
+        const matchup = row.state.enemy.type && enemyMatchups[row.state.enemy.type];
         return {
           id: row.id,
           shipId: row.ship_id,
@@ -123,12 +139,22 @@ export class CombatService {
           maxShield: ship?.maxShield ?? 0,
           hull: ship?.hull ?? 0,
           maxHull: ship?.maxHull ?? 0,
-          attack: ship ? attackValue(ship) : 0,
+          attack: ship
+            ? Math.round(attackValue(ship) * weaponFactor(ship, row.state.enemy.type))
+            : 0,
           retreatChance: ship ? Math.min(1, retreatChance(ship, row.state)) : 0,
-          boostAvailable: !row.state.boostUsed,
+          boostAvailable: energy >= energyCost("boost"),
+          volleyAvailable: energy >= energyCost("volley"),
+          energy,
+          maxEnergy: ship?.maxEnergy ?? 0,
+          weapon: ship ? weaponOf(ship) : null,
+          weakness: matchup?.weakness ?? null,
+          resistance: matchup?.resistance ?? null,
           lossChance: ship ? lossChance(row.danger, ship, row.state.enemy.kind === "drones") : 0,
           destroyed: row.state.lostShipName !== undefined,
           rounds: row.state.rounds,
+          start: row.state.start ?? null,
+          shipClass: ship?.class ?? "scout",
           loot: row.state.loot.map(({ itemId, quantity }) => ({
             itemName: items.find((item) => item.item_id === itemId)?.display_name ?? itemId,
             quantity,
@@ -141,6 +167,17 @@ export class CombatService {
     };
   }
 
+  /** Chances of a ship against every enemy, before the player accepts the risk. */
+  async forecast(
+    playerId: string,
+    shipId: string,
+  ): Promise<{ readonly fights: readonly FightForecast[] }> {
+    const { ships } = await this.ships.overview(playerId);
+    const ship = ships.find((entry) => entry.id === shipId);
+    if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+    return { fights: await forecastAll(ship) };
+  }
+
   /** `round` names the round the player saw. A repeated or late request changes nothing. */
   async act(input: {
     readonly playerId: string;
@@ -151,7 +188,7 @@ export class CombatService {
   }): Promise<void> {
     const { playerId, encounterId, action, target } = input;
     if (
-      !["attack", "boost", "retreat", "auto", "surrender"].includes(action) ||
+      !["attack", "volley", "boost", "retreat", "auto", "surrender"].includes(action) ||
       !["hull", "weapons", "drive"].includes(target)
     ) {
       throw new AppError("Invalid combat action", 400, "VALIDATION_FAILED");
@@ -188,8 +225,11 @@ export class CombatService {
       const personal = containers.find((entry) => entry.ownerType === "player");
       if (!trip || !ship || !hold || !personal) throw new Error("The attacked ship is missing");
       if (ship.crewId && !crew) throw new Error("The crew of the ship is missing");
-      if (action === "boost" && encounter.state.boostUsed) {
-        throw new AppError("The shield boost is used up", 409, "BOOST_USED");
+      if (
+        (action === "boost" || action === "volley") &&
+        energyLeft(ship, encounter.state) < energyCost(action)
+      ) {
+        throw new AppError("The ship has not enough energy", 409, "NO_ENERGY");
       }
 
       let current: { ship: ManagedShip; state: EncounterState; outcome: RoundOutcome } = {
@@ -212,7 +252,7 @@ export class CombatService {
           current = resolveRound(
             current.ship,
             current.state,
-            action === "auto" ? automaticAction(current.ship) : action,
+            action === "auto" ? automaticAction(current.ship, current.state) : action,
             action === "auto" ? "hull" : target,
             this.random,
           );

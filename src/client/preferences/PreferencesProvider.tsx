@@ -174,6 +174,53 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  Kampfverlauf: "Course of the fight",
+  Runde: "Round",
+  Gegner: "Enemy",
+  "Hülle etwa": "hull about",
+  "Kampf abspielen": "Play the fight",
+  Salve: "Volley",
+  "Deine Energie": "Your energy",
+  "passende Waffe": "suitable weapon",
+  "unpassende Waffe": "unsuitable weapon",
+  "Kampf ansehen": "Watch the fight",
+  "Siegchance wird berechnet …": "Calculating the chance of winning …",
+  Siegchance: "Chance of winning",
+  "Tipp: Repariere das Schiff vorher.": "Tip: repair the ship first.",
+  "Tipp: Baue vorher dieses Modul ein:": "Tip: install this module first:",
+  "Damit steigt die Chance auf": "This raises the chance to",
+  Reisezeit: "Travel time",
+  Geschichte: "Story",
+  Teil: "part",
+  "Geschichten der Fraktionen": "Stories of the factions",
+  "Jede Fraktion erzählt ihre Geschichte in vier Missionen. Den nächsten Teil bekommst du an einer Station der Fraktion. Der letzte bringt sicher einen Bauplan und viel Ruf.":
+    "Every faction tells its story in four missions. You get the next part at a station of the faction. The last one always brings a blueprint and a lot of reputation.",
+  "Der nächste Teil läuft.": "The next part is running.",
+  "Der nächste Teil wartet an den Stationen dieser Fraktion.":
+    "The next part waits at the stations of this faction.",
+  "Nötiger Ruf für den nächsten Teil": "Reputation needed for the next part",
+  "du hast": "you have",
+  "Annehmen und Reise planen": "Accept and plan the journey",
+  "Keine besondere Schwäche.": "No particular weakness.",
+  "Viele kleine Schiffe. Ein Impulslaser trifft sie gut, eine Railgun schlecht.":
+    "Many small ships. A pulse laser hits them well, a railgun badly.",
+  "Dicke Panzerung. Eine Railgun durchschlägt sie, ein Impulslaser kaum.":
+    "Thick armour. A railgun breaks through it, a pulse laser hardly does.",
+  "Stört das gezielte Schießen. Eine Ionenkanone lässt sich davon nicht beirren.":
+    "Interferes with aimed shots. An ion cannon is not affected.",
+  "Maschinen ohne Besatzung. Eine Ionenkanone bringt sie aus dem Takt.":
+    "Machines without a crew. An ion cannon throws them out of step.",
+  "Vor einer gefährlichen Mission siehst du den Gegner, die Siegchance deines Schiffs und einen Tipp zur Ausrüstung.":
+    "Before a dangerous mission you see the enemy, your ship's chance of winning and a tip for its equipment.",
+  "Jede Gegnerart hat eine Schwäche: Impulslaser gegen Jägerschwärme, Railgun gegen Panzerkorvetten, Ionenkanone gegen Störschiffe und Drohnen.":
+    "Every special enemy has a weakness: pulse lasers against fighter swarms, railguns against armoured corvettes, ion cannons against jamming ships and drones.",
+  "Salven und verstärkte Schilde kosten Energie. Ein Kompaktreaktor liefert mehr davon und beschleunigt auch den Abbau.":
+    "Volleys and shield boosts cost energy. A compact reactor supplies more of it and also speeds up mining.",
+  "Jede Fraktion erzählt an ihren Stationen eine Geschichte in vier Missionen.":
+    "Every faction tells a story in four missions at its stations.",
+  Jägerschwarm: "Fighter swarm",
+  Panzerkorvette: "Armoured corvette",
+  Störschiff: "Jamming ship",
   "Auf deiner Merkliste": "On your list",
   "Gemerkt von": "Remembered by",
   "Für meine Crew sichtbar": "Visible to my crew",
@@ -396,7 +443,7 @@ const englishOverrides: Record<string, string> = {
     "If a ship is attacked, it waits for your decision without a time limit: fight, flee or give up the cargo.",
   "Je weiter ein Ziel vom Zentrum eines Fraktionsgebiets entfernt ist, desto gefährlicher wird es. Unbewohnte Systeme sind immer gefährlich.":
     "The further a destination is from the centre of a faction’s territory, the more dangerous it gets. Uninhabited systems are always dangerous.",
-  "Ein Pulslaser und ein Schildverstärker machen im Kampf den größten Unterschied. Eine Rettungsbake senkt das Risiko, das Schiff zu verlieren.":
+  "Ein Impulslaser und ein Schildverstärker machen im Kampf den größten Unterschied. Eine Rettungsbake senkt das Risiko, das Schiff zu verlieren.":
     "A pulse laser and a shield booster make the biggest difference in combat. A rescue beacon lowers the risk of losing the ship.",
   "Wer einer Fraktion hilft, verliert Ruf bei ihrem Rivalen.":
     "Helping a faction costs reputation with its rival.",
@@ -2620,7 +2667,8 @@ const germanOverrides: Record<string, string> = {
   "Efficient standard propulsion.": "Sparsamer Standardantrieb.",
   "High-output propulsion with greater fuel demand.":
     "Starker Antrieb mit höherem Treibstoffbedarf.",
-  "Reliable energy generation.": "Zuverlässige Energieversorgung.",
+  "More energy for shield boosts, volleys and faster mining.":
+    "Mehr Energie für Schildverstärkung, Salven und schnelleren Abbau.",
   "Additional shield capacity.": "Zusätzliche Schildkapazität.",
   "Additional cargo capacity.": "Zusätzlicher Frachtraum.",
   "Extracts ore, ice and crystals. Basic equipment.":

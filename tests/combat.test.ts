@@ -8,10 +8,17 @@ import {
   attackChance,
   combatConfig,
   createEncounter,
+  encounterWith,
+  energyCost,
+  energyFactor,
+  energyLeft,
+  pirateType,
   resolveRound,
+  weaponFactor,
   type CombatAction,
   type EncounterState,
 } from "../src/server/combat/rules.js";
+import { forecastFight, winChance } from "../src/server/combat/forecast.js";
 import { CombatService, type EncounterAction } from "../src/server/combat/service.js";
 import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
@@ -104,6 +111,54 @@ describe("combat rules", () => {
     expect(drive.state.enemy.driveDisabled).toBe(true);
     expect(round(ship, pirates, "retreat", "hull", 0.9).outcome).toBe("waiting");
     expect(round(ship, drive.state, "retreat", "hull", 0.9).outcome).toBe("escaped");
+  });
+
+  it("spend energy on volleys and boosts and make reactors worthwhile", () => {
+    const volley = round(ship, pirates, "volley", "weapons", 0.1);
+    expect(volley.state.rounds[0]!.dealt).toBe(10);
+    // A volley cannot aim at a system.
+    expect(volley.state.enemy.weaponsDisabled).toBe(false);
+    expect(volley.state.energy).toBe(65);
+    const boosted = round(ship, pirates, "boost");
+    expect(boosted.state).toMatchObject({ energy: 45, start: { shield: 100, hull: 100 } });
+    const reactor = fitModule(ship, "reactor", "compact-reactor");
+    expect(round(reactor, pirates, "boost").state.energy).toBeGreaterThan(energyCost("boost"));
+    expect(energyFactor(reactor)).toBeCloseTo(1.2);
+    // Fights from before energy counted allowed one boost.
+    expect(energyLeft(ship, { ...pirates, boostUsed: true })).toBe(40);
+  });
+
+  it("give every weapon an enemy it suits", () => {
+    const { pirates: usual, enemyTypes, weaknessFactor, resistanceFactor } = combatConfig;
+    expect(encounterWith("dangerous", "armoured").enemy).toMatchObject({
+      name: "Panzerkorvette",
+      hull: Math.round(usual.dangerous.hull * enemyTypes.armoured.hull),
+    });
+    const laser = fitModule(ship, "weapon", "pulse-laser.fine");
+    expect(weaponFactor(laser, "swarm")).toBe(weaknessFactor);
+    expect(weaponFactor(laser, "armoured")).toBe(resistanceFactor);
+    expect(weaponFactor(laser, "raider")).toBe(1);
+    expect(weaponFactor(laser, undefined)).toBe(1);
+    expect(weaponFactor(ship, "swarm")).toBe(1);
+    const jammer = encounterWith("dangerous", "jammer");
+    const aim = (own: ManagedShip) =>
+      round(own, jammer, "attack", "drive", 0.3).state.enemy.driveDisabled;
+    expect(aim(ship)).toBe(false);
+    expect(aim(fitModule(ship, "weapon", "ion-cannon"))).toBe(true);
+    expect(pirateType(0)).toBe("raider");
+    expect(new Set([0.1, 0.5, 0.7, 0.9].map(pirateType)).size).toBe(4);
+  });
+
+  it("estimate fights and suggest what helps", () => {
+    const courier: ManagedShip = { ...ship, class: "courier", hull: 120, maxHull: 120 };
+    const estimate = forecastFight(courier, "dangerous", "armoured");
+    expect(forecastFight(courier, "dangerous", "armoured")).toEqual(estimate);
+    expect(estimate.tip).toMatchObject({ kind: "module", moduleId: "railgun" });
+    expect(estimate.tip!.winChance).toBeGreaterThan(estimate.winChance);
+    const strong = fitModule(courier, "weapon", "railgun.superior");
+    expect(winChance(strong, "dangerous", "armoured")).toBeGreaterThan(estimate.winChance);
+    const wreck = { ...strong, hull: 40, damageZones: ["bow" as const] };
+    expect(forecastFight(wreck, "dangerous", "raider").tip).toMatchObject({ kind: "repair" });
   });
 
   it("end with a win or a defeat", () => {
@@ -303,7 +358,7 @@ integration("pirate attacks", () => {
     await Promise.all([act(playerId, id, 0, "attack"), act(playerId, id, 0, "attack")]);
     expect((await encounter(playerId)).rounds).toHaveLength(1);
     await act(playerId, id, 1, "boost");
-    await expect(act(playerId, id, 2, "boost")).rejects.toMatchObject({ code: "BOOST_USED" });
+    await expect(act(playerId, id, 2, "boost")).rejects.toMatchObject({ code: "NO_ENERGY" });
     await expect(act(randomUUID(), id, 2, "attack")).rejects.toMatchObject({
       code: "ENCOUNTER_NOT_FOUND",
     });
@@ -443,6 +498,12 @@ integration("pirate attacks", () => {
         headers: sent,
         body: JSON.stringify(body),
       });
+    const { id: shipId } = await firstShip(playerId);
+    const forecast = (query: string) =>
+      fetch(`${baseUrl}/api/encounters/forecast?${query}`, { headers });
+    const outlook = await forecast("shipId=" + shipId);
+    expect(((await outlook.json()) as { fights: object[] }).fights).toHaveLength(9);
+    expect((await forecast("shipId=x")).status).toBe(404);
     const body = { encounterId: id, round: 0, action: "attack" };
     const withoutCsrf = { "content-type": headers["content-type"], cookie: headers.cookie };
     expect((await send(body, withoutCsrf)).status).toBe(403);

@@ -2,8 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { foundBlueprint, qualityConfig } from "../crafting/blueprints.js";
 import { crewOfHold } from "../crews/rights.js";
+import { missionFight } from "../combat/rules.js";
 import { AppError } from "../errors.js";
-import { adjustedPay, reputationConfig } from "../factions/factions.js";
+import { adjustedPay, factionById, reputationConfig } from "../factions/factions.js";
 import { systemsOf } from "../factions/incidents.js";
 import { sectorKey } from "../factions/politics.js";
 import type { FactionService } from "../factions/service.js";
@@ -14,10 +15,20 @@ import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { PersonalShipService } from "../ships/service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import {
+  chainConfig,
+  isFinalStep,
+  nextStep,
+  storyOf,
+  storyProgress,
+  type StoryPosition,
+  type StoryProgress,
+} from "./chains.js";
+import {
   isDangerous,
   missionConfig,
   missionWindow,
   stationOffers,
+  storyOffer,
   windowEnd,
   type MissionOccasion,
   type MissionOffer,
@@ -31,6 +42,16 @@ interface MissionBase {
   readonly itemName: string | null;
   readonly quantity: number;
   readonly rewardMinorUnits: string;
+  /** Texts are in `shared/chains.ts`. */
+  readonly story: StoryPosition | null;
+  /** Pirates who certainly attack on the way. */
+  readonly fight: ReturnType<typeof missionFight> | null;
+  /** Seconds that the player's idle ships need to the target, fastest first. */
+  readonly travel: ReadonlyArray<{
+    readonly shipId: string;
+    readonly shipName: string;
+    readonly seconds: number;
+  }>;
 }
 
 export interface MissionOfferView extends MissionBase {
@@ -63,6 +84,14 @@ export interface MissionOverview {
   /** Offers of other stations in the same sectors. They need no visit, only transports do. */
   readonly network: ReadonlyArray<MissionOfferView & { readonly factionName: string }>;
   readonly missions: readonly MissionView[];
+  readonly stories: ReadonlyArray<
+    StoryProgress & {
+      readonly factionName: string;
+      /** Reputation that the next step needs, and what the player has. */
+      readonly reputationFrom: number | null;
+      readonly reputation: number;
+    }
+  >;
 }
 
 interface MissionRow {
@@ -115,12 +144,13 @@ export class MissionService {
         item_id, quantity, reward_minor_units::text AS reward, status, accepted_at, finished_at
       FROM missions WHERE player_id = ${playerId}
       ORDER BY (status = 'active') DESC, COALESCE(finished_at, accepted_at) DESC, id LIMIT 25`;
+    const progress = await this.stories(this.sql, playerId);
     const window = missionWindow(this.now());
     const reputations = await this.factions.reputations(playerId);
     const { ships } = await this.travel.overview(playerId);
     const origins = await this.origins(ships.map((ship) => ship.location));
     const offers = stations.map((station) =>
-      this.offers(station.location, window, reputations, origins),
+      this.offers(station.location, window, reputations, origins, progress),
     );
     const distant = origins
       .flatMap(({ controller, systems }) =>
@@ -154,6 +184,27 @@ export class MissionService {
     );
     const explored = await this.exploredMissions(this.sql, playerId);
     const fought = await this.foughtMissions(this.sql, playerId);
+    const durations = await this.travel.durations(
+      playerId,
+      [...offers.flat(), ...distant, ...rows.filter((row) => row.status === "active")].map(
+        ({ target }) => target,
+      ),
+    );
+    const outlook = (
+      { type, target }: Pick<MissionOffer, "type" | "target">,
+      offerKey: string,
+    ): Pick<MissionBase, "story" | "fight" | "travel"> => ({
+      story: storyOf(offerKey),
+      fight: isDangerous(type)
+        ? missionFight({ type, offerKey }, target, this.travel.isInhabited(target))
+        : null,
+      travel: ships
+        .flatMap(({ shipId, name }) => {
+          const seconds = durations.get(shipId)?.get(target.systemId);
+          return seconds === undefined ? [] : [{ shipId, shipName: name, seconds }];
+        })
+        .sort((left, right) => left.seconds - right.seconds),
+    });
     const open = (entries: readonly MissionOffer[]) =>
       entries.filter((offer) => !taken.some((entry) => entry.offer_key === offer.key));
     const ready = (row: MissionRow) =>
@@ -181,6 +232,7 @@ export class MissionService {
         ships: station.ships,
         offers: open(offers[index]!).map(({ itemId, ...offer }) => ({
           ...offer,
+          ...outlook(offer, offer.key),
           itemName: nameOf(itemId),
         })),
       })),
@@ -191,7 +243,17 @@ export class MissionService {
             all.slice(0, index).filter((entry) => entry.type === offer.type).length <
             missionConfig.networkPerType,
         )
-        .map(({ itemId, ...offer }) => ({ ...offer, itemName: nameOf(itemId) })),
+        .map(({ itemId, ...offer }) => ({
+          ...offer,
+          ...outlook(offer, offer.key),
+          itemName: nameOf(itemId),
+        })),
+      stories: progress.map((story) => ({
+        ...story,
+        factionName: factionById(story.factionId).name,
+        reputation: reputations.get(story.factionId) ?? 0,
+        reputationFrom: chainConfig.steps[story.done]?.reputationFrom ?? null,
+      })),
       missions: rows.map((row) => ({
         id: row.id,
         type: row.mission_type,
@@ -200,6 +262,7 @@ export class MissionService {
         itemName: nameOf(row.item_id),
         quantity: row.quantity,
         rewardMinorUnits: row.reward,
+        ...outlook({ type: row.mission_type, target: row.target }, row.offer_key),
         status: row.status,
         ready: ready(row),
         acceptedAt: new Date(row.accepted_at).toISOString(),
@@ -224,11 +287,17 @@ export class MissionService {
     const window = missionWindow(this.now());
     // An offer stays valid for one more window, so it cannot vanish while a player reads it.
     const reputations = await this.factions.reputations(playerId);
+    // Whether it is the player's turn for this part is checked below, under the lock.
+    const story = storyOf(offerKey);
+    const progress = story
+      ? [{ factionId: story.factionId, done: story.step, total: story.step + 1, active: false }]
+      : [];
     const offer = [window, window - 1]
-      .flatMap((entry) => this.offers(origin.location, entry, reputations, origins))
+      .flatMap((entry) => this.offers(origin.location, entry, reputations, origins, progress))
       .find((entry) => entry.key === offerKey);
     if (!offer) throw new AppError("Mission offer has expired", 409, "MISSION_EXPIRED");
     const loads = offer.type === "transport";
+    if (story && !station) throw notDocked();
     if (loads && !station?.ships.some((ship) => ship.id === shipId)) throw notDocked();
     const holdId = loads ? await this.hold(playerId, shipId) : null;
     await this.sql.begin(async (tx) => {
@@ -240,6 +309,12 @@ export class MissionService {
         FROM missions WHERE player_id = ${playerId} AND status = 'active'`;
       if (active!.count >= missionConfig.maxActive) {
         throw new AppError("Too many active missions", 409, "MISSION_LIMIT");
+      }
+      if (
+        story &&
+        nextStep(await this.stories(tx, playerId), story.factionId, Infinity)?.step !== story.step
+      ) {
+        throw new AppError("Mission offer has expired", 409, "MISSION_EXPIRED");
       }
       const id = randomUUID();
       if (holdId !== null) {
@@ -323,8 +398,15 @@ export class MissionService {
         }
       }
       await this.trade.payReward(tx, playerId, mission.reward, `mission:${mission.id}:reward`);
-      if (isDangerous(mission.mission_type))
-        await this.reward(tx, playerId, mission.id, containers);
+      const story = storyOf(mission.offer_key);
+      const finale = story !== null && isFinalStep(story);
+      if (isDangerous(mission.mission_type) || finale) {
+        await this.reward(tx, playerId, mission.id, containers, finale);
+      }
+      if (finale) {
+        const { finalReputation } = chainConfig;
+        await this.factions.supported(tx, playerId, story.factionId, finalReputation, false);
+      }
       await this.factions.missionCompleted(tx, playerId, mission.origin);
       await this.finish(tx, mission.id, "completed");
     });
@@ -336,10 +418,11 @@ export class MissionService {
     playerId: string,
     missionId: string,
     containers: Awaited<ReturnType<PlayerStorageService["list"]>>,
+    certain: boolean,
   ): Promise<void> {
     const digest = createHash("sha256").update(`spacetravel/loot/v1/${missionId}`).digest();
     const fraction = (index: number) => digest.readUInt32BE(index * 4) / 2 ** 32;
-    if (fraction(0) >= qualityConfig.missionChance) return;
+    if (!certain && fraction(0) >= qualityConfig.missionChance) return;
     const { blueprintId } = foundBlueprint(fraction(1));
     // The personal inventory always travels with the player.
     for (const container of containers) {
@@ -403,15 +486,29 @@ export class MissionService {
     window: number,
     reputations: ReadonlyMap<string, number>,
     origins: readonly Origin[],
+    /** Stories are told only on site, so distant offers leave this out. */
+    progress: readonly StoryProgress[] = [],
   ): MissionOffer[] {
     const { controller, systems, occasion } = originOf(origins, origin)!;
-    const points = reputations.get(controller(origin).id) ?? 0;
-    return stationOffers(origin, systems, window, occasion)
+    const { id: factionId } = controller(origin);
+    const points = reputations.get(factionId) ?? 0;
+    const story = nextStep(progress, factionId, points);
+    return [
+      ...(story ? [storyOffer(origin, systems, window, story)] : []),
+      ...stationOffers(origin, systems, window, occasion),
+    ]
       .filter((offer) => !offer.trustedOnly || points >= reputationConfig.trustedFrom)
       .map((offer) => ({
         ...offer,
         rewardMinorUnits: adjustedPay(offer.rewardMinorUnits, points),
       }));
+  }
+
+  private async stories(sql: Sql | TransactionSql, playerId: string): Promise<StoryProgress[]> {
+    return storyProgress(
+      await sql<Array<{ offer_key: string; status: string }>>`SELECT offer_key, status FROM missions
+        WHERE player_id = ${playerId} AND offer_key LIKE '%:story-%'`,
+    );
   }
 
   /** Everything that offers in the sectors of these places depend on. */

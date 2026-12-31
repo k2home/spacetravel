@@ -3,6 +3,7 @@ import { retentionConfig } from "../accounts/retention.js";
 import { adminConfig } from "../admin/service.js";
 import { defenseConfig } from "../bases/defense.js";
 import { baseConfig, baseCosts, baseMarketConfig, moduleCosts } from "../bases/rules.js";
+import { forecastConfig } from "../combat/forecast.js";
 import { combatConfig } from "../combat/rules.js";
 import { qualityConfig, specialRecipes } from "../crafting/blueprints.js";
 import { craftingConfig, recipes } from "../crafting/recipes.js";
@@ -23,6 +24,7 @@ import { storageConfig } from "../inventory/storage.js";
 import { directTradeConfig } from "../market/direct.js";
 import { stationStorageConfig } from "../market/stores.js";
 import { tradeConfig } from "../market/trade.js";
+import { chainConfig } from "../missions/chains.js";
 import { missionConfig } from "../missions/offers.js";
 import { tripEventConfig } from "../navigation/events.js";
 import { storyConfig, type Story } from "../navigation/stories.js";
@@ -770,6 +772,38 @@ export const categories: readonly Category[] = [
           ["drones/hull", ["Kampfdrohnen: Hülle", "Combat drones: hull"], "count"],
           ["drones/attack", ["Kampfdrohnen: Angriff", "Combat drones: attack"], "count"],
           ["drones/share", ["Kampfdrohnen: Häufigkeit", "Combat drones: frequency"], "percent"],
+          ["enemyTypes/*/share", ["Gegnerart: Häufigkeit", "Kind of enemy: frequency"], "percent"],
+          ["enemyTypes/*/hull", ["Gegnerart: Hülle", "Kind of enemy: hull"], "factor", above0],
+          ["enemyTypes/*/attack", ["Gegnerart: Angriff", "Kind of enemy: attack"], "factor"],
+          [
+            "strengthSpread",
+            ["Schwankung der Gegnerstärke", "Variation of the enemies' strength"],
+            "percent",
+            { max: 0.95 },
+          ],
+          [
+            "weaknessFactor",
+            ["Angriff mit passender Waffe", "Attack with a suitable weapon"],
+            "factor",
+          ],
+          [
+            "resistanceFactor",
+            ["Angriff mit unpassender Waffe", "Attack with an unsuitable weapon"],
+            "factor",
+          ],
+          [
+            "jammedAim",
+            ["Zielgenauigkeit gegen Störschiffe", "Aim against jamming ships"],
+            "percent",
+          ],
+          ["energy/boost", ["Energie je Schildverstärkung", "Energy per shield boost"], "count"],
+          ["energy/volley", ["Energie je Salve", "Energy per volley"], "count"],
+          ["energy/volleyFactor", ["Angriff einer Salve", "Attack of a volley"], "factor"],
+          [
+            "energy/regenerationShare",
+            ["Energie, die je Runde zurückkommt", "Energy that returns each round"],
+            "percent",
+          ],
           ["baseAttack/*", ["Angriff ohne Waffenmodul", "Attack without a weapon module"], "count"],
           ["spread", ["Schwankung der Treffer", "Variation of hits"], "percent", { max: 0.95 }],
           ["aimedDamage", ["Schaden bei gezieltem Schuss", "Damage of an aimed shot"], "percent"],
@@ -857,6 +891,20 @@ export const categories: readonly Category[] = [
             "count",
             { max: 500 },
           ],
+        ],
+      },
+      {
+        id: "forecast",
+        title: ["Siegchance vor dem Kampf", "Chance of winning before a fight"],
+        source: forecastConfig,
+        fields: [
+          [
+            "fights",
+            ["Durchgerechnete Kämpfe je Schätzung", "Simulated fights per estimate"],
+            "count",
+            { min: 10, max: 1_000 },
+          ],
+          ["tipFrom", ["Tipp ab einer Verbesserung von", "Tip from an improvement of"], "percent"],
         ],
       },
     ],
@@ -1519,6 +1567,32 @@ export const categories: readonly Category[] = [
             ["Angebote aus der Umgebung je Art", "Offers from nearby per type"],
             "count",
             { max: 100 },
+          ],
+        ],
+      },
+      {
+        id: "stories",
+        title: ["Geschichten der Fraktionen", "Stories of the factions"],
+        source: chainConfig,
+        fields: [
+          ...chainConfig.steps.flatMap((_, index): Field[] => [
+            [
+              `steps/${index}/rewardFactor`,
+              [`Teil ${index + 1}: Belohnung`, `Part ${index + 1}: reward`],
+              "factor",
+            ],
+            [
+              `steps/${index}/reputationFrom`,
+              [`Teil ${index + 1}: nötiger Ruf`, `Part ${index + 1}: reputation needed`],
+              "count",
+              { min: -1_000, max: 1_000 },
+            ],
+          ]),
+          [
+            "finalReputation",
+            ["Zusätzlicher Ruf am Ende", "Extra reputation at the end"],
+            "count",
+            { max: 1_000 },
           ],
         ],
       },

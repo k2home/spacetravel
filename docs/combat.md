@@ -25,6 +25,37 @@ Grundlage sind die gespeicherten Angriffe aller Spieler, deshalb gilt das auch n
 In gefährlichen Gebieten greift statt Piraten manchmal eine Kampfdrohne an. Sie trifft härter,
 nimmt keine Fracht als Lösegeld und hinterlässt Schaltkreise.
 
+## Gegnerarten
+
+Regeln stehen in `src/server/combat/enemies.ts`, Zahlen unter `enemyTypes` in `rules.ts`.
+
+| Gegner | Besonderheit | Schwäche | Widersteht |
+| --- | --- | --- | --- |
+| Piratenspäher, Piratenkorsar | keine | keine | nichts |
+| Jägerschwarm | weniger Hülle, stärkerer Angriff | Impulslaser | Railgun |
+| Panzerkorvette | mehr Hülle, schwächerer Angriff | Railgun | Impulslaser |
+| Störschiff | gezielte Schüsse gelingen halb so oft, außer mit der Ionenkanone | Ionenkanone | nichts |
+| Kampfdrohne | siehe oben | Ionenkanone | nichts |
+
+Die passende Waffe trifft mit dem 1,5-Fachen, die unpassende mit 75 %. Hülle und Angriff schwanken bei
+jedem Gegner um bis zu 25 %.
+
+## Siegchance
+
+Vor gefährlichen Missionen und in der Reisevorschau steht die Siegchance des Schiffs. Der Server
+rechnet dafür je Gegner 100 automatische Kämpfe durch (`forecast.ts`) und nennt das Modul, das am
+meisten hilft, oder rät zur Reparatur. Dasselbe Schiff bekommt immer dieselbe Schätzung.
+
+## Energie
+
+Jeder Kampf beginnt mit voller Energie, je Runde kommen 5 % des Höchstwerts zurück. Ein Kompaktreaktor
+erhöht den Vorrat. Im selben Verhältnis steigt auch das Tempo beim [Rohstoffabbau](mining.md).
+
+## Kampfverlauf
+
+Jede Runde speichert den Zustand beider Seiten. Daraus entsteht im Browser eine kurze Animation, auch
+nachträglich für frühere Kämpfe. Bei reduzierter Bewegung erscheint nur der letzte Stand.
+
 ## Ablauf
 
 1. Der Server entscheidet beim Start der Reise über einen Angriff und dessen Zeitpunkt. Beides wird
@@ -34,7 +65,8 @@ nimmt keine Fracht als Lösegeld und hinterlässt Schaltkreise.
 3. Jede Entscheidung löst eine Runde aus:
    - **Angreifen**, wahlweise auf Hülle, Waffen oder Antrieb. Gezielte Treffer schaden weniger, können
      aber das System ausschalten.
-   - **Schilde verstärken**, einmal je Angriff.
+   - **Salve** mit anderthalbfachem Schaden, ohne gezielten Schuss. Kostet 40 Energie.
+   - **Schilde verstärken**. Kostet 60 Energie.
    - **Rückzug**. Er gelingt sicher, wenn der Antrieb der Piraten ausgefallen ist.
    - **Automatisch kämpfen** bis zum Ende, mit Rückzug bei stark beschädigter Hülle.
    - **Gesamte Fracht abgeben**, sofern der Frachtraum nicht leer ist.
@@ -85,6 +117,7 @@ Nach einer Niederlage treibt ein Teil der Ladung im Zielsystem. Wer sie bergen d
 | Methode und Pfad | Zweck |
 | --- | --- |
 | `GET /api/encounters` | Wartende und letzte Angriffe |
+| `GET /api/encounters/forecast?shipId=…` | Siegchancen eines Schiffs gegen alle Gegner |
 | `POST /api/encounters/action` | Entscheidung mit `encounterId`, `round`, `action` und `target` |
 | `POST /api/shipyard/ships/repair` | Schiff mit `shipId` reparieren |
 
