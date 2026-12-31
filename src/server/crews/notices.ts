@@ -9,6 +9,9 @@ export type CrewNotice =
   | "crew.project.task"
   | "crew.staff.resting"
   | "crew.route"
+  | "crew.operation.planned"
+  | "crew.operation.started"
+  | "crew.operation.finished"
   | "crew.finance"
   | "crew.expense";
 

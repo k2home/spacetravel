@@ -112,10 +112,15 @@ export class CrewRouteService {
     if (!actor.rights.has("trade_routes")) {
       throw new AppError("Missing crew right", 403, "CREW_FORBIDDEN");
     }
-    const [ship] = await tx<Array<{ pilot_id: string | null; autopilot: boolean }>>`
-      SELECT pilot_id, autopilot FROM crew_ships
+    const [ship] = await tx<
+      Array<{ pilot_id: string | null; autopilot: boolean; operation_id: string | null }>
+    >`
+      SELECT pilot_id, autopilot, operation_id FROM crew_ships
       WHERE ship_id = ${shipId} AND crew_id = ${actor.crew.id}::uuid FOR UPDATE`;
     if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+    if (ship.operation_id) {
+      throw new AppError("The fleet is on an operation", 409, "FLEET_AWAY");
+    }
     if (ship.pilot_id) {
       throw new AppError("Another member controls the ship", 409, "SHIP_CONTROLLED");
     }

@@ -56,6 +56,8 @@ export class CrewShipService {
           ship_id: string;
           pilot_id: string | null;
           autopilot: boolean;
+          operation_id: string | null;
+          fleet_name: string | null;
           pilot_name: string | null;
           ship: ManagedShip;
           location: SystemLocation;
@@ -64,7 +66,8 @@ export class CrewShipService {
           trip_status: "running" | "paused" | null;
           stock: number;
         }>
-      >`SELECT crew_ship.ship_id, crew_ship.pilot_id, crew_ship.autopilot, account.player_name AS pilot_name,
+      >`SELECT crew_ship.ship_id, crew_ship.pilot_id, crew_ship.autopilot, crew_ship.operation_id,
+          fleet.name AS fleet_name, account.player_name AS pilot_name,
           COALESCE(crew_ship.state, (SELECT ship FROM player_states player,
             jsonb_array_elements(player.state->'ships') AS ship
             WHERE player.player_id = COALESCE(crew_ship.pilot_id, crew_ship.crew_id)
@@ -77,6 +80,7 @@ export class CrewShipService {
         FROM crew_ships crew_ship
         JOIN ship_positions position ON position.ship_id = crew_ship.ship_id
         LEFT JOIN accounts account ON account.id = crew_ship.pilot_id
+        LEFT JOIN crew_fleets fleet ON fleet.id = crew_ship.fleet_id
         LEFT JOIN ship_trips trip ON trip.ship_id = crew_ship.ship_id
           AND trip.status IN ('running', 'paused')
         WHERE crew_ship.crew_id = ${actor.crew.id}::uuid`;
@@ -112,6 +116,8 @@ export class CrewShipService {
             pilot: row.pilot_id === null ? null : { id: row.pilot_id, name: row.pilot_name! },
             /** Follows a route of the crew. */
             onRoute: row.autopilot,
+            onOperation: row.operation_id !== null,
+            fleetName: row.fleet_name,
             systemName: row.location.name,
             destinationName: row.destination?.name ?? null,
             arrivesAt: row.arrives_at === null ? null : new Date(row.arrives_at).toISOString(),
@@ -196,6 +202,7 @@ export class CrewShipService {
       const key = `${idempotencyKey}:crew-ship-repair:${shipId}`;
       if (await this.completed(tx, key)) return;
       const row = await this.row(tx, crewId, shipId);
+      if (row.operation_id) throw away();
       if (row.autopilot || (row.pilot_id !== null && row.pilot_id !== playerId)) throw controlled();
       const state = row.pilot_id === null ? null : await lockPlayerShips(tx, playerId);
       const ship = row.state ?? state!.ships.find((entry) => entry.id === shipId)!;
@@ -295,7 +302,8 @@ export class CrewShipService {
   }
 
   private rows(tx: TransactionSql, crewId: string) {
-    return tx<CrewShipRow[]>`SELECT ship_id, pilot_id, state, autopilot FROM crew_ships
+    return tx<CrewShipRow[]>`SELECT ship_id, pilot_id, state, autopilot, operation_id
+      FROM crew_ships
       WHERE crew_id = ${crewId}::uuid FOR UPDATE`;
   }
 
@@ -306,7 +314,8 @@ export class CrewShipService {
   }
 
   private async idle(tx: TransactionSql, crewId: string, shipId: string): Promise<ManagedShip> {
-    const { state } = await this.row(tx, crewId, shipId);
+    const { state, operation_id: operationId } = await this.row(tx, crewId, shipId);
+    if (operationId) throw away();
     if (!state) throw controlled();
     return state;
   }
@@ -317,4 +326,5 @@ function assertRight(actor: CrewActor, right: CrewRight): void {
 }
 
 const shipNotFound = () => new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+const away = () => new AppError("The fleet is on an operation", 409, "FLEET_AWAY");
 const controlled = () => new AppError("Another member controls the ship", 409, "SHIP_CONTROLLED");

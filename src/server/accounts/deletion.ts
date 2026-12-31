@@ -162,6 +162,7 @@ export class AccountDeletionService {
     await tx`DELETE FROM player_blueprints WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM player_research WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM player_research_focus WHERE player_id = ${id}::uuid`;
+    await tx`DELETE FROM crew_operation_members WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM missions WHERE player_id = ${id}`;
     await tx`DELETE FROM location_visits WHERE player_id = ${id}`;
     await tx`DELETE FROM system_surveys WHERE player_id = ${id}`;

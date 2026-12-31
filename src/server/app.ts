@@ -31,6 +31,8 @@ import type { BaseService } from "./bases/service.js";
 import { upkeepConfig } from "./ships/costs.js";
 import { lossConfig } from "./ships/lossRules.js";
 import type { LostShipService } from "./ships/losses.js";
+import { operationConfig } from "./crews/operationRules.js";
+import type { CrewOperationService } from "./crews/operations.js";
 import type { CrewRouteService } from "./crews/routes.js";
 import { orderConfig, type OrderService } from "./ships/orders.js";
 import { supplyConfig, type SupplyService } from "./ships/supplies.js";
@@ -320,6 +322,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           orderConfig.sweepMs,
           { name: "crew-routes", run: () => crewRoutes.settle() },
+          jobs,
+        );
+        const operations = modules.resolve<CrewOperationService>("crews.operations");
+        scheduler.schedule(
+          operationConfig.sweepMs,
+          { name: "crew-operations", run: () => operations.settle() },
           jobs,
         );
         const lostShips = modules.resolve<LostShipService>("ships.lost");
