@@ -1317,6 +1317,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Weltzustände und Systemstatus diagnostizieren können.
 - [x] Wirtschaftliche Transaktionen nachvollziehen können.
 - [x] Administrative Korrekturen nur mit Berechtigung, Audit-Log und Begründung zulassen.
+- [x] Spielwerte im Adminbereich nach Kategorien ändern können, mit Grenzen, Begründung und Protokoll.
 - [x] Hintergrundjobs und Generatorstatus überwachen können.
 - [x] Betriebsmetriken und Fehlerübersichten bereitstellen.
 - [x] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern.
@@ -1507,6 +1508,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
 | 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
 | 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
+| 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1570,6 +1572,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Spielwerte im Adminbereich (Paket 63, I2, Vorgabe von K 42):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
 - **2026-12-31 – Einstieg und Bedienung (Paket 53):** Die Startseite zeigt Schiffe, laufende Vorgänge, neue Ereignisse und den nächsten sinnvollen Schritt. Die Einführung besteht aus fünf Schritten, die der Server selbst erkennt und einmalig belohnt; sie ersetzt die persönliche Aufgabenliste. Das Nachschlagewerk liest seine Zahlen aus den geltenden Regeln.
 - **2026-12-31 – Verbesserungen entschieden (Pakete 53 bis 62):** K 42 hat alle vorgelegten Vorschläge beantwortet und weitere angenommen. Angenommenes steht in Abschnitt 28 und wird je Bereich umgesetzt. Damit sind auch der Grafikstil und die Grenzfälle der Offline-Simulation entschieden.
 - **2026-12-31 – Ports von Caddy wieder einstellbar:** Der Installer nimmt für HTTP und HTTPS andere Ports als 80 und 443 an, wie schon vor dem Umbau. Der Installationstest nutzt das, weil manche Rechner der CI diese Ports selbst belegen, und prüft zusätzlich, dass ein fremder Webserver seinen Port behält.
@@ -1841,7 +1844,7 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Angenommen |
 | H5 | Grafik und Erreichbarkeit | Installation als App | Angenommen |
 | I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Angenommen |
-| I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | In Arbeit |
+| I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt (PR 87) |
 | I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Angenommen |
 | J1 | Frühere Entscheidungen neu prüfen | Handelssuche in besuchten Stationen (bisher: keine Suche über mehrere Stationen) | Angenommen |
 | J2 | Frühere Entscheidungen neu prüfen | Freiwillige Übungsduelle ohne Verluste (bisher: kein Kampf zwischen Spielern) | Angenommen |

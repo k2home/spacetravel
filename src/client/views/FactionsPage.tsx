@@ -1,3 +1,4 @@
+import { fillIn } from "../api/gameRules.js";
 import { Link } from "react-router-dom";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -17,7 +18,7 @@ type Factions = {
     payFactor: number;
     nextLevelAt: number | null;
     serviceFactor: number;
-    station: { name: string; advantage: string };
+    station: { name: string; advantages: Array<{ text: string; percent: number }> };
     systems: Array<{ id: string; name: string; conquered: boolean }>;
     relations: Array<{ name: string; value: number }>;
     fleets: Array<{
@@ -92,7 +93,8 @@ export function FactionsPage() {
             <dd>{faction.serviceFactor.toLocaleString(language, { style: "percent" })}</dd>
             <dt>{t("Stationsart")}</dt>
             <dd>
-              {t(faction.station.name)}: {t(faction.station.advantage)}
+              {t(faction.station.name)}:{" "}
+              {faction.station.advantages.map((entry) => fillIn(t(entry.text), entry)).join(", ")}
             </dd>
             <dt>{t("Verbündete Fraktion")}</dt>
             <dd>{t(faction.allyName)}</dd>

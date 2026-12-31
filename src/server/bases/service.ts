@@ -1365,4 +1365,4 @@ const iso = (value: Date | string) => new Date(value).toISOString();
 const later = (from: Date, seconds: number) =>
   new Date(from.getTime() + seconds * 1_000).toISOString();
 const minorUnits = (credits: number) =>
-  (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
+  (BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();

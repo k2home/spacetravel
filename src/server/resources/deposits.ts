@@ -20,11 +20,14 @@ export interface MineableResource {
 /** Raising this number redistributes all deposits. It is part of the deterministic seed. */
 const DEPOSIT_VERSION = 1;
 
-/** A depleted deposit is full again after this time without mining (provisional). */
-const FULL_REGENERATION_HOURS = 72;
-
-/** Size of the deposits on a moon compared to a planet (provisional). */
-const MOON_CAPACITY = 0.5;
+/** Provisional balancing values (roadmap section 23). */
+export const miningConfig = {
+  /** A depleted deposit is full again after this time without mining. */
+  regenerationHours: 72,
+  /** Size of the deposits on a moon compared to a planet. */
+  moonCapacity: 0.5,
+  sweepMs: 60_000,
+} as const;
 
 /** Provisional balancing values (roadmap section 23). All mining tuning belongs here. */
 export const mineableResources: readonly MineableResource[] = [
@@ -115,7 +118,7 @@ export function systemDeposits(system: Pick<StarSystem, "planets">, region: Regi
       const capacity = Math.round(
         resource.averageCapacity *
           (0.5 + fraction(8)) *
-          (planet.moonIndex === null ? 1 : MOON_CAPACITY),
+          (planet.moonIndex === null ? 1 : miningConfig.moonCapacity),
       );
       return [
         {
@@ -125,7 +128,7 @@ export function systemDeposits(system: Pick<StarSystem, "planets">, region: Regi
           moonIndex: planet.moonIndex,
           resource,
           capacity,
-          regenerationPerHour: capacity / FULL_REGENERATION_HOURS,
+          regenerationPerHour: capacity / miningConfig.regenerationHours,
         },
       ];
     }),

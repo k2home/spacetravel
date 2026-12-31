@@ -58,6 +58,8 @@ export const tripEventConfig = {
     { itemId: "component.circuit", min: 1, max: 1 },
   ],
   anomaly: [{ itemId: "resource.crystal", min: 1, max: 3 }],
+  /** Share of the discoveries that are anomalies, if a ship has a deep scanner. */
+  anomalyShare: 0.5,
   scanFuel: 1,
   /** Distance in light units that a deep scanner covers from the middle of a section. */
   scanReach: 60,
@@ -129,7 +131,8 @@ export class TripEvents {
       const kind = pickEvent(danger, this.random());
       const { from, to } = tripEventConfig;
       // Anomalies are invisible without a deep scanner.
-      const place = hasScanner(ships) && this.random() < 0.5 ? "anomaly" : "wreck";
+      const place =
+        hasScanner(ships) && this.random() < tripEventConfig.anomalyShare ? "anomaly" : "wreck";
       await add(kind, from + this.random() * (to - from), kind === "discovery" ? { place } : {});
     }
     if (hasScanner(ships)) await add("scan", 0.5, {});

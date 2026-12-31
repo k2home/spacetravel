@@ -47,6 +47,7 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "report:handle",
     "economy:manage",
     "world:manage",
+    "settings:manage",
     "server:read",
     "world:discover",
   ],

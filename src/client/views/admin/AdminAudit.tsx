@@ -12,7 +12,8 @@ type Event = {
   targetName: string | null;
   metadata: Record<string, string | number | boolean>;
 };
-const pageSize = 50;
+/** Administrators can change the size of a page, but not below this. */
+const smallestPage = 10;
 
 export function AuditList({ playerId }: { playerId?: string }) {
   const t = useTranslation();
@@ -46,6 +47,7 @@ export function AuditList({ playerId }: { playerId?: string }) {
     "incident.triggered": t("Ereignis ausgelöst"),
     "money.corrected": t("Guthaben korrigiert"),
     "report.closed": t("Meldung erledigt"),
+    "settings.changed": t("Spielwerte geändert"),
     "station.edited": t("Station geändert"),
     "work.retried": t("Fehlgeschlagene Arbeit erneut gestartet"),
   };
@@ -58,7 +60,7 @@ export function AuditList({ playerId }: { playerId?: string }) {
     try {
       const next = await readApi<{ events: Event[] }>(path(events.at(-1)!.id));
       setOlder([...events.filter((event) => event.id < lastId), ...next.events]);
-      setFinished(next.events.length < pageSize);
+      setFinished(next.events.length < first.length);
     } catch (cause) {
       setFailure(cause instanceof Error ? cause : new Error(String(cause)));
     }
@@ -91,7 +93,7 @@ export function AuditList({ playerId }: { playerId?: string }) {
           </li>
         ))}
       </ul>
-      {!finished && first.length >= pageSize ? (
+      {!finished && first.length >= smallestPage ? (
         <button type="button" onClick={() => void more()}>
           {t("Ältere Einträge")}
         </button>

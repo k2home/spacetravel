@@ -682,7 +682,7 @@ function assertRight(actor: CrewActor, right: CrewRight): void {
   if (!actor.rights.has(right)) throw new AppError("Missing crew right", 403, "CREW_FORBIDDEN");
 }
 const minorUnits = (credits: number) =>
-  (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
+  (BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
 const isoOrNull = (value: Date | string | null) =>
   value === null ? null : new Date(value).toISOString();
 const invalid = (name: string) => new AppError(`Invalid ${name}`, 400, "VALIDATION_FAILED");

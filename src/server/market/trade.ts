@@ -2,9 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import {
   standing,
+  stationView,
+  type StationKind,
   stationKindOf,
   type ReputationLevel,
-  type StationKind,
 } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { MoneyService } from "../economy/service.js";
@@ -57,6 +58,8 @@ export const tradeConfig = {
   reserveShare: 0.1,
   /** Sales between players within this time count for the suggested price. */
   adviceDays: 7,
+  /** Suggested above the buying price where no station sells, and below the cheapest offer. */
+  advice: { markup: 1.1, undercut: 0.99 },
   /** Each station deviates by up to this share from the average price. */
   stationPriceSpread: 0.25,
   /**
@@ -71,6 +74,13 @@ export const tradeConfig = {
     hostile: 800,
   } satisfies Record<ReputationLevel, number> as Readonly<Record<ReputationLevel, number>>,
 } as const;
+
+/** Follows changes of the usual prices. */
+export function refreshStationPrices(): void {
+  for (const [itemId, good] of Object.entries(goods)) {
+    Object.assign(tradeConfig.stationPrices, { [itemId]: good.price });
+  }
+}
 
 export interface TradeOfferView extends MarketOfferView {
   readonly own: boolean;
@@ -87,7 +97,7 @@ export interface TradeStationView {
   /** Markets of bases belong to a player or a crew. They only offer trade between players. */
   readonly operatorType: StationView["operatorType"];
   /** What stations of this faction are specialised in, or null at markets of bases. */
-  readonly kind: StationKind | null;
+  readonly kind: (StationKind & ReturnType<typeof stationView>) | null;
   /** What the station keeps of the player's own sales to other players. */
   readonly feeBasisPoints: number;
   /** Price for opening an own storage here, or null if there is one or none is offered. */
@@ -297,7 +307,7 @@ export class TradeService {
           systemName: location.name,
           factionName: faction.name,
           operatorType: station.operatorType,
-          kind: npc ? stationKindOf(faction.id) : null,
+          kind: npc ? { ...stationKindOf(faction.id), ...stationView(faction.id) } : null,
           feeBasisPoints: npc
             ? npcFee(points, faction.id)
             : await this.operatorFee(station, playerId),

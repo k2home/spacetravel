@@ -22,7 +22,7 @@ import { tradeConfig, type TradeService } from "../src/server/market/trade.js";
 import type { TravelService } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import { shipModules, type PersonalShipService } from "../src/server/ships/service.js";
-import { resaleShare, type ShipyardService } from "../src/server/ships/shipyard.js";
+import { resaleConfig, type ShipyardService } from "../src/server/ships/shipyard.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
 const plate = recipes.find((recipe) => recipe.id === "metal-plate")!;
@@ -41,7 +41,7 @@ describe("recipes", () => {
     };
     for (const module of shipModules.filter((entry) => entry.cost > 0)) {
       expect(value("module." + module.id), module.id).toBeGreaterThanOrEqual(
-        module.cost * resaleShare,
+        module.cost * resaleConfig.share,
       );
     }
   });

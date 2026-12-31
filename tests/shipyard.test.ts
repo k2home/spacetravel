@@ -14,7 +14,7 @@ import {
   type PersonalShipService,
 } from "../src/server/ships/service.js";
 import {
-  resaleShare,
+  resaleConfig,
   resaleValue,
   shipPrices,
   type ShipyardService,
@@ -215,7 +215,7 @@ integration("shipyard", () => {
       SELECT location FROM ship_positions WHERE ship_id = ${shipId}) WHERE ship_id = ${id}`;
 
     const value = resaleValue(await ship(playerId, 1));
-    expect(value).toBe((shipPrices.courier + 120) * resaleShare);
+    expect(value).toBe((shipPrices.courier + 120) * resaleConfig.share);
     const saleKey = key();
     const beforeSale = (await ships.overview(playerId)).ships;
     await Promise.all([sell(id, saleKey), sell(id, saleKey)]);

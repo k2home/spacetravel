@@ -135,7 +135,7 @@ export async function assertAtStation(
 }
 
 const minorUnits = (credits: number) =>
-  BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits);
+  BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits);
 
 export const saleValue = (ship: ManagedShip): bigint => minorUnits(resaleValue(ship));
 

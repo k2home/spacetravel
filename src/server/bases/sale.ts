@@ -2,7 +2,7 @@ import type { TransactionSql } from "postgres";
 import { recipes } from "../crafting/recipes.js";
 import { clearStock, salvagePrice } from "../crews/salvage.js";
 import { tradeConfig } from "../market/trade.js";
-import { resaleShare } from "../ships/shipyard.js";
+import { resaleConfig } from "../ships/shipyard.js";
 import {
   baseCosts,
   moduleCosts,
@@ -71,4 +71,4 @@ export function buildValue(cost: BuildCost): bigint {
   );
 }
 
-const resale = (minorUnits: number) => BigInt(Math.floor(minorUnits * resaleShare));
+const resale = (minorUnits: number) => BigInt(Math.floor(minorUnits * resaleConfig.share));

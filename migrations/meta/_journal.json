@@ -351,6 +351,13 @@
       "when": 1798560049000,
       "tag": "0049_player_guide",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798560050000,
+      "tag": "0050_game_settings",
+      "breakpoints": true
     }
   ]
 }

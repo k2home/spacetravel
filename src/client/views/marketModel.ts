@@ -68,7 +68,7 @@ export type Station = {
   systemName: string;
   factionName: string;
   operatorType: string;
-  kind: { name: string; advantage: string } | null;
+  kind: { name: string; advantages: Array<{ text: string; percent: number }> } | null;
   feeBasisPoints: number;
   storageOpeningMinorUnits: string | null;
   containerIds: string[];

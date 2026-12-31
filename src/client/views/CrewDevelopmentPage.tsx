@@ -1,3 +1,4 @@
+import { fillIn, percentOf, useGameRules } from "../api/gameRules.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
@@ -139,6 +140,7 @@ function Research({ data, now, run }: Section) {
     resources: t("Rohstoffe"),
     organization: t("Organisation"),
   };
+  const rules = useGameRules();
   const shortages = {
     money: t("In der Crew-Kasse fehlt Geld."),
     budget: t("Das übersteigt dein Forschungsbudget."),
@@ -148,8 +150,11 @@ function Research({ data, now, run }: Section) {
     <article className="market-station">
       <h2>{t("Forschung")}</h2>
       <p>
-        {t(
-          "Ergebnisse gehören der Crew und nützen allen Mitgliedern. Jede Stufe bringt 5 %, eine letzte Stufe gibt es nicht.",
+        {fillIn(
+          t(
+            "Ergebnisse gehören der Crew und nützen allen Mitgliedern. Jede Stufe bringt {percent} %, eine letzte Stufe gibt es nicht.",
+          ),
+          { percent: percentOf(rules?.technologyBonus) },
         )}
       </p>
       <p>
@@ -228,11 +233,19 @@ function Staff({ data, now, run }: Section) {
   const t = useTranslation();
   const money = useMoney(data);
   const labels = useDevelopmentLabels();
+  const rules = useGameRules();
+  const percent = percentOf(rules?.staffBonus);
   const [dismissing, setDismissing] = useState<string | null>(null);
   const { staff } = data;
   const roles: Record<StaffRole, { name: string; effect: string }> = {
-    engineer: { name: t("Techniker"), effect: t("beschleunigt Fabriken und Projekte um 10 %") },
-    scientist: { name: t("Forscher"), effect: t("beschleunigt Forschung in einer Basis um 10 %") },
+    engineer: {
+      name: t("Techniker"),
+      effect: fillIn(t("beschleunigt Fabriken und Projekte um {percent} %"), { percent }),
+    },
+    scientist: {
+      name: t("Forscher"),
+      effect: fillIn(t("beschleunigt Forschung in einer Basis um {percent} %"), { percent }),
+    },
     mechanic: { name: t("Bordmechaniker"), effect: t("macht Reparaturen eines Schiffs billiger") },
   };
   const places = [
@@ -257,8 +270,11 @@ function Staff({ data, now, run }: Section) {
         {t("Personal")} ({staff.people.length} / {staff.limit})
       </h2>
       <p>
-        {t(
-          "Gehälter zahlt die Crew-Kasse jede Stunde von selbst. An einem Ort zählen bis zu drei Angestellte eines Berufs.",
+        {fillIn(
+          t(
+            "Gehälter zahlt die Crew-Kasse jede Stunde von selbst. An einem Ort zählen bis zu {count} Angestellte eines Berufs.",
+          ),
+          { count: rules?.maxStaffPerPlace },
         )}
         {staff.people.length && !staff.resting
           ? ` ${t("Nächste Zahlung in")} ${formatDuration((Date.parse(staff.nextPaymentAt) - now) / 1_000)}.`

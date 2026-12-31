@@ -24,13 +24,15 @@ export const qualityConfig = {
   /** Dangerous missions and anomalies can bring a blueprint. */
   missionChance: 0.15,
   anomalyChance: 0.1,
+  /** How often a found blueprint is of each kind. The others are unique. */
+  found: { rare: 0.65, "very-rare": 0.25 },
 } as const;
 
 const artifact = "discovery.artifact";
 const alloy = "component.titanium-alloy";
 const circuit = "component.circuit";
 
-const special: Readonly<Record<string, Pick<Recipe, "materials" | "seconds">>> = {
+export const specialRecipes: Readonly<Record<string, Pick<Recipe, "materials" | "seconds">>> = {
   "phantom-drive": { materials: { [alloy]: 25, [circuit]: 20, [artifact]: 2 }, seconds: 3_600 },
   "aegis-shield": { materials: { [alloy]: 20, [circuit]: 16, [artifact]: 2 }, seconds: 3_600 },
 };
@@ -42,7 +44,8 @@ function blueprintRecipe(module: ShipModule): BlueprintRecipe {
     blueprintId: "blueprint." + module.id,
     output: 1,
   };
-  if (module.quality === "special") return { ...base, ...special[module.id]!, rarity: "unique" };
+  if (module.quality === "special")
+    return { ...base, ...specialRecipes[module.id]!, rarity: "unique" };
   const quality = module.quality === "superior" ? "superior" : "fine";
   const common = recipes.find((entry) => `${entry.id}.${quality}` === module.id)!;
   const factor = qualityConfig.materials[quality];
@@ -63,6 +66,14 @@ function blueprintRecipe(module: ShipModule): BlueprintRecipe {
 export const blueprintRecipes: readonly BlueprintRecipe[] = shipModules
   .filter((module) => module.quality !== "standard")
   .map(blueprintRecipe);
+
+/** Follows changes of the common recipes and of the quality values. */
+export function refreshBlueprints(): void {
+  for (const recipe of blueprintRecipes) {
+    const module = shipModules.find((entry) => entry.id === recipe.id)!;
+    Object.assign(recipe, blueprintRecipe(module));
+  }
+}
 
 /** Chances of better results by level of precision. */
 export function qualityChances(precision: number): { fine: number; superior: number } {
@@ -110,12 +121,13 @@ export function blueprintsAt(systemId: string): BlueprintRecipe[] {
 
 /** `value` between 0 and 1 decides about rarity and kind. */
 export function foundBlueprint(value: number): BlueprintRecipe {
-  const rarity: Rarity = value < 0.65 ? "rare" : value < 0.9 ? "very-rare" : "unique";
-  const [from, to] = { rare: [0, 0.65], "very-rare": [0.65, 0.9], unique: [0.9, 1] }[rarity] as [
-    number,
-    number,
-  ];
+  const rare = qualityConfig.found.rare;
+  const veryRare = Math.min(1, Number((rare + qualityConfig.found["very-rare"]).toFixed(9)));
+  const rarity: Rarity = value < rare ? "rare" : value < veryRare ? "very-rare" : "unique";
+  const [from, to] = { rare: [0, rare], "very-rare": [rare, veryRare], unique: [veryRare, 1] }[
+    rarity
+  ] as [number, number];
   const list = blueprintRecipes.filter((entry) => entry.rarity === rarity);
-  const index = Math.floor(((value - from) / (to - from)) * list.length);
+  const index = Math.floor(((value - from) / Math.max(to - from, 1e-9)) * list.length);
   return list[Math.min(list.length - 1, index)]!;
 }

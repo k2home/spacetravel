@@ -24,7 +24,7 @@ export const guideTopics: GuideTopic[] = [
     details: [
       "Module und weitere Schiffe kaufst du an einer Handelsstation. Dort lässt du ein Schiff auch reparieren.",
       "Jeder Platz im Schiff trägt ein Modul: Antrieb, Reaktor, Zusatzplatz, Fracht, Waffe und Computer. Bergbaulaser und Schildverstärker teilen sich den Zusatzplatz.",
-      "Jede Reise kostet je nach Schiffsklasse Betriebskosten und verursacht Verschleiß. Ab 50 % Verschleiß fliegt das Schiff langsamer; eine Reparatur setzt ihn zurück.",
+      "Jede Reise kostet je nach Schiffsklasse Betriebskosten und verursacht Verschleiß. Ein stark verschlissenes Schiff fliegt langsamer; eine Reparatur setzt ihn zurück.",
       "Module gibt es auch in feiner und meisterhafter Qualität. Sie entstehen bei der Herstellung und lassen sich handeln.",
     ],
     route: "/ships",

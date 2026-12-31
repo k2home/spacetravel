@@ -21,8 +21,8 @@ export const researchConfig = {
 } as const;
 
 const share = (cost: LevelCost): LevelCost => ({
-  credits: cost.credits * researchConfig.costShare,
-  seconds: cost.seconds * researchConfig.costShare,
+  credits: Math.round(cost.credits * researchConfig.costShare),
+  seconds: Math.round(cost.seconds * researchConfig.costShare),
   materials: Object.fromEntries(
     Object.entries(cost.materials).map(([id, count]) => [
       id,
@@ -71,6 +71,13 @@ export const personalTechnologies: Readonly<
     cost: { credits: 400, materials: { "component.circuit": 4 }, seconds: 3_600 },
   },
 };
+/** Follows changes of the technologies of the crews and of the share. */
+export function refreshPersonalTechnologies(): void {
+  for (const id of ["materials", "construction", "geology", "mining"] as const) {
+    Object.assign(personalTechnologies[id], { cost: share(technologies[id].cost) });
+  }
+}
+
 export const personalTechnologyIds = Object.keys(personalTechnologies) as PersonalTechnologyId[];
 export const researchBranches: readonly ResearchBranch[] = [
   "production",

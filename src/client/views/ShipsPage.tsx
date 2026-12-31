@@ -1,3 +1,4 @@
+import { fillIn, useGameRules } from "../api/gameRules.js";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
@@ -194,6 +195,7 @@ export function ShipsPage() {
     }
   }
 
+  const rules = useGameRules();
   const fleetRules = selectedFleet?.rules ?? { speedFactor: 1, refuel: false, shareFuel: true };
   const saveRules = (change: Partial<FleetRules>) =>
     perform("/api/fleets/rules", "PUT", {
@@ -498,7 +500,7 @@ export function ShipsPage() {
                           void saveRules({ speedFactor: Number(event.target.value) })
                         }
                       >
-                        {[1, 1.25, 1.5].map((factor) => (
+                        {(rules?.speedFactors ?? [fleetRules.speedFactor]).map((factor) => (
                           <option key={factor} value={factor}>
                             {Math.round(factor * 100)} %
                           </option>
@@ -542,15 +544,21 @@ export function ShipsPage() {
                         }
                       >
                         <option value={0}>{t("Nicht nachkaufen")}</option>
-                        {[1, 2, 5, 10].map((amount) => (
+                        {[1, 2, 5, rules?.maxSupplies ?? 10].map((amount) => (
                           <option key={amount} value={amount}>
                             {t("bis zu")} {amount}
                           </option>
                         ))}
                       </select>
                       <small>
-                        {t(
-                          "Reparatursatz 60 Credits, Treibstoffzelle 20 Credits. Gilt nicht für Crew-Schiffe.",
+                        {fillIn(
+                          t(
+                            "Reparatursatz {kit} Credits, Treibstoffzelle {cell} Credits. Gilt nicht für Crew-Schiffe.",
+                          ),
+                          {
+                            kit: rules?.supplyCredits["repair-kit"],
+                            cell: rules?.supplyCredits["fuel-cell"],
+                          },
                         )}
                       </small>
                     </label>

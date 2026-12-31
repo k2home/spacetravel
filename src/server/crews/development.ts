@@ -871,7 +871,7 @@ export function hourlyWages(roles: readonly StaffRole[], levels: TechnologyLevel
 /** Members get the usual price for what they bring. */
 const deliveryPrice = (itemId: string) => BigInt(Math.max(1, Math.round(referencePrice(itemId))));
 const minorUnits = (credits: number) =>
-  (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
+  (BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
 const iso = (value: Date | string) => new Date(value).toISOString();
 const after = (from: Date, seconds: number) =>
   new Date(from.getTime() + seconds * 1_000).toISOString();

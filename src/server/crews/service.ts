@@ -1336,7 +1336,7 @@ function nextExtension(units: number, depotUnits: number) {
   const { startUnits, stepUnits, maxUnits, stepCostMinorUnits } = crewConfig.storage;
   const own = units - depotUnits;
   if (own >= maxUnits) return null;
-  const step = Math.floor((own - startUnits) / stepUnits) + 1;
+  const step = Math.max(0, Math.floor((own - startUnits) / stepUnits)) + 1;
   return {
     units: Math.min(maxUnits, own + stepUnits) + depotUnits,
     costMinorUnits: String(step * stepCostMinorUnits),

@@ -5,7 +5,7 @@ const keptErrors = 50;
 
 export interface JobStatus {
   readonly name: string;
-  readonly intervalMs: number;
+  intervalMs: number;
   runs: number;
   failures: number;
   running: number;
@@ -28,6 +28,11 @@ export class ServerMonitor {
   private readonly requests = { total: 0, rejected: 0, failed: 0, totalMs: 0, slowestMs: 0 };
 
   jobScheduled(name: string, intervalMs: number): void {
+    const known = this.jobs.get(name);
+    if (known) {
+      known.intervalMs = intervalMs;
+      return;
+    }
     this.jobs.set(name, {
       name,
       intervalMs,

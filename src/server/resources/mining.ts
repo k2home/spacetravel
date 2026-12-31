@@ -11,8 +11,6 @@ import type { GalaxyWorldService } from "../world/service.js";
 import { mineableResources, regenerated, systemDeposits, type Deposit } from "./deposits.js";
 import { eachDue } from "../dueWork.js";
 
-export const miningSweepMs = 60_000;
-
 export type MiningFinishReason = "stopped" | "cargo_full" | "depleted" | "module_missing";
 
 export interface MiningOperationView {

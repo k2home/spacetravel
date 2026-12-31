@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { marketPrice, scarcityFactor } from "../../shared/pricing.js";
+import { useGameRules, type GameRules } from "../api/gameRules.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import {
   containerLabel,
@@ -11,8 +12,11 @@ import {
   type RegionGood,
 } from "./marketModel.js";
 
-function supplyLevel(good: RegionGood): "short" | "normal" | "plenty" {
-  const factor = scarcityFactor(good.stock, good.target);
+function supplyLevel(
+  good: RegionGood,
+  limits: GameRules["priceLimits"] | undefined,
+): "short" | "normal" | "plenty" {
+  const factor = scarcityFactor(good.stock, good.target, limits);
   return factor > 1.2 ? "short" : factor < 0.85 ? "plenty" : "normal";
 }
 
@@ -63,6 +67,7 @@ export function RegionGoods({
   } & MarketTools;
 }) {
   const t = useTranslation();
+  const limits = useGameRules()?.priceLimits;
   const levels = { short: t("knapp"), normal: t("normal"), plenty: t("reichlich") };
   return (
     <>
@@ -77,16 +82,18 @@ export function RegionGoods({
         </thead>
         <tbody>
           {region.goods.map((good) => {
-            const level = supplyLevel(good);
+            const level = supplyLevel(good, limits);
             return (
               <tr key={good.itemId}>
                 <th scope="row">
                   {t(items.find((item) => item.id === good.itemId)?.name ?? good.itemId)}
                 </th>
-                <td>{money(marketPrice(good.purchaseBase, good.stock + 1, good.target))}</td>
+                <td>
+                  {money(marketPrice(good.purchaseBase, good.stock + 1, good.target, limits))}
+                </td>
                 <td>
                   {good.saleBase !== null && good.available > 0
-                    ? money(marketPrice(good.saleBase, good.stock - 1, good.target))
+                    ? money(marketPrice(good.saleBase, good.stock - 1, good.target, limits))
                     : "–"}
                 </td>
                 <td className={"supply-" + level}>{levels[level]}</td>
@@ -117,6 +124,7 @@ function StationPurchase({
   balanceOf: (container: Container | undefined) => string;
 } & MarketTools) {
   const t = useTranslation();
+  const limits = useGameRules()?.priceLimits;
   const [selected, setSelected] = useState("");
   const [requested, setQuantity] = useState(1);
   const [containerId, setContainerId] = useState("");
@@ -125,7 +133,7 @@ function StationPurchase({
   const container = containers.find((entry) => entry.id === containerId) ?? containers.at(-1);
   if (!good) return <p>{t("Die Station hat zurzeit nichts zu verkaufen.")}</p>;
   const quantity = Math.min(Math.max(1, Math.trunc(requested)), good.available);
-  const price = marketPrice(good.saleBase!, good.stock - quantity, good.target);
+  const price = marketPrice(good.saleBase!, good.stock - quantity, good.target, limits);
   const total = multiplyMoney(price, quantity);
   return (
     <form

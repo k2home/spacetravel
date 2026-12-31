@@ -6,6 +6,7 @@ import type { ModuleContext, ServerModule } from "../modules.js";
 import type { ServerConfig } from "../config.js";
 import type { HttpRouter } from "../router.js";
 import { PostgresAuditSink } from "../persistence/audit.js";
+import type { SettingsService } from "../settings/service.js";
 import { AdminService } from "../admin/service.js";
 import type { ServerMonitor } from "../monitor.js";
 import { AccountDeletionService } from "./deletion.js";
@@ -302,6 +303,7 @@ export function createAccountModule(
         secureCookies,
         deletion,
         admin,
+        settings: context.resolve<SettingsService>("settings.service"),
         galaxy,
         ships,
         stations,

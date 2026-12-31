@@ -40,6 +40,12 @@ export const explorationConfig = {
     keys: 3,
     credits: 2_500,
   },
+  /** Titanium ore, metal plates or crystals at special places. */
+  finds: {
+    "orbital-site": { min: 3, max: 8 },
+    wreck: { min: 2, max: 6 },
+    anomaly: { min: 1, max: 3 },
+  },
   /** Resource with the smallest and largest amount around a landing zone. */
   zoneFinds: {
     rock: ["resource.iron-ore", 2, 6],
@@ -65,15 +71,18 @@ export function findsAt(location: { readonly id: string; readonly type: Location
     .update("spacetravel/finds/v1/" + location.id)
     .digest();
   const fraction = (index: number) => digest.readUInt32BE(index * 4) / 2 ** 32;
-  const amount = (min: number, max: number) => min + Math.floor(fraction(0) * (max - min + 1));
+  const amount = (type: keyof typeof explorationConfig.finds) => {
+    const { min, max } = explorationConfig.finds[type];
+    return min + Math.floor(fraction(0) * (max - min + 1));
+  };
   switch (location.type) {
     case "settlement":
       return [];
     case "orbital-site":
-      return [{ itemId: "resource.titanium-ore", quantity: amount(3, 8) }];
+      return [{ itemId: "resource.titanium-ore", quantity: amount("orbital-site") }];
     case "wreck":
       return [
-        { itemId: "component.metal-plate", quantity: amount(2, 6) },
+        { itemId: "component.metal-plate", quantity: amount("wreck") },
         { itemId: "component.circuit", quantity: 1 },
       ];
     case "anomaly":
@@ -82,7 +91,7 @@ export function findsAt(location: { readonly id: string; readonly type: Location
       }
       return fraction(1) < explorationConfig.artifactChance
         ? [{ itemId: "discovery.artifact", quantity: 1 }]
-        : [{ itemId: "resource.crystal", quantity: amount(1, 3) }];
+        : [{ itemId: "resource.crystal", quantity: amount("anomaly") }];
   }
 }
 

@@ -79,6 +79,31 @@ test("an invited player joins", async () => {
   await expect(player.getByRole("link", { name: "Pilotin" })).toBeVisible();
 });
 
+test("an administrator changes the rules of the game", async () => {
+  await visit(admin, "/admin?tab=settings");
+  await expect(admin.locator(".setting-category")).toHaveCount(15);
+  await admin.getByRole("button", { name: /^.*Schiffe Klassen, Preise/ }).click();
+  const price = admin.locator('[id="ship-prices"]').getByRole("spinbutton", { name: /Aufklärer/ });
+  await price.fill("0");
+  await expect(admin.getByRole("alert")).toContainText("Erlaubt");
+  await price.fill("2500");
+  await admin.getByLabel("Begründung").fill("Probe");
+  await admin.getByRole("button", { name: "Speichern" }).click();
+  await expect(admin.getByText("Gespeichert.")).toBeVisible();
+  await visit(player, "/ships");
+  const prices = async () => {
+    const response = await player.request.get("/api/shipyard");
+    return JSON.stringify(await response.json());
+  };
+  expect(await prices()).toContain("2500");
+  await admin.getByRole("button", { name: /^Auf Standard setzen/ }).click();
+  await admin.getByLabel("Begründung").fill("Zurück");
+  await admin.getByRole("button", { name: "Speichern" }).click();
+  await expect.poll(prices).not.toContain("2500");
+  await admin.getByRole("searchbox").fill("rezept metallplatte dauer");
+  await expect(admin.locator(".setting-field").first()).toBeVisible();
+});
+
 test("a scan puts the discoverer on both maps", async () => {
   await visit(player, "/galaxy");
   // The first view of the map puts the ship into its home system.

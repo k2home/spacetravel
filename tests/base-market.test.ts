@@ -5,7 +5,7 @@ import { createApplication } from "../src/server/app.js";
 import { moduleCosts } from "../src/server/bases/rules.js";
 import type { BaseService } from "../src/server/bases/service.js";
 import type { CrewService } from "../src/server/crews/service.js";
-import { factions, stationKindOf } from "../src/server/factions/factions.js";
+import { factions, stationKindOf, stationView } from "../src/server/factions/factions.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { TradeService } from "../src/server/market/trade.js";
 import type { SystemLocation } from "../src/server/navigation/travel.js";
@@ -21,8 +21,8 @@ const databaseUrl = process.env.DATABASE_URL;
 describe("station kinds and lost cargo", () => {
   it("give every faction one advantage", () => {
     for (const { id } of factions) {
-      const { name, advantage, ...factors } = stationKindOf(id);
-      expect([name, advantage].every(Boolean)).toBe(true);
+      const { name, ...factors } = stationKindOf(id);
+      expect(Boolean(name) && stationView(id).advantages.length === 1).toBe(true);
       expect(Object.values(factors).filter((factor) => factor !== 1)).toHaveLength(1);
     }
   });

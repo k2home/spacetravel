@@ -35,6 +35,7 @@ export function useAdminAction(reload: () => Promise<void>) {
     INCIDENT_NOT_FOUND: t("Dieses Ereignis läuft nicht mehr."),
     CONSTRUCTION_INCOMPLETE: t("Die Station ist noch im Bau."),
     REASON_REQUIRED: t("Bitte gib eine Begründung mit mindestens drei Zeichen an."),
+    SETTINGS_CONTRADICT: t("Ein Mindestwert darf nicht über seinem Höchstwert liegen."),
     VALIDATION_FAILED: t("Bitte prüfe deine Eingaben."),
   };
   async function perform(action: () => Promise<unknown>): Promise<boolean> {

@@ -166,7 +166,8 @@ export class SupplyService {
           credits += bought * supplyConfig.credits[supply];
         }
         if (credits > 0) {
-          const amount = BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits);
+          const amount =
+            BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits);
           await this.trade.charge(step, playerId, amount.toString(), `${key}:price`);
         }
       });

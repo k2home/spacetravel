@@ -88,10 +88,14 @@ export const politicsConfig = {
     repair: 3,
     hiding: 0.4,
     raiding: -0.2,
+    /** What one point of a mission adds to the fleet of the client. */
+    perPoint: 0.2,
     /** A weak fleet leaves the fight and comes back once it is strong enough. */
     retreatBelow: 30,
     readyFrom: 80,
   },
+  /** Strength of the fleets in a sector that is seen for the first time. */
+  start: { security: { min: 60, max: 100 }, pirates: { min: 20, max: 60 } },
   war: {
     threshold: -60,
     chance: 1 / 150,
@@ -131,6 +135,8 @@ function random(...parts: Array<string | number>): (index: number) => number {
   return (index) => digest.readUInt32BE(index * 4) / 0x1_0000_0000;
 }
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const startStrength = ({ min, max }: { min: number; max: number }, roll: number) =>
+  Math.round(min + roll * (max - min));
 const round = (value: number) => Math.round(value * 100) / 100;
 
 export function usualRelation(a: string, b: string): number {
@@ -161,9 +167,13 @@ export function initialPolitics(seed: string, sector: SectorCoordinates): Sector
       ...owners.map((factionId, index) => ({
         factionId,
         state: "patrol" as const,
-        strength: Math.round(60 + roll(index) * 40),
+        strength: startStrength(politicsConfig.start.security, roll(index)),
       })),
-      { factionId: null, state: "hiding" as const, strength: Math.round(20 + roll(3) * 40) },
+      {
+        factionId: null,
+        state: "hiding" as const,
+        strength: startStrength(politicsConfig.start.pirates, roll(3)),
+      },
     ],
   };
 }
@@ -250,7 +260,8 @@ function live(
           (war.details.attackerId === fleet.factionId ||
             war.details.defenderId === fleet.factionId);
         const state = nextFleetState(fleet, { war: involved, raid: raid !== undefined });
-        const strength = fleet.strength + config.fleets[state] + points(fleet.factionId) * 0.2;
+        const strength =
+          fleet.strength + config.fleets[state] + points(fleet.factionId) * config.fleets.perPoint;
         return { ...fleet, state, strength: round(clamp(strength, 0, 100)) };
       }),
     };
