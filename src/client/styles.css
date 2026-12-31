@@ -3090,3 +3090,16 @@ button:disabled {
   align-items: center;
   gap: 8px;
 }
+
+.landing-panel label,
+.landing-panel p {
+  margin: 0;
+  color: #b7c9dc;
+  font-size: 12px;
+}
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

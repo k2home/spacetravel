@@ -19,6 +19,7 @@ export async function notifyOwner(
     readonly system_id: string;
     readonly location: SystemLocation;
     readonly orbital_index: number;
+    readonly moon_index: number | null;
   },
   type: BaseNotice,
   key: string,
@@ -37,6 +38,7 @@ export async function notifyOwner(
     systemName: claim.location.name,
     sector: claim.location.sector,
     orbit: claim.orbital_index + 1,
+    ...(claim.moon_index === null ? {} : { moon: claim.moon_index + 1 }),
     ...details,
   };
   for (const receiver of receivers) {

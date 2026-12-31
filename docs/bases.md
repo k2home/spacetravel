@@ -1,5 +1,7 @@
 # Planeten und Basen
 
+Alles hier gilt auch für [Monde](local-places.md), dort mit halber Gebühr und halber Förderung.
+
 Spieler beanspruchen freie Planeten und bauen dort Basen, die auch während ihrer Abwesenheit Rohstoffe fördern.
 Regeln und Werte stehen zentral in `src/server/bases/rules.ts` und sind vorläufig (Roadmap, Abschnitt 23).
 
@@ -92,6 +94,5 @@ Geschütztürme und Wachen beschreibt [Angriffe auf Basen und Verteidigung](base
 
 ## Offen
 
-- Monde, da die Galaxie noch keine erzeugt.
 - Handel in Basen, Abriss ganzer Basen und Übertragung.
 - Laufende Betriebskosten erscheinen auf der Seite der Basen, aber nicht einzeln im Kassenbuch der Crew.

@@ -16,6 +16,8 @@ bewohnten Heimatsystem im Sektor 0/0/0.
 Der Start zieht den Treibstoff in derselben Transaktion ab, in der die Reise entsteht. Je Schiff ist
 nur eine laufende Reise möglich; andere Schiffe bleiben unabhängig nutzbar.
 
+Auf Wunsch endet die Reise an einem bestimmten [Ort im Zielsystem](local-places.md), etwa an einer Landestelle.
+
 ## Kurs ändern und umkehren
 
 Eine neue Reise für ein fliegendes Schiff ändert dessen Kurs. Ziel und Geschwindigkeit sind frei
@@ -159,7 +161,7 @@ Transaktion; ein genau gleichzeitig startendes Schiff kann sie knapp überholen.
 ## Noch nicht enthalten
 
 - Freiwilliges Anhalten im freien Raum sowie Einschränkungen des Kurswechsels durch Schiff oder Gefahren.
-- Lokale Orte als Ziel und Notrufe aus dem freien Raum.
+- Notrufe aus dem freien Raum.
 - Weitere Arten von Ereignissen und Hindernissen.
 - Gemeinsame Vorräte und Reparaturhilfe in Flotten und Crew-Flotten.
 - Anwesenheit als Voraussetzung für Entdeckungen.

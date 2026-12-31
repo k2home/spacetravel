@@ -5,6 +5,7 @@ import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { bodyType, orbitName } from "./places.js";
 
 type Operation = {
   planetId: string;
@@ -18,6 +19,7 @@ type Deposit = {
   planetId: string;
   planetType: string;
   orbitalIndex: number;
+  moonIndex: number | null;
   resourceId: string;
   resourceName: string;
   available: number;
@@ -145,8 +147,7 @@ export function MiningPanel({
                 <div>
                   <strong>{t(deposit.resourceName)}</strong>
                   <span>
-                    {t(deposit.planetType)}, {t("Orbit ")}
-                    {deposit.orbitalIndex + 1}
+                    {bodyType(t, deposit.planetType, deposit.moonIndex)}, {orbitName(t, deposit)}
                   </span>
                   <span>
                     {deposit.available.toLocaleString(language)} /{" "}

@@ -26,6 +26,8 @@ export const baseConfig = {
     ocean: { claimCredits: 3_000, resource: "resource.deuterium", unitsPerHour: 8 },
     "gas-giant": { claimCredits: 2_000, resource: "resource.helium-3", unitsPerHour: 3 },
   } satisfies Record<PlanetType, { claimCredits: number; resource: string; unitsPerHour: number }>,
+  /** Fee and yield of a moon compared to a planet of the same type. */
+  moonShare: 0.5,
   /** In addition to one site for each landing zone. */
   orbitalSites: 1,
   maxModules: 6,
@@ -38,6 +40,13 @@ export const baseConfig = {
   factoryHourlyCredits: 6,
   sweepMs: 15_000,
 } as const;
+
+/** What a planet or moon costs and yields. */
+export function termsOf(type: PlanetType, moonIndex: number | null) {
+  const { claimCredits, resource, unitsPerHour } = baseConfig.planets[type];
+  const share = moonIndex === null ? 1 : baseConfig.moonShare;
+  return { claimCredits: claimCredits * share, resource, unitsPerHour: unitsPerHour * share };
+}
 
 export const baseCosts: Readonly<Record<BaseSiteKind, BuildCost>> = {
   surface: {

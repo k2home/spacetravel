@@ -183,7 +183,7 @@ describe.skipIf(!databaseUrl)("bases", () => {
     const pilot = await pilotAt(system, baseCosts.surface.materials);
     await bases.claim(pilot.playerId, pilot.shipId, planet.id);
     pass(baseConfig.claimSeconds);
-    const site = sitesOf(planet.id, planet.type)[0]!;
+    const site = sitesOf({ ...planet, moonIndex: null })[0]!;
     const build = (target = site.id) =>
       bases.build(pilot.playerId, {
         shipId: pilot.shipId,
@@ -667,7 +667,7 @@ describe.skipIf(!databaseUrl)("bases", () => {
     await bases.build(leader.playerId, {
       shipId: leader.shipId,
       planetId: planet.id,
-      site: sitesOf(planet.id, planet.type)[0]!.id,
+      site: sitesOf({ ...planet, moonIndex: null })[0]!.id,
       name: "Gemeinsam",
     });
     expect(await treasury()).toBe(before - fee - BigInt(baseCosts.surface.credits * 100));
@@ -760,7 +760,7 @@ describe.skipIf(!databaseUrl)("bases", () => {
     await bases.build(leader.playerId, {
       shipId: leader.shipId,
       planetId: planet.id,
-      site: sitesOf(planet.id, planet.type)[0]!.id,
+      site: sitesOf({ ...planet, moonIndex: null })[0]!.id,
       name: "Gemeinsam",
     });
     pass(baseCosts.surface.seconds);

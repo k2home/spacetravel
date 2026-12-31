@@ -7,6 +7,8 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { EncounterPanel } from "./EncounterPanel.js";
 import { formatMoney } from "./marketModel.js";
+import { placeName } from "./places.js";
+import { PlaceSelect, type PlaceChoice, type SystemPlaces } from "./PlaceSelect.js";
 import {
   finalStop,
   formatDuration,
@@ -112,12 +114,17 @@ function useServerTime(travel: TravelState): number {
 export function TravelPanel({
   travel,
   destination,
+  places,
+  initialPlace,
   plan,
   onPlan,
   onChanged,
 }: {
   travel: TravelState;
   destination: SystemLocation;
+  /** Known places of the destination. */
+  places: SystemPlaces;
+  initialPlace: PlaceChoice;
   plan: RoutePlan;
   onPlan: (plan: RoutePlan) => void;
   onChanged: () => Promise<void>;
@@ -128,6 +135,8 @@ export function TravelPanel({
   const [chosenSpeed, setChosenSpeed] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [place, setPlace] = useState(initialPlace);
+  const placeId = place.zoneId || place.id;
   // Kept after an unanswered request so that a manual retry cannot start a second journey.
   const [pending, setPending] = useState<{ fingerprint: string; key: string } | null>(null);
   const fleets = travel.fleets.filter((entry) => entry.shipIds.length > 0);
@@ -206,6 +215,7 @@ export function TravelPanel({
       refuel,
       speedFactor,
       graphRevision: preview.data.graphRevision,
+      ...(placeId && route.at(-1)!.systemId === destination.systemId ? { placeId } : {}),
     };
     const fingerprint = JSON.stringify(body);
     const key = pending?.fingerprint === fingerprint ? pending.key : createIdempotencyKey();
@@ -226,6 +236,27 @@ export function TravelPanel({
         void reload();
       }
       setError(cause instanceof Error ? cause.message : t("Reise konnte nicht gestartet werden."));
+    } finally {
+      await onChanged();
+      setSaving(false);
+    }
+  }
+
+  /** Within a system no journey is necessary. */
+  async function fly() {
+    if (!csrfToken || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await apiRequest("/api/navigation/place", {
+        method: "POST",
+        csrfToken,
+        body: { ...(unit.kind === "fleet" ? { fleetId: unit.id } : { shipId: unit.id }), placeId },
+      });
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
+      );
     } finally {
       await onChanged();
       setSaving(false);
@@ -261,6 +292,13 @@ export function TravelPanel({
           ))}
         </select>
       </label>
+      <PlaceSelect
+        sector={destination.sector}
+        systemId={destination.systemId}
+        places={places}
+        value={place}
+        onChange={setPlace}
+      />
       {plan.stops.length > 0 ? (
         <div>
           <strong>{t("Zwischenziele")}</strong>
@@ -321,7 +359,24 @@ export function TravelPanel({
           )}
         </p>
       ) : null}
-      {here ? <p>{t("Dieses Schiff befindet sich in diesem System.")}</p> : null}
+      {here ? (
+        <>
+          <p>
+            {t("Dieses Schiff befindet sich in diesem System.")}{" "}
+            {ship.place ? `${t("Standort")}: ${placeName(t, ship.place)}` : ""}
+          </p>
+          {placeId && placeId !== ship.place?.id && route.length === 1 ? (
+            <button
+              type="button"
+              className="primary-button"
+              disabled={saving || !csrfToken}
+              onClick={() => void fly()}
+            >
+              {t("Im System dorthin fliegen")}
+            </button>
+          ) : null}
+        </>
+      ) : null}
       {preview.loading && !preview.data ? <p role="status">{t("Route wird berechnet …")}</p> : null}
       {preview.error ? (
         <p className="form-error" role="alert">
@@ -626,6 +681,7 @@ export function ShipLocations({
                     <span>
                       {t("Unterwegs von")} {originName(trip)} {t("nach")}{" "}
                       {[trip.destination, ...further].map((stop) => stop.name).join(", ")}
+                      {ship.heading ? ` (${placeName(t, ship.heading)})` : ""}
                     </span>
                     <progress
                       value={tripProgress(trip, now)}
@@ -666,6 +722,7 @@ export function ShipLocations({
                 ) : (
                   <span>
                     {t("Standort")}: {ship.location.name}
+                    {ship.place ? `, ${placeName(t, ship.place)}` : ""}
                   </span>
                 )}
                 <EventList events={trip?.events} />

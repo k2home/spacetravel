@@ -109,11 +109,11 @@ type WorldNotification = {
       reason: "cargo_full" | "depleted" | "module_missing";
     }
   | { type: "incident.finished"; kind: IncidentKind; won: boolean; bonusMinorUnits: string }
-  | { type: "claim.completed"; orbit: number }
+  | { type: "claim.completed"; orbit: number; moon?: number }
   | { type: "base.raid.announced"; baseName: string }
   | { type: "base.raid.won"; baseName: string }
   | { type: "base.raid.lost"; baseName: string }
-  | { type: "claim.failed"; orbit: number }
+  | { type: "claim.failed"; orbit: number; moon?: number }
   | { type: "construction.finished"; baseName: string; module: ModuleKind }
   | { type: "production.finished"; baseName: string; itemName: string; quantity: number }
   | {
@@ -358,6 +358,7 @@ function NotificationText({ notification }: { notification: Notification }) {
           {done ? t("Planet beansprucht") : t("Beanspruchung gescheitert")}:{" "}
           {notification.systemName}, {t("Orbit ")}
           {notification.orbit}
+          {notification.moon ? `, ${t("Mond")} ${notification.moon}` : ""}
         </strong>
         <p>
           {done
