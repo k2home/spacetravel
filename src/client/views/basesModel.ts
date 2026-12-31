@@ -5,7 +5,7 @@ export type Cost = {
   materials: Array<{ itemId: string; name: string; quantity: number }>;
 };
 export type SiteKind = "surface" | "orbital";
-export type ModuleKind = "core" | "storage" | "extractor" | "factory" | "lab";
+export type ModuleKind = "core" | "storage" | "extractor" | "factory" | "lab" | "defense";
 export type PlanetType = "rocky" | "gas-giant" | "ice" | "ocean";
 export type Base = {
   id: string;
@@ -26,11 +26,25 @@ export type Base = {
   }>;
   /** Share of the usual time that the factories need. */
   jobDurationFactor: number;
+  defense: {
+    turrets: number;
+    guards: number;
+    guardsUntil: string | null;
+    ships: number;
+    fleets: number;
+    total: number;
+  };
+  raid: {
+    status: "announced" | "won" | "lost";
+    strength: number;
+    strikesAt: string;
+    stolen: Array<{ itemName: string; quantity: number }>;
+  } | null;
   production: { itemName: string; unitsPerHour: number; hourlyCostMinorUnits: string } | null;
 };
 export type OwnPlanet = {
   owner: { type: "player" | "crew"; name: string | null };
-  rights: { build: boolean; operate: boolean; goods: boolean };
+  rights: { build: boolean; operate: boolean; goods: boolean; defense: boolean };
   /** The account that pays here: the own one or the treasury of the crew. */
   balanceMinorUnits: string;
   planetId: string;
@@ -58,7 +72,9 @@ export type Bases = {
   balanceMinorUnits: string;
   claimSeconds: number;
   maxModules: number;
-  costs: Record<SiteKind | "storage" | "extractor" | "factory" | "lab", Cost>;
+  costs: Record<SiteKind | "storage" | "extractor" | "factory" | "lab" | "defense", Cost>;
+  /** Costs apply to one guard. */
+  guards: { max: number; days: number; costMinorUnits: string };
   maxRuns: number;
   /** Costs apply to one run. */
   recipes: Array<{ id: string; itemName: string; output: number; cost: Cost }>;

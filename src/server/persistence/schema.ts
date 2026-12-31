@@ -978,6 +978,21 @@ export const bases = pgTable("bases", {
   operating: boolean("operating").notNull().default(true),
   settledAt: timestamp("settled_at", { withTimezone: true, mode: "date" }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  raidCheckAt: timestamp("raid_check_at", { withTimezone: true, mode: "date" }).notNull(),
+  guards: integer("guards").notNull().default(0),
+  guardsUntil: timestamp("guards_until", { withTimezone: true, mode: "date" }),
+});
+
+export const baseRaids = pgTable("base_raids", {
+  id: uuid("id").primaryKey(),
+  baseId: uuid("base_id")
+    .notNull()
+    .references(() => bases.id, { onDelete: "cascade" }),
+  strength: integer("strength").notNull(),
+  status: text("status").notNull().default("announced"),
+  announcedAt: timestamp("announced_at", { withTimezone: true, mode: "date" }).notNull(),
+  strikesAt: timestamp("strikes_at", { withTimezone: true, mode: "date" }).notNull(),
+  outcome: jsonb("outcome").$type<Record<string, unknown>>(),
 });
 
 export const baseModules = pgTable("base_modules", {
@@ -1268,6 +1283,16 @@ export const crewFleets = pgTable("crew_fleets", {
     .references(() => crews.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   positionIds: uuid("position_ids").array().notNull(),
+  defends: boolean("defends").notNull().default(false),
+});
+
+export const crewDefenseRules = pgTable("crew_defense_rules", {
+  crewId: uuid("crew_id")
+    .primaryKey()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  respond: text("respond").notNull(),
+  maxCostMinorUnits: bigint("max_cost_minor_units", { mode: "bigint" }).notNull(),
+  guards: integer("guards").notNull(),
 });
 
 export const crewOperations = pgTable("crew_operations", {
@@ -1277,6 +1302,7 @@ export const crewOperations = pgTable("crew_operations", {
     .references(() => crews.id, { onDelete: "cascade" }),
   fleetId: uuid("fleet_id").references(() => crewFleets.id, { onDelete: "set null" }),
   fleetName: text("fleet_name").notNull(),
+  raidId: uuid("raid_id").references(() => baseRaids.id, { onDelete: "set null" }),
   kind: text("kind").notNull(),
   destination: jsonb("destination").$type<Record<string, unknown>>().notNull(),
   danger: text("danger").notNull(),
@@ -1400,6 +1426,7 @@ export const schema = {
   bases,
   baseModules,
   baseJobs,
+  baseRaids,
   crews,
   crewPositions,
   crewMembers,
@@ -1421,6 +1448,7 @@ export const schema = {
   crewDeputies,
   crewShips,
   crewFleets,
+  crewDefenseRules,
   crewOperations,
   crewOperationMembers,
   shipCosts,

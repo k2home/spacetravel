@@ -110,6 +110,9 @@ type WorldNotification = {
     }
   | { type: "incident.finished"; kind: IncidentKind; won: boolean; bonusMinorUnits: string }
   | { type: "claim.completed"; orbit: number }
+  | { type: "base.raid.announced"; baseName: string }
+  | { type: "base.raid.won"; baseName: string }
+  | { type: "base.raid.lost"; baseName: string }
   | { type: "claim.failed"; orbit: number }
   | { type: "construction.finished"; baseName: string; module: ModuleKind }
   | { type: "production.finished"; baseName: string; itemName: string; quantity: number }
@@ -376,6 +379,25 @@ function NotificationText({ notification }: { notification: Notification }) {
       </>
     );
   }
+  if (
+    notification.type === "base.raid.announced" ||
+    notification.type === "base.raid.won" ||
+    notification.type === "base.raid.lost"
+  ) {
+    const titles = {
+      "base.raid.announced": t("Piraten nähern sich deiner Basis"),
+      "base.raid.won": t("Angriff auf eine Basis abgewehrt"),
+      "base.raid.lost": t("Basis geplündert"),
+    };
+    return (
+      <>
+        <strong>{titles[notification.type]}</strong>
+        <p>
+          {notification.baseName} · {notification.systemName}
+        </p>
+      </>
+    );
+  }
   if (notification.type === "construction.finished") {
     const modules = {
       core: t("Basis"),
@@ -383,6 +405,7 @@ function NotificationText({ notification }: { notification: Notification }) {
       extractor: t("Förderanlage"),
       factory: t("Fabrik"),
       lab: t("Labor"),
+      defense: t("Geschützturm"),
     };
     return (
       <>

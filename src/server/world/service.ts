@@ -149,6 +149,10 @@ type WorldNotificationView = NotificationBase &
       }
     | { readonly type: "claim.completed" | "claim.failed"; readonly orbit: number }
     | {
+        readonly type: "base.raid.announced" | "base.raid.won" | "base.raid.lost";
+        readonly baseName: string;
+      }
+    | {
         readonly type: "construction.finished";
         readonly baseName: string;
         readonly module: string;
@@ -593,6 +597,20 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     const { systemId, systemName, sector, baseName, itemName, quantity } = payload;
     const place = { ...base, systemId, systemName, sector };
     return { ...place, type: row.event_type, baseName, itemName, quantity };
+  }
+  if (
+    row.event_type === "base.raid.announced" ||
+    row.event_type === "base.raid.won" ||
+    row.event_type === "base.raid.lost"
+  ) {
+    // Written by RaidService.
+    const { systemId, systemName, sector, baseName } = row.payload as {
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+      baseName: string;
+    };
+    return { ...base, systemId, systemName, sector, type: row.event_type, baseName };
   }
   if (
     row.event_type === "claim.completed" ||

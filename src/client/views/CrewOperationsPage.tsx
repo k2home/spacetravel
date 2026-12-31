@@ -5,10 +5,11 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { CrewDefense } from "./CrewDefense.js";
+import { useFleetProblems, type FleetProblem } from "./fleetProblems.js";
 import { formatMoney } from "./marketModel.js";
 
-type Kind = "expedition" | "strike";
-type Problem = "empty" | "busy" | "scattered" | "damaged" | "distance";
+type Kind = "expedition" | "strike" | "defense";
 type Goods = Array<{ itemId: string; name: string; quantity: number }>;
 type Ship = {
   id: string;
@@ -37,7 +38,7 @@ type Operation = {
     chance: number;
     strength: number;
     requiredStrength: number;
-    problem: Problem | null;
+    problem: FleetProblem | null;
   } | null;
   outcome: {
     success: boolean;
@@ -158,6 +159,10 @@ export function CrewOperationsPage() {
                 </details>
               ) : null}
             </article>
+            <CrewDefense
+              fleets={data.fleets.map((fleet) => fleet.name).join()}
+              onChanged={() => void reload()}
+            />
           </div>
           <div>
             <article className="market-station">
@@ -270,19 +275,17 @@ function OperationEntry({
     value.toLocaleString(language, { style: "percent", maximumFractionDigits: 0 });
   const number = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
   const goods = (items: Goods) => items.map((item) => `${item.quantity} × ${item.name}`).join(", ");
-  const kinds = { expedition: t("Expedition"), strike: t("Angriff auf Piraten") };
+  const kinds = {
+    expedition: t("Expedition"),
+    strike: t("Angriff auf Piraten"),
+    defense: t("Verteidigung"),
+  };
   const dangers = {
     secure: t("Gesichert"),
     guarded: t("Teilweise gesichert"),
     dangerous: t("Gefährlich"),
   };
-  const problems: Record<Problem, string> = {
-    empty: t("Die Flotte hat keine Schiffe."),
-    busy: t("Mindestens ein Schiff ist unterwegs oder wird gerade gesteuert."),
-    scattered: t("Alle Schiffe müssen im selben System liegen."),
-    damaged: t("Mindestens ein Schiff muss zuerst repariert werden."),
-    distance: t("Das Ziel ist zu weit entfernt."),
-  };
+  const problems = useFleetProblems();
   return (
     <li>
       <div>

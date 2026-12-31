@@ -702,6 +702,7 @@ describe.skipIf(!databaseUrl)("bases", () => {
     ]);
     expect((await bases.overview(member.playerId)).planets[0]!.rights).toEqual({
       build: false,
+      defense: false,
       operate: false,
       goods: true,
     });

@@ -30,6 +30,7 @@ import { TradeService } from "../market/trade.js";
 import { ResearchService } from "../research/service.js";
 import { CraftingService } from "../crafting/service.js";
 import { CombatService } from "../combat/service.js";
+import { RaidService } from "../bases/raids.js";
 import { BaseService } from "../bases/service.js";
 import { CrewDevelopmentService } from "../crews/development.js";
 import { CrewPlanningService } from "../crews/planning.js";
@@ -42,6 +43,7 @@ import { IncidentService } from "../factions/incidents.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { LostShipService } from "../ships/losses.js";
+import { CrewDefenseService } from "../crews/defense.js";
 import { CrewOperationService } from "../crews/operations.js";
 import { CrewRouteService } from "../crews/routes.js";
 import { OrderService } from "../ships/orders.js";
@@ -211,6 +213,8 @@ export function createAccountModule(
         crews,
       );
       context.provide("bases.service", bases);
+      const raids = new RaidService(sql, galaxy, inventory, crews, undefined, random);
+      context.provide("bases.raids", raids);
       const social = new SocialService(sql, audit);
       context.provide("social.service", social);
       context.provide("crews.service", crews);
@@ -238,6 +242,8 @@ export function createAccountModule(
         random,
       );
       context.provide("crews.operations", operations);
+      const defense = new CrewDefenseService(sql, crews, galaxy, operations);
+      context.provide("crews.defense", defense);
       const development = new CrewDevelopmentService(sql, crews, inventory, trade);
       context.provide("crews.development", development);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
@@ -295,6 +301,7 @@ export function createAccountModule(
         crewShips,
         crewRoutes,
         operations,
+        defense,
         upkeep,
         supplies,
         lostShips,

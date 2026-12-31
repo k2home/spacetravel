@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { dangerOf, shipStatus, type Danger } from "../combat/rules.js";
 import { AppError } from "../errors.js";
@@ -9,6 +10,7 @@ import type { OrderService } from "../ships/orders.js";
 import type { ManagedShip } from "../ships/service.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import type { OpenRaid } from "./defense.js";
 import { notifyCrew } from "./notices.js";
 import {
   fleetStrength,
@@ -38,6 +40,7 @@ interface OperationRow {
   crew_id: string;
   fleet_id: string | null;
   fleet_name: string;
+  raid_id: string | null;
   kind: OperationKind;
   destination: SystemLocation;
   danger: Danger;
@@ -347,11 +350,7 @@ export class CrewOperationService {
         WHERE id = ${operationId}::uuid`;
       await tx`UPDATE crew_ships SET operation_id = ${operationId}::uuid
         WHERE fleet_id = ${fleet.id}::uuid`;
-      for (const member of taking) {
-        await tx`INSERT INTO crew_operation_members (operation_id, crew_id, player_id, attending)
-          VALUES (${operationId}::uuid, ${crewId}::uuid, ${member.id}::uuid, true)
-          ON CONFLICT DO NOTHING`;
-      }
+      await this.enlist(tx, crewId, operationId, taking);
       const key = `crew-operation:${operationId}`;
       await this.crews.pay(tx, crewId, playerId, quote.costMinorUnits, key, "operation");
       await this.crews.log(tx, crewId, "decision", "operation.started", actor.name, fleet.name);
@@ -365,8 +364,10 @@ export class CrewOperationService {
   /** Brings fleets home whose time is up. */
   async settle(): Promise<void> {
     const due = await this.sql<Array<{ id: string; crew_id: string }>>`
-      SELECT id, crew_id FROM crew_operations
+      SELECT id, crew_id FROM crew_operations operation
       WHERE status = 'running' AND finishes_at <= ${this.now().toISOString()}
+        AND NOT EXISTS (SELECT 1 FROM base_raids raid
+          WHERE raid.id = operation.raid_id AND raid.status = 'announced')
       ORDER BY finishes_at, id`;
     for (const { id, crew_id: crewId } of due) {
       await this.sql.begin(async (tx) => {
@@ -395,6 +396,7 @@ export class CrewOperationService {
           "ship_id",
           ships.map((ship) => ship.id),
         ),
+        ...(kind === "defense" ? { success: await this.defended(tx, operation) } : {}),
       },
       this.random,
     );
@@ -447,8 +449,96 @@ export class CrewOperationService {
     await notifyCrew(tx, crewId, "crew.operation.finished", subject, at);
   }
 
+  /**
+   * Costs and strength of a fleet that would help a base. Null if it is
+   * on an operation or already there.
+   */
+  async defenseQuote(tx: TransactionSql, crewId: string, fleetId: string, raid: OpenRaid) {
+    const [open] = await tx`SELECT 1 FROM crew_operations
+      WHERE fleet_id = ${fleetId}::uuid AND status IN ('planned', 'running')`;
+    const fleet = (await this.fleets(tx, crewId)).find((entry) => entry.id === fleetId);
+    if (open || !fleet) return null;
+    const members = participants(fleet, await this.members(tx, crewId), []);
+    const mission = {
+      fleet_id: fleetId,
+      kind: "defense",
+      danger: raid.danger,
+      destination: raid.location,
+    } as const;
+    const hours = (new Date(raid.strikes_at).getTime() - this.now().getTime()) / 3_600_000;
+    const quote = this.quote(mission, await this.ships(tx, crewId), members.length, hours);
+    const { costMinorUnits, seconds, distance, strength, problem } = quote;
+    // Ships in the same system defend the base anyway.
+    if (problem === null && distance === 0) return null;
+    return { costMinorUnits, seconds, distance, strength, problem };
+  }
+
+  /** Sends a fleet to a base before pirates attack it. The crew row must be locked. */
+  async defend(
+    tx: TransactionSql,
+    crewId: string,
+    fleetId: string,
+    raid: OpenRaid,
+    maxCostMinorUnits: bigint,
+    /** Null if the rules of the crew have decided. */
+    by: { readonly id: string; readonly name: string } | null,
+  ): Promise<void> {
+    const quote = await this.defenseQuote(tx, crewId, fleetId, raid);
+    if (!quote) throw new AppError("The fleet already has an operation", 409, "FLEET_BUSY");
+    if (quote.problem) throw notReady[quote.problem]();
+    if (BigInt(quote.costMinorUnits) > maxCostMinorUnits) {
+      throw new AppError("The costs have changed", 409, "PRICE_CHANGED");
+    }
+    const fleet = (await this.fleets(tx, crewId)).find((entry) => entry.id === fleetId)!;
+    const taking = participants(fleet, await this.members(tx, crewId), []);
+    const id = randomUUID();
+    const now = this.now();
+    const finishesAt = new Date(now.getTime() + quote.seconds * 1_000).toISOString();
+    await tx`INSERT INTO crew_operations (id, crew_id, fleet_id, fleet_name, raid_id, kind,
+        destination, danger, status, created_at, started_at, finishes_at, distance,
+        cost_minor_units)
+      VALUES (${id}::uuid, ${crewId}::uuid, ${fleetId}::uuid, ${fleet.name}, ${raid.id}::uuid,
+        'defense', ${JSON.stringify(raid.location)}::text::jsonb, ${raid.danger}, 'running',
+        ${now.toISOString()}, ${now.toISOString()}, ${finishesAt}, ${quote.distance},
+        ${quote.costMinorUnits})`;
+    await tx`UPDATE crew_ships SET operation_id = ${id}::uuid WHERE fleet_id = ${fleetId}::uuid`;
+    await this.enlist(tx, crewId, id, taking);
+    const key = `crew-operation:${id}`;
+    await this.crews.pay(tx, crewId, by?.id ?? null, quote.costMinorUnits, key, "operation");
+    const subject = `${fleet.name}, ${raid.base_name}`;
+    await this.crews.log(tx, crewId, "decision", "defense.sent", by?.name ?? "", subject);
+    for (const member of taking) {
+      await notifyCrew(tx, crewId, "crew.operation.started", subject, now, member.id);
+    }
+  }
+
+  private async defended(tx: TransactionSql, operation: OperationRow): Promise<boolean> {
+    const [raid] = await tx`SELECT 1 FROM base_raids
+      WHERE id = ${operation.raid_id}::uuid AND status = 'lost'`;
+    return !raid;
+  }
+
+  private async enlist(
+    tx: TransactionSql,
+    crewId: string,
+    operationId: string,
+    members: readonly MemberRow[],
+  ): Promise<void> {
+    for (const member of members) {
+      await tx`INSERT INTO crew_operation_members (operation_id, crew_id, player_id, attending)
+        VALUES (${operationId}::uuid, ${crewId}::uuid, ${member.id}::uuid, true)
+        ON CONFLICT DO NOTHING`;
+    }
+  }
+
   /** What an operation would cost and bring if it started now. */
-  private quote(operation: OperationRow, all: readonly FleetShipRow[], members: number) {
+  private quote(
+    operation: Pick<OperationRow, "fleet_id" | "kind" | "danger" | "destination">,
+    all: readonly FleetShipRow[],
+    members: number,
+    /** Hours until the fleet is needed at the destination, for a defence. */
+    deadline?: number,
+  ) {
     const rows = all.filter((ship) => ship.fleet_id === operation.fleet_id);
     const ready = rows.filter((row) => row.state !== null && !row.traveling);
     const ships = ready.map((row) => row.state!);
@@ -460,11 +550,18 @@ export class CrewOperationService {
     if (ready.length < rows.length) return missing("busy");
     if (systems.size > 1) return missing("scattered");
     const distance = distanceBetween(rows[0]!.location, operation.destination);
-    const { credits, seconds, travelHours } = planOperation(operation.kind, ships, distance);
+    let plan = planOperation(operation.kind, ships, distance);
+    const late = deadline !== undefined && plan.travelHours / 2 > deadline;
+    if (deadline !== undefined && !late) {
+      // The fleet waits for the pirates.
+      const wait = deadline - plan.travelHours / 2;
+      plan = planOperation(operation.kind, ships, distance, wait);
+    }
+    const { credits, seconds, travelHours } = plan;
     const strength = fleetStrength(ships, members);
     const problem: Problem | null = ships.some((ship) => shipStatus(ship) === "critical")
       ? "damaged"
-      : travelHours > operationConfig.maxTravelHours
+      : late || travelHours > operationConfig.maxTravelHours
         ? "distance"
         : null;
     return {

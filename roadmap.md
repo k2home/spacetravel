@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [x] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung Forschung, Personal, Projekten, Flotten und Expeditionen sind umgesetzt; gemeinsame Verteidigung fehlt noch.
+- [x] Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung, Forschung, Personal, Projekten, Flotten, Expeditionen und gemeinsamer Verteidigung sind umgesetzt.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [x] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
@@ -599,7 +599,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
 - **Beschlossen:** Basisverteidigung kombiniert installierte Verteidigungsmodule/Geschütztürme, eigene Verteidigungsschiffe und anheuerbare NPC-Sicherheitskräfte. Die Gesamtstärke hängt unter anderem von Investitionen und Standort ab.
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
-- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule, Förderanlagen und Fabriken vorhanden; Verteidigung und Handel fehlen.
+- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule, Förderanlagen, Fabriken, Labore und Geschütztürme vorhanden; Handel fehlt.
 - [x] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
 - [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation, die der Fraktion des Gebiets gehört; eigene Stationsarten der Fraktionen fehlen.
 
@@ -1123,7 +1123,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
 - [x] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [x] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
-- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal, Projekte, Handel und Flotten sind umgesetzt; Rechte für die Verteidigung folgen mit dieser Funktion.
+- [x] Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal, Projekte, Handel, Flotten und Verteidigung sind umgesetzt.
 - [x] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
 - [x] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
 - [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
@@ -1170,11 +1170,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Zusammenstellung der Schiffe und Besatzungen für gemeinsame Einsätze anhand individueller Berechtigungen autorisieren.
 - [x] Kosten gemeinsamer Expeditionen und Flotteneinsätze automatisch vollständig aus der Crew-Kasse bezahlen.
 - [x] Belohnungen und Fundgüter gemeinsamer Einsätze vollständig als Crew-Eigentum verbuchen.
-- [ ] Organisation gemeinsamer Verteidigungsmaßnahmen anhand individueller Berechtigungen autorisieren.
-- [ ] Verwaltung von Crew-Verteidigungsflotten und deren Einsatzregeln anhand individueller Berechtigungen autorisieren.
-- [ ] Kosten gemeinsamer Verteidigungsmaßnahmen automatisch vollständig aus der Crew-Kasse bezahlen.
-- [ ] Automatische Reaktionen auf Angriffe und erkannte Gefahren anhand konfigurierbarer Verteidigungsregeln umsetzen.
-- [ ] Gemeinsame Verteidigungsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
+- [x] Organisation gemeinsamer Verteidigungsmaßnahmen anhand individueller Berechtigungen autorisieren.
+- [x] Verwaltung von Crew-Verteidigungsflotten und deren Einsatzregeln anhand individueller Berechtigungen autorisieren.
+- [x] Kosten gemeinsamer Verteidigungsmaßnahmen automatisch vollständig aus der Crew-Kasse bezahlen.
+- [x] Automatische Reaktionen auf Angriffe und erkannte Gefahren anhand konfigurierbarer Verteidigungsregeln umsetzen.
+- [x] Gemeinsame Verteidigungsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
 - [x] Detaillierte Crew-Vermögens- und Finanzübersichten anhand individueller Berechtigungen schützen.
 - [x] Wirtschaftliche Berichte und Auswertungen über die Crew automatisch generieren.
 - [x] Sämtliche gemeinsamen Vermögenswerte einschließlich Personal, Forschung und laufender Projekte in einer Crew-Übersicht erfassen.
@@ -1227,7 +1227,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Persönliche Auszeichnungen oder Leistungstitel für Crew-Mitglieder.
 - [x] Crew-Ränge und Berechtigungen unabhängig von persönlichen Beiträgen und Leistungswertungen verwalten.
 - [x] Eigene Beitragsübersichten für jedes Mitglied zugänglich machen und fremde Übersichten anhand individueller Berechtigungen schützen.
-- [ ] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren. **Überarbeiten:** Umgesetzt für Kasse, Lager, Gebäude, Schiffe, Forschung, Personal, Projekte und Handel; Verteidigung folgt mit ihrer Funktion.
+- [x] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren.
 - [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
 - [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
 - [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
@@ -1480,10 +1480,10 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 38 | Autonome Schiffsaufträge | 2 | Umgesetzt (PR 69) |
 | 39 | Gemeinsamer Handel der Crew und Schutz ihrer Fracht | 4 | Umgesetzt (PR 70) |
 | 40 | Handelsrouten der Crew ohne steuerndes Mitglied | 2 | Umgesetzt (PR 71) |
-| 41 | Flotten und Expeditionen der Crew | 7 | Umgesetzt |
-| 42 | Verteidigung der Crew und Basismodule dafür | 6 | Als Nächstes |
-| 43 | Monde und Landezonen | 6 | Geplant |
-| 44 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
+| 41 | Flotten und Expeditionen der Crew | 7 | Umgesetzt (PR 72) |
+| 42 | Angriffe auf Basen, Geschütztürme und Verteidigung der Crew | 6 | Umgesetzt |
+| 43 | Monde und Landezonen | 6 | Als Nächstes |
+| 44 | Verbleibende Teilpunkte: Handelsmodul für Basen, Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1547,6 +1547,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Angriffe auf Basen und Verteidigung:** Piraten greifen Basen außerhalb gesicherter Gebiete an und kündigen sich sechs Stunden vorher an. Geschütztürme, angeheuerte Wachen, Schiffe im System und Flotten der Crew wehren sie ab, sonst geht ein Teil der Waren verloren. Crews legen Regeln fest, nach denen Flotten und Wachen ohne weiteres Zutun reagieren; die Kasse zahlt. **Vorläufige Annahme (noch zu bestätigen):** Häufigkeit, Stärke, Preise und Verluste.
 - **2026-12-31 – Flotten und Expeditionen der Crew:** Crews stellen aus gemeinsamen Schiffen dauerhafte Flotten zusammen und schicken sie auf Expeditionen oder gegen Piraten. Verfügbare Mitglieder mit passendem Rang nehmen automatisch teil, alle anderen können beitreten. Die Kasse zahlt alle Kosten beim Start, Funde und Kopfgelder gehören der Crew. Zwei neue Rechte regeln Zusammenstellung und Start. **Vorläufige Annahme (noch zu bestätigen):** Kosten, Erfolgsaussichten, Funde und Schäden.
 - **2026-12-31 – Handelsrouten der Crew:** Freie Crew-Schiffe mit Navigationscomputer fahren Routen, ohne dass ein Mitglied sie steuert. Einkäufe, Betriebskosten und Bergung zahlt die Crew-Kasse, Erlöse gehen dorthin. Ein eigenes Recht regelt, wer Routen anlegt, anhält und beendet. Sie laufen weiter, wenn dieses Mitglied die Crew verlässt. Flotten und Expeditionen bilden jetzt ein eigenes Paket.
 - **2026-12-31 – Gemeinsamer Handel der Crew:** Wer ein Crew-Schiff steuert, handelt mit dessen Fracht für die Crew. Käufe zahlt die Crew-Kasse, Erlöse gehen dorthin, und jeder Handel steht im Kassenbuch und im Aktionsprotokoll. Die Crew kann auch Angebote und Kaufgesuche für andere Spieler einstellen. Zwei neue Rechte regeln, wer handeln und wer Angebote verwalten darf. Fracht aus Crew-Schiffen gelangt nicht mehr ohne Berechtigung in private Hände. Das bisherige Paket 39 ist dafür in drei Pakete aufgeteilt.
