@@ -15,7 +15,7 @@ import {
   type TravelService,
 } from "../navigation/travel.js";
 import { mineableResources, systemDeposits } from "../resources/deposits.js";
-import type { ManagedShip, PersonalShipService } from "../ships/service.js";
+import { hasDeepScanner, type ManagedShip, type PersonalShipService } from "../ships/service.js";
 import type { SectorCoordinates, StarSystem } from "../world/generator.js";
 import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
 import type { LocalPlace } from "../world/places.js";
@@ -773,7 +773,10 @@ export class ExplorationService {
   }
 }
 
-type EquippedShip = Pick<ManagedShip, "id" | "modules" | "hull" | "maxHull" | "damageZones">;
+type EquippedShip = Pick<
+  ManagedShip,
+  "id" | "class" | "modules" | "hull" | "maxHull" | "damageZones"
+>;
 
 const named = (finds: readonly Find[], names: ReadonlyMap<string, string>): NamedFind[] =>
   finds.map(({ itemId, quantity }) => ({ itemName: names.get(itemId) ?? itemId, quantity }));
@@ -794,7 +797,7 @@ function secretOf(
 
 function scanLevel(ship: EquippedShip | undefined): SurveyLevel {
   if (!ship || failuresOf(ship).includes("sensors")) return 1;
-  return ship.modules.utility === explorationConfig.scannerModuleId ? 2 : 1;
+  return hasDeepScanner(ship) ? 2 : 1;
 }
 
 function credits(amount: number): string {

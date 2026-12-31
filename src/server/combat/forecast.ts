@@ -1,6 +1,12 @@
 import { createHash } from "node:crypto";
 import { setImmediate as breathe } from "node:timers/promises";
-import { fitModule, shipModules, type ManagedShip, type ShipModule } from "../ships/service.js";
+import {
+  fitModule,
+  shipModules,
+  slotFor,
+  type ManagedShip,
+  type ShipModule,
+} from "../ships/service.js";
 import { enemyTypes, type EnemyType } from "./enemies.js";
 import {
   automaticAction,
@@ -82,7 +88,7 @@ const helps = (module: ShipModule, ship: ManagedShip) =>
   module.compatibleClasses.includes(ship.class) &&
   ["attack", "shield", "energy"].some((stat) => (module.stats[stat] ?? 0) > 0) &&
   // A better version of the same module is no reason to go back to the standard one.
-  ship.modules[module.slot]?.split(".")[0] !== module.id;
+  ship.modules[slotFor(ship, module)]?.split(".")[0] !== module.id;
 
 export function forecastFight(ship: ManagedShip, danger: Danger, type: EnemyType): FightForecast {
   const { name, hull, attack } = encounterWith(danger, type).enemy;
@@ -100,7 +106,7 @@ export function forecastFight(ship: ManagedShip, danger: Danger, type: EnemyType
     .filter((module) => helps(module, ship))
     .map((module) => ({
       module,
-      winChance: winChance(fitModule(ship, module.slot, module.id), danger, type),
+      winChance: winChance(fitModule(ship, slotFor(ship, module), module.id), danger, type),
     }))
     .sort(
       (left, right) => right.winChance - left.winChance || left.module.cost - right.module.cost,

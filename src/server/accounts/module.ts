@@ -54,6 +54,7 @@ import { CrewOperationService } from "../crews/operations.js";
 import { CrewRouteService } from "../crews/routes.js";
 import { OrderService } from "../ships/orders.js";
 import { ShipyardService } from "../ships/shipyard.js";
+import { LoadoutService } from "../ships/loadouts.js";
 import { SupplyService } from "../ships/supplies.js";
 import { UpkeepService } from "../ships/upkeep.js";
 import { SocialService } from "../social/service.js";
@@ -239,6 +240,8 @@ export function createAccountModule(
       bases.founded = (tx, playerId, location) => naming.founded(tx, playerId, location);
       context.provide("world.naming", naming);
       const bookmarks = new BookmarkService(sql, galaxy);
+      const loadouts = new LoadoutService(sql, ships, shipyard);
+      context.provide("ships.loadouts", loadouts);
       const raids = new RaidService(sql, galaxy, inventory, crews, undefined, random);
       context.provide("bases.raids", raids);
       const social = new SocialService(sql, audit);
@@ -334,6 +337,7 @@ export function createAccountModule(
         guide,
         naming,
         bookmarks,
+        loadouts,
         missions,
         factions,
         incidents,

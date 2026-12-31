@@ -820,7 +820,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ### 16.4 Prozedurale Grafik und visuelle Darstellung
 
 - [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
-- [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (die feste Vorschau entfiel mit Paket 53, eingebaute Module zeigt künftig das Schiff selbst, Vorschlag D5).
+- [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (die feste Vorschau entfiel mit Paket 53, eingebaute Module zeigt seit Paket 56 das Schiff selbst).
 - [x] Sternensysteme grafisch darstellen: Zentralstern nach Sterntyp, alle bekannten Planeten mit eigenen visuellen Typmerkmalen sowie eine schematische Umlaufbahn je Planet; die Darstellung bleibt bei bis zu zehn generierten Planeten innerhalb des Ansichtsbereichs.
 - [x] Sternenkarte als Weltraumansicht gestalten: leuchtende Sterne mit eigener Lichtform je Typ, Gasnebel in den Farben der Region, ferne Sterne mit Tiefenwirkung, Schiffe aus der Draufsicht und Namen ohne Überdeckung; auf Smartphones größer und an erster Stelle.
 - [x] Planetenoberflächen mit reproduzierbaren, planeten- und kachelgebundenen Geländedetails darstellen; Farbvariationen und Texturen verändern keine serverseitigen Terrain- oder Landestellendaten.
@@ -1501,8 +1501,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 53 | Einstieg und Bedienung: Kommandozentrale, Einführung mit Belohnungen, Menü, Nachschlagewerk (A1 bis A6) | 12 | Umgesetzt (PR 86) |
 | 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Umgesetzt (PR 88) |
 | 55 | Missionen und Kampf (C1 bis C6) | 12 | Umgesetzt (PR 89) |
-| 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Als Nächstes |
-| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Geplant |
+| 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Umgesetzt (PR 90) |
+| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Als Nächstes |
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Geplant |
 | 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Geplant |
 | 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
@@ -1572,6 +1572,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Schiffe und Ausrüstung (Paket 56):** Die Schiffsklassen unterscheiden sich in Tempo, Tank, Verbrauch, Hülle und Schilden. Bergbauschiff, Frachter und Forschungsschiff kommen hinzu; das Forschungsschiff hat einen Tiefenscanner eingebaut. Größere Schiffe haben einen zweiten Zusatzplatz, die Fregatte auch einen zweiten Waffenplatz. Module derselben Art stehen in einer Vergleichstabelle, Ausrüstungen lassen sich als Set speichern und mit einem Klick einbauen. Eigene Schiffe bekommen kostenlos Farbe und Muster, eingebaute Module sind am Schiff zu sehen. Die Fregatte trägt weniger Fracht als bisher, weil der Frachter diese Aufgabe übernimmt.
 - **2026-12-31 – Missionen und Kampf (Paket 55):** Vor gefährlichen Missionen stehen Gegner, Siegchance und ein Tipp zur Ausrüstung. Jägerschwärme, Panzerkorvetten, Störschiffe und Drohnen haben je eine Waffe als Schwäche; die Stärke der Gegner schwankt. Energie gilt im Kampf für Salven und Schildverstärkung, ein Reaktor beschleunigt auch den Abbau. Kämpfe laufen als kurze Animation und lassen sich erneut ansehen. Jede Fraktion erzählt eine Geschichte in vier Missionen, der letzte Teil bringt einen Bauplan. Angebote nennen Reisezeit und Lohn je Stunde, die Reise lässt sich direkt planen.
 - **2026-12-31 – Galaxie und Erkundung (Paket 54):** Bewohnte Systeme tragen sprechende Namen aus Eigenname und Sektorname, unbewohnte ein Kürzel; beide folgen eindeutig aus der Lage, der Generator bleibt unverändert. Wer in einem unbewohnten System die erste Basis baut, wählt aus fünf Zufallsvorschlägen einen Namen, den es nur einmal gibt. Pulsare, Riesensterne, Dunkelwolken sowie Ring-, Vulkan-, Kristall- und Lebenswelten haben eigene Wirkungen. 15 neue Reiseereignisse mit Entscheidungen und drei Fortsetzungen kommen hinzu. Stationen nennen die nächsten unentdeckten unbewohnten Systeme, und eine Merkliste hält Systeme mit Notizen fest, auf Wunsch sichtbar für die Crew. Alle neuen Zahlen sind im Adminbereich einstellbar.
 - **2026-12-31 – Spielwerte im Adminbereich (Paket 63, I2, Vorgabe von K 42):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
@@ -1818,11 +1819,11 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | C4 | Kampf und Missionen | Kampfbericht als kurze Animation | Umgesetzt (PR 89) |
 | C5 | Kampf und Missionen | Missionsketten der Fraktionen mit Geschichte | Umgesetzt (PR 89) |
 | C6 | Kampf und Missionen | Mission annehmen und Reise direkt planen, Lohn je Stunde anzeigen | Umgesetzt (PR 89) |
-| D1 | Schiffe und Ausrüstung | Schiffsklassen mit unterschiedlicher Geschwindigkeit, Tank und Schilden | Angenommen |
-| D2 | Schiffe und Ausrüstung | Bergbauschiff, Frachter und Forschungsschiff als neue Klassen | Angenommen |
-| D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Angenommen |
-| D4 | Schiffe und Ausrüstung | Module vergleichen und Ausrüstung als Set speichern | Angenommen |
-| D5 | Schiffe und Ausrüstung | Farben und Muster für eigene Schiffe | Angenommen |
+| D1 | Schiffe und Ausrüstung | Schiffsklassen mit unterschiedlicher Geschwindigkeit, Tank und Schilden | Umgesetzt (PR 90) |
+| D2 | Schiffe und Ausrüstung | Bergbauschiff, Frachter und Forschungsschiff als neue Klassen | Umgesetzt (PR 90) |
+| D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Umgesetzt (PR 90) |
+| D4 | Schiffe und Ausrüstung | Module vergleichen und Ausrüstung als Set speichern | Umgesetzt (PR 90) |
+| D5 | Schiffe und Ausrüstung | Farben und Muster für eigene Schiffe | Umgesetzt (PR 90) |
 | E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Angenommen |
 | E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Angenommen |
 | E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Angenommen |

@@ -1,4 +1,5 @@
 import type { Sql, TransactionSql } from "postgres";
+import type { Paint } from "../../shared/paint.js";
 import { lockPlayerShips, savePlayerShips, clearAutopilot } from "../crews/fleet.js";
 import type { MoneyService } from "../economy/service.js";
 import { closeBooks, openBooks } from "../crews/trading.js";
@@ -14,7 +15,6 @@ import { setAdrift } from "../salvage/adrift.js";
 import { usableShield } from "../ships/failures.js";
 import { lossChance, lossConfig } from "../ships/lossRules.js";
 import type { Fleet, ManagedShip, PersonalShipService, ShipClass } from "../ships/service.js";
-import { enemyMatchups, weaponOf, type WeaponKind } from "./enemies.js";
 import { forecastAll, type FightForecast } from "./forecast.js";
 import {
   attackValue,
@@ -57,9 +57,9 @@ export interface EncounterView {
   readonly volleyAvailable: boolean;
   readonly energy: number;
   readonly maxEnergy: number;
-  readonly weapon: WeaponKind | null;
-  readonly weakness: WeaponKind | null;
-  readonly resistance: WeaponKind | null;
+  /** Above 1 if the weapons suit this enemy, below if not. */
+  readonly weaponFactor: number;
+  readonly paint: Paint | null;
   /** Chance that a defeat destroys the ship, and whether it did. */
   readonly lossChance: number;
   readonly destroyed: boolean;
@@ -125,7 +125,6 @@ export class CombatService {
       encounters: rows.map((row) => {
         const ship = ships.find((entry) => entry.id === row.ship_id);
         const energy = ship ? energyLeft(ship, row.state) : 0;
-        const matchup = row.state.enemy.type && enemyMatchups[row.state.enemy.type];
         return {
           id: row.id,
           shipId: row.ship_id,
@@ -147,9 +146,8 @@ export class CombatService {
           volleyAvailable: energy >= energyCost("volley"),
           energy,
           maxEnergy: ship?.maxEnergy ?? 0,
-          weapon: ship ? weaponOf(ship) : null,
-          weakness: matchup?.weakness ?? null,
-          resistance: matchup?.resistance ?? null,
+          weaponFactor: ship ? weaponFactor(ship, row.state.enemy.type) : 1,
+          paint: ship?.paint ?? null,
           lossChance: ship ? lossChance(row.danger, ship, row.state.enemy.kind === "drones") : 0,
           destroyed: row.state.lostShipName !== undefined,
           rounds: row.state.rounds,

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ApiResponses } from "../../shared/contracts.js";
 import type { GuideTopicId } from "../content/guide.js";
+import { shipClassName } from "./shipClasses.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 export type CodexData = ApiResponses["/api/codex"];
@@ -41,7 +42,7 @@ export function CodexFigures({ topic, data }: { topic: GuideTopicId; data: Codex
   const facts = (rows: ReactNode[][]) => <Table head={[t("Regel"), t("Wert")]} rows={rows} />;
 
   if (topic === "ships") {
-    const names = { scout: t("Aufklärer"), courier: t("Kurier"), frigate: t("Fregatte") };
+    const signed = (percent: number) => (percent > 0 ? "+" : "") + number(percent) + " %";
     return (
       <Table
         head={[
@@ -50,15 +51,25 @@ export function CodexFigures({ topic, data }: { topic: GuideTopicId; data: Codex
           t("Hülle"),
           t("Schilde"),
           t("Fracht"),
+          t("Tank"),
+          t("Tempo"),
+          t("Sparsamkeit"),
+          t("Abbau"),
+          t("Zusatz- und Waffenplätze"),
           t("Angriff"),
           t("Betrieb je Stunde"),
         ]}
         rows={data.ships.map((ship) => [
-          names[ship.class],
+          t(shipClassName(ship.class)),
           number(ship.price),
           ship.hull,
           ship.shield,
           ship.cargo,
+          ship.fuel,
+          signed(ship.speedPercent),
+          signed(ship.economyPercent),
+          signed(ship.miningPercent),
+          `${ship.slots.filter((slot) => slot.startsWith("utility")).length} + ${ship.slots.filter((slot) => slot.startsWith("weapon")).length}`,
           ship.attack,
           number(ship.hourlyCredits),
         ])}

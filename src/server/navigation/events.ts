@@ -2,9 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { TransactionSql } from "postgres";
 import type { Danger } from "../combat/rules.js";
 import { AppError } from "../errors.js";
-import { explorationConfig } from "../exploration/rules.js";
 import type { InventoryService } from "../inventory/service.js";
-import type { ManagedShip } from "../ships/service.js";
+import { hasDeepScanner, type ManagedShip } from "../ships/service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { roundFuel } from "./journey.js";
 import { drawResult, isStory, pickStory, storyOf, type StoryKind } from "./stories.js";
@@ -108,8 +107,7 @@ export function pickEvent(danger: Danger, random: number): RandomKind {
   return "trader";
 }
 
-const hasScanner = (ships: readonly ManagedShip[]) =>
-  ships.find((ship) => ship.modules.utility === explorationConfig.scannerModuleId);
+const hasScanner = (ships: readonly ManagedShip[]) => ships.find((ship) => hasDeepScanner(ship));
 
 interface EventTrip {
   readonly id: string;

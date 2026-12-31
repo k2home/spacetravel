@@ -27,6 +27,7 @@ import type { TradeService } from "../src/server/market/trade.js";
 import { TravelService } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import {
+  buildShip,
   fitModule,
   PersonalShipService,
   type ManagedShip,
@@ -140,6 +141,10 @@ describe("combat rules", () => {
     expect(weaponFactor(laser, "raider")).toBe(1);
     expect(weaponFactor(laser, undefined)).toBe(1);
     expect(weaponFactor(ship, "swarm")).toBe(1);
+    // A frigate carries two weapons, and their average counts.
+    const frigate = fitModule(buildShip("p", [], "frigate", "Fregatte"), "weapon", "pulse-laser");
+    const mixed = fitModule(frigate, "weapon2", "ion-cannon");
+    expect(weaponFactor(mixed, "swarm")).toBeCloseTo((weaknessFactor + 1) / 2);
     const jammer = encounterWith("dangerous", "jammer");
     const aim = (own: ManagedShip) =>
       round(own, jammer, "attack", "drive", 0.3).state.enemy.driveDisabled;

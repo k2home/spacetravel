@@ -39,6 +39,7 @@ import { upkeepConfig } from "../ships/costs.js";
 import { failureConfig } from "../ships/failures.js";
 import { lossConfig } from "../ships/lossRules.js";
 import { orderConfig } from "../ships/orders.js";
+import { loadoutConfig } from "../ships/loadouts.js";
 import { moduleQualities, shipConfig, shipModules } from "../ships/service.js";
 import { repairPrices, resaleConfig, shipPrices } from "../ships/shipyard.js";
 import { supplyConfig } from "../ships/supplies.js";
@@ -371,8 +372,8 @@ export const categories: readonly Category[] = [
         things: true,
         title: ["Werte der Schiffsklassen", "Values of the ship classes"],
         note: [
-          "Gilt für neue Schiffe. Vorhandene übernehmen Schild, Energie und Frachtraum beim nächsten Umbau.",
-          "Applies to new ships. Existing ones take over shield, energy and hold at the next refit.",
+          "Gilt für neue Schiffe. Vorhandene übernehmen Schild, Energie und Frachtraum beim nächsten Umbau. Tempo, Sparsamkeit und Abbau gelten sofort.",
+          "Applies to new ships. Existing ones take over shield, energy and hold at the next refit. Speed, fuel efficiency and mining apply at once.",
         ],
         source: shipConfig.classes,
         fields: [
@@ -381,7 +382,16 @@ export const categories: readonly Category[] = [
           ["*/fuel", ["Tank", "Tank"], "count"],
           ["*/energy", ["Energie", "Energy"], "count"],
           ["*/cargoCapacity", ["Frachtraum in Einheiten", "Hold in units"], "count"],
+          ["*/speed", ["Tempo", "Speed"], "points", { min: -90, max: 500 }],
+          ["*/economy", ["Sparsamkeit", "Fuel efficiency"], "points", { min: -90, max: 500 }],
+          ["*/mining", ["Abbau", "Mining"], "points", { min: -90, max: 500 }],
         ],
+      },
+      {
+        id: "loadouts",
+        title: ["Gespeicherte Ausrüstungen", "Saved sets of modules"],
+        source: loadoutConfig,
+        fields: [["maxPerPlayer", ["Sets je Spieler", "Sets per player"], "count", { max: 500 }]],
       },
       {
         id: "ship-prices",

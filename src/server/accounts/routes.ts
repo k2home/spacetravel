@@ -51,6 +51,7 @@ import type { OrderAction, OrderService } from "../ships/orders.js";
 import type { UpkeepService } from "../ships/upkeep.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
+import type { LoadoutService } from "../ships/loadouts.js";
 import type { BookmarkService } from "../world/bookmarks.js";
 import type { NamingService } from "../world/naming.js";
 import type { IncidentService } from "../factions/incidents.js";
@@ -184,6 +185,7 @@ export function registerAccountRoutes(
     guide?: GuideService;
     naming?: NamingService;
     bookmarks?: BookmarkService;
+    loadouts?: LoadoutService;
     missions?: MissionService;
     factions?: FactionService;
     incidents?: IncidentService;
@@ -797,6 +799,24 @@ export function registerAccountRoutes(
       [authenticated],
     );
     router.add(
+      "PUT",
+      "/api/ships/paint",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            colour: stringField(value.colour, "colour", 32),
+            pattern: stringField(value.pattern, "pattern", 32),
+          })),
+        );
+        const { shipId, ...paint } = input;
+        await options.ships!.paint(context.principal!.subject, shipId, paint);
+        send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+    router.add(
       "POST",
       "/api/fleets",
       async (context) => {
@@ -1391,6 +1411,66 @@ export function registerAccountRoutes(
         const { systemId } = await readBody(context, objectSchema(systemOf));
         await naming.suggest(playerId, systemId);
         reply(context.response, "/api/world/names", await naming.pending(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.loadouts) {
+    const loadouts = options.loadouts;
+    router.add(
+      "GET",
+      "/api/ships/loadouts",
+      async ({ response, principal }) => {
+        reply(response, "/api/ships/loadouts", await loadouts.list(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/ships/loadouts",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            name: stringField(value.name, "name", 64),
+          })),
+        );
+        await loadouts.save(playerId, input.shipId, input.name);
+        reply(context.response, "/api/ships/loadouts", await loadouts.list(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/ships/loadouts/apply",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            loadoutId: uuidField(value.loadoutId, "loadoutId"),
+          })),
+        );
+        await loadouts.apply(playerId, input.shipId, input.loadoutId);
+        reply(context.response, "/api/ships/loadouts", await loadouts.list(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "DELETE",
+      "/api/ships/loadouts",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const loadoutId = await readBody(
+          context,
+          objectSchema((value) => uuidField(value.loadoutId, "loadoutId")),
+        );
+        await loadouts.remove(playerId, loadoutId);
+        reply(context.response, "/api/ships/loadouts", await loadouts.list(playerId));
       },
       [authenticated],
     );
@@ -2998,9 +3078,13 @@ export function registerAccountRoutes(
           objectSchema((value) => ({
             shipId: stringField(value.shipId, "shipId", 64),
             moduleId: stringField(value.moduleId, "moduleId", 64),
+            slot:
+              value.slot === undefined
+                ? undefined
+                : (stringField(value.slot, "slot", 16) as ShipSlot),
           })),
         );
-        await shipyard.installModule(playerId, input.shipId, input.moduleId);
+        await shipyard.installModule(playerId, input.shipId, input.moduleId, input.slot);
         send(context.response, 200, await shipyard.overview(playerId));
       },
       [authenticated],
