@@ -66,6 +66,11 @@ oder Railgun. Waffen lassen sich kaufen oder [herstellen](crafting.md).
 In gefährlichen Gebieten kann eine Niederlage das ganze Schiff zerstören. Regeln und Wiederherstellung
 stehen unter [Betrieb und Verlust von Schiffen](ship-care.md).
 
+## Verlorene Fracht
+
+Nach einer Niederlage treibt ein Teil der Ladung im Zielsystem. Wer sie bergen darf, steht unter
+[Bergung verlorener Fracht](salvage.md).
+
 ## HTTP-Schnittstelle
 
 | Methode und Pfad | Zweck |
@@ -82,6 +87,5 @@ Alle Werte, die Gefahrenzonen und die Bergungsgebühr gelten, bis Abschnitt 23 d
 
 ## Noch nicht enthalten
 
-- Bergung verlorener Fracht durch Besitzer oder andere Spieler.
 - Angriffe auf NPCs, Basen und Lager.
 - Flottenkämpfe, weitere Waffenarten und Ausfälle von Sensoren und Lebenserhaltung.

@@ -142,6 +142,50 @@ export function controllingFaction(
   return territoryOf(location, owners).faction;
 }
 
+/** What the stations of a faction are specialised in. All other factors are 1. */
+export interface StationKind {
+  readonly name: string;
+  readonly advantage: string;
+  readonly marketFeeFactor: number;
+  readonly surveyFactor: number;
+  readonly craftingTimeFactor: number;
+  readonly repairFactor: number;
+}
+
+const usual = { marketFeeFactor: 1, surveyFactor: 1, craftingTimeFactor: 1, repairFactor: 1 };
+
+/** Provisional kinds and values (roadmap section 23), by the faction that owns the system. */
+const stationKinds: Readonly<Record<string, StationKind>> = {
+  "trade-league": {
+    ...usual,
+    name: "Handelsbörse",
+    advantage: "Halbe Gebühr auf Verkäufe an andere Spieler",
+    marketFeeFactor: 0.5,
+  },
+  "science-union": {
+    ...usual,
+    name: "Forschungsstation",
+    advantage: "25 % mehr Geld für Erkundungsdaten",
+    surveyFactor: 1.25,
+  },
+  "miners-guild": {
+    ...usual,
+    name: "Hüttenstation",
+    advantage: "Herstellung an der Station dauert 20 % kürzer",
+    craftingTimeFactor: 0.8,
+  },
+  "frontier-alliance": {
+    ...usual,
+    name: "Grenzfeste",
+    advantage: "Reparaturen an eigenen Schiffen kosten 20 % weniger",
+    repairFactor: 0.8,
+  },
+};
+
+export function stationKindOf(factionId: string): StationKind {
+  return stationKinds[factionById(factionId).id]!;
+}
+
 /** Factor for repairs. Friends pay less by the share by which they earn more. */
 export const serviceFactor = (points: number) =>
   Number((2 - standing(points).payFactor).toFixed(2));

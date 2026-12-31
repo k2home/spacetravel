@@ -34,6 +34,7 @@ type Crafting = {
   ships: Array<{
     shipId: string;
     places: Place[];
+    stationDurationFactor: number;
     materials: Record<string, number>;
     job: Job | null;
   }>;
@@ -87,7 +88,7 @@ export function CraftingPanel({
   }
   const place = ship.places.includes(selectedPlace) ? selectedPlace : ship.places[0];
   const runs = Math.min(Math.max(1, Math.trunc(requestedRuns)), data.maxRuns);
-  const factor = place === "ship" ? data.shipDurationFactor : 1;
+  const factor = place === "ship" ? data.shipDurationFactor : ship.stationDurationFactor;
   const remaining = job ? (Date.parse(job.finishesAt) - now) / 1_000 : 0;
 
   async function start(recipeId: string) {

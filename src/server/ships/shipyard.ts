@@ -1,4 +1,4 @@
-import { serviceFactor } from "../factions/factions.js";
+import { serviceFactor, stationKindOf } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import { randomUUID } from "node:crypto";
@@ -93,7 +93,11 @@ export class ShipyardService {
     const market = await this.trade.overview(playerId);
     const holds = market.containers.filter((container) => container.ownerType === "ship");
     const { ships } = await this.ships.overview(playerId);
-    const docked = new Set(market.stations.flatMap((station) => station.containerIds));
+    const docked = new Set(
+      market.stations
+        .filter((station) => station.operatorType === "npc")
+        .flatMap((station) => station.containerIds),
+    );
     const repairs = await Promise.all(
       ships.map(async (ship) => {
         const factor = await this.repairFactor(this.sql, playerId, ship.id);
@@ -193,6 +197,7 @@ export class ShipyardService {
       const [station] = await tx`SELECT 1 FROM stations station
         JOIN station_services service ON service.station_id = station.id
         WHERE station.system_id = ${here ?? ""} AND station.status = 'operational'
+          AND station.operator_type = 'npc'
           AND service.service_type = 'trade' AND service.enabled`;
       if (!station) throw notDocked();
       // The personal inventory travels with the first ship and must not jump between systems.
@@ -223,7 +228,8 @@ export class ShipyardService {
       FROM ship_positions WHERE ship_id = ${shipId}`;
     if (!position) return 1;
     const { id } = await this.factions.controller(position.location, sql);
-    return serviceFactor((await this.factions.reputations(playerId, sql)).get(id) ?? 0);
+    const points = (await this.factions.reputations(playerId, sql)).get(id) ?? 0;
+    return serviceFactor(points) * stationKindOf(id).repairFactor;
   }
 
   /** Fuel for a ship that waits in a system without a supply station. */

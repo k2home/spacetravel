@@ -81,7 +81,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [x] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [x] Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung, Forschung, Personal, Projekten, Flotten, Expeditionen und gemeinsamer Verteidigung sind umgesetzt.
-- [ ] **Überarbeiten:** Spieler beanspruchen Planeten und Monde und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; ein Handelsmodul fehlt noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
+- [x] Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen, auch mit öffentlichem Handelsmodul; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [x] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [x] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
@@ -601,7 +601,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
 - [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule, Förderanlagen, Fabriken, Labore und Geschütztürme vorhanden; Handel fehlt.
 - [x] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
-- [ ] NPC- und Fraktionsstationen integrieren. **Überarbeiten:** Bewohnte Systeme haben eine NPC-Handelsstation, die der Fraktion des Gebiets gehört; eigene Stationsarten der Fraktionen fehlen.
+- [x] NPC- und Fraktionsstationen integrieren: Bewohnte Systeme haben eine NPC-Handelsstation der Fraktion des Gebiets. Jede Fraktion betreibt eine eigene Stationsart mit einem Vorteil.
 
 **Vorher verstehen:** Abschnitte 5, 7, 9, 10, 12 und 14.
 
@@ -641,7 +641,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
 - [x] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [x] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
-- **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen.
+- **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen. **Vorläufige Annahme (noch zu bestätigen):** Die Hälfte der Ladung treibt im Zielsystem. Je nach Gefahr bleibt sie 12 bis 48 Stunden dem Besitzer vorbehalten und verfällt nach 60 bis 120 Stunden, wertvolle Fracht hält anderthalbmal so lange ([Bergung verlorener Fracht](docs/salvage.md)).
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [x] NPC-Händler und Fraktionsmärkte integrieren.
 - [x] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
@@ -1484,9 +1484,10 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 42 | Angriffe auf Basen, Geschütztürme und Verteidigung der Crew | 6 | Umgesetzt (PR 73) |
 | 43 | Monde und Landezonen | 6 | Umgesetzt (PR 74) |
 | 44 | Reisen abrunden: Kurswechsel, Notruf im freien Raum, Nachkaufen, Raumgebiete, belegte Landestellen | 6 | Umgesetzt (PR 75) |
-| 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Umgesetzt |
-| 46 | Handelsmodul für Basen, Frachtbergung, Schadensfolgen, Crew-Regeln und Benachrichtigungen | 12 | Als Nächstes |
-| 47 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Geplant |
+| 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Umgesetzt (PR 76) |
+| 46 | Märkte in Basen, Bergung verlorener Fracht und Stationsarten der Fraktionen | 12 | Umgesetzt |
+| 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Als Nächstes |
+| 48 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1550,6 +1551,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Märkte in Basen und Bergung:** Ein Handelsmodul öffnet in einer Basis einen Markt, dessen Gebühr der Besitzer festlegt und erhält. Nach einer Niederlage treibt ein Teil der Ladung im Zielsystem. Zuerst dürfen nur Besitzer und Crew sie bergen, danach auch andere mit Rückkaufrecht des Besitzers und Vergütung für den Finder. Jede Fraktion betreibt eine eigene Stationsart mit einem Vorteil. **Vorläufige Annahme (noch zu bestätigen):** Baukosten des Handelsmoduls, Gebühr von 3 % (0 bis 10 % einstellbar), Anteil und Fristen der treibenden Fracht, Rückkaufpreis von 30 %, Bergungsarm als nötiges Modul sowie Arten und Vorteile der Stationen.
 - **2026-12-31 – Erkundungsdaten und Inventar:** Sonden scannen nahe Systeme aus der Ferne. Spieler teilen Daten mit Freunden oder veröffentlichen sie; Stationen bezahlen nur eigene Scans. Seltene Anomalien bergen eines von sechs Relikten, die es nur einmal in der Galaxie gibt. Das persönliche Inventar ist an Stationen erweiterbar. Gegenstände lassen sich ziehen, gesammelt auswählen und gemeinsam verschieben. **Vorläufige Annahme (noch zu bestätigen):** Reichweite und Herstellung der Sonden, Häufigkeit, Bedingungen und Belohnung der Relikte sowie Größe und Preis der Erweiterungen.
 - **2026-12-31 – Reisen abgerundet:** Schiffe mit beschädigtem Antrieb und im Anflug halten ihren Kurs. Notrufe gehen auch aus dem freien Raum. Flotten kaufen Vorräte an Stationen nach. Nebel und Strömungen verändern das Tempo, und schwere Ausrüstung erhöht den Mehrverbrauch bei hoher Geschwindigkeit. Fremd bebaute Landestellen sind gesperrt; unterwegs belegte Ziele führen in den Orbit und zu einer Meldung. Angehaltene Schiffe zeigen Hülle und Schäden. Paket 44 ist dafür in die Pakete 44 bis 47 aufgeteilt. **Vorläufige Annahme (noch zu bestätigen):** Anteil und Wirkung der Raumgebiete, Aufschlag für Notrufe, Preise der Vorräte und Mehrverbrauch je Modul.
 - **2026-12-31 – Monde und Landestellen:** Planeten haben Monde mit eigenen Bahnen, Oberflächen, Vorkommen und Bauplätzen; jeder Mond hat einen eigenen Besitzer. Reisen können an einer Station, im Orbit, an einer Landestelle oder an einem besonderen Ort enden. Innerhalb eines Systems fliegen Schiffe sofort zu einem anderen Ort. Auf Landestellen landen Spieler, erkunden die Umgebung und bauen Basen. **Vorläufige Annahme (noch zu bestätigen):** Anzahl der Monde, halbe Gebühr und halber Ertrag, kostenlose Flüge im System und die Funde.

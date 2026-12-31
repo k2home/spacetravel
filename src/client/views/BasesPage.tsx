@@ -269,6 +269,71 @@ function Protection({
   );
 }
 
+/** The public market of a base. Its owner decides about the fee. */
+function MarketFee({
+  base,
+  planet,
+  data,
+  run,
+}: {
+  base: Base;
+  planet: OwnPlanet;
+  data: Bases;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const [fee, setFee] = useState<string | null>(null);
+  if (!base.market) return null;
+  const current = base.market.feeBasisPoints / 100;
+  const value = Number(fee ?? current);
+  const most = data.maxMarketFeeBasisPoints / 100;
+  return (
+    <details>
+      <summary>
+        {t("Öffentlicher Markt")}: {base.market.name}
+      </summary>
+      <p>
+        {t(
+          "Alle Spieler mit einem Schiff im System können hier untereinander handeln. Von ihren Verkäufen behältst du die Gebühr.",
+        )}{" "}
+        <Link to="/market">{t("Zum Markt")}</Link>
+      </p>
+      {planet.rights.operate ? (
+        <form
+          className="crew-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void run(
+              "market",
+              { baseId: base.id, feeBasisPoints: Math.round(value * 100) },
+              t("Änderung gespeichert."),
+            );
+          }}
+        >
+          <label>
+            {t("Marktgebühr in Prozent")}
+            <input
+              type="number"
+              min={0}
+              max={most}
+              step={0.5}
+              value={fee ?? current}
+              onChange={(event) => setFee(event.target.value)}
+            />
+          </label>
+          <button type="submit" disabled={!(value >= 0 && value <= most) || value === current}>
+            {t("Speichern")}
+          </button>
+        </form>
+      ) : (
+        <p>
+          {t("Marktgebühr")}: {current} %
+        </p>
+      )}
+    </details>
+  );
+}
+
 function BaseCard({
   base,
   planet,
@@ -295,6 +360,7 @@ function BaseCard({
     factory: t("Fabrik"),
     lab: t("Labor"),
     defense: t("Geschützturm"),
+    trade: t("Handelsmodul"),
   };
   const construction = base.modules.find((module) => !module.completed);
   const extensions = base.modules.filter((module) => module.kind !== "core");
@@ -305,7 +371,7 @@ function BaseCard({
   const line = (stack: Container["stacks"][number]) => `${stack.quantity} × ${t(stack.name)}`;
   const goods: Run = (action, body, success) => run(action, { ...body, baseId: base.id }, success);
   async function extend(
-    kind: "storage" | "extractor" | "factory" | "lab" | "defense",
+    kind: "storage" | "extractor" | "factory" | "lab" | "defense" | "trade",
     shipId: string,
   ) {
     // The same request keeps its id until the server has confirmed it.
@@ -357,6 +423,7 @@ function BaseCard({
             </p>
           ) : null}
           <Protection base={base} planet={planet} data={data} run={run} />
+          <MarketFee base={base} planet={planet} data={data} run={run} />
           <Factories base={base} planet={planet} data={data} now={now} run={run} />
           {base.stacks.length ? (
             <ul>
@@ -443,6 +510,17 @@ function BaseCard({
                     disabled={construction !== undefined}
                     onBuild={(shipId) => void extend("defense", shipId)}
                   />
+                  {extensions.some((module) => module.kind === "trade") ? null : (
+                    <BuildButton
+                      label={t("Handelsmodul bauen")}
+                      cost={data.costs.trade}
+                      ship={ship}
+                      planet={planet}
+                      data={data}
+                      disabled={construction !== undefined}
+                      onBuild={(shipId) => void extend("trade", shipId)}
+                    />
+                  )}
                   {planet.owner.type === "crew" ? (
                     <BuildButton
                       label={t("Labor bauen")}

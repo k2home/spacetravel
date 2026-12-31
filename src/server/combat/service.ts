@@ -10,7 +10,8 @@ import { tradeConfig, type TradeService } from "../market/trade.js";
 import { dropEvents, lockConvoy, resumeTrips } from "../navigation/convoy.js";
 import { travelConfig, type SystemLocation } from "../navigation/travel.js";
 import { destroyShip } from "../ships/losses.js";
-import { lossChance } from "../ships/lossRules.js";
+import { setAdrift } from "../salvage/adrift.js";
+import { lossChance, lossConfig } from "../ships/lossRules.js";
 import type { Fleet, ManagedShip, PersonalShipService } from "../ships/service.js";
 import {
   attackValue,
@@ -231,6 +232,17 @@ export class CombatService {
       if (status === "defeated") {
         const chance = lossChance(encounter.danger, current.ship, state.enemy.kind === "drones");
         destroyed = chance > 0 && this.random() < chance;
+      }
+      if (status === "defeated") {
+        await setAdrift(tx, {
+          owner: ship.crewId ? { type: "crew", id: ship.crewId } : { type: "player", id: playerId },
+          holdId: hold.id,
+          location: trip.destination,
+          danger: encounter.danger,
+          vault:
+            destroyed && !onRoute && Object.values(ship.modules).includes(lossConfig.vaultModuleId),
+          now: this.now(),
+        });
       }
       if (destroyed) {
         state = { ...state, lostShipName: ship.name };

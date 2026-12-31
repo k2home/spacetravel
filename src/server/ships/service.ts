@@ -157,6 +157,15 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     cost: 500,
   },
   {
+    id: "salvage-arm",
+    name: "Salvage arm",
+    slot: "utility",
+    description: "Recovers drifting cargo from lost ships.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: {},
+    cost: 400,
+  },
+  {
     id: "secure-vault",
     name: "Secure vault",
     slot: "cargo",

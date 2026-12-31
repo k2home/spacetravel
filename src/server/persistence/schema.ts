@@ -615,6 +615,28 @@ export const lostShips = pgTable("lost_ships", {
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
+export const lostCargo = pgTable(
+  "lost_cargo",
+  {
+    id: uuid("id").primaryKey(),
+    ownerType: text("owner_type").notNull(),
+    ownerId: text("owner_id").notNull(),
+    systemId: text("system_id").notNull(),
+    location: jsonb("location").notNull(),
+    goods: jsonb("goods").notNull(),
+    lostAt: timestamp("lost_at", { withTimezone: true, mode: "date" }).notNull(),
+    protectedUntil: timestamp("protected_until", { withTimezone: true, mode: "date" }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    salvagerId: text("salvager_id"),
+    custodyUntil: timestamp("custody_until", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    index("lost_cargo_system_idx").on(table.systemId),
+    index("lost_cargo_owner_idx").on(table.ownerType, table.ownerId),
+    index("lost_cargo_expiry_idx").on(table.expiresAt),
+  ],
+);
+
 export const lostShipPayments = pgTable(
   "lost_ship_payments",
   {
@@ -1476,6 +1498,7 @@ export const schema = {
   crewOperationMembers,
   shipCosts,
   lostShips,
+  lostCargo,
   lostShipPayments,
   shipOrders,
 };

@@ -33,7 +33,7 @@ export class PersonalStorageService {
       if (price === null) {
         throw new AppError("The inventory has its largest size", 409, "LARGEST_SIZE");
       }
-      if (stations.length === 0) {
+      if (!stations.some((station) => station.operatorType === "npc")) {
         throw new AppError("Your ship must be docked at a station", 409, "NOT_DOCKED");
       }
       const next = units + personalExpansion.units;

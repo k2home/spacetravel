@@ -17,6 +17,7 @@ type Factions = {
     payFactor: number;
     nextLevelAt: number | null;
     serviceFactor: number;
+    station: { name: string; advantage: string };
     systems: Array<{ id: string; name: string; conquered: boolean }>;
     relations: Array<{ name: string; value: number }>;
     fleets: Array<{
@@ -89,6 +90,10 @@ export function FactionsPage() {
             <dd>{faction.payFactor.toLocaleString(language, { style: "percent" })}</dd>
             <dt>{t("Reparaturpreise")}</dt>
             <dd>{faction.serviceFactor.toLocaleString(language, { style: "percent" })}</dd>
+            <dt>{t("Stationsart")}</dt>
+            <dd>
+              {t(faction.station.name)}: {t(faction.station.advantage)}
+            </dd>
             <dt>{t("Verbündete Fraktion")}</dt>
             <dd>{t(faction.allyName)}</dd>
             <dt>{t("Rivale")}</dt>

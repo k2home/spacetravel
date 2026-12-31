@@ -131,6 +131,13 @@ export const recipes: readonly Recipe[] = [
     seconds: 600,
   },
   {
+    id: "salvage-arm",
+    itemId: "module.salvage-arm",
+    output: 1,
+    materials: { [plate]: 8, [alloy]: 2, [circuit]: 5 },
+    seconds: 600,
+  },
+  {
     id: "secure-vault",
     itemId: "module.secure-vault",
     output: 1,

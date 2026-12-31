@@ -1,3 +1,4 @@
+import { SalvageService } from "../salvage/service.js";
 import type { Sql } from "postgres";
 import { AuditLogger } from "../audit.js";
 import { systemClock } from "../clock.js";
@@ -232,6 +233,17 @@ export function createAccountModule(
       context.provide("ships.supplies", supplies);
       const lostShips = new LostShipService(sql, trade, crews);
       context.provide("ships.lost", lostShips);
+      const salvage = new SalvageService(
+        sql,
+        ships,
+        travel,
+        storage,
+        inventory,
+        trade,
+        context.resolve<MoneyService>("money.service"),
+        crews,
+      );
+      context.provide("ships.salvage", salvage);
       const orders = new OrderService(sql, galaxy, ships, travel, trade, mining, combat, inventory);
       context.provide("ships.orders", orders);
       const crewRoutes = new CrewRouteService(sql, crews, orders);
@@ -309,6 +321,7 @@ export function createAccountModule(
         upkeep,
         supplies,
         lostShips,
+        salvage,
         orders,
         development,
         social,

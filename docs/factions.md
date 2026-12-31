@@ -48,6 +48,18 @@ Die Änderung geschieht in der Transaktion der Handlung. Wiederholte Anfragen z�
 Ab 100 Punkten bietet eine Station einen zusätzlichen Auftrag mit anderthalbfachem Lohn an. Der Lohn
 steht bei der Annahme fest.
 
+## Stationsarten
+
+Die Fraktion eines Gebiets bestimmt, worauf ihre Stationen spezialisiert sind. Mit einer Eroberung wechselt
+auch die Stationsart.
+
+| Fraktion | Stationsart | Vorteil |
+| --- | --- | --- |
+| Handelsliga | Handelsbörse | halbe Gebühr auf Verkäufe an andere Spieler |
+| Forschungsunion | Forschungsstation | 25 % mehr Geld für Erkundungsdaten |
+| Bergbaugilde | Hüttenstation | Herstellung an der Station dauert 20 % kürzer |
+| Grenzallianz | Grenzfeste | Reparaturen eigener Schiffe kosten 20 % weniger |
+
 ## HTTP-Schnittstelle
 
 `GET /api/factions` liefert Fraktionen, Beziehungen, eigenen Ruf und die bewohnten Systeme in den

@@ -95,6 +95,7 @@ type WorldNotification = {
   | { type: "trip.completed"; shipName: string }
   | { type: "encounter.started"; shipName: string }
   | { type: "ship.lost"; shipName: string }
+  | { type: "cargo.secured" }
   | { type: "order.finished"; shipName: string; reason: string }
   | { type: "order.paused"; shipName: string; reason: string }
   | { type: "trip.halted"; shipName: string }
@@ -337,6 +338,16 @@ function NotificationText({ notification }: { notification: Notification }) {
       </>
     );
   }
+  if (notification.type === "cargo.secured") {
+    return (
+      <>
+        <strong>{t("Verlorene Fracht wurde gesichert")}</strong>
+        <p>
+          {t("Du kannst sie für begrenzte Zeit zurückkaufen.")} {notification.systemName}
+        </p>
+      </>
+    );
+  }
   if (notification.type === "encounter.started") {
     return (
       <>
@@ -421,6 +432,7 @@ function NotificationText({ notification }: { notification: Notification }) {
       factory: t("Fabrik"),
       lab: t("Labor"),
       defense: t("Geschützturm"),
+      trade: t("Handelsmodul"),
     };
     return (
       <>
