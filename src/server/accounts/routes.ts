@@ -61,6 +61,7 @@ import type {
 function publicSystemContents(system: StarSystem, charted: boolean) {
   return {
     charted,
+    inhabited: system.npcPresence,
     planets: charted
       ? system.planets.map(({ id, type, orbitalIndex }) => ({ id, type, orbitalIndex }))
       : [],
@@ -867,6 +868,14 @@ export function registerAccountRoutes(
       "/api/navigation",
       async ({ response, principal }) => {
         send(response, 200, await travel.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/navigation/nearby",
+      async ({ response, principal }) => {
+        send(response, 200, await travel.nearby(principal!.subject));
       },
       [authenticated],
     );

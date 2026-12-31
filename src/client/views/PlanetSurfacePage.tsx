@@ -94,6 +94,20 @@ export function PlanetSurfacePage() {
           </header>
           <div className="surface-map-wrap">
             <PixiPlanetSurface surface={surface} onReady={setPixiReady} />
+            {surface.landingZones.map((zone, index) => (
+              <button
+                type="button"
+                key={zone.id}
+                className={selectedZoneId === zone.id ? "surface-marker active" : "surface-marker"}
+                style={{
+                  left: `${((zone.x + 0.5) / surface.width) * 100}%`,
+                  top: `${((zone.y + 0.5) / surface.height) * 100}%`,
+                }}
+                aria-pressed={selectedZoneId === zone.id}
+                aria-label={`${t("Landestelle")} ${index + 1}`}
+                onClick={() => setSelectedZoneId(zone.id)}
+              />
+            ))}
             {!pixiReady ? (
               <div className="surface-render-fallback">
                 {t(

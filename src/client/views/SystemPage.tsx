@@ -4,6 +4,9 @@ import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { SystemOrbitMap } from "../components/SystemOrbitMap.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { useAuth } from "../auth/AuthProvider.js";
+import { NearbyShips, type Nearby } from "./NearbyShips.js";
+import type { PlaceKind } from "./MapSymbols.js";
 import { DiscoveryNote, useDiscovery } from "./DiscoveryNote.js";
 import { ExplorationPanel } from "./ExplorationPanel.js";
 
@@ -15,12 +18,13 @@ type SystemDetails = {
   localZ: number;
   star: { type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron"; luminosity: number };
   charted: boolean;
+  inhabited: boolean;
   planets: Array<{
     id: string;
     type: "rocky" | "gas-giant" | "ice" | "ocean";
     orbitalIndex: number;
   }>;
-  locations: Array<{ id: string; type: string }>;
+  locations: Array<{ id: string; type: Exclude<PlaceKind, "station"> }>;
 };
 
 type SystemTab = "overview" | "planets" | "locations";
@@ -45,6 +49,11 @@ export function SystemPage() {
   const system = data?.system ?? null;
   const error = resourceError?.message ?? (requestPath ? "" : t("Systemparameter fehlen."));
   const discovery = useDiscovery(system?.id ?? null);
+  const { account } = useAuth();
+  const nearby = useApiResource<Nearby>(account ? "/api/navigation/nearby" : null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const planet = system?.planets.find((entry) => entry.id === selectedId);
+  const place = system?.locations.find((entry) => entry.id === selectedId);
   const [tab, setTab] = useState<SystemTab>("overview");
 
   return (
@@ -144,9 +153,60 @@ export function SystemPage() {
                 <SystemOrbitMap
                   starType={system.star.type}
                   planets={system.planets}
+                  places={[
+                    ...(system.inhabited
+                      ? [{ id: "station", kind: "station" as const, label: t("Handelsstation") }]
+                      : []),
+                    ...system.locations.map((entry) => ({
+                      id: entry.id,
+                      kind: entry.type,
+                      label: t(entry.type),
+                    })),
+                  ]}
+                  controls={{
+                    turn: t("Ansicht drehen"),
+                    zoomIn: t("Hineinzoomen"),
+                    zoomOut: t("Herauszoomen"),
+                    reset: t("Zentrieren"),
+                  }}
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
                   label={t("Schematische Systemansicht mit Zentralstern und Planetenorbits")}
                   starLabel={t("Zentralstern")}
                   orbitLabel={t("Orbit")}
+                />
+                <div className="system-selection" aria-live="polite">
+                  {planet ? (
+                    <>
+                      <strong>
+                        {t(planet.type)}, {t("Orbit ")}
+                        {planet.orbitalIndex + 1}
+                      </strong>
+                      <Link
+                        className="text-link"
+                        to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}
+                      >
+                        {t("Oberfläche ansehen")}
+                      </Link>
+                    </>
+                  ) : place ? (
+                    <strong>{t(place.type)}</strong>
+                  ) : selectedId === "station" ? (
+                    <>
+                      <strong>{t("Handelsstation")}</strong>
+                      <Link
+                        className="text-link"
+                        to={"/market?" + new URLSearchParams({ systemId, x, y, z }).toString()}
+                      >
+                        {t("Markt ansehen")}
+                      </Link>
+                    </>
+                  ) : (
+                    <span>{t("Wähle auf der Karte einen Planeten oder Ort aus.")}</span>
+                  )}
+                </div>
+                <NearbyShips
+                  nearby={nearby.data?.systems.find((entry) => entry.systemId === system.id)}
                 />
                 <p>
                   {t(

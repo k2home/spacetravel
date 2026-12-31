@@ -94,7 +94,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Seed-basierte prozedurale Generierung.
 - [x] Generatorversionierung: bestehende Galaxien/Systeme bleiben unverändert; neu entdeckte Galaxien/Systeme können mit einer neueren Generatorversion erzeugt werden.
 - [x] Transaktionssicherheit für wirtschaftliche und spielrelevante Operationen.
-- [ ] Interest Management: Clients erhalten nur für sie relevante Weltzustände. **Überarbeiten:** Sektoren, Ereignisse und Livehinweise werden gezielt geladen; andere Schiffe sind noch nicht sichtbar.
+- [x] Interest Management: Clients erhalten nur für sie relevante Weltzustände.
 - [x] Persistente Weltzustände werden serverseitig abgebildet.
 - [x] Seed-basierte Testwelten.
 
@@ -474,15 +474,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
 - [x] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
 - [x] Sternsystem-Detailansichten als eigene Ansichten öffnen, die die Sternkarte vorübergehend vollständig ersetzen.
-- [ ] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen. **Überarbeiten:** Die Liste ist vorhanden; die Auswahl auf der Karte fehlt.
+- [x] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen.
 - [x] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
 - [x] Planeten und Monde auf Systemkarten schematisch mit gut erkennbaren, nicht maßstabsgetreuen Abständen anordnen.
 - [ ] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen. **Überarbeiten:** Planetenbahnen sind umgesetzt; Monde gibt es noch nicht.
 - [x] Himmelskörperpositionen ohne sichtbare Bewegungsanimation nur bei Bedarf aktualisieren.
-- [ ] Frei verschiebbare und drehbare Systemkarten zur räumlichen Orientierung implementieren.
+- [x] Frei verschiebbare und drehbare Systemkarten zur räumlichen Orientierung implementieren.
 - [x] Kartenbeschriftungen abhängig von Zoomlevel und verfügbarem Platz automatisch ein- und ausblenden.
-- [ ] Überlappende und dicht beieinanderliegende Kartenmarker situations- und zoomabhängig übersichtlich anordnen.
-- [ ] Kartenobjektarten durch kombinierte Symbol-, Form- und Farbgestaltung unterscheiden. **Überarbeiten:** Farben und Ringe unterscheiden Sterne, Entdeckungen und Ereignisse; eigene Symbole und Formen fehlen.
+- [x] Überlappende und dicht beieinanderliegende Kartenmarker situations- und zoomabhängig übersichtlich anordnen.
+- [x] Kartenobjektarten durch kombinierte Symbol-, Form- und Farbgestaltung unterscheiden.
 - [x] Ausgewählte Kartenobjekte durch einen deutlich sichtbaren Rahmen oder eine Markierung hervorheben.
 - **Beschlossen:** Die Sternkarte kann auf Desktop-Geräten sowohl mit dem Mausrad als auch über Zoom-Schaltflächen vergrößert und verkleinert werden; auf Touch-Geräten stehen sowohl Zwei-Finger-Zoomgesten als auch Zoom-Schaltflächen zur Verfügung.
 - **Beschlossen:** Auf Desktop-Geräten wird die Sternkarte durch Ziehen mit gedrückter linker Maustaste auf einer freien Kartenfläche verschoben; auf Touch-Geräten erfolgt das Verschieben durch Ziehen mit einem Finger auf einer freien Kartenfläche.
@@ -495,7 +495,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
 - [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern. **Überarbeiten:** Reisen und Frachtverschiebungen sind serverseitig geprüft; Entdeckungen verlangen noch keine Anwesenheit.
 - [x] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
-- [ ] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
+- [x] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
 
 **Vorher verstehen:** Abschnitte 5, 7, 9, 14 und 20.
 
@@ -1327,8 +1327,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Lastannahmen und Zielmetriken für mindestens 20 gleichzeitige Spieler dokumentieren.
 - [x] Architektur so gestalten, dass höhere Spielerzahlen möglich bleiben.
-- [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren.
-- [ ] Nur relevante Zustandsänderungen an verbundene Clients übertragen. **Überarbeiten:** Livehinweise gehen nur an betroffene Spieler; sichtbare Schiffe anderer Spieler gibt es noch nicht.
+- [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren. **Überarbeiten:** Systeme, Ereignisse und Schiffe werden nur geladen, soweit sie den Spieler betreffen; sichtbare NPC-Schiffe gibt es noch nicht.
+- [x] Nur relevante Zustandsänderungen an verbundene Clients übertragen.
 - [x] Datenbankzugriffe und häufige Abfragen messen und optimieren.
 - [x] Hintergrundjobs begrenzen und überwachen.
 - [x] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
@@ -1472,9 +1472,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 31 | Kontolöschung und Sicherheitsprüfung | 12 | Umgesetzt (PR 62) |
 | 32 | Adminbereich | 12 | Umgesetzt (PR 63) |
 | 33 | Audio, Browsertests, Lasttests und Release | 13 | Umgesetzt (PR 64) |
-| 34 | Sicherere Routen, Bordcomputer und Notruf | 6 | Umgesetzt |
-| 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Als Nächstes |
-| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Geplant |
+| 34 | Sicherere Routen, Bordcomputer und Notruf | 6 | Umgesetzt (PR 65) |
+| 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Umgesetzt |
+| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Als Nächstes |
 | 37 | Flottenvorräte, autonome Aufträge, Betriebskosten und Schiffsverlust | 7 | Geplant |
 | 38 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Geplant |
 | 39 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
@@ -1541,6 +1541,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Karten mit Symbolen, Drehung und anderen Schiffen:** Sterne, Stationen, Orte und Ereignisse haben eigene Formen. Dichte Marker rücken auseinander, und die Sternkarte lässt sich mit Mausrad oder zwei Fingern vergrößern. Die Systemkarte ist drehbar und verschiebbar; Planeten, Orte und Landestellen sind direkt auf den Karten auswählbar. Schiffe anderer Spieler und Crews sind in Systemen sichtbar, in denen ein eigenes Schiff liegt. Diese Sichtweite ist vorläufig.
 - **2026-12-31 – Sicherere Routen, Bordcomputer und Notruf:** Schiffe haben einen neuen Steckplatz für Bordcomputer. Ohne ihn nennt die Reisevorschau das Risiko nur grob. Ein Navigationscomputer berechnet es genau und schlägt sicherere Routen über geschützte Systeme vor, ein Expeditionsrechner zeigt dazu Risiko und Ereignisse je Abschnitt. Volle Frachträume machen Schiffe langsamer. In Systemen ohne Versorgung füllt ein kostenpflichtiger Notruf den Tank. Preise und Wirkungen sind vorläufig.
 - **2026-12-31 – Klang, Browsertests und Release:** Das Spiel hat Musik, ortsabhängige Umgebungsgeräusche und Effekte mit getrennten Reglern, alles im Browser erzeugt. Automatische Tests spielen zentrale Abläufe in einem echten Browser, ein Lasttest simuliert viele Spieler gleichzeitig. Dabei fielen zwei Fehler auf und sind behoben: Die Ersteinrichtung des Servers war im Browser blockiert, und Spieler hinter derselben Adresse teilten sich ein zu enges Anfragelimit. Neu sind ein geprüftes Skript zur Wiederherstellung von Backups, Migrationstests mit vorhandenen Daten sowie Unterlagen zu Leistung, Überwachung, Release und Wartung. Der Klangstil ist vorläufig.
 - **2026-12-31 – Adminbereich:** Moderatoren und Administratoren haben einen eigenen Bereich mit Spielersuche, Meldungen und Protokoll. Administratoren verwalten dort außerdem Einladungen und Rollen, überwachen die Wirtschaft, korrigieren Guthaben, lösen Ereignisse aus, ändern Stationen und Beziehungen der Fraktionen und sehen Serverstatus, Hintergrundaufgaben und Fehler. Jede Änderung braucht eine Begründung und steht im Protokoll. Moderatoren können keine Moderatoren oder Administratoren mehr sperren. Einladungen und Serverupdate sind von der Kontoseite dorthin umgezogen. Spieler können andere Spieler melden. Umfang der Meldungen und Limits sind vorläufig.

@@ -87,6 +87,10 @@ Die Sternenkarte ist die erste angebundene Spielansicht. Sie lädt Sektorvorscha
 über die öffentliche Welt-API, rendert generierte Sternensysteme als interaktive 2D-Karte und
 zeigt Stern-, Planeten- und Ortsdaten in der Systemdetailansicht. Eine Entdeckung wird nur über
 die authentifizierte Serverroute ausgelöst; die Karte kann den Zustand nicht selbst festlegen.
+Kartenobjekte unterscheiden sich durch Form und Farbe (`MapSymbols.tsx`). Dicht beieinanderliegende
+Marker rücken auseinander, bis der Zoom sie trennt (`mapLayout.ts`). Die Karte lässt sich mit
+Mausrad, zwei Fingern oder Schaltflächen vergrößern. Die Systemkarte ist verschiebbar und drehbar;
+Planeten und Orte sind dort direkt auswählbar, Landestellen auf der Oberflächenkarte.
 
 Die Schiffsverwaltung ist an die serverseitige, versionierte Spielerzustandspersistenz
 angebunden. Sie zeigt eigene Schiffe und manuell zusammengestellte Flotten mit Status- und

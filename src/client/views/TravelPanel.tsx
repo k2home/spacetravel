@@ -796,10 +796,13 @@ export function ShipLocations({
 export function TravelMapLayer({
   travel,
   viewed,
+  placed,
   selected,
   onSelect,
 }: {
   travel: TravelState;
+  /** Drawn places of the systems, which can differ from the exact ones. */
+  placed: ReadonlyMap<string, { x: number; y: number }>;
   viewed: { x: number; y: number; z: number };
   selected: TravelUnit | null;
   onSelect: (unit: TravelUnit) => void;
@@ -815,7 +818,7 @@ export function TravelMapLayer({
           ? [trip.origin, trip.destination, ...(trip.stops ?? [])]
           : [ship.location];
         if (route.every((stop) => stop.sector.z !== viewed.z)) return null;
-        const points = route.map((stop) => mapPoint(stop, viewed));
+        const points = route.map((stop) => placed.get(stop.systemId) ?? mapPoint(stop, viewed));
         const [start, end = start] = points;
         const progress = trip ? tripProgress(trip, now) : 0;
         const x = start!.x + (end!.x - start!.x) * progress;
