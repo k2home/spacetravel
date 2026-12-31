@@ -88,8 +88,10 @@ Gebühr, laufende Aufträge der Fabriken den Wert ihres Materials. Die Bewertung
 - Zeitpunkte liegen in der Datenbank. Ein Hintergrundjob und jeder Aufruf der Übersicht rechnen ab, auch nach
   einem Neustart und ohne doppelte Buchung.
 
+Geschütztürme und Wachen beschreibt [Angriffe auf Basen und Verteidigung](base-defense.md).
+
 ## Offen
 
 - Monde, da die Galaxie noch keine erzeugt.
-- Handel und Verteidigung in Basen, Abriss ganzer Basen und Übertragung.
+- Handel in Basen, Abriss ganzer Basen und Übertragung.
 - Laufende Betriebskosten erscheinen auf der Seite der Basen, aber nicht einzeln im Kassenbuch der Crew.

@@ -56,4 +56,5 @@ Diese Werte sind noch zu bestätigen:
 ## Noch nicht enthalten
 
 - Anzeige laufender Einsätze auf der Sternkarte.
-- Verteidigungsflotten.
+
+Verteidigungsflotten beschreibt [Angriffe auf Basen und Verteidigung](base-defense.md).

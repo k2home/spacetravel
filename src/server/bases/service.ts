@@ -14,6 +14,8 @@ import type { PersonalShipService } from "../ships/service.js";
 import type { StarSystem } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { generatePlanetSurface, type PlanetType } from "../world/surface.js";
+import { defenseConfig, defenseOf, hireGuards, type Defense } from "./defense.js";
+import { notifyOwner } from "./notices.js";
 import {
   baseConfig,
   baseCosts,
@@ -110,6 +112,14 @@ export interface BaseView {
   }>;
   /** Share of the usual time that the factories need. */
   readonly jobDurationFactor: number;
+  readonly defense: Defense;
+  /** Raids that the sensors have detected, and the latest result. */
+  readonly raid: {
+    readonly status: "announced" | "won" | "lost";
+    readonly strength: number;
+    readonly strikesAt: string;
+    readonly stolen: ReadonlyArray<{ readonly itemName: string; readonly quantity: number }>;
+  } | null;
   readonly production: {
     readonly itemName: string;
     readonly unitsPerHour: number;
@@ -119,7 +129,12 @@ export interface BaseView {
 export interface OwnPlanetView {
   readonly owner: { readonly type: "player" | "crew"; readonly name: string | null };
   /** What this player may do here. */
-  readonly rights: { readonly build: boolean; readonly operate: boolean; readonly goods: boolean };
+  readonly rights: {
+    readonly build: boolean;
+    readonly operate: boolean;
+    readonly goods: boolean;
+    readonly defense: boolean;
+  };
   /** The account that pays for constructions. */
   readonly balanceMinorUnits: string;
   readonly planetId: string;
@@ -183,6 +198,7 @@ export class BaseService {
           build: may("bases_build"),
           operate: may("bases_operate"),
           goods: may("storage_goods"),
+          defense: may("defense"),
         },
         balanceMinorUnits: shared?.treasuryMinorUnits ?? market.balanceMinorUnits,
       });
@@ -257,6 +273,13 @@ export class BaseService {
         extractor: build(moduleCosts.extractor),
         factory: build(moduleCosts.factory),
         lab: build(moduleCosts.lab),
+        defense: build(moduleCosts.defense),
+      },
+      guards: {
+        max: defenseConfig.maxGuards,
+        days: defenseConfig.guardDays,
+        /** For one guard and the whole contract. */
+        costMinorUnits: minorUnits(defenseConfig.guardCredits),
       },
       maxRuns: craftingConfig.maxRuns,
       /** Costs apply to one run. */
@@ -549,6 +572,38 @@ export class BaseService {
     });
   }
 
+  /** Paid in advance. A new contract replaces the old one. */
+  async guard(
+    playerId: string,
+    input: {
+      /** Chosen by the client and kept for a repetition. */
+      readonly id: string;
+      readonly baseId: string;
+      readonly guards: number;
+    },
+  ): Promise<void> {
+    const { id, baseId, guards } = input;
+    if (!Number.isInteger(guards) || guards < 1 || guards > defenseConfig.maxGuards) {
+      throw new AppError("Invalid number of guards", 400, "VALIDATION_FAILED");
+    }
+    // Opens the wallet on first use.
+    await this.trade.overview(playerId);
+    await this.settle(playerId);
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "defense", async (tx, party) => {
+      const { base } = await this.ownBase(tx, party, baseId);
+      const key = `base-guards:${id}`;
+      const [known] = await tx`SELECT 1 FROM money_operations WHERE idempotency_key = ${key}`;
+      if (known) return;
+      const [core] = await tx`SELECT 1 FROM base_modules
+        WHERE base_id = ${baseId}::uuid AND kind = 'core' AND completed`;
+      if (!core) throw new AppError("The base is not finished yet", 409, "BASE_BUSY");
+      await hireGuards(tx, baseId, guards, this.now());
+      await this.charge(tx, party, minorUnits(guards * defenseConfig.guardCredits), key);
+      await this.log(tx, party, "defense.guards", base.name);
+    });
+  }
+
   async rename(playerId: string, baseId: string, nameInput: string): Promise<void> {
     const name = baseName(nameInput);
     const type = await this.ownerType({ baseId });
@@ -631,7 +686,7 @@ export class BaseService {
           await this.crews.pay(tx, claim.owner_id, claim.pilot_id, "-" + claim.fee, key, "base");
         }
       }
-      await this.notify(
+      await notifyOwner(
         tx,
         claim,
         stayed ? "claim.completed" : "claim.failed",
@@ -655,7 +710,7 @@ export class BaseService {
         WHERE base_id = ${id}::uuid AND completed`;
       if (finished.length) await this.resize(tx, id, modules);
       for (const module of finished) {
-        await this.notify(
+        await notifyOwner(
           tx,
           claim!,
           "construction.finished",
@@ -698,7 +753,7 @@ export class BaseService {
     if (delivered < job.quantity) return;
     const [item] = await tx<Array<{ display_name: string }>>`SELECT display_name
       FROM item_definitions WHERE item_id = ${job.item_id} ORDER BY version DESC LIMIT 1`;
-    await this.notify(tx, claim, "production.finished", job.id, new Date(job.finishes_at), {
+    await notifyOwner(tx, claim, "production.finished", job.id, new Date(job.finishes_at), {
       baseName: base.name,
       itemName: item!.display_name,
       quantity: job.quantity,
@@ -870,6 +925,15 @@ export class BaseService {
         }),
       );
       const extractors = own.filter((module) => module.kind === "extractor" && module.completed);
+      const [raid] = await this.sql<
+        Array<{
+          status: "announced" | "won" | "lost";
+          strength: number;
+          strikes_at: Date | string;
+          outcome: { stolen: Array<{ itemId: string; quantity: number }> } | null;
+        }>
+      >`SELECT status, strength, strikes_at, outcome FROM base_raids
+        WHERE base_id = ${row.id}::uuid ORDER BY strikes_at DESC LIMIT 1`;
       const { resource, unitsPerHour } = baseConfig.planets[claim.planet_type];
       bases.push({
         id: row.id,
@@ -896,6 +960,27 @@ export class BaseService {
             finishesAt: iso(job.finishes_at),
           })),
         jobDurationFactor: jobDurationFactor(levels.automation, engineers.get(row.id)),
+        defense: await defenseOf(
+          this.sql,
+          {
+            baseId: row.id,
+            systemId: claim.system_id,
+            ownerType: claim.owner_type,
+            ownerId: claim.owner_id,
+          },
+          this.now(),
+        ),
+        raid: raid
+          ? {
+              status: raid.status,
+              strength: raid.strength,
+              strikesAt: iso(raid.strikes_at),
+              stolen: (raid.outcome?.stolen ?? []).map(({ itemId, quantity }) => ({
+                itemName: names.get(itemId) ?? itemId,
+                quantity,
+              })),
+            }
+          : null,
         production: extractors.length
           ? {
               itemName: names.get(resource) ?? resource,
@@ -1043,37 +1128,6 @@ export class BaseService {
       SELECT DISTINCT ON (item_id) item_id, display_name FROM item_definitions
       ORDER BY item_id, version DESC`;
     return new Map(rows.map((row) => [row.item_id, row.display_name]));
-  }
-
-  private async notify(
-    tx: TransactionSql,
-    claim: ClaimRow,
-    type: "claim.completed" | "claim.failed" | "construction.finished" | "production.finished",
-    key: string,
-    at: Date,
-    details: Record<string, string | number> = {},
-  ): Promise<void> {
-    const receivers =
-      claim.owner_type === "player"
-        ? [claim.owner_id]
-        : (
-            await tx<Array<{ player_id: string }>>`SELECT player_id::text FROM crew_members
-              WHERE crew_id = ${claim.owner_id}::uuid ORDER BY player_id`
-          ).map((member) => member.player_id);
-    const payload = {
-      systemId: claim.system_id,
-      systemName: claim.location.name,
-      sector: claim.location.sector,
-      orbit: claim.orbital_index + 1,
-      ...details,
-    };
-    for (const receiver of receivers) {
-      await tx`INSERT INTO world_events
-        (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
-        VALUES ('player', ${receiver}, ${type}, ${JSON.stringify(payload)}::text::jsonb,
-          ${`${type}:${key}:${receiver}`}, ${at.toISOString()})
-        ON CONFLICT (idempotency_key) DO NOTHING`;
-    }
   }
 }
 
