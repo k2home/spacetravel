@@ -1,6 +1,6 @@
 import { serviceFactor } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
-import type { SystemLocation } from "../navigation/travel.js";
+import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { craftingConfig } from "../crafting/recipes.js";
@@ -52,7 +52,7 @@ export function resaleValue(
   return Math.max(1, value - repairCost(ship));
 }
 
-const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon"];
+const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon", "computer"];
 const itemOf = (moduleId: string) => "module." + moduleId;
 const minorUnits = (credits: number) =>
   (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
@@ -81,6 +81,7 @@ export class ShipyardService {
     private readonly trade: TradeService,
     private readonly money: MoneyService,
     private readonly factions: FactionService,
+    private readonly travel: TravelService,
   ) {}
 
   async overview(playerId: string): Promise<ShipyardOverview> {
@@ -218,6 +219,14 @@ export class ShipyardService {
     if (!position) return 1;
     const { id } = await this.factions.controller(position.location, sql);
     return serviceFactor((await this.factions.reputations(playerId, sql)).get(id) ?? 0);
+  }
+
+  /** Fuel for a ship that waits in a system without a supply station. */
+  async callForFuel(playerId: string, shipId: string, idempotencyKey: string): Promise<void> {
+    await this.trade.openWallet(playerId);
+    await this.travel.emergencyRefuel(playerId, shipId, (tx, credits) =>
+      this.pay(tx, playerId, credits, `${idempotencyKey}:emergency:${shipId}`),
+    );
   }
 
   /** Restores the hull and all damaged systems at a station with a repair service. */

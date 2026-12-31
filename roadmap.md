@@ -407,12 +407,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
 - [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
-- [ ] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen. **Überarbeiten:** Drei Geschwindigkeitsstufen und ein Vorschlag mit Tankstopps sind vergleichbar; risikoärmere Routen fehlen.
+- [x] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen.
 - [x] Manuelle Routen mit beliebig vielen Zwischenzielen unterstützen.
 - [x] Automatische Routensuche über erreichbare Zwischenstationen für nicht direkt erreichbare Ziele implementieren.
-- [ ] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
-- [ ] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
-- [ ] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
+- [x] Reisevorschau mit allen bekannten Informationen bereitstellen; Informationsumfang und Detailtiefe durch Schiffcomputer-Upgrades bestimmen.
+- [x] Genauigkeit und Detailgrad der Routenberechnung anhand von Navigationssystem-Upgrades bestimmen.
+- [x] Routen bei relevanten Bedingungsänderungen automatisch neu berechnen.
 - [x] Kurs- und Zwischenzieländerungen während laufender Reisen unterstützen.
 - [x] Schiffe bei Hindernissen oder Gefahren anhalten und eine Spielerentscheidung abwarten lassen.
 - [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
@@ -421,9 +421,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln. **Überarbeiten:** Umkehren und Kurswechsel hängen vom Treibstoff ab; Einschränkungen durch Schiff und Gefahren fehlen.
 - [x] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
 - [x] Freie Wahl eines neuen Rückkehrziels unterstützen.
-- [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen. **Überarbeiten:** Die Vorschau schlägt Routen mit Tankstopps vor; kostenpflichtige Notrufhilfe fehlt.
+- [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen. **Überarbeiten:** Tankstopps und ein kostenpflichtiger Notruf in unbewohnten Systemen sind umgesetzt; ein Schiff im freien Raum kann noch keinen Notruf absetzen.
 - [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen. **Überarbeiten:** Treibstoff ist umgesetzt; andere Vorräte gibt es noch nicht.
-- [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antriebsmodul, Heckschaden und Stufenwahl wirken; Schiffsmasse und Reisesituation fehlen.
+- [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antrieb, Schäden, Beladung und Stufenwahl wirken; Besonderheiten des Raumgebiets fehlen.
 - [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen. **Überarbeiten:** Der Mehrverbrauch und ein sparsamer Antrieb wirken; weitere Ausrüstung hat noch keinen Einfluss.
 - [x] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
 - [x] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
@@ -1471,7 +1471,13 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 30 | Forschung, Personal und Projekte für Crews | 11 | Umgesetzt (PR 61) |
 | 31 | Kontolöschung und Sicherheitsprüfung | 12 | Umgesetzt (PR 62) |
 | 32 | Adminbereich | 12 | Umgesetzt (PR 63) |
-| 33 | Audio, Browsertests, Lasttests und Release | 13 | Umgesetzt |
+| 33 | Audio, Browsertests, Lasttests und Release | 13 | Umgesetzt (PR 64) |
+| 34 | Sicherere Routen, Bordcomputer und Notruf | 6 | Umgesetzt |
+| 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Als Nächstes |
+| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Geplant |
+| 37 | Flottenvorräte, autonome Aufträge, Betriebskosten und Schiffsverlust | 7 | Geplant |
+| 38 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Geplant |
+| 39 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1535,6 +1541,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Sicherere Routen, Bordcomputer und Notruf:** Schiffe haben einen neuen Steckplatz für Bordcomputer. Ohne ihn nennt die Reisevorschau das Risiko nur grob. Ein Navigationscomputer berechnet es genau und schlägt sicherere Routen über geschützte Systeme vor, ein Expeditionsrechner zeigt dazu Risiko und Ereignisse je Abschnitt. Volle Frachträume machen Schiffe langsamer. In Systemen ohne Versorgung füllt ein kostenpflichtiger Notruf den Tank. Preise und Wirkungen sind vorläufig.
 - **2026-12-31 – Klang, Browsertests und Release:** Das Spiel hat Musik, ortsabhängige Umgebungsgeräusche und Effekte mit getrennten Reglern, alles im Browser erzeugt. Automatische Tests spielen zentrale Abläufe in einem echten Browser, ein Lasttest simuliert viele Spieler gleichzeitig. Dabei fielen zwei Fehler auf und sind behoben: Die Ersteinrichtung des Servers war im Browser blockiert, und Spieler hinter derselben Adresse teilten sich ein zu enges Anfragelimit. Neu sind ein geprüftes Skript zur Wiederherstellung von Backups, Migrationstests mit vorhandenen Daten sowie Unterlagen zu Leistung, Überwachung, Release und Wartung. Der Klangstil ist vorläufig.
 - **2026-12-31 – Adminbereich:** Moderatoren und Administratoren haben einen eigenen Bereich mit Spielersuche, Meldungen und Protokoll. Administratoren verwalten dort außerdem Einladungen und Rollen, überwachen die Wirtschaft, korrigieren Guthaben, lösen Ereignisse aus, ändern Stationen und Beziehungen der Fraktionen und sehen Serverstatus, Hintergrundaufgaben und Fehler. Jede Änderung braucht eine Begründung und steht im Protokoll. Moderatoren können keine Moderatoren oder Administratoren mehr sperren. Einladungen und Serverupdate sind von der Kontoseite dorthin umgezogen. Spieler können andere Spieler melden. Umfang der Meldungen und Limits sind vorläufig.
 - **2026-12-31 – Kontolöschung und Sicherheitsprüfung:** Spieler beantragen die Löschung mit Name, Passwort und Zwei-Faktor-Code. Nach 14 Tagen verschwinden Konto, Besitz, Nachrichten und Name endgültig; bis dahin lässt sich der Antrag zurücknehmen. Geldbuch und Audit-Protokoll behalten nur die zufällige Kennung. Nach einem eingespielten Backup wird die Löschung wiederholt. Das letzte Administratorkonto bleibt geschützt. Dazu kommen ein Bedrohungsmodell, eine strenge Content-Security-Policy, Logs ohne persönliche Inhalte, ein Schlüsselwechsel für die Zwei-Faktor-Anmeldung und automatische Fristen für Zugangsdaten und Benachrichtigungen. Benachrichtigungen gelten als gelesen, sobald die Liste angezeigt wird, der Knopf dafür entfällt. Der Adminbereich ist jetzt ein eigenes Paket. Fristen und die Nachfolge ohne Stellvertretung sind vorläufig.

@@ -2184,6 +2184,23 @@ export function registerAccountRoutes(
     );
     router.add(
       "POST",
+      "/api/navigation/emergency",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+          })),
+        );
+        await shipyard.callForFuel(playerId, input.shipId, input.idempotencyKey);
+        send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
       "/api/shipyard/ships/repair",
       async (context) => {
         const playerId = context.principal!.subject;

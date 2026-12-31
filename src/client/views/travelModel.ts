@@ -61,6 +61,8 @@ export type TravelingShip = {
   fuel: number;
   maxFuel: number;
   location: SystemLocation;
+  /** Price of an emergency delivery of fuel, null where it is not needed. */
+  emergencyCredits?: number | null;
   trip: Trip | null;
 };
 export type TravelState = {

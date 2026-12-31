@@ -12,6 +12,15 @@ export const travelConfig = {
   maxSpeedFactor: 1.5,
   speedFactors: [1, 1.25, 1.5],
   damagedEngine: 0.5,
+  /** A full hold makes a ship this much slower. */
+  loadPenalty: 0.2,
+  /** Without a navigation computer risks are only known in these steps. */
+  coarseRiskStep: 0.1,
+  /** A safer route must lower the risk to this share and may be this much longer. */
+  saferRiskShare: 0.8,
+  saferDetour: 1.6,
+  /** Credits for fuel delivered to a system without a supply station. */
+  emergencyCall: { base: 100, perFuel: 3 },
   homeSector: { x: 0, y: 0, z: 0 },
   /** Uninhabited systems only provide this share of the tank, so no ship can be stranded. */
   emergencyFuelShare: 0.25,

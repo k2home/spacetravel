@@ -232,7 +232,10 @@ integration("crafting", () => {
     await crafting.settle();
     expect(await job(player.playerId)).toMatchObject({ status: "finished", delivered: 20 });
     expect(await count(player.playerId, plate.itemId)).toBe(20);
-    await travel.start(depart);
+    // The plates make the ship heavier, so the route has to be calculated again.
+    await expect(travel.start(depart)).rejects.toMatchObject({ code: "ROUTE_STALE" });
+    const loaded = await travel.preview(player.playerId, player.shipId, { x, y, z }, target.id);
+    await travel.start({ ...depart, graphRevision: loaded.graphRevision });
   });
 
   it("crafts aboard with a workshop, slower but independent of stations", async () => {

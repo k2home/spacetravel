@@ -27,6 +27,7 @@ import {
   type Traveller,
 } from "./journey.js";
 import {
+  eventChance,
   type TripEventChoice,
   type TripEventDetail,
   type TripEventKind,
@@ -120,6 +121,8 @@ export interface TravelingShipView {
   readonly maxFuel: number;
   /** Last confirmed system. While a trip is running this is its origin. */
   readonly location: SystemLocation;
+  /** Price of an emergency delivery of fuel, null where it is not needed. */
+  readonly emergencyCredits: number | null;
   readonly trip: TripView | null;
 }
 
@@ -134,6 +137,10 @@ export interface TravelOption {
     readonly name: string;
     readonly distance: number;
     readonly durationSeconds: number;
+    /** Only an expedition computer knows these. */
+    readonly danger?: Danger;
+    readonly attackChance?: number;
+    readonly eventChance?: number;
   }>;
 }
 
@@ -204,15 +211,19 @@ function interrupted(row: TripRow, at: number) {
   };
 }
 
-export function shipProfile(ship: ManagedShip): NavigationShipProfile {
+/** `load` is the used share of the hold by weight. */
+export function shipProfile(ship: ManagedShip, load = 0): NavigationShipProfile {
   const stats = shipModules.find((module) => module.id === ship.modules.drive)?.stats ?? {};
+  const computer = shipModules.find((module) => module.id === ship.modules.computer)?.stats ?? {};
   return {
-    baseSpeed: travelConfig.baseSpeed * (1 + (stats.speed ?? 0) / 100),
+    baseSpeed:
+      (travelConfig.baseSpeed * (1 + (stats.speed ?? 0) / 100)) /
+      (1 + travelConfig.loadPenalty * Math.min(1, load)),
     fuelPerDistance: travelConfig.fuelPerLightUnit,
     fuelEfficiency: 1 + (stats.fuelEfficiency ?? 0) / 100,
     maxSpeedFactor: travelConfig.maxSpeedFactor,
     engineDamage: ship.damageZones.includes("aft") ? travelConfig.damagedEngine : 0,
-    navigationLevel: 0,
+    navigationLevel: computer.navigation ?? 0,
   };
 }
 
@@ -315,12 +326,26 @@ function selectShips(
   return { ships: members, fleet };
 }
 
-const toTraveller = (ship: ManagedShip, unused = 0): Traveller => ({
+const toTraveller = (ship: ManagedShip, load = 0, unused = 0): Traveller => ({
   id: ship.id,
   fuel: roundFuel(ship.fuel + unused),
   maxFuel: ship.maxFuel,
-  profile: shipProfile(ship),
+  profile: shipProfile(ship, load),
 });
+
+/** Way over a well protected system that lowers the risk. */
+export interface SaferRoute {
+  readonly stops: readonly SystemLocation[];
+  readonly attackChance: number;
+  readonly durationSeconds: number;
+  readonly fuelRequired: number;
+}
+
+/** Credits for an emergency delivery that fills the tank. */
+export const emergencyPrice = (fuel: number, maxFuel: number) =>
+  Math.ceil(
+    travelConfig.emergencyCall.base + (maxFuel - fuel) * travelConfig.emergencyCall.perFuel,
+  );
 
 interface JourneyRisk {
   readonly danger: Danger;
@@ -382,6 +407,12 @@ export class TravelService {
           fuel: ship.fuel,
           maxFuel: ship.maxFuel,
           location: find("position") as SystemLocation,
+          emergencyCredits:
+            trip ||
+            ship.fuel >= ship.maxFuel ||
+            this.isInhabited(find("position") as SystemLocation)
+              ? null
+              : emergencyPrice(ship.fuel, ship.maxFuel),
           trip: trip ? toTripView(trip, events) : null,
         };
       }),
@@ -458,8 +489,11 @@ export class TravelService {
   ): Promise<{
     graphRevision: string;
     availableFuel: number;
+    /** 0 without a computer: rough risk only. 1: exact risk and safer routes. 2: every section. */
+    navigationLevel: number;
     risk: JourneyRisk;
     options: TravelOption[];
+    safer: SaferRoute | null;
     /** Route with added refuelling stops if the fuel does not suffice otherwise. */
     suggestion: SystemLocation[] | null;
   }> {
@@ -481,7 +515,10 @@ export class TravelService {
     if (departure.origin.systemId === stops[0]!.systemId) {
       throw new AppError("The ship is already in this system", 409, "ALREADY_AT_DESTINATION");
     }
-    const travellers = ships.map((ship) => toTraveller(ship, departure.unused.get(ship.id)));
+    const loads = await this.loads(this.sql, ids);
+    const travellers = ships.map((ship) =>
+      toTraveller(ship, loads.get(ship.id), departure.unused.get(ship.id)),
+    );
     const shareFuel = (fleet?.rules ?? defaultFleetRules).shareFuel && ships.length > 1;
     const inhabited = (location: SystemLocation) => this.isInhabited(location);
     const plans = travelConfig.speedFactors.map((speedFactor) => ({
@@ -499,10 +536,39 @@ export class TravelService {
       : suggestStops(travellers, departure.origin, stops, shareFuel, inhabited, (from, to, reach) =>
           this.inhabitedNear(from, to, reach),
         );
+    const navigationLevel = Math.max(...travellers.map((ship) => ship.profile.navigationLevel));
+    const { sections, ...risk } = await this.routeRisk(playerId, ships, stops, plans[0]!.plan);
+    const coarse = (chance: number) =>
+      navigationLevel > 0
+        ? chance
+        : Number(
+            (Math.ceil(chance / travelConfig.coarseRiskStep) * travelConfig.coarseRiskStep).toFixed(
+              1,
+            ),
+          );
     return {
       graphRevision: this.revision(departure, stops, travellers, refuel, shareFuel),
       availableFuel: roundFuel(travellers.reduce((sum, ship) => sum + ship.fuel, 0)),
-      risk: await this.routeRisk(playerId, ships, stops, plans[0]!.plan),
+      navigationLevel,
+      risk: { ...risk, attackChance: coarse(risk.attackChance) },
+      safer:
+        navigationLevel > 0 && !risk.mission
+          ? await this.saferRoute(
+              playerId,
+              ships,
+              departure.origin,
+              stops,
+              risk.attackChance,
+              (to) =>
+                planJourney(
+                  travellers,
+                  departure.origin,
+                  to,
+                  { speedFactor: 1, refuel, shareFuel },
+                  inhabited,
+                ),
+            )
+          : null,
       options: plans.map(({ speedFactor, plan }) => ({
         speedFactor,
         distance: Number(plan.legs.reduce((sum, leg) => sum + leg.distance, 0).toFixed(3)),
@@ -514,6 +580,15 @@ export class TravelService {
           name: stops[index]!.name,
           distance: leg.distance,
           durationSeconds: leg.durationSeconds,
+          ...(navigationLevel > 1
+            ? {
+                danger: sections[index]!.danger,
+                attackChance: sections[index]!.attackChance,
+                eventChance: Number(
+                  eventChance(leg.distance, leg.durationSeconds / 3_600).toFixed(4),
+                ),
+              }
+            : {}),
         })),
       })),
       suggestion: suggestion && suggestion.length > stops.length ? suggestion : null,
@@ -578,7 +653,10 @@ export class TravelService {
       const positions = await tx<Array<{ location: SystemLocation }>>`SELECT location
         FROM ship_positions WHERE ship_id = ANY(${ids}::text[]) ORDER BY ship_id FOR UPDATE`;
       const departure = this.departure(ids, active, positions, now.getTime());
-      const travellers = ships.map((ship) => toTraveller(ship, departure.unused.get(ship.id)));
+      const loads = await this.loads(tx, ids);
+      const travellers = ships.map((ship) =>
+        toTraveller(ship, loads.get(ship.id), departure.unused.get(ship.id)),
+      );
       const shareFuel = (fleet?.rules ?? defaultFleetRules).shareFuel && ships.length > 1;
       if (this.revision(departure, stops, travellers, refuel, shareFuel) !== graphRevision) {
         throw new AppError(
@@ -718,6 +796,30 @@ export class TravelService {
       const target = fuelAfterStop({ fuel, maxFuel }, this.isInhabited(location));
       if (target !== fuel) await this.saveFuel(tx, playerId, state, new Map([[shipId, target]]));
       return { fuel: target, maxFuel };
+    });
+  }
+
+  /**
+   * Fills the tank far from any supply station. `pay` charges the credits and returns false for a
+   * repeated request.
+   */
+  async emergencyRefuel(
+    playerId: string,
+    shipId: string,
+    pay: (tx: TransactionSql, credits: number) => Promise<boolean>,
+  ): Promise<void> {
+    await this.ensurePositions(playerId, (await this.ships.overview(playerId)).ships);
+    await this.settleArrivals(playerId);
+    await this.sql.begin(async (tx) => {
+      const state = await this.lockPlayer(tx, playerId);
+      const { ships } = selectShips(state.ships, [], shipId, undefined);
+      const location = await this.lockIdlePosition(tx, playerId, shipId);
+      if (this.isInhabited(location)) {
+        throw new AppError("Ships refuel for free here", 409, "SUPPLY_AVAILABLE");
+      }
+      const { fuel, maxFuel } = ships[0]!;
+      if (fuel >= maxFuel || !(await pay(tx, emergencyPrice(fuel, maxFuel)))) return;
+      await this.saveFuel(tx, playerId, state, new Map([[shipId, maxFuel]]));
     });
   }
 
@@ -891,8 +993,15 @@ export class TravelService {
       updated_at = ${at} WHERE ship_id = ANY(${trips.map((trip) => trip.ship_id)}::text[])`;
     if (event.stops.length > 0) {
       const inhabited = this.isInhabited(event.destination);
+      const loads = await this.loads(
+        tx,
+        members.map((ship) => ship.id),
+      );
       const travellers = members.map((ship) =>
-        toTraveller(event.refuel ? { ...ship, fuel: fuelAfterStop(ship, inhabited) } : ship),
+        toTraveller(
+          event.refuel ? { ...ship, fuel: fuelAfterStop(ship, inhabited) } : ship,
+          loads.get(ship.id),
+        ),
       );
       const rows = await this.startLeg(tx, {
         playerId,
@@ -1227,7 +1336,12 @@ export class TravelService {
     ships: readonly ManagedShip[],
     stops: readonly SystemLocation[],
     plan: JourneyPlan,
-  ): Promise<JourneyRisk> {
+  ): Promise<
+    JourneyRisk & {
+      readonly sections: ReadonlyArray<{ readonly danger: Danger; readonly attackChance: number }>;
+    }
+  > {
+    const sections: Array<{ danger: Danger; attackChance: number }> = [];
     const order: Danger[] = ["secure", "guarded", "dangerous"];
     let danger: Danger = "secure";
     let safe = 1;
@@ -1237,12 +1351,97 @@ export class TravelService {
     for (const [index, stop] of stops.entries()) {
       const risk = await this.risk(this.sql, playerId, ships, stop, plan.legs[index]!.distance);
       if (order.indexOf(risk.danger) > order.indexOf(danger)) danger = risk.danger;
+      sections.push({
+        danger: risk.danger,
+        attackChance: Number(risk.attackChance.toFixed(4)),
+      });
       safe *= 1 - risk.attackChance;
       patrols ||= risk.patrols;
       unrest ||= risk.unrest;
       mission ||= risk.missionId !== null;
     }
-    return { danger, attackChance: Number((1 - safe).toFixed(4)), patrols, unrest, mission };
+    return {
+      danger,
+      attackChance: Number((1 - safe).toFixed(4)),
+      patrols,
+      unrest,
+      mission,
+      sections,
+    };
+  }
+
+  /** Looks for one protected system before the destination that shortens the dangerous section. */
+  private async saferRoute(
+    playerId: string,
+    ships: readonly ManagedShip[],
+    origin: SystemLocation,
+    stops: readonly SystemLocation[],
+    attackChanceNow: number,
+    plan: (stops: readonly SystemLocation[]) => JourneyPlan,
+  ): Promise<SaferRoute | null> {
+    if (attackChanceNow === 0 || stops.length >= travelConfig.maxStops) return null;
+    const to = stops.at(-1)!;
+    const from = stops.at(-2) ?? origin;
+    const direct = distanceBetween(from, to);
+    const danger = dangerOf(to, this.isInhabited(to));
+    const chance = (between: SystemLocation) =>
+      1 -
+      (1 - attackChance(dangerOf(between, true), distanceBetween(from, between), 1)) *
+        (1 - attackChance(danger, distanceBetween(between, to), 1));
+    const candidates = [from, positionOnRoute("", from, to, 0.5), to]
+      .map((place) => place.sector)
+      .filter(
+        (sector, index, all) =>
+          all.findIndex(
+            (other) => other.x === sector.x && other.y === sector.y && other.z === sector.z,
+          ) === index,
+      )
+      .flatMap((sector) =>
+        this.galaxy
+          .previewSector(sector)
+          .systems.filter(
+            (system) =>
+              system.npcPresence && system.id !== to.systemId && system.id !== from.systemId,
+          )
+          .map((system) => toLocation(sector, system)),
+      )
+      .filter(
+        (between) =>
+          distanceBetween(from, between) + distanceBetween(between, to) <=
+          direct * travelConfig.saferDetour,
+      )
+      .map((between) => ({ between, chance: chance(between) }))
+      .sort((left, right) => left.chance - right.chance);
+    if (!candidates[0]) return null;
+    const route = [...stops.slice(0, -1), candidates[0].between, to];
+    const journey = plan(route);
+    if (!journey.affordable) return null;
+    const risk = await this.routeRisk(playerId, ships, route, journey);
+    if (risk.attackChance > attackChanceNow * travelConfig.saferRiskShare) return null;
+    return {
+      stops: route,
+      attackChance: risk.attackChance,
+      durationSeconds: journey.legs.reduce((sum, leg) => sum + leg.durationSeconds, 0),
+      fuelRequired: roundFuel([...journey.fuel.values()].reduce((sum, value) => sum + value, 0)),
+    };
+  }
+
+  /** Used share of each hold by weight. Heavy ships fly slower. */
+  private async loads(
+    sql: Sql | TransactionSql,
+    shipIds: readonly string[],
+  ): Promise<Map<string, number>> {
+    const rows = await sql<Array<{ ship_id: string; share: number }>>`
+      SELECT hold.owner_id AS ship_id,
+        COALESCE(sum(stack.quantity::float8 * item.unit_weight_grams)
+          / NULLIF(hold.capacity_weight_grams, 0), 0)::float8 AS share
+      FROM inventory_containers hold
+      JOIN inventory_stacks stack ON stack.container_id = hold.id
+      JOIN item_definitions item
+        ON item.item_id = stack.item_id AND item.version = stack.definition_version
+      WHERE hold.owner_type = 'ship' AND hold.owner_id = ANY(${shipIds}::text[])
+      GROUP BY hold.id`;
+    return new Map(rows.map((row) => [row.ship_id, row.share]));
   }
 
   /** Risk of the journey. It follows from the destination and from how much cargo is aboard. */
