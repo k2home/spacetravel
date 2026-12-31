@@ -37,7 +37,6 @@ import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState
 type Sector = {
   id: string;
   coordinates: { x: number; y: number; z: number };
-  generatorVersion: number;
   galacticRegion: string;
   systems: Array<{
     id: string;
@@ -462,11 +461,7 @@ export function GalaxyPage() {
         <div>
           <div className="eyebrow">{t("GALAKTISCHE NAVIGATION")}</div>
           <h1>{t("Sternenkarte")}</h1>
-          <p>
-            {t(
-              "Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen Generatorversion.",
-            )}
-          </p>
+          <p>{t("Wähle ein System, um es anzusehen oder ein Schiff dorthin zu schicken.")}</p>
         </div>
         <div className="galaxy-meta">
           {sector ? (
@@ -476,10 +471,6 @@ export function GalaxyPage() {
               <span>
                 {sector.systems.length}
                 {t(" Systeme")}
-              </span>
-              <span>
-                {t("Generator v")}
-                {sector.generatorVersion}
               </span>
             </>
           ) : null}
@@ -834,7 +825,6 @@ export function GalaxyPage() {
                   </button>
                 </div>
                 <h2>{selected.name}</h2>
-                <p className="system-id">{selected.id}</p>
                 <div className="system-star">
                   <span
                     className="legend-dot"

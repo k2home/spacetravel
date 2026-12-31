@@ -1,107 +1,130 @@
+export type GuideTopicId =
+  | "ships"
+  | "navigation"
+  | "resources"
+  | "trade"
+  | "missions"
+  | "crew"
+  | "bases"
+  | "automation"
+  | "security";
 export type GuideTopic = {
-  id: string;
+  id: GuideTopicId;
   title: string;
   summary: string;
   details: string[];
   route: string;
 };
+/** Explains how the game works. The codex adds the numbers that the server applies right now. */
 export const guideTopics: GuideTopic[] = [
   {
     id: "ships",
     title: "Schiffe, Module und Ausrüstung",
-    summary: "Dein Schiff ist die Grundlage für Erkundung, Transport und Einsätze.",
+    summary: "Mit Schiffen reist, handelst und kämpfst du. Module machen sie besser.",
     details: [
-      "Die Schiffsübersicht soll Zustand, Schäden, Ressourcen und laufende Aktivitäten zusammenführen.",
-      "Module belegen kompatible Slots. Vor dem Einbau oder Austausch werden Kompatibilität und Wertevergleich angezeigt.",
-      "Schiffsstatus und Ausrüstung werden vom Server bestätigt; die Oberfläche ist keine Autorität für Schiffswerte.",
+      "Module und weitere Schiffe kaufst du an einer Handelsstation. Dort lässt du ein Schiff auch reparieren.",
+      "Jeder Platz im Schiff trägt ein Modul: Antrieb, Reaktor, Zusatzplatz, Fracht, Waffe und Computer. Bergbaulaser und Schildverstärker teilen sich den Zusatzplatz.",
+      "Jede Reise kostet je nach Schiffsklasse Betriebskosten und verursacht Verschleiß. Ab 50 % Verschleiß fliegt das Schiff langsamer; eine Reparatur setzt ihn zurück.",
+      "Module gibt es auch in feiner und meisterhafter Qualität. Sie entstehen bei der Herstellung und lassen sich handeln.",
     ],
     route: "/ships",
   },
   {
     id: "navigation",
     title: "Reisen und Sternenkarte",
-    summary: "Erkunde Sektoren, wähle Sternensysteme und plane deine nächsten Ziele.",
+    summary: "Wähle auf der Sternenkarte ein Ziel, ein Schiff und die Geschwindigkeit.",
     details: [
-      "Sektoren und Sternensysteme werden prozedural und reproduzierbar aus Generatorversion und Seed erzeugt.",
-      "Die Sternenkarte zeigt die Systempositionen; die Detailansicht enthält Stern, Planeten und generierte Orte.",
-      "Schicke ein Schiff in ein System und scanne es dort. Ein Tiefenscanner findet auch Anomalien und Rohstoffvorkommen; Funde und Daten bringen Belohnungen.",
+      "Reisen dauern echte Zeit und laufen weiter, wenn du das Spiel schließt. Höhere Geschwindigkeit kostet mehr Treibstoff.",
+      "Die Vorschau nennt vorher Dauer, Treibstoff, Betriebskosten und das Risiko eines Angriffs.",
+      "In bewohnten Systemen tankst du günstig auf. Strandest du ohne Treibstoff, hilft ein Notruf gegen Gebühr.",
+      "Scanne Systeme vor Ort und verkaufe die Daten im Logbuch. Ein Tiefenscanner findet zusätzlich Anomalien und Rohstoffvorkommen.",
     ],
     route: "/galaxy",
   },
   {
     id: "resources",
-    title: "Ressourcenabbau und Crafting",
-    summary: "Rohstoffe bilden die Grundlage für Herstellung, Reparatur und Ausbau.",
+    title: "Abbau, Herstellung und Forschung",
+    summary: "Rohstoffe baust du mit Schiffen ab und machst daraus Bauteile und Module.",
     details: [
-      "Abbau, Verarbeitung und Herstellung sind getrennte Spielabläufe mit eigenen Kosten und Ergebnissen.",
-      "Ressourcenbestände und Herstellungsergebnisse werden ausschließlich serverseitig berechnet.",
-      "Die entsprechenden Spielaktionen sind noch nicht in der Clientoberfläche freigeschaltet.",
+      "Ein Bergbaulaser fördert Eisenerz, Titanerz, Wassereis und Kristalle. Ein Gassammler fördert Deuterium und Helium-3. Beide sind kostenlos.",
+      "Der Abbau läuft, bis du ihn beendest, der Frachtraum voll oder das Vorkommen erschöpft ist. So lange kann das Schiff nicht abfliegen.",
+      "Vorkommen teilen sich alle Spieler. Sie füllen sich mit der Zeit wieder auf.",
+      "Hergestellt wird an Stationen oder in einer Bordwerkstatt. An der Station bleibt das Schiff bis zum Ende liegen.",
+      "Forschung kostet Credits und Material, läuft nebenbei und wirkt dauerhaft.",
     ],
-    route: "/inventory",
+    route: "/research",
   },
   {
     id: "trade",
     title: "Handel und Wirtschaft",
-    summary: "Vergleiche regionale Angebote und bestätige Handelsmengen und Preise bewusst.",
+    summary: "Kaufe Waren dort, wo sie günstig sind, und verkaufe sie dort, wo sie fehlen.",
     details: [
-      "Handelsangebote sollen nach Kategorie, Preis, Menge und Gegenstandsart filterbar sein.",
-      "Ein Handel wird in einer separaten Maske mit Menge und Preis bestätigt.",
-      "Marktpreise, verfügbare Mengen und Transaktionen bleiben serverautoritativ.",
+      "Handeln kannst du an Stationen, an denen eines deiner Schiffe liegt.",
+      "Preise hängen vom Vorrat der Region ab. Große Verkäufe drücken den Preis, Krisen und Mangel treiben ihn hoch.",
+      "Du kannst anderen Spielern Waren anbieten oder Kaufgesuche aufgeben. Das Geld für ein Gesuch wird hinterlegt, damit jede Lieferung sofort bezahlt ist.",
+      "Ein guter Ruf bei der Fraktion des Gebiets bringt bessere Preise und senkt die Gebühr der Station.",
     ],
     route: "/market",
   },
   {
     id: "missions",
-    title: "Missionen und Fraktionen",
-    summary: "Aufträge und Fraktionen strukturieren Ziele und Beziehungen in der Galaxie.",
+    title: "Missionen, Fraktionen und Kampf",
+    summary: "Stationen vergeben Aufträge gegen Credits und Ruf. Manche davon sind gefährlich.",
     details: [
-      "Missionen besitzen Anforderungen, Ziele, Status und Belohnungen.",
-      "Fraktionsbeziehungen können Zugänge, Angebote und Ereignisse beeinflussen.",
-      "Aufträge nimmst du an einer Station an, an der eines deiner Schiffe liegt. Die Belohnung erhältst du am Ziel.",
+      "Sammelaufträge, Transporte und Erkundungen sind friedlich. Bei Jagd und Geleitschutz kommt es sicher zum Kampf.",
+      "Wird ein Schiff angegriffen, wartet es ohne Frist auf deine Entscheidung: kämpfen, fliehen oder die Fracht abgeben.",
+      "Je weiter ein Ziel vom Zentrum eines Fraktionsgebiets entfernt ist, desto gefährlicher wird es. Unbewohnte Systeme sind immer gefährlich.",
+      "Ein Pulslaser und ein Schildverstärker machen im Kampf den größten Unterschied. Eine Rettungsbake senkt das Risiko, das Schiff zu verlieren.",
+      "Wer einer Fraktion hilft, verliert Ruf bei ihrem Rivalen.",
     ],
     route: "/missions",
   },
   {
     id: "crew",
     title: "Crews und soziale Funktionen",
-    summary: "Crewmitglieder und Kommunikation unterstützen gemeinsame Vorhaben.",
+    summary: "In einer Crew teilt ihr Kasse, Lager, Schiffe, Basen und Forschung.",
     details: [
-      "Crewverwaltung soll Rollen, Fähigkeiten, Status und Aktivitäten übersichtlich darstellen.",
-      "Nachrichten und Chat werden als getrennte Kommunikationsbereiche geführt.",
-      "Private Kommunikation und Berechtigungen müssen serverseitig abgesichert werden.",
+      "Eine Crew zu gründen ist kostenlos. Du gehörst höchstens einer Crew an.",
+      "Ränge und Rollen legen fest, wer Geld abheben, Waren entnehmen, bauen oder Schiffe fliegen darf.",
+      "Ihr plant gemeinsam Aufgaben, Termine und Einsätze und stimmt über Vorhaben ab.",
+      "Es gibt einen globalen Chat, einen Crew-Chat und private Nachrichten. Belästigungen kannst du melden und Spieler blockieren.",
     ],
     route: "/crew",
   },
   {
     id: "bases",
-    title: "Basenbau und Besitz",
-    summary: "Eigene Standorte erweitern Lagerung, Produktion und langfristige Präsenz.",
+    title: "Planeten und Basen",
+    summary: "Beanspruche einen Planeten und baue dort Basen, die für dich fördern und herstellen.",
     details: [
-      "Stationen und Basen erhalten eigene Verwaltungsansichten und Kapazitätsanzeigen.",
-      "Besitz, Bauzustand und verfügbare Einrichtungen werden vom Server bestätigt.",
-      "Standort- und Bauaktionen werden erst mit den zugehörigen Spielsystemen aktiviert.",
+      "Für einen Anspruch brauchst du ein Schiff im System, eine Besitzbake aus der Werkstatt und die Gebühr des Planeten.",
+      "Bleib mit dem Schiff im System, bis der Anspruch gültig ist. Danach gehört dir der Planet dauerhaft.",
+      "Eine Basis beginnt mit dem Kernmodul. Förderanlage, Lager, Fabrik, Geschützturm und Handelsmodul baust du nacheinander an.",
+      "Fördern kostet Betrieb. Fehlt Geld oder Platz im Lager, ruht die Anlage, bis beides wieder da ist.",
+      "In unsicheren Gebieten können Piraten angreifen. Geschütztürme, Wachen und der Schutz einer Fraktion helfen.",
     ],
     route: "/stations",
   },
   {
     id: "automation",
     title: "Automatisierung und selbstständige Schiffe",
-    summary: "Automatisierte Abläufe sollen wiederkehrende Aufgaben übernehmen.",
+    summary:
+      "Mit einem Navigationscomputer arbeitet ein Schiff eine Liste von Schritten allein ab.",
     details: [
-      "Automatisierungen benötigen klar definierte Bedingungen, Grenzen und Abbruchmöglichkeiten.",
-      "Selbstständige Schiffe führen nur serverseitig bestätigte Aufträge aus.",
-      "Status und Ergebnisse müssen auch nach einer Wiederverbindung nachvollziehbar sein.",
+      "Schritte sind Anfliegen, Verkaufen, Einkaufen und Abbauen. Die Liste kann sich endlos wiederholen.",
+      "Mindest- und Höchstpreise verhindern schlechte Geschäfte. Passt der Preis nicht, versucht es das Schiff später noch einmal.",
+      "Kommt ein Schiff nicht weiter, hält der Auftrag an und du bekommst eine Meldung mit dem Grund.",
+      "Eigene Befehle gehen immer vor. Danach setzt das Schiff seinen Auftrag fort.",
     ],
     route: "/ships",
   },
   {
     id: "security",
     title: "Konto und Sicherheit",
-    summary: "Schütze deinen Zugang und überprüfe aktive Sitzungen.",
+    summary: "Schütze deinen Zugang und behalte angemeldete Geräte im Blick.",
     details: [
-      "Anmeldung unterstützt einen zusätzlichen Authenticator-Code, wenn Zwei-Faktor-Authentifizierung aktiviert ist.",
-      "Die Kontoseite listet aktive Sitzungen und erlaubt ihren Widerruf.",
-      "Der CSRF-Token bleibt nur im Arbeitsspeicher. Nach einem Neuladen ist für schreibende Kontoaktionen eine erneute Anmeldung erforderlich.",
+      "Mit der Zwei-Faktor-Anmeldung brauchst du neben dem Passwort einen Code aus einer Authenticator-App.",
+      "Auf der Kontoseite siehst du alle angemeldeten Geräte und kannst sie einzeln abmelden.",
+      "Du kannst dein Konto dort auch löschen. Bis zum Ablauf der Wartefrist lässt sich das zurücknehmen.",
     ],
     route: "/account",
   },

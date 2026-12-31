@@ -1,4 +1,4 @@
-import { createHashRouter, type RouteObject } from "react-router-dom";
+import { createHashRouter, Navigate, type RouteObject } from "react-router-dom";
 import { AppShell } from "./shell/AppShell.js";
 import { AccountPage } from "./views/AccountPage.js";
 import { AdminPage } from "./views/admin/AdminPage.js";
@@ -28,7 +28,6 @@ import { SettingsPage } from "./views/SettingsPage.js";
 import { ShipsPage } from "./views/ShipsPage.js";
 import { SocialPage } from "./views/SocialPage.js";
 import { SystemPage } from "./views/SystemPage.js";
-import { TasksPage } from "./views/TasksPage.js";
 import { TutorialPage } from "./views/TutorialPage.js";
 
 export const appRoutes: RouteObject[] = [
@@ -63,7 +62,8 @@ export const appRoutes: RouteObject[] = [
       { path: "settings", element: <SettingsPage /> },
       { path: "tutorial", element: <TutorialPage /> },
       { path: "codex", element: <CodexPage /> },
-      { path: "tasks", element: <TasksPage /> },
+      // The personal checklist became part of the introduction.
+      { path: "tasks", element: <Navigate to="/tutorial" replace /> },
       { path: "events", element: <EventsPage /> },
       { path: "system", element: <SystemPage /> },
       { path: "planet", element: <PlanetSurfacePage /> },
