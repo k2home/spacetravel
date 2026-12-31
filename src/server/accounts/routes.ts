@@ -1,6 +1,15 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ServerResponse } from "node:http";
 import { AppError } from "../errors.js";
-import { objectSchema, quantityField, sectorField, send, stringField, uuidField } from "../http.js";
+import {
+  objectSchema,
+  quantityField,
+  sectorField,
+  send,
+  stringField,
+  uuidField,
+  cookieValue,
+  sessionCookieName,
+} from "../http.js";
 import type { HttpRouter } from "../router.js";
 import {
   readJsonBody,
@@ -111,19 +120,6 @@ function playerOperationKey(playerId: string, value: unknown): string {
   return "player:" + playerId + ":" + key;
 }
 
-export function cookieValue(request: IncomingMessage, name: string): string | null {
-  const header = request.headers.cookie;
-  if (!header) return null;
-  for (const part of header.split(";")) {
-    const separator = part.indexOf("=");
-    if (separator < 0) continue;
-    if (part.slice(0, separator).trim() === name) return part.slice(separator + 1).trim();
-  }
-  return null;
-}
-
-export const sessionCookieName = (secure: boolean) => (secure ? "__Host-st_session" : "st_session");
-
 function setSessionCookie(
   response: ServerResponse,
   name: string,
@@ -232,7 +228,7 @@ export function registerAccountRoutes(
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
       "content-security-policy":
-        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     });
     response.end(
       status.setupRequired

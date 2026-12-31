@@ -3,10 +3,13 @@ import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { createPersistenceConnection } from "./client.js";
 
-export async function runMigrations(connectionString: string): Promise<void> {
+export async function runMigrations(
+  connectionString: string,
+  migrationsFolder = resolve(process.cwd(), "migrations"),
+): Promise<void> {
   const connection = createPersistenceConnection(connectionString, 1);
   try {
-    await migrate(connection.db, { migrationsFolder: resolve(process.cwd(), "migrations") });
+    await migrate(connection.db, { migrationsFolder });
   } finally {
     await connection.close();
   }

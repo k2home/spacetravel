@@ -11,7 +11,7 @@
 | API                | Wiederholte oder gleichzeitige Anfragen                 | Idempotenzschlüssel, Zeilensperren und Prüfungen in der Datenbank                                                                                                                                     |
 | API                | Erraten von Passwörtern und Codes, Suche nach Adressen  | Langsames scrypt, enge Limits, einheitliche Antworten, Codes nur einmal gültig                                                                                                                        |
 | API                | SQL-Injection                                           | Nur Anfragen mit Parametern                                                                                                                                                                           |
-| API                | Überlastung                                             | Allgemeines Limit je Adresse, höchstens 16 KB je Anfrage                                                                                                                                              |
+| API                | Überlastung                                             | Limits je Sitzung und je Adresse, höchstens 16 KB je Anfrage                                                                                                                                          |
 | Echtzeitverbindung | Fremde Seite öffnet eine Verbindung                     | Prüfung der Herkunft und der Sitzung, Limit für Verbindungen                                                                                                                                          |
 | Echtzeitverbindung | Mithören fremder Inhalte                                | Hinweise nennen nur das Thema, den Inhalt lädt der Client über die geprüfte API; ungültige Sitzungen werden getrennt                                                                                  |
 | Adminzugang        | Missbrauch einer Sitzung oder zu weite Rechte           | Einzelrechte je Route, Audit-Protokoll, Begründung für jede Änderung, Zwei-Faktor-Anmeldung empfohlen, niemand ändert das eigene Konto                                                                                                   |
@@ -19,9 +19,10 @@
 | Betrieb            | Zugriff auf Datenbank, Backups oder Schlüssel           | Nur Hashes von Sitzungen und Links, verschlüsselte TOTP-Geheimnisse, Regeln für Zugänge weiter unten                                                                                                  |
 | Betrieb            | Verwundbare Abhängigkeiten                              | Automatische Prüfung bei jeder Änderung                                                                                                                                                               |
 
-Die Limits gelten je Netzwerkadresse der Verbindung. Hinter einem Reverse Proxy sehen alle Anfragen
-gleich aus. Der Proxy sollte deshalb eigene Limits je Besucher setzen. HTTPS und
-`Strict-Transport-Security` gehören ebenfalls dorthin.
+Für Anfragen zählt ein enges Limit je Sitzung und ein weites je Netzwerkadresse. So stören sich Spieler
+hinter demselben Anschluss oder Reverse Proxy nicht gegenseitig. Das weite Limit und die Limits der
+Anmeldung sehen hinter einem Proxy nur dessen Adresse, er sollte deshalb eigene Limits je Besucher setzen.
+HTTPS und `Strict-Transport-Security` gehören ebenfalls dorthin.
 
 ## Kontolöschung
 
@@ -48,8 +49,9 @@ geschrieben haben, bleibt unverändert.
 
 ### Wiederherstellung eines Backups
 
-Die Tabelle `account_deletions` enthält nur Kennung und Zeitpunkte und überlebt das Konto. Vor der
-Wiederherstellung wird sie gesichert und danach ergänzt, bevor Spieler wieder Zugriff erhalten:
+Die Tabelle `account_deletions` enthält nur Kennung und Zeitpunkte und überlebt das Konto. 
+`scripts/restore.sh` sichert sie vor der Wiederherstellung und ergänzt sie danach. Wer ein Backup von Hand
+einspielt oder die Warnung des Skripts sieht, macht dasselbe, bevor Spieler wieder Zugriff erhalten:
 
 ```sh
 psql "$DATABASE_URL" -c "\copy account_deletions TO 'deletions.csv' CSV"

@@ -1,0 +1,214 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import postgres, { type Sql } from "postgres";
+import { addresses, databases, databaseUrl } from "./environment.js";
+
+/** If a page treats this as HTML, it leaves a mark in the window. */
+const attack = "<img src=x onerror=window.hacked=1>";
+const password = "E2e-Password-Of-No-Value-1!";
+
+test.describe.configure({ mode: "serial" });
+
+let sql: Sql;
+let admin: Page;
+let player: Page;
+const problems: string[] = [];
+
+/** Collects what a player would never see: broken scripts and blocked content. */
+async function open(browser: Browser): Promise<Page> {
+  const page = await (await browser.newContext({ locale: "de-DE" })).newPage();
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    const text = message.text();
+    if (/Content Security Policy|violates|Uncaught/.test(text)) problems.push(text);
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 500) problems.push(response.status() + " " + response.url());
+  });
+  return page;
+}
+const visit = (page: Page, path: string) => page.goto("/#" + path);
+/** The server decides by its own clock, so time passes in its database. */
+const letTimePass = (table: string, column: string) =>
+  sql`UPDATE ${sql(table)} SET ${sql(column)} = ${sql(column)} - interval '30 minutes'`;
+
+test.beforeAll(async ({ browser }) => {
+  sql = postgres(databaseUrl(databases.browser), { max: 1 });
+  admin = await open(browser);
+  player = await open(browser);
+});
+test.afterAll(async () => {
+  await sql.end();
+});
+test.afterEach(async () => {
+  expect(problems.splice(0)).toEqual([]);
+  for (const page of [admin, player]) {
+    expect(await page.evaluate(() => "hacked" in window)).toBe(false);
+  }
+});
+
+test("the first visit creates the administrator", async () => {
+  await admin.goto("/setup");
+  await admin.getByLabel("E-Mail").fill("admin@example.invalid");
+  await admin.getByLabel("Anzeigename").fill("Leitstelle");
+  await admin.locator("input[name=password]").fill(password);
+  await admin.getByRole("button").click();
+  await expect
+    .poll(async () => (await admin.request.get("/api/setup/status")).json())
+    .toMatchObject({ setupRequired: false });
+  await visit(admin, "/login");
+  await admin.getByLabel("E-Mail-Adresse").fill("admin@example.invalid");
+  await admin.getByLabel("Passwort").fill(password);
+  await admin.getByRole("button", { name: "Anmelden" }).click();
+  await expect(admin.getByRole("link", { name: "Leitstelle" })).toBeVisible();
+});
+
+test("an invited player joins", async () => {
+  await visit(admin, "/admin?tab=invites");
+  await admin.getByLabel("E-Mail-Adresse").fill("player@example.invalid");
+  await admin.getByRole("button", { name: "Einladung versenden" }).click();
+  await expect(admin.getByText("player@example.invalid")).toBeVisible();
+
+  const response = await fetch(addresses.mail + "/?to=player@example.invalid");
+  const [mail] = (await response.json()) as Array<{ actionUrl: string }>;
+  await player.goto(mail!.actionUrl);
+  await player.getByLabel("E-Mail-Adresse").fill("player@example.invalid");
+  await player.getByLabel("Spielername").fill("Pilotin");
+  await player.getByLabel(/^Passwort/).fill(password);
+  await player.getByRole("button", { name: "Konto erstellen" }).click();
+  await expect(player.getByRole("link", { name: "Pilotin" })).toBeVisible();
+});
+
+test("a player mines and sells", async () => {
+  await visit(player, "/ships");
+  await player.getByRole("tab", { name: "Abbau" }).click();
+  const panel = player.locator(".mining-panel");
+  await panel
+    .getByRole("button", { name: /Bergbaulaser/ })
+    .first()
+    .click();
+  await panel.getByRole("button", { name: "Abbauen", exact: true }).first().click();
+  await expect(player.locator(".mining-operation")).toBeVisible();
+  await letTimePass("mining_operations", "settled_at");
+  await panel.getByRole("button", { name: "Abbau beenden" }).click();
+  await expect(panel.getByText("Abbau beendet.")).toBeVisible();
+
+  await visit(player, "/market");
+  const goods = player.locator(".market-station li", {
+    has: player.getByRole("button", { name: "Verkaufen" }),
+  });
+  await expect(goods.first()).toBeVisible();
+  await goods.first().locator("input[type=number]").first().fill("5");
+  await goods.first().getByRole("button", { name: "Verkaufen" }).click();
+  await expect(player.locator(".form-success")).toBeVisible();
+});
+
+test("a player travels and keeps the flight after a reload", async () => {
+  await visit(player, "/galaxy");
+  const target = player.locator(".system-marker circle[role=button]").nth(5);
+  await target.focus();
+  await player.keyboard.press("Enter");
+  await player.locator(".travel-panel input[type=radio]").nth(1).check();
+  await player.getByRole("button", { name: "Reise starten" }).click();
+  await expect(player.getByRole("progressbar", { name: "Reisefortschritt" })).toBeVisible();
+  await player.reload();
+  await expect(player.getByRole("progressbar", { name: "Reisefortschritt" })).toBeVisible();
+  const [trips] = await sql`SELECT count(*)::int AS running FROM ship_trips
+    WHERE status = 'running'`;
+  expect(trips!.running).toBe(1);
+});
+
+test("messages arrive at once and stay text", async () => {
+  await visit(admin, "/social");
+  await visit(player, "/social");
+  await admin.getByLabel("Nachricht", { exact: true }).fill(attack);
+  await admin.getByRole("button", { name: "Senden" }).click();
+  await expect(player.getByText(attack)).toBeVisible();
+  await expect(player.locator("img")).toHaveCount(0);
+});
+
+test("names and texts of players stay text everywhere", async () => {
+  const name = "<b onclick=alert(1)>Crew</b>";
+  await visit(player, "/crew");
+  await player.getByRole("textbox", { name: "Name der Crew" }).fill(name);
+  await player.getByRole("button", { name: "Gründen" }).click();
+  await expect(player.getByRole("heading", { name })).toBeVisible();
+
+  await visit(player, "/social");
+  await player.getByLabel("Genauer Spielername").fill("Leitstelle");
+  await player.getByRole("button", { name: "Suchen" }).click();
+  await player.getByText("Spieler melden: Leitstelle").click();
+  await player.getByLabel("Was ist passiert?").fill(attack);
+  await player.getByRole("button", { name: "Meldung senden" }).click();
+  await expect(player.getByText("Danke, die Moderation")).toBeVisible();
+
+  await visit(admin, "/admin?tab=reports");
+  await expect(admin.getByText(attack)).toBeVisible();
+  await visit(admin, "/admin?tab=players");
+  const entry = admin.locator("li", { hasText: "Pilotin" });
+  await entry.getByRole("button", { name: "Ansehen" }).click();
+  await expect(admin.getByText(name)).toBeVisible();
+  await expect(admin.locator("main img, main b")).toHaveCount(0);
+});
+
+test("players have no access to the administration", async () => {
+  await expect(player.getByRole("link", { name: "Verwaltung" })).toHaveCount(0);
+  await visit(player, "/admin?tab=economy");
+  await expect(player).toHaveURL(/#\/$/);
+  expect((await player.request.get("/api/admin/economy")).status()).toBe(403);
+});
+
+test("every page fits on a phone", async () => {
+  await player.setViewportSize({ width: 390, height: 844 });
+  const pages = "/ /galaxy /ships /inventory /market /missions /social /crew /crew/plan";
+  const more = "/crew/ships /crew/development /stations /factions /logbook /events /account";
+  for (const path of (pages + " " + more + " /settings /tutorial /codex /tasks").split(" ")) {
+    await visit(player, path);
+    await expect(player.locator("main h1").first(), path).toBeVisible();
+    // Lists fill up after the heading is there.
+    await player.waitForTimeout(250);
+    const tooWide = await player.evaluate(() =>
+      document.documentElement.scrollWidth <= innerWidth
+        ? []
+        : [...document.querySelectorAll("main *")]
+            .filter((element) => element.getBoundingClientRect().right > innerWidth)
+            .map((element) => element.outerHTML.slice(0, 120)),
+    );
+    expect(tooWide, path).toEqual([]);
+  }
+  await player.setViewportSize({ width: 1280, height: 900 });
+});
+
+test("sound starts with the first input and follows the settings", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: await player.context().storageState() });
+  await context.addInitScript(() => {
+    const created: AudioContext[] = [];
+    const Original = window.AudioContext;
+    window.AudioContext = class extends Original {
+      constructor() {
+        super();
+        created.push(this);
+      }
+    };
+    Object.assign(window, { audioStates: () => created.map((entry) => entry.state) });
+  });
+  const page = await context.newPage();
+  const states = () =>
+    page.evaluate(() => (window as unknown as { audioStates: () => string[] }).audioStates());
+  await visit(page, "/settings");
+  await expect(page.getByLabel(/^Musik/)).toBeVisible();
+  expect(await states()).toEqual([]);
+  await page.getByRole("button", { name: "Soundeffekt anhören" }).click();
+  await expect.poll(states).toEqual(["running"]);
+  await page.getByLabel("Ton aktivieren").uncheck();
+  await expect.poll(states).toEqual(["suspended"]);
+  await page.reload();
+  await expect(page.getByLabel("Ton aktivieren")).not.toBeChecked();
+  await context.close();
+});
+
+test("signing out ends the session", async () => {
+  await visit(player, "/account");
+  await player.getByRole("button", { name: "Abmelden" }).click();
+  await expect(player.getByRole("button", { name: "Anmelden" })).toBeVisible();
+  expect((await player.request.get("/api/account/me")).status()).toBe(401);
+});

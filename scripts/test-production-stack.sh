@@ -46,3 +46,18 @@ grep -q '"setupRequired":false' /tmp/spacetravel-setup-status.json
 curl --fail --silent --output /tmp/spacetravel-index.html http://127.0.0.1:3000/
 grep -q '<script' /tmp/spacetravel-index.html
 echo "Production container, static client, and first-admin setup smoke test passed."
+
+# A backup is worth nothing until it has been restored.
+backup="$(mktemp --suffix=.dump)"
+database() { docker compose exec -T database sh -c "$1"; }
+database 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup"
+database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -qc "INSERT INTO account_deletions VALUES (gen_random_uuid(), now(), now(), now())"'
+database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -qc "DROP TABLE audit_events, account_roles CASCADE"'
+SPACETRAVEL_DIR="$PWD" bash scripts/restore.sh --confirm "$backup"
+roles="$(database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT role FROM account_roles"')"
+[[ "$roles" == "admin" ]] || { echo "Restored data is incomplete: $roles" >&2; exit 1; }
+deletions="$(database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT count(*) FROM account_deletions"')"
+[[ "$deletions" == "1" ]] || { echo "A deletion after the backup was forgotten." >&2; exit 1; }
+curl --fail --silent http://127.0.0.1:3000/api/setup/status | grep -q '"setupRequired":false'
+rm -f "$backup"
+echo "Backup and restore test passed."

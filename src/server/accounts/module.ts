@@ -11,7 +11,8 @@ import { AccountDeletionService } from "./deletion.js";
 import { RetentionService } from "./retention.js";
 import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
-import { cookieValue, registerAccountRoutes, sessionCookieName } from "./routes.js";
+import { cookieValue, sessionCookieName } from "../http.js";
+import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
@@ -202,7 +203,13 @@ export function createAccountModule(
       const development = new CrewDevelopmentService(sql, crews, inventory, trade);
       context.provide("crews.development", development);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
-      const handshakeLimit = rateLimit({ capacity: 60, refillPerSecond: 1 });
+      // As for the interface: a wide limit for the address and a narrow one for the session.
+      const addressLimit = rateLimit({ capacity: 600, refillPerSecond: 10 });
+      const sessionLimit = rateLimit({
+        capacity: 30,
+        refillPerSecond: 0.5,
+        key: (request) => cookieValue(request, sessionCookieName(secureCookies)) ?? "none",
+      });
       context.provide(
         "live.hub",
         new LiveHub({
@@ -212,7 +219,8 @@ export function createAccountModule(
             return token ? service.authenticateSession(token) : null;
           },
           activeSessions: (ids) => service.activeSessions(ids),
-          limitHandshake: (request) => handshakeLimit({ request }, async () => {}),
+          limitHandshake: (request) =>
+            addressLimit({ request }, () => sessionLimit({ request }, async () => {})),
           ...(config.publicAppUrl ? { publicAppUrl: config.publicAppUrl } : {}),
         }),
       );

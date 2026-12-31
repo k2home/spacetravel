@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest, isRetryableApiError } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
+import { audioEngine } from "../audio/engine.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import type { ModuleKind } from "../views/basesModel.js";
@@ -532,6 +533,16 @@ export function NotificationLink() {
     };
   }, [reload]);
   useLiveReload(["events"], reload, refreshMs);
+  const heard = useRef<number | null>(null);
+  const latest = data?.latestEventId;
+  const unread = (data?.unreadCount ?? 0) > 0;
+  useEffect(() => {
+    if (latest === undefined) return;
+    if (unread && heard.current !== null && latest > heard.current) {
+      audioEngine.play("notification");
+    }
+    heard.current = latest;
+  }, [latest, unread]);
   return (
     <Link
       className="account-link notification-nav-link"

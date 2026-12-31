@@ -23,7 +23,8 @@ Integritätsprüfungen aus.
 npm run check muss vor einem Pull Request erfolgreich sein. Neue Logik benötigt passende
 automatisierte Tests. Tests dürfen keine Secrets oder Produktionsdaten enthalten.
 PostgreSQL-Integrationstests werden übersprungen, wenn DATABASE_URL nicht gesetzt ist;
-die CI stellt dafür einen isolierten PostgreSQL-Dienst bereit.
+die CI stellt dafür einen isolierten PostgreSQL-Dienst bereit. Änderungen an der Oberfläche oder an
+zentralen Abläufen zusätzlich mit npm run e2e prüfen, siehe [Tests](docs/testing.md).
 
 ## Branches und Commits
 
