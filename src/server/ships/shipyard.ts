@@ -222,6 +222,23 @@ export class ShipyardService {
     });
   }
 
+  /** Every set of modules the ship has had, newest first. */
+  async configurations(playerId: string, shipId: string) {
+    const { ships } = await this.ships.overview(playerId);
+    if (!ships.some((ship) => ship.id === shipId)) {
+      throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+    }
+    const rows = await this.sql<
+      Array<{ version: number; modules: ManagedShip["modules"]; changed_at: Date | string }>
+    >`SELECT version, modules, changed_at FROM ship_configurations
+      WHERE ship_id = ${shipId} ORDER BY version DESC LIMIT 50`;
+    return rows.map(({ version, modules, changed_at: changedAt }) => ({
+      version,
+      modules,
+      changedAt: new Date(changedAt).toISOString(),
+    }));
+  }
+
   /** Stations repair ships of friends of their faction at a lower price. */
   async repairFactor(sql: Sql | TransactionSql, playerId: string, shipId: string): Promise<number> {
     const [position] = await sql<Array<{ location: SystemLocation }>>`SELECT location

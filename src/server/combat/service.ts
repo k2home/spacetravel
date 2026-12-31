@@ -11,6 +11,7 @@ import { dropEvents, lockConvoy, resumeTrips } from "../navigation/convoy.js";
 import { travelConfig, type SystemLocation } from "../navigation/travel.js";
 import { destroyShip } from "../ships/losses.js";
 import { setAdrift } from "../salvage/adrift.js";
+import { usableShield } from "../ships/failures.js";
 import { lossChance, lossConfig } from "../ships/lossRules.js";
 import type { Fleet, ManagedShip, PersonalShipService } from "../ships/service.js";
 import {
@@ -118,7 +119,7 @@ export class CombatService {
           status: row.status,
           round: row.round,
           enemy: row.state.enemy,
-          shield: row.state.shield ?? ship?.maxShield ?? 0,
+          shield: row.state.shield ?? (ship ? usableShield(ship) : 0),
           maxShield: ship?.maxShield ?? 0,
           hull: ship?.hull ?? 0,
           maxHull: ship?.maxHull ?? 0,

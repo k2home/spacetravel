@@ -22,6 +22,16 @@ stehen in `src/server/bases/defense.ts` und sind vorläufig (Roadmap, Abschnitt 
 - **Flotten der Crew** aus anderen Systemen, die rechtzeitig ankommen. Sie warten auf den Angriff, kehren zurück und können
   beschädigt werden.
 
+- **Schutzverträge** gibt es bei der Fraktion, die das Gebiet beherrscht, ab einem Ruf von 100. Für 500 Credits verstärken
+  ihre Patrouillen die Verteidigung sieben Tage lang um 25 und halbieren die Gefahr von Angriffen. Ein neuer Vertrag
+  ersetzt den laufenden. In gesicherten Gebieten schützen Sicherheitskräfte ohnehin.
+
+## Alarm
+
+Während eines angekündigten Angriffs ruft „Alarm: Schiffe zurückrufen“ alle eigenen Schiffe zurück, die frei sind und
+rechtzeitig ankommen. Jedes fliegt so sparsam wie möglich, Reisekosten fallen wie gewohnt an. Bei einer Basis der
+Crew braucht es dafür das Recht `defense`; alle Mitglieder erhalten beim ersten Alarm eine Benachrichtigung.
+
 ## Regeln der Crew
 
 Mit dem Recht `defense_rules` legen Mitglieder auf der Seite „Flotten und Einsätze“ fest, welche Flotten bei einem Angriff
@@ -39,11 +49,13 @@ Regeln und laufende Einsätze gehören der Crew und bleiben bestehen, wenn das M
 | Methode und Pfad | Zweck |
 | --- | --- |
 | `POST /api/bases/guard` | Wachen für eine Basis anheuern |
+| `POST /api/bases/protect` | Schutzvertrag mit `baseId` und eigener Kennung `id` schließen |
+| `POST /api/bases/alarm` | Eigene Schiffe zu `baseId` zurückrufen |
 | `GET /api/crew/defense` | Angriffe, Regeln und Flotten mit Kosten |
 | `POST /api/crew/defense/rules` | Regeln und Verteidigungsflotten festlegen |
 | `POST /api/crew/defense/send` | Flotte von Hand schicken |
 
 ## Noch nicht enthalten
 
-- Schutzverträge mit Fraktionen und automatische Regeln für private Basen.
+- Automatische Regeln für private Basen.
 - Schäden an Schiffen, die beim Angriff im System liegen.

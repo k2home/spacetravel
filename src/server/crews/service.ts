@@ -46,6 +46,7 @@ export const crewRights = [
   "projects_start",
   "projects_tasks",
   "description",
+  "rules",
   "announce",
   "pin",
   "log",
@@ -104,6 +105,9 @@ export interface CrewRow {
   emblem: string;
   description: string;
   leader_id: string;
+  /** Only members see them. */
+  internal_rules: string;
+  accepts_applications: boolean;
 }
 interface MemberRow {
   player_id: string;
@@ -209,18 +213,19 @@ export class CrewService {
     const rows = await this.sql<
       Array<CrewRow & { members: number; leader_name: string }>
     >`SELECT crew.id, crew.name,
-        crew.emblem, crew.description, crew.leader_id, leader.player_name AS leader_name,
+        crew.emblem, crew.description, crew.accepts_applications, crew.leader_id, leader.player_name AS leader_name,
         (SELECT count(*)::int FROM crew_members member WHERE member.crew_id = crew.id) AS members
       FROM crews crew JOIN accounts leader ON leader.id = crew.leader_id
       WHERE crew.name ILIKE ${pattern}
       ORDER BY members DESC, lower(crew.name) LIMIT ${crewConfig.directorySize}`;
-    return rows.map(({ id, name, emblem, description, members, leader_id, leader_name }) => ({
-      id,
-      name,
-      emblem,
-      description,
-      members,
-      leader: { id: leader_id, name: leader_name },
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      emblem: row.emblem,
+      description: row.description,
+      acceptsApplications: row.accepts_applications,
+      members: row.members,
+      leader: { id: row.leader_id, name: row.leader_name },
     }));
   }
 
@@ -260,7 +265,13 @@ export class CrewService {
 
   async edit(
     playerId: string,
-    input: { name?: string; emblem?: string; description?: string },
+    input: {
+      name?: string;
+      emblem?: string;
+      description?: string;
+      internalRules?: string;
+      acceptsApplications?: boolean;
+    },
   ): Promise<void> {
     await uniqueName(
       this.act(playerId, async (tx, actor) => {
@@ -280,6 +291,26 @@ export class CrewService {
           await tx`UPDATE crews SET description = ${description}
             WHERE id = ${actor.crew.id}::uuid`;
           await this.log(tx, actor.crew.id, "action", "crew.described", actor.name);
+        }
+        if (input.internalRules !== undefined || input.acceptsApplications !== undefined) {
+          assertRight(actor, "rules");
+        }
+        if (input.internalRules !== undefined) {
+          const rules = text(input.internalRules, "internalRules", 0, 2000);
+          const changed = await tx`UPDATE crews SET internal_rules = ${rules}
+            WHERE id = ${actor.crew.id}::uuid AND internal_rules <> ${rules} RETURNING id`;
+          if (changed.length) {
+            await this.log(tx, actor.crew.id, "decision", "crew.rules", actor.name);
+          }
+        }
+        if (input.acceptsApplications !== undefined) {
+          const open = input.acceptsApplications;
+          const changed = await tx`UPDATE crews SET accepts_applications = ${open}
+            WHERE id = ${actor.crew.id}::uuid AND accepts_applications <> ${open} RETURNING id`;
+          if (changed.length) {
+            const type = open ? "applications.opened" : "applications.closed";
+            await this.log(tx, actor.crew.id, "decision", type, actor.name);
+          }
         }
       }),
     );
@@ -320,6 +351,9 @@ export class CrewService {
       if (request?.kind === "invitation") {
         await this.join(tx, crew, playerId, name, name);
       } else if (!request) {
+        if (!crew.accepts_applications) {
+          throw new AppError("This crew accepts no applications", 409, "APPLICATIONS_CLOSED");
+        }
         await tx`INSERT INTO crew_requests (crew_id, player_id, kind, created_at)
           VALUES (${crewId}::uuid, ${playerId}::uuid, 'application', ${this.now().toISOString()})`;
       }
@@ -831,7 +865,8 @@ export class CrewService {
 
   async sweep(): Promise<void> {
     const limit = new Date(this.now().getTime() - crewConfig.actionLogMs).toISOString();
-    await this.sql`DELETE FROM crew_log WHERE kind = 'action' AND occurred_at <= ${limit}`;
+    await this.sql`DELETE FROM crew_log WHERE kind = 'action'
+      AND occurred_at <= least(${limit}::timestamptz, now() - interval '30 days')`;
   }
 
   private async view(playerId: string) {
@@ -923,6 +958,8 @@ export class CrewService {
         name: crew.name,
         emblem: crew.emblem,
         description: crew.description,
+        internalRules: crew.internal_rules,
+        acceptsApplications: crew.accepts_applications,
         isLeader: actor.leader,
         rights: [...actor.rights],
         treasuryMinorUnits: treasury!.balance,
@@ -1035,7 +1072,9 @@ export class CrewService {
 
   /** Also replaces a leader whose account was disabled for good. */
   private async lockCrew(tx: TransactionSql, crewId: string): Promise<CrewRow> {
-    const [crew] = await tx<CrewRow[]>`SELECT id, name, emblem, description, leader_id
+    const [crew] = await tx<
+      CrewRow[]
+    >`SELECT id, name, emblem, description, internal_rules, accepts_applications, leader_id
       FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
     if (!crew) throw new AppError("Crew not found", 404, "CREW_NOT_FOUND");
     const [lost] = await tx<Array<{ player_name: string }>>`SELECT player_name FROM accounts

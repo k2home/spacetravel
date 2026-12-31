@@ -8,6 +8,7 @@ Regeln und vorläufige Werte stehen in `src/server/crews/service.ts`, der Crew-C
 - Jeder Spieler kann kostenlos eine Crew gründen und gehört vorläufig höchstens einer Crew an.
 - Aufgenommen wird, wer eingeladen ist und zustimmt oder wessen Bewerbung angenommen wird. Neue Mitglieder
   erhalten den untersten Rang.
+- Eine Crew kann Bewerbungen abschalten. Einladungen gelten weiter.
 - Abgelehnte Bewerbungen werden sofort gelöscht. Bewerber können der Leitung vorher schreiben.
 - Ein Ausschluss braucht einen Grund und wirkt sofort. Danach ist ein Einspruch möglich, über den die
   Leitung endgültig entscheidet. Ein angenommener Einspruch führt zu einer neuen Einladung.
@@ -30,6 +31,7 @@ nur die Leitung. Sie hat immer alle Rechte.
 | `storage_log` | einzelne Lagerbewegungen sehen |
 | `bases_build` | Planeten für die Crew beanspruchen, Basen bauen |
 | `bases_operate` | Betrieb der Basen steuern, Waren herstellen |
+| `rules` | interne Regeln ändern, Bewerbungen öffnen und schließen |
 | `description`, `announce`, `pin`, `log` | Beschreibung, Mitteilungen, Anheften, Aktionsprotokoll |
 
 Ohne Leitung zu sein, verwaltet ein Mitglied nur niedrigere Ränge und vergibt oder entzieht nur Rechte und
@@ -72,7 +74,10 @@ Mitglieder sehen die Abrechnung weiterhin.
 ## Protokoll
 
 Entscheidungen und Mitteilungen sehen alle Mitglieder. Aktionen sehen nur Berechtigte, und zwar 30 Tage lang.
-Einträge lassen sich nicht ändern.
+Einträge lassen sich nicht ändern. Die Datenbank verhindert auch das Löschen, außer bei Aktionen nach 30 Tagen
+und bei der Auflösung der Crew. Die Ereignisübersicht zeigt die letzten Einträge; sie lösen keine Benachrichtigungen aus.
+
+Interne Regeln sehen nur Mitglieder. Jede Änderung steht ohne den Text im Entscheidungsprotokoll.
 
 ## HTTP-Schnittstelle
 

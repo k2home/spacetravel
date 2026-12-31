@@ -25,6 +25,7 @@ import {
   type ManagedShip,
   type PlayerStateStore,
 } from "../src/server/ships/service.js";
+import { failuresOf } from "../src/server/ships/failures.js";
 import { repairCost, resaleValue, type ShipyardService } from "../src/server/ships/shipyard.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
@@ -79,6 +80,20 @@ describe("combat rules", () => {
     expect(open.state.shield).toBe(0);
     expect(open.ship.hull).toBeLessThan(100);
     expect(open.ship.damageZones).toHaveLength(1);
+  });
+
+  it("weaken shields and aim while their side of the ship is damaged", () => {
+    const port = round({ ...ship, damageZones: ["port"] }, pirates, "attack");
+    expect(port.state.shield).toBe(ship.maxShield / 2 - 22);
+    const aimed = (zones: ManagedShip["damageZones"]) =>
+      round({ ...ship, damageZones: zones }, pirates, "attack", "weapons", 0.3).state.enemy
+        .weaponsDisabled;
+    expect(aimed([])).toBe(true);
+    expect(aimed(["starboard"])).toBe(false);
+    expect(failuresOf({ hull: 34, maxHull: 100, damageZones: ["aft"] })).toEqual([
+      "drive",
+      "lifeSupport",
+    ]);
   });
 
   it("let aimed hits disable systems and make a retreat certain", () => {

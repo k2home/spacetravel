@@ -102,6 +102,9 @@ describe.skipIf(!databaseUrl)("social functions", () => {
     await social.contact(ben.id, anna.id, "accept");
     expect((await social.overview(anna.id)).friends).toMatchObject([{ id: ben.id, online: false }]);
     expect(await notifications(anna.id)).toEqual(["friend.accepted"]);
+    // This is no important event, so it neither counts nor appears among those.
+    const important = await galaxy.getNotificationFeed(anna.id, 20, true);
+    expect(important).toMatchObject({ notifications: [], unreadCount: 0 });
 
     await social.contact(anna.id, ben.id, "remove");
     expect((await social.overview(ben.id)).friends).toEqual([]);
@@ -139,8 +142,34 @@ describe.skipIf(!databaseUrl)("social functions", () => {
     ]);
     expect((await social.overview(ben.id)).conversations[0]!.unread).toBe(0);
     expect(await social.conversation(cara.id, anna.id)).toEqual([]);
+    // Only the sender sees whether a message has arrived, and nobody whether it was read.
+    await send(anna.id, ben.id, "Dritte");
+    const delivered = async (reader: string, other: string) =>
+      (await social.conversation(reader, other)).map((entry) => entry.delivered);
+    expect(await delivered(anna.id, ben.id)).toEqual([true, true, false]);
+    await social.markDelivered(ben.id);
+    expect(await delivered(anna.id, ben.id)).toEqual([true, true, true]);
+    expect((await social.overview(ben.id)).conversations[0]!.unread).toBe(1);
+    expect(await delivered(ben.id, anna.id)).toEqual([null, null, null]);
     expect(await social.conversation(cara.id, ben.id)).toEqual([]);
     expect((await social.globalMessages()).some((entry) => entry.text === "Hallo")).toBe(false);
+  });
+
+  it("collects all important events of a long absence", async () => {
+    const [anna, ben] = [await player(), await player()];
+    await sql`INSERT INTO world_events (aggregate_type, aggregate_id, event_type, payload,
+        idempotency_key, occurred_at)
+      SELECT 'player', ${anna.id}, 'friend.requested',
+        jsonb_build_object('playerId', ${ben.id}::text, 'playerName', ${ben.name}::text),
+        'missed:' || ${anna.id} || number, now()
+      FROM generate_series(1, 60) number`;
+    const missed = await galaxy.getNotificationFeed(anna.id, 20, true);
+    expect(missed.unreadCount).toBe(60);
+    expect(missed.notifications).toHaveLength(60);
+    await galaxy.markNotificationsRead(anna.id, missed.latestEventId);
+    const later = await galaxy.getNotificationFeed(anna.id, 20, true);
+    expect(later.unreadCount).toBe(0);
+    expect(later.notifications).toHaveLength(20);
   });
 
   it("stops messages and requests of blocked players", async () => {

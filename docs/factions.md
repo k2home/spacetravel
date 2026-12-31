@@ -72,5 +72,5 @@ Namen, Beziehungen, Stufen und Wirkungen gelten, bis Abschnitt 23 der Roadmap si
 ## Noch nicht enthalten
 
 - Entwicklung der Fraktionen, Kriege und Eroberungen.
-- Eigene Währungen, Steuern und Schutzverträge.
+- Eigene Währungen und Steuern. Schutzverträge beschreibt die [Verteidigung von Basen](base-defense.md).
 - Weitere Dienste, die vom Ruf abhängen.

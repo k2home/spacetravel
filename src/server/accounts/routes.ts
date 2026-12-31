@@ -494,7 +494,13 @@ export function registerAccountRoutes(
         const url = new URL(request.url ?? "/", "http://localhost");
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 20 : Number(rawLimit);
-        const feed = await options.galaxy!.getNotificationFeed(principal!.subject, limit);
+        // The client loads this list everywhere, so waiting messages have reached the player.
+        await options.social?.markDelivered(principal!.subject);
+        const feed = await options.galaxy!.getNotificationFeed(
+          principal!.subject,
+          limit,
+          url.searchParams.get("scope") !== "all",
+        );
         send(response, 200, feed);
       },
       [authenticated],
@@ -1644,6 +1650,14 @@ export function registerAccountRoutes(
         ...(value.description === undefined
           ? {}
           : { description: optionalText(value.description, "description", 1000) }),
+        ...(value.internalRules === undefined
+          ? {}
+          : { internalRules: optionalText(value.internalRules, "internalRules", 2000) }),
+        ...(value.acceptsApplications === undefined
+          ? {}
+          : {
+              acceptsApplications: booleanField(value.acceptsApplications, "acceptsApplications"),
+            }),
       }),
       (playerId, input) => crews.edit(playerId, input),
     );
@@ -2394,6 +2408,12 @@ export function registerAccountRoutes(
       (playerId, input) => bases.guard(playerId, input),
     );
     action(
+      "protect",
+      (value) => ({ ...baseIn(value), id: uuidField(value.id, "id") }),
+      (playerId, input) => bases.protect(playerId, input),
+    );
+    action("alarm", baseIn, (playerId, input) => bases.alarm(playerId, input.baseId));
+    action(
       "produce",
       (value) => ({
         ...baseIn(value),
@@ -2730,6 +2750,17 @@ export function registerAccountRoutes(
 
   if (options.shipyard) {
     const shipyard = options.shipyard;
+    router.add(
+      "GET",
+      "/api/ships/configurations",
+      async ({ request, response, principal }) => {
+        const shipId =
+          new URL(request.url ?? "/", "http://localhost").searchParams.get("shipId") ?? "";
+        const configurations = await shipyard.configurations(principal!.subject, shipId);
+        send(response, 200, { configurations });
+      },
+      [authenticated],
+    );
     router.add(
       "GET",
       "/api/shipyard",

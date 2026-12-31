@@ -615,6 +615,17 @@ export const lostShips = pgTable("lost_ships", {
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
+export const shipConfigurations = pgTable(
+  "ship_configurations",
+  {
+    shipId: text("ship_id").notNull(),
+    version: integer("version").notNull(),
+    modules: jsonb("modules").notNull(),
+    changedAt: timestamp("changed_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.shipId, table.version] })],
+);
+
 export const lostCargo = pgTable(
   "lost_cargo",
   {
@@ -1024,6 +1035,8 @@ export const bases = pgTable("bases", {
   raidCheckAt: timestamp("raid_check_at", { withTimezone: true, mode: "date" }).notNull(),
   guards: integer("guards").notNull().default(0),
   guardsUntil: timestamp("guards_until", { withTimezone: true, mode: "date" }),
+  protectedUntil: timestamp("protected_until", { withTimezone: true, mode: "date" }),
+  protectorId: text("protector_id"),
 });
 
 export const baseRaids = pgTable("base_raids", {
@@ -1036,6 +1049,7 @@ export const baseRaids = pgTable("base_raids", {
   announcedAt: timestamp("announced_at", { withTimezone: true, mode: "date" }).notNull(),
   strikesAt: timestamp("strikes_at", { withTimezone: true, mode: "date" }).notNull(),
   outcome: jsonb("outcome").$type<Record<string, unknown>>(),
+  alarmAt: timestamp("alarm_at", { withTimezone: true, mode: "date" }),
 });
 
 export const baseModules = pgTable("base_modules", {
@@ -1075,6 +1089,8 @@ export const crews = pgTable("crews", {
   payrollAt: timestamp("payroll_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   staffResting: boolean("staff_resting").notNull().default(false),
   financeWarned: boolean("finance_warned").notNull().default(false),
+  internalRules: text("internal_rules").notNull().default(""),
+  acceptsApplications: boolean("accepts_applications").notNull().default(true),
 });
 
 export const crewPositions = pgTable("crew_positions", {
@@ -1399,6 +1415,7 @@ export const chatMessages = pgTable("chat_messages", {
   body: text("body").notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true, mode: "date" }).notNull(),
   readAt: timestamp("read_at", { withTimezone: true, mode: "date" }),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true, mode: "date" }),
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
@@ -1498,6 +1515,7 @@ export const schema = {
   crewOperationMembers,
   shipCosts,
   lostShips,
+  shipConfigurations,
   lostCargo,
   lostShipPayments,
   shipOrders,

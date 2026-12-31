@@ -36,6 +36,8 @@ export interface MessageView {
   readonly text: string;
   readonly sentAt: string;
   readonly pinned: boolean;
+  /** Only for own private messages. The sender does not learn whether they were read. */
+  readonly delivered: boolean | null;
 }
 
 export interface SocialOverview {
@@ -67,6 +69,7 @@ export class SocialService {
 
   async overview(playerId: string): Promise<SocialOverview> {
     const now = this.now();
+    await this.markDelivered(playerId);
     const [self] = await this.sql<Array<PlayerRow & { hide_online: boolean | null }>>`
       SELECT account.id, account.player_name, profile.avatar, profile.hide_online
       FROM accounts account LEFT JOIN player_profiles profile ON profile.account_id = account.id
@@ -245,19 +248,29 @@ export class SocialService {
   async conversation(playerId: string, partnerId: string): Promise<MessageView[]> {
     const now = this.now();
     await this.sql`UPDATE chat_messages SET read_at = ${now.toISOString()},
+        delivered_at = coalesce(delivered_at, ${now.toISOString()}),
         expires_at = least(expires_at, ${after(now, socialConfig.readMessageMs)})
       WHERE recipient_id = ${playerId}::uuid AND sender_id = ${partnerId}::uuid
         AND read_at IS NULL AND expires_at > ${now.toISOString()}`;
     const rows = await this.sql<MessageRow[]>`SELECT * FROM (
         SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
-          account.id AS sender_id, account.player_name, profile.avatar
+          message.delivered_at, account.id AS sender_id, account.player_name, profile.avatar
         FROM chat_messages message JOIN accounts account ON account.id = message.sender_id
         LEFT JOIN player_profiles profile ON profile.account_id = account.id
         WHERE ((message.sender_id = ${playerId}::uuid AND message.recipient_id = ${partnerId}::uuid)
             OR (message.sender_id = ${partnerId}::uuid AND message.recipient_id = ${playerId}::uuid))
           AND message.expires_at > ${now.toISOString()}
         ORDER BY message.position DESC LIMIT ${socialConfig.pageSize}) latest ORDER BY position`;
-    return rows.map(toMessage);
+    return rows.map((row) => ({
+      ...toMessage(row),
+      delivered: row.sender_id === playerId ? row.delivered_at !== null : null,
+    }));
+  }
+
+  /** Everything that waits for this player has now reached one of the player's devices. */
+  async markDelivered(playerId: string): Promise<void> {
+    await this.sql`UPDATE chat_messages SET delivered_at = ${this.now().toISOString()}
+      WHERE recipient_id = ${playerId}::uuid AND delivered_at IS NULL`;
   }
 
   /** Without a recipient the message goes to the global chat or to the sender's crew. The id makes repeats harmless. */
@@ -398,6 +411,7 @@ interface MessageRow {
   body: string;
   sent_at: Date | string;
   pinned: boolean;
+  delivered_at?: Date | string | null;
   sender_id: string;
   player_name: string;
   avatar: string | null;
@@ -417,6 +431,7 @@ function toMessage(row: MessageRow): MessageView {
     text: row.body,
     sentAt: new Date(row.sent_at).toISOString(),
     pinned: row.pinned,
+    delivered: null,
   };
 }
 

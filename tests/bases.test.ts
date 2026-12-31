@@ -238,6 +238,7 @@ describe.skipIf(!databaseUrl)("bases", () => {
       trade,
       money,
       crews,
+      app.modules.resolve("factions.service"),
       () => clock,
     );
   });

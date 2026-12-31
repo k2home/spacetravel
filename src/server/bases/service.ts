@@ -5,6 +5,8 @@ import { craftingConfig, recipes } from "../crafting/recipes.js";
 import type { CrewRight, CrewService } from "../crews/service.js";
 import { developmentConfig, quicker, richer, staffAt, staffFactor } from "../crews/technology.js";
 import type { MoneyService } from "../economy/service.js";
+import type { FactionService } from "../factions/service.js";
+import { dangerOf } from "../combat/rules.js";
 import { AppError } from "../errors.js";
 import type { InventoryService, InventoryStackView } from "../inventory/service.js";
 import { storageConfig, usedCargoUnits, type PlayerStorageService } from "../inventory/storage.js";
@@ -135,6 +137,14 @@ export interface BaseView {
 }
 export interface OwnPlanetView {
   readonly owner: { readonly type: "player" | "crew"; readonly name: string | null };
+  /** A contract with the faction of the territory, or null in protected space. */
+  readonly protection: {
+    readonly factionName: string;
+    readonly costMinorUnits: string;
+    readonly days: number;
+    readonly requiredReputation: number;
+    readonly trusted: boolean;
+  } | null;
   /** What this player may do here. */
   readonly rights: {
     readonly build: boolean;
@@ -182,6 +192,7 @@ export class BaseService {
     private readonly trade: TradeService,
     private readonly money: MoneyService,
     private readonly crews: CrewService,
+    private readonly factions: FactionService,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -199,9 +210,17 @@ export class BaseService {
     for (const claim of claims) {
       const shared = claim.owner_type === "crew" ? crew : null;
       const may = (right: CrewRight) => !shared || shared.rights.has(right);
+      const protector = await this.protector(claim, playerId);
       planets.push({
         ...(await this.planetView(claim, names)),
         owner: { type: claim.owner_type, name: shared?.name ?? null },
+        protection: protector && {
+          factionName: protector.name,
+          costMinorUnits: minorUnits(defenseConfig.protection.credits),
+          days: defenseConfig.protection.days,
+          requiredReputation: defenseConfig.protection.reputation,
+          trusted: protector.trusted,
+        },
         rights: {
           build: may("bases_build"),
           operate: may("bases_operate"),
@@ -626,6 +645,90 @@ export class BaseService {
     });
   }
 
+  /** The faction of the territory patrols near the base. A new contract replaces the old one. */
+  async protect(
+    playerId: string,
+    input: {
+      /** Chosen by the client and kept for a repetition. */
+      readonly id: string;
+      readonly baseId: string;
+    },
+  ): Promise<void> {
+    const { id, baseId } = input;
+    // Opens the wallet on first use.
+    await this.trade.overview(playerId);
+    await this.settle(playerId);
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "defense", async (tx, party) => {
+      const { base, claim } = await this.ownBase(tx, party, baseId);
+      const key = `base-protection:${id}`;
+      const [known] = await tx`SELECT 1 FROM money_operations WHERE idempotency_key = ${key}`;
+      if (known) return;
+      const protector = await this.protector(claim, playerId, tx);
+      if (!protector) {
+        throw new AppError("Security forces already protect this area", 409, "ALREADY_PROTECTED");
+      }
+      if (!protector.trusted) {
+        throw new AppError("The faction does not trust you enough", 403, "REPUTATION_REQUIRED");
+      }
+      const { credits, days } = defenseConfig.protection;
+      await tx`UPDATE bases SET protector_id = ${protector.id},
+        protected_until = ${later(this.now(), days * 86_400)} WHERE id = ${baseId}::uuid`;
+      await this.charge(tx, party, minorUnits(credits), key);
+      await this.log(tx, party, "defense.protection", base.name);
+    });
+  }
+
+  /**
+   * Recalls all ships of the player that can reach the base before the pirates. In a crew this
+   * needs the right for the defence, and the first alarm also calls the other members.
+   */
+  async alarm(playerId: string, baseId: string): Promise<void> {
+    await this.settle(playerId);
+    const type = await this.ownerType({ baseId });
+    let target: { location: SystemLocation; strikesAt: number } | undefined;
+    await this.as(playerId, type, "defense", async (tx, party) => {
+      const { base, claim } = await this.ownBase(tx, party, baseId);
+      const now = this.now();
+      const [raid] = await tx<Array<{ id: string; strikes_at: Date | string; called: boolean }>>`
+        SELECT id, strikes_at, alarm_at IS NOT NULL AS called FROM base_raids
+        WHERE base_id = ${baseId}::uuid AND status = 'announced' FOR UPDATE`;
+      if (!raid) throw new AppError("No attack is expected", 409, "NO_RAID");
+      target = { location: claim.location, strikesAt: new Date(raid.strikes_at).getTime() };
+      if (raid.called) return;
+      await tx`UPDATE base_raids SET alarm_at = ${now.toISOString()} WHERE id = ${raid.id}::uuid`;
+      if (party.type === "crew") {
+        await notifyOwner(tx, claim, "base.alarm", raid.id, now, { baseName: base.name });
+      }
+      await this.log(tx, party, "defense.alarm", base.name);
+    });
+    const { sector, systemId } = target!.location;
+    for (const ship of (await this.travel.overview(playerId)).ships) {
+      if (ship.trip || ship.location.systemId === systemId) continue;
+      try {
+        const preview = await this.travel.preview(playerId, ship.shipId, sector, systemId);
+        const option = preview.options.find(
+          (entry) =>
+            entry.affordable &&
+            this.now().getTime() + entry.durationSeconds * 1_000 < target!.strikesAt,
+        );
+        if (!option) continue;
+        await this.travel.start({
+          playerId,
+          shipId: ship.shipId,
+          sector,
+          systemId,
+          speedFactor: option.speedFactor,
+          graphRevision: preview.graphRevision,
+          idempotencyKey: randomUUID(),
+        });
+      } catch (error) {
+        // Ships that are busy or cannot leave stay where they are.
+        if (!(error instanceof AppError)) throw error;
+      }
+    }
+  }
+
   async rename(playerId: string, baseId: string, nameInput: string): Promise<void> {
     const name = baseName(nameInput);
     const type = await this.ownerType({ baseId });
@@ -945,7 +1048,7 @@ export class BaseService {
   private async planetView(
     claim: ClaimRow,
     names: ReadonlyMap<string, string>,
-  ): Promise<Omit<OwnPlanetView, "owner" | "rights" | "balanceMinorUnits">> {
+  ): Promise<Omit<OwnPlanetView, "owner" | "rights" | "protection" | "balanceMinorUnits">> {
     const rows = await this.sql<BaseRow[]>`SELECT * FROM bases
       WHERE planet_id = ${claim.planet_id} ORDER BY created_at, id`;
     const modules = await this.sql<ModuleRow[]>`SELECT * FROM base_modules
@@ -1065,6 +1168,14 @@ export class BaseService {
           : [],
       bases,
     };
+  }
+
+  private async protector(claim: ClaimRow, playerId: string, sql: Sql | TransactionSql = this.sql) {
+    const { npcPresence } = this.galaxy.getSystem(claim.location.sector, claim.system_id);
+    if (dangerOf(claim.location, npcPresence) === "secure") return null;
+    const { id, name } = await this.factions.controller(claim.location, sql);
+    const points = (await this.factions.reputations(playerId, sql)).get(id) ?? 0;
+    return { id, name, trusted: points >= defenseConfig.protection.reputation };
   }
 
   private async ownPlanet(tx: TransactionSql, party: Party, planetId: string): Promise<ClaimRow> {

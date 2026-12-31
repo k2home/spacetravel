@@ -116,6 +116,16 @@ integration("shipyard", () => {
     expect((await hold(playerId)).stacks).toMatchObject([
       { itemId: "module.ion-drive", quantity: 1 },
     ]);
+    // Every change of the equipment is kept, and only its owner sees it.
+    const history = await shipyard.configurations(playerId, shipId);
+    expect(history.map(({ version, modules }) => [version, modules.drive])).toEqual([
+      [3, null],
+      [2, "ion-drive"],
+      [1, history[2]!.modules.drive],
+    ]);
+    await expect(
+      shipyard.configurations((await createPlayer()).playerId, shipId),
+    ).rejects.toMatchObject({ code: "SHIP_NOT_FOUND" });
   });
 
   it("never turns free basic equipment into goods", async () => {
