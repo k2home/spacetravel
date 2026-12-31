@@ -9,7 +9,8 @@ usage() {
 }
 [[ "${1:-}" == "--confirm" && -n "${2:-}" ]] || usage
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel}"
-if [[ $EUID -ne 0 ]]; then exec sudo -E bash "$0" "$@"; fi
+# Newer versions of sudo no longer pass the environment on.
+if [[ $EUID -ne 0 && ! -w "$INSTALL_DIR" ]]; then exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" bash "$0" "$@"; fi
 [[ -r "$2" ]] || { echo "Backup nicht lesbar: $2" >&2; exit 1; }
 backup="$(realpath "$2")"
 commit="${3:-}"
