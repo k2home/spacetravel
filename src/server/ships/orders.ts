@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import type { CombatService } from "../combat/service.js";
+import { notifyCrew } from "../crews/notices.js";
 import { AppError } from "../errors.js";
+import { eventChoices, type TripEventKind } from "../navigation/events.js";
 import type { InventoryService } from "../inventory/service.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import {
@@ -26,7 +28,7 @@ export interface OrderStepInput extends SystemReference {
   readonly limitMinorUnits: string | null;
 }
 
-interface OrderStep extends OrderStepInput {
+export interface OrderStep extends OrderStepInput {
   readonly name: string;
 }
 
@@ -84,8 +86,22 @@ export class OrderService {
   async overview(playerId: string) {
     const { ships } = await this.ships.overview(playerId);
     const located = await this.travel.overview(playerId);
+    return this.describe(
+      ships,
+      located.ships.map((ship) => ship.location),
+      [playerId],
+    );
+  }
+
+  /** What is needed to plan orders for these ships. */
+  async describe(
+    ships: readonly ManagedShip[],
+    positions: readonly SystemLocation[],
+    /** Their earlier destinations are offered, too. */
+    travellers: readonly string[],
+  ) {
     const rows = await this.sql<OrderRow[]>`SELECT * FROM ship_orders
-      WHERE player_id = ${playerId}::uuid`;
+      WHERE ship_id = ANY(${ships.map((ship) => ship.id)}::text[])`;
     const items = await this.sql<Array<{ id: string; name: string }>>`
       SELECT DISTINCT ON (item_id) item_id AS id, display_name AS name FROM item_definitions
       WHERE item_id = ANY(${Object.keys(tradeConfig.stationPrices)}::text[]) AND active
@@ -112,10 +128,7 @@ export class OrderService {
       }),
       items: [...items],
       resources: mineableResources.map(({ id, name }) => ({ id, name })),
-      places: await this.places(
-        playerId,
-        located.ships.map((ship) => ship.location),
-      ),
+      places: await this.places(travellers, positions),
     };
   }
 
@@ -129,18 +142,37 @@ export class OrderService {
       readonly autoCombat: boolean;
     },
   ): Promise<void> {
-    const { shipId } = input;
-    if (input.steps.length < 1 || input.steps.length > orderConfig.maxSteps) {
+    const steps = await this.check(input.steps);
+    // Creates the positions of new ships.
+    await this.travel.overview(playerId);
+    await this.sql.begin((tx) => this.begin(tx, playerId, { ...input, steps }));
+  }
+
+  /** Names and rules of the places, before a transaction begins. */
+  async check(inputs: readonly OrderStepInput[]): Promise<OrderStep[]> {
+    if (inputs.length < 1 || inputs.length > orderConfig.maxSteps) {
       throw new AppError("Invalid number of steps", 400, "VALIDATION_FAILED");
     }
     const steps: OrderStep[] = [];
-    for (const step of input.steps) steps.push(await this.checked(step));
-    // Creates the positions of new ships.
-    await this.travel.overview(playerId);
+    for (const step of inputs) steps.push(await this.checked(step));
+    return steps;
+  }
+
+  /** Starts an order for a ship that the owner controls. */
+  async begin(
+    tx: TransactionSql,
+    playerId: string,
+    input: {
+      readonly shipId: string;
+      readonly steps: readonly OrderStep[];
+      readonly repeating: boolean;
+      readonly autoCombat: boolean;
+    },
+  ): Promise<void> {
+    const { shipId, steps } = input;
     const now = this.now().toISOString();
-    await this.sql.begin(async (tx) => {
-      assertCapable(await this.lockShip(tx, playerId, shipId));
-      await tx`INSERT INTO ship_orders
+    assertCapable(await this.lockShip(tx, playerId, shipId));
+    await tx`INSERT INTO ship_orders
         (ship_id, id, player_id, steps, repeating, auto_combat, status, next_at, updated_at)
         VALUES (${shipId}, ${randomUUID()}::uuid, ${playerId}::uuid,
           ${JSON.stringify(steps)}::text::jsonb, ${input.repeating}, ${input.autoCombat},
@@ -149,7 +181,6 @@ export class OrderService {
           steps = excluded.steps, repeating = excluded.repeating,
           auto_combat = excluded.auto_combat, status = 'running', step = 0, run = 0, attempts = 0,
           problem = NULL, next_at = excluded.next_at, updated_at = excluded.updated_at`;
-    });
   }
 
   /** A journey or mining that has already begun continues in every case. */
@@ -161,24 +192,31 @@ export class OrderService {
     if (!["pause", "resume", "cancel"].includes(action)) {
       throw new AppError("Invalid action", 400, "VALIDATION_FAILED");
     }
+    await this.sql.begin((tx) => this.changeWithin(tx, playerId, shipId, action));
+  }
+
+  async changeWithin(
+    tx: TransactionSql,
+    playerId: string,
+    shipId: string,
+    action: "pause" | "resume" | "cancel",
+  ): Promise<void> {
     const now = this.now().toISOString();
-    await this.sql.begin(async (tx) => {
-      const ship = await this.lockShip(tx, playerId, shipId);
-      if (action === "cancel") {
-        await tx`DELETE FROM ship_orders
+    const ship = await this.lockShip(tx, playerId, shipId);
+    if (action === "cancel") {
+      await tx`DELETE FROM ship_orders
           WHERE ship_id = ${shipId} AND player_id = ${playerId}::uuid`;
-        return;
-      }
-      if (action === "resume") assertCapable(ship);
-      const changed = await tx`UPDATE ship_orders SET problem = NULL, attempts = 0,
+      return;
+    }
+    if (action === "resume") assertCapable(ship);
+    const changed = await tx`UPDATE ship_orders SET problem = NULL, attempts = 0,
           status = ${action === "pause" ? "paused" : "running"}, next_at = ${now},
           -- A finished order starts again from the beginning.
           step = CASE WHEN status = 'finished' THEN 0 ELSE step END,
           run = CASE WHEN status = 'finished' THEN run + 1 ELSE run END,
           updated_at = ${now}
         WHERE ship_id = ${shipId} AND player_id = ${playerId}::uuid RETURNING ship_id`;
-      if (changed.length === 0) throw new AppError("Order not found", 404, "ORDER_NOT_FOUND");
-    });
+    if (changed.length === 0) throw new AppError("Order not found", 404, "ORDER_NOT_FOUND");
   }
 
   /** Carries out what is due. Every step uses the same commands as a player, with fixed keys. */
@@ -221,6 +259,9 @@ export class OrderService {
     if (view.trip) {
       if (order.auto_combat && view.trip.pausedAt && !view.trip.halted) {
         await this.fight(playerId, shipId);
+      } else if (view.trip.halted && (await this.crewOf(playerId))) {
+        // Nobody waits for a decision on a route of the crew.
+        await this.moveOn(playerId, shipId);
       }
       return false;
     }
@@ -271,6 +312,23 @@ export class OrderService {
       // A journey that ends elsewhere is followed by a new one from there.
       idempotencyKey: operationKey(key, randomUUID()),
     });
+  }
+
+  /** Avoids dangers and ignores finds. */
+  private async moveOn(playerId: string, shipId: string): Promise<void> {
+    const [event] = await this.sql<Array<{ id: string; kind: TripEventKind }>>`
+      SELECT event.id, event.kind FROM trip_events event
+      JOIN ship_trips trip ON trip.id = event.trip_id
+      WHERE trip.ship_id = ${shipId} AND trip.status = 'paused' AND event.status = 'waiting'`;
+    if (!event) return this.travel.resume(playerId, shipId);
+    const choices = eventChoices[event.kind] ?? [];
+    const choice = choices.includes("detour") ? "detour" : "ignore";
+    await this.travel.decide(playerId, event.id, choice);
+  }
+
+  private async crewOf(ownerId: string): Promise<boolean> {
+    const [crew] = await this.sql`SELECT 1 FROM crews WHERE id = ${ownerId}::uuid`;
+    return Boolean(crew);
   }
 
   private async fight(playerId: string, shipId: string): Promise<void> {
@@ -431,6 +489,15 @@ export class OrderService {
     type: "order.finished" | "order.paused",
     problem: string | null,
   ): Promise<void> {
+    // Members of a crew see one short notice; the page of its ships explains the rest.
+    const [crewShip] = await tx<Array<{ name: string }>>`SELECT ship->>'name' AS name
+      FROM crews crew JOIN player_states player ON player.player_id = crew.id,
+        jsonb_array_elements(player.state->'ships') AS ship
+      WHERE crew.id = ${order.player_id}::uuid AND ship->>'id' = ${order.ship_id}`;
+    if (crewShip) {
+      await notifyCrew(tx, order.player_id, "crew.route", crewShip.name, this.now());
+      return;
+    }
     await tx`INSERT INTO world_events
       (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
       SELECT 'player', ${order.player_id}, ${type}, jsonb_build_object(
@@ -492,10 +559,10 @@ export class OrderService {
   }
 
   /** Places of own ships, earlier destinations and inhabited systems around the ships. */
-  private async places(playerId: string, positions: readonly SystemLocation[]) {
+  private async places(travellers: readonly string[], positions: readonly SystemLocation[]) {
     const visited = await this.sql<Array<{ location: SystemLocation }>>`
       SELECT destination AS location FROM ship_trips
-      WHERE player_id = ${playerId} AND status = 'completed'
+      WHERE player_id = ANY(${[...travellers]}::text[]) AND status = 'completed'
       GROUP BY destination ORDER BY max(finished_at) DESC LIMIT ${orderConfig.knownPlaces}`;
     const sectors = new Map(
       positions.map(({ sector }) => [`${sector.x}/${sector.y}/${sector.z}`, sector]),

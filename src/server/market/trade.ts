@@ -462,6 +462,7 @@ export class TradeService {
     }
     const points = await this.reputation(input.playerId, location);
     await this.regions.region(location.sector, true);
+    const actor = await this.trader(input.playerId, input.containerId);
     await this.market.sellToStation({
       stationId: input.stationId,
       inventoryContainerId: input.containerId,
@@ -477,8 +478,11 @@ export class TradeService {
         assertPrice(input.expectedUnitPrice, (expected) => BigInt(price) >= expected);
         return price;
       },
-      onSold: (tx, total) => this.factions.goodsSold(tx, input.playerId, location, total),
-      actor: await this.trader(input.playerId, input.containerId),
+      onSold: async (tx, total) => {
+        if (actor.type === "crew" && !actor.memberId) return;
+        await this.factions.goodsSold(tx, input.playerId, location, total);
+      },
+      actor,
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -755,6 +759,8 @@ export class TradeService {
   /** The hold of a crew ship trades for the crew, every other storage for the player. */
   private async trader(playerId: string, containerId: string): Promise<MarketActor> {
     const crewId = await crewOfHold(this.sql, containerId);
+    // On a route the crew acts itself.
+    if (crewId === playerId) return { type: "crew", id: crewId };
     return crewId
       ? { type: "crew", id: crewId, memberId: playerId }
       : { type: "player", id: playerId };
@@ -892,7 +898,10 @@ export class TradeService {
     return { treasuryAccountId, basisPoints: feeBasisPoints(station, points) };
   }
 
-  /** Opens the player's account on first use and pays the starting balance exactly once. */
+  /**
+   * Opens the player's account on first use and pays the starting balance exactly once. A crew on
+   * a route uses its treasury.
+   */
   private async wallet(
     playerId: string,
   ): Promise<{ balance: string; accountId: string; treasuryAccountId: string }> {
@@ -901,11 +910,11 @@ export class TradeService {
       SELECT id, owner_type, balance_minor_units::text AS balance FROM currency_accounts
       WHERE currency_code = ${code}
         AND ((owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
-          OR (owner_type = 'player' AND owner_id = ${playerId}))`;
+          OR (owner_type IN ('player', 'crew') AND owner_id = ${playerId}))`;
     const grantKey = "starting-balance:" + playerId;
     const [granted] = await this.sql`SELECT 1 FROM money_operations
       WHERE idempotency_key = ${grantKey}`;
-    if (!granted) {
+    if (!granted && !(await accounts()).some((entry) => entry.owner_type === "crew")) {
       await this.money.defineCurrency({ code, name, kind: "galactic", fractionDigits });
       await this.sql`INSERT INTO currency_accounts
         (id, owner_type, owner_id, currency_code, balance_minor_units)
@@ -925,7 +934,7 @@ export class TradeService {
     }
     const rows = await accounts();
     const treasury = rows.find((entry) => entry.owner_type === "treasury");
-    const player = rows.find((entry) => entry.owner_type === "player");
+    const player = rows.find((entry) => entry.owner_type !== "treasury");
     if (!treasury || !player) throw new Error("Money accounts are missing");
     return { balance: player.balance, accountId: player.id, treasuryAccountId: treasury.id };
   }

@@ -598,7 +598,8 @@ async function recordContribution(
 /** A won fight weakens the raid in its sector, if there is one. */
 export async function recordVictory(
   tx: TransactionSql,
-  playerId: string,
+  /** Null for ships of a crew on a route. They help, but nobody gets reputation for it. */
+  playerId: string | null,
   { x, y, z }: SectorCoordinates,
   encounterId: string,
   now: Date,
@@ -611,5 +612,6 @@ export async function recordVictory(
   const amount = politicsConfig.raid.perVictory;
   await tx`UPDATE world_incidents SET progress = LEAST(goal, progress + ${amount}::int)
     WHERE id = ${raid.id}`;
+  if (playerId === null) return;
   await recordContribution(tx, raid.id, playerId, "", amount, encounterId, now);
 }

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { handOverShip, lockPlayerShips, savePlayerShips } from "../crews/fleet.js";
 import type { CrewService } from "../crews/service.js";
+import { notifyCrew } from "../crews/notices.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
@@ -52,7 +53,9 @@ export async function destroyShip(
   },
 ): Promise<ManagedShip[]> {
   const { playerId, ship, crewId, holdId, personalId, encounterId, now } = input;
-  const first = input.ships[0]?.id === ship.id;
+  // On a route the crew has no personal inventory, so nothing can be saved there.
+  const onRoute = crewId === playerId;
+  const first = !onRoute && input.ships[0]?.id === ship.id;
   const [position] = await tx<Array<{ location: SystemLocation }>>`SELECT location
     FROM ship_positions WHERE ship_id = ${ship.id} FOR UPDATE`;
   const location = position!.location;
@@ -69,7 +72,7 @@ export async function destroyShip(
     WHERE stack.container_id = ANY(${containers}::uuid[]) AND stack.attributes = '{}'::jsonb
     GROUP BY 1, 2, 4 ORDER BY 1, 2`;
   const secured: Array<{ itemId: string; quantity: number }> = [];
-  const vault = Object.values(ship.modules).includes(lossConfig.vaultModuleId);
+  const vault = !onRoute && Object.values(ship.modules).includes(lossConfig.vaultModuleId);
   for (const { container_id: containerId, item_id: itemId, quantity, category } of cargo) {
     await inventory.take(tx, {
       containerId,
@@ -124,6 +127,10 @@ export async function destroyShip(
     (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
     VALUES ('player', ${playerId}, 'ship.lost', ${JSON.stringify(payload)}::text::jsonb,
       ${"ship.lost:" + encounterId}, ${now.toISOString()})`;
+  if (onRoute) {
+    await notifyCrew(tx, playerId, "crew.route", ship.name, now);
+    return input.ships.filter((entry) => entry.id !== ship.id);
+  }
   const remaining = input.ships
     .filter((entry) => entry.id !== ship.id)
     .sort((left, right) => Number(Boolean(left.crewId)) - Number(Boolean(right.crewId)));

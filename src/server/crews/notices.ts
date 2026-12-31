@@ -8,6 +8,7 @@ export type CrewNotice =
   | "crew.project"
   | "crew.project.task"
   | "crew.staff.resting"
+  | "crew.route"
   | "crew.finance"
   | "crew.expense";
 

@@ -302,6 +302,8 @@ export interface PlayerStateStore {
     state: Record<string, unknown>,
     expectedVersion: number,
   ): Promise<StoredPlayerState>;
+  /** Crews control ships on routes, but never get a first ship like a new player. */
+  isCrew?(id: string): Promise<boolean>;
 }
 
 function isShip(value: unknown): value is PersonalShip {
@@ -515,6 +517,9 @@ export class PersonalShipService {
     const legacy = current?.state.personalShip;
     const ships = Array.isArray(raw) ? raw.filter(isShip).map(normalizeShip) : [];
     if (ships.length === 0 && isShip(legacy)) ships.push(normalizeShip(legacy));
+    if (ships.length === 0 && (await this.states.isCrew?.(playerId))) {
+      throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+    }
     if (ships.length === 0) ships.push(createShip(playerId, 0, "scout", "Pioneer"));
     const validShipIds = new Set(ships.map((ship) => ship.id));
     const assignedShipIds = new Set<string>();
