@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { richer } from "../crews/technology.js";
 import { personalLevels } from "../research/network.js";
@@ -6,7 +7,12 @@ import type { FactionService } from "../factions/service.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
-import { toLocation, type SystemLocation, type TravelService } from "../navigation/travel.js";
+import {
+  distanceBetween,
+  toLocation,
+  type SystemLocation,
+  type TravelService,
+} from "../navigation/travel.js";
 import { mineableResources, systemDeposits } from "../resources/deposits.js";
 import type { PersonalShipService } from "../ships/service.js";
 import type { SectorCoordinates, StarSystem } from "../world/generator.js";
@@ -18,6 +24,7 @@ import {
   explorationConfig,
   findsAround,
   findsAt,
+  relicAt,
   requiredLevel,
   type Find,
   type LocationType,
@@ -40,6 +47,9 @@ export interface SurveyView {
   /** Credits a station pays for the data, zero if they are already sold. */
   readonly value: number;
   readonly visitedLocations: number;
+  /** Set if the data came from somebody else. */
+  readonly source: string | null;
+  readonly published: boolean;
 }
 
 export interface SystemExploration {
@@ -55,7 +65,20 @@ export interface SystemExploration {
     readonly type: LocationType;
     readonly visited: boolean;
     readonly finds: readonly NamedFind[];
+    /** Only known after a visit: a riddle that hides something unique. */
+    readonly secret:
+      | { readonly solved: false; readonly keyName: string; readonly keys: number }
+      | { readonly solved: true; readonly finder: string | null; readonly itemName: string }
+      | null;
   }>;
+  /** Data that somebody has made public and that is better than the player's own. */
+  readonly published: {
+    readonly level: SurveyLevel;
+    readonly scannedAt: string;
+    readonly playerName: string | null;
+  } | null;
+  /** Ships elsewhere that carry a probe and are close enough. */
+  readonly probes: ReadonlyArray<{ readonly id: string; readonly name: string }>;
   /** Traces of locations that need a better scan. */
   readonly hiddenLocations: number;
   readonly deposits: ReadonlyArray<{
@@ -90,6 +113,8 @@ interface SurveyRow {
   location: SystemLocation;
   level: SurveyLevel;
   sold_level: 0 | SurveyLevel;
+  /** Level of the player's own scan, zero for data from others. */
+  own_level: 0 | SurveyLevel;
   scanned_at: Date | string;
 }
 
@@ -131,6 +156,30 @@ export class ExplorationService {
       ? system.locations.filter((location) => requiredLevel(location.type) <= survey.level)
       : [];
     const charted = await this.galaxy.isCharted(system);
+    const secrets = await this.sql<
+      Array<{ item_id: string; location_id: string; finder: string | null }>
+    >`SELECT secret.item_id, secret.location_id, account.player_name AS finder
+      FROM unique_discoveries secret
+      LEFT JOIN accounts account ON account.id::text = secret.player_id
+      WHERE secret.location_id = ANY(${system.locations.map((entry) => entry.id)}::text[])
+        OR secret.item_id = ANY(${system.locations.flatMap((entry) => relicAt(entry) ?? [])}::text[])`;
+    const [published] = await this.sql<
+      Array<{ level: SurveyLevel; scanned_at: Date | string; name: string | null }>
+    >`SELECT data.level, data.scanned_at, account.player_name AS name
+      FROM published_surveys data
+      LEFT JOIN accounts account ON account.id::text = data.player_id
+      WHERE data.system_id = ${systemId} AND data.level > ${survey?.level ?? 0}`;
+    const target = toLocation(sector, system);
+    const inReach = ships.filter(
+      (ship) =>
+        !ship.trip &&
+        ship.location.systemId !== systemId &&
+        distanceBetween(ship.location, target) <= explorationConfig.probe.reach,
+    );
+    const carriers = await this.sql<Array<{ id: string }>>`SELECT DISTINCT hold.owner_id AS id
+      FROM inventory_containers hold JOIN inventory_stacks stack ON stack.container_id = hold.id
+      WHERE hold.owner_type = 'ship' AND stack.item_id = ${explorationConfig.probe.itemId}
+        AND hold.owner_id = ANY(${inReach.map((ship) => ship.shipId)}::text[])`;
     const complete =
       survey?.level === 2 &&
       system.locations.every((location) => visits.some((row) => row.location_id === location.id));
@@ -151,8 +200,21 @@ export class ExplorationService {
           type,
           visited: visit !== undefined,
           finds: named(visit?.reward ?? [], names),
+          secret: visit ? secretOf({ id, type }, secrets, names) : null,
         };
       }),
+      published: published
+        ? {
+            level: published.level,
+            scannedAt: new Date(published.scanned_at).toISOString(),
+            playerName: published.name,
+          }
+        : null,
+      probes: survey
+        ? []
+        : inReach
+            .filter((ship) => carriers.some((row) => row.id === ship.shipId))
+            .map(({ shipId: id, name }) => ({ id, name })),
       hiddenLocations: survey ? system.locations.length - visible.length : 0,
       deposits: survey?.level === 2 ? this.deposits(sector, system, names) : [],
     };
@@ -173,12 +235,16 @@ export class ExplorationService {
       const ship = await this.lockShip(tx, playerId, systemId, shipId);
       const level = scanLevel(ship);
       // A repeated scan refreshes the data, a weaker one does not replace better data.
-      await tx`INSERT INTO system_surveys (player_id, system_id, location, level, scanned_at)
+      await tx`INSERT INTO system_surveys AS known
+          (player_id, system_id, location, level, own_level, scanned_at)
         VALUES (${playerId}, ${systemId}, ${JSON.stringify(location)}::text::jsonb, ${level},
-          ${this.now().toISOString()})
+          ${level}, ${this.now().toISOString()})
         ON CONFLICT (player_id, system_id) DO UPDATE
-          SET level = excluded.level, scanned_at = excluded.scanned_at
-          WHERE system_surveys.level <= excluded.level`;
+          SET level = GREATEST(known.level, excluded.level),
+            own_level = GREATEST(known.own_level, excluded.own_level),
+            source_id = CASE WHEN known.level <= excluded.level THEN NULL ELSE known.source_id END,
+            scanned_at = CASE WHEN known.level <= excluded.level THEN excluded.scanned_at
+              ELSE known.scanned_at END`;
     });
     const discovery = await this.galaxy.discoverSystem(sector, systemId, playerId);
     if (discovery.firstDiscoverer && discovery.discovererId === playerId) {
@@ -192,6 +258,177 @@ export class ExplorationService {
         ),
       );
     }
+  }
+
+  /** Sends a probe from a ship to a system nearby. It sees as much as a simple scan. */
+  async launchProbe(
+    playerId: string,
+    sector: SectorCoordinates,
+    systemId: string,
+    shipId: string,
+  ): Promise<void> {
+    const { itemId, reach } = explorationConfig.probe;
+    const target = toLocation(sector, this.galaxy.getSystem(sector, systemId));
+    await this.travel.settleArrivals(playerId);
+    const hold = await this.holdOf(playerId, shipId);
+    await this.sql.begin(async (tx) => {
+      const [position] = await tx<Array<{ location: SystemLocation }>>`SELECT location
+        FROM ship_positions WHERE ship_id = ${shipId} AND player_id = ${playerId}`;
+      if (!position || !hold) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      // Also makes sure that the ship is not travelling.
+      await this.lockShip(tx, playerId, position.location.systemId, shipId);
+      if (distanceBetween(position.location, target) > reach) {
+        throw new AppError("The system is out of reach for a probe", 409, "OUT_OF_REACH");
+      }
+      const added = await tx`INSERT INTO system_surveys
+          (player_id, system_id, location, level, own_level, scanned_at)
+        VALUES (${playerId}, ${systemId}, ${JSON.stringify(target)}::text::jsonb, 1, 1,
+          ${this.now().toISOString()}) ON CONFLICT DO NOTHING RETURNING 1`;
+      // A repeated request must not cost another probe.
+      if (added.length === 0) return;
+      const taken = await this.inventory.take(tx, {
+        containerId: hold,
+        actor: { type: "player", id: playerId },
+        itemId,
+        quantity: 1,
+        operationKey: "probe:" + randomUUID(),
+        eventType: "exploration.probe",
+        metadata: { systemId, shipId },
+        personal: true,
+      });
+      if (!taken) throw new AppError("No probe aboard", 409, "INSUFFICIENT_ITEMS");
+    });
+  }
+
+  /** Gives data to a friend. The own data stays, and only own scans can be sold. */
+  async share(playerId: string, systemId: string, friendId: string): Promise<void> {
+    await this.sql.begin(async (tx) => {
+      const survey = await this.survey(tx, playerId, systemId);
+      const [friend] = await tx`SELECT 1 FROM friendships WHERE accepted_at IS NOT NULL
+        AND ((requester_id::text = ${playerId} AND addressee_id::text = ${friendId})
+          OR (requester_id::text = ${friendId} AND addressee_id::text = ${playerId}))`;
+      if (!friend) throw new AppError("You are not friends", 403, "NOT_FRIENDS");
+      await this.hand(tx, friendId, playerId, survey);
+    });
+  }
+
+  /** Makes data available to everyone. Better data replaces what is public already. */
+  async publish(playerId: string, systemId: string): Promise<void> {
+    await this.sql.begin(async (tx) => {
+      const { level, scanned_at } = await this.survey(tx, playerId, systemId);
+      await tx`INSERT INTO published_surveys AS data
+          (system_id, level, player_id, scanned_at, published_at)
+        VALUES (${systemId}, ${level}, ${playerId}, ${new Date(scanned_at).toISOString()},
+          ${this.now().toISOString()})
+        ON CONFLICT (system_id) DO UPDATE SET level = excluded.level,
+          player_id = excluded.player_id, scanned_at = excluded.scanned_at,
+          published_at = excluded.published_at WHERE data.level < excluded.level`;
+    });
+  }
+
+  /** Copies public data into the own logbook. */
+  async adopt(playerId: string, sector: SectorCoordinates, systemId: string): Promise<void> {
+    const location = toLocation(sector, this.galaxy.getSystem(sector, systemId));
+    await this.sql.begin(async (tx) => {
+      const [data] = await tx<
+        Array<{ level: SurveyLevel; scanned_at: Date | string; player_id: string | null }>
+      >`SELECT level, scanned_at, player_id FROM published_surveys WHERE system_id = ${systemId}`;
+      if (!data) throw new AppError("No data about this system", 404, "SURVEY_NOT_FOUND");
+      await this.hand(tx, playerId, data.player_id, { ...data, system_id: systemId, location });
+    });
+  }
+
+  private async survey(tx: TransactionSql, playerId: string, systemId: string) {
+    const [survey] = await tx<SurveyRow[]>`SELECT * FROM system_surveys
+      WHERE player_id = ${playerId} AND system_id = ${systemId}`;
+    if (!survey) throw new AppError("No data about this system", 404, "SURVEY_NOT_FOUND");
+    return survey;
+  }
+
+  private async hand(
+    tx: TransactionSql,
+    playerId: string,
+    sourceId: string | null,
+    data: Pick<SurveyRow, "system_id" | "location" | "level" | "scanned_at">,
+  ): Promise<void> {
+    await tx`INSERT INTO system_surveys AS known
+        (player_id, system_id, location, level, own_level, source_id, scanned_at)
+      VALUES (${playerId}, ${data.system_id}, ${JSON.stringify(data.location)}::text::jsonb,
+        ${data.level}, 0, ${sourceId}, ${new Date(data.scanned_at).toISOString()})
+      ON CONFLICT (player_id, system_id) DO UPDATE SET level = excluded.level,
+        source_id = excluded.source_id, scanned_at = excluded.scanned_at
+        WHERE known.level < excluded.level`;
+  }
+
+  /** Solves the riddle of a visited anomaly. The first player to do so gets the relic. */
+  async solve(
+    playerId: string,
+    sector: SectorCoordinates,
+    systemId: string,
+    locationId: string,
+    shipId: string,
+  ): Promise<void> {
+    const system = this.galaxy.getSystem(sector, systemId);
+    const place = system.locations.find((entry) => entry.id === locationId);
+    const itemId = place ? relicAt(place) : null;
+    const { keyItemId, keys, credits: reward } = explorationConfig.relics;
+    // Opens the wallet and completes due journeys.
+    await this.trade.overview(playerId);
+    const hold = await this.holdOf(playerId, shipId);
+    await this.sql.begin(async (tx) => {
+      const ship = await this.lockShip(tx, playerId, systemId, shipId);
+      const [visit] = await tx`SELECT 1 FROM location_visits
+        WHERE player_id = ${playerId} AND location_id = ${locationId}`;
+      if (!itemId || !visit || !hold) {
+        throw new AppError("No such place is known here", 404, "LOCATION_NOT_FOUND");
+      }
+      if (scanLevel(ship) < 2) {
+        throw new AppError("This needs a deep scanner", 409, "SCANNER_REQUIRED");
+      }
+      const found = await tx`INSERT INTO unique_discoveries
+          (item_id, location_id, system_id, player_id, found_at)
+        VALUES (${itemId}, ${locationId}, ${systemId}, ${playerId}, ${this.now().toISOString()})
+        ON CONFLICT DO NOTHING RETURNING item_id`;
+      if (found.length === 0) {
+        const [own] = await tx`SELECT 1 FROM unique_discoveries
+          WHERE location_id = ${locationId} AND player_id = ${playerId}`;
+        if (own) return;
+        throw new AppError("Somebody has already found this relic", 409, "ALREADY_FOUND");
+      }
+      const actor = { type: "player", id: playerId } as const;
+      const metadata = { locationId, systemId };
+      const taken = await this.inventory.take(tx, {
+        containerId: hold,
+        actor,
+        itemId: keyItemId,
+        quantity: keys,
+        operationKey: `relic:${locationId}:keys`,
+        eventType: "exploration.solved",
+        metadata,
+        personal: true,
+      });
+      if (!taken) throw new AppError("Artifacts are missing", 409, "INSUFFICIENT_ITEMS");
+      const stored = await this.inventory.addFitting(tx, {
+        containerId: hold,
+        actor,
+        itemId,
+        quantity: 1,
+        operationKey: `relic:${locationId}:found`,
+        eventType: "exploration.found",
+        metadata,
+      });
+      if (stored !== 1) {
+        throw new AppError("Not enough room in the ship's hold", 409, "CAPACITY_EXCEEDED");
+      }
+      await this.trade.payReward(tx, playerId, credits(reward), itemId + ":reward");
+    });
+  }
+
+  private async holdOf(playerId: string, shipId: string): Promise<string | undefined> {
+    const { ships } = await this.ships.overview(playerId);
+    return (await this.storage.list(playerId, ships)).find(
+      (entry) => entry.ownerType === "ship" && entry.ownerId === shipId,
+    )?.id;
   }
 
   /** Every player can investigate a place once. */
@@ -313,10 +550,7 @@ export class ExplorationService {
   ): Promise<void> {
     const systemId = system.id;
     await this.travel.settleArrivals(playerId);
-    const { ships } = await this.ships.overview(playerId);
-    const hold = (await this.storage.list(playerId, ships)).find(
-      (entry) => entry.ownerType === "ship" && entry.ownerId === shipId,
-    );
+    const hold = await this.holdOf(playerId, shipId);
     await this.sql.begin(async (tx) => {
       await this.lockShip(tx, playerId, systemId, shipId);
       const [survey] = await tx<SurveyRow[]>`SELECT * FROM system_surveys
@@ -339,7 +573,7 @@ export class ExplorationService {
       if (visit.length === 0) return;
       for (const { itemId, quantity } of finds) {
         const stored = await this.inventory.addFitting(tx, {
-          containerId: hold.id,
+          containerId: hold,
           actor: { type: "player", id: playerId },
           itemId,
           quantity,
@@ -365,11 +599,16 @@ export class ExplorationService {
   async log(playerId: string): Promise<{ surveys: SurveyView[]; canSell: boolean }> {
     const { stations } = await this.trade.overview(playerId);
     const { cartography } = await personalLevels(this.sql, playerId);
-    const rows = await this.sql<Array<SurveyRow & { visited: number }>>`
-      SELECT survey.*, (SELECT count(*)::int FROM location_visits visit
+    const rows = await this.sql<
+      Array<SurveyRow & { visited: number; source: string | null; published: boolean }>
+    >`SELECT survey.*, source.player_name AS source,
+        EXISTS (SELECT 1 FROM published_surveys data WHERE data.system_id = survey.system_id
+          AND data.level >= survey.level) AS published, (SELECT count(*)::int FROM location_visits visit
         WHERE visit.player_id = survey.player_id AND visit.system_id = survey.system_id
           AND visit.location_type <> 'landing-zone') AS visited
-      FROM system_surveys survey WHERE player_id = ${playerId}
+      FROM system_surveys survey
+      LEFT JOIN accounts source ON source.id::text = survey.source_id
+      WHERE survey.player_id = ${playerId}
       ORDER BY scanned_at DESC, system_id LIMIT ${explorationConfig.logSize}`;
     return {
       canSell: stations.length > 0,
@@ -381,6 +620,8 @@ export class ExplorationService {
         scannedAt: new Date(row.scanned_at).toISOString(),
         value: this.value(row, cartography),
         visitedLocations: row.visited,
+        source: row.source,
+        published: row.published,
       })),
     };
   }
@@ -407,21 +648,22 @@ export class ExplorationService {
         tx,
         playerId,
         total,
-        `survey:${systemId}:${survey.level}:${playerId}`,
+        `survey:${systemId}:${survey.own_level}:${playerId}`,
       );
       await this.factions.goodsSold(tx, playerId, buyer.location, total);
-      await tx`UPDATE system_surveys SET sold_level = level
+      await tx`UPDATE system_surveys SET sold_level = own_level
         WHERE player_id = ${playerId} AND system_id = ${systemId}`;
     });
   }
 
   private value(row: SurveyRow, cartography: number): number {
+    if (row.own_level <= row.sold_level) return 0;
     const system = this.galaxy
       .previewSector(row.location.sector, row.location.generatorVersion)
       .systems.find((entry) => entry.id === row.system_id);
     const age = (this.now().getTime() - new Date(row.scanned_at).getTime()) / 86_400_000;
     const value = dataValue(
-      { level: row.level, soldLevel: row.sold_level },
+      { level: row.own_level as SurveyLevel, soldLevel: row.sold_level },
       system?.npcPresence ?? true,
       age,
     );
@@ -478,6 +720,20 @@ type EquippedShip = {
 
 const named = (finds: readonly Find[], names: ReadonlyMap<string, string>): NamedFind[] =>
   finds.map(({ itemId, quantity }) => ({ itemName: names.get(itemId) ?? itemId, quantity }));
+
+function secretOf(
+  place: { readonly id: string; readonly type: LocationType },
+  found: ReadonlyArray<{ item_id: string; location_id: string; finder: string | null }>,
+  names: ReadonlyMap<string, string>,
+): SystemExploration["locations"][number]["secret"] {
+  const itemId = relicAt(place);
+  if (!itemId) return null;
+  const { keyItemId, keys } = explorationConfig.relics;
+  const own = found.find((entry) => entry.item_id === itemId);
+  return own
+    ? { solved: true, finder: own.finder, itemName: names.get(itemId) ?? itemId }
+    : { solved: false, keyName: names.get(keyItemId) ?? keyItemId, keys };
+}
 
 function scanLevel(ship: EquippedShip | undefined): SurveyLevel {
   return ship?.modules?.utility === explorationConfig.scannerModuleId ? 2 : 1;

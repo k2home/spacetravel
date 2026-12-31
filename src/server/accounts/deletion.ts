@@ -164,6 +164,10 @@ export class AccountDeletionService {
     await tx`DELETE FROM player_research_focus WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM crew_operation_members WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM missions WHERE player_id = ${id}`;
+    // What others can see stays, but without the name.
+    await tx`UPDATE published_surveys SET player_id = NULL WHERE player_id = ${id}`;
+    await tx`UPDATE unique_discoveries SET player_id = NULL WHERE player_id = ${id}`;
+    await tx`UPDATE system_surveys SET source_id = NULL WHERE source_id = ${id}`;
     await tx`DELETE FROM location_visits WHERE player_id = ${id}`;
     await tx`DELETE FROM system_surveys WHERE player_id = ${id}`;
     await tx`DELETE FROM player_reputations WHERE player_id = ${id}`;

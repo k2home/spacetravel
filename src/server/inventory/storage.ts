@@ -11,6 +11,8 @@ export const storageConfig = {
   cargoUnitWeightGrams: 1_000_000,
   cargoUnitVolumeCm3: 1_000_000,
   personalCapacityUnits: 10,
+  /** Every expansion costs one more share than the one before. */
+  personalExpansion: { units: 5, most: 6, credits: 500 },
 } as const;
 
 export interface StorageShip {

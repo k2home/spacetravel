@@ -15,6 +15,8 @@ type Log = {
     scannedAt: string;
     value: number;
     visitedLocations: number;
+    source: string | null;
+    published: boolean;
   }>;
 };
 
@@ -23,18 +25,20 @@ export function LogbookPage() {
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
   const { data, error, reload } = useApiResource<Log>("/api/exploration/log");
+  const social = useApiResource<{ friends: Array<{ id: string; name: string }> }>("/api/social");
+  const friends = social.data?.friends ?? [];
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [actionError, setActionError] = useState("");
 
-  async function sell(systemId: string) {
+  async function run(path: string, body: Record<string, string>, success: string) {
     if (!csrfToken || busy) return;
     setBusy(true);
     setFeedback("");
     setActionError("");
     try {
-      await apiRequest("/api/exploration/sale", { method: "POST", csrfToken, body: { systemId } });
-      setFeedback(t("Erkundungsdaten verkauft."));
+      await apiRequest("/api/exploration/" + path, { method: "POST", csrfToken, body });
+      setFeedback(success);
     } catch (cause) {
       setActionError(
         cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
@@ -92,6 +96,47 @@ export function LogbookPage() {
                   <span>
                     {t("Untersuchte Orte")}: {survey.visitedLocations}
                   </span>
+                  {survey.source ? (
+                    <span>
+                      {t("Quelle")}: {survey.source}
+                    </span>
+                  ) : null}
+                  <details>
+                    <summary>{t("Weitergeben")}</summary>
+                    {survey.published ? (
+                      <p>{t("Diese Daten sind öffentlich.")}</p>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy || !csrfToken}
+                        onClick={() =>
+                          void run(
+                            "publication",
+                            { systemId: survey.systemId },
+                            t("Daten für alle veröffentlicht."),
+                          )
+                        }
+                      >
+                        {t("Für alle veröffentlichen")}
+                      </button>
+                    )}
+                    {friends.map((friend) => (
+                      <button
+                        key={friend.id}
+                        type="button"
+                        disabled={busy || !csrfToken}
+                        onClick={() =>
+                          void run(
+                            "share",
+                            { systemId: survey.systemId, friendId: friend.id },
+                            t("Daten geteilt."),
+                          )
+                        }
+                      >
+                        {t("Teilen mit")} {friend.name}
+                      </button>
+                    ))}
+                  </details>
                   {survey.value > 0 ? (
                     <span>
                       {t("Wert der Daten")}: {survey.value.toLocaleString(language)} Credits
@@ -102,12 +147,18 @@ export function LogbookPage() {
                   <button
                     type="button"
                     disabled={busy || !data.canSell || !csrfToken}
-                    onClick={() => void sell(survey.systemId)}
+                    onClick={() =>
+                      void run(
+                        "sale",
+                        { systemId: survey.systemId },
+                        t("Erkundungsdaten verkauft."),
+                      )
+                    }
                   >
                     {t("Daten verkaufen")}
                   </button>
                 ) : (
-                  <small>{t("Verkauft")}</small>
+                  <small>{survey.source ? t("Nicht verkäuflich") : t("Verkauft")}</small>
                 )}
               </li>
             ))}

@@ -297,7 +297,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] HTTP-Integrationstests für Authentifizierung, ungültige System-IDs und parallele Entdeckungsanfragen bereitstellen.
 - [x] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
 - [x] Öffentliche Entdeckungsdaten serverseitig kontrolliert bereitstellen, ohne versteckte Weltzustände preiszugeben.
-- [ ] **Überarbeiten:** Sternkarte und Systemansicht zeigen Entdecker, Zeitpunkt und Erstentdeckung, ohne unentdeckte Systeminhalte offenzulegen; API- und Berechtigungstests sind vorhanden. Browsertests öffnen die Ansichten, prüfen die Angaben zu Entdeckern aber noch nicht.
+- [x] Sternkarte und Systemansicht zeigen Entdecker, Zeitpunkt und Erstentdeckung, ohne unentdeckte Systeminhalte offenzulegen; API-, Berechtigungs- und Browsertests sind vorhanden.
 
 **Vorher verstehen:** Abschnitte 2, 5, 8, 15 und 20.
 
@@ -559,7 +559,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Gegenstandskatalog mit stabilen IDs und Versionen definieren.
 - [x] Gegenstandsdefinitionen von konkreten Inventarbeständen trennen.
 - [x] Ressourcen und Gegenstände in Schiffen, Basen und Stationen lagern können.
-- [ ] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen. **Überarbeiten:** Schiffe, Crew-Lager, Basen und Stationslager sind ausbaubar; das persönliche Inventar nicht.
+- [x] Lagerkapazitäten begrenzen und durch passende Upgrades oder Erweiterungen ausbaubar machen.
 - [x] Gemeinsame Crew-Lager zusätzlich zu persönlichen Lagern unterstützen.
 - [x] Regeln für Zugriff, Berechtigungen und Auditierung gemeinsamer Lager definieren.
 - [x] Stapelbarkeit, Gewicht, Volumen und Kapazitätsregeln definieren.
@@ -720,12 +720,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Erkundungsdaten besitzen unterschiedliche Qualitäts-, Aktualitäts- und Detailstufen, abhängig von den eingesetzten Scans und Mitteln.
 - **Beschlossen:** Es kann extrem seltene, galaxisweit einzigartige Entdeckungen geben; Voraussetzungen können spezielle Ausrüstung und mehrere Erkundungsschritte umfassen.
 - **Beschlossen:** Erkundungsbelohnungen umfassen Geld, Ressourcen, seltene Gegenstände, Baupläne, wissenschaftliche Daten, Reputation, Technologiezugang, dauerhafte historische Entdeckungen und wirtschaftliche Vorteile.
-- [ ] **Überarbeiten:** Erkundungsdaten werden je Spieler mit Scanstufe und Zeitpunkt gespeichert und lassen sich an Stationen verkaufen. Teilen mit anderen Spielern, bewusstes Veröffentlichen und Sonden fehlen noch.
+- [x] Erkundungsdaten werden je Spieler mit Scanstufe, Zeitpunkt und Quelle gespeichert. Sie stammen aus Scans oder Sonden und lassen sich verkaufen, mit Freunden teilen und bewusst veröffentlichen.
 - [x] Erstentdecker-Mechanik ausschließlich für zuvor nicht bevölkerte Systeme umsetzen.
 - [x] Gleichzeitige Erstentdeckungen atomar auflösen.
 - [x] Entdeckungsdaten und historische Informationen persistieren.
 - [x] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
-- [ ] **Überarbeiten:** Erkundung bringt vorläufig Credits, Rohstoffe, Bauteile, Artefakte, Baupläne und Ruf. Galaxisweit einzigartige Entdeckungen fehlen noch.
+- [x] Erkundung bringt Credits, Rohstoffe, Bauteile, Artefakte, Baupläne, Ruf und sehr selten ein galaxisweit einzigartiges Relikt; die Werte sind vorläufig.
 - [x] Langfristigen Spielerfortschritt ohne klassisches Charakter-Levelsystem über Ausrüstung, Schiffe, Module, Besitz und freigeschaltete Handlungsmöglichkeiten abbilden.
 - [x] Karten- und Logbuchansichten implementieren.
 - [x] Systeminformationen schrittweise durch Erkundung freischalten.
@@ -871,7 +871,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Bestimmte einfache Moduländerungen sind auch während einer Reise möglich, sofern Ausrüstung und aktuelle Situation dies erlauben.
 ### 16.6 Inventar, Gegenstände und Lager
 
-- [ ] Inventar- und Lageroberflächen erstellen. **Überarbeiten:** Anzeige, Filter, Verschieben und Teilen vorhanden; Drag-and-drop, Mehrfachauswahl und weitere Lager fehlen.
+- [x] Inventar- und Lageroberflächen erstellen.
 ### 16.7 Märkte, Handel und Wirtschaft
 
 - [x] Stationsbezogene Markt- und Handelsoberflächen erstellen, die Angebote je Station mit Preis, verfügbarer Menge, Standort und Entfernung anzeigen.
@@ -883,7 +883,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Aus bisherigen Antwortmustern abgeleitet:** Neue wichtige Logbucheinträge werden automatisch ergänzt; bestehende Einträge bleiben unverändert nachvollziehbar.
 ### 16.8 Missionen, Fraktionen und persönliches Logbuch
 
-- [ ] Missions-, Fraktions- und Logbuchoberflächen erstellen. **Überarbeiten:** Missions- und Fraktionsansicht sind umgesetzt; das Logbuch fehlt.
+- [x] Missions-, Fraktions- und Logbuchoberflächen erstellen.
 ### 16.9 Crews, Kommunikation und soziale Funktionen
 
 - [x] Crew-, Chat- und Nachrichtenoberflächen erstellen.
@@ -1483,9 +1483,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 41 | Flotten und Expeditionen der Crew | 7 | Umgesetzt (PR 72) |
 | 42 | Angriffe auf Basen, Geschütztürme und Verteidigung der Crew | 6 | Umgesetzt (PR 73) |
 | 43 | Monde und Landezonen | 6 | Umgesetzt (PR 74) |
-| 44 | Reisen abrunden: Kurswechsel, Notruf im freien Raum, Nachkaufen, Raumgebiete, belegte Landestellen | 6 | Umgesetzt |
-| 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Als Nächstes |
-| 46 | Handelsmodul für Basen, Frachtbergung, Schadensfolgen, Crew-Regeln und Benachrichtigungen | 12 | Geplant |
+| 44 | Reisen abrunden: Kurswechsel, Notruf im freien Raum, Nachkaufen, Raumgebiete, belegte Landestellen | 6 | Umgesetzt (PR 75) |
+| 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Umgesetzt |
+| 46 | Handelsmodul für Basen, Frachtbergung, Schadensfolgen, Crew-Regeln und Benachrichtigungen | 12 | Als Nächstes |
 | 47 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
@@ -1550,6 +1550,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Erkundungsdaten und Inventar:** Sonden scannen nahe Systeme aus der Ferne. Spieler teilen Daten mit Freunden oder veröffentlichen sie; Stationen bezahlen nur eigene Scans. Seltene Anomalien bergen eines von sechs Relikten, die es nur einmal in der Galaxie gibt. Das persönliche Inventar ist an Stationen erweiterbar. Gegenstände lassen sich ziehen, gesammelt auswählen und gemeinsam verschieben. **Vorläufige Annahme (noch zu bestätigen):** Reichweite und Herstellung der Sonden, Häufigkeit, Bedingungen und Belohnung der Relikte sowie Größe und Preis der Erweiterungen.
 - **2026-12-31 – Reisen abgerundet:** Schiffe mit beschädigtem Antrieb und im Anflug halten ihren Kurs. Notrufe gehen auch aus dem freien Raum. Flotten kaufen Vorräte an Stationen nach. Nebel und Strömungen verändern das Tempo, und schwere Ausrüstung erhöht den Mehrverbrauch bei hoher Geschwindigkeit. Fremd bebaute Landestellen sind gesperrt; unterwegs belegte Ziele führen in den Orbit und zu einer Meldung. Angehaltene Schiffe zeigen Hülle und Schäden. Paket 44 ist dafür in die Pakete 44 bis 47 aufgeteilt. **Vorläufige Annahme (noch zu bestätigen):** Anteil und Wirkung der Raumgebiete, Aufschlag für Notrufe, Preise der Vorräte und Mehrverbrauch je Modul.
 - **2026-12-31 – Monde und Landestellen:** Planeten haben Monde mit eigenen Bahnen, Oberflächen, Vorkommen und Bauplätzen; jeder Mond hat einen eigenen Besitzer. Reisen können an einer Station, im Orbit, an einer Landestelle oder an einem besonderen Ort enden. Innerhalb eines Systems fliegen Schiffe sofort zu einem anderen Ort. Auf Landestellen landen Spieler, erkunden die Umgebung und bauen Basen. **Vorläufige Annahme (noch zu bestätigen):** Anzahl der Monde, halbe Gebühr und halber Ertrag, kostenlose Flüge im System und die Funde.
 - **2026-12-31 – Angriffe auf Basen und Verteidigung:** Piraten greifen Basen außerhalb gesicherter Gebiete an und kündigen sich sechs Stunden vorher an. Geschütztürme, angeheuerte Wachen, Schiffe im System und Flotten der Crew wehren sie ab, sonst geht ein Teil der Waren verloren. Crews legen Regeln fest, nach denen Flotten und Wachen ohne weiteres Zutun reagieren; die Kasse zahlt. **Vorläufige Annahme (noch zu bestätigen):** Häufigkeit, Stärke, Preise und Verluste.

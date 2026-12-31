@@ -8,6 +8,7 @@ import { usePreferences, useTranslation } from "../preferences/PreferencesProvid
 import {
   capacityPercent,
   fittingQuantity,
+  planMoves,
   visibleStacks,
   type StackOrder,
   type StorageContainer,
@@ -19,8 +20,13 @@ type Container = StorageContainer & {
   name: string | null;
   stacks: StoredStack[];
 };
-type InventoryResponse = { containers: Container[] };
+type InventoryResponse = {
+  containers: Container[];
+  expansion: { units: number; added: number; credits: number | null };
+};
 type Operation = { path: string; body: Record<string, unknown>; success: string };
+
+const dragType = "application/x-spacetravel-stack";
 
 function StackActions({
   stack,
@@ -157,7 +163,16 @@ export function InventoryPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   // Kept after an unanswered request so that a manual retry cannot run the same action twice.
   const [pending, setPending] = useState<{ fingerprint: string; key: string } | null>(null);
+  const [chosen, setChosen] = useState<readonly string[]>([]);
+  const [moveTo, setMoveTo] = useState("");
+  const [dropTarget, setDropTarget] = useState("");
   const containers = data?.containers ?? [];
+  const chosenStacks = containers.flatMap((source) =>
+    source.stacks
+      .filter((stack) => chosen.includes(stack.id))
+      .map((stack) => ({ ...stack, source })),
+  );
+  const moveTarget = containers.find((entry) => entry.id === moveTo) ?? containers[0];
   const categories: Record<string, string> = {
     resource: t("Rohstoff"),
     material: t("Material"),
@@ -190,6 +205,54 @@ export function InventoryPage() {
         cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
       );
     } finally {
+      await reload();
+      setSaving(false);
+    }
+  }
+
+  /** Sends one request per stack. A stack that fits only in part is split by the server. */
+  async function moveStacks(ids: readonly string[], target: Container | undefined) {
+    if (!csrfToken || saving || !target) return;
+    const stacks = containers
+      .filter((source) => source.id !== target.id)
+      .flatMap((source) =>
+        source.stacks
+          .filter((stack) => ids.includes(stack.id))
+          .map((stack) => ({ ...stack, sourceId: source.id })),
+      );
+    const moves = planMoves(stacks, target);
+    setFeedback(null);
+    setActionError(null);
+    if (!stacks.length) return;
+    setSaving(true);
+    try {
+      for (const { stack, quantity } of moves) {
+        await apiRequest("/api/inventory/transfer", {
+          method: "POST",
+          csrfToken,
+          body: {
+            sourceId: stack.sourceId,
+            targetId: target.id,
+            stackId: stack.id,
+            quantity,
+            idempotencyKey: createIdempotencyKey(),
+          },
+        });
+      }
+      const complete =
+        moves.length === stacks.length &&
+        moves.every(({ stack, quantity }) => quantity === stack.quantity);
+      setFeedback(
+        complete
+          ? t("Gegenstände wurden verschoben.")
+          : t("Im Ziel war nicht genug Platz für alles. Der Rest blieb liegen."),
+      );
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error ? cause.message : t("Aktion konnte nicht ausgeführt werden."),
+      );
+    } finally {
+      setChosen([]);
       await reload();
       setSaving(false);
     }
@@ -271,6 +334,38 @@ export function InventoryPage() {
               </select>
             </label>
           </div>
+          {chosenStacks.length && moveTarget ? (
+            <div className="inventory-filters" role="group" aria-label={t("Auswahl verschieben")}>
+              <strong>
+                {chosenStacks.length} {t("ausgewählt")}
+              </strong>
+              <label>
+                {t("Ziel")}
+                <select value={moveTarget.id} onChange={(event) => setMoveTo(event.target.value)}>
+                  {containers.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {label(entry)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="primary-button"
+                disabled={
+                  saving ||
+                  !csrfToken ||
+                  chosenStacks.every((stack) => stack.source.id === moveTarget.id)
+                }
+                onClick={() => void moveStacks(chosen, moveTarget)}
+              >
+                {t("Auswahl verschieben")}
+              </button>
+              <button type="button" className="secondary-button" onClick={() => setChosen([])}>
+                {t("Auswahl aufheben")}
+              </button>
+            </div>
+          ) : null}
           <section
             className={
               "inventory-cargo-list " + (layout === "grid" ? "grid-layout" : "list-layout")
@@ -294,7 +389,24 @@ export function InventoryPage() {
                 },
               ];
               return (
-                <article className="inventory-cargo-card" key={container.id}>
+                <article
+                  className={
+                    "inventory-cargo-card" + (dropTarget === container.id ? " drop-target" : "")
+                  }
+                  key={container.id}
+                  onDragOver={(event) => {
+                    if (!event.dataTransfer.types.includes(dragType)) return;
+                    event.preventDefault();
+                    setDropTarget(container.id);
+                  }}
+                  onDragLeave={() => setDropTarget("")}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setDropTarget("");
+                    const id = event.dataTransfer.getData(dragType);
+                    void moveStacks(chosen.includes(id) ? chosen : [id], container);
+                  }}
+                >
                   <div className="inventory-cargo-card-heading">
                     <div>
                       <span className="eyebrow">
@@ -331,12 +443,64 @@ export function InventoryPage() {
                       </div>
                     </div>
                   ))}
+                  {container.ownerType === "player" && data.expansion.credits !== null ? (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      disabled={saving || !csrfToken}
+                      onClick={() =>
+                        void run({
+                          path: "/api/inventory/expansion",
+                          body: { units: data.expansion.units },
+                          success: t("Dein Inventar ist jetzt größer."),
+                        })
+                      }
+                    >
+                      {t("An einer Station erweitern")}: +{data.expansion.added} t,{" "}
+                      {data.expansion.credits.toLocaleString(language)} {t("Credits")}
+                    </button>
+                  ) : null}
+                  {stacks.length ? (
+                    <label className="inventory-select-all">
+                      <input
+                        type="checkbox"
+                        checked={stacks.every((stack) => chosen.includes(stack.id))}
+                        onChange={(event) => {
+                          const ids = stacks.map((stack) => stack.id);
+                          const others = chosen.filter((id) => !ids.includes(id));
+                          setChosen(event.target.checked ? [...others, ...ids] : others);
+                        }}
+                      />
+                      {t("Alle angezeigten auswählen")}
+                    </label>
+                  ) : null}
                   {stacks.length ? (
                     <ul className="inventory-stacks">
                       {stacks.map((stack) => (
-                        <li className="inventory-stack" key={stack.id}>
+                        <li
+                          className="inventory-stack"
+                          key={stack.id}
+                          draggable
+                          onDragStart={(event) => {
+                            event.dataTransfer.setData(dragType, stack.id);
+                            event.dataTransfer.effectAllowed = "move";
+                          }}
+                        >
                           <div className="inventory-stack-heading">
-                            <strong>{t(stack.name)}</strong>
+                            <label className="inventory-choice">
+                              <input
+                                type="checkbox"
+                                checked={chosen.includes(stack.id)}
+                                onChange={(event) =>
+                                  setChosen(
+                                    event.target.checked
+                                      ? [...chosen, stack.id]
+                                      : chosen.filter((id) => id !== stack.id),
+                                  )
+                                }
+                              />
+                              <strong>{t(stack.name)}</strong>
+                            </label>
                             <span>× {stack.quantity.toLocaleString(language)}</span>
                           </div>
                           <p>

@@ -15,7 +15,13 @@ type Exploration = {
     type: string;
     visited: boolean;
     finds: Array<{ itemName: string; quantity: number }>;
+    secret:
+      | { solved: false; keyName: string; keys: number }
+      | { solved: true; finder: string | null; itemName: string }
+      | null;
   }>;
+  published: { level: 1 | 2; scannedAt: string; playerName: string | null } | null;
+  probes: Array<{ id: string; name: string }>;
   hiddenLocations: number;
   deposits: Array<{
     planetId: string;
@@ -61,8 +67,11 @@ export function ExplorationPanel({
     explored: t("Vollständig erkundet"),
   };
 
-  async function run(action: "scan" | "investigate", extra: Record<string, string> = {}) {
-    if (!csrfToken || !ship || busy) return;
+  async function run(
+    action: "scan" | "investigate" | "solve" | "probe" | "adopt",
+    extra: Record<string, string> = {},
+  ) {
+    if (!csrfToken || busy) return;
     setBusy(true);
     setActionError("");
     try {
@@ -74,7 +83,7 @@ export function ExplorationPanel({
           y: Number(sector.y),
           z: Number(sector.z),
           systemId,
-          shipId: ship.id,
+          shipId: ship?.id,
           ...extra,
         },
       });
@@ -137,6 +146,33 @@ export function ExplorationPanel({
           ) : (
             <p>{t("Zum Scannen und Untersuchen muss eines deiner Schiffe hier sein.")}</p>
           )}
+          {data.probes.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              className="secondary-button"
+              disabled={busy || !csrfToken}
+              onClick={() => void run("probe", { shipId: entry.id })}
+            >
+              {t("Sonde starten von")} {entry.name}
+            </button>
+          ))}
+          {data.published ? (
+            <p>
+              {data.published.level === 2
+                ? t("Es gibt veröffentlichte Daten eines Tiefenscans.")
+                : t("Es gibt veröffentlichte Daten eines einfachen Scans.")}{" "}
+              {data.published.playerName ? `${t("Quelle")}: ${data.published.playerName}. ` : ""}
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={busy || !csrfToken}
+                onClick={() => void run("adopt")}
+              >
+                {t("Ins Logbuch übernehmen")}
+              </button>
+            </p>
+          ) : null}
           {data.locations.length ? (
             <>
               <h3>{t("Gefundene Orte")}</h3>
@@ -152,6 +188,33 @@ export function ExplorationPanel({
                             .map((find) => `${find.quantity} × ${t(find.itemName)}`)
                             .join(", ")}
                         </small>
+                      ) : null}
+                      {location.secret?.solved ? (
+                        <small>
+                          {t(location.secret.itemName)}:{" "}
+                          {t("einmalig in der Galaxie, gefunden von")}{" "}
+                          {location.secret.finder ?? t("unbekannt")}
+                        </small>
+                      ) : null}
+                      {location.secret && !location.secret.solved ? (
+                        <>
+                          <small>
+                            {t(
+                              "Dieser Ort birgt ein Geheimnis. Zum Lösen brauchst du einen Tiefenscanner und im Frachtraum:",
+                            )}{" "}
+                            {location.secret.keys} × {t(location.secret.keyName)}
+                          </small>
+                          {ship ? (
+                            <button
+                              type="button"
+                              className="secondary-button"
+                              disabled={busy || !csrfToken || ship.level < 2}
+                              onClick={() => void run("solve", { locationId: location.id })}
+                            >
+                              {t("Geheimnis lösen")}
+                            </button>
+                          ) : null}
+                        </>
                       ) : null}
                     </span>
                     {location.visited ? (
