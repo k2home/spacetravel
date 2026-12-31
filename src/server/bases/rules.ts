@@ -1,6 +1,6 @@
 import type { PlanetType } from "../world/surface.js";
 
-export type BaseModuleKind = "core" | "storage" | "extractor" | "factory" | "lab";
+export type BaseModuleKind = "core" | "storage" | "extractor" | "factory" | "lab" | "defense";
 export type BaseSiteKind = "surface" | "orbital";
 
 export interface BuildCost {
@@ -69,6 +69,12 @@ export const moduleCosts: Readonly<Record<Exclude<BaseModuleKind, "core">, Build
     credits: 800,
     materials: { [plate]: 8, [alloy]: 4, [circuit]: 12 },
     seconds: 3_600,
+  },
+  /** Gun turrets against raids. */
+  defense: {
+    credits: 400,
+    materials: { [plate]: 10, [alloy]: 6, [circuit]: 6 },
+    seconds: 2_400,
   },
 };
 

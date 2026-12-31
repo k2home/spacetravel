@@ -36,6 +36,7 @@ import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
 import type { CrewDevelopmentService } from "../crews/development.js";
 import type { CrewPlanningService } from "../crews/planning.js";
+import type { CrewDefenseService } from "../crews/defense.js";
 import type { CrewOperationService } from "../crews/operations.js";
 import type { CrewRouteService } from "../crews/routes.js";
 import type { CrewShipService } from "../crews/ships.js";
@@ -196,6 +197,7 @@ export function registerAccountRoutes(
     crewShips?: CrewShipService;
     crewRoutes?: CrewRouteService;
     operations?: CrewOperationService;
+    defense?: CrewDefenseService;
     upkeep?: UpkeepService;
     supplies?: SupplyService;
     lostShips?: LostShipService;
@@ -1955,6 +1957,58 @@ export function registerAccountRoutes(
       (playerId, input) => operations.start(playerId, input.id, input.maxCostMinorUnits),
     );
   }
+  if (options.defense) {
+    const defense = options.defense;
+    router.add(
+      "GET",
+      "/api/crew/defense",
+      async ({ response, principal }) => {
+        send(response, 200, await defense.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/crew/defense/" + name,
+        async (context) => {
+          await run(context.principal!.subject, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, { ok: true });
+        },
+        [authenticated],
+      );
+    const costIn = (value: Record<string, unknown>) => ({
+      maxCostMinorUnits: stringField(value.maxCostMinorUnits, "maxCostMinorUnits", 18),
+    });
+    action(
+      "rules",
+      (value) => {
+        if (!Array.isArray(value.fleetIds) || value.fleetIds.length > 50) {
+          throw new AppError("Invalid fleetIds", 400, "VALIDATION_FAILED");
+        }
+        return {
+          ...costIn(value),
+          respond: stringField(value.respond, "respond", 8),
+          guards: Number(value.guards),
+          fleetIds: value.fleetIds.map((id) => uuidField(id, "fleetId")),
+        };
+      },
+      (playerId, input) => defense.saveRules(playerId, input),
+    );
+    action(
+      "send",
+      (value) => ({
+        ...costIn(value),
+        raidId: uuidField(value.raidId, "raidId"),
+        fleetId: uuidField(value.fleetId, "fleetId"),
+      }),
+      (playerId, input) => defense.send(playerId, input),
+    );
+  }
   if (options.crewShips) {
     const crewShips = options.crewShips;
     router.add(
@@ -2265,6 +2319,15 @@ export function registerAccountRoutes(
       "demolish",
       (value) => ({ ...baseIn(value), moduleId: uuidField(value.moduleId, "moduleId") }),
       (playerId, input) => bases.demolish(playerId, input.baseId, input.moduleId),
+    );
+    action(
+      "guard",
+      (value) => ({
+        ...baseIn(value),
+        id: uuidField(value.id, "id"),
+        guards: quantityField(value.guards),
+      }),
+      (playerId, input) => bases.guard(playerId, input),
     );
     action(
       "produce",

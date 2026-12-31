@@ -6,7 +6,8 @@ import { hourlyCost, upkeepConfig } from "../ships/costs.js";
 import type { ManagedShip, ShipClass } from "../ships/service.js";
 import { staffFactor } from "./technology.js";
 
-export type OperationKind = "expedition" | "strike";
+export type OperationKind = "expedition" | "strike" | "defense";
+/** Defences follow from raids and are not planned. */
 export const operationKinds: readonly OperationKind[] = ["expedition", "strike"];
 
 /** Provisional values (roadmap section 23). All tuning of joint operations is here. */
@@ -14,7 +15,7 @@ export const operationConfig = {
   maxFleets: 10,
   maxFleetShips: 10,
   /** Time at the destination, in hours. */
-  siteHours: { expedition: 4, strike: 2 } satisfies Record<OperationKind, number>,
+  siteHours: { expedition: 4, strike: 2, defense: 0 } satisfies Record<OperationKind, number>,
   maxTravelHours: 48,
   /** Credits per unit of fuel and for supplies of each ship. */
   fuelCredits: 1,
@@ -34,7 +35,8 @@ export const operationConfig = {
   scannerBonus: 0.25,
   /** Highest loss of hull, as a share of the maximum. No ship is lost. */
   damage: { secure: 0, guarded: 0.2, dangerous: 0.4 } satisfies Record<Danger, number>,
-  strikeDamage: 1.5,
+  /** Fights are more dangerous than expeditions. */
+  fightDamage: 1.5,
   successDamage: 0.5,
   lowestHull: 0.1,
   artifactChance: 0.3,
@@ -50,6 +52,7 @@ export const operationConfig = {
       guarded: { "component.metal-plate": 8, "component.circuit": 2 },
       dangerous: { "component.titanium-alloy": 6, "component.circuit": 4 },
     },
+    defense: { secure: {}, guarded: {}, dangerous: {} },
   } as Record<OperationKind, Record<Danger, Readonly<Record<string, number>>>>,
   bountyCredits: { secure: 0, guarded: 100, dangerous: 200 } satisfies Record<Danger, number>,
   historySize: 10,
@@ -61,6 +64,7 @@ export function planOperation(
   kind: OperationKind,
   ships: readonly ManagedShip[],
   distance: number,
+  siteHours: number = operationConfig.siteHours[kind],
 ): { readonly credits: number; readonly seconds: number; readonly travelHours: number } {
   const profiles = ships.map((ship) => shipProfile(ship));
   // The slowest ship sets the pace.
@@ -68,7 +72,7 @@ export function planOperation(
     ...profiles.map(({ baseSpeed, engineDamage = 0 }) => baseSpeed * (1 - engineDamage)),
   );
   const travelHours = (2 * distance) / speed;
-  const hours = travelHours + operationConfig.siteHours[kind];
+  const hours = travelHours + siteHours;
   const credits = ships.reduce((sum, ship, index) => {
     const fuel = (2 * distance * travelConfig.fuelPerLightUnit) / profiles[index]!.fuelEfficiency;
     return (
@@ -115,12 +119,15 @@ export function resolveOperation(
     readonly members: number;
     /** Mechanics aboard limit the damage. */
     readonly mechanics: ReadonlyMap<string, number>;
+    /** Already decided, for example by the fight for a base. */
+    readonly success?: boolean;
   },
   random: () => number,
 ): OperationResult {
   const { kind, danger, ships, distance } = input;
   const config = operationConfig;
-  const success = random() < successChance(danger, fleetStrength(ships, input.members));
+  const success =
+    input.success ?? random() < successChance(danger, fleetStrength(ships, input.members));
   const share = success ? 1 : config.failureShare;
   const size = ships.reduce((sum, ship) => {
     const scanner = Object.values(ship.modules).includes(explorationConfig.scannerModuleId);
@@ -136,7 +143,7 @@ export function resolveOperation(
   }
   const highest =
     config.damage[danger] *
-    (kind === "strike" ? config.strikeDamage : 1) *
+    (kind === "expedition" ? 1 : config.fightDamage) *
     (success ? config.successDamage : 1);
   return {
     success,

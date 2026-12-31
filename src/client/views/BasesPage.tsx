@@ -185,6 +185,89 @@ function Factories({
   );
 }
 
+/** Strength of the defence, announced raids and hired guards. */
+function Protection({
+  base,
+  planet,
+  data,
+  run,
+}: {
+  base: Base;
+  planet: OwnPlanet;
+  data: Bases;
+  run: Run;
+}) {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  const money = useMoney(data);
+  const [guards, setGuards] = useState(1);
+  const pending = useRef<{ guards: number; id: string } | null>(null);
+  const { defense, raid } = base;
+  const when = (value: string) =>
+    new Date(value).toLocaleString(language, { dateStyle: "short", timeStyle: "short" });
+  const cost = String(BigInt(data.guards.costMinorUnits) * BigInt(guards));
+  async function hire() {
+    // The same request keeps its id until the server has confirmed it.
+    if (pending.current?.guards !== guards) pending.current = { guards, id: crypto.randomUUID() };
+    const body = { id: pending.current.id, baseId: base.id, guards };
+    if (await run("guard", body, t("Wachen angeheuert."))) pending.current = null;
+  }
+  return (
+    <>
+      {raid?.status === "announced" ? (
+        <p role="alert">
+          {t("Piraten greifen an")}: {when(raid.strikesAt)}, {t("Stärke")} {raid.strength}.{" "}
+          {t("Schiffe im System, Wachen und Geschütztürme verteidigen die Basis.")}
+        </p>
+      ) : raid ? (
+        <p>
+          {t("Letzter Angriff")} ({when(raid.strikesAt)}):{" "}
+          {raid.status === "won" ? t("Abgewehrt") : t("Geplündert")}
+          {raid.stolen.length
+            ? `, ${raid.stolen.map((entry) => `${entry.quantity} × ${t(entry.itemName)}`).join(", ")}`
+            : ""}
+        </p>
+      ) : null}
+      <p>
+        {t("Verteidigung")}: <strong>{Math.round(defense.total)}</strong> · {t("Geschütztürme")}:{" "}
+        {defense.turrets} · {t("Wachen")}: {defense.guards}
+        {defense.guardsUntil ? ` (${t("bis")} ${when(defense.guardsUntil)})` : ""}
+        {defense.ships > 0 ? ` · ${t("Schiffe")}: ${Math.round(defense.ships)}` : ""}
+        {defense.fleets > 0 ? ` · ${t("Flotten")}: ${Math.round(defense.fleets)}` : ""}
+      </p>
+      {planet.rights.defense ? (
+        <details>
+          <summary>{t("Wachen anheuern")}</summary>
+          <form
+            className="crew-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void hire();
+            }}
+          >
+            <label>
+              {t("Anzahl")}
+              <select value={guards} onChange={(event) => setGuards(Number(event.target.value))}>
+                {Array.from({ length: data.guards.max }, (_, index) => (
+                  <option key={index} value={index + 1}>
+                    {index + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" disabled={BigInt(planet.balanceMinorUnits) < BigInt(cost)}>
+              {t("Anheuern")} ({money(cost)})
+            </button>
+          </form>
+          <small>
+            {t("Ein neuer Vertrag ersetzt den alten. Laufzeit in Tagen")}: {data.guards.days}
+          </small>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
 function BaseCard({
   base,
   planet,
@@ -210,6 +293,7 @@ function BaseCard({
     extractor: t("Förderanlage"),
     factory: t("Fabrik"),
     lab: t("Labor"),
+    defense: t("Geschützturm"),
   };
   const construction = base.modules.find((module) => !module.completed);
   const extensions = base.modules.filter((module) => module.kind !== "core");
@@ -219,7 +303,10 @@ function BaseCard({
   const label = (container: Container) => container.name ?? t("Persönliches Inventar");
   const line = (stack: Container["stacks"][number]) => `${stack.quantity} × ${t(stack.name)}`;
   const goods: Run = (action, body, success) => run(action, { ...body, baseId: base.id }, success);
-  async function extend(kind: "storage" | "extractor" | "factory" | "lab", shipId: string) {
+  async function extend(
+    kind: "storage" | "extractor" | "factory" | "lab" | "defense",
+    shipId: string,
+  ) {
     // The same request keeps its id until the server has confirmed it.
     if (pending.current?.kind !== kind) pending.current = { kind, id: crypto.randomUUID() };
     const body = { id: pending.current.id, baseId: base.id, shipId, kind };
@@ -268,6 +355,7 @@ function BaseCard({
               {base.operating ? null : <> {t("Die Förderung ruht und kostet nichts.")}</>}
             </p>
           ) : null}
+          <Protection base={base} planet={planet} data={data} run={run} />
           <Factories base={base} planet={planet} data={data} now={now} run={run} />
           {base.stacks.length ? (
             <ul>
@@ -344,6 +432,15 @@ function BaseCard({
                     data={data}
                     disabled={construction !== undefined}
                     onBuild={(shipId) => void extend("factory", shipId)}
+                  />
+                  <BuildButton
+                    label={t("Geschützturm bauen")}
+                    cost={data.costs.defense}
+                    ship={ship}
+                    planet={planet}
+                    data={data}
+                    disabled={construction !== undefined}
+                    onBuild={(shipId) => void extend("defense", shipId)}
                   />
                   {planet.owner.type === "crew" ? (
                     <BuildButton

@@ -27,6 +27,9 @@ import type { CraftingService } from "./crafting/service.js";
 import { miningSweepMs, type MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
 import { baseConfig } from "./bases/rules.js";
+import { defenseConfig } from "./bases/defense.js";
+import type { RaidService } from "./bases/raids.js";
+import type { CrewDefenseService } from "./crews/defense.js";
 import type { BaseService } from "./bases/service.js";
 import { upkeepConfig } from "./ships/costs.js";
 import { lossConfig } from "./ships/lossRules.js";
@@ -328,6 +331,18 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           operationConfig.sweepMs,
           { name: "crew-operations", run: () => operations.settle() },
+          jobs,
+        );
+        const raids = modules.resolve<RaidService>("bases.raids");
+        scheduler.schedule(
+          defenseConfig.sweepMs,
+          { name: "base-raids", run: () => raids.settle() },
+          jobs,
+        );
+        const defense = modules.resolve<CrewDefenseService>("crews.defense");
+        scheduler.schedule(
+          defenseConfig.sweepMs,
+          { name: "crew-defense", run: () => defense.settle() },
           jobs,
         );
         const lostShips = modules.resolve<LostShipService>("ships.lost");
