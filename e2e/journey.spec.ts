@@ -79,6 +79,45 @@ test("an invited player joins", async () => {
   await expect(player.getByRole("link", { name: "Pilotin" })).toBeVisible();
 });
 
+test("an administrator changes the rules of the game", async () => {
+  await visit(admin, "/admin?tab=settings");
+  await expect(admin.locator(".setting-category")).toHaveCount(15);
+  if (process.env.E2E_SHOTS) await admin.screenshot({ path: process.env.E2E_SHOTS + "/1.png", fullPage: true });
+  await admin.getByRole("button", { name: /^.*Schiffe Klassen, Preise/ }).click();
+  const price = admin.locator('[id="ship-prices"]').getByRole("spinbutton", { name: /Aufklärer/ });
+  await price.fill("0");
+  await expect(admin.getByRole("alert")).toContainText("Erlaubt");
+  if (process.env.E2E_SHOTS) await admin.screenshot({ path: process.env.E2E_SHOTS + "/2.png" });
+  await price.fill("2500");
+  await admin.getByLabel("Begründung").fill("Probe");
+  await admin.getByRole("button", { name: "Speichern" }).click();
+  await expect(admin.getByText("Gespeichert.")).toBeVisible();
+  await visit(player, "/ships");
+  const prices = async () => {
+    const response = await player.request.get("/api/shipyard");
+    return JSON.stringify(await response.json());
+  };
+  expect(await prices()).toContain("2500");
+  await admin.getByRole("button", { name: /^Auf Standard setzen/ }).click();
+  await admin.getByLabel("Begründung").fill("Zurück");
+  await admin.getByRole("button", { name: "Speichern" }).click();
+  await expect.poll(prices).not.toContain("2500");
+  await admin.getByRole("searchbox").fill("rezept metallplatte dauer");
+  await expect(admin.locator(".setting-field").first()).toBeVisible();
+  if (process.env.E2E_SHOTS) {
+    await admin.getByRole("searchbox").fill("");
+    await visit(admin, "/admin?tab=settings&category=resources");
+    await admin.waitForTimeout(500);
+    await admin.screenshot({ path: process.env.E2E_SHOTS + "/3.png" });
+    await admin.getByRole("button", { name: "Alle Kategorien" }).click();
+    await admin.setViewportSize({ width: 390, height: 844 });
+    await visit(admin, "/admin?tab=settings&category=combat");
+    await admin.waitForTimeout(500);
+    await admin.screenshot({ path: process.env.E2E_SHOTS + "/4.png" });
+    await admin.setViewportSize({ width: 1280, height: 720 });
+  }
+});
+
 test("a scan puts the discoverer on both maps", async () => {
   await visit(player, "/galaxy");
   // The first view of the map puts the ship into its home system.

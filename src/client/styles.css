@@ -2932,6 +2932,130 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.setting-categories {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.setting-category {
+  align-content: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: 6px;
+  height: 100%;
+  padding: 16px;
+  text-align: left;
+  width: 100%;
+}
+
+.setting-category:hover,
+.setting-category:focus-visible {
+  border-color: var(--accent);
+}
+
+.setting-category > span:not(.setting-icon),
+.setting-category small {
+  color: var(--muted);
+}
+
+.setting-icon {
+  font-size: 1.6rem;
+}
+
+.setting-back {
+  justify-self: start;
+}
+
+.setting-things {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.setting-thing {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.setting-thing h4 {
+  margin: 0 0 8px;
+}
+
+.setting-fields {
+  align-items: start;
+  display: grid;
+  gap: 10px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  margin-bottom: 12px;
+}
+
+.setting-thing .setting-fields {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 0;
+}
+
+.setting-field {
+  border-left: 3px solid transparent;
+  padding-left: 8px;
+}
+
+.setting-field[data-changed="true"] {
+  border-left-color: var(--accent);
+}
+
+.setting-field label {
+  display: grid;
+  gap: 4px;
+}
+
+.setting-input {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.market-station .setting-input input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.setting-input > span,
+.setting-field small {
+  color: var(--muted);
+}
+
+.setting-field small.form-error {
+  color: #ff9a9a;
+  display: block;
+}
+
+.setting-field small button {
+  min-height: 0;
+  padding: 0 6px;
+}
+
+.setting-save {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  bottom: 12px;
+  padding: 12px;
+  position: sticky;
+  z-index: 2;
+}
+
 .system-orbit-frame {
   display: grid;
   gap: 8px;

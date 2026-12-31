@@ -1,3 +1,4 @@
+import { useGameRules } from "../api/gameRules.js";
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, apiRequest, readApi } from "../api/http.js";
@@ -160,7 +161,12 @@ export function TravelPanel({
     : { kind: "ship", id: ship?.shipId ?? "" };
   // The last journey of the ship or the rules of the fleet are the starting point.
   const last = ship?.trip ?? travel.log.find((trip) => trip.shipId === ship?.shipId);
-  const speedFactor = chosenSpeed ?? fleet?.rules.speedFactor ?? last?.speedFactor ?? 1;
+  const wanted = chosenSpeed ?? fleet?.rules.speedFactor ?? last?.speedFactor ?? 1;
+  const rules = useGameRules();
+  // Administrators may have changed the levels since the last journey.
+  const speedFactor = (rules?.speedFactors ?? [wanted]).reduce((best, entry) =>
+    Math.abs(entry - wanted) < Math.abs(best - wanted) ? entry : best,
+  );
   const refuel = plan.refuel ?? fleet?.rules.refuel ?? last?.refuel ?? false;
   const route =
     plan.stops.at(-1)?.systemId === destination.systemId
@@ -185,11 +191,8 @@ export function TravelPanel({
     guarded: t("Teilweise gesichert"),
     dangerous: t("Gefährlich"),
   };
-  const priorities: Record<number, string> = {
-    1: t("Sparsam"),
-    1.25: t("Ausgewogen"),
-    1.5: t("Maximales Tempo"),
-  };
+  const speeds = rules?.speedFactors ?? [];
+  const priorities = [t("Sparsam"), t("Ausgewogen"), t("Maximales Tempo")];
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
   const amount = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
@@ -453,7 +456,8 @@ export function TravelPanel({
                 />
                 <span>
                   <strong>
-                    {priorities[entry.speedFactor]} ({Math.round(entry.speedFactor * 100)} %)
+                    {priorities[speeds.indexOf(entry.speedFactor)]} (
+                    {Math.round(entry.speedFactor * 100)} %)
                   </strong>{" "}
                   {formatDuration(entry.durationSeconds)}, {t("Treibstoff")}{" "}
                   {amount(entry.fuelRequired)}, {t("Betriebskosten")} {costs(entry.ships)}

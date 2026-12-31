@@ -11,7 +11,7 @@ export const travelConfig = {
   baseSpeed: 720,
   fuelPerLightUnit: 0.2,
   maxSpeedFactor: 1.5,
-  speedFactors: [1, 1.25, 1.5],
+  speedFactors: [1, 1.25, 1.5] as readonly [number, number, number],
   damagedEngine: 0.5,
   /** A full hold makes a ship this much slower. */
   loadPenalty: 0.2,

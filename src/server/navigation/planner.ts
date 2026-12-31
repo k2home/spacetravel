@@ -68,6 +68,15 @@ interface Candidate {
 
 const EPSILON = 1e-9;
 
+/** Provisional values (roadmap section 23). */
+export const plannerConfig = {
+  /** A completely damaged drive costs this share of the speed, down to the lowest share. */
+  damageSlowdown: 0.7,
+  lowestSpeed: 0.25,
+  /** How strongly the use of fuel grows with a higher speed. */
+  speedFuel: 1.5,
+} as const;
+
 function assertFinitePositive(value: number, label: string): void {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(label + " must be a positive finite number");
@@ -122,9 +131,13 @@ function edgeMetrics(
   ship: NavigationShipProfile,
   speedFactor: number,
 ): LegMetrics {
-  const damageFactor = Math.max(0.25, 1 - ship.engineDamage * 0.7);
+  const damageFactor = Math.max(
+    plannerConfig.lowestSpeed,
+    1 - ship.engineDamage * plannerConfig.damageSlowdown,
+  );
   const effectiveSpeed = ship.baseSpeed * speedFactor * damageFactor;
-  const speedFuelPenalty = 1 + (speedFactor - 1) ** 2 * 1.5 * (ship.strain ?? 1);
+  const speedFuelPenalty =
+    1 + (speedFactor - 1) ** 2 * plannerConfig.speedFuel * (ship.strain ?? 1);
   return {
     distance: edge.distance,
     durationSeconds: (edge.distance / effectiveSpeed) * 3600,

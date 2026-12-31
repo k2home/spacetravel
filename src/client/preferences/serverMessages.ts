@@ -12,6 +12,8 @@ const germanMessages: Readonly<Record<string, string>> = {
   "A reason is required": "Bitte gib eine Begründung an.",
   "A request with this idempotency key is still processing": "Diese Anfrage wird noch bearbeitet.",
   "A salvage arm is required": "Dafür braucht das Schiff einen Bergungsarm.",
+  "A lower limit must not exceed its upper limit":
+    "Ein Mindestwert darf nicht über seinem Höchstwert liegen.",
   "A ship needs repairs first": "Ein Schiff muss zuerst repariert werden.",
   "A ship with a damaged drive cannot change course":
     "Mit beschädigtem Antrieb kann das Schiff den Kurs nicht ändern.",
@@ -36,6 +38,8 @@ const germanMessages: Readonly<Record<string, string>> = {
   "Another technology is required first": "Dafür ist zuerst eine andere Technologie nötig.",
   "Artifacts are missing": "Es fehlen Artefakte.",
   "Authentication required": "Bitte melde dich an.",
+  "Setting not found": "Diesen Spielwert gibt es nicht mehr.",
+  "The value is out of range": "Ein Wert liegt außerhalb des erlaubten Bereichs.",
   "Base not found": "Die Basis wurde nicht gefunden.",
   "Basic equipment does not need to be bought": "Die Grundausstattung musst du nicht kaufen.",
   "Blueprint not found": "Der Bauplan wurde nicht gefunden.",

@@ -85,12 +85,21 @@ export class JobRunner {
   }
 }
 
+interface Timer {
+  readonly timer: NodeJS.Timeout;
+  readonly intervalMs: number;
+  readonly interval: () => number;
+  readonly runner: JobRunner;
+}
+
 export class Scheduler {
-  private readonly timers = new Set<NodeJS.Timeout>();
+  private readonly timers = new Map<BackgroundJob, Timer>();
 
   constructor(private readonly monitor: ServerMonitor) {}
 
-  schedule(intervalMs: number, job: BackgroundJob, runner: JobRunner): void {
+  /** The interval is read again by `refresh`, because administrators can change it. */
+  schedule(interval: () => number, job: BackgroundJob, runner: JobRunner): void {
+    const intervalMs = interval();
     if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0 || intervalMs > 2_147_483_647) {
       throw new Error("intervalMs must be a positive integer");
     }
@@ -103,11 +112,20 @@ export class Scheduler {
     }, intervalMs);
     this.monitor.jobScheduled(job.name, intervalMs);
     timer.unref();
-    this.timers.add(timer);
+    this.timers.set(job, { timer, intervalMs, interval, runner });
+  }
+
+  /** Restarts the timers whose interval has changed. */
+  refresh(): void {
+    for (const [job, { timer, intervalMs, interval, runner }] of [...this.timers]) {
+      if (interval() === intervalMs) continue;
+      clearInterval(timer);
+      this.schedule(interval, job, runner);
+    }
   }
 
   close(): void {
-    for (const timer of this.timers) clearInterval(timer);
+    for (const { timer } of this.timers.values()) clearInterval(timer);
     this.timers.clear();
   }
 }

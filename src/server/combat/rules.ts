@@ -88,6 +88,8 @@ export const combatConfig = {
   damagedBowFactor: 0.5,
   /** Automatic combat retreats when the hull falls below this share. */
   autoRetreatBelow: 0.35,
+  /** Below this share of the hull a ship counts as badly damaged. */
+  criticalHull: 0.35,
   loot: {
     secure: [{ itemId: "component.metal-plate", quantity: 2 }],
     guarded: [{ itemId: "component.metal-plate", quantity: 5 }],
@@ -261,7 +263,7 @@ export function automaticAction(ship: ManagedShip): CombatAction {
 }
 
 export function shipStatus(ship: Pick<ManagedShip, "hull" | "maxHull" | "damageZones">) {
-  if (ship.hull < ship.maxHull * 0.35) return "critical" as const;
+  if (ship.hull < ship.maxHull * combatConfig.criticalHull) return "critical" as const;
   return ship.hull < ship.maxHull || ship.damageZones.length > 0
     ? ("damaged" as const)
     : ("operational" as const);

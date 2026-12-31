@@ -22,6 +22,7 @@ import {
 } from "../security.js";
 import { registerAdminRoutes } from "../admin/routes.js";
 import type { AdminService } from "../admin/service.js";
+import type { SettingsService } from "../settings/service.js";
 import type { AccountDeletionService } from "./deletion.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
@@ -199,6 +200,7 @@ export function registerAccountRoutes(
     inventory?: InventoryService;
     storage?: PlayerStorageService;
     personalStorage?: PersonalStorageService;
+    settings?: SettingsService;
     updateAgentUrl?: string;
     updateAgentToken?: string;
   },
@@ -3147,6 +3149,9 @@ export function registerAccountRoutes(
     [authenticated, requirePermission("account:suspend")],
   );
   if (options.admin) {
-    registerAdminRoutes(router, service, options.admin, { authenticated, requirePermission });
+    registerAdminRoutes(router, service, options.admin, options.settings, {
+      authenticated,
+      requirePermission,
+    });
   }
 }

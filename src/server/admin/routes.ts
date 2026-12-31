@@ -4,6 +4,7 @@ import { AppError } from "../errors.js";
 import { objectSchema, reply, sectorField, send, stringField, uuidField } from "../http.js";
 import type { HttpRouter } from "../router.js";
 import { readJsonBody, type HttpContext, type Middleware } from "../security.js";
+import type { SettingsService } from "../settings/service.js";
 import {
   crisisKinds,
   reportReasons,
@@ -20,6 +21,19 @@ function oneOf<T extends string>(value: unknown, name: string, allowed: readonly
   return text as T;
 }
 
+/** New values by key. Null stands for the default. */
+function settingValues(value: unknown): Map<string, number | null> {
+  const entries = typeof value === "object" && value !== null ? Object.entries(value) : [];
+  if (
+    entries.length === 0 ||
+    entries.length > 2_000 ||
+    entries.some(([, entry]) => entry !== null && typeof entry !== "number")
+  ) {
+    throw new AppError("Invalid values", 400, "VALIDATION_FAILED");
+  }
+  return new Map(entries as Array<[string, number | null]>);
+}
+
 /** An action without a reason cannot be understood later. */
 function reasonField(value: unknown): string {
   const reason = stringField(value, "reason", 300).trim();
@@ -31,6 +45,7 @@ export function registerAdminRoutes(
   router: HttpRouter,
   accounts: AccountService,
   admin: AdminService,
+  settings: SettingsService | undefined,
   access: {
     readonly authenticated: Middleware;
     readonly requirePermission: (permission: string) => Middleware;
@@ -60,7 +75,7 @@ export function registerAdminRoutes(
       "POST",
       path,
       async (context) => {
-        const input = await readJsonBody(context.request, objectSchema(parse), 16_384);
+        const input = await readJsonBody(context.request, objectSchema(parse), 131_072);
         await run(context.principal!.subject, input);
         send(context.response, 200, { status: "ok" });
       },
@@ -130,6 +145,22 @@ export function registerAdminRoutes(
     }),
     (actorId, input) => admin.correctMoney({ actorId, ...input }),
   );
+
+  if (settings) {
+    router.add(
+      "GET",
+      "/api/rules",
+      async (context) => reply(context.response, "/api/rules", settings.rules()),
+      [access.authenticated],
+    );
+    read("/api/admin/settings", "settings:manage", () => settings.overview());
+    write(
+      "/api/admin/settings",
+      "settings:manage",
+      (value) => ({ values: settingValues(value.values), reason: reasonField(value.reason) }),
+      (actorId, { values, reason }) => settings.change(actorId, values, reason),
+    );
+  }
 
   read("/api/admin/world", "world:manage", async (context) =>
     admin.world((query(context).get("search") ?? "").slice(0, 96)),

@@ -4,11 +4,11 @@ import { AppError } from "../errors.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { storageConfig } from "./storage.js";
 
-const { personalCapacityUnits, personalExpansion } = storageConfig;
-
 /** Price of the next expansion in credits, or null at the largest size. */
 export function expansionPrice(units: number): number | null {
-  const bought = Math.round((units - personalCapacityUnits) / personalExpansion.units);
+  const { personalCapacityUnits, personalExpansion } = storageConfig;
+  // The first size may have been changed since the inventory was opened.
+  const bought = Math.max(0, Math.round((units - personalCapacityUnits) / personalExpansion.units));
   return bought >= personalExpansion.most ? null : personalExpansion.credits * (bought + 1);
 }
 
@@ -36,7 +36,7 @@ export class PersonalStorageService {
       if (!stations.some((station) => station.operatorType === "npc")) {
         throw new AppError("Your ship must be docked at a station", 409, "NOT_DOCKED");
       }
-      const next = units + personalExpansion.units;
+      const next = units + storageConfig.personalExpansion.units;
       await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now(),
         capacity_weight_grams = ${next * storageConfig.cargoUnitWeightGrams},
         capacity_volume_cm3 = ${next * storageConfig.cargoUnitVolumeCm3} WHERE id = ${hold.id}`;

@@ -36,6 +36,7 @@ import type { PersonalShipService } from "../server/ships/service.js";
 import type { ShipyardService } from "../server/ships/shipyard.js";
 import type { SupplyService } from "../server/ships/supplies.js";
 import type { UpkeepService } from "../server/ships/upkeep.js";
+import type { SettingsService } from "../server/settings/service.js";
 import type { SocialService } from "../server/social/service.js";
 import type { PublicSector, PublicSystem } from "../server/world/public.js";
 import type { GalaxyWorldService } from "../server/world/service.js";
@@ -58,6 +59,7 @@ export interface ApiResponses {
   "/api/admin/player": Result<AdminService, "player">;
   "/api/admin/players": { players: Result<AdminService, "players"> };
   "/api/admin/reports": { reports: Result<AdminService, "reports"> };
+  "/api/admin/settings": Result<SettingsService, "overview">;
   "/api/admin/status": Result<AdminService, "status">;
   "/api/admin/world": Result<AdminService, "world">;
   "/api/bases": Result<BaseService, "overview">;
@@ -92,6 +94,7 @@ export interface ApiResponses {
   "/api/navigation/preview": Result<TravelService, "preview">;
   "/api/notifications": Result<GalaxyWorldService, "getNotificationFeed">;
   "/api/research": Result<ResearchService, "overview">;
+  "/api/rules": Result<SettingsService, "rules">;
   "/api/salvage": Result<SalvageService, "overview">;
   "/api/ships": Result<PersonalShipService, "overview">;
   "/api/ships/configurations": {

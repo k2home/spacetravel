@@ -615,6 +615,12 @@ export const lostShips = pgTable("lost_ships", {
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
+export const gameSettings = pgTable("game_settings", {
+  key: text("key").primaryKey(),
+  value: doublePrecision("value").notNull(),
+  changedAt: timestamp("changed_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
 export const failedWork = pgTable(
   "failed_work",
   {
@@ -1531,6 +1537,7 @@ export const schema = {
   lostShips,
   shipConfigurations,
   failedWork,
+  gameSettings,
   lostCargo,
   lostShipPayments,
   shipOrders,

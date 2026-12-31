@@ -28,8 +28,12 @@ export const shipPrices: Readonly<Record<ShipClass, number>> = {
   frigate: 18_000,
 };
 
-/** Provisional share of the purchase price paid for a used ship and its modules. */
-export const resaleShare = 0.5;
+export const resaleConfig = {
+  /** Provisional share of the purchase price paid for a used ship and its modules. */
+  share: 0.5,
+  /** Provisional: a used blueprint brings little. */
+  blueprintShare: 0.2,
+} as const;
 
 /** Provisional repair prices in credits. */
 export const repairPrices = { hullPoint: 4, damagedZone: 40 } as const;
@@ -53,14 +57,14 @@ export function resaleValue(
     (sum, id) => sum + (shipModules.find((module) => module.id === id)?.cost ?? 0),
     0,
   );
-  const value = Math.floor((shipPrices[ship.class] + modules) * resaleShare);
+  const value = Math.floor((shipPrices[ship.class] + modules) * resaleConfig.share);
   return Math.max(1, value - repairCost(ship));
 }
 
 const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon", "computer"];
 const itemOf = (moduleId: string) => "module." + moduleId;
 const minorUnits = (credits: number) =>
-  (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
+  (BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
 
 export interface ShipyardOverview {
   readonly balanceMinorUnits: string;

@@ -7,6 +7,7 @@ import { AdminEconomy } from "./AdminEconomy.js";
 import { AdminInvites } from "./AdminInvites.js";
 import { AdminPlayers } from "./AdminPlayers.js";
 import { AdminReports } from "./AdminReports.js";
+import { AdminSettings } from "./AdminSettings.js";
 import { AdminStatus } from "./AdminStatus.js";
 import { AdminWorld } from "./AdminWorld.js";
 
@@ -26,6 +27,7 @@ export function AdminPage() {
           { id: "invites", label: t("Einladungen"), content: <AdminInvites /> },
           { id: "economy", label: t("Wirtschaft"), content: <AdminEconomy /> },
           { id: "world", label: t("Welt"), content: <AdminWorld /> },
+          { id: "settings", label: t("Spielwerte"), content: <AdminSettings /> },
           { id: "status", label: t("Serverstatus"), content: <AdminStatus /> },
         ]
       : []),

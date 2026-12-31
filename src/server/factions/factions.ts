@@ -145,7 +145,6 @@ export function controllingFaction(
 /** What the stations of a faction are specialised in. All other factors are 1. */
 export interface StationKind {
   readonly name: string;
-  readonly advantage: string;
   readonly marketFeeFactor: number;
   readonly surveyFactor: number;
   readonly craftingTimeFactor: number;
@@ -155,32 +154,49 @@ export interface StationKind {
 const usual = { marketFeeFactor: 1, surveyFactor: 1, craftingTimeFactor: 1, repairFactor: 1 };
 
 /** Provisional kinds and values (roadmap section 23), by the faction that owns the system. */
-const stationKinds: Readonly<Record<string, StationKind>> = {
+export const stationKinds: Readonly<Record<string, StationKind>> = {
   "trade-league": {
     ...usual,
     name: "Handelsbörse",
-    advantage: "Halbe Gebühr auf Verkäufe an andere Spieler",
     marketFeeFactor: 0.5,
   },
   "science-union": {
     ...usual,
     name: "Forschungsstation",
-    advantage: "25 % mehr Geld für Erkundungsdaten",
     surveyFactor: 1.25,
   },
   "miners-guild": {
     ...usual,
     name: "Hüttenstation",
-    advantage: "Herstellung an der Station dauert 20 % kürzer",
     craftingTimeFactor: 0.8,
   },
   "frontier-alliance": {
     ...usual,
     name: "Grenzfeste",
-    advantage: "Reparaturen an eigenen Schiffen kosten 20 % weniger",
     repairFactor: 0.8,
   },
 };
+
+const advantages = {
+  marketFeeFactor: "{percent} % weniger Gebühr auf Verkäufe an andere Spieler",
+  surveyFactor: "{percent} % mehr Geld für Erkundungsdaten",
+  craftingTimeFactor: "Herstellung an der Station dauert {percent} % kürzer",
+  repairFactor: "Reparaturen an eigenen Schiffen kosten {percent} % weniger",
+} as const;
+
+/** For the client, which translates the texts before it fills in the numbers. */
+export function stationView(factionId: string) {
+  const kind = stationKindOf(factionId);
+  return {
+    name: kind.name,
+    advantages: (Object.keys(advantages) as Array<keyof typeof advantages>)
+      .filter((factor) => kind[factor] !== 1)
+      .map((factor) => ({
+        text: advantages[factor] as string,
+        percent: Number(Math.abs(kind[factor] * 100 - 100).toFixed(1)),
+      })),
+  };
+}
 
 export function stationKindOf(factionId: string): StationKind {
   return stationKinds[factionById(factionId).id]!;

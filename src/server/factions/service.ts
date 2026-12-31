@@ -19,7 +19,7 @@ import {
   reputationConfig,
   standing,
   serviceFactor,
-  stationKindOf,
+  stationView,
   type Faction,
   type ReputationLevel,
 } from "./factions.js";
@@ -35,7 +35,7 @@ export interface FactionView {
   readonly payFactor: number;
   /** Factor for repairs at stations of this faction. */
   readonly serviceFactor: number;
-  readonly station: { readonly name: string; readonly advantage: string };
+  readonly station: ReturnType<typeof stationView>;
   /** Points at which the next better level begins, or null at the best level. */
   readonly nextLevelAt: number | null;
   /** Inhabited systems in the sectors where the player's ships are. */
@@ -122,10 +122,7 @@ export class FactionService {
           level,
           payFactor,
           serviceFactor: serviceFactor(own),
-          station: {
-            name: stationKindOf(faction.id).name,
-            advantage: stationKindOf(faction.id).advantage,
-          },
+          station: stationView(faction.id),
           nextLevelAt: better[better.length - 1]?.from ?? null,
           systems: systems
             .filter((system) => system.factionId === faction.id)

@@ -49,6 +49,15 @@ export interface FleetRules {
   readonly restock?: number;
 }
 
+/** Provisional values (roadmap section 23). They apply to ships that are built from now on. */
+export const shipConfig = {
+  classes: {
+    scout: { hull: 100, shield: 100, fuel: 100, energy: 100, cargoCapacity: 20 },
+    courier: { hull: 120, shield: 100, fuel: 100, energy: 100, cargoCapacity: 32 },
+    frigate: { hull: 160, shield: 100, fuel: 100, energy: 100, cargoCapacity: 40 },
+  } satisfies Record<ShipClass, object>,
+} as const;
+
 export const defaultFleetRules: FleetRules = { speedFactor: 1, refuel: false, shareFuel: true };
 
 export interface Fleet {
@@ -248,25 +257,27 @@ const improvable = [
   "railgun",
 ];
 
+function improve(module: Omit<ShipModule, "quality">, quality: "fine" | "superior"): ShipModule {
+  const factor = moduleQualities[quality];
+  return {
+    ...module,
+    id: `${module.id}.${quality}`,
+    quality,
+    cost: Math.round(module.cost * factor.cost),
+    stats: Object.fromEntries(
+      Object.entries(module.stats).map(([name, value]) => [
+        name,
+        // Drawbacks stay as they are.
+        value > 0 ? Math.round(value * factor.stats) : value,
+      ]),
+    ),
+  };
+}
+
 const improved = (["fine", "superior"] as const).flatMap((quality) =>
   standardModules
     .filter((module) => improvable.includes(module.id))
-    .map((module): ShipModule => {
-      const factor = moduleQualities[quality];
-      return {
-        ...module,
-        id: `${module.id}.${quality}`,
-        quality,
-        cost: Math.round(module.cost * factor.cost),
-        stats: Object.fromEntries(
-          Object.entries(module.stats).map(([name, value]) => [
-            name,
-            // Drawbacks stay as they are.
-            value > 0 ? Math.round(value * factor.stats) : value,
-          ]),
-        ),
-      };
-    }),
+    .map((module) => improve(module, quality)),
 );
 
 export const shipModules: readonly ShipModule[] = [
@@ -293,6 +304,15 @@ export const shipModules: readonly ShipModule[] = [
     quality: "special",
   },
 ];
+
+/** Better modules follow from the standard ones, also after an administrator has changed those. */
+export function refreshShipModules(): void {
+  for (const module of shipModules) {
+    if (module.quality !== "fine" && module.quality !== "superior") continue;
+    const standard = shipModules.find((entry) => `${entry.id}.${module.quality}` === module.id)!;
+    Object.assign(module, improve(standard, module.quality));
+  }
+}
 
 /** Sum of a value over all installed modules. All game systems read module effects here. */
 export const moduleStat = (ship: Pick<ManagedShip, "modules">, name: string): number =>
@@ -369,23 +389,22 @@ function createShip(
     .update(String(sequence))
     .digest("hex")
     .slice(0, 24);
-  const hull = shipClass === "frigate" ? 160 : shipClass === "courier" ? 120 : 100;
-  const cargoCapacity = shipClass === "frigate" ? 40 : shipClass === "courier" ? 32 : 20;
+  const { hull, cargoCapacity, shield, fuel, energy } = shipConfig.classes[shipClass];
   return {
     id: "ship_" + identity,
     name,
     class: shipClass,
     hull,
     maxHull: hull,
-    shield: 100,
-    maxShield: 100,
-    fuel: 100,
-    maxFuel: 100,
+    shield,
+    maxShield: shield,
+    fuel,
+    maxFuel: fuel,
     cargoUsed: 0,
     cargoCapacity,
     status: "operational",
-    energy: 100,
-    maxEnergy: 100,
+    energy,
+    maxEnergy: energy,
     damageZones: [],
     activity: null,
     modules: {
@@ -426,18 +445,23 @@ export function fitModule(ship: ManagedShip, slot: ShipSlot, moduleId: string | 
       throw new AppError("Module is not compatible with this ship", 409, "MODULE_INCOMPATIBLE");
     }
   }
-  const previous = shipModules.find((entry) => entry.id === ship.modules[slot]);
-  const change = (stat: string) => (module?.stats[stat] ?? 0) - (previous?.stats[stat] ?? 0);
-  const maxShield = ship.maxShield + change("shield");
-  const maxEnergy = ship.maxEnergy + change("energy");
+  const modules = { ...ship.modules, [slot]: moduleId };
+  // Counted anew, because administrators can change these values while a module is installed.
+  const basic = shipConfig.classes[ship.class];
+  const maxShield = basic.shield + moduleStat({ modules }, "shield");
+  const maxEnergy = basic.energy + moduleStat({ modules }, "energy");
   return {
     ...ship,
     maxShield,
     shield: Math.min(ship.shield, maxShield),
     maxEnergy,
     energy: Math.min(ship.energy, maxEnergy),
-    cargoCapacity: ship.cargoCapacity + change("cargo"),
-    modules: { ...ship.modules, [slot]: moduleId },
+    // Other slots leave the hold alone, which may be full.
+    cargoCapacity:
+      slot === "cargo"
+        ? basic.cargoCapacity + moduleStat({ modules }, "cargo")
+        : ship.cargoCapacity,
+    modules,
   };
 }
 

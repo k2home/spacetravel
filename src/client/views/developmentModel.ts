@@ -1,3 +1,4 @@
+import { fillIn, percentOf, useGameRules } from "../api/gameRules.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 export type TechnologyId =
@@ -100,6 +101,7 @@ export type Development = {
 
 export function useDevelopmentLabels() {
   const t = useTranslation();
+  const rules = useGameRules();
   const technologies: Record<TechnologyId, { name: string; effect: string }> = {
     materials: {
       name: t("Werkstoffkunde"),
@@ -115,10 +117,24 @@ export function useDevelopmentLabels() {
     administration: { name: t("Verwaltungslehre"), effect: t("Gehälter sinken.") },
   };
   const projects: Record<ProjectKind, { name: string; effect: string }> = {
-    hangar: { name: t("Raumdock"), effect: t("Platz für 5 weitere Crew-Schiffe") },
-    academy: { name: t("Akademie"), effect: t("Platz für 5 weitere Angestellte") },
-    depot: { name: t("Zentraldepot"), effect: t("40 Einheiten mehr Platz im Crew-Lager") },
-    institute: { name: t("Forschungsinstitut"), effect: t("Forschung geht 10 % schneller") },
+    hangar: {
+      name: t("Raumdock"),
+      effect: fillIn(t("Platz für {count} weitere Crew-Schiffe"), { count: rules?.hangarShips }),
+    },
+    academy: {
+      name: t("Akademie"),
+      effect: fillIn(t("Platz für {count} weitere Angestellte"), { count: rules?.academyStaff }),
+    },
+    depot: {
+      name: t("Zentraldepot"),
+      effect: fillIn(t("{count} Einheiten mehr Platz im Crew-Lager"), { count: rules?.depotUnits }),
+    },
+    institute: {
+      name: t("Forschungsinstitut"),
+      effect: fillIn(t("Forschung geht {percent} % schneller"), {
+        percent: percentOf(rules?.instituteBonus),
+      }),
+    },
   };
   /** The server writes both as a key with a level, for example "materials:2". */
   function subject(value: string): string {

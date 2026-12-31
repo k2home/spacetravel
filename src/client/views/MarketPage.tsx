@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { marketPrice } from "../../shared/pricing.js";
+import { fillIn, useGameRules } from "../api/gameRules.js";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useLiveReload } from "../api/live.js";
@@ -50,6 +51,7 @@ function StackSale({
   run: Run;
 }) {
   const t = useTranslation();
+  const rules = useGameRules();
   const [requested, setQuantity] = useState(stack.quantity);
   const [ownPrice, setOwnPrice] = useState("");
   const [targetId, setTargetId] = useState("");
@@ -60,7 +62,7 @@ function StackSale({
   const unitPrice = parseMoney(ownPrice, fractionDigits);
   const good = station.region?.goods.find((entry) => entry.itemId === stack.itemId);
   const price = good
-    ? marketPrice(good.purchaseBase, good.stock + quantity, good.target)
+    ? marketPrice(good.purchaseBase, good.stock + quantity, good.target, rules?.priceLimits)
     : undefined;
   const body = {
     stationId: station.id,
@@ -444,7 +446,8 @@ export function MarketPage() {
                 <p>
                   {station.kind ? (
                     <>
-                      <strong>{t(station.kind.name)}:</strong> {t(station.kind.advantage)}
+                      <strong>{t(station.kind.name)}:</strong>{" "}
+                      {station.kind.advantages.map((entry) => fillIn(t(entry.text), entry)).join(", ")}
                     </>
                   ) : (
                     t("Markt einer Basis. Hier handeln nur Spieler und Crews miteinander.")

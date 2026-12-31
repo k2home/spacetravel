@@ -34,7 +34,8 @@ import { researchConfig } from "./research/network.js";
 import type { ResearchService } from "./research/service.js";
 import { craftingConfig } from "./crafting/recipes.js";
 import type { CraftingService } from "./crafting/service.js";
-import { miningSweepMs, type MiningService } from "./resources/mining.js";
+import { miningConfig } from "./resources/deposits.js";
+import type { MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
 import { baseConfig } from "./bases/rules.js";
 import { defenseConfig } from "./bases/defense.js";
@@ -57,6 +58,7 @@ import { planningConfig, type CrewPlanningService } from "./crews/planning.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
 import { socialConfig, type SocialService } from "./social/service.js";
 import { ServerMonitor } from "./monitor.js";
+import { createSettingsModule } from "./settings/module.js";
 import { createAccountModule } from "./accounts/module.js";
 
 export interface Application {
@@ -254,6 +256,7 @@ export function createApplication(config: ServerConfig): Application {
             config.galaxySeed ?? "spacetravel-development-seed-v1",
           ),
         );
+        await modules.register(createSettingsModule(() => scheduler.refresh()));
         await modules.register(createAccountModule(config, router, monitor));
         live = modules.resolve<LiveHub>("live.hub");
         await live.start();
@@ -265,141 +268,145 @@ export function createApplication(config: ServerConfig): Application {
         }
         const deletion = modules.resolve<AccountDeletionService>("accounts.deletion");
         scheduler.schedule(
-          deletionConfig.sweepMs,
+          () => deletionConfig.sweepMs,
           { name: "account-deletion", run: () => deletion.settle() },
           jobs,
         );
         const retention = modules.resolve<RetentionService>("accounts.retention");
         scheduler.schedule(
-          retentionConfig.sweepMs,
+          () => retentionConfig.sweepMs,
           { name: "data-retention", run: () => retention.sweep() },
           jobs,
         );
         const mining = modules.resolve<MiningService>("resources.mining");
         scheduler.schedule(
-          miningSweepMs,
+          () => miningConfig.sweepMs,
           { name: "resource-mining", run: () => mining.settle() },
           jobs,
         );
         const crafting = modules.resolve<CraftingService>("crafting.service");
         scheduler.schedule(
-          craftingConfig.sweepMs,
+          () => craftingConfig.sweepMs,
           { name: "crafting", run: () => crafting.settle() },
           jobs,
         );
         const research = modules.resolve<ResearchService>("research.service");
         scheduler.schedule(
-          researchConfig.sweepMs,
+          () => researchConfig.sweepMs,
           { name: "research", run: () => research.settle() },
           jobs,
         );
         const bases = modules.resolve<BaseService>("bases.service");
-        scheduler.schedule(baseConfig.sweepMs, { name: "bases", run: () => bases.settle() }, jobs);
+        scheduler.schedule(
+          () => baseConfig.sweepMs,
+          { name: "bases", run: () => bases.settle() },
+          jobs,
+        );
         const regions = modules.resolve<RegionService>("economy.regions");
         // Also makes up for the hours before the start.
         scheduler.schedule(
-          economyConfig.sweepMs,
+          () => economyConfig.sweepMs,
           { name: "regional-economy", run: () => regions.settle() },
           jobs,
         );
         const incidents = modules.resolve<IncidentService>("factions.incidents");
         scheduler.schedule(
-          politicsConfig.sweepMs,
+          () => politicsConfig.sweepMs,
           { name: "faction-politics", run: () => incidents.settle() },
           jobs,
         );
         const social = modules.resolve<SocialService>("social.service");
         scheduler.schedule(
-          socialConfig.sweepMs,
+          () => socialConfig.sweepMs,
           { name: "chat-expiry", run: () => social.sweep() },
           jobs,
         );
         const crews = modules.resolve<CrewService>("crews.service");
         scheduler.schedule(
-          crewConfig.sweepMs,
+          () => crewConfig.sweepMs,
           { name: "crew-log-expiry", run: () => crews.sweep() },
           jobs,
         );
         const crewShips = modules.resolve<CrewShipService>("crews.ships");
         scheduler.schedule(
-          crewShipConfig.sweepMs,
+          () => crewShipConfig.sweepMs,
           { name: "crew-ships", run: () => crewShips.settle() },
           jobs,
         );
         const upkeep = modules.resolve<UpkeepService>("ships.upkeep");
         scheduler.schedule(
-          upkeepConfig.sweepMs,
+          () => upkeepConfig.sweepMs,
           { name: "ship-costs", run: () => upkeep.settle() },
           jobs,
         );
         const supplies = modules.resolve<SupplyService>("ships.supplies");
         scheduler.schedule(
-          supplyConfig.sweepMs,
+          () => supplyConfig.sweepMs,
           { name: "fleet-supplies", run: () => supplies.settle() },
           jobs,
         );
         const orders = modules.resolve<OrderService>("ships.orders");
         scheduler.schedule(
-          orderConfig.sweepMs,
+          () => orderConfig.sweepMs,
           { name: "ship-orders", run: () => orders.settle() },
           jobs,
         );
         const crewRoutes = modules.resolve<CrewRouteService>("crews.routes");
         scheduler.schedule(
-          orderConfig.sweepMs,
+          () => orderConfig.sweepMs,
           { name: "crew-routes", run: () => crewRoutes.settle() },
           jobs,
         );
         const operations = modules.resolve<CrewOperationService>("crews.operations");
         scheduler.schedule(
-          operationConfig.sweepMs,
+          () => operationConfig.sweepMs,
           { name: "crew-operations", run: () => operations.settle() },
           jobs,
         );
         const raids = modules.resolve<RaidService>("bases.raids");
         scheduler.schedule(
-          defenseConfig.sweepMs,
+          () => defenseConfig.sweepMs,
           { name: "base-raids", run: () => raids.settle() },
           jobs,
         );
         const defense = modules.resolve<CrewDefenseService>("crews.defense");
         scheduler.schedule(
-          defenseConfig.sweepMs,
+          () => defenseConfig.sweepMs,
           { name: "crew-defense", run: () => defense.settle() },
           jobs,
         );
         const lostShips = modules.resolve<LostShipService>("ships.lost");
         scheduler.schedule(
-          lossConfig.sweepMs,
+          () => lossConfig.sweepMs,
           { name: "lost-ships", run: () => lostShips.settle() },
           jobs,
         );
         const salvage = modules.resolve<SalvageService>("ships.salvage");
         scheduler.schedule(
-          salvageConfig.sweepMs,
+          () => salvageConfig.sweepMs,
           { name: "lost-cargo", run: () => salvage.settle() },
           jobs,
         );
         const development = modules.resolve<CrewDevelopmentService>("crews.development");
         scheduler.schedule(
-          developmentConfig.sweepMs,
+          () => developmentConfig.sweepMs,
           { name: "crew-development", run: () => development.settle() },
           jobs,
         );
         const planning = modules.resolve<CrewPlanningService>("crews.planning");
         scheduler.schedule(
-          planningConfig.sweepMs,
+          () => planningConfig.sweepMs,
           { name: "crew-planning", run: () => planning.settle() },
           jobs,
         );
         scheduler.schedule(
-          crewConfig.sweepMs,
+          () => crewConfig.sweepMs,
           { name: "crew-planning-expiry", run: () => planning.sweep() },
           jobs,
         );
         const travel = modules.resolve<TravelService>("navigation.travel");
         scheduler.schedule(
-          travelConfig.arrivalSweepMs,
+          () => travelConfig.arrivalSweepMs,
           {
             name: "ship-arrivals",
             run: async () => {

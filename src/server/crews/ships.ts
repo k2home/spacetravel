@@ -27,7 +27,7 @@ import { eachDue } from "../dueWork.js";
 export const crewShipConfig = { maxShips: 20, maxControlled: 20, sweepMs: 15_000 } as const;
 
 const minorUnits = (credits: number) =>
-  (BigInt(credits) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
+  (BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
 
 /** Mechanics aboard save a part of the costs. */
 const crewRepairCost = (ship: ManagedShip, mechanics = 0) =>

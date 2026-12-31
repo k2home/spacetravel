@@ -125,14 +125,18 @@ export function suggestPrices(input: {
       good && good.saleBase !== null && good.available > 0
         ? Number(marketPrice(good.saleBase, good.stock, good.target))
         : Infinity;
-    const middle = good ? (Number.isFinite(highest) ? (lowest + highest) / 2 : lowest * 1.1) : null;
+    const middle = good
+      ? Number.isFinite(highest)
+        ? (lowest + highest) / 2
+        : lowest * tradeConfig.advice.markup
+      : null;
     const signals = [middle, recent.get(itemId)].filter((value) => value != null);
     const cheapest = Math.min(...prices(offers));
     const wanted = Math.max(0, ...prices(requests));
     let price = signals.length
       ? signals.reduce((sum, value) => sum + value, 0) / signals.length
       : cheapest;
-    if (cheapest < Infinity) price = Math.min(price, cheapest * 0.99);
+    if (cheapest < Infinity) price = Math.min(price, cheapest * tradeConfig.advice.undercut);
     // Nobody pays more than the station asks, and nobody should take less than others pay at once.
     price = Math.max(Math.min(price, highest), lowest, wanted);
     if (Number.isFinite(price)) suggestions[itemId] = String(Math.max(1, Math.round(price)));

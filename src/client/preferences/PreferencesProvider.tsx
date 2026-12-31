@@ -174,6 +174,24 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  "Ein Mindestwert darf nicht über seinem Höchstwert liegen.":
+    "A lower limit must not exceed its upper limit.",
+  Spielwerte: "Game values",
+  "Spielwert suchen": "Search for a value",
+  Werte: "values",
+  geändert: "changed",
+  Standard: "Default",
+  "Auf Standard setzen": "Set to default",
+  "Bereich auf Standard setzen": "Set section to default",
+  "Kein Spielwert passt zur Suche.": "No value matches your search.",
+  Erlaubt: "Allowed",
+  "nur ganze Schritte": "whole steps only",
+  "Ungespeicherte Änderungen": "Unsaved changes",
+  Verwerfen: "Discard",
+  "Änderungen gelten nach dem Speichern sofort und ohne Neustart. Angepasste Werte bleiben bei Updates erhalten.":
+    "Changes apply as soon as they are saved, without a restart. Changed values survive updates.",
+  "Spielwerte geändert": "Game values changed",
+  "Mehr Treffer: Bitte suche genauer.": "More results: please search more precisely.",
   "Neues Schiff kaufen": "Buy a new ship",
   "Schiff kaufen": "Buy ship",
   "Zum Kaufen muss eines deiner Schiffe an einer Handelsstation liegen.":
@@ -1715,8 +1733,8 @@ const englishOverrides: Record<string, string> = {
   "In der Crew-Kasse fehlt Geld.": "The crew treasury lacks money.",
   "Das übersteigt dein Forschungsbudget.": "This exceeds your research budget.",
   "Im Crew-Lager fehlen Materialien.": "The crew storage lacks materials.",
-  "Ergebnisse gehören der Crew und nützen allen Mitgliedern. Jede Stufe bringt 5 %, eine letzte Stufe gibt es nicht.":
-    "Results belong to the crew and help all members. Each level adds 5%, and there is no last level.",
+  "Ergebnisse gehören der Crew und nützen allen Mitgliedern. Jede Stufe bringt {percent} %, eine letzte Stufe gibt es nicht.":
+    "Results belong to the crew and help all members. Each level adds {percent}%, and there is no last level.",
   "Forschung braucht ein Labor in einer Basis der Crew.":
     "Research needs a laboratory in a base of the crew.",
   "Freies Labor": "Free laboratory",
@@ -1727,13 +1745,15 @@ const englishOverrides: Record<string, string> = {
   "Forschung begonnen.": "Research started.",
   Erforschen: "Research",
   Techniker: "Engineer",
-  "beschleunigt Fabriken und Projekte um 10 %": "speeds up factories and projects by 10%",
+  "beschleunigt Fabriken und Projekte um {percent} %":
+    "speeds up factories and projects by {percent}%",
   Forscher: "Scientist",
-  "beschleunigt Forschung in einer Basis um 10 %": "speeds up research in a base by 10%",
+  "beschleunigt Forschung in einer Basis um {percent} %":
+    "speeds up research in a base by {percent}%",
   Bordmechaniker: "Ship mechanic",
   "macht Reparaturen eines Schiffs billiger": "makes repairs of a ship cheaper",
-  "Gehälter zahlt die Crew-Kasse jede Stunde von selbst. An einem Ort zählen bis zu drei Angestellte eines Berufs.":
-    "The crew treasury pays salaries every hour by itself. Up to three employees of a profession count at one place.",
+  "Gehälter zahlt die Crew-Kasse jede Stunde von selbst. An einem Ort zählen bis zu {count} Angestellte eines Berufs.":
+    "The crew treasury pays salaries every hour by itself. Up to {count} employees of a profession count at one place.",
   "Nächste Zahlung in": "Next payment in",
   "Das Personal ruht, bis die Crew-Kasse das nächste Gehalt zahlen kann.":
     "The staff rests until the crew treasury can pay the next salary.",
@@ -1779,13 +1799,13 @@ const englishOverrides: Record<string, string> = {
   Verwaltungslehre: "Administration",
   "Gehälter sinken.": "Salaries decrease.",
   Raumdock: "Space dock",
-  "Platz für 5 weitere Crew-Schiffe": "Room for 5 more crew ships",
+  "Platz für {count} weitere Crew-Schiffe": "Room for {count} more crew ships",
   Akademie: "Academy",
-  "Platz für 5 weitere Angestellte": "Room for 5 more employees",
+  "Platz für {count} weitere Angestellte": "Room for {count} more employees",
   Zentraldepot: "Central depot",
-  "40 Einheiten mehr Platz im Crew-Lager": "40 more units of space in the crew storage",
+  "{count} Einheiten mehr Platz im Crew-Lager": "{count} more units of space in the crew storage",
   Forschungsinstitut: "Research institute",
-  "Forschung geht 10 % schneller": "Research is 10% faster",
+  "Forschung geht {percent} % schneller": "Research is {percent}% faster",
   "Forschung starten": "Start research",
   "Personal einstellen": "Hire staff",
   "Personal entlassen": "Dismiss staff",
@@ -2042,8 +2062,8 @@ const englishOverrides: Record<string, string> = {
   Schwerpunkt: "Focus",
   "Schwerpunkt gewählt.": "Focus selected.",
   "Kein Schwerpunkt": "No focus",
-  "Forschung im Schwerpunkt dauert 25 % kürzer, in anderen Bereichen 25 % länger.":
-    "Research in your focus takes 25% less time, in other fields 25% more.",
+  "Dauer der Forschung: im Schwerpunkt {focus} %, in anderen Bereichen {other} %.":
+    "Duration of research: {focus}% in your focus, {other}% in other fields.",
   Baupläne: "Blueprints",
   "Baupläne findest du bei gefährlichen Missionen und Anomalien oder kaufst sie an Stationen und von anderen Spielern. Nach dem Lernen ist der Bauplan verbraucht, das Rezept behältst du.":
     "You find blueprints on dangerous missions and at anomalies, or buy them at stations and from other players. Learning uses up the blueprint, but you keep the recipe.",
@@ -2312,8 +2332,8 @@ const englishOverrides: Record<string, string> = {
   Heck: "Aft",
   "Vorräte je Schiff an Stationen nachkaufen": "Restock supplies per ship at stations",
   "Nicht nachkaufen": "Do not restock",
-  "Reparatursatz 60 Credits, Treibstoffzelle 20 Credits. Gilt nicht für Crew-Schiffe.":
-    "Repair kit 60 credits, fuel cell 20 credits. Does not apply to crew ships.",
+  "Reparatursatz {kit} Credits, Treibstoffzelle {cell} Credits. Gilt nicht für Crew-Schiffe.":
+    "Repair kit {kit} credits, fuel cell {cell} credits. Does not apply to crew ships.",
   "Dort steht eine fremde Basis. Landen ist hier nicht möglich.":
     "Another owner's base stands there. You cannot land here.",
   "Sonde starten von": "Launch a probe from",
@@ -2380,10 +2400,13 @@ const englishOverrides: Record<string, string> = {
   Forschungsstation: "Research station",
   Hüttenstation: "Smelting station",
   Grenzfeste: "Frontier fortress",
-  "Halbe Gebühr auf Verkäufe an andere Spieler": "Half the fee on sales to other players",
-  "25 % mehr Geld für Erkundungsdaten": "25% more money for survey data",
-  "Herstellung an der Station dauert 20 % kürzer": "Crafting at the station takes 20% less time",
-  "Reparaturen an eigenen Schiffen kosten 20 % weniger": "Repairs of your own ships cost 20% less",
+  "{percent} % weniger Gebühr auf Verkäufe an andere Spieler":
+    "{percent}% lower fee on sales to other players",
+  "{percent} % mehr Geld für Erkundungsdaten": "{percent}% more money for survey data",
+  "Herstellung an der Station dauert {percent} % kürzer":
+    "Crafting at the station takes {percent}% less time",
+  "Reparaturen an eigenen Schiffen kosten {percent} % weniger":
+    "Repairs of your own ships cost {percent}% less",
   "Verlorene Fracht wurde gesichert": "Lost cargo was secured",
   "Du kannst sie für begrenzte Zeit zurückkaufen.": "You can buy it back for a limited time.",
   "Marktgebühr geändert": "Market fee changed",

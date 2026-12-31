@@ -17,6 +17,8 @@ export const npcShipConfig = {
   berths: 7,
   /** Share of the time in which a berth is taken. */
   busy: 0.6,
+  /** Share of the ships that do what their faction is known for. */
+  usualShare: 0.5,
   shortestStayHours: 3,
   longestStayHours: 12,
 } as const;
@@ -65,7 +67,7 @@ export function npcShipsAt(systemId: string, faction: Faction, now: Date): NpcSh
       id: `npc:${systemId}:${berth}:${visit}`,
       name: `${names[Math.floor(share(visit, "name") * names.length)]} ${1 + Math.floor(share(visit, "number") * 99)}`,
       role:
-        usual && share(visit, "usual") < 0.5
+        usual && share(visit, "usual") < npcShipConfig.usualShare
           ? usual
           : roles[Math.floor(share(visit, "role") * roles.length)]!,
       faction: faction.name,

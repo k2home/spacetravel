@@ -110,7 +110,7 @@ type Effects = {
   readonly [group in Good["group"] | "transport"]?: { production?: number; consumption?: number };
 };
 /** Several crises multiply their effects. */
-const crisisEffects: Readonly<Record<CrisisKind, Effects>> = {
+export const crisisEffects: Readonly<Record<CrisisKind, Effects>> = {
   strike: { ore: { production: 0.3 } },
   energy: {
     energy: { production: 0.5, consumption: 1.6 },

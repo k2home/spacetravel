@@ -46,7 +46,11 @@ export const baseConfig = {
 export function termsOf(type: PlanetType, moonIndex: number | null) {
   const { claimCredits, resource, unitsPerHour } = baseConfig.planets[type];
   const share = moonIndex === null ? 1 : baseConfig.moonShare;
-  return { claimCredits: claimCredits * share, resource, unitsPerHour: unitsPerHour * share };
+  return {
+    claimCredits: Math.round(claimCredits * share),
+    resource,
+    unitsPerHour: unitsPerHour * share,
+  };
 }
 
 export const baseCosts: Readonly<Record<BaseSiteKind, BuildCost>> = {

@@ -1,3 +1,4 @@
+import { fillIn, percentOf, useGameRules } from "../api/gameRules.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
@@ -11,6 +12,7 @@ import { useResearchLabels, type BlueprintView, type ResearchData } from "./rese
 import { formatDuration } from "./travelModel.js";
 
 export function ResearchPage() {
+  const rules = useGameRules();
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
@@ -153,7 +155,13 @@ export function ResearchPage() {
         </label>
         <p>
           <small>
-            {t("Forschung im Schwerpunkt dauert 25 % kürzer, in anderen Bereichen 25 % länger.")}
+            {fillIn(
+              t("Dauer der Forschung: im Schwerpunkt {focus} %, in anderen Bereichen {other} %."),
+              {
+                focus: percentOf(rules?.focusFactor),
+                other: percentOf(rules?.otherFactor),
+              },
+            )}
           </small>
         </p>
         <ul>
