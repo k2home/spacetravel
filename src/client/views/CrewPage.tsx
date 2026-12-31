@@ -60,7 +60,7 @@ type Crew = {
   };
   transactions: Array<{
     id: string;
-    kind: "cash" | "storage" | "base" | "ship" | "research" | "staff" | "project";
+    kind: "cash" | "storage" | "base" | "ship" | "research" | "staff" | "project" | "trade";
     playerName: string | null;
     amountMinorUnits: string;
     createdAt: string;
@@ -136,6 +136,8 @@ export function useCrewLabels() {
     bases_operate: t("Betrieb der Basen steuern"),
     ships_use: t("Crew-Schiffe steuern"),
     ships_trade: t("Crew-Schiffe kaufen und verkaufen"),
+    trade: t("Waren der Crew kaufen und verkaufen"),
+    trade_offers: t("Angebote und Kaufgesuche der Crew verwalten"),
     research: t("Forschung starten"),
     staff_hire: t("Personal einstellen"),
     staff_dismiss: t("Personal entlassen"),
@@ -177,6 +179,17 @@ export function useCrewLabels() {
     "ship.repaired": t("Crew-Schiff repariert"),
     "ship.taken": t("Crew-Schiff übernommen"),
     "ship.returned": t("Crew-Schiff zurückgegeben"),
+    "market.station.sell": t("Ware an eine Station verkauft"),
+    "market.station.buy": t("Ware bei einer Station gekauft"),
+    "market.sell_offer.purchase": t("Ware von Spielern gekauft"),
+    "market.buy_offer.fulfil": t("Ware an Spieler geliefert"),
+    "market.sell_offer.create": t("Angebot der Crew eingestellt"),
+    "market.sell_offer.cancel": t("Angebot der Crew zurückgezogen"),
+    "market.buy_offer.create": t("Kaufgesuch der Crew eingestellt"),
+    "market.buy_offer.collect": t("Bestellte Ware der Crew abgeholt"),
+    "market.buy_offer.cancel": t("Kaufgesuch der Crew zurückgezogen"),
+    "market.sold": t("Angebot der Crew verkauft"),
+    "market.delivered": t("Kaufgesuch der Crew beliefert"),
     "research.started": t("Forschung begonnen"),
     "research.finished": t("Forschung abgeschlossen"),
     "staff.hired": t("Personal eingestellt"),
@@ -422,13 +435,18 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
                 <span>
                   {new Date(entry.createdAt).toLocaleDateString(language)} ·{" "}
                   {entry.playerName ??
-                    (entry.kind === "staff" ? t("Gehälter") : t("Gelöschtes Konto"))}
+                    (entry.kind === "staff"
+                      ? t("Gehälter")
+                      : entry.kind === "trade"
+                        ? t("Andere Spieler")
+                        : t("Gelöschtes Konto"))}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                   {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}
                   {entry.kind === "ship" ? ` · ${t("Schiffe der Crew")}` : ""}
                   {entry.kind === "research" ? ` · ${t("Forschung")}` : ""}
                   {entry.kind === "staff" ? ` · ${t("Personal")}` : ""}
                   {entry.kind === "project" ? ` · ${t("Projekte")}` : ""}
+                  {entry.kind === "trade" ? ` · ${t("Handel")}` : ""}
                 </span>
                 <span>{money(entry.amountMinorUnits)}</span>
               </li>

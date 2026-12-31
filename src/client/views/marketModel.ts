@@ -30,6 +30,8 @@ export function multiplyMoney(minorUnits: string, quantity: number): string {
 export type Container = StorageContainer & {
   name: string | null;
   ownerType: string;
+  /** Hold of a crew ship. What it trades goes through the treasury of the crew. */
+  crew: boolean;
   stacks: StoredStack[];
 };
 export type Offer = {
@@ -40,6 +42,7 @@ export type Offer = {
   unitPriceMinorUnits: string;
   remainingQuantity: number;
   own: boolean;
+  crew: boolean;
 };
 export type RegionGood = {
   itemId: string;
@@ -74,6 +77,7 @@ export type Station = {
 };
 export type OwnOffer = {
   id: string;
+  shopId: string;
   stationId: string;
   stationName: string;
   itemName: string;
@@ -82,6 +86,7 @@ export type OwnOffer = {
 };
 export type Shop = {
   id: string;
+  crew: boolean;
   name: string;
   stationId: string;
   stationName: string;
@@ -95,7 +100,15 @@ export type Shop = {
     expansionMinorUnits: string | null;
   } | null;
 };
+export type CrewTrade = {
+  id: string;
+  name: string;
+  balanceMinorUnits: string;
+  mayTrade: boolean;
+  mayManageOffers: boolean;
+};
 export type Market = {
+  crew: CrewTrade | null;
   currency: { name: string; fractionDigits: number };
   balanceMinorUnits: string;
   stations: Station[];
@@ -115,11 +128,18 @@ export type MarketTools = {
   run: Run;
 };
 
+/** Money that pays for goods in this storage. Without the right of the crew there is none. */
+export function purse(market: Market, container: Container | undefined): string {
+  if (!container?.crew) return market.balanceMinorUnits;
+  return market.crew?.mayTrade ? market.crew.balanceMinorUnits : "0";
+}
+
 export function containerLabel(
-  container: Pick<Container, "name" | "ownerType">,
+  container: Pick<Container, "name" | "ownerType"> & { crew?: boolean },
   t: (text: string) => string,
 ): string {
   if (container.ownerType === "station") return t("Stationslager");
+  if (container.crew) return `${container.name} (${t("Crew")})`;
   return container.name ?? t("Persönliches Inventar");
 }
 

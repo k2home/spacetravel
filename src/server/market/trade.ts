@@ -6,6 +6,7 @@ import type { MoneyService } from "../economy/service.js";
 import type { RegionService } from "../economy/regions.js";
 import { goods, targetStock } from "../economy/simulation.js";
 import { marketPrice } from "../../shared/pricing.js";
+import { crewOfHold, hasCrewRight } from "../crews/rights.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService, PlayerStorageView } from "../inventory/storage.js";
@@ -24,7 +25,7 @@ import {
   suggestPrices,
   type RegionView,
 } from "./advice.js";
-import type { MarketFee, MarketOfferView, MarketService } from "./service.js";
+import type { MarketActor, MarketFee, MarketOfferView, MarketService } from "./service.js";
 import {
   stationStorageConfig,
   type StationStorageService,
@@ -68,6 +69,8 @@ export const tradeConfig = {
 
 export interface TradeOfferView extends MarketOfferView {
   readonly own: boolean;
+  /** Offered or wanted by the player's crew. */
+  readonly crew: boolean;
 }
 
 export interface TradeStationView {
@@ -95,6 +98,7 @@ export interface TradeStationView {
 
 export interface OwnOfferView {
   readonly id: string;
+  readonly shopId: string;
   readonly stationId: string;
   readonly stationName: string;
   readonly itemName: string;
@@ -110,6 +114,8 @@ export interface OwnRequestView extends OwnOfferView {
 /** An own shop. It can be managed from everywhere. */
 export interface ShopView {
   readonly id: string;
+  /** Belongs to the crew instead of the player. */
+  readonly crew: boolean;
   readonly name: string;
   readonly stationId: string;
   readonly stationName: string;
@@ -141,12 +147,22 @@ export interface RemoteMarketView {
   readonly items: ReadonlyArray<{ readonly id: string; readonly name: string }>;
 }
 
+/** What the player may do for the own crew. */
+export interface CrewTradeView {
+  readonly id: string;
+  readonly name: string;
+  readonly balanceMinorUnits: string;
+  readonly mayTrade: boolean;
+  readonly mayManageOffers: boolean;
+}
+
 export interface TradeOverview {
+  readonly crew: CrewTradeView | null;
   readonly currency: { code: string; name: string; fractionDigits: number };
   readonly balanceMinorUnits: string;
   readonly stations: readonly TradeStationView[];
   /** Storages of the player, including those at stations. */
-  readonly containers: readonly PlayerStorageView[];
+  readonly containers: ReadonlyArray<PlayerStorageView & { readonly crew: boolean }>;
   readonly shops: readonly ShopView[];
   readonly ownOffers: readonly OwnOfferView[];
   /** Own buy offers that are open or still hold delivered items. */
@@ -184,6 +200,17 @@ function distanceTo(target: SystemLocation, places: readonly SystemLocation[]): 
   return Math.round(Math.min(...places.map((place) => distanceBetween(place, target))) * 10) / 10;
 }
 
+interface ShopOwner {
+  readonly owner_type: string;
+  readonly owner_id: string;
+}
+
+/** Offers and shops of a crew are managed for it. The market checks membership and rights. */
+const ownerActor = (playerId: string, owner: ShopOwner | undefined): MarketActor =>
+  owner?.owner_type === "crew"
+    ? { type: "crew", id: owner.owner_id, memberId: playerId }
+    : { type: "player", id: playerId };
+
 /** Player-facing trade: wallet, station markets and the rule that a ship must be docked. */
 export class TradeService {
   constructor(
@@ -204,10 +231,12 @@ export class TradeService {
 
   async overview(playerId: string): Promise<TradeOverview> {
     const { balance } = await this.wallet(playerId);
-    const { containers, docked } = await this.docked(playerId);
+    const { containers, docked, crewShipIds } = await this.docked(playerId);
+    const crew = await this.crewOf(playerId);
     const ownRows = await this.sql<
       Array<{
         id: string;
+        shop_id: string;
         station_id: string;
         station_name: string;
         item_name: string;
@@ -216,7 +245,7 @@ export class TradeService {
         side: "sell" | "buy";
         delivered: number;
       }>
-    >`SELECT offer.id, offer.offer_side AS side, shop.station_id, station.name AS station_name,
+    >`SELECT offer.id, offer.shop_id, offer.offer_side AS side, shop.station_id, station.name AS station_name,
         definition.display_name AS item_name, offer.unit_price_minor_units::text AS unit_price,
         offer.remaining_quantity, COALESCE(escrow.quantity, 0) AS delivered
       FROM market_offers offer
@@ -225,12 +254,13 @@ export class TradeService {
       JOIN stations station ON station.id = shop.station_id
       JOIN item_definitions definition
         ON definition.item_id = offer.item_id AND definition.version = offer.definition_version
-      WHERE shop.owner_type = 'player' AND shop.owner_id = ${playerId}
+      WHERE ${this.owned(playerId, crew)}
         AND (offer.status = 'open' OR (offer.offer_side = 'buy' AND escrow.quantity > 0))
       ORDER BY offer.created_at, offer.id`;
     const items = await this.items();
     const toOwn = (offer: (typeof ownRows)[number]): OwnOfferView => ({
       id: offer.id,
+      shopId: offer.shop_id,
       stationId: offer.station_id,
       stationName: offer.station_name,
       itemName: offer.item_name,
@@ -248,7 +278,7 @@ export class TradeService {
       const points = reputations.get(faction.id) ?? 0;
       for (const station of await this.tradeStations(location)) {
         const store = stores.find((entry) => entry.stationId === station.id);
-        const market = await this.marketOf(playerId, station, location, points, true);
+        const market = await this.marketOf(playerId, crew, station, location, points, true);
         stations.push({
           id: station.id,
           name: station.name,
@@ -268,21 +298,27 @@ export class TradeService {
     }
     const shops = await this.shops(
       playerId,
+      crew,
       reputations,
       stations,
       docked.map((entry) => entry.location),
       stores,
     );
     return {
+      crew,
       currency: tradeConfig.currency,
       balanceMinorUnits: balance,
       stations,
       containers: [
         ...stores.map((store) => ({
           ...store.container,
+          crew: false,
           name: shops.find((shop) => shop.stationId === store.stationId)?.stationName ?? null,
         })),
-        ...containers,
+        ...containers.map((container) => ({
+          ...container,
+          crew: crewShipIds.includes(container.ownerId),
+        })),
       ],
       shops,
       ownOffers: ownRows.filter((offer) => offer.side === "sell").map(toOwn),
@@ -305,6 +341,7 @@ export class TradeService {
     }
     const location = toLocation(sector, system);
     const { docked } = await this.docked(playerId);
+    const crew = await this.crewOf(playerId);
     const faction = await this.factions.controller(location);
     const points = (await this.factions.reputations(playerId)).get(faction.id) ?? 0;
     // Looking does not create the station. It appears with the first visit.
@@ -313,7 +350,7 @@ export class TradeService {
     );
     const stations = await Promise.all(
       known.map(async (station) => {
-        const market = await this.marketOf(playerId, station, location, points, false);
+        const market = await this.marketOf(playerId, crew, station, location, points, false);
         const { region, offers, requests } = market;
         return { name: station.name, region, offers, requests };
       }),
@@ -346,7 +383,7 @@ export class TradeService {
     if (!station.services.includes("storage")) {
       throw new AppError("This station offers no storage", 409, "STATION_SERVICE_UNAVAILABLE");
     }
-    await this.ownShop(playerId, stationId);
+    await this.ownShop({ type: "player", id: playerId }, stationId);
     await this.stores.open(playerId, stationId, (...payment) => this.charge(...payment));
   }
 
@@ -388,7 +425,10 @@ export class TradeService {
     readonly shopId: string;
     readonly name: string;
   }): Promise<void> {
-    await this.market.renameShop(input.shopId, input.name, { type: "player", id: input.playerId });
+    const { playerId, shopId } = input;
+    const [shop] = await this.sql<Array<{ owner_type: string; owner_id: string }>>`
+      SELECT owner_type, owner_id FROM market_shops WHERE id = ${shopId}::uuid`;
+    await this.market.renameShop(shopId, input.name, ownerActor(playerId, shop));
   }
 
   async changePrice(input: {
@@ -396,7 +436,8 @@ export class TradeService {
     readonly offerId: string;
     readonly unitPriceMinorUnits: string;
   }): Promise<void> {
-    const actor = { type: "player", id: input.playerId } as const;
+    const { owner } = await this.offerPlace(input.offerId);
+    const actor = ownerActor(input.playerId, owner);
     await this.market.changePrice(input.offerId, input.unitPriceMinorUnits, actor);
   }
 
@@ -437,7 +478,7 @@ export class TradeService {
         return price;
       },
       onSold: (tx, total) => this.factions.goodsSold(tx, input.playerId, location, total),
-      actor: { type: "player", id: input.playerId },
+      actor: await this.trader(input.playerId, input.containerId),
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -458,12 +499,13 @@ export class TradeService {
     const { station, location } = await this.assertDocked(playerId, stationId, containerId);
     const points = await this.reputation(playerId, location);
     await this.regions.region(location.sector, true);
+    const actor = await this.trader(playerId, containerId);
     await this.market.buyFromStation({
       stationId,
       inventoryContainerId: containerId,
       itemId: input.itemId,
       quantity: input.quantity,
-      buyerAccountId: accountId,
+      buyerAccountId: actor.type === "crew" ? await this.crewAccount(actor.id) : accountId,
       treasuryAccountId,
       unitPrice: async (tx, itemId, quantity) => {
         const base =
@@ -475,7 +517,7 @@ export class TradeService {
         assertPrice(input.expectedUnitPrice, (expected) => BigInt(price) <= expected);
         return price;
       },
-      actor: { type: "player", id: playerId },
+      actor,
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -491,14 +533,15 @@ export class TradeService {
   }): Promise<void> {
     await this.wallet(input.playerId);
     await this.assertManaged(input.playerId, input.stationId, input.containerId);
+    const actor = await this.trader(input.playerId, input.containerId);
     await this.market.createSellOffer({
-      shopId: await this.ownShop(input.playerId, input.stationId),
+      shopId: await this.ownShop(actor, input.stationId),
       inventoryContainerId: input.containerId,
       stackId: input.stackId,
       quantity: input.quantity,
       currencyCode: tradeConfig.currency.code,
       unitPriceMinorUnits: input.unitPriceMinorUnits,
-      actor: { type: "player", id: input.playerId },
+      actor,
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -512,15 +555,15 @@ export class TradeService {
     readonly idempotencyKey: string;
   }): Promise<void> {
     const { treasuryAccountId } = await this.wallet(input.playerId);
-    const { stationId, ownerId } = await this.offerPlace(input.offerId);
+    const { stationId, owner } = await this.offerPlace(input.offerId);
     const place = await this.assertDocked(input.playerId, stationId, input.containerId);
     await this.market.purchaseSellOffer({
       offerId: input.offerId,
       buyerInventoryId: input.containerId,
       quantity: input.quantity,
       expectedUnitPrice: input.expectedUnitPrice,
-      fee: await this.fee(treasuryAccountId, ownerId, place),
-      actor: { type: "player", id: input.playerId },
+      fee: await this.fee(treasuryAccountId, owner.owner_id, place),
+      actor: await this.trader(input.playerId, input.containerId),
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -531,12 +574,12 @@ export class TradeService {
     readonly containerId: string;
     readonly idempotencyKey: string;
   }): Promise<void> {
-    const { stationId } = await this.offerPlace(input.offerId);
+    const { stationId, owner } = await this.offerPlace(input.offerId);
     await this.assertManaged(input.playerId, stationId, input.containerId);
     await this.market.cancelSellOffer({
       offerId: input.offerId,
       destinationInventoryId: input.containerId,
-      actor: { type: "player", id: input.playerId },
+      actor: ownerActor(input.playerId, owner),
       idempotencyKey: input.idempotencyKey,
     });
   }
@@ -548,16 +591,25 @@ export class TradeService {
     readonly itemId: string;
     readonly quantity: number;
     readonly unitPriceMinorUnits: string;
+    /** The treasury of the crew reserves the money, and the goods belong to the crew. */
+    readonly forCrew: boolean;
     readonly idempotencyKey: string;
   }): Promise<void> {
-    const { playerId, stationId, ...offer } = input;
+    const { playerId, stationId, forCrew, ...offer } = input;
     await this.wallet(playerId);
     await this.assertManaged(playerId, stationId);
+    const crew = forCrew ? await this.crewOf(playerId) : null;
+    if (forCrew && !crew) {
+      throw new AppError("You are not in a crew", 409, "NOT_IN_CREW");
+    }
+    const actor: MarketActor = crew
+      ? { type: "crew", id: crew.id, memberId: playerId }
+      : { type: "player", id: playerId };
     await this.market.createBuyOffer({
       ...offer,
-      shopId: await this.ownShop(playerId, stationId),
+      shopId: await this.ownShop(actor, stationId),
       currencyCode: tradeConfig.currency.code,
-      actor: { type: "player", id: playerId },
+      actor,
     });
   }
 
@@ -573,11 +625,12 @@ export class TradeService {
     const { treasuryAccountId } = await this.wallet(playerId);
     const { stationId } = await this.offerPlace(input.offerId);
     const place = await this.assertDocked(playerId, stationId, containerId);
+    const actor = await this.trader(playerId, containerId);
     await this.market.fulfilBuyOffer({
       ...delivery,
-      fee: await this.fee(treasuryAccountId, playerId, place),
+      fee: await this.fee(treasuryAccountId, actor.id, place),
       inventoryContainerId: containerId,
-      actor: { type: "player", id: playerId },
+      actor,
     });
   }
 
@@ -589,12 +642,12 @@ export class TradeService {
     readonly idempotencyKey: string;
   }): Promise<void> {
     const { playerId, containerId, ...collection } = input;
-    const { stationId } = await this.offerPlace(input.offerId);
+    const { stationId, owner } = await this.offerPlace(input.offerId);
     await this.assertManaged(playerId, stationId, containerId);
     await this.market.collectBuyOffer({
       ...collection,
       destinationInventoryId: containerId,
-      actor: { type: "player", id: playerId },
+      actor: ownerActor(playerId, owner),
     });
   }
 
@@ -605,7 +658,8 @@ export class TradeService {
     readonly idempotencyKey: string;
   }): Promise<void> {
     const { playerId, ...offer } = input;
-    await this.market.cancelBuyOffer({ ...offer, actor: { type: "player", id: playerId } });
+    const { owner } = await this.offerPlace(input.offerId);
+    await this.market.cancelBuyOffer({ ...offer, actor: ownerActor(playerId, owner) });
   }
 
   /** Pays from the treasury, once per key. The wallet must exist, see `overview`. */
@@ -674,8 +728,49 @@ export class TradeService {
       FROM item_definitions WHERE item_id NOT LIKE 'mission.%' ORDER BY item_id, version DESC`;
   }
 
+  /** Offers and shops of the player and, if there is one, of the crew. */
+  private owned(playerId: string, crew: CrewTradeView | null) {
+    return this.sql`(shop.owner_type = 'player' AND shop.owner_id = ${playerId}
+      OR shop.owner_type = 'crew' AND shop.owner_id = ${crew?.id ?? null})`;
+  }
+
+  private async crewOf(playerId: string): Promise<CrewTradeView | null> {
+    const [crew] = await this.sql<Array<{ id: string; name: string; balance: string }>>`
+      SELECT crew.id, crew.name, account.balance_minor_units::text AS balance
+      FROM crew_members member JOIN crews crew ON crew.id = member.crew_id
+      JOIN currency_accounts account
+        ON account.owner_type = 'crew' AND account.owner_id = crew.id::text
+      WHERE member.player_id = ${playerId}::uuid`;
+    if (!crew) return null;
+    const { id, name, balance } = crew;
+    return {
+      id,
+      name,
+      balanceMinorUnits: balance,
+      mayTrade: await hasCrewRight(this.sql, id, playerId, "trade"),
+      mayManageOffers: await hasCrewRight(this.sql, id, playerId, "trade_offers"),
+    };
+  }
+
+  /** The hold of a crew ship trades for the crew, every other storage for the player. */
+  private async trader(playerId: string, containerId: string): Promise<MarketActor> {
+    const crewId = await crewOfHold(this.sql, containerId);
+    return crewId
+      ? { type: "crew", id: crewId, memberId: playerId }
+      : { type: "player", id: playerId };
+  }
+
+  private async crewAccount(crewId: string): Promise<string> {
+    const [account] = await this.sql<Array<{ id: string }>>`SELECT id FROM currency_accounts
+      WHERE owner_type = 'crew' AND owner_id = ${crewId}
+        AND currency_code = ${tradeConfig.currency.code}`;
+    if (!account) throw new Error("The crew has no money account");
+    return account.id;
+  }
+
   private async shops(
     playerId: string,
+    crew: CrewTradeView | null,
     reputations: ReadonlyMap<string, number>,
     stations: readonly TradeStationView[],
     places: readonly SystemLocation[],
@@ -684,6 +779,7 @@ export class TradeService {
     const rows = await this.sql<
       Array<{
         id: string;
+        owner_type: "player" | "crew";
         shop_name: string;
         station_id: string;
         station_name: string;
@@ -691,17 +787,20 @@ export class TradeService {
         operator_type: StationView["operatorType"];
         sector: SectorCoordinates;
       }>
-    >`SELECT shop.id, shop.shop_name, shop.station_id, station.name AS station_name,
+    >`SELECT shop.id, shop.owner_type, shop.shop_name, shop.station_id, station.name AS station_name,
         station.system_id, station.operator_type,
         json_build_object('x', world.sector_x, 'y', world.sector_y, 'z', world.sector_z) AS sector
       FROM market_shops shop JOIN stations station ON station.id = shop.station_id
       JOIN world_systems world ON world.system_id = station.system_id
-      WHERE shop.owner_type = 'player' AND shop.owner_id = ${playerId}
+      WHERE ${this.owned(playerId, crew)}
       ORDER BY shop.created_at, shop.id`;
     return Promise.all(
       rows.map(async (row) => {
         const location = toLocation(row.sector, this.galaxy.getSystem(row.sector, row.system_id));
-        const store = stores.find((entry) => entry.stationId === row.station_id);
+        const store =
+          row.owner_type === "player"
+            ? stores.find((entry) => entry.stationId === row.station_id)
+            : undefined;
         const points = reputations.get((await this.factions.controller(location)).id) ?? 0;
         const station = {
           id: row.station_id,
@@ -710,10 +809,11 @@ export class TradeService {
         };
         const { suggestions } =
           stations.find((entry) => entry.id === row.station_id) ??
-          (await this.marketOf(playerId, station, location, points, false));
+          (await this.marketOf(playerId, crew, station, location, points, false));
         return {
           suggestions,
           id: row.id,
+          crew: row.owner_type === "crew",
           name: row.shop_name,
           stationId: row.station_id,
           stationName: row.station_name,
@@ -740,6 +840,7 @@ export class TradeService {
   /** Offers, regional economy and price suggestions of one station. */
   private async marketOf(
     playerId: string,
+    crew: CrewTradeView | null,
     station: Pick<StationView, "id" | "systemId" | "operatorType">,
     location: SystemLocation,
     points: number,
@@ -747,12 +848,15 @@ export class TradeService {
   ) {
     const list = async (side: "sell" | "buy") => {
       const offers = await this.market.listOffers(station.id, side);
-      const own = await this.sql<Array<{ id: string }>>`SELECT id FROM market_shops
-        WHERE station_id = ${station.id}::uuid AND owner_type = 'player'
-          AND owner_id = ${playerId}`;
+      const own = await this.sql<Array<{ id: string; owner_type: string }>>`
+        SELECT id, owner_type FROM market_shops shop
+        WHERE station_id = ${station.id}::uuid AND ${this.owned(playerId, crew)}`;
+      const ownedBy = (shopId: string, type: string) =>
+        own.some((shop) => shop.id === shopId && shop.owner_type === type);
       return offers.map((offer) => ({
         ...offer,
-        own: own.some((shop) => shop.id === offer.shopId),
+        own: ownedBy(offer.shopId, "player"),
+        crew: ownedBy(offer.shopId, "crew"),
       }));
     };
     const { sector } = location;
@@ -846,7 +950,8 @@ export class TradeService {
       }
       docked.set(ship.location.systemId, entry);
     }
-    return { containers, docked: [...docked.values()] };
+    const crewShipIds = ships.filter((ship) => ship.crewId).map((ship) => ship.id);
+    return { containers, docked: [...docked.values()], crewShipIds };
   }
 
   /** Inhabited systems have one trading station, created when a ship first docks there. */
@@ -877,13 +982,13 @@ export class TradeService {
     return list();
   }
 
-  private async offerPlace(offerId: string): Promise<{ stationId: string; ownerId: string }> {
-    const [row] = await this.sql<Array<{ station_id: string; owner_id: string }>>`
-      SELECT shop.station_id, shop.owner_id
+  private async offerPlace(offerId: string): Promise<{ stationId: string; owner: ShopOwner }> {
+    const [row] = await this.sql<Array<ShopOwner & { station_id: string }>>`
+      SELECT shop.station_id, shop.owner_type, shop.owner_id
       FROM market_offers offer JOIN market_shops shop ON shop.id = offer.shop_id
       WHERE offer.id = ${offerId}::uuid`;
     if (!row) throw new AppError("Market offer not found", 404, "OFFER_NOT_FOUND");
-    return { stationId: row.station_id, ownerId: row.owner_id };
+    return { stationId: row.station_id, owner: row };
   }
 
   private async assertDocked(
@@ -922,22 +1027,27 @@ export class TradeService {
     return store?.id;
   }
 
-  private async ownShop(playerId: string, stationId: string): Promise<string> {
+  private async ownShop(actor: MarketActor, stationId: string): Promise<string> {
     const find = async () => {
       const [shop] = await this.sql<Array<{ id: string }>>`SELECT id FROM market_shops
-        WHERE station_id = ${stationId}::uuid AND owner_type = 'player' AND owner_id = ${playerId}
+        WHERE station_id = ${stationId}::uuid AND owner_type = ${actor.type}
+          AND owner_id = ${actor.id}
         ORDER BY created_at, id LIMIT 1`;
       return shop?.id;
     };
     const existing = await find();
     if (existing) return existing;
-    const [account] = await this.sql<Array<{ player_name: string }>>`SELECT player_name
-      FROM accounts WHERE id = ${playerId}::uuid`;
+    const [owner] =
+      actor.type === "crew"
+        ? await this.sql<Array<{ name: string }>>`SELECT name FROM crews
+            WHERE id = ${actor.id}::uuid`
+        : await this.sql<Array<{ name: string }>>`SELECT player_name AS name
+            FROM accounts WHERE id = ${actor.id}::uuid`;
     try {
       const shop = await this.market.createShop(
         stationId,
-        { type: "player", id: playerId },
-        account?.player_name ?? "Shop",
+        actor,
+        owner?.name ?? "Shop",
         "shop:" + randomUUID(),
       );
       return shop.id;

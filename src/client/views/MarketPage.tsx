@@ -14,6 +14,7 @@ import {
   formatMoney,
   multiplyMoney,
   parseMoney,
+  purse,
   type Container,
   type Market,
   type Offer,
@@ -31,6 +32,7 @@ function StackSale({
   container,
   station,
   others,
+  crew,
   money,
   fractionDigits,
   saving,
@@ -41,6 +43,7 @@ function StackSale({
   station: Station;
   /** Other storages here that can take the goods. */
   others: Container[];
+  crew: Market["crew"];
   money: (minorUnits: string) => string;
   fractionDigits: number;
   saving: boolean;
@@ -51,6 +54,8 @@ function StackSale({
   const [ownPrice, setOwnPrice] = useState("");
   const [targetId, setTargetId] = useState("");
   const target = others.find((entry) => entry.id === targetId) ?? others[0];
+  const maySell = !container.crew || crew?.mayTrade === true;
+  const mayOffer = !container.crew || crew?.mayManageOffers === true;
   const quantity = Math.min(Math.max(1, requested), stack.quantity);
   const unitPrice = parseMoney(ownPrice, fractionDigits);
   const good = station.region?.goods.find((entry) => entry.itemId === stack.itemId);
@@ -88,7 +93,7 @@ function StackSale({
       </label>
       <button
         type="button"
-        disabled={saving || !price}
+        disabled={saving || !price || !maySell}
         onClick={() =>
           run(
             "/api/market/station-sale",
@@ -108,7 +113,7 @@ function StackSale({
       />
       <button
         type="button"
-        disabled={saving || !unitPrice}
+        disabled={saving || !unitPrice || !mayOffer}
         onClick={() =>
           run(
             "/api/market/offers",
@@ -158,15 +163,15 @@ function StackSale({
 
 function OfferPurchase({
   offer,
-  containers,
-  balance,
+  containers: storages,
+  market,
   money,
   saving,
   run,
 }: {
   offer: Offer;
   containers: Container[];
-  balance: string;
+  market: Market;
   money: (minorUnits: string) => string;
   saving: boolean;
   run: Run;
@@ -176,6 +181,10 @@ function OfferPurchase({
   const [containerId, setContainerId] = useState("");
   const quantity = Math.min(Math.max(1, requested), offer.remainingQuantity);
   const total = multiplyMoney(offer.unitPriceMinorUnits, quantity);
+  // The crew does not buy from itself.
+  const containers = storages.filter((entry) => !(offer.crew && entry.crew));
+  // Who sets the prices of the crew does not trade with it.
+  const closed = offer.own || (offer.crew && market.crew?.mayManageOffers === true);
   const container = containers.find((entry) => entry.id === containerId) ?? containers.at(-1);
   return (
     <li>
@@ -187,9 +196,10 @@ function OfferPurchase({
         </span>
         <span>
           {t("Anbieter")}: {offer.own ? t("Du") : offer.shopName}
+          {offer.crew ? ` (${t("Crew")})` : ""}
         </span>
       </div>
-      {offer.own ? null : (
+      {closed ? null : (
         <>
           <label>
             {t("Menge")}
@@ -216,7 +226,7 @@ function OfferPurchase({
           </label>
           <button
             type="button"
-            disabled={saving || !container || BigInt(total) > BigInt(balance)}
+            disabled={saving || !container || BigInt(total) > BigInt(purse(market, container))}
             onClick={() =>
               run(
                 "/api/market/purchase",
@@ -240,12 +250,15 @@ function OfferPurchase({
 
 function RequestDelivery({
   request,
+  closed,
   goods,
   money,
   saving,
   run,
 }: {
   request: Offer;
+  /** Own requests, and those of the crew for members who set its prices. */
+  closed: boolean;
   goods: Array<{ container: Container; stack: StoredStack }>;
   money: (minorUnits: string) => string;
   saving: boolean;
@@ -254,7 +267,9 @@ function RequestDelivery({
   const t = useTranslation();
   const [requested, setQuantity] = useState(1);
   const [stackId, setStackId] = useState("");
-  const matching = goods.filter(({ stack }) => stack.itemId === request.itemId);
+  const matching = goods.filter(
+    ({ container, stack }) => stack.itemId === request.itemId && !(request.crew && container.crew),
+  );
   const source = matching.find(({ stack }) => stack.id === stackId) ?? matching[0];
   const maximum = Math.min(request.remainingQuantity, source?.stack.quantity ?? 1);
   const quantity = Math.min(Math.max(1, requested), maximum);
@@ -268,9 +283,10 @@ function RequestDelivery({
         </span>
         <span>
           {t("Käufer")}: {request.own ? t("Du") : request.shopName}
+          {request.crew ? ` (${t("Crew")})` : ""}
         </span>
       </div>
-      {request.own ? null : source ? (
+      {closed ? null : source ? (
         <>
           <label>
             {t("Menge")}
@@ -390,7 +406,20 @@ export function MarketPage() {
         <>
           <p className="market-balance">
             {t("Guthaben")}: <strong>{money(data.balanceMinorUnits)}</strong>
+            {data.crew ? (
+              <>
+                {" · "}
+                {t("Crew-Kasse")}: <strong>{money(data.crew.balanceMinorUnits)}</strong>
+              </>
+            ) : null}
           </p>
+          {data.containers.some((entry) => entry.crew) ? (
+            <p>
+              {t(
+                "Waren in Crew-Schiffen gehören der Crew. Käufe und Verkäufe laufen über die Crew-Kasse und brauchen das passende Recht.",
+              )}
+            </p>
+          ) : null}
           {data.stations.length === 0 ? (
             <p>
               {t("Keines deiner Schiffe liegt gerade an einer Handelsstation.")}{" "}
@@ -447,7 +476,7 @@ export function MarketPage() {
                       trade={{
                         stationId: station.id,
                         containers,
-                        balance: data.balanceMinorUnits,
+                        balanceOf: (container) => purse(data, container),
                         money,
                         fractionDigits: data.currency.fractionDigits,
                         saving: saving || !csrfToken,
@@ -466,6 +495,7 @@ export function MarketPage() {
                         container={container}
                         station={station}
                         others={containers.filter((entry) => entry.id !== container.id)}
+                        crew={data.crew}
                         money={money}
                         fractionDigits={data.currency.fractionDigits}
                         saving={saving || !csrfToken}
@@ -487,7 +517,7 @@ export function MarketPage() {
                         key={offer.id}
                         offer={offer}
                         containers={containers}
-                        balance={data.balanceMinorUnits}
+                        market={data}
                         money={money}
                         saving={saving || !csrfToken}
                         run={run}
@@ -504,6 +534,9 @@ export function MarketPage() {
                       <RequestDelivery
                         key={request.id}
                         request={request}
+                        closed={
+                          request.own || (request.crew && data.crew?.mayManageOffers === true)
+                        }
                         goods={goods}
                         money={money}
                         saving={saving || !csrfToken}
@@ -519,6 +552,7 @@ export function MarketPage() {
                   suggestions={station.suggestions}
                   items={data.items}
                   balance={data.balanceMinorUnits}
+                  crew={data.crew}
                   money={money}
                   fractionDigits={data.currency.fractionDigits}
                   saving={saving || !csrfToken}

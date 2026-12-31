@@ -56,7 +56,11 @@ export function RegionGoods({
   region: Region;
   items: Market["items"];
   money: (minorUnits: string) => string;
-  trade?: { stationId: string; containers: Container[]; balance: string } & MarketTools;
+  trade?: {
+    stationId: string;
+    containers: Container[];
+    balanceOf: (container: Container | undefined) => string;
+  } & MarketTools;
 }) {
   const t = useTranslation();
   const levels = { short: t("knapp"), normal: t("normal"), plenty: t("reichlich") };
@@ -101,7 +105,7 @@ function StationPurchase({
   items,
   stationId,
   containers,
-  balance,
+  balanceOf,
   money,
   saving,
   run,
@@ -110,7 +114,7 @@ function StationPurchase({
   items: Market["items"];
   stationId: string;
   containers: Container[];
-  balance: string;
+  balanceOf: (container: Container | undefined) => string;
 } & MarketTools) {
   const t = useTranslation();
   const [selected, setSelected] = useState("");
@@ -174,7 +178,10 @@ function StationPurchase({
           ))}
         </select>
       </label>
-      <button type="submit" disabled={saving || !container || BigInt(total) > BigInt(balance)}>
+      <button
+        type="submit"
+        disabled={saving || !container || BigInt(total) > BigInt(balanceOf(container))}
+      >
         {t("Kaufen")} ({money(total)})
       </button>
       <small>

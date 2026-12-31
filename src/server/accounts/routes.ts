@@ -1128,6 +1128,7 @@ export function registerAccountRoutes(
         itemId: stringField(value.itemId, "itemId", 128),
         quantity: quantityField(value.quantity),
         unitPriceMinorUnits: stringField(value.unitPriceMinorUnits, "unitPriceMinorUnits", 19),
+        forCrew: value.forCrew === true,
       }),
       (input) => trade.createRequest(input),
     );

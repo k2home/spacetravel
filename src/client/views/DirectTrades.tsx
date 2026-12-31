@@ -312,7 +312,9 @@ export function DirectTrades({
           <h3>{place.systemName}</h3>
           <ProposalForm
             place={place}
-            containers={market.containers.filter((entry) => place.containerIds.includes(entry.id))}
+            containers={market.containers.filter(
+              (entry) => !entry.crew && place.containerIds.includes(entry.id),
+            )}
             market={market}
             busy={busy || !csrfToken}
             perform={perform}

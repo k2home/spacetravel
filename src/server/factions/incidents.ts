@@ -257,6 +257,7 @@ export class IncidentService {
         quantity,
         operationKey: `incident:${idempotencyKey}`,
         eventType: "incident.delivered",
+        personal: true,
         metadata: { incidentId },
       });
       if (!delivered) {
