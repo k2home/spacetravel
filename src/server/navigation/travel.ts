@@ -11,7 +11,7 @@ import {
 } from "../combat/rules.js";
 import { AppError } from "../errors.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
-import { defaultFleetRules, shipModules, type Fleet, type FleetRules } from "../ships/service.js";
+import { defaultFleetRules, moduleStat, type Fleet, type FleetRules } from "../ships/service.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { leaveConvoy, lockConvoy, passOnEvents, resumeTrips } from "./convoy.js";
@@ -213,17 +213,15 @@ function interrupted(row: TripRow, at: number) {
 
 /** `load` is the used share of the hold by weight. */
 export function shipProfile(ship: ManagedShip, load = 0): NavigationShipProfile {
-  const stats = shipModules.find((module) => module.id === ship.modules.drive)?.stats ?? {};
-  const computer = shipModules.find((module) => module.id === ship.modules.computer)?.stats ?? {};
   return {
     baseSpeed:
-      (travelConfig.baseSpeed * (1 + (stats.speed ?? 0) / 100)) /
+      (travelConfig.baseSpeed * (1 + moduleStat(ship, "speed") / 100)) /
       (1 + travelConfig.loadPenalty * Math.min(1, load)),
     fuelPerDistance: travelConfig.fuelPerLightUnit,
-    fuelEfficiency: 1 + (stats.fuelEfficiency ?? 0) / 100,
+    fuelEfficiency: 1 + moduleStat(ship, "fuelEfficiency") / 100,
     maxSpeedFactor: travelConfig.maxSpeedFactor,
     engineDamage: ship.damageZones.includes("aft") ? travelConfig.damagedEngine : 0,
-    navigationLevel: computer.navigation ?? 0,
+    navigationLevel: moduleStat(ship, "navigation"),
   };
 }
 

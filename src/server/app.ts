@@ -20,6 +20,8 @@ import { deletionConfig, type AccountDeletionService } from "./accounts/deletion
 import { retentionConfig, type RetentionService } from "./accounts/retention.js";
 import type { LiveHub } from "./live/hub.js";
 import { createPersistenceModule } from "./persistence/module.js";
+import { researchConfig } from "./research/network.js";
+import type { ResearchService } from "./research/service.js";
 import { craftingConfig } from "./crafting/recipes.js";
 import type { CraftingService } from "./crafting/service.js";
 import { miningSweepMs, type MiningService } from "./resources/mining.js";
@@ -248,6 +250,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           craftingConfig.sweepMs,
           { name: "crafting", run: () => crafting.settle() },
+          jobs,
+        );
+        const research = modules.resolve<ResearchService>("research.service");
+        scheduler.schedule(
+          researchConfig.sweepMs,
+          { name: "research", run: () => research.settle() },
           jobs,
         );
         const bases = modules.resolve<BaseService>("bases.service");

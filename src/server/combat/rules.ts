@@ -1,6 +1,6 @@
 import { territoryOf } from "../factions/factions.js";
 import type { SystemLocation } from "../navigation/travel.js";
-import { shipModules, type ManagedShip, type ShipDamageZone } from "../ships/service.js";
+import { moduleStat, type ManagedShip, type ShipDamageZone } from "../ships/service.js";
 
 export type Danger = "secure" | "guarded" | "dangerous";
 export type CombatAction = "attack" | "boost" | "retreat";
@@ -156,20 +156,14 @@ export function createEncounter(danger: Danger, random = 0): EncounterState {
   };
 }
 
-const stat = (ship: ManagedShip, name: string) =>
-  Object.values(ship.modules).reduce(
-    (sum, id) => sum + (shipModules.find((module) => module.id === id)?.stats[name] ?? 0),
-    0,
-  );
-
 export function attackValue(ship: ManagedShip): number {
-  const attack = combatConfig.baseAttack[ship.class] + stat(ship, "attack");
+  const attack = combatConfig.baseAttack[ship.class] + moduleStat(ship, "attack");
   return ship.damageZones.includes("bow") ? attack * combatConfig.damagedBowFactor : attack;
 }
 
 export function retreatChance(ship: ManagedShip, state: EncounterState): number {
   if (state.enemy.driveDisabled) return 1;
-  const chance = combatConfig.retreatChance + stat(ship, "speed") / 100;
+  const chance = combatConfig.retreatChance + moduleStat(ship, "speed") / 100;
   return ship.damageZones.includes("aft") ? chance / 2 : chance;
 }
 
@@ -202,7 +196,7 @@ export function resolveRound(
       Math.max(1, hit(attackValue(ship) * (aimed ? combatConfig.aimedDamage : 1))),
     );
     enemy.hull -= dealt;
-    const chance = combatConfig.disableChance + stat(ship, "disable") / 100;
+    const chance = combatConfig.disableChance + moduleStat(ship, "disable") / 100;
     if (target === "weapons" && !enemy.weaponsDisabled && random() < chance) {
       enemy.weaponsDisabled = true;
       disabled = "weapons";

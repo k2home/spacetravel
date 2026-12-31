@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -12,6 +13,7 @@ type Recipe = {
   itemName: string;
   output: number;
   seconds: number;
+  blueprint: boolean;
   materials: Array<{ itemId: string; name: string; quantity: number }>;
 };
 type Job = {
@@ -19,6 +21,7 @@ type Job = {
   quantity: number;
   delivered: number;
   status: "running" | "finished";
+  refined: number;
   startedAt: string;
   finishesAt: string;
 };
@@ -27,6 +30,7 @@ type Crafting = {
   maxRuns: number;
   shipDurationFactor: number;
   recipes: Recipe[];
+  chances: { fine: number; superior: number };
   ships: Array<{
     shipId: string;
     places: Place[];
@@ -125,6 +129,7 @@ export function CraftingPanel({
           <span>
             {running ? t("In Arbeit") : t("Zuletzt hergestellt")}: {job.quantity} ×{" "}
             {t(job.itemName)}
+            {job.refined ? ` · ${t("davon in besserer Qualität")}: ${job.refined}` : ""}
           </span>
           {running ? (
             <small>
@@ -170,6 +175,15 @@ export function CraftingPanel({
           )}
         </p>
       )}
+      <p>
+        <small>
+          {t("Chance auf bessere Module")}: {t("fein")} {Math.round(data.chances.fine * 100)} %,{" "}
+          {t("meisterhaft")} {Math.round(data.chances.superior * 100)} %.{" "}
+        </small>
+        <Link className="text-link" to="/research">
+          {t("Forschung und Baupläne")}
+        </Link>
+      </p>
       <ul>
         {data.recipes.map((recipe) => {
           const complete = recipe.materials.every(
@@ -181,6 +195,7 @@ export function CraftingPanel({
                 <strong>
                   {recipe.output * runs} × {t(recipe.itemName)}
                 </strong>
+                {recipe.blueprint ? <span>{t("Aus einem Bauplan gelernt")}</span> : null}
                 <span>
                   {recipe.materials
                     .map(

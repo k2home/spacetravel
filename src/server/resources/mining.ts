@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import { richer, technologyLevels } from "../crews/technology.js";
+import { richer } from "../crews/technology.js";
+import { effectiveLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
@@ -109,7 +110,7 @@ export class MiningService {
     await this.settle(playerId);
     const { ships } = await this.ships.overview(playerId);
     const located = await this.travel.overview(playerId);
-    const { mining } = await technologyLevels(this.sql, { type: "player", id: playerId });
+    const { mining } = await effectiveLevels(this.sql, { type: "player", id: playerId });
     const operations = await this.sql<OperationRow[]>`SELECT DISTINCT ON (ship_id) *
       FROM mining_operations WHERE player_id = ${playerId}
       ORDER BY ship_id, (status = 'running') DESC, started_at DESC`;
@@ -146,7 +147,7 @@ export class MiningService {
     // Provides positions and completes due trips before the ship is locked.
     await this.travel.overview(playerId);
     const now = this.now().toISOString();
-    const { mining } = await technologyLevels(this.sql, { type: "player", id: playerId });
+    const { mining } = await effectiveLevels(this.sql, { type: "player", id: playerId });
     await this.sql.begin(async (tx) => {
       // Journeys lock the same row, so a ship can never travel and mine at once.
       const [player] = await tx<Array<{ state: { ships: ManagedShip[] } }>>`

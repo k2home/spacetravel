@@ -68,7 +68,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen. **Überarbeiten:** Fracht, Schilde und Antrieb sind umgesetzt; Angriffsmodule fehlen.
 - [x] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
 - [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
-- [ ] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen. **Überarbeiten:** Feste Rezepte, Stations- und Bordwerkstatt sind umgesetzt; Qualitätsstufen und Attribute fehlen.
+- [x] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen.
 - [x] Dynamische, komplexe Wirtschaft mit Produktion, Verbrauch, Angebot, Nachfrage und regionalen Wirtschaftszyklen; Preise reagieren auf regionale Marktbedingungen.
 - [x] Spieler können an Stationen eigene Verkaufsstände oder Shops betreiben.
 - [x] Direkter Handel zwischen zwei Spielern ist möglich, aber nur, wenn sich beide im selben Sternensystem befinden.
@@ -524,7 +524,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme. **Überarbeiten:** Mehrere Schiffe sind umgesetzt; autonome Aufträge und Fernsteuerung fehlen.
 - [x] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [x] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
-- [ ] Schiffsattribute und abgeleitete Werte zentral berechnen. **Überarbeiten:** Werte werden serverseitig je Spielsystem berechnet; eine gemeinsame Stelle fehlt.
+- [ ] Schiffsattribute und abgeleitete Werte zentral berechnen. **Überarbeiten:** Wirkungen eingebauter Module werden an einer Stelle berechnet; Grundwerte wie Tempo und Angriff leitet noch jedes Spielsystem selbst ab.
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
 - [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
 - **Beschlossen:** Technologiefortschritt kombiniert den Kauf verfügbarer Technik, zeit- und ressourcenbasierte Forschung sowie konkrete Forschungsprojekte.
@@ -534,15 +534,15 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Spieler können persönliche Forschungsschwerpunkte entwickeln; Crews können gemeinsame Forschungseinrichtungen und Spezialisierungen aufbauen.
 - **Beschlossen:** Es gibt keine starre technologische Endstufe. Seltene Materialien und fortgeschrittene Forschung ermöglichen fortlaufende Weiterentwicklung und neue Technologien.
 - **Beschlossen:** Baupläne sind grundsätzlich handelbar; auch extrem seltene Baupläne sind möglich.
-- [ ] Forschungsnetzwerk mit Voraussetzungen, Spezialisierungen und unbegrenzten Stufen implementieren. **Überarbeiten:** Crews erforschen sechs Technologien in eigenen Laboren; persönliche Forschungsschwerpunkte und die Freischaltung durch Kauf, Missionen, Erkundung und Ruf fehlen.
-- [ ] Handelbare Baupläne mit Qualitätsstufen, Seltenheiten und besonderen Varianten implementieren.
+- [x] Forschungsnetzwerk mit Voraussetzungen, Spezialisierungen und unbegrenzten Stufen implementieren.
+- [x] Handelbare Baupläne mit Qualitätsstufen, Seltenheiten und besonderen Varianten implementieren.
 - [x] Modulsystem mit kompatiblen Slots und Einschränkungen definieren.
 - [x] Module für Ladekapazität, Angriff, Verteidigung und Geschwindigkeit implementieren.
 - [x] Ressourcenabbau-Module implementieren; geeignete Schiffe bauen Ressourcen automatisch über Zeit ab, solange ein gültiges Abbaugebiet und die nötigen Voraussetzungen vorliegen.
 - [x] Unterschiedliche Ressourcen an unterschiedliche Modul- und Gebietsanforderungen binden.
 - [x] Erschöpfung und zeitabhängige Regeneration von Ressourcenbeständen modellieren.
 - [x] Crafting-Module implementieren und feste Rezepte unterstützen.
-- [ ] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
+- [x] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
 - [x] Modulinstallation, -entfernung und -wechsel validieren.
 - [ ] Balancing-Regeln und Kosten für Upgrades definieren. **Überarbeiten:** Vorläufige Preise sind hinterlegt; das Balancing ist offen.
 - [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
@@ -725,7 +725,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Gleichzeitige Erstentdeckungen atomar auflösen.
 - [x] Entdeckungsdaten und historische Informationen persistieren.
 - [x] Entdeckungen für andere Spieler gemäß Spielregeln sichtbar machen.
-- [ ] **Überarbeiten:** Erkundung bringt vorläufig Credits, Rohstoffe, Bauteile, Artefakte und Ruf. Baupläne, Technologiezugang und galaxisweit einzigartige Entdeckungen fehlen noch.
+- [ ] **Überarbeiten:** Erkundung bringt vorläufig Credits, Rohstoffe, Bauteile, Artefakte, Baupläne und Ruf. Galaxisweit einzigartige Entdeckungen fehlen noch.
 - [x] Langfristigen Spielerfortschritt ohne klassisches Charakter-Levelsystem über Ausrüstung, Schiffe, Module, Besitz und freigeschaltete Handlungsmöglichkeiten abbilden.
 - [x] Karten- und Logbuchansichten implementieren.
 - [x] Systeminformationen schrittweise durch Erkundung freischalten.
@@ -1473,9 +1473,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 32 | Adminbereich | 12 | Umgesetzt (PR 63) |
 | 33 | Audio, Browsertests, Lasttests und Release | 13 | Umgesetzt (PR 64) |
 | 34 | Sicherere Routen, Bordcomputer und Notruf | 6 | Umgesetzt (PR 65) |
-| 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Umgesetzt |
-| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Als Nächstes |
-| 37 | Flottenvorräte, autonome Aufträge, Betriebskosten und Schiffsverlust | 7 | Geplant |
+| 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Umgesetzt (PR 66) |
+| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Umgesetzt |
+| 37 | Flottenvorräte, autonome Aufträge, Betriebskosten und Schiffsverlust | 7 | Als Nächstes |
 | 38 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Geplant |
 | 39 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
 
@@ -1541,6 +1541,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Qualität, Baupläne und eigene Forschung:** Acht Module gibt es auch fein und meisterhaft, dazu zwei besondere Varianten. Bessere Stücke gelingen zufällig oder sicher mit einem Bauplan. Baupläne sind handelbar und stammen von Stationen, gefährlichen Missionen und Anomalien; sehr seltene verkaufen Stationen nur bei gutem Ruf. Spieler erforschen sechs eigene Themen ohne letzte Stufe und wählen einen Schwerpunkt. Werte, Preise und Chancen sind vorläufig.
 - **2026-12-31 – Karten mit Symbolen, Drehung und anderen Schiffen:** Sterne, Stationen, Orte und Ereignisse haben eigene Formen. Dichte Marker rücken auseinander, und die Sternkarte lässt sich mit Mausrad oder zwei Fingern vergrößern. Die Systemkarte ist drehbar und verschiebbar; Planeten, Orte und Landestellen sind direkt auf den Karten auswählbar. Schiffe anderer Spieler und Crews sind in Systemen sichtbar, in denen ein eigenes Schiff liegt. Diese Sichtweite ist vorläufig.
 - **2026-12-31 – Sicherere Routen, Bordcomputer und Notruf:** Schiffe haben einen neuen Steckplatz für Bordcomputer. Ohne ihn nennt die Reisevorschau das Risiko nur grob. Ein Navigationscomputer berechnet es genau und schlägt sicherere Routen über geschützte Systeme vor, ein Expeditionsrechner zeigt dazu Risiko und Ereignisse je Abschnitt. Volle Frachträume machen Schiffe langsamer. In Systemen ohne Versorgung füllt ein kostenpflichtiger Notruf den Tank. Preise und Wirkungen sind vorläufig.
 - **2026-12-31 – Klang, Browsertests und Release:** Das Spiel hat Musik, ortsabhängige Umgebungsgeräusche und Effekte mit getrennten Reglern, alles im Browser erzeugt. Automatische Tests spielen zentrale Abläufe in einem echten Browser, ein Lasttest simuliert viele Spieler gleichzeitig. Dabei fielen zwei Fehler auf und sind behoben: Die Ersteinrichtung des Servers war im Browser blockiert, und Spieler hinter derselben Adresse teilten sich ein zu enges Anfragelimit. Neu sind ein geprüftes Skript zur Wiederherstellung von Backups, Migrationstests mit vorhandenen Daten sowie Unterlagen zu Leistung, Überwachung, Release und Wartung. Der Klangstil ist vorläufig.

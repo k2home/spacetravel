@@ -745,6 +745,36 @@ export const craftingJobs = pgTable("crafting_jobs", {
   status: text("status").notNull().default("running"),
   startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
   finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
+  results: jsonb("results"),
+});
+
+export const playerBlueprints = pgTable(
+  "player_blueprints",
+  {
+    playerId: uuid("player_id").notNull(),
+    recipeId: text("recipe_id").notNull(),
+    learnedAt: timestamp("learned_at", { withTimezone: true, mode: "date" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.recipeId] })],
+);
+
+export const playerResearch = pgTable(
+  "player_research",
+  {
+    playerId: uuid("player_id").notNull(),
+    technology: text("technology").notNull(),
+    level: integer("level").notNull(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+    finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
+    completed: boolean("completed").notNull().default(false),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.technology, table.level] })],
+);
+
+export const playerResearchFocus = pgTable("player_research_focus", {
+  playerId: uuid("player_id").primaryKey(),
+  branch: text("branch").notNull(),
 });
 
 export const missions = pgTable(
@@ -1251,6 +1281,9 @@ export const schema = {
   resourceDeposits,
   miningOperations,
   craftingJobs,
+  playerBlueprints,
+  playerResearch,
+  playerResearchFocus,
   missions,
   playerReputations,
   shipEncounters,
