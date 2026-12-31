@@ -307,8 +307,11 @@ export class MiningService {
     };
     await tx`INSERT INTO world_events
       (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
-      VALUES ('player', ${row.player_id}, 'mining.finished',
-        ${JSON.stringify(payload)}::text::jsonb, ${"mining.finished:" + id}, ${now.toISOString()})
+      SELECT 'player', ${row.player_id}, 'mining.finished',
+        ${JSON.stringify(payload)}::text::jsonb, ${"mining.finished:" + id}, ${now.toISOString()}
+      -- Ships with a standing order only report when it ends or stops.
+      WHERE NOT EXISTS (SELECT 1 FROM ship_orders
+        WHERE ship_id = ${row.ship_id} AND status = 'running')
       ON CONFLICT (idempotency_key) DO NOTHING`;
   }
 

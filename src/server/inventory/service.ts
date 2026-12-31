@@ -753,6 +753,24 @@ export class InventoryService {
     return container;
   }
 
+  /** Units of an item that still fit into a storage. */
+  async room(containerId: string, itemId: string): Promise<number> {
+    const [row] = await this.sql<Array<{ units: number }>>`
+      SELECT GREATEST(0, LEAST(
+        COALESCE((hold.capacity_weight_grams - used.weight) / NULLIF(item.unit_weight_grams, 0),
+          2147483647),
+        COALESCE((hold.capacity_volume_cm3 - used.volume) / NULLIF(item.unit_volume_cm3, 0),
+          2147483647)))::float8 AS units
+      FROM inventory_containers hold, item_definitions item, LATERAL (
+        SELECT COALESCE(sum(stack.quantity * stored.unit_weight_grams), 0) AS weight,
+          COALESCE(sum(stack.quantity * stored.unit_volume_cm3), 0) AS volume
+        FROM inventory_stacks stack JOIN item_definitions stored
+          ON stored.item_id = stack.item_id AND stored.version = stack.definition_version
+        WHERE stack.container_id = hold.id) used
+      WHERE hold.id = ${containerId}::uuid AND item.item_id = ${itemId} AND item.active`;
+    return Math.floor(row?.units ?? 0);
+  }
+
   private async usage(
     tx: TransactionSql,
     containerId: string,

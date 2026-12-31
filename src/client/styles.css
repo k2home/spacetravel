@@ -3041,3 +3041,52 @@ button:disabled {
 .lost-ships button:disabled {
   opacity: 0.5;
 }
+
+.order-panel,
+.order-panel fieldset {
+  display: grid;
+  gap: 10px;
+}
+.order-panel h3,
+.order-panel p {
+  margin: 0;
+}
+.order-panel fieldset {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.order-panel fieldset label {
+  display: grid;
+  gap: 4px;
+}
+.order-panel ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+.order-panel li[aria-current] {
+  color: var(--text);
+  text-decoration: underline;
+}
+.order-panel select,
+.order-panel input:not([type="checkbox"]),
+.order-panel button {
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: #17263a;
+}
+.order-panel button:disabled {
+  opacity: 0.5;
+}
+.order-choice,
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

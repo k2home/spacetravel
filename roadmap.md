@@ -60,7 +60,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
 - [x] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt. **Überarbeiten:** Planetenoberflächen zeigen erzeugte Landestellen; Aktionen an diesen Orten fehlen.
-- [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten. **Überarbeiten:** Mehrere Schiffe mit gleichzeitigen Reisen, Abbau und Herstellung sowie laufende Kosten sind umgesetzt; selbstständige Aufträge fehlen.
+- [x] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
 - [x] Schiffe können gekauft und verkauft werden.
 - [x] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
 - [x] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
@@ -521,7 +521,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Schiffsdefinitionen und Schiffsinstanzen trennen.
 - **Beschlossen:** Eigene Schiffe können automatische Transportaufträge ausführen; Spieler können eigene Logistikflotten betreiben und zusätzlich NPC-Transportdienste gegen Gebühr nutzen.
-- [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme. **Überarbeiten:** Mehrere Schiffe lassen sich aus der Ferne steuern; autonome Aufträge fehlen.
+- [x] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
 - [x] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [x] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen. **Überarbeiten:** Wirkungen eingebauter Module werden an einer Stelle berechnet; Grundwerte wie Tempo und Angriff leitet noch jedes Spielsystem selbst ab.
@@ -1394,7 +1394,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 
 - [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen. Diese Kalibrierung ist kein Blocker für den ersten Navigations- und Reiseablauf, sofern alle Werte zentral konfigurierbar und testbar sind.
 - [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben, regionale Preise zwischen dem halben und doppelten Grundpreis, zentral änderbar in `src/server/market/trade.ts` und `src/server/economy/simulation.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern.
-- [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
+- [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen. **Vorläufige Annahme (noch zu bestätigen):** Schiffsaufträge mit bis zu zehn Schritten setzen einen Navigationscomputer voraus, versuchen es bei vorübergehenden Hindernissen fünfmal erneut und pausieren dann mit einer Meldung; außer den Betriebskosten gibt es keinen Aufpreis.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen. **Vorläufige Annahme (noch zu bestätigen):** 60 % des Neupreises von Schiff und Modulen, 14 Tage Frist, freie Beiträge der Mitglieder mit Erstattung nach Fristablauf; den Rest kann die Crew-Kasse zahlen. Private Schiffe kosten ebenso viel, das letzte eigene Schiff wird kostenlos durch einen Aufklärer ersetzt.
@@ -1476,9 +1476,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 34 | Sicherere Routen, Bordcomputer und Notruf | 6 | Umgesetzt (PR 65) |
 | 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Umgesetzt (PR 66) |
 | 36 | Qualität, Baupläne und persönliche Forschung | 7 | Umgesetzt (PR 67) |
-| 37 | Betriebskosten, Verschleiß, Flottenvorräte und Schiffsverlust | 12 | Umgesetzt |
-| 38 | Autonome Schiffsaufträge | 2 | Als Nächstes |
-| 39 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Geplant |
+| 37 | Betriebskosten, Verschleiß, Flottenvorräte und Schiffsverlust | 12 | Umgesetzt (PR 68) |
+| 38 | Autonome Schiffsaufträge | 2 | Umgesetzt |
+| 39 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Als Nächstes |
 | 40 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
 | 41 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
 
@@ -1544,6 +1544,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Autonome Schiffsaufträge:** Schiffe mit Navigationscomputer arbeiten eine Liste von Zielen selbst ab: anfliegen, einkaufen, verkaufen und abbauen, auf Wunsch immer wieder und auch, während der Spieler offline ist. Preisgrenzen, automatisches Tanken und selbstständiger Kampf sind einstellbar. Bei Hindernissen versuchen sie es erneut und pausieren dann mit einer Meldung samt Grund. Regeln und Wartezeiten sind vorläufig.
 - **2026-12-31 – Betriebskosten, Flottenvorräte und Schiffsverlust:** Reisen kosten je nach Schiffsgröße, Ausrüstung und Dauer Credits; die Vorschau nennt sie als Summe und je Schiff. Private Schiffe zahlt der Spieler, Crew-Schiffe die Kasse. Schiffe verschleißen und werden an Stationen gewartet. Reparatursätze und Treibstoffzellen lassen sich herstellen und innerhalb einer Flotte teilen, auf Wunsch automatisch; eine Bordwerkstatt verdoppelt die Reparatur. In gefährlichen Gebieten kann eine Niederlage das Schiff zerstören. Es lässt sich 14 Tage lang gegen Bezahlung wiederherstellen, bei Crew-Schiffen gemeinsam. Rettungsbake und Sicherungstresor mindern Risiko und Verlust. Alle Werte sind vorläufig. Autonome Aufträge sind jetzt ein eigenes Paket.
 - **2026-12-31 – Qualität, Baupläne und eigene Forschung:** Acht Module gibt es auch fein und meisterhaft, dazu zwei besondere Varianten. Bessere Stücke gelingen zufällig oder sicher mit einem Bauplan. Baupläne sind handelbar und stammen von Stationen, gefährlichen Missionen und Anomalien; sehr seltene verkaufen Stationen nur bei gutem Ruf. Spieler erforschen sechs eigene Themen ohne letzte Stufe und wählen einen Schwerpunkt. Werte, Preise und Chancen sind vorläufig.
 - **2026-12-31 – Karten mit Symbolen, Drehung und anderen Schiffen:** Sterne, Stationen, Orte und Ereignisse haben eigene Formen. Dichte Marker rücken auseinander, und die Sternkarte lässt sich mit Mausrad oder zwei Fingern vergrößern. Die Systemkarte ist drehbar und verschiebbar; Planeten, Orte und Landestellen sind direkt auf den Karten auswählbar. Schiffe anderer Spieler und Crews sind in Systemen sichtbar, in denen ein eigenes Schiff liegt. Diese Sichtweite ist vorläufig.

@@ -5,6 +5,7 @@ import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
 import { LostShips } from "./LostShips.js";
 import { MiningPanel } from "./MiningPanel.js";
+import { OrderPanel } from "./OrderPanel.js";
 import { ShipCarePanel } from "./ShipCarePanel.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -109,7 +110,7 @@ export function ShipsPage() {
   const [section, setSection] = useState<"ships" | "fleets">("ships");
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<
-    "status" | "equipment" | "cargo" | "mining" | "crafting"
+    "status" | "equipment" | "cargo" | "mining" | "crafting" | "order"
   >("status");
   const [shipName, setShipName] = useState("");
   const [fleetName, setFleetName] = useState("");
@@ -620,7 +621,19 @@ export function ShipsPage() {
               >
                 {t("Herstellung")}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={detailTab === "order"}
+                className={detailTab === "order" ? "active" : ""}
+                onClick={() => setDetailTab("order")}
+              >
+                {t("Auftrag")}
+              </button>
             </div>
+            {detailTab === "order" ? (
+              <OrderPanel key={selectedShip.id} shipId={selectedShip.id} />
+            ) : null}
             {detailTab === "status" ? (
               <>
                 <ShipSchematic
