@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Row, Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 import type { AuditLogger } from "../audit.js";
+import { recordWithin } from "../persistence/audit.js";
 import { systemClock, type Clock } from "../clock.js";
 import {
   decryptSecret,
@@ -27,6 +28,8 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "session:revoke",
     "account:suspend",
     "audit:read",
+    "player:read",
+    "report:handle",
     "world:discover",
   ],
   admin: [
@@ -40,9 +43,24 @@ const rolePermissions: Record<AccountRole, readonly string[]> = {
     "account:manage",
     "server:update",
     "chat:moderate",
+    "player:read",
+    "report:handle",
+    "economy:manage",
+    "world:manage",
+    "server:read",
     "world:discover",
   ],
 };
+
+export interface InviteView {
+  readonly id: string;
+  readonly email: string;
+  readonly role: AccountRole;
+  readonly createdAt: string;
+  readonly expiresAt: string;
+  readonly creatorName: string | null;
+  readonly state: "open" | "used" | "revoked" | "expired";
+}
 
 export interface AccountMailer {
   sendInvite(input: { to: string; url: string; expiresAt: Date }): Promise<void>;
@@ -685,7 +703,88 @@ export class AccountService {
     await this.audit.record(accountId, "account.2fa.disabled", "account", accountId, {});
   }
 
-  async setAccountStatus(actorId: string, targetId: string, status: AccountStatus): Promise<void> {
+  /** Moderators only decide about players, never about other moderators or administrators. */
+  private async assertMayManage(
+    tx: TransactionSql,
+    actorId: string,
+    targetId: string,
+  ): Promise<void> {
+    const roles = await tx<Array<{ account_id: string; role: string }>>`
+      SELECT account_id, role FROM account_roles
+      WHERE account_id IN (${actorId}::uuid, ${targetId}::uuid)`;
+    const has = (id: string, role: string) =>
+      roles.some((row) => row.account_id === id && row.role === role);
+    if (!has(actorId, "admin") && (has(targetId, "admin") || has(targetId, "moderator"))) {
+      throw new AppError("Insufficient permissions", 403, "FORBIDDEN");
+    }
+  }
+
+  /** Every account has one role. Nobody changes the own one, so an administrator always stays. */
+  async setRole(
+    actorId: string,
+    targetId: string,
+    role: AccountRole,
+    reason: string,
+  ): Promise<void> {
+    if (actorId === targetId) {
+      throw new AppError("Nobody can change the own role", 409, "SELF_ROLE_CHANGE");
+    }
+    await this.sql.begin(async (tx) => {
+      // Two administrators cannot take the role from each other at the same time.
+      await tx`SELECT pg_advisory_xact_lock(hashtext('spacetravel-last-admin'))`;
+      const [actor] = await tx`SELECT 1 FROM account_roles
+        WHERE account_id = ${actorId}::uuid AND role = 'admin'`;
+      if (!actor) throw new AppError("Insufficient permissions", 403, "FORBIDDEN");
+      const [target] = await tx`SELECT 1 FROM accounts WHERE id = ${targetId}::uuid FOR UPDATE`;
+      if (!target) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
+      await tx`DELETE FROM account_roles WHERE account_id = ${targetId}::uuid`;
+      await tx`INSERT INTO account_roles (account_id, role) VALUES (${targetId}::uuid, ${role})`;
+      await recordWithin(tx, this.clock, actorId, "account.role.changed", "account", targetId, {
+        role,
+        reason,
+      });
+    });
+  }
+
+  async listInvites(): Promise<InviteView[]> {
+    const rows = await this.sql`SELECT invite.id, invite.email, invite.role, invite.created_at,
+        invite.expires_at, invite.used_at, invite.revoked_at, creator.player_name
+      FROM account_invites invite LEFT JOIN accounts creator ON creator.id = invite.created_by
+      ORDER BY invite.created_at DESC LIMIT 100`;
+    const now = this.clock.now();
+    return rows.map((row) => ({
+      id: row.id as string,
+      email: row.email as string,
+      role: row.role as AccountRole,
+      createdAt: new Date(row.created_at as string).toISOString(),
+      expiresAt: new Date(row.expires_at as string).toISOString(),
+      creatorName: row.player_name as string | null,
+      state: row.used_at
+        ? "used"
+        : row.revoked_at
+          ? "revoked"
+          : new Date(row.expires_at as string) <= now
+            ? "expired"
+            : "open",
+    }));
+  }
+
+  async revokeInvite(actorId: string, inviteId: string): Promise<void> {
+    const revoked = await this.sql`UPDATE account_invites
+      SET revoked_at = ${this.clock.now().toISOString()}
+      WHERE id = ${inviteId}::uuid AND used_at IS NULL AND revoked_at IS NULL RETURNING id`;
+    if (revoked.length === 0) {
+      throw new AppError("This invitation is no longer open", 409, "INVITE_CLOSED");
+    }
+    await this.audit.record(actorId, "account.invite.revoked", "account-invite", inviteId, {});
+  }
+
+  async setAccountStatus(
+    actorId: string,
+    targetId: string,
+    status: AccountStatus,
+    reason: string,
+  ): Promise<void> {
     if (!["active", "suspended", "disabled"].includes(status))
       throw new AppError("Invalid account status", 400, "INVALID_ACCOUNT_STATUS");
     if (actorId === targetId && status !== "active")
@@ -695,14 +794,19 @@ export class AccountService {
         "SELF_SUSPENSION_BLOCKED",
       );
     await this.sql.begin(async (tx) => {
+      await this.assertMayManage(tx, actorId, targetId);
       const rows =
         await tx`UPDATE accounts SET status = ${status}, updated_at = ${this.clock.now().toISOString()} WHERE id = ${targetId}::uuid RETURNING id`;
       if (rows.length === 0) throw new AppError("Account not found", 404, "ACCOUNT_NOT_FOUND");
       if (status !== "active")
         await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()} WHERE account_id = ${targetId}::uuid AND revoked_at IS NULL`;
+      await recordWithin(tx, this.clock, actorId, "account.status.changed", "account", targetId, {
+        status,
+        reason,
+      });
     });
-    await this.audit.record(actorId, "account.status.changed", "account", targetId, { status });
   }
+
   async bootstrapAdmin(input: {
     email: string;
     playerName: string;

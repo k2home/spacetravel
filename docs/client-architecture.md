@@ -42,8 +42,8 @@ Einladungs- und Passwort-Reset-Mails verweisen auf die Hash-Routen `#/invite/acc
 
 Der Client stellt Login inklusive optionalem TOTP-Code, Einladungsregistrierung,
 Passwortanforderung und Passwortzurücksetzung bereit. Die Kontoseite zeigt das öffentliche
-Profil und aktive Sitzungen; Administratoren können dort Einladungen mit den serverseitig
-zulässigen Rollen ausstellen. Alle Berechtigungen und Aktionen werden weiterhin serverseitig
+Profil und aktive Sitzungen. Einladungen und alle weiteren Werkzeuge für Moderatoren und
+Administratoren liegen unter `#/admin` (siehe [Adminbereich](administration.md)). Alle Berechtigungen und Aktionen werden weiterhin serverseitig
 geprüft.
 
 Der Session-Cookie bleibt HttpOnly. Der vom Server bei Login/Registrierung ausgegebene

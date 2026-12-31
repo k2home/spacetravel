@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -151,12 +151,7 @@ export function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<"player" | "moderator" | "admin">("player");
   const [busy, setBusy] = useState(false);
-  const [updateBusy, setUpdateBusy] = useState(false);
-  const [updateMessage, setUpdateMessage] = useState("");
-  const [updateState, setUpdateState] = useState("");
   const loadSessions = useCallback(async () => {
     setLoading(true);
     try {
@@ -199,66 +194,6 @@ export function AccountPage() {
       setBusy(false);
     }
   }
-  async function invite(event: FormEvent) {
-    event.preventDefault();
-    if (!csrfToken) return;
-    setBusy(true);
-    setError("");
-    setMessage("");
-    try {
-      await apiRequest("/api/admin/invites", {
-        method: "POST",
-        body: { email: inviteEmail.trim(), role: inviteRole },
-        csrfToken,
-      });
-      setMessage(t("Einladung wurde zur Zustellung übergeben."));
-      setInviteEmail("");
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : t("Einladung konnte nicht erstellt werden."),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function requestServerUpdate() {
-    if (!csrfToken) {
-      setUpdateMessage(t("Bitte erneut anmelden, um ein Serverupdate zu starten."));
-      return;
-    }
-    setUpdateBusy(true);
-    setUpdateMessage("");
-    try {
-      const result = await apiRequest<{ status: string; message: string }>("/api/admin/update", {
-        method: "POST",
-        csrfToken,
-      });
-      setUpdateState(result.status);
-      setUpdateMessage(result.message);
-    } catch (cause) {
-      setUpdateMessage(
-        cause instanceof Error ? cause.message : t("Update konnte nicht gestartet werden."),
-      );
-    } finally {
-      setUpdateBusy(false);
-    }
-  }
-  async function refreshUpdateStatus() {
-    setUpdateBusy(true);
-    try {
-      const result = await apiRequest<{ status?: string; message?: string }>(
-        "/api/admin/update/status",
-      );
-      setUpdateState(result.status ?? "unknown");
-      setUpdateMessage(result.message ?? "");
-    } catch (cause) {
-      setUpdateMessage(
-        cause instanceof Error ? cause.message : t("Update-Status konnte nicht geladen werden."),
-      );
-    } finally {
-      setUpdateBusy(false);
-    }
-  }
   async function logout() {
     setBusy(true);
     setError("");
@@ -278,7 +213,6 @@ export function AccountPage() {
     );
   }
   if (!account) return <Navigate to="/login" replace />;
-  const canInvite = account.roles.includes("admin");
   return (
     <div className="page-stack">
       <section className="section-placeholder account-panel">
@@ -362,73 +296,6 @@ export function AccountPage() {
           </div>
         )}
       </section>
-      {canInvite && (
-        <section className="section-placeholder account-panel">
-          <div className="eyebrow">{t("ADMINISTRATION")}</div>
-          <h2>{t("Spieler einladen")}</h2>
-          <form className="auth-form" onSubmit={invite}>
-            <label htmlFor="invite-admin-email">{t("E-Mail-Adresse")}</label>
-            <input
-              id="invite-admin-email"
-              type="email"
-              required
-              maxLength={254}
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-            />
-            <label htmlFor="invite-admin-role">{t("Rolle")}</label>
-            <select
-              id="invite-admin-role"
-              value={inviteRole}
-              onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
-            >
-              <option value="player">{t("Spieler")}</option>
-              <option value="moderator">{t("Moderator")}</option>
-              <option value="admin">{t("Administrator")}</option>
-            </select>
-            <button className="primary-button" disabled={busy || !csrfToken}>
-              {t("Einladung versenden")}
-            </button>
-          </form>
-        </section>
-      )}
-      {canInvite && (
-        <section className="section-placeholder account-panel">
-          <div className="eyebrow">{t("SERVERADMINISTRATION")}</div>
-          <h2>{t("Server aktualisieren")}</h2>
-          <p>
-            {t(
-              "Das Update lädt den neuesten Stand des installierten GitHub-Branches. Vor dem Update wird automatisch ein PostgreSQL-Backup erstellt.",
-            )}
-          </p>
-          <div className="section-heading">
-            <button
-              className="primary-button"
-              disabled={updateBusy || !csrfToken}
-              onClick={() => void requestServerUpdate()}
-            >
-              {updateBusy ? t("Wird gestartet …") : t("Update starten")}
-            </button>
-            <button
-              className="secondary-button"
-              disabled={updateBusy}
-              onClick={() => void refreshUpdateStatus()}
-            >
-              {t("Status aktualisieren")}
-            </button>
-          </div>
-          {updateState && (
-            <p>
-              {t("Status")}: {updateState}
-            </p>
-          )}
-          {updateMessage && (
-            <p className="implementation-note" role="status">
-              {updateMessage}
-            </p>
-          )}
-        </section>
-      )}
       <DeletionPanel playerName={account.playerName} twoFactor={account.twoFactorEnabled} />
       {(error || message) && (
         <p className={error ? "form-error" : "form-success"} role="status">

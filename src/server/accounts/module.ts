@@ -5,6 +5,8 @@ import type { ModuleContext, ServerModule } from "../modules.js";
 import type { ServerConfig } from "../config.js";
 import type { HttpRouter } from "../router.js";
 import { PostgresAuditSink } from "../persistence/audit.js";
+import { AdminService } from "../admin/service.js";
+import type { ServerMonitor } from "../monitor.js";
 import { AccountDeletionService } from "./deletion.js";
 import { RetentionService } from "./retention.js";
 import { AccountService } from "./service.js";
@@ -41,7 +43,11 @@ import { ShipyardService } from "../ships/shipyard.js";
 import { SocialService } from "../social/service.js";
 import type { StationService } from "../stations/service.js";
 
-export function createAccountModule(config: ServerConfig, router: HttpRouter): ServerModule {
+export function createAccountModule(
+  config: ServerConfig,
+  router: HttpRouter,
+  monitor: ServerMonitor,
+): ServerModule {
   return {
     name: "accounts-and-sessions",
     register(context: ModuleContext) {
@@ -210,9 +216,19 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
           ...(config.publicAppUrl ? { publicAppUrl: config.publicAppUrl } : {}),
         }),
       );
+      const admin = new AdminService(
+        sql,
+        context.resolve<MoneyService>("money.service"),
+        incidents,
+        regions,
+        monitor,
+        () => context.resolve<LiveHub>("live.hub").size,
+      );
+      context.provide("admin.service", admin);
       registerAccountRoutes(router, service, {
         secureCookies,
         deletion,
+        admin,
         galaxy,
         ships,
         stations,

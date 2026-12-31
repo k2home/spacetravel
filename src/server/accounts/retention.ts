@@ -8,6 +8,8 @@ export const retentionConfig = {
   /** Notifications by the first part of their type. */
   notificationDays: { friend: 30, message: 30, trade: 30 } as Readonly<Record<string, number>>,
   otherNotificationDays: 90,
+  /** Reports about players, counted from the decision. */
+  closedReportDays: 365,
 } as const;
 
 /** Chat messages and crew logs have their own periods and jobs. */
@@ -32,6 +34,8 @@ export class RetentionService {
     }
     await this.sql`DELETE FROM world_events WHERE aggregate_type = 'player'
       AND occurred_at <= ${this.past(otherNotificationDays)}`;
+    await this.sql`DELETE FROM abuse_reports
+      WHERE handled_at <= ${this.past(retentionConfig.closedReportDays)}`;
   }
 
   private past(days: number): string {

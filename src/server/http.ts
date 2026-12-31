@@ -1,0 +1,57 @@
+import type { ServerResponse } from "node:http";
+import { AppError } from "./errors.js";
+import type { JsonSchema } from "./security.js";
+import type { SectorCoordinates } from "./world/generator.js";
+
+export const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
+  parse(value) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new Error("Expected object");
+    }
+    return parse(value as Record<string, unknown>);
+  },
+});
+
+export function stringField(value: unknown, name: string, max = 4096): string {
+  if (typeof value !== "string" || value.length === 0 || value.length > max) {
+    throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
+  }
+  return value;
+}
+
+export function uuidField(value: unknown, name: string): string {
+  const text = stringField(value, name, 36).toLowerCase();
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(text)) {
+    throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
+  }
+  return text;
+}
+
+export function quantityField(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
+  }
+  return value;
+}
+
+export function sectorField(read: (key: "x" | "y" | "z") => unknown): SectorCoordinates {
+  const coordinate = (key: "x" | "y" | "z") => {
+    const value = read(key);
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
+      throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
+    }
+    return value;
+  };
+  return { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") };
+}
+
+export function send(response: ServerResponse, status: number, body: unknown): void {
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  });
+  response.end(JSON.stringify(body));
+}

@@ -11,7 +11,7 @@ import { errorResponse } from "./errors.js";
 import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
-import { anonymousPath, describeError, log } from "./logger.js";
+import { anonymousPath, log } from "./logger.js";
 import { clientSecurityHeaders, rateLimit, type HttpContext } from "./security.js";
 import type { AccountService } from "./accounts/service.js";
 import { deletionConfig, type AccountDeletionService } from "./accounts/deletion.js";
@@ -30,6 +30,7 @@ import { developmentConfig } from "./crews/technology.js";
 import { planningConfig, type CrewPlanningService } from "./crews/planning.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
 import { socialConfig, type SocialService } from "./social/service.js";
+import { ServerMonitor } from "./monitor.js";
 import { createAccountModule } from "./accounts/module.js";
 
 export interface Application {
@@ -54,12 +55,13 @@ function send(response: ServerResponse, status: number, body: unknown): void {
 
 export function createApplication(config: ServerConfig): Application {
   const modules = new ModuleRegistry();
+  const monitor = new ServerMonitor();
   const jobs = new JobRunner({
     concurrency: config.jobConcurrency,
     retries: 2,
     retryDelayMs: 250,
   });
-  const scheduler = new Scheduler();
+  const scheduler = new Scheduler(monitor);
   const router = new HttpRouter();
   const apiRateLimit = rateLimit({
     capacity: 120,
@@ -153,10 +155,9 @@ export function createApplication(config: ServerConfig): Application {
       }
       const result = errorResponse(error);
       if (result.statusCode === 500) {
-        log("error", "Request failed", {
+        monitor.failed("request", error, {
           method: request.method,
           path: anonymousPath(request.url),
-          ...describeError(error),
         });
       }
       send(response, result.statusCode, result.body);
@@ -164,6 +165,7 @@ export function createApplication(config: ServerConfig): Application {
   };
 
   const server = createServer((request, response) => {
+    monitor.requestStarted(response);
     void handleRequest(request, response);
   });
   server.on("upgrade", (request, socket, head) => {
@@ -185,7 +187,7 @@ export function createApplication(config: ServerConfig): Application {
             config.galaxySeed ?? "spacetravel-development-seed-v1",
           ),
         );
-        await modules.register(createAccountModule(config, router));
+        await modules.register(createAccountModule(config, router, monitor));
         live = modules.resolve<LiveHub>("live.hub");
         await live.start();
         const rotated = await modules
