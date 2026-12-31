@@ -10,8 +10,9 @@ einer Person betrieben. Update, Wiederherstellung und Tests müssen ohne Spezial
 
 ## Entscheidung
 
-- Docker Compose startet Anwendung und PostgreSQL. HTTPS übernimmt ein vorgeschalteter Reverse Proxy.
-- `install.sh` erzeugt alle Geheimnisse und fragt nichts ab. Adresse, Port, Mail und HTTPS stehen in `.env`,
+- Die Anwendung läuft ohne Container als systemd-Dienst mit eigenem Node.js, PostgreSQL 17 kommt aus der Paketverwaltung.
+  HTTPS übernimmt ein vorgeschalteter Reverse Proxy. Docker Compose, ursprünglich vorgesehen, entfällt auf Wunsch von K 42.
+- `install.sh` erzeugt alle Geheimnisse und fragt nur nach der Domain. Adresse, Port, Mail und HTTPS stehen in `.env`,
   eine vorhandene `.env` bleibt unverändert.
 - `update.sh` sichert vor jedem Update. `restore.sh` spielt Daten und auf Wunsch die passende Version zurück.
 - Ein Serverprozess genügt. Redis und eine Nachrichteninfrastruktur entfallen: Der Lasttest erreicht mit

@@ -75,9 +75,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     const parsedAgentUrl = new URL(updateAgentUrl);
     if (
       parsedAgentUrl.protocol !== "http:" ||
-      !["localhost", "127.0.0.1", "host.docker.internal"].includes(parsedAgentUrl.hostname)
+      !["localhost", "127.0.0.1"].includes(parsedAgentUrl.hostname)
     ) {
-      throw new Error("UPDATE_AGENT_URL must use the local Docker host gateway");
+      throw new Error("UPDATE_AGENT_URL must point to this server");
     }
   }
   if (updateAgentToken && updateAgentToken.length < 48) {

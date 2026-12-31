@@ -8,7 +8,7 @@
 | `npm run load` | Viele simulierte Spieler gleichzeitig gegen die gebaute Anwendung |
 
 Die CI führt bei jedem Pull Request alles davon aus, dazu Installation, Update und das Einspielen eines
-Backups in den Produktionscontainern.
+Backups auf einem frischen Server (`scripts/test-install.sh`).
 
 ## Browsertests
 

@@ -1,54 +1,68 @@
 #!/usr/bin/env bash
+# Installs SpaceTravel as a systemd service with its own Node.js and PostgreSQL. Safe to run again:
+# settings and game data stay. An earlier installation in Docker is switched off and replaced.
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/k2home/spacetravel.git"
 BRANCH="${SPACETRAVEL_BRANCH:-main}"
 DOMAIN="${SPACETRAVEL_DOMAIN:-}"
+PROXY="${SPACETRAVEL_PROXY:-}"
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel}"
 
 log() { printf '\n[SpaceTravel] %s\n' "$*"; }
 fail() { printf '\n[SpaceTravel] FEHLER: %s\n' "$*" >&2; exit 1; }
-trap 'fail "Installation abgebrochen (Zeile $LINENO)." ' ERR
 
-# Newer versions of sudo no longer pass the environment on.
-if [[ $EUID -ne 0 ]]; then exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" SPACETRAVEL_BRANCH="$BRANCH" SPACETRAVEL_DOMAIN="$DOMAIN" bash "$0" "$@"; fi
+port_owner() { ss -H -ltnp "sport = :$1" | sed -n 's/.*users:(("\([^"]*\)".*/\1/p' | sort -u | paste -sd ' '; }
 
-# The only question. Without a terminal, for example in automation, SPACETRAVEL_DOMAIN answers it.
-if [[ -z "$DOMAIN" && ! -f "$INSTALL_DIR/.env" ]] && { exec 3<>/dev/tty; } 2>/dev/null; then
-  printf '\n[SpaceTravel] Domain für den Betrieb im Internet, z. B. spiel.example.org.\n' >&3
-  printf 'Sie muss bereits auf diesen Server zeigen, Port 80 und 443 müssen frei sein.\n' >&3
-  printf 'Leer lassen für den Betrieb im lokalen Netz ohne HTTPS: ' >&3
-  read -r DOMAIN <&3 || DOMAIN=""
-  exec 3>&-
-fi
-DOMAIN="${DOMAIN,,}"
-[[ -z "$DOMAIN" || "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || fail "Ungültige Domain: $DOMAIN"
+install_packages() {
+  export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
+  local missing=()
+  for package in curl ca-certificates git openssl python3 iproute2 postgresql-common; do
+    [[ "$(dpkg-query -W -f '${Status}' "$package" 2>/dev/null || true)" == *"ok installed" ]] || missing+=("$package")
+  done
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    apt-get update
+    apt-get install -y "${missing[@]}"
+  fi
+  if [[ ! -x /usr/lib/postgresql/17/bin/postgres ]]; then
+    # Not every distribution has this version, the PostgreSQL project offers it for all of them.
+    if ! grep -q 'Candidate: [0-9]' <<< "$(apt-cache policy postgresql-17)"; then
+      /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+    fi
+    apt-get install -y postgresql-17
+  fi
+}
 
-if ! command -v curl >/dev/null || ! command -v git >/dev/null || ! command -v openssl >/dev/null; then
-  command -v apt-get >/dev/null || fail "curl, git und openssl installieren; automatische Paketinstallation unterstützt Ubuntu/Debian."
-  apt-get update
-  apt-get install -y curl ca-certificates git openssl
-fi
-if ! command -v docker >/dev/null; then
-  command -v apt-get >/dev/null || fail "Automatische Docker-Installation unterstützt Ubuntu/Debian; auf anderen Distributionen Docker Engine und Compose v2 installieren."
-  log "Installiere Docker Engine inklusive Compose-Plugin über das offizielle Docker-Installationsskript."
-  curl -fsSL https://get.docker.com | sh
-fi
-docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 fehlt."
-systemctl enable --now docker 2>/dev/null || true
+ask_domain() {
+  # The only question. An earlier installation has answered it already. Without a terminal, for example in automation, SPACETRAVEL_DOMAIN answers it.
+  if [[ -z "$DOMAIN" && ! -f "$INSTALL_DIR/.env" ]] && { exec 3<>/dev/tty; } 2>/dev/null; then
+    printf '\n[SpaceTravel] Domain für den Betrieb im Internet, z. B. spiel.example.org.\n' >&3
+    printf 'Sie muss bereits auf diesen Server zeigen.\n' >&3
+    printf 'Leer lassen für den Betrieb im lokalen Netz ohne HTTPS: ' >&3
+    read -r DOMAIN <&3 || DOMAIN=""
+    exec 3>&-
+  fi
+  DOMAIN="${DOMAIN,,}"
+  [[ -z "$DOMAIN" || "$DOMAIN" == lokal || "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || fail "Ungültige Domain: $DOMAIN"
+  [[ -z "$PROXY" || "$PROXY" == eigener || "$PROXY" == mitgeliefert ]] || fail "SPACETRAVEL_PROXY ist eigener oder mitgeliefert, nicht: $PROXY"
+}
 
-if [[ -d "$INSTALL_DIR/.git" ]]; then
-  git -C "$INSTALL_DIR" fetch origin "$BRANCH"
-  git -C "$INSTALL_DIR" checkout "$BRANCH"
-  git -C "$INSTALL_DIR" pull --ff-only origin "$BRANCH"
-else
-  mkdir -p "$(dirname "$INSTALL_DIR")"
-  git clone --branch "$BRANCH" --depth 1 "$REPO_URL" "$INSTALL_DIR"
-fi
+load_program() {
+  if [[ -d "$INSTALL_DIR/.git" ]]; then
+    git -C "$INSTALL_DIR" fetch origin "$BRANCH"
+    git -C "$INSTALL_DIR" checkout "$BRANCH"
+    git -C "$INSTALL_DIR" pull --ff-only origin "$BRANCH"
+  else
+    mkdir -p "$(dirname "$INSTALL_DIR")"
+    git clone --branch "$BRANCH" --depth 1 "$REPO_URL" "$INSTALL_DIR"
+  fi
+  chmod 755 "$INSTALL_DIR"
+}
 
-cd "$INSTALL_DIR"
-if [[ ! -f .env ]]; then
-  cat > .env <<EOF
+write_settings() {
+  if [[ ! -f "$ENV_FILE" ]]; then
+    (umask 077; cat > "$ENV_FILE" <<SETTINGS
+SPACETRAVEL_RUNTIME=systemd
 POSTGRES_DB=spacetravel
 POSTGRES_USER=spacetravel
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
@@ -57,75 +71,202 @@ TOTP_ENCRYPTION_KEY=$(openssl rand -hex 32)
 MAIL_WEBHOOK_TOKEN=$(openssl rand -hex 32)
 UPDATE_AGENT_TOKEN=$(openssl rand -hex 48)
 PUBLIC_APP_URL=http://localhost:3000
-APP_PORT=3000
-BIND_ADDRESS=0.0.0.0
+HOST=0.0.0.0
+PORT=3000
 SECURE_COOKIES=false
-EOF
-  chmod 600 .env
-fi
-# Upgrade existing installations without overwriting operator-managed values.
-grep -q '^UPDATE_AGENT_TOKEN=' .env || printf 'UPDATE_AGENT_TOKEN=%s\n' "$(openssl rand -hex 48)" >> .env
-grep -q '^SECURE_COOKIES=' .env || printf 'SECURE_COOKIES=false\n' >> .env
-set_env() {
-  if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi
+SETTINGS
+    )
+  fi
+  chmod 600 "$ENV_FILE"
+  [[ -n "$(get_env MAIL_WEBHOOK_URL)" ]] || set_env MAIL_WEBHOOK_URL http://localhost:8025/send
+  set_env NODE_ENV production
+  set_env UPDATE_AGENT_URL http://127.0.0.1:8765
+  [[ "$(get_env UPDATE_AGENT_TOKEN | wc -c)" -ge 48 ]] || fail "UPDATE_AGENT_TOKEN ist ungültig."
 }
-if [[ -n "$DOMAIN" ]]; then
-  set_env SPACETRAVEL_DOMAIN "$DOMAIN"
-  set_env PUBLIC_APP_URL "https://$DOMAIN"
+
+write_database_url() {
+  local url
+  # shellcheck disable=SC2016
+  url="$(DB_USER="$(get_env POSTGRES_USER spacetravel)" DB_PASSWORD="$(get_env POSTGRES_PASSWORD)" DB_NAME="$(get_env POSTGRES_DB spacetravel)" DB_PORT="$(database_port)" \
+    "$NODE_DIR/bin/node" -p 'const { DB_USER, DB_PASSWORD, DB_NAME, DB_PORT } = process.env, e = encodeURIComponent; `postgres://${e(DB_USER)}:${e(DB_PASSWORD)}@127.0.0.1:${DB_PORT}/${e(DB_NAME)}`')"
+  set_env DATABASE_URL "$url"
+}
+
+start_cluster() {
+  [[ -n "$(database_port)" ]] || pg_createcluster 17 main
+  systemctl enable postgresql.service
+  systemctl start postgresql@17-main.service
+  for _ in $(seq 1 30); do
+    "$POSTGRES_BIN/pg_isready" -q -h 127.0.0.1 -p "$(database_port)" && return 0
+    sleep 1
+  done
+  fail "PostgreSQL startet nicht; journalctl -u postgresql@17-main prüfen."
+}
+
+# The old containers, their database volume and settings stay, but nothing starts them again.
+retire_docker() {
+  local containers
+  is_legacy || return 0
+  log "Schalte die bisherige Installation in Docker ab. Sie wird durch eine neue ersetzt, ihr Volume bleibt liegen."
+  if command -v docker >/dev/null; then
+    containers="$(docker ps -aq --filter "label=com.docker.compose.project.working_dir=$INSTALL_DIR")"
+    if [[ -n "$containers" ]]; then
+      # shellcheck disable=SC2086
+      docker update --restart=no $containers >/dev/null
+      # shellcheck disable=SC2086
+      docker stop $containers >/dev/null
+    fi
+  fi
+  [[ -n "$DOMAIN" ]] || DOMAIN="$(get_env SPACETRAVEL_DOMAIN)"
+  mv "$ENV_FILE" "$INSTALL_DIR/.env.docker"
+}
+
+remove_site() {
+  [[ -f /etc/caddy/spacetravel.caddy ]] || return 0
+  rm -f /etc/caddy/spacetravel.caddy
+  sed -i '\|^import /etc/caddy/spacetravel.caddy$|d' /etc/caddy/Caddyfile
+  systemctl reload caddy.service || true
+}
+
+install_caddy() {
+  if ! command -v caddy >/dev/null; then
+    install -d -m 755 /etc/apt/keyrings
+    curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key -o /etc/apt/keyrings/caddy.asc
+    chmod 644 /etc/apt/keyrings/caddy.asc
+    echo "deb [signed-by=/etc/apt/keyrings/caddy.asc] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" > /etc/apt/sources.list.d/caddy.list
+    apt-get update
+    apt-get install -y caddy
+    : > /etc/caddy/Caddyfile
+  fi
+  sed "s|DOMAIN|$1|g; s|PORT|$(get_env PORT 3000)|g" "$INSTALL_DIR/scripts/spacetravel.caddy" > /etc/caddy/spacetravel.caddy
+  # Other sites of the same Caddy stay as they are.
+  grep -qxF 'import /etc/caddy/spacetravel.caddy' /etc/caddy/Caddyfile || echo 'import /etc/caddy/spacetravel.caddy' >> /etc/caddy/Caddyfile
+  chmod 644 /etc/caddy/spacetravel.caddy
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || fail "Die Konfiguration von Caddy ist ungültig: caddy validate --config /etc/caddy/Caddyfile"
+  systemctl enable caddy.service
+  systemctl reload-or-restart caddy.service
+}
+
+# Decides who answers for the domain. Runs after the old containers have released their ports.
+configure_access() {
+  local domain busy=""
+  if [[ "$DOMAIN" == lokal ]]; then
+    remove_site
+    unset_env SPACETRAVEL_DOMAIN
+    unset_env SPACETRAVEL_PROXY
+    set_env PUBLIC_APP_URL "http://localhost:$(get_env PORT 3000)"
+    set_env SECURE_COOKIES false
+    set_env TRUST_PROXY false
+    set_env HOST 0.0.0.0
+    return 0
+  fi
+  [[ -z "$DOMAIN" ]] || set_env SPACETRAVEL_DOMAIN "$DOMAIN"
+  [[ -z "$PROXY" ]] || set_env SPACETRAVEL_PROXY "$PROXY"
+  domain="$(get_env SPACETRAVEL_DOMAIN)"
+  [[ -n "$domain" ]] || return 0
+  set_env PUBLIC_APP_URL "https://$domain"
   set_env SECURE_COOKIES true
-  # Only the proxy is reachable from outside, so its word about the address of a visitor counts.
-  set_env BIND_ADDRESS 127.0.0.1
   set_env TRUST_PROXY true
-  set_env COMPOSE_PROFILES https
-fi
-chmod 600 .env
+  busy="$(printf '%s %s' "$(port_owner 80)" "$(port_owner 443)" | tr ' ' '\n' | { grep -vx caddy || true; } | sort -u | paste -sd ' ' | sed 's/^ *//')"
+  if [[ "$(get_env SPACETRAVEL_PROXY)" == eigener || -n "$busy" ]]; then
+    remove_site
+    own_proxy="${busy:-eigener Proxy}"
+    # A proxy on another machine or in a container cannot reach 127.0.0.1 of this server.
+    if [[ "$(get_env SPACETRAVEL_PROXY)" == eigener || "$busy" == *docker-proxy* ]]; then set_env HOST 0.0.0.0; else set_env HOST 127.0.0.1; fi
+  else
+    # Only the proxy is reachable from outside, so its word about the address of a visitor counts.
+    set_env HOST 127.0.0.1
+    install_caddy "$domain"
+  fi
+}
+own_proxy=""
 
-log "Baue und starte Datenbank sowie Spielserver."
-docker compose up -d --build
-healthy=false
-for _ in $(seq 1 90); do
-  if curl --fail --silent http://127.0.0.1:3000/health >/dev/null; then healthy=true; break; fi
-  sleep 2
-done
-[[ "$healthy" == true ]] || fail "Server nicht erreichbar; docker compose logs prüfen."
-
-set -a
-# shellcheck disable=SC1091
-source .env
-set +a
-[[ "${#UPDATE_AGENT_TOKEN}" -ge 48 ]] || fail "UPDATE_AGENT_TOKEN ist ungültig."
-gateway="$(docker network inspect -f '{{range .IPAM.Config}}{{.Gateway}}{{end}}' bridge)"
-[[ -n "$gateway" ]] || fail "Docker-Bridge-Gateway konnte nicht ermittelt werden."
-
-install -d -m 700 /etc/spacetravel /var/lib/spacetravel
-cat > /etc/spacetravel/update-agent.env <<EOF
-UPDATE_AGENT_TOKEN=$UPDATE_AGENT_TOKEN
-UPDATE_AGENT_BIND=$gateway
+install_services() {
+  local unit
+  install -d -m 700 /etc/spacetravel /var/lib/spacetravel
+  (umask 077; cat > /etc/spacetravel/update-agent.env <<SETTINGS
+UPDATE_AGENT_TOKEN=$(get_env UPDATE_AGENT_TOKEN)
+UPDATE_AGENT_BIND=127.0.0.1
 UPDATE_AGENT_PORT=8765
 SPACETRAVEL_DIR=$INSTALL_DIR
+SPACETRAVEL_BRANCH=$BRANCH
 UPDATE_AGENT_STATE_DIR=/var/lib/spacetravel
-EOF
-chmod 600 /etc/spacetravel/update-agent.env
-sed "s|/opt/spacetravel|$INSTALL_DIR|g" "$INSTALL_DIR/scripts/spacetravel-update-agent.service" > /etc/systemd/system/spacetravel-update-agent.service
-systemctl daemon-reload
-systemctl enable --now spacetravel-update-agent.service
-systemctl is-active --quiet spacetravel-update-agent.service || fail "Update-Agent konnte nicht gestartet werden."
+SETTINGS
+  )
+  for unit in spacetravel.service spacetravel-update-agent.service spacetravel-backup.service spacetravel-backup.timer; do
+    sed "s|/opt/spacetravel|$INSTALL_DIR|g" "$INSTALL_DIR/scripts/$unit" > "/etc/systemd/system/$unit"
+  done
+  systemctl daemon-reload
+}
 
-for unit in service timer; do
-  sed "s|/opt/spacetravel|$INSTALL_DIR|g" "$INSTALL_DIR/scripts/spacetravel-backup.$unit" > "/etc/systemd/system/spacetravel-backup.$unit"
-done
-systemctl daemon-reload
-systemctl enable --now spacetravel-backup.timer
-log "Backup alle sechs Stunden eingerichtet: $INSTALL_DIR/backups. Kopiere es regelmäßig an einen zweiten Ort."
+start_services() {
+  local owner
+  systemctl stop spacetravel.service 2>/dev/null || true
+  owner="$(port_owner "$(get_env PORT 3000)")"
+  [[ -z "$owner" ]] || fail "Port $(get_env PORT 3000) ist bereits belegt von: $owner. Einen anderen PORT in $ENV_FILE eintragen und erneut starten."
+  systemctl enable --now spacetravel.service || true
+  wait_for_server || fail "Der Server startet nicht; journalctl -u spacetravel prüfen."
+}
 
-log "Installation erfolgreich."
-if [[ "${SECURE_COOKIES:-false}" == true && -n "${SPACETRAVEL_DOMAIN:-}" ]]; then
-  log "Ersteinrichtung: https://$SPACETRAVEL_DOMAIN/setup"
-  log "Lege dort sofort das erste Administratorkonto an. Der Setup-Endpunkt wird danach dauerhaft gesperrt."
-  log "Das Zertifikat holt der Proxy beim ersten Aufruf. Bei Fehlern: docker compose logs proxy"
-  exit 0
-fi
-log "Server: http://<SERVER-IP>:3000"
-log "Ersteinrichtung: http://<SERVER-IP>:3000/setup"
-log "Lege dort das erste Administratorkonto an. Der Setup-Endpunkt wird danach dauerhaft gesperrt."
-log "Hinweis: SECURE_COOKIES=false ermöglicht den LAN-Betrieb über HTTP. Für den Betrieb im Internet das Skript mit SPACETRAVEL_DOMAIN=<Domain> erneut starten."
+report() {
+  local port domain address
+  port="$(get_env PORT 3000)"
+  domain="$(get_env SPACETRAVEL_DOMAIN)"
+  log "Installation erfolgreich. Backups alle sechs Stunden: $INSTALL_DIR/backups. Kopiere sie regelmäßig an einen zweiten Ort."
+  if [[ -n "$domain" ]]; then
+    log "Spiel: https://$domain   Ersteinrichtung: https://$domain/setup"
+    if [[ -n "$own_proxy" ]]; then
+      log "Port 80 oder 443 gehört bereits: $own_proxy. Richte dort die Weiterleitung von https://$domain auf Port $port dieses Servers ein. Beispiele: $INSTALL_DIR/docs/release.md"
+    else
+      log "Port 80 und 443 müssen aus dem Internet erreichbar sein. Port $port ist absichtlich nur auf dem Server selbst erreichbar."
+      log "Das Zertifikat kommt beim ersten Aufruf. Bei Fehlern: journalctl -u caddy"
+    fi
+    log "Doch nur im lokalen Netz ohne HTTPS: sudo SPACETRAVEL_DOMAIN=lokal bash $INSTALL_DIR/scripts/install.sh"
+  else
+    address="$(hostname -I | awk '{ print $1 }')"
+    log "Spiel: http://${address:-<SERVER-IP>}:$port   Ersteinrichtung: http://${address:-<SERVER-IP>}:$port/setup"
+  fi
+  if command -v ufw >/dev/null && [[ "$(ufw status)" == *"Status: active"* ]]; then
+    if [[ -n "$domain" && -z "$own_proxy" ]]; then log "Die Firewall ist aktiv. Falls noch nicht geschehen: sudo ufw allow 80,443/tcp"
+    elif [[ "$(get_env HOST)" == 0.0.0.0 ]]; then log "Die Firewall ist aktiv. Falls noch nicht geschehen: sudo ufw allow $port/tcp"; fi
+  fi
+  log "Bei einer neuen Installation sofort das erste Administratorkonto anlegen. Danach ist die Ersteinrichtung gesperrt."
+}
+
+main() {
+  # Newer versions of sudo no longer pass the environment on.
+  if [[ $EUID -ne 0 ]]; then
+    [[ -f "$0" ]] || fail "Bitte mit sudo starten."
+    exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" SPACETRAVEL_BRANCH="$BRANCH" SPACETRAVEL_DOMAIN="$DOMAIN" SPACETRAVEL_PROXY="$PROXY" bash "$0" "$@"
+  fi
+  umask 022
+  trap 'fail "Installation abgebrochen (Zeile $LINENO)."' ERR
+  command -v apt-get >/dev/null || fail "Der Installer unterstützt Ubuntu und Debian."
+  [[ -d /run/systemd/system ]] || fail "systemd wird benötigt."
+  ask_domain
+  log "Installiere PostgreSQL und Hilfsprogramme."
+  install_packages < /dev/null
+  load_program
+  # shellcheck source=scripts/lib.sh
+  source "$INSTALL_DIR/scripts/lib.sh"
+  id "$SERVICE_USER" >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$SERVICE_USER"
+  retire_docker
+  write_settings
+  log "Baue das Spiel. Das dauert einige Minuten."
+  install_node
+  build_release HEAD
+  start_cluster
+  create_database
+  write_database_url
+  configure_access < /dev/null
+  install_services
+  activate_release HEAD
+  start_services
+  systemctl enable spacetravel-update-agent.service spacetravel-backup.timer
+  systemctl restart spacetravel-update-agent.service spacetravel-backup.timer
+  systemctl is-active --quiet spacetravel-update-agent.service || fail "Update-Agent konnte nicht gestartet werden."
+  report
+}
+
+# Everything is read before anything runs, so the script also works through a pipe.
+main "$@"

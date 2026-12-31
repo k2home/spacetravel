@@ -57,7 +57,7 @@ wiederholt.
 
 | Beobachtung | Nächster Schritt |
 | --- | --- |
-| `/ready` meldet 503 | `docker compose ps` und Logs der Datenbank prüfen |
+| `/ready` meldet 503 | `pg_lsclusters` und `journalctl -u postgresql@17-main` prüfen |
 | Eine Aufgabe zählt Fehler | „Letzte Fehler“ im Serverstatus nennt Art und Stelle im Code |
 | Wirtschaft oder Politik im Rückstand | Aufgabe `regional-economy` oder `faction-politics` prüfen |
 | Antworten werden langsam | Lasttest auf einem Testserver, dann die auffällige Schnittstelle untersuchen |
