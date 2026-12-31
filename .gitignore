@@ -7,3 +7,9 @@ coverage/
 *.log
 .DS_Store
 e2e/results/
+
+# Server installation
+.runtime/
+releases/
+current
+backups/

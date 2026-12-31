@@ -1,0 +1,17 @@
+# install.sh fills in domain and port.
+DOMAIN {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:PORT
+}
+
+http://DOMAIN {
+	# A service in front of this server, such as Cloudflare, already speaks HTTPS with the visitor.
+	# Sending it to HTTPS again would never end.
+	@secure header X-Forwarded-Proto https
+	handle @secure {
+		reverse_proxy 127.0.0.1:PORT
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
+}

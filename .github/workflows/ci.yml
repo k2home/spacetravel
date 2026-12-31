@@ -48,28 +48,12 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Validate installer and host update agent
+      - name: Validate installer and update agent
         run: |
-          bash -n scripts/install.sh scripts/update.sh scripts/restore.sh scripts/backup.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
+          bash -n scripts/*.sh
+          shellcheck -x scripts/*.sh
           python3 -m py_compile scripts/update-agent.py scripts/test-update-agent.py
           python3 scripts/test-update-agent.py
-          POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose config --quiet
-          POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose build app
-      - name: Smoke test production compose stack and first admin
-        env:
-          POSTGRES_PASSWORD: integration-db-password
-          GALAXY_SEED: spacetravel-integration-seed-2026
-          MAIL_WEBHOOK_URL: http://localhost:8025/send
-          MAIL_WEBHOOK_TOKEN: integration-mail-token-0123456789
-          PUBLIC_APP_URL: http://localhost:3000
-          TOTP_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
-          UPDATE_AGENT_TOKEN: 0123456789abcdef0123456789abcdef0123456789abcdef
-          SECURE_COOKIES: "false"
-          BIND_ADDRESS: 127.0.0.1
-          APP_PORT: "3000"
-        run: bash scripts/test-production-stack.sh
-      - name: Test Ubuntu installer and systemd update agent
-        run: bash scripts/test-ubuntu-install.sh
       - name: Apply database migrations
         run: npm run db:migrate
       - name: Diagnose ship formatting
@@ -92,3 +76,15 @@ jobs:
         run: npm run db:diagnose
       - name: Audit dependencies
         run: npm audit --audit-level=high
+
+  installation:
+    name: Installation on a server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Replace Docker, install, update, back up, restore and serve over HTTPS
+        run: sudo env SPACETRAVEL_BRANCH="${GITHUB_HEAD_REF:-main}" bash scripts/test-install.sh

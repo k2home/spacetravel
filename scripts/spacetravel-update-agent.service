@@ -1,7 +1,6 @@
 [Unit]
 Description=SpaceTravel restricted update agent
-After=docker.service
-Requires=docker.service
+After=network-online.target postgresql.service
 
 [Service]
 Type=simple
@@ -15,7 +14,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/opt/spacetravel /var/lib/spacetravel /var/run/docker.sock
+ReadWritePaths=/opt/spacetravel /var/lib/spacetravel
 
 [Install]
 WantedBy=multi-user.target

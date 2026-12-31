@@ -1,7 +1,6 @@
 [Unit]
 Description=SpaceTravel database backup
-After=docker.service
-Requires=docker.service
+After=postgresql.service
 
 [Service]
 Type=oneshot

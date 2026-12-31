@@ -145,7 +145,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ### 2.3 Betrieb und Installation
 
-- [x] Deployment- und Hosting-Architektur festgelegt: modularer Monolith auf einem Linux-Server, containerisiert mit Docker Compose; Backend, Client-Auslieferung und PostgreSQL als getrennte Dienste, Reverse Proxy für HTTPS sowie REST/WebSocket. Skalierung auf mehrere Anwendungsserver erst bei nachgewiesenem Bedarf.
+- [x] Deployment- und Hosting-Architektur festgelegt: modularer Monolith auf einem Linux-Server, ohne Container als systemd-Dienst mit PostgreSQL auf demselben Server, Reverse Proxy für HTTPS sowie REST/WebSocket. Skalierung auf mehrere Anwendungsserver erst bei nachgewiesenem Bedarf.
 - [x] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert. Es fragt nur nach der Domain und richtet damit HTTPS, Zertifikat und tägliche Backups ein.
 - [x] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft.
 - [x] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
@@ -1410,8 +1410,8 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende. **Beschlossen (2026-12-31):** Erst wird gespielt, dann entschieden, was als Nächstes entsteht.
 
 - **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
-- **Abgeleitet und festgelegt:** Die Anwendung wird containerisiert und mit Docker Compose betrieben. Backend, React-Client-Auslieferung und PostgreSQL werden als klar getrennte Container/Dienste verwaltet; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen.
-- **Abgeleitet und festgelegt:** Persistente Datenbank- und Konfigurationsdaten liegen außerhalb kurzlebiger Container-Schichten. Updates müssen wiederholbar sein, Daten und Konfiguration schützen sowie vor und nach Änderungen Sicherungen und Integritätsprüfungen ermöglichen.
+- **Beschlossen (2026-12-31):** Die Anwendung läuft ohne Docker direkt auf dem Server: als systemd-Dienst mit eigenem Node.js, daneben PostgreSQL. Das Backend liefert den React-Client aus; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen. Die frühere Festlegung auf Docker Compose war abgeleitet und nicht von K 42 beschlossen.
+- **Abgeleitet und festgelegt:** Persistente Datenbank- und Konfigurationsdaten liegen getrennt vom Programm, jede Version in einem eigenen Ordner. Updates müssen wiederholbar sein, Daten und Konfiguration schützen sowie vor und nach Änderungen Sicherungen und Integritätsprüfungen ermöglichen.
 
 **Vorher verstehen:** Abschnitte 1 und 2 sowie der jeweils betroffene Fachbereich.
 
@@ -1492,7 +1492,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Umgesetzt (PR 78) |
 | 48 | Hintergrundaufgaben, Betrieb mit HTTPS und Backups, Schiffe der Fraktionen | 12 | Umgesetzt (PR 79) |
 | 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Umgesetzt (PR 80) |
-| 50 | Entscheidungen umsetzen: Treibstoffpreis, Backups alle sechs Stunden, 50 gleichzeitige Spieler | 12 | Umgesetzt |
+| 50 | Entscheidungen umsetzen: Treibstoffpreis, Backups alle sechs Stunden, 50 gleichzeitige Spieler | 12 | Umgesetzt (PR 81) |
+| 51 | Betrieb ohne Docker, Port und Weiterleitung | 12 | Umgesetzt |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1556,6 +1557,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Betrieb ohne Docker (Entscheidung von K 42):** Docker entfällt. Begründung: Es war nur abgeleitet und nicht gewünscht. Der Installer richtet Node.js, PostgreSQL 17 und systemd-Dienste direkt auf dem Server ein und schaltet eine frühere Installation in Docker ab. Neue Versionen entstehen neben der laufenden, ein fehlgeschlagener Build unterbricht das Spiel nicht. Hinter Cloudflare oder einem anderen Dienst mit HTTPS gibt es keine Weiterleitungsschleife mehr; ist Port 80 oder 443 belegt, bleibt der vorhandene Webserver unberührt. Am Ende nennt der Installer die richtige Adresse und den Port. Die CI installiert, aktualisiert und stellt das Spiel auf einem frischen Server wieder her.
 - **2026-12-31 – Entscheidungen von K 42 umgesetzt:** Auftanken kostet an jeder Station 0,20 Credits je Einheit; Crew-Schiffe zahlt die Crew-Kasse. Reicht das Geld nicht, gibt es so viel wie bezahlbar, mindestens die kostenlose Notreserve. Die Reisevorschau nennt die Kosten unterwegs. Der Server sichert alle sechs Stunden. Der Lasttest spielt mit 50 Spielern in zehn Crews und hält alle Ziele ein. Bestätigt sind 1.000 Credits Startguthaben, eine Crew je Spieler, 30 % Verlustrisiko, die Fristen, die Moderatorenrolle, der Klangstil und alle übrigen Zahlenwerte bis zum Probespielen.
 - **2026-12-31 – Schnittstellenverträge und deutsche Servermeldungen:** Server und Client teilen sich die Beschreibung aller lesenden Antworten; weicht eine Seite ab, schlägt die Typprüfung fehl. Der Abgleich deckte unter anderem Schiffe ohne Namen in der Forschungsansicht und zu enge Typen für Monde und Inventare auf. Fehlermeldungen des Servers erscheinen in der gewählten Sprache; ein Test verlangt für jede neue Meldung eine Übersetzung. Nach einem Update weist eine offene Seite auf die neue Version hin. Eigene Prüfungen bleiben statt einer Validierungsbibliothek. Damit sind alle geplanten Pakete umgesetzt; offen sind die Entscheidungen in Abschnitt 23 und die Kalibrierung der vorläufigen Werte.
 - **2026-12-31 – Hintergrundaufgaben, Betrieb und Schiffe der Fraktionen:** Scheitert ein fälliger Vorgang unerwartet, stellt der Server ihn zurück und versucht es mit wachsenden Pausen erneut, ohne andere aufzuhalten. Nach zehn Versuchen entscheidet ein Administrator. Tests mit zwei Servern und einem Absturz belegen, dass nichts doppelt geschieht oder verloren geht. Der Installer fragt nach einer Domain und richtet HTTPS mit Zertifikat ein; ein tägliches Backup ist immer dabei. In bewohnten Systemen kommen und gehen Schiffe der Fraktionen. Der technische Rest ist jetzt Paket 49. **Vorläufige Annahme (noch zu bestätigen):** Wiederholungen, höchstens 24 Stunden Datenverlust, 30 Minuten Wiederherstellung, Backups für 14 Tage sowie Anzahl und Arten der Schiffe.

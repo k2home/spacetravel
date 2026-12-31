@@ -39,7 +39,7 @@ Idempotenzschlüssel und parallelen Besitz. Konflikte werden explizit zurückgew
 
 ## Backup, Restore und Aufbewahrung
 
-In der Installation mit Docker erledigen das `scripts/backup.sh` (alle sechs Stunden), `scripts/update.sh` und `scripts/restore.sh`, siehe
+Auf dem Server erledigen das `scripts/backup.sh` (alle sechs Stunden), `scripts/update.sh` und `scripts/restore.sh`, siehe
 [Release und Wartung](release.md). Von Hand gilt: Vor Migrationen und Updates ist ein konsistentes PostgreSQL-Backup zu erstellen:
 
 ```sh

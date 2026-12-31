@@ -23,7 +23,7 @@ Für Anfragen zählt ein enges Limit je Sitzung und ein weites je Netzwerkadress
 hinter demselben Anschluss oder Reverse Proxy nicht gegenseitig. Der mitgelieferte
 Proxy nennt die Adresse jedes Besuchers, und der Server glaubt ihm nur mit `TRUST_PROXY=true`. Ohne diese Einstellung
 teilen sich alle Besucher hinter einem Proxy die Limits seiner Adresse. HTTPS und `Strict-Transport-Security` übernimmt
-ebenfalls der Proxy (`scripts/Caddyfile`).
+ebenfalls der Proxy (`scripts/spacetravel.caddy`).
 
 ## Kontolöschung
 
@@ -103,7 +103,7 @@ der Server neu.
 ## Zugänge für den Betrieb
 
 - Nur benannte Personen erhalten Zugang zum Server, per SSH-Schlüssel und ohne gemeinsames Konto.
-- Die Datenbank ist nur im internen Netz von Docker erreichbar. Ihr Port wird nicht veröffentlicht.
+- Die Datenbank ist nur auf dem Server selbst erreichbar. Das Spiel läuft unter einem eigenen Benutzer ohne weitere Rechte.
 - `.env` und Backups sind nur für den Betriebsbenutzer lesbar (`chmod 600`, Ordner `700`).
 - Backups liegen verschlüsselt an einem zweiten Ort. Der Schlüssel dafür liegt nicht daneben.
 - Administratoren nutzen die Zwei-Faktor-Anmeldung. Nicht mehr benötigte Rollen werden entzogen.

@@ -50,127 +50,77 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 
 ## Installation (Ubuntu / Debian)
 
-SpaceTravel can be installed on a fresh Ubuntu or Debian server with Docker Engine and the Docker Compose v2 plugin. The installer installs missing prerequisites, creates protected secrets, starts PostgreSQL and the application, and registers the host update agent as a systemd service.
+SpaceTravel läuft direkt auf dem Server: als systemd-Dienst mit eigenem Node.js und PostgreSQL 17. Docker wird nicht gebraucht.
 
-### Voraussetzungen
-
-- Ubuntu or Debian server with internet access and a working DNS configuration.
-- A user with `sudo` privileges (the installer requests root privileges).
-- At least 2 GB RAM and sufficient disk space for Docker images and PostgreSQL data.
-- TCP port **3000** reachable from the client computers on the local network. The update agent uses the Docker bridge gateway on port 8765 and does not need to be exposed to the LAN.
-
-### Installation
-
-Run the following command on the server:
+Voraussetzungen: ein Server mit Ubuntu oder Debian, `sudo`-Rechte, Internetzugang und mindestens 2 GB RAM.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/k2home/spacetravel/main/scripts/install.sh | sudo bash
 ```
 
-The installer:
+Die einzige Frage ist die Domain. Am Ende nennt der Installer die Adresse des Spiels und der Ersteinrichtung.
 
-1. Installs `curl`, `git`, `openssl` and Docker Engine (if missing).
-2. Clones the `main` branch into `/opt/spacetravel` (or updates an existing checkout).
-3. Creates `/opt/spacetravel/.env` with cryptographically random database, world, TOTP and update-agent secrets. The file is restricted to the root user (`0600`).
-4. Builds and starts the app and PostgreSQL using Docker Compose.
-5. Waits for the health endpoint and installs/enables the token-protected update agent through systemd.
-6. Sets up a database backup every six hours (`spacetravel-backup.timer`).
+| Antwort | Adresse | Ports |
+| --- | --- | --- |
+| leer (lokales Netz, ohne HTTPS) | `http://<SERVER-IP>:3000` | 3000 |
+| Domain (Internet, mit HTTPS) | `https://<Domain>` | 80 und 443; 3000 ist dann nur auf dem Server selbst erreichbar |
 
-Its only question is the domain. Leave it empty for a server in the local network. For unattended installations pass it as `SPACETRAVEL_DOMAIN`.
+Lege unter `/setup` sofort das erste Administratorkonto an. Danach ist die Ersteinrichtung gesperrt.
 
-When the script finishes, open the following address from a computer on the same network:
+Der Installer
 
-```text
-http://<SERVER-IP>:3000/setup
-```
+1. installiert PostgreSQL 17 und legt Datenbank und Zugang an,
+2. lädt das Programm nach `/opt/spacetravel` und Node.js nur für das Spiel nach `/opt/spacetravel/.runtime`,
+3. erzeugt `/opt/spacetravel/.env` mit zufälligen Geheimnissen, lesbar nur für root,
+4. baut das Spiel und startet es als Dienst `spacetravel` unter einem eigenen Benutzer ohne weitere Rechte,
+5. richtet den Update-Agenten und ein Backup alle sechs Stunden ein,
+6. installiert mit einer Domain Caddy, das das Zertifikat holt und erneuert.
 
-Replace `<SERVER-IP>` with the server's LAN IP address. The setup wizard creates the first administrator account. The first-admin endpoint is automatically disabled once an account exists; no installation password or setup secret is required. After setup, sign in through the application.
+Er darf jederzeit erneut laufen. Einstellungen und Spieldaten bleiben dabei erhalten. Eine frühere Installation in
+Docker schaltet er ab und ersetzt sie durch eine neue, siehe [Release und Wartung](docs/release.md#frühere-installation-in-docker).
 
-### Firewall and network
+### Einstellungen
 
-Allow inbound TCP port **3000** from the trusted LAN (for example with UFW):
-
-```bash
-sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
-```
-
-Adjust the subnet to match your LAN. Do not expose the update-agent port 8765 publicly. The installer binds that agent to the Docker bridge gateway and authenticates requests with a randomly generated bearer token.
-
-### Configuration
-
-The installer creates `.env` automatically. Do not commit or share this file. To edit configuration:
+Domain nachträglich eintragen, oder zurück ins lokale Netz ohne HTTPS:
 
 ```bash
-cd /opt/spacetravel
-sudoedit .env
+sudo SPACETRAVEL_DOMAIN=spiel.example.org bash /opt/spacetravel/scripts/install.sh
+sudo SPACETRAVEL_DOMAIN=lokal bash /opt/spacetravel/scripts/install.sh
 ```
 
-Useful settings:
+Belegt schon ein anderer Webserver Port 80 oder 443, bleibt er unverändert, und Caddy entfällt. Was dort einzutragen ist,
+steht unter [Eigener Proxy](docs/release.md#eigener-proxy-und-cloudflare).
 
-| Variable | Purpose |
+Alles Weitere steht in `/opt/spacetravel/.env`. Nach einer Änderung: `sudo systemctl restart spacetravel`.
+
+| Variable | Bedeutung |
 | --- | --- |
-| `APP_PORT` | Host port for the web app (default `3000`). |
-| `BIND_ADDRESS` | Host bind address (default `0.0.0.0`). |
-| `PUBLIC_APP_URL` | Public base URL used when generating links. |
-| `MAIL_WEBHOOK_URL` | Mail delivery webhook endpoint. Configure a real reachable provider before using email-based account recovery/invitations. |
-| `MAIL_WEBHOOK_TOKEN` | Bearer token for the mail webhook. |
-| `HTTP_PORT`, `HTTPS_PORT` | Host ports of the HTTPS proxy (default `80` and `443`). Certificates need the default ports to be reachable from the internet. |
-| `SPACETRAVEL_DOMAIN`, `COMPOSE_PROFILES`, `TRUST_PROXY` | Set by the installer when a domain is given, see below. |
-| `SECURE_COOKIES` | Keep `false` for initial LAN access over HTTP. Set to `true` when HTTPS is correctly configured. |
+| `PORT`, `HOST` | Port und Adresse des Spiels (Standard `3000` und `0.0.0.0`). Danach den Installer erneut starten, damit Caddy den Port kennt. |
+| `PUBLIC_APP_URL` | Adresse in Links, die das Spiel verschickt |
+| `MAIL_WEBHOOK_URL`, `MAIL_WEBHOOK_TOKEN` | Zustellung von Mails für Einladungen und vergessene Passwörter |
+| `SECURE_COOKIES`, `TRUST_PROXY` | setzt der Installer passend zur Domain |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Zugang zur Datenbank. Nach einer Änderung den Installer erneut starten, er erzeugt daraus `DATABASE_URL`. |
 
-After changing environment settings, recreate the app container:
+### Betrieb
 
 ```bash
-cd /opt/spacetravel
-sudo docker compose up -d --build
+systemctl status spacetravel              # läuft es?
+sudo journalctl -u spacetravel -f         # Logs
+sudo systemctl restart spacetravel        # neu starten
+sudo bash /opt/spacetravel/scripts/update.sh
 ```
 
-### Updates and operations
+Updates starten auch unter Verwaltung, Serverstatus. Sie sichern zuerst die Datenbank und bauen die neue Version neben der
+laufenden; schlägt der Build fehl, läuft das Spiel unverändert weiter. Backups liegen in `/opt/spacetravel/backups/`,
+kopiere sie regelmäßig an einen zweiten Ort. Zurück zu einem Backup: [Release und Wartung](docs/release.md).
 
-Administrators can start an update from the application administration area. The host update agent runs the fixed update script, creates a PostgreSQL backup under `/opt/spacetravel/backups/`, fast-forwards the configured Git branch, rebuilds the containers and checks server health. The update agent does not accept arbitrary shell commands.
-
-For manual maintenance:
+### Entfernen
 
 ```bash
-cd /opt/spacetravel
-sudo docker compose ps
-sudo docker compose logs -f app
-sudo docker compose logs -f database
-sudo docker compose restart
+sudo systemctl disable --now spacetravel spacetravel-update-agent spacetravel-backup.timer
 ```
 
-The update script can also be run directly:
-
-```bash
-cd /opt/spacetravel
-sudo bash scripts/update.sh
-```
-
-To return to a backup, and if needed to the matching earlier version, see [Release und Wartung](docs/release.md) (`scripts/restore.sh`).
-
-Backups are stored in `/opt/spacetravel/backups/`; copy them to separate storage regularly. The PostgreSQL Docker volume persists across ordinary container rebuilds. **Do not use** `docker compose down -v` on a production installation because it deletes the database volume.
-
-### HTTPS and production exposure
-
-The initial setup is intended for a trusted LAN and uses HTTP with `SECURE_COOKIES=false`. To expose SpaceTravel to the internet, point a domain to the server, open TCP ports 80 and 443 and enter the domain during the installation, or add it later:
-
-```bash
-cd /opt/spacetravel
-sudo SPACETRAVEL_DOMAIN=game.example.org bash scripts/install.sh
-```
-
-This starts the bundled Caddy proxy, which obtains and renews the certificate, and sets `PUBLIC_APP_URL`, `SECURE_COOKIES`, `TRUST_PROXY` and `BIND_ADDRESS`. Port 3000 is then only reachable on the server itself. If you use a proxy of your own, set these values yourself and forward WebSocket upgrades for `/api/live`; without them the game falls back to polling. Set `TRUST_PROXY=true` only if the proxy sets `X-Forwarded-For` itself and is the only way to the server. Restrict access to the server and keep the `.env` file and database backups private.
-
-### Uninstall
-
-To stop and remove the containers while preserving the database volume:
-
-```bash
-cd /opt/spacetravel
-sudo docker compose down
-```
-
-This does not delete the checkout, `.env`, backups or PostgreSQL volume. Removing the volume is destructive and should only be done intentionally after a verified backup.
+Programm, Einstellungen, Backups und Datenbank bleiben dabei liegen.
 
 ## Entwicklungsprinzip
 
