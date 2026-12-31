@@ -10,11 +10,15 @@ export type SystemLocation = {
 };
 export type TripEvent = {
   id: string;
-  kind: "trader" | "patrol" | "cargo" | "scan" | "hazard" | "discovery" | "attack";
+  kind: string;
   at: string;
   detail: {
     place?: "wreck" | "anomaly";
-    choice?: "through" | "detour" | "investigate" | "ignore";
+    choice?: string;
+    /** Result of a decision in one of the stories. */
+    result?: string;
+    credits?: number;
+    durationFactor?: number;
     fuel?: number;
     hull?: number;
     items?: Array<{ itemName: string; quantity: number }>;
@@ -46,7 +50,7 @@ export type Trip = {
   /** Waits for a command, because of an event or the loss of another ship of the fleet. */
   halted?: boolean;
   /** Event that waits for a choice. */
-  decision?: TripEvent | null;
+  decision?: (TripEvent & { choices: Array<{ id: string; fuel: number; credits: number }> }) | null;
   events?: TripEvent[];
 };
 export type FleetRules = {

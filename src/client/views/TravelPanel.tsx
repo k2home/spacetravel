@@ -7,6 +7,7 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { EncounterPanel } from "./EncounterPanel.js";
+import { useEventWords } from "./eventWords.js";
 import { formatMoney } from "./marketModel.js";
 import { placeName } from "./places.js";
 import { PlaceSelect, type PlaceChoice, type SystemPlaces } from "./PlaceSelect.js";
@@ -592,6 +593,8 @@ function EventList({ events = [] }: { events?: TripEvent[] | undefined }) {
 /** One line of the travel log for something that happened on the way. */
 function EventText({ event }: { event: TripEvent }) {
   const t = useTranslation();
+  const { language } = usePreferences();
+  const words = useEventWords();
   const { detail } = event;
   const outcomes: Record<string, string> = {
     won: t("Gewonnen"),
@@ -600,35 +603,23 @@ function EventText({ event }: { event: TripEvent }) {
     defeated: t("Besiegt"),
     rescued: t("Von Sicherheitskräften gerettet"),
   };
-  const places = { wreck: t("Wrack"), anomaly: t("Anomalie") };
-  const titles: Record<TripEvent["kind"], string> = {
-    trader: t("Händler teilen Treibstoff"),
-    patrol: t("Patrouille hilft bei Reparaturen"),
-    cargo: t("Treibende Fracht gefunden"),
-    scan: t("System im Vorbeiflug gescannt"),
-    hazard: t("Trümmerfeld"),
-    discovery: detail.place ? places[detail.place] : t("Entdeckung"),
-    attack: t("Angriff"),
-  };
-  const choices = {
-    through: t("durchflogen"),
-    detour: t("umflogen"),
-    investigate: t("untersucht"),
-    ignore: t("nicht untersucht"),
-  };
   const items = detail.items?.map((item) => `${item.quantity} × ${t(item.itemName)}`).join(", ");
+  const signed = (value: number) => (value > 0 ? "+" : "") + value.toLocaleString(language);
+  const pace = Math.round((1 - (detail.durationFactor ?? 1)) * 100);
   const parts = [
-    detail.choice ? choices[detail.choice] : "",
+    words.decided(event),
     detail.systemName ?? "",
-    detail.fuel ? `${t("Treibstoff")} +${detail.fuel}` : "",
-    detail.hull ? `${t("Hülle")} ${detail.hull > 0 ? "+" : ""}${detail.hull}` : "",
+    detail.fuel ? `${t("Treibstoff")} ${signed(detail.fuel)}` : "",
+    detail.hull ? `${t("Hülle")} ${signed(detail.hull)}` : "",
+    detail.credits ? `${signed(detail.credits)} Credits` : "",
+    pace > 0 ? `${pace} % ${t("schneller")}` : pace < 0 ? `${-pace} % ${t("langsamer")}` : "",
     items ?? "",
     detail.items?.length === 0 ? t("nichts eingeladen") : "",
     detail.outcome ? (outcomes[detail.outcome] ?? "") : "",
   ].filter(Boolean);
   return (
     <>
-      {titles[event.kind]}
+      {words.title(event)}
       {parts.length ? ": " + parts.join(", ") : ""}
     </>
   );
@@ -647,6 +638,7 @@ export function ShipLocations({
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
+  const eventWords = useEventWords();
   const now = useServerTime(travel);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -723,15 +715,7 @@ export function ShipLocations({
                     />
                     <span>
                       {trip.decision ? (
-                        <strong>
-                          {trip.decision.kind === "hazard"
-                            ? t(
-                                "Trümmerfeld voraus. Hindurch geht es schneller, kostet aber Hülle.",
-                              )
-                            : trip.decision.detail.place === "anomaly"
-                              ? t("Anomalie entdeckt. Eine Untersuchung kostet 2 Treibstoff.")
-                              : t("Wrack entdeckt. Eine Untersuchung kostet 2 Treibstoff.")}
-                        </strong>
+                        <strong>{eventWords.question(trip.decision)}</strong>
                       ) : trip.halted ? (
                         <strong>
                           {fleet
@@ -782,37 +766,28 @@ export function ShipLocations({
                 >
                   {trip ? t("Ziel auf Karte zeigen") : t("Auf Karte zeigen")}
                 </button>
-                {trip?.decision
-                  ? (trip.decision.kind === "hazard"
-                      ? ([
-                          ["through", t("Hindurchfliegen")],
-                          ["detour", t("Umfliegen")],
-                        ] as const)
-                      : ([
-                          ["investigate", t("Untersuchen")],
-                          ["ignore", t("Weiterfliegen")],
-                        ] as const)
-                    ).map(([choice, label]) => (
-                      <button
-                        key={choice}
-                        type="button"
-                        className="secondary-button"
-                        disabled={saving || !csrfToken}
-                        onClick={() =>
-                          void perform(
-                            () =>
-                              post("/api/navigation/event", {
-                                eventId: trip.decision!.id,
-                                choice,
-                              }),
-                            t("Aktion konnte nicht ausgeführt werden."),
-                          )
-                        }
-                      >
-                        {label}
-                      </button>
-                    ))
-                  : null}
+                {trip?.decision?.choices.map((choice) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    className="secondary-button"
+                    disabled={saving || !csrfToken}
+                    onClick={() =>
+                      void perform(
+                        () =>
+                          post("/api/navigation/event", {
+                            eventId: trip.decision!.id,
+                            choice: choice.id,
+                          }),
+                        t("Aktion konnte nicht ausgeführt werden."),
+                      )
+                    }
+                  >
+                    {eventWords.choice(trip.decision!, choice.id)}
+                    {choice.fuel ? ` (−${choice.fuel} ${t("Treibstoff")})` : ""}
+                    {choice.credits ? ` (−${choice.credits} Credits)` : ""}
+                  </button>
+                ))}
                 {trip?.halted && !trip.decision ? (
                   <button
                     type="button"

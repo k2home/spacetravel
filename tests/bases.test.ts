@@ -18,6 +18,7 @@ import { toLocation, type TravelService } from "../src/server/navigation/travel.
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import { mineableResources } from "../src/server/resources/deposits.js";
 import type { PersonalShipService } from "../src/server/ships/service.js";
+import type { NamingService } from "../src/server/world/naming.js";
 import type { StarSystem } from "../src/server/world/generator.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 import { costOfRuns, missingFor } from "../src/client/views/basesModel.js";
@@ -483,6 +484,36 @@ describe.skipIf(!databaseUrl)("bases", () => {
     pass(moduleCosts[kind].seconds);
     await bases.settle(playerId);
   }
+
+  it("give the first founder the right to name an uninhabited system", async () => {
+    const wild = Array.from({ length: 9 }, (_, x) => ({ x, y: 0, z: 0 }))
+      .flatMap((place) => galaxy.previewSector(place).systems.map((system) => ({ place, system })))
+      .find(({ system }) => !system.npcPresence && rocky(system))!;
+    const naming = app.modules.resolve<NamingService>("world.naming");
+    bases.founded = (tx, playerId, location) => naming.founded(tx, playerId, location);
+    const materials = baseCosts.surface.materials;
+    const pilot = await pilotAt(wild.system, materials);
+    await sql`UPDATE ship_positions SET location = ${JSON.stringify(
+      toLocation(wild.place, wild.system),
+    )}::text::jsonb WHERE player_id = ${pilot.playerId}`;
+    await galaxy.discoverSystem(wild.place, wild.system.id, pilot.playerId);
+    const planet = wild.system.planets.find((entry) => entry.type === "rocky")!;
+    await bases.claim(pilot.playerId, pilot.shipId, planet.id);
+    pass(baseConfig.claimSeconds);
+    expect((await naming.pending(pilot.playerId)).systems).toEqual([]);
+    await bases.build(pilot.playerId, {
+      shipId: pilot.shipId,
+      planetId: planet.id,
+      site: sitesOf({ ...planet, moonIndex: null })[0]!.id,
+      name: "Vorposten",
+    });
+    const [offer] = (await naming.pending(pilot.playerId)).systems;
+    expect(offer).toMatchObject({ systemId: wild.system.id });
+    await naming.choose(pilot.playerId, wild.system.id, offer!.suggestions[0]!);
+    expect((await bases.overview(pilot.playerId)).planets[0]!.systemName).toBe(
+      offer!.suggestions[0],
+    );
+  });
 
   it("make goods from their own storage without a ship on site", async () => {
     const owner = await withBase(nextSystem(rocky));

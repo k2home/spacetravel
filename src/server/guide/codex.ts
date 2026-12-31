@@ -14,6 +14,7 @@ import { orderConfig } from "../ships/orders.js";
 import { buildShip, type ShipClass } from "../ships/service.js";
 import { shipPrices } from "../ships/shipyard.js";
 import { socialConfig } from "../social/service.js";
+import { traitConfig } from "../world/traits.js";
 
 const shipClasses: readonly ShipClass[] = ["scout", "courier", "frigate"];
 const dangers = ["secure", "guarded", "dangerous"] as const;
@@ -64,6 +65,15 @@ export function codexFigures() {
       deepScanCredits: explorationConfig.dataCredits[2],
       uninhabitedFactor: explorationConfig.uninhabitedFactor,
       firstDiscovery: explorationConfig.firstDiscoveryCredits,
+      traits: {
+        pulsar: traitConfig.pulsar.surveyFactor,
+        giant: traitConfig.giant.gasFactor,
+        "dark-cloud": traitConfig.darkCloud.attackFactor,
+        ringed: traitConfig.ringed.capacityFactor,
+        volcanic: traitConfig.volcanic.oreFactor,
+        crystalline: traitConfig.crystalline.capacityFactor,
+        living: traitConfig.living.artifactFactor,
+      },
     },
     missions: {
       maxActive: missionConfig.maxActive,

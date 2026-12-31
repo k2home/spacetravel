@@ -51,10 +51,11 @@ import type { OrderAction, OrderService } from "../ships/orders.js";
 import type { UpkeepService } from "../ships/upkeep.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
+import type { BookmarkService } from "../world/bookmarks.js";
+import type { NamingService } from "../world/naming.js";
 import type { IncidentService } from "../factions/incidents.js";
 import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
-import { eventChoices, type TripEventChoice } from "../navigation/events.js";
 import { travelConfig, type TravelService } from "../navigation/travel.js";
 import { publicSector, publicSystem } from "../world/public.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -181,6 +182,8 @@ export function registerAccountRoutes(
     crafting?: CraftingService;
     research?: ResearchService;
     guide?: GuideService;
+    naming?: NamingService;
+    bookmarks?: BookmarkService;
     missions?: MissionService;
     factions?: FactionService;
     incidents?: IncidentService;
@@ -977,13 +980,15 @@ export function registerAccountRoutes(
           objectSchema((value) => {
             const eventId = stringField(value.eventId, "eventId", 36);
             const choice = stringField(value.choice, "choice", 16);
-            const choices: readonly TripEventChoice[] = Object.values(eventChoices).flat();
-            if (!/^[a-f0-9-]{36}$/.test(eventId) || !choices.some((entry) => entry === choice)) {
+            // The event itself decides which choices exist.
+            if (!/^[a-f0-9-]{36}$/.test(eventId) || !/^[a-z]+$/.test(choice)) {
               throw new AppError("Invalid decision", 400, "VALIDATION_FAILED");
             }
-            return { eventId, choice: choice as TripEventChoice };
+            return { eventId, choice };
           }),
         );
+        // Opens the wallet, because some decisions cost or earn credits.
+        await options.trade?.overview(playerId);
         await travel.decide(playerId, input.eventId, input.choice);
         send(context.response, 200, await travel.overview(playerId));
       },
@@ -1343,6 +1348,94 @@ export function registerAccountRoutes(
         );
         await mining.stop(playerId, input.shipId);
         await sendOverview(context.response, 200, playerId);
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.naming) {
+    const naming = options.naming;
+    const systemOf = (value: Record<string, unknown>) => ({
+      systemId: stringField(value.systemId, "systemId", 64),
+    });
+    router.add(
+      "GET",
+      "/api/world/names",
+      async ({ response, principal }) => {
+        reply(response, "/api/world/names", await naming.pending(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/world/names",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { systemId, name } = await readBody(
+          context,
+          objectSchema((value) => ({
+            ...systemOf(value),
+            name: stringField(value.name, "name", 40),
+          })),
+        );
+        await naming.choose(playerId, systemId, name);
+        reply(context.response, "/api/world/names", await naming.pending(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/world/names/suggestions",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { systemId } = await readBody(context, objectSchema(systemOf));
+        await naming.suggest(playerId, systemId);
+        reply(context.response, "/api/world/names", await naming.pending(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.bookmarks) {
+    const bookmarks = options.bookmarks;
+    router.add(
+      "GET",
+      "/api/world/bookmarks",
+      async ({ response, principal }) => {
+        reply(response, "/api/world/bookmarks", await bookmarks.list(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/world/bookmarks",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            sector: sectorField((key) => value[key]),
+            systemId: stringField(value.systemId, "systemId", 64),
+            note: typeof value.note === "string" ? value.note : "",
+            shared: value.shared === true,
+          })),
+        );
+        await bookmarks.save(playerId, input.sector, input.systemId, input);
+        reply(context.response, "/api/world/bookmarks", await bookmarks.list(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/world/bookmarks/remove",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { systemId } = await readBody(
+          context,
+          objectSchema((value) => ({ systemId: stringField(value.systemId, "systemId", 64) })),
+        );
+        await bookmarks.remove(playerId, systemId);
+        reply(context.response, "/api/world/bookmarks", await bookmarks.list(playerId));
       },
       [authenticated],
     );
@@ -2620,6 +2713,14 @@ export function registerAccountRoutes(
         );
         await exploration.exploreZone(playerId, sector, systemId, zoneId, shipId);
         send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/exploration/hints",
+      async ({ response, principal }) => {
+        reply(response, "/api/exploration/hints", await exploration.hints(principal!.subject));
       },
       [authenticated],
     );

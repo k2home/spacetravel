@@ -77,6 +77,16 @@ export function CodexFigures({ topic, data }: { topic: GuideTopicId; data: Codex
       [t("Daten eines Tiefenscans"), credits(exploration.deepScanCredits)],
       [t("Daten unbewohnter Systeme"), `× ${number(exploration.uninhabitedFactor)}`],
       [t("Prämie für die Erstentdeckung"), credits(exploration.firstDiscovery)],
+      [t("Pulsar: Wert der Daten"), `× ${number(exploration.traits.pulsar)}`],
+      [t("Riesenstern: Gasabbau"), `× ${number(exploration.traits.giant)}`],
+      [t("Dunkelwolke: Angriffe durch Piraten"), `× ${number(exploration.traits["dark-cloud"])}`],
+      [t("Ringplanet: Größe der Vorkommen"), `× ${number(exploration.traits.ringed)}`],
+      [t("Vulkanwelt: Erzabbau"), `× ${number(exploration.traits.volcanic)}`],
+      [
+        t("Kristallwelt: Größe der Kristallvorkommen"),
+        `× ${number(exploration.traits.crystalline)}`,
+      ],
+      [t("Lebenswelt: Artefakte an Landestellen"), `× ${number(exploration.traits.living)}`],
     ]);
   }
   if (topic === "resources") {

@@ -4,7 +4,9 @@ import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
 import { LandingPanel } from "./LandingPanel.js";
-import { bodyType, orbitName } from "./places.js";
+import { bodyType } from "./places.js";
+import { bodyName } from "../../shared/bodyNames.js";
+import { useTraitWords, type PlanetTrait } from "./traitWords.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 type SurfaceTerrain =
@@ -24,6 +26,8 @@ const terrainLabels: Record<SurfaceTerrain, string> = {
 
 type PlanetSurfaceData = {
   planetId: string;
+  systemName: string;
+  trait: PlanetTrait | null;
   planetType: string;
   orbitalIndex: number;
   moonIndex: number | null;
@@ -56,6 +60,8 @@ export function PlanetSurfacePage() {
     reload,
   } = useApiResource<{ surface: PlanetSurfaceData }>(requestPath);
   const surface = data?.surface ?? null;
+  const traitWords = useTraitWords();
+  const trait = surface?.trait ? traitWords(surface.trait) : null;
   const error = resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
   useEffect(() => {
     setSelectedZoneId(
@@ -88,11 +94,16 @@ export function PlanetSurfacePage() {
         <>
           <header className="surface-heading">
             <div>
-              <h1>{orbitName(t, surface)}</h1>
+              <h1>{bodyName(surface.systemName, surface)}</h1>
               <p>
                 {bodyType(t, surface.planetType, surface.moonIndex)} · {surface.width} ×{" "}
                 {surface.height} {t("Geländefelder")}
               </p>
+              {trait ? (
+                <p>
+                  <strong>{trait.title}.</strong> {trait.effect}
+                </p>
+              ) : null}
             </div>
             <Link className="text-link" to={`/system?x=${x}&y=${y}&z=${z}&systemId=${systemId}`}>
               {t("Zur Systemansicht")}

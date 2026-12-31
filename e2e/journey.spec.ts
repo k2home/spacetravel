@@ -195,6 +195,42 @@ test("a player travels and keeps the flight after a reload", async () => {
   expect(trips!.running).toBe(1);
 });
 
+test("a player decides on the way, names a system and remembers it", async () => {
+  // The ship is still on its way, so a story can happen right now.
+  await sql`INSERT INTO trip_events (id, trip_id, kind, status, happens_at)
+    SELECT gen_random_uuid(), id, 'distress', 'planned', now() FROM ship_trips
+    WHERE status = 'running'`;
+  await visit(player, "/galaxy");
+  await player.reload();
+  await expect(player.getByText("Notruf eines Frachters", { exact: false }).first()).toBeVisible();
+  await player.getByRole("button", { name: "Der Patrouille melden" }).click();
+  await expect(player.getByText("Die Patrouille dankt für die Meldung.")).toBeVisible();
+
+  const { sector } = (await (
+    await player.request.get("/api/world/sectors/preview?x=1&y=0&z=0")
+  ).json()) as { sector: { systems: Array<{ id: string; name: string; inhabited: boolean }> } };
+  const wild = sector.systems.find((system) => !system.inhabited) ?? sector.systems[0]!;
+  const address = "/system?x=1&y=0&z=0&systemId=" + wild.id;
+  await sql`INSERT INTO system_names (system_id, location, founder_id, founded_at)
+    SELECT ${wild.id}, jsonb_build_object('systemId', ${wild.id}::text, 'name', ${wild.name}::text,
+      'sector', '{"x":1,"y":0,"z":0}'::jsonb), id::text, now()
+    FROM accounts WHERE email = 'player@example.invalid'`;
+  await visit(player, address);
+  await player.getByRole("button", { name: "System merken" }).click();
+  await player.getByLabel("Notiz").fill("Hier gibt es " + attack);
+  await player.getByRole("button", { name: "Speichern" }).click();
+  await expect(player.getByText("Auf deiner Merkliste")).toBeVisible();
+  let name = wild.name;
+  if (!wild.inhabited) {
+    const choice = player.locator(".name-choices .primary-button").first();
+    name = (await choice.textContent())!;
+    await choice.click();
+    await expect(player.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+  await visit(player, "/logbook");
+  await expect(player.locator(".bookmark-list").getByRole("link", { name })).toBeVisible();
+});
+
 test("messages arrive at once and stay text", async () => {
   await visit(admin, "/social");
   await visit(player, "/social");

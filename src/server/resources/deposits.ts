@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { GeneratedSector, StarSystem } from "../world/generator.js";
 import { bodiesOf } from "../world/moons.js";
+import { planetTrait, starTrait, traitConfig } from "../world/traits.js";
 
 type Region = GeneratedSector["galacticRegion"];
 type PlanetType = StarSystem["planets"][number]["type"];
@@ -100,25 +101,35 @@ export interface Deposit {
   readonly orbitalIndex: number;
   readonly moonIndex: number | null;
   readonly resource: MineableResource;
+  /** Special stars and planets make mining faster. */
+  readonly unitsPerHour: number;
   readonly capacity: number;
   readonly regenerationPerHour: number;
 }
 
 /** Deposits follow from stable planet identities; only their depletion is stored. */
-export function systemDeposits(system: Pick<StarSystem, "planets">, region: Region): Deposit[] {
-  return bodiesOf(system).flatMap((planet) =>
-    mineableResources.flatMap((resource) => {
+export function systemDeposits(
+  system: Pick<StarSystem, "id" | "star" | "planets">,
+  region: Region,
+): Deposit[] {
+  const star = starTrait(system);
+  return bodiesOf(system).flatMap((planet) => {
+    const trait = planetTrait(planet);
+    return mineableResources.flatMap((resource) => {
       if (!resource.bodyTypes.includes(planet.type)) return [];
       const digest = createHash("sha256")
         .update(`spacetravel/deposit/v${DEPOSIT_VERSION}/${planet.id}/${resource.id}`)
         .digest("hex");
       const fraction = (start: number) =>
         Number.parseInt(digest.slice(start, start + 8), 16) / 0x100000000;
-      if (fraction(0) >= resource.frequency[region]) return [];
+      const crystals = trait === "crystalline" && resource.id === "crystal";
+      if (!crystals && fraction(0) >= resource.frequency[region]) return [];
       const capacity = Math.round(
         resource.averageCapacity *
           (0.5 + fraction(8)) *
-          (planet.moonIndex === null ? 1 : miningConfig.moonCapacity),
+          (planet.moonIndex === null ? 1 : miningConfig.moonCapacity) *
+          (trait === "ringed" ? traitConfig.ringed.capacityFactor : 1) *
+          (crystals ? traitConfig.crystalline.capacityFactor : 1),
       );
       return [
         {
@@ -127,12 +138,20 @@ export function systemDeposits(system: Pick<StarSystem, "planets">, region: Regi
           orbitalIndex: planet.orbitalIndex,
           moonIndex: planet.moonIndex,
           resource,
+          unitsPerHour:
+            resource.unitsPerHour *
+            (star === "giant" && resource.moduleId === "gas-collector"
+              ? traitConfig.giant.gasFactor
+              : 1) *
+            (trait === "volcanic" && resource.itemId.endsWith("-ore")
+              ? traitConfig.volcanic.oreFactor
+              : 1),
           capacity,
           regenerationPerHour: capacity / miningConfig.regenerationHours,
         },
       ];
-    }),
-  );
+    });
+  });
 }
 
 /** Units available after regeneration since the last recorded change. */

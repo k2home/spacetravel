@@ -29,7 +29,9 @@ import type { MarketService } from "../market/service.js";
 import { RegionService } from "../economy/regions.js";
 import { DirectTradeService } from "../market/direct.js";
 import { StationStorageService } from "../market/stores.js";
-import { TradeService } from "../market/trade.js";
+import { tradeConfig, TradeService } from "../market/trade.js";
+import { BookmarkService } from "../world/bookmarks.js";
+import { NamingService } from "../world/naming.js";
 import { GuideService } from "../guide/service.js";
 import { ResearchService } from "../research/service.js";
 import { CraftingService } from "../crafting/service.js";
@@ -114,6 +116,17 @@ export function createAccountModule(
         galaxy.rootSeed,
       );
       context.provide("market.trade", trade);
+      events.pay = async (tx, playerId, credits, key) => {
+        // Ships on a route of a crew have no wallet.
+        const [player] = await tx`SELECT 1 FROM accounts WHERE id = ${playerId}::uuid`;
+        if (!player) return false;
+        const amount = String(
+          Math.round(Math.abs(credits) * 10 ** tradeConfig.currency.fractionDigits),
+        );
+        if (credits > 0) await trade.payReward(tx, playerId, amount, key);
+        else await trade.charge(tx, playerId, amount, key);
+        return true;
+      };
       const directTrades = new DirectTradeService(
         sql,
         travel,
@@ -222,6 +235,10 @@ export function createAccountModule(
         factions,
       );
       context.provide("bases.service", bases);
+      const naming = new NamingService(sql, galaxy, undefined, random);
+      bases.founded = (tx, playerId, location) => naming.founded(tx, playerId, location);
+      context.provide("world.naming", naming);
+      const bookmarks = new BookmarkService(sql, galaxy);
       const raids = new RaidService(sql, galaxy, inventory, crews, undefined, random);
       context.provide("bases.raids", raids);
       const social = new SocialService(sql, audit);
@@ -315,6 +332,8 @@ export function createAccountModule(
         crafting,
         research,
         guide,
+        naming,
+        bookmarks,
         missions,
         factions,
         incidents,

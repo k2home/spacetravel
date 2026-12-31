@@ -3,9 +3,11 @@ import type { IncidentKind } from "../factions/politics.js";
 import type { MiningFinishReason } from "../resources/mining.js";
 import type { PersonalTechnologyId } from "../research/network.js";
 import type { Sql, TransactionSql } from "postgres";
+import { systemName } from "./names.js";
 import { AppError } from "../errors.js";
 import { bodiesOf, surfaceOf } from "./moons.js";
 import type { PlanetSurface } from "./surface.js";
+import { planetTrait, type PlanetTrait } from "./traits.js";
 import {
   CURRENT_GENERATOR_VERSION,
   generateSector,
@@ -209,13 +211,40 @@ const visibleEvents = (accountParameter: string) =>
   accountParameter +
   "))";
 
+/** Sectors never change, only the names of systems do. */
+const sectorCacheSize = 128;
+
 export class GalaxyWorldService {
   constructor(
     private readonly sql: Sql,
     readonly rootSeed: string,
   ) {}
+  /** Names that players gave to systems, by system. The naming service keeps them up to date. */
+  private readonly given = new Map<string, string>();
+  private readonly sectors = new Map<string, GeneratedSector>();
+
+  giveNames(names: Iterable<readonly [systemId: string, name: string]>): void {
+    for (const [systemId, name] of names) this.given.set(systemId, name);
+    this.sectors.clear();
+  }
+
   previewSector(c: SectorCoordinates, version = CURRENT_GENERATOR_VERSION): GeneratedSector {
-    return generateSector(this.rootSeed, c, version);
+    const key = [version, c.x, c.y, c.z].join("/");
+    const known = this.sectors.get(key);
+    if (known) return known;
+    const generated = generateSector(this.rootSeed, c, version);
+    const sector = {
+      ...generated,
+      systems: generated.systems.map((system, index) => ({
+        ...system,
+        name: this.given.get(system.id) ?? systemName(c, index, system.npcPresence),
+      })),
+    };
+    if (this.sectors.size >= sectorCacheSize) {
+      this.sectors.delete(this.sectors.keys().next().value!);
+    }
+    this.sectors.set(key, sector);
+    return sector;
   }
   getSystem(c: SectorCoordinates, systemId: string): GeneratedSector["systems"][number] {
     if (!/^sys_[a-f0-9]{32}$/.test(systemId)) {
@@ -230,12 +259,23 @@ export class GalaxyWorldService {
     coordinates: SectorCoordinates,
     systemId: string,
     planetId: string,
-  ): PlanetSurface & { readonly orbitalIndex: number; readonly moonIndex: number | null } {
+  ): PlanetSurface & {
+    readonly systemName: string;
+    readonly orbitalIndex: number;
+    readonly moonIndex: number | null;
+    readonly trait: PlanetTrait | null;
+  } {
     const system = this.getSystem(coordinates, systemId);
     const planet = bodiesOf(system).find((entry) => entry.id === planetId);
     if (!planet) throw new AppError("Planet not found in system", 404, "NOT_FOUND");
     const { orbitalIndex, moonIndex } = planet;
-    return { ...surfaceOf(planet), orbitalIndex, moonIndex };
+    return {
+      ...surfaceOf(planet),
+      systemName: system.name,
+      orbitalIndex,
+      moonIndex,
+      trait: planetTrait(planet),
+    };
   }
 
   async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {

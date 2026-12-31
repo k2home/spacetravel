@@ -25,6 +25,9 @@ import { stationStorageConfig } from "../market/stores.js";
 import { tradeConfig } from "../market/trade.js";
 import { missionConfig } from "../missions/offers.js";
 import { tripEventConfig } from "../navigation/events.js";
+import { storyConfig, type Story } from "../navigation/stories.js";
+import { bookmarkConfig } from "../world/bookmarks.js";
+import { traitConfig } from "../world/traits.js";
 import { plannerConfig } from "../navigation/planner.js";
 import { travelConfig } from "../navigation/space.js";
 import { personalTechnologies, researchConfig } from "../research/network.js";
@@ -270,6 +273,11 @@ export const categories: readonly Category[] = [
           ["weights/*/cargo", ["Gewicht: treibende Fracht", "Weight: drifting cargo"], "count"],
           ["weights/*/hazard", ["Gewicht: Trümmerfeld", "Weight: debris field"], "count"],
           ["weights/*/discovery", ["Gewicht: Entdeckung", "Weight: discovery"], "count"],
+          [
+            "weights/*/story",
+            ["Gewicht: Begegnung mit Entscheidung", "Weight: encounter with a decision"],
+            "count",
+          ],
           ["traderFuel", ["Treibstoff vom Händler", "Fuel from a trader"], "count"],
           ["patrolRepair", ["Reparatur durch Patrouille", "Repair by a patrol"], "count"],
           [
@@ -312,6 +320,37 @@ export const categories: readonly Category[] = [
             "count",
             { max: 500 },
           ],
+        ],
+      },
+      {
+        id: "stories",
+        things: true,
+        title: ["Begegnungen mit Entscheidung", "Encounters with a decision"],
+        source: storyConfig,
+        fields: [
+          ["*/*/cost/fuel", ["Kosten in Treibstoff", "Costs in fuel"], "count"],
+          ["*/*/cost/credits", ["Kosten", "Costs"], "credits"],
+          ["*/*/results/*/weight", ["Gewicht des Ergebnisses", "Weight of the result"], "count"],
+          [
+            "*/*/results/*/hull",
+            ["Hülle je Schiff (minus: Schaden)", "Hull per ship (minus: damage)"],
+            "count",
+            { min: -100, max: 100 },
+          ],
+          [
+            "*/*/results/*/fuel",
+            ["Treibstoff (minus: Verlust)", "Fuel (minus: loss)"],
+            "count",
+            { min: -100, max: 100 },
+          ],
+          ["*/*/results/*/credits", ["Einnahmen", "Income"], "credits"],
+          [
+            "*/*/results/*/durationFactor",
+            ["Dauer der restlichen Strecke", "Duration of the rest of the way"],
+            "factor",
+            { min: 0.1, max: 10 },
+          ],
+          ["*/*/results/*/items/*/*", ["Fundmenge", "Amount found"], "count", { max: 1_000 }],
         ],
       },
     ],
@@ -832,6 +871,58 @@ export const categories: readonly Category[] = [
     ],
     groups: [
       {
+        id: "traits",
+        title: ["Besondere Sterne und Planeten", "Special stars and planets"],
+        source: traitConfig,
+        fields: [
+          [
+            "pulsar/surveyFactor",
+            ["Pulsar: Wert der Daten", "Pulsar: value of the data"],
+            "factor",
+          ],
+          ["giant/gasFactor", ["Sternenwind: Gasabbau", "Stellar wind: gas mining"], "factor"],
+          ["darkCloud/share", ["Dunkelwolke: Häufigkeit", "Dark cloud: frequency"], "percent"],
+          [
+            "darkCloud/attackFactor",
+            ["Dunkelwolke: Angriffe durch Piraten", "Dark cloud: attacks by pirates"],
+            "factor",
+          ],
+          ["ringed/share/*", ["Ringplanet: Häufigkeit", "Ringed planet: frequency"], "percent"],
+          [
+            "ringed/capacityFactor",
+            ["Ringplanet: Größe der Vorkommen", "Ringed planet: size of the deposits"],
+            "factor",
+          ],
+          ["volcanic/share", ["Vulkanwelt: Häufigkeit", "Volcanic world: frequency"], "percent"],
+          ["volcanic/oreFactor", ["Vulkanwelt: Erzabbau", "Volcanic world: ore mining"], "factor"],
+          [
+            "crystalline/share",
+            ["Kristallwelt: Häufigkeit", "Crystal world: frequency"],
+            "percent",
+          ],
+          [
+            "crystalline/capacityFactor",
+            ["Kristallwelt: Größe der Vorkommen", "Crystal world: size of the deposits"],
+            "factor",
+          ],
+          ["living/share", ["Lebenswelt: Häufigkeit", "Living world: frequency"], "percent"],
+          [
+            "living/artifactFactor",
+            ["Lebenswelt: Artefakte an Landezonen", "Living world: artifacts at landing zones"],
+            "factor",
+          ],
+        ],
+      },
+      {
+        id: "bookmarks",
+        title: ["Merkliste", "List of systems"],
+        source: bookmarkConfig,
+        fields: [
+          ["maxPerPlayer", ["Einträge je Spieler", "Entries per player"], "count", { max: 5_000 }],
+          ["maxNoteLength", ["Zeichen je Notiz", "Characters per note"], "count", { max: 500 }],
+        ],
+      },
+      {
         id: "exploration",
         title: ["Erkundung", "Exploration"],
         source: explorationConfig,
@@ -860,6 +951,7 @@ export const categories: readonly Category[] = [
             "count",
             { max: 1_000 },
           ],
+          ["hints/count", ["Hinweise je Station", "Hints per station"], "count", { max: 20 }],
           ["artifactChance", ["Artefakt in einer Anomalie", "Artifact in an anomaly"], "percent"],
           [
             "zoneArtifactChance",
@@ -2462,7 +2554,20 @@ function sweeps(entries: ReadonlyArray<readonly [string, Words]>): Field[] {
 }
 
 /** The first number of each pair must not exceed the second one. */
+const storyFinds = Object.entries(storyConfig as Readonly<Record<string, Story>>).flatMap(
+  ([kind, story]) =>
+    Object.entries(story).flatMap(([choice, { results }]) =>
+      Object.entries(results).flatMap(([result, { items = {} }]) =>
+        Object.keys(items).map((itemId) => {
+          const path = `stories/${kind}/${choice}/results/${result}/items/${itemId}`;
+          return [path + "/min", path + "/max"] as const;
+        }),
+      ),
+    ),
+);
+
 export const ascending: ReadonlyArray<readonly [lower: string, higher: string]> = [
+  ...storyFinds,
   ["travel/speedFactors/1", "travel/speedFactors/2"],
   ["events/from", "events/to"],
   ["events/cargo/min", "events/cargo/max"],

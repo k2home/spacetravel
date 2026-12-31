@@ -38,6 +38,8 @@ export const guideTopics: GuideTopic[] = [
       "Die Vorschau nennt vorher Dauer, Treibstoff, Betriebskosten und das Risiko eines Angriffs.",
       "In bewohnten Systemen tankst du günstig auf. Strandest du ohne Treibstoff, hilft ein Notruf gegen Gebühr.",
       "Scanne Systeme vor Ort und verkaufe die Daten im Logbuch. Ein Tiefenscanner findet zusätzlich Anomalien und Rohstoffvorkommen.",
+      "Unterwegs triffst du auf Begegnungen mit Entscheidungen. Manche haben auf einer späteren Reise ein Nachspiel.",
+      "Unbewohnte Systeme tragen nur ein Kürzel. Wer dort die erste Basis oder Station baut, gibt dem System seinen Namen.",
     ],
     route: "/galaxy",
   },

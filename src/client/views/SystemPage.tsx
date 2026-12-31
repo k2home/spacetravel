@@ -9,6 +9,11 @@ import { NearbyShips, NpcShips, type Nearby } from "./NearbyShips.js";
 import type { PlaceKind } from "./MapSymbols.js";
 import { DiscoveryNote, useDiscovery } from "./DiscoveryNote.js";
 import { bodyType, orbitName, type MoonView } from "./places.js";
+import { bodyName } from "../../shared/bodyNames.js";
+import { BookmarkEditor } from "./Bookmarks.js";
+import { NamingPanel } from "./NamingPanel.js";
+import { StationHints } from "./StationHints.js";
+import { useTraitWords, type PlanetTrait, type StarTrait } from "./traitWords.js";
 import { ExplorationPanel } from "./ExplorationPanel.js";
 
 type SystemDetails = {
@@ -18,12 +23,15 @@ type SystemDetails = {
   localY: number;
   localZ: number;
   star: { type: "red-dwarf" | "yellow" | "blue" | "giant" | "neutron"; luminosity: number };
+  /** Special star, see `traits.ts`. */
+  trait: StarTrait | null;
   charted: boolean;
   inhabited: boolean;
   planets: Array<{
     id: string;
     type: "rocky" | "gas-giant" | "ice" | "ocean";
     orbitalIndex: number;
+    trait: PlanetTrait | null;
     moons: MoonView[];
   }>;
   locations: Array<{ id: string; type: Exclude<PlaceKind, "station"> }>;
@@ -55,8 +63,14 @@ export function SystemPage() {
   const nearby = useApiResource<Nearby>(account ? "/api/navigation/nearby" : null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const bodies = (system?.planets ?? []).flatMap((entry) => [
-    { id: entry.id, type: entry.type, orbitalIndex: entry.orbitalIndex, moonIndex: null },
-    ...entry.moons.map((moon) => ({ ...moon, orbitalIndex: entry.orbitalIndex })),
+    {
+      id: entry.id,
+      type: entry.type,
+      orbitalIndex: entry.orbitalIndex,
+      moonIndex: null,
+      trait: entry.trait,
+    },
+    ...entry.moons.map((moon) => ({ ...moon, orbitalIndex: entry.orbitalIndex, trait: null })),
   ]);
   const body = bodies.find((entry) => entry.id === selectedId);
   const travelLink = (id: string) => (
@@ -69,6 +83,7 @@ export function SystemPage() {
   );
   const place = system?.locations.find((entry) => entry.id === selectedId);
   const [tab, setTab] = useState<SystemTab>("overview");
+  const traitWords = useTraitWords();
 
   return (
     <section className="system-page">
@@ -123,6 +138,8 @@ export function SystemPage() {
               {t("Markt ansehen")}
             </Link>
           </header>
+          <NamingPanel systemId={system.id} onNamed={reload} />
+          {account ? <BookmarkEditor sector={{ x, y, z }} systemId={system.id} /> : null}
           <ExplorationPanel
             key={system.id}
             sector={{ x, y, z }}
@@ -131,6 +148,7 @@ export function SystemPage() {
               await Promise.all([reload(), discovery.reload()]);
             }}
           />
+          <StationHints systemId={system.id} />
           <nav className="system-tabs" aria-label={t("Systembereiche")}>
             <button
               type="button"
@@ -194,8 +212,9 @@ export function SystemPage() {
                   {body ? (
                     <>
                       <strong>
-                        {bodyType(t, body.type, body.moonIndex)}, {orbitName(t, body)}
+                        {bodyName(system.name, body)}, {bodyType(t, body.type, body.moonIndex)}
                       </strong>
+                      {body.trait ? <span>{traitWords(body.trait).title}</span> : null}
                       <Link
                         className="text-link"
                         to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${body.id}`}
@@ -240,6 +259,12 @@ export function SystemPage() {
                 <article className="system-info-card">
                   <div className="eyebrow">{t("ZENTRALSTERN")}</div>
                   <h2>{t(system.star.type)}</h2>
+                  {system.trait ? (
+                    <p>
+                      <strong>{traitWords(system.trait).title}.</strong>{" "}
+                      {traitWords(system.trait).effect}
+                    </p>
+                  ) : null}
                   <p>
                     {t("Leuchtkraft ")}
                     {system.star.luminosity.toFixed(2)}
@@ -270,8 +295,16 @@ export function SystemPage() {
               ) : (
                 bodies.map((planet) => (
                   <article className="system-info-card" key={planet.id}>
-                    <h2>{bodyType(t, planet.type, planet.moonIndex)}</h2>
-                    <p>{orbitName(t, planet)}</p>
+                    <h2>{bodyName(system.name, planet)}</h2>
+                    <p>
+                      {bodyType(t, planet.type, planet.moonIndex)}, {orbitName(t, planet)}
+                    </p>
+                    {planet.trait ? (
+                      <p>
+                        <strong>{traitWords(planet.trait).title}.</strong>{" "}
+                        {traitWords(planet.trait).effect}
+                      </p>
+                    ) : null}
                     <Link
                       className="text-link"
                       to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}
@@ -291,7 +324,6 @@ export function SystemPage() {
                 system.locations.map((location) => (
                   <article className="system-info-card" key={location.id}>
                     <h2>{t(location.type)}</h2>
-                    <small>{location.id}</small>
                     {travelLink(location.id)}
                   </article>
                 ))

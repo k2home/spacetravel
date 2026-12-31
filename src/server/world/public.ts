@@ -1,5 +1,6 @@
 import type { GeneratedSector, StarSystem } from "./generator.js";
 import { moonsOf } from "./moons.js";
+import { planetTrait, starTrait } from "./traits.js";
 
 /** Rough data only for systems that nobody has discovered yet. */
 export function publicSystem(system: StarSystem, charted: boolean) {
@@ -10,6 +11,7 @@ export function publicSystem(system: StarSystem, charted: boolean) {
     localY: system.localY,
     localZ: system.localZ,
     star: system.star,
+    trait: starTrait(system),
     charted,
     inhabited: system.npcPresence,
     planets: charted
@@ -17,6 +19,7 @@ export function publicSystem(system: StarSystem, charted: boolean) {
           id: planet.id,
           type: planet.type,
           orbitalIndex: planet.orbitalIndex,
+          trait: planetTrait(planet),
           moons: moonsOf(planet).map(({ id, type, moonIndex }) => ({ id, type, moonIndex })),
         }))
       : [],

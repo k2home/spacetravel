@@ -1,8 +1,66 @@
+import { stories } from "../../shared/stories.js";
+
 /** German and English words, in this order. */
 export type Words = readonly [german: string, english: string];
 
+/** Events on the way and the choices in them, named as players see them. */
+const storyTerms = Object.fromEntries(
+  Object.entries(stories).flatMap(([kind, story]) => [
+    ...Object.entries(story.choices),
+    [kind, story.title] as const,
+  ]),
+);
+
 /** Names of the parts of a setting's key, wherever they occur. */
 export const terms: Readonly<Record<string, Words>> = {
+  ...storyTerms,
+  // Results of the events on the way
+  alarm: ["Alarm", "Alarm"],
+  beautiful: ["nur schön", "simply beautiful"],
+  burned: ["Schaden", "Damage"],
+  cache: ["Versteck", "Cache"],
+  captured: ["gekapert", "Captured"],
+  clear: ["geschafft", "Made it"],
+  collapse: ["Einsturz", "Collapse"],
+  crystals: ["Kristalle", "Crystals"],
+  data: ["Messdaten", "Measurements"],
+  diary: ["Tagebuch", "Diary"],
+  drained: ["Energie verloren", "Energy lost"],
+  dry: ["leere Tanks", "Empty tanks"],
+  empty: ["leer", "Empty"],
+  evaded: ["ausgewichen", "Evaded"],
+  explosion: ["Explosion", "Explosion"],
+  fast: ["schneller Ritt", "Fast ride"],
+  feast: ["Fest", "Feast"],
+  filmed: ["gefilmt", "Filmed"],
+  friends: ["neue Freunde", "New friends"],
+  gift: ["Belohnung", "Reward"],
+  guided: ["begleitet", "Escorted"],
+  hit: ["getroffen", "Hit"],
+  leftover: ["Rest im Tank", "Fuel left"],
+  lost: ["verloren", "Lost"],
+  lucky: ["Glück gehabt", "Lucky"],
+  nothing: ["nichts", "Nothing"],
+  parts: ["Ersatzteile", "Spare parts"],
+  relic: ["Artefakt", "Artifact"],
+  repaid: ["zurückgegeben", "Returned"],
+  repairs: ["Reparatur", "Repairs"],
+  reported: ["gemeldet", "Reported"],
+  reward: ["Belohnung", "Reward"],
+  safe: ["sicher", "Safe"],
+  saved: ["gerettet", "Saved"],
+  scrap: ["nur Schrott", "Only scrap"],
+  shaken: ["durchgeschüttelt", "Shaken"],
+  slept: ["verschlafen", "Slept"],
+  sold: ["verkauft", "Sold"],
+  story: ["gute Geschichte", "Good story"],
+  supplies: ["Material", "Material"],
+  thanked: ["Dank", "Thanks"],
+  trap: ["Falle", "Trap"],
+  waited: ["gewartet", "Waited"],
+  won: ["gewonnen", "Won"],
+  working: ["funktioniert", "Working"],
+  "consumable.probe": ["Erkundungssonde", "Probe"],
   // Danger
   secure: ["gesichert", "secured"],
   guarded: ["teilweise gesichert", "partly secured"],

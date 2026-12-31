@@ -14,7 +14,9 @@ import {
   type Cost,
   type OwnPlanet,
 } from "./basesModel.js";
-import { bodyType, orbitName } from "./places.js";
+import { bodyType } from "./places.js";
+import { bodyName } from "../../shared/bodyNames.js";
+import { NamingPanel } from "./NamingPanel.js";
 import { GoodsForm } from "./GoodsForm.js";
 import { formatMoney } from "./marketModel.js";
 import { formatDuration } from "./travelModel.js";
@@ -664,9 +666,7 @@ function PlanetCard({
   }).toString();
   return (
     <article className="market-station">
-      <h2>
-        {planet.systemName}, {orbitName(t, planet)}
-      </h2>
+      <h2>{bodyName(planet.systemName, planet)}</h2>
       <p>
         {planet.owner.type === "crew" ? (
           <>
@@ -784,7 +784,8 @@ function Nearby({ data, run }: { data: Bases; run: Run }) {
                     <li key={planet.planetId}>
                       <div>
                         <strong>
-                          {orbitName(t, planet)}: {bodyType(t, planet.type, planet.moonIndex)}
+                          {bodyName(system.systemName, planet)}:{" "}
+                          {bodyType(t, planet.type, planet.moonIndex)}
                         </strong>
                         <span>
                           {planet.sites} {planet.sites === 1 ? t("Bauplatz") : t("Bauplätze")} ·{" "}
@@ -910,6 +911,7 @@ export function BasesPage() {
         <h1>{t("Stationen und Basen")}</h1>
         <p>{t("Beanspruche Planeten, baue Basen und lass sie Rohstoffe fördern.")}</p>
       </header>
+      <NamingPanel key={data?.planets.length} onNamed={reload} />
       <p className="crew-feedback" role="status">
         {feedback}
       </p>

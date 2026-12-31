@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import postgres, { type Sql } from "postgres";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApplication } from "../src/server/app.js";
 import {
   attackChance,
@@ -18,6 +18,8 @@ import {
   TripEvents,
   type TripEventKind,
 } from "../src/server/navigation/events.js";
+import { pickStory, storyConfig, storyKinds, storyOf } from "../src/server/navigation/stories.js";
+import { stories } from "../src/shared/stories.js";
 import { distanceBetween, toLocation, TravelService } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import type { ManagedShip, PersonalShipService } from "../src/server/ships/service.js";
@@ -30,9 +32,33 @@ describe("travel event rules", () => {
     expect(eventChance(100_000, 10)).toBeLessThanOrEqual(1);
     const kinds = (danger: "secure" | "guarded" | "dangerous") =>
       new Set(Array.from({ length: 100 }, (_, index) => pickEvent(danger, index / 100)));
-    expect(kinds("secure")).toEqual(new Set(["trader", "patrol", "cargo"]));
-    expect(kinds("guarded")).toEqual(new Set(["trader", "patrol", "cargo", "hazard", "discovery"]));
-    expect(kinds("dangerous")).toEqual(new Set(["trader", "cargo", "hazard", "discovery"]));
+    expect(kinds("secure")).toEqual(new Set(["trader", "patrol", "cargo", "story"]));
+    expect(kinds("guarded")).toEqual(
+      new Set(["trader", "patrol", "cargo", "hazard", "discovery", "story"]),
+    );
+    expect(kinds("dangerous")).toEqual(
+      new Set(["trader", "cargo", "hazard", "discovery", "story"]),
+    );
+  });
+
+  it("has a free careful choice and words for every story", () => {
+    expect(storyKinds).toHaveLength(18);
+    for (const kind of storyKinds) {
+      const story = Object.entries(storyOf(kind));
+      const words = stories[kind];
+      const [, careful] = story.at(-1)!;
+      expect(careful.cost, kind).toBeUndefined();
+      expect(Object.values(careful.results).some(({ hull = 0 }) => hull < 0)).toBe(false);
+      expect(Object.keys(words.choices)).toEqual(story.map(([choice]) => choice));
+      const results = story.flatMap(([, choice]) => Object.keys(choice.results));
+      expect(new Set(Object.keys(words.results))).toEqual(new Set(results));
+    }
+    const picked = (danger: "secure" | "dangerous") =>
+      new Set(Array.from({ length: 200 }, (_, index) => pickStory(danger, index / 200)));
+    expect(picked("secure").has("drones")).toBe(false);
+    expect(picked("dangerous").has("drones")).toBe(true);
+    // Sequels only follow from an earlier decision.
+    expect(picked("dangerous").has("gratitude")).toBe(false);
   });
 
   it("lets strong fleets, patrols and drones change attacks", () => {
@@ -206,6 +232,73 @@ describe.skipIf(!databaseUrl)("events on the way", () => {
       { kind: "cargo", detail: { items: [{ itemName: "Metallplatte", quantity: 3 }] } },
     ]);
     expect(await hold(cargo.playerId)).toMatchObject([{ quantity: 3 }]);
+  });
+
+  it("tells stories with costs, rewards and a sequel on a later journey", async () => {
+    const { playerId, tripId } = await meet("refugees", {}, (id) =>
+      change(id, "{ships,0,fuel}", 80),
+    );
+    const before = (await views(playerId))[0]!;
+    const { decision } = before.trip!;
+    expect(decision!.choices).toEqual([
+      { id: "share", fuel: storyConfig.refugees.share.cost.fuel, credits: 0 },
+      { id: "guide", fuel: 0, credits: 0 },
+      { id: "decline", fuel: 0, credits: 0 },
+    ]);
+    await expect(travel.decide(playerId, decision!.id, "detour")).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+    });
+    await travel.decide(playerId, decision!.id, "share");
+    await travel.decide(playerId, decision!.id, "share");
+    expect((await ships.get(playerId)).fuel).toBeCloseTo(before.fuel - 4, 2);
+    expect(await sql`SELECT kind FROM trip_event_sequels WHERE player_id = ${playerId}`).toEqual([
+      { kind: "reunion" },
+    ]);
+    const { log } = await arrive(playerId);
+    expect(log[0]!.events).toMatchObject([
+      { kind: "refugees", detail: { choice: "share", result: "thanked", fuel: -4 } },
+    ]);
+
+    // The sequel takes the place of the next story by chance.
+    const events = (travel as unknown as { events: TripEvents }).events;
+    const [row] = await sql<Array<Parameters<TripEvents["plan"]>[1]>>`SELECT * FROM ship_trips
+      WHERE id = ${tripId}::uuid`;
+    const rolls = [0, 0.99, 0, 0, 0];
+    const chance = events as unknown as { random: () => number };
+    const usual = chance.random;
+    chance.random = () => rolls.shift()!;
+    const { ships: fleet } = await ships.overview(playerId);
+    await sql.begin((tx) => events.plan(tx, row!, fleet, "secure"));
+    chance.random = usual;
+    expect(
+      await sql`SELECT kind FROM trip_events WHERE trip_id = ${tripId}::uuid AND status = 'planned'`,
+    ).toEqual([{ kind: "reunion" }]);
+    expect(await sql`SELECT 1 FROM trip_event_sequels WHERE player_id = ${playerId}`).toEqual([]);
+  });
+
+  it("pays credits for a story once and shortens the journey", async () => {
+    const pay = vi.fn(async () => true);
+    const events = (travel as unknown as { events: TripEvents }).events;
+    events.pay = pay;
+    const { playerId, duration } = await meet("race", {}, (id) => change(id, "{ships,0,fuel}", 80));
+    const { decision, arrivesAt } = (await views(playerId))[0]!.trip!;
+    luck = 0;
+    await travel.decide(playerId, decision!.id, "accept");
+    luck = 0.999;
+    const { credits, durationFactor } = storyConfig.race.accept.results.won;
+    expect(pay.mock.calls).toEqual([
+      [expect.anything(), playerId, credits, `trip-event:${decision!.id}:reward`],
+    ]);
+    const { trip } = (await views(playerId))[0]!;
+    expect(trip!.events).toMatchObject([
+      { kind: "race", detail: { result: "won", credits, durationFactor } },
+    ]);
+    expect(Date.parse(trip!.arrivesAt)).toBeLessThan(Date.parse(arrivesAt));
+    expect(Date.parse(trip!.arrivesAt) - Date.parse(trip!.startedAt)).toBeCloseTo(
+      duration * durationFactor,
+      -2,
+    );
+    events.pay = null;
   });
 
   it("stops at a debris field and lets the player choose the way", async () => {

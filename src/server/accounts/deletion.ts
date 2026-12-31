@@ -176,6 +176,10 @@ export class AccountDeletionService {
     await tx`UPDATE system_surveys SET source_id = NULL WHERE source_id = ${id}`;
     await tx`DELETE FROM location_visits WHERE player_id = ${id}`;
     await tx`DELETE FROM system_surveys WHERE player_id = ${id}`;
+    // A given name stays. The right to choose one passes to the next founder.
+    await tx`DELETE FROM system_names WHERE founder_id = ${id} AND name IS NULL`;
+    await tx`UPDATE system_names SET founder_id = NULL WHERE founder_id = ${id}`;
+    await tx`DELETE FROM trip_event_sequels WHERE player_id = ${id}`;
     await tx`DELETE FROM player_reputations WHERE player_id = ${id}`;
     await tx`DELETE FROM incident_contributions WHERE player_id = ${id}`;
     await tx`DELETE FROM ship_positions WHERE ship_id = ANY(${shipIds}::text[])`;
