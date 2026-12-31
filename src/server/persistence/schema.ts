@@ -1261,6 +1261,51 @@ export const crewDeputies = pgTable("crew_deputies", {
   endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
+export const crewFleets = pgTable("crew_fleets", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  positionIds: uuid("position_ids").array().notNull(),
+});
+
+export const crewOperations = pgTable("crew_operations", {
+  id: uuid("id").primaryKey(),
+  crewId: uuid("crew_id")
+    .notNull()
+    .references(() => crews.id, { onDelete: "cascade" }),
+  fleetId: uuid("fleet_id").references(() => crewFleets.id, { onDelete: "set null" }),
+  fleetName: text("fleet_name").notNull(),
+  kind: text("kind").notNull(),
+  destination: jsonb("destination").$type<Record<string, unknown>>().notNull(),
+  danger: text("danger").notNull(),
+  status: text("status").notNull().default("planned"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }),
+  finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }),
+  distance: doublePrecision("distance"),
+  costMinorUnits: bigint("cost_minor_units", { mode: "bigint" }),
+  outcome: jsonb("outcome").$type<Record<string, unknown>>(),
+});
+
+export const crewOperationMembers = pgTable(
+  "crew_operation_members",
+  {
+    operationId: uuid("operation_id")
+      .notNull()
+      .references(() => crewOperations.id, { onDelete: "cascade" }),
+    crewId: uuid("crew_id")
+      .notNull()
+      .references(() => crews.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    attending: boolean("attending").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.operationId, table.playerId] })],
+);
+
 export const crewShips = pgTable("crew_ships", {
   shipId: text("ship_id").primaryKey(),
   crewId: uuid("crew_id")
@@ -1268,6 +1313,8 @@ export const crewShips = pgTable("crew_ships", {
     .references(() => crews.id, { onDelete: "restrict" }),
   pilotId: uuid("pilot_id"),
   autopilot: boolean("autopilot").notNull().default(false),
+  fleetId: uuid("fleet_id").references(() => crewFleets.id, { onDelete: "set null" }),
+  operationId: uuid("operation_id").references(() => crewOperations.id, { onDelete: "set null" }),
   state: jsonb("state").$type<Record<string, unknown>>(),
 });
 
@@ -1373,6 +1420,9 @@ export const schema = {
   crewVotes,
   crewDeputies,
   crewShips,
+  crewFleets,
+  crewOperations,
+  crewOperationMembers,
   shipCosts,
   lostShips,
   lostShipPayments,

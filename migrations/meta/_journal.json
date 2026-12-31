@@ -288,6 +288,13 @@
       "when": 1798560040000,
       "tag": "0040_crew_routes",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798560041000,
+      "tag": "0041_crew_operations",
+      "breakpoints": true
     }
   ]
 }

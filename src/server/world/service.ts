@@ -78,6 +78,9 @@ export interface PlanningNotificationView {
     | "crew.staff.resting"
     | "crew.finance"
     | "crew.route"
+    | "crew.operation.planned"
+    | "crew.operation.started"
+    | "crew.operation.finished"
     | "crew.expense";
   readonly crewName: string;
   readonly subject: string;
@@ -543,6 +546,9 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     row.event_type === "crew.staff.resting" ||
     row.event_type === "crew.finance" ||
     row.event_type === "crew.route" ||
+    row.event_type === "crew.operation.planned" ||
+    row.event_type === "crew.operation.started" ||
+    row.event_type === "crew.operation.finished" ||
     row.event_type === "crew.expense"
   ) {
     // Written by CrewPlanningService, notifyPilot and notifyCrew.

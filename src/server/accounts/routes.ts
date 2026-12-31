@@ -36,6 +36,7 @@ import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
 import type { CrewDevelopmentService } from "../crews/development.js";
 import type { CrewPlanningService } from "../crews/planning.js";
+import type { CrewOperationService } from "../crews/operations.js";
 import type { CrewRouteService } from "../crews/routes.js";
 import type { CrewShipService } from "../crews/ships.js";
 import type { LostShipService } from "../ships/losses.js";
@@ -194,6 +195,7 @@ export function registerAccountRoutes(
     planning?: CrewPlanningService;
     crewShips?: CrewShipService;
     crewRoutes?: CrewRouteService;
+    operations?: CrewOperationService;
     upkeep?: UpkeepService;
     supplies?: SupplyService;
     lostShips?: LostShipService;
@@ -1875,6 +1877,82 @@ export function registerAccountRoutes(
         send(context.response, 200, { ok: true });
       },
       [authenticated],
+    );
+  }
+  if (options.operations) {
+    const operations = options.operations;
+    router.add(
+      "GET",
+      "/api/crew/operations",
+      async ({ response, principal }) => {
+        send(response, 200, await operations.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const action = <T>(
+      name: string,
+      parse: (value: Record<string, unknown>) => T,
+      run: (playerId: string, input: T) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/crew/operations/" + name,
+        async (context) => {
+          await run(context.principal!.subject, await readBody(context, objectSchema(parse)));
+          send(context.response, 200, { ok: true });
+        },
+        [authenticated],
+      );
+    const byId = (value: Record<string, unknown>) => ({ id: uuidField(value.id, "id") });
+    const list = <T>(value: unknown, name: string, entry: (item: unknown) => T): T[] => {
+      if (!Array.isArray(value) || value.length > 50) {
+        throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
+      }
+      return value.map(entry);
+    };
+    const coordinate = (value: unknown) => {
+      if (!Number.isSafeInteger(value)) {
+        throw new AppError("Invalid coordinate", 400, "VALIDATION_FAILED");
+      }
+      return value as number;
+    };
+    action(
+      "fleet",
+      (value) => ({
+        ...byId(value),
+        name: stringField(value.name, "name", 40),
+        shipIds: list(value.shipIds, "shipIds", (item) => stringField(item, "shipId", 64)),
+        positionIds: list(value.positionIds, "positionIds", (item) =>
+          uuidField(item, "positionId"),
+        ),
+      }),
+      (playerId, input) => operations.saveFleet(playerId, input),
+    );
+    action("remove-fleet", byId, (playerId, input) => operations.removeFleet(playerId, input.id));
+    action(
+      "plan",
+      (value) => ({
+        ...byId(value),
+        fleetId: uuidField(value.fleetId, "fleetId"),
+        kind: stringField(value.kind, "kind", 16),
+        sector: { x: coordinate(value.x), y: coordinate(value.y), z: coordinate(value.z) },
+        systemId: stringField(value.systemId, "systemId", 64),
+      }),
+      (playerId, input) => operations.plan(playerId, input),
+    );
+    action(
+      "answer",
+      (value) => ({ ...byId(value), attending: value.attending === true }),
+      (playerId, input) => operations.answer(playerId, input.id, input.attending),
+    );
+    action("cancel", byId, (playerId, input) => operations.cancel(playerId, input.id));
+    action(
+      "start",
+      (value) => ({
+        ...byId(value),
+        maxCostMinorUnits: stringField(value.maxCostMinorUnits, "maxCostMinorUnits", 18),
+      }),
+      (playerId, input) => operations.start(playerId, input.id, input.maxCostMinorUnits),
     );
   }
   if (options.crewShips) {

@@ -33,6 +33,8 @@ export const crewRights = [
   "trade",
   "trade_offers",
   "trade_routes",
+  "fleets",
+  "operations",
   "calendar",
   "polls",
   "research",
@@ -799,7 +801,7 @@ export class CrewService {
     playerId: string | null,
     amountMinorUnits: string,
     key: string,
-    kind: "storage" | "base" | "ship" | "research" | "staff" | "project",
+    kind: "storage" | "base" | "ship" | "research" | "staff" | "project" | "operation",
   ): Promise<void> {
     const refund = amountMinorUnits.startsWith("-");
     const amount = amountMinorUnits.replace("-", "");

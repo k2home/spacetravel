@@ -19,6 +19,8 @@ export interface CrewShipRow {
   readonly state: ManagedShip | null;
   /** The ship works on a route, and the crew takes the place of the pilot. */
   readonly autopilot: boolean;
+  /** The ship is away with its fleet. */
+  readonly operation_id: string | null;
 }
 
 export async function lockPlayerShips(tx: TransactionSql, playerId: string) {

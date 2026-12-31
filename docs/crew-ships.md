@@ -45,6 +45,5 @@ Spielerzustand der steuernden Person. Ein Fremdschlüssel verhindert, dass jeman
 ## Noch nicht enthalten
 
 - Ausbau von Modulen aus Crew-Schiffen.
-- Gemeinsame Flotten und Einsätze der Crew.
 
-[Handelsrouten](crew-routes.md) laufen ohne steuerndes Mitglied. Betriebskosten, Verlust und gemeinsame Wiederherstellung beschreibt [Betrieb und Verlust von Schiffen](ship-care.md).
+[Flotten und Einsätze](crew-operations.md) nutzen freie Schiffe gemeinsam. [Handelsrouten](crew-routes.md) laufen ohne steuerndes Mitglied. Betriebskosten, Verlust und gemeinsame Wiederherstellung beschreibt [Betrieb und Verlust von Schiffen](ship-care.md).

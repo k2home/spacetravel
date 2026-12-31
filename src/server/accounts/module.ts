@@ -42,6 +42,7 @@ import { IncidentService } from "../factions/incidents.js";
 import { FactionService } from "../factions/service.js";
 import { MissionService } from "../missions/service.js";
 import { LostShipService } from "../ships/losses.js";
+import { CrewOperationService } from "../crews/operations.js";
 import { CrewRouteService } from "../crews/routes.js";
 import { OrderService } from "../ships/orders.js";
 import { ShipyardService } from "../ships/shipyard.js";
@@ -227,6 +228,16 @@ export function createAccountModule(
       context.provide("ships.orders", orders);
       const crewRoutes = new CrewRouteService(sql, crews, orders);
       context.provide("crews.routes", crewRoutes);
+      const operations = new CrewOperationService(
+        sql,
+        crews,
+        galaxy,
+        orders,
+        inventory,
+        undefined,
+        random,
+      );
+      context.provide("crews.operations", operations);
       const development = new CrewDevelopmentService(sql, crews, inventory, trade);
       context.provide("crews.development", development);
       const secureCookies = config.secureCookies ?? config.nodeEnv === "production";
@@ -283,6 +294,7 @@ export function createAccountModule(
         planning,
         crewShips,
         crewRoutes,
+        operations,
         upkeep,
         supplies,
         lostShips,

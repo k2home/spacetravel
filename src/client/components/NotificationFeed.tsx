@@ -55,6 +55,9 @@ type PlanningNotification = {
     | "crew.staff.resting"
     | "crew.finance"
     | "crew.route"
+    | "crew.operation.planned"
+    | "crew.operation.started"
+    | "crew.operation.finished"
     | "crew.expense";
   crewName: string;
   subject: string;
@@ -180,6 +183,9 @@ function NotificationText({ notification }: { notification: Notification }) {
       "crew.staff.resting": t("Crew-Personal ruht, weil Geld fehlt"),
       "crew.finance": t("Crew-Kasse reicht keinen Tag mehr"),
       "crew.expense": t("Hohe Ausgabe der Crew"),
+      "crew.operation.planned": t("Einsatz geplant, du kannst teilnehmen"),
+      "crew.operation.started": t("Einsatz mit deiner Beteiligung gestartet"),
+      "crew.operation.finished": t("Einsatz beendet, die Flotte ist zurück"),
       "crew.route": t("Route eines Crew-Schiffs beendet oder angehalten"),
     };
     return (
