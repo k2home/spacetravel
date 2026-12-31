@@ -485,6 +485,16 @@ export class AdminService {
     });
   }
 
+  /** Starts the next attempt of due work at once, also after the last automatic one. */
+  async retryWork(actorId: string, job: string, itemId: string, reason: string): Promise<void> {
+    await this.sql.begin(async (tx) => {
+      const [row] = await tx`UPDATE failed_work SET retry_at = now(), attempts = 1
+        WHERE job = ${job} AND item_id = ${itemId} RETURNING job`;
+      if (!row) throw new AppError("This work is no longer waiting", 404, "WORK_NOT_FOUND");
+      await this.record(tx, actorId, "work.retried", "work", `${job}:${itemId}`, { reason });
+    });
+  }
+
   async status() {
     const started = performance.now();
     const [counts] = await this.sql<
@@ -516,10 +526,30 @@ export class AdminService {
         (SELECT last_tick::text FROM politics_clock) AS politics_tick,
         (SELECT last_tick::text FROM economy_clock) AS economy_tick`;
     const databaseMs = Math.round(performance.now() - started);
+    const failedWork = await this.sql<
+      Array<{
+        job: string;
+        item_id: string;
+        attempts: number;
+        details: Record<string, unknown>;
+        first_failed_at: Date | string;
+        last_failed_at: Date | string;
+        retry_at: Date | string | null;
+      }>
+    >`SELECT * FROM failed_work ORDER BY retry_at NULLS FIRST, job, item_id LIMIT 100`;
     const hour = Math.floor(this.now().getTime() / 3_600_000);
     const behind = (tick: string | null) => (tick === null ? null : hour - Number(tick));
     return {
       ...this.monitor.snapshot(),
+      failedWork: failedWork.map((row) => ({
+        job: row.job,
+        itemId: row.item_id,
+        attempts: row.attempts,
+        details: row.details,
+        firstFailedAt: new Date(row.first_failed_at).toISOString(),
+        lastFailedAt: new Date(row.last_failed_at).toISOString(),
+        retryAt: row.retry_at === null ? null : new Date(row.retry_at).toISOString(),
+      })),
       liveConnections: this.connections(),
       databaseMs,
       databaseMegabytes: Math.round(Number(counts!.database_bytes) / 1_048_576),

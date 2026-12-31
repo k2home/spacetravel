@@ -17,6 +17,8 @@ export interface ServerConfig {
   updateAgentUrl?: string;
   updateAgentToken?: string;
   secureCookies?: boolean;
+  /** The only way to the server is a proxy that sets X-Forwarded-For itself. */
+  trustProxy?: boolean;
 }
 
 function positiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -34,6 +36,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     env.SECURE_COOKIES === undefined ? nodeEnv === "production" : env.SECURE_COOKIES === "true";
   if (env.SECURE_COOKIES !== undefined && !["true", "false"].includes(env.SECURE_COOKIES)) {
     throw new Error("SECURE_COOKIES must be true or false");
+  }
+  if (env.TRUST_PROXY && !["true", "false"].includes(env.TRUST_PROXY)) {
+    throw new Error("TRUST_PROXY must be true or false");
   }
   if (!["development", "test", "production"].includes(nodeEnv)) throw new Error("Invalid NODE_ENV");
 
@@ -118,6 +123,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     port,
     nodeEnv: nodeEnv as ServerConfig["nodeEnv"],
     secureCookies,
+    trustProxy: env.TRUST_PROXY === "true",
     shutdownTimeoutMs: positiveInteger(env.SHUTDOWN_TIMEOUT_MS, 10_000, "SHUTDOWN_TIMEOUT_MS"),
     jobConcurrency: positiveInteger(env.JOB_CONCURRENCY, 2, "JOB_CONCURRENCY"),
     ...(databaseUrl ? { databaseUrl } : {}),

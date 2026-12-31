@@ -10,6 +10,8 @@ export const retentionConfig = {
   otherNotificationDays: 90,
   /** Reports about players, counted from the decision. */
   closedReportDays: 365,
+  /** Due work that failed and was never repeated. */
+  failedWorkDays: 30,
 } as const;
 
 /** Chat messages and crew logs have their own periods and jobs. */
@@ -34,6 +36,8 @@ export class RetentionService {
     }
     await this.sql`DELETE FROM world_events WHERE aggregate_type = 'player'
       AND occurred_at <= ${this.past(otherNotificationDays)}`;
+    await this.sql`DELETE FROM failed_work
+      WHERE last_failed_at <= ${this.past(retentionConfig.failedWorkDays)}`;
     await this.sql`DELETE FROM abuse_reports
       WHERE handled_at <= ${this.past(retentionConfig.closedReportDays)}`;
   }

@@ -48,6 +48,7 @@ import {
   type SpaceKind,
   type SystemLocation,
 } from "./space.js";
+import { eachDue } from "../dueWork.js";
 
 export {
   distanceBetween,
@@ -1136,7 +1137,7 @@ export class TravelService {
         ${playerId === undefined ? this.sql`` : this.sql`AND trip.player_id = ${playerId}`}
       ORDER BY trip.player_id LIMIT 500`;
     let arrivals = 0;
-    for (const { player_id: id } of due) {
+    const advance = async (id: string) => {
       arrivals += await this.sql.begin(async (tx) => {
         // Another process that already works on this player handles everything that is due.
         const [player] = await tx`SELECT 1 FROM player_states WHERE player_id = ${id}
@@ -1150,7 +1151,14 @@ export class TravelService {
           count += arrived;
         }
       });
-    }
+    };
+    await eachDue(
+      this.sql,
+      playerId === undefined ? "journey" : null,
+      due,
+      (row) => row.player_id,
+      (row) => advance(row.player_id),
+    );
     return arrivals;
   }
 

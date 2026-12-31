@@ -31,6 +31,7 @@ import {
   type BaseSiteKind,
   type BuildCost,
 } from "./rules.js";
+import { eachDue } from "../dueWork.js";
 
 interface ClaimRow {
   planet_id: string;
@@ -782,7 +783,13 @@ export class BaseService {
     const claims = await this.sql<Array<{ planet_id: string }>>`SELECT planet_id
       FROM planet_claims claim WHERE status = 'reserved' AND completes_at <= ${now.toISOString()}
       ${mine} ORDER BY completes_at, planet_id`;
-    for (const { planet_id } of claims) await this.completeClaim(planet_id);
+    await eachDue(
+      this.sql,
+      playerId === undefined ? "planet-claim" : null,
+      claims,
+      (claim) => claim.planet_id,
+      (claim) => this.completeClaim(claim.planet_id),
+    );
     const bases = await this.sql<Array<{ id: string }>>`SELECT base.id FROM bases base
       JOIN planet_claims claim ON claim.planet_id = base.planet_id
       WHERE (EXISTS (SELECT 1 FROM base_modules module WHERE module.base_id = base.id
@@ -794,7 +801,13 @@ export class BaseService {
           AND EXISTS (SELECT 1 FROM base_modules module
             WHERE module.base_id = base.id AND module.kind = 'extractor')))
       ${mine} ORDER BY base.id`;
-    for (const { id } of bases) await this.settleBase(id);
+    await eachDue(
+      this.sql,
+      playerId === undefined ? "base" : null,
+      bases,
+      ({ id }) => id,
+      ({ id }) => this.settleBase(id),
+    );
   }
 
   private async completeClaim(planetId: string): Promise<void> {

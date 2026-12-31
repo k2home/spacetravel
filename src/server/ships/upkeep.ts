@@ -5,6 +5,7 @@ import { AppError } from "../errors.js";
 import type { TradeService } from "../market/trade.js";
 import { travelCost, upkeepConfig } from "./costs.js";
 import type { ManagedShip } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 interface EndedTrip {
   id: string;
@@ -53,7 +54,13 @@ export class UpkeepService {
         AND trip.finished_at <= ${this.now().toISOString()}
         ${playerId === undefined ? this.sql`` : this.sql`AND trip.player_id = ${playerId}`}
       ORDER BY trip.finished_at, trip.id LIMIT 500`;
-    for (const trip of ended) await this.bill(trip);
+    await eachDue(
+      this.sql,
+      playerId === undefined ? "ship-costs" : null,
+      ended,
+      (trip) => trip.id,
+      (trip) => this.bill(trip),
+    );
   }
 
   private async bill(trip: EndedTrip): Promise<void> {

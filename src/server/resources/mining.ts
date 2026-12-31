@@ -9,6 +9,7 @@ import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { mineableResources, regenerated, systemDeposits, type Deposit } from "./deposits.js";
+import { eachDue } from "../dueWork.js";
 
 export const miningSweepMs = 60_000;
 
@@ -217,7 +218,13 @@ export class MiningService {
       WHERE status = 'running'
         ${playerId === undefined ? this.sql`` : this.sql`AND player_id = ${playerId}`}
       ORDER BY settled_at, id`;
-    for (const { id } of rows) await this.settleOperation(id, false);
+    await eachDue(
+      this.sql,
+      playerId === undefined ? "mining" : null,
+      rows,
+      ({ id }) => id,
+      ({ id }) => this.settleOperation(id, false),
+    );
   }
 
   private async settleOperation(id: string, stop: boolean): Promise<void> {

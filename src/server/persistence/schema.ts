@@ -615,6 +615,20 @@ export const lostShips = pgTable("lost_ships", {
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
 });
 
+export const failedWork = pgTable(
+  "failed_work",
+  {
+    job: text("job").notNull(),
+    itemId: text("item_id").notNull(),
+    attempts: integer("attempts").notNull().default(1),
+    details: jsonb("details").notNull(),
+    firstFailedAt: timestamp("first_failed_at", { withTimezone: true }).notNull().defaultNow(),
+    lastFailedAt: timestamp("last_failed_at", { withTimezone: true }).notNull().defaultNow(),
+    retryAt: timestamp("retry_at", { withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.job, table.itemId] })],
+);
+
 export const shipConfigurations = pgTable(
   "ship_configurations",
   {
@@ -1516,6 +1530,7 @@ export const schema = {
   shipCosts,
   lostShips,
   shipConfigurations,
+  failedWork,
   lostCargo,
   lostShipPayments,
   shipOrders,

@@ -1,0 +1,9 @@
+[Unit]
+Description=SpaceTravel database backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=SPACETRAVEL_DIR=/opt/spacetravel
+ExecStart=/usr/bin/env bash /opt/spacetravel/scripts/backup.sh

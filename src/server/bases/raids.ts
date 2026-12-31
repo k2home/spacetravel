@@ -7,6 +7,7 @@ import { secureRandom, type SystemLocation } from "../navigation/travel.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { defenseConfig, defenseOf, raidStrength, withstands } from "./defense.js";
 import { notifyOwner } from "./notices.js";
+import { eachDue } from "../dueWork.js";
 
 interface RaidedBase {
   id: string;
@@ -38,12 +39,22 @@ export class RaidService {
     const now = this.now().toISOString();
     const raids = await this.sql<Array<{ id: string; base_id: string }>>`SELECT id, base_id
       FROM base_raids WHERE status = 'announced' AND strikes_at <= ${now} ORDER BY strikes_at, id`;
-    for (const raid of raids) {
-      await this.withBase(raid.base_id, (tx, base) => this.strike(tx, base, raid.id));
-    }
+    await eachDue(
+      this.sql,
+      "base-raid",
+      raids,
+      (raid) => raid.id,
+      (raid) => this.withBase(raid.base_id, (tx, base) => this.strike(tx, base, raid.id)),
+    );
     const due = await this.sql<Array<{ id: string }>>`SELECT id FROM bases
       WHERE raid_check_at <= ${now} ORDER BY raid_check_at, id`;
-    for (const { id } of due) await this.withBase(id, (tx, base) => this.look(tx, base));
+    await eachDue(
+      this.sql,
+      "base-raid-check",
+      due,
+      ({ id }) => id,
+      ({ id }) => this.withBase(id, (tx, base) => this.look(tx, base)),
+    );
   }
 
   /** Pirates decide whether the base is worth a raid. */

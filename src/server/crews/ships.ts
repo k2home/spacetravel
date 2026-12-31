@@ -21,6 +21,7 @@ import {
 } from "./fleet.js";
 import { developmentConfig, facilityLevel, staffAt, staffFactor } from "./technology.js";
 import type { CrewActor, CrewRight, CrewService } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 /** Provisional values (roadmap section 23). Ship prices are those of the shipyard. */
 export const crewShipConfig = { maxShips: 20, maxControlled: 20, sweepMs: 15_000 } as const;
@@ -279,21 +280,27 @@ export class CrewShipService {
   async settle(): Promise<void> {
     const pilots = await this.sql<Array<{ pilot_id: string }>>`SELECT DISTINCT pilot_id
       FROM crew_ships WHERE pilot_id IS NOT NULL`;
-    for (const { pilot_id: pilotId } of pilots) {
-      try {
-        await this.crews.act(pilotId, async (tx, actor) => {
-          if (actor.rights.has("ships_use")) return;
-          const { id: crewId, name } = actor.crew;
-          for (const ship of await reclaimShips(tx, crewId, pilotId, this.now())) {
-            await this.crews.log(tx, crewId, "action", "ship.returned", actor.name, ship.name);
-            await notifyPilot(tx, pilotId, name, ship.name, this.now());
-          }
-        });
-      } catch (error) {
-        // The pilot has just left, and the ship is back already.
-        if (!(error instanceof AppError)) throw error;
-      }
-    }
+    await eachDue(
+      this.sql,
+      "crew-ship",
+      pilots,
+      (row) => row.pilot_id,
+      async ({ pilot_id: pilotId }) => {
+        try {
+          await this.crews.act(pilotId, async (tx, actor) => {
+            if (actor.rights.has("ships_use")) return;
+            const { id: crewId, name } = actor.crew;
+            for (const ship of await reclaimShips(tx, crewId, pilotId, this.now())) {
+              await this.crews.log(tx, crewId, "action", "ship.returned", actor.name, ship.name);
+              await notifyPilot(tx, pilotId, name, ship.name, this.now());
+            }
+          });
+        } catch (error) {
+          // The pilot has just left, and the ship is back already.
+          if (!(error instanceof AppError)) throw error;
+        }
+      },
+    );
   }
 
   private async completed(tx: TransactionSql, key: string): Promise<boolean> {

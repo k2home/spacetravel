@@ -9,6 +9,13 @@ Jeder Sektor besitzt drei Machtzentren, deren Lage aus den Sektorkoordinaten fol
 gehört dem Besitzer des nächstgelegenen Zentrums, ebenso seine NPC-Station. Die ursprünglichen Besitzer
 werden berechnet. Eroberungen stehen in `sector_politics`; `FactionService.controller` berücksichtigt sie.
 
+## Schiffe
+
+In bewohnten Systemen sind Händler, Bergbauschiffe, Patrouillen und Forschungsschiffe der herrschenden Fraktion
+unterwegs. Sie folgen allein aus System und Uhrzeit (`npcShips.ts`), alle sehen dieselben, und nichts davon wird gespeichert oder
+simuliert, solange niemand hinsieht. Sichtbar sind sie wie Schiffe anderer Spieler dort, wo ein eigenes Schiff liegt
+(`npcs` in `GET /api/navigation/nearby`). Sie handeln nicht, greifen nicht an und lassen sich nicht angreifen.
+
 ## Entwicklung
 
 `src/server/factions/politics.ts` rechnet in Stundenschritten, auch für Zeiten ohne Spieler (höchstens 30

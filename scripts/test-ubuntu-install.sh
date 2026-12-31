@@ -4,10 +4,12 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel-ci-test}"
 export SPACETRAVEL_DIR="$INSTALL_DIR"
-export SPACETRAVEL_BRANCH="phase-6/client-foundation"
+# The installer clones from GitHub, so a pull request tests its own branch.
+export SPACETRAVEL_BRANCH="${SPACETRAVEL_BRANCH:-${GITHUB_HEAD_REF:-main}}"
 
 cleanup() {
-  systemctl disable --now spacetravel-update-agent.service >/dev/null 2>&1 || true
+  systemctl disable --now spacetravel-update-agent.service spacetravel-backup.timer >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/spacetravel-backup.service /etc/systemd/system/spacetravel-backup.timer
   rm -f /etc/systemd/system/spacetravel-update-agent.service /etc/spacetravel/update-agent.env
   systemctl daemon-reload >/dev/null 2>&1 || true
   if [[ -f "$INSTALL_DIR/compose.yaml" ]]; then
@@ -18,7 +20,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [[ $EUID -ne 0 ]]; then
-  exec sudo -E env SPACETRAVEL_DIR="$INSTALL_DIR" bash "$0"
+  exec sudo -E env SPACETRAVEL_DIR="$INSTALL_DIR" SPACETRAVEL_BRANCH="$SPACETRAVEL_BRANCH" bash "$0"
 fi
 command -v systemctl >/dev/null || {
   echo "systemd is required for the Ubuntu installer integration test." >&2
@@ -28,6 +30,9 @@ command -v systemctl >/dev/null || {
 bash "$SCRIPT_DIR/install.sh"
 systemctl is-active --quiet spacetravel-update-agent.service
 cd "$INSTALL_DIR"
+systemctl is-enabled --quiet spacetravel-backup.timer
+systemctl start spacetravel-backup.service
+[[ -s "$(find backups -name 'daily-*.dump' | head -n 1)" ]] || { echo "The daily backup is missing." >&2; exit 1; }
 curl --fail --silent http://127.0.0.1:3000/health >/dev/null
 curl --fail --silent --output /tmp/spacetravel-install-setup.html http://127.0.0.1:3000/setup
 grep -q "SpaceTravel" /tmp/spacetravel-install-setup.html
