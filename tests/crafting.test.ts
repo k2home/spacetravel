@@ -195,7 +195,9 @@ integration("crafting", () => {
     await expect(start(player, { runs: 2, idempotencyKey })).rejects.toMatchObject({
       code: "IDEMPOTENCY_CONFLICT",
     });
-    advance(plate.seconds * 4 - 1);
+    // Some stations work faster. The time is rounded nowhere, so this is exact.
+    const { ships: views } = await crafting.overview(player.playerId);
+    advance(plate.seconds * 4 * views[0]!.stationDurationFactor - 1);
     await crafting.settle();
     expect(await count(player.playerId, plate.itemId)).toBe(0);
     advance(1);

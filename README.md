@@ -21,6 +21,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Missionen](docs/missions.md) – Aufträge von NPC-Stationen und ihr Ablauf.
 - [Fraktionen und Ruf](docs/factions.md) – Gebiete, Rufstufen, Kriege und Flotten.
 - [Gemeinsame Ereignisse](docs/incidents.md) – Kriege, Überfälle, Hilfsaktionen und Anomalien.
+- [Bergung verlorener Fracht](docs/salvage.md) – Schutzfristen, Sicherung, Rückkauf und Vergütung.
 - [Kampf und Piraten](docs/combat.md) – Gefahrenzonen, Kampfrunden, Schaden und Reparatur.
 - [Erkundung](docs/exploration.md) – Scans, Funde, Datenverkauf und Sichtbarkeit.
 - [Chat und Freunde](docs/social.md) – Nachrichten, Kontakte, Aufbewahrung und Verwaltung.

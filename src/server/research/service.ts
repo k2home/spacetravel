@@ -64,7 +64,7 @@ export class ResearchService {
       known: known.has(recipe.id),
     });
     const stations = await Promise.all(
-      market.stations.map(async (station) => {
+      market.stations.filter(isNpc).map(async (station) => {
         const location = await this.locationOf(this.sql, station.systemId, playerId);
         const faction = location && (await this.factions.controller(location));
         return {
@@ -268,7 +268,7 @@ export class ResearchService {
     const { containers, stations } = await this.trade.overview(playerId);
     const hold = containers.find((entry) => entry.ownerType === "ship" && entry.ownerId === shipId);
     if (!hold) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-    const station = stations.find((entry) => entry.containerIds.includes(hold.id));
+    const station = stations.filter(isNpc).find((entry) => entry.containerIds.includes(hold.id));
     if (!station) throw notDocked();
     if (!blueprintsAt(station.systemId).includes(recipe)) {
       throw new AppError("The station does not offer this blueprint", 404, "BLUEPRINT_NOT_FOUND");
@@ -362,3 +362,6 @@ export class ResearchService {
 function notDocked(): AppError {
   return new AppError("Your ship must be docked at a trading station", 409, "NOT_DOCKED");
 }
+
+/** Markets of bases sell no blueprints. */
+const isNpc = (station: { readonly operatorType: string }) => station.operatorType === "npc";

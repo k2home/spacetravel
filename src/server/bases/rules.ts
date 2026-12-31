@@ -1,6 +1,7 @@
 import type { PlanetType } from "../world/surface.js";
 
-export type BaseModuleKind = "core" | "storage" | "extractor" | "factory" | "lab" | "defense";
+export type BaseModuleKind =
+  "core" | "storage" | "extractor" | "factory" | "lab" | "defense" | "trade";
 export type BaseSiteKind = "surface" | "orbital";
 
 export interface BuildCost {
@@ -85,7 +86,16 @@ export const moduleCosts: Readonly<Record<Exclude<BaseModuleKind, "core">, Build
     materials: { [plate]: 10, [alloy]: 6, [circuit]: 6 },
     seconds: 2_400,
   },
+  /** Opens a public market. Its operator keeps a share of sales between other players. */
+  trade: {
+    credits: 600,
+    materials: { [plate]: 10, [alloy]: 4, [circuit]: 10 },
+    seconds: 3_600,
+  },
 };
+
+/** Share of a sale in hundredths of a percent. */
+export const baseMarketConfig = { feeBasisPoints: 300, maxFeeBasisPoints: 1_000 } as const;
 
 export interface ProductionInput {
   /** Start of the first hour that is not settled yet. */

@@ -72,6 +72,17 @@ Bei der Auflösung verkauft das Spiel alle Planeten und Basen unter ihrem Aufwan
 Der Erlös wird mit der Kasse verteilt, die Planeten sind wieder frei. Offene Reservierungen erstatten die volle
 Gebühr, laufende Aufträge der Fabriken den Wert ihres Materials. Die Bewertung steht in `src/server/bases/sale.ts`.
 
+## Handelsmodul
+
+Jede Basis kann ein Handelsmodul erhalten. Sobald es fertig ist, öffnet ein Markt mit dem Namen der Basis.
+Alle Spieler mit einem Schiff im System handeln dort untereinander mit Verkaufs- und Kaufangeboten. Der
+Markt kauft und verkauft selbst nichts und bietet weder Lager noch Reparatur.
+
+Der Besitzer behält von Verkäufen anderer eine Gebühr, zu Beginn 3 %. Er stellt sie zwischen 0 und 10 %
+ein und zahlt sie bei eigenen Verkäufen nicht. Bei einer Crew geht sie in die Crew-Kasse; ändern darf sie,
+wer Basen betreiben darf. Fällt das Modul weg, schließt der Markt. Verkäufer holen offene Waren dann
+weiterhin ab.
+
 ## Schnittstellen
 
 | Route                                 | Zweck                                                   |
@@ -82,6 +93,7 @@ Gebühr, laufende Aufträge der Fabriken den Wert ihres Materials. Die Bewertung
 | `POST /api/bases/operate`, `rename`   | Förderung schalten, Basis umbenennen                    |
 | `POST /api/bases/produce`, `demolish` | Waren herstellen, Modul abreißen                        |
 | `POST /api/bases/store`, `take`       | Waren ein- und ausladen                                 |
+| `POST /api/bases/market`              | Marktgebühr festlegen, in Hundertstel Prozent           |
 
 ## Konsistenz
 
@@ -94,5 +106,5 @@ Geschütztürme und Wachen beschreibt [Angriffe auf Basen und Verteidigung](base
 
 ## Offen
 
-- Handel in Basen, Abriss ganzer Basen und Übertragung.
+- Abriss ganzer Basen und Übertragung.
 - Laufende Betriebskosten erscheinen auf der Seite der Basen, aber nicht einzeln im Kassenbuch der Crew.

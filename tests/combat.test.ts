@@ -339,7 +339,7 @@ integration("pirate attacks", () => {
   });
 
   it("recovers a defeated ship without its cargo, for a fee or for free", async () => {
-    const { playerId, id } = await attacked();
+    const { playerId, id, target } = await attacked();
     const origin = (await travel.overview(playerId)).ships[0]!.location;
     const before = await balance(playerId);
     await change(playerId, "{ships,0,hull}", 1);
@@ -353,6 +353,16 @@ integration("pirate attacks", () => {
     expect(before - (await balance(playerId))).toBe(BigInt(combatConfig.recoveryCredits * 100));
     expect(await firstShip(playerId)).toMatchObject({ hull: 50, status: "damaged" });
     expect((await hold(playerId)).stacks).toEqual([]);
+    // Half of the cargo drifts near the destination.
+    expect(
+      await sql`SELECT owner_type, system_id, goods FROM lost_cargo WHERE owner_id = ${playerId}`,
+    ).toEqual([
+      {
+        owner_type: "player",
+        system_id: target.id,
+        goods: [{ itemId: "resource.iron-ore", quantity: 5 }],
+      },
+    ]);
     expect((await travel.overview(playerId)).ships[0]).toMatchObject({
       trip: null,
       location: origin,

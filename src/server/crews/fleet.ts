@@ -127,6 +127,7 @@ export async function assertAtStation(
     JOIN stations station ON station.system_id = position.location->>'systemId'
     JOIN station_services service ON service.station_id = station.id
     WHERE position.ship_id = ${shipId} AND station.status = 'operational'
+      AND station.operator_type = 'npc'
       AND service.service_type = ${service} AND service.enabled
       AND NOT EXISTS (SELECT 1 FROM ship_trips trip
         WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))`;

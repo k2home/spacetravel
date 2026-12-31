@@ -4,6 +4,7 @@ import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
 import { LostShips } from "./LostShips.js";
+import { SalvagePanel } from "./SalvagePanel.js";
 import { MiningPanel } from "./MiningPanel.js";
 import { OrderPanel } from "./OrderPanel.js";
 import { ShipCarePanel } from "./ShipCarePanel.js";
@@ -329,6 +330,10 @@ export function ShipsPage() {
                 owner="player"
                 version={ships.map((ship) => ship.id).join()}
                 onChanged={() => Promise.all([reload(), shipyard.reload()])}
+              />
+              <SalvagePanel
+                version={ships.map((ship) => `${ship.id}:${ship.cargoUsed}`).join()}
+                onChanged={reload}
               />
               {shipyard.data ? (
                 <form className="ship-create-form" onSubmit={(event) => void buyShip(event)}>

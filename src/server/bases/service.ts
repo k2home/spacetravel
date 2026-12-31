@@ -15,10 +15,12 @@ import type { StarSystem } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
 import type { PlanetType } from "../world/surface.js";
+import { openBaseMarket, renameBaseMarket } from "./market.js";
 import { defenseConfig, defenseOf, hireGuards, type Defense } from "./defense.js";
 import { notifyOwner } from "./notices.js";
 import {
   baseConfig,
+  baseMarketConfig,
   termsOf,
   baseCosts,
   moduleCosts,
@@ -116,6 +118,8 @@ export interface BaseView {
   /** Share of the usual time that the factories need. */
   readonly jobDurationFactor: number;
   readonly defense: Defense;
+  /** The public market, if the base has a finished trade module. */
+  readonly market: { readonly name: string; readonly feeBasisPoints: number } | null;
   /** Raids that the sensors have detected, and the latest result. */
   readonly raid: {
     readonly status: "announced" | "won" | "lost";
@@ -279,7 +283,9 @@ export class BaseService {
         factory: build(moduleCosts.factory),
         lab: build(moduleCosts.lab),
         defense: build(moduleCosts.defense),
+        trade: build(moduleCosts.trade),
       },
+      maxMarketFeeBasisPoints: baseMarketConfig.maxFeeBasisPoints,
       guards: {
         max: defenseConfig.maxGuards,
         days: defenseConfig.guardDays,
@@ -434,6 +440,14 @@ export class BaseService {
     if (kind === "lab" && type !== "crew") {
       throw new AppError("Only bases of a crew have laboratories", 409, "CREW_REQUIRED");
     }
+    if (kind === "trade") {
+      // The station belongs to a system that the database has to know.
+      const [place] = await this.sql<Array<{ location: SystemLocation }>>`SELECT claim.location
+        FROM planet_claims claim JOIN bases base ON base.planet_id = claim.planet_id
+        WHERE base.id = ${input.baseId}::uuid`;
+      if (!place) throw new AppError("Base not found", 404, "BASE_NOT_FOUND");
+      await this.galaxy.materializeSystem(place.location.sector, place.location.systemId);
+    }
     await this.as(playerId, type, "bases_build", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
       const { base, claim } = await this.ownBase(tx, party, input.baseId);
@@ -448,6 +462,9 @@ export class BaseService {
       }
       if (modules.filter((module) => module.kind !== "core").length >= baseConfig.maxModules) {
         throw new AppError("The base has no room for more modules", 409, "MODULE_LIMIT");
+      }
+      if (kind === "trade" && modules.some((module) => module.kind === "trade")) {
+        throw new AppError("The base already has a market", 409, "MODULE_LIMIT");
       }
       await this.assertPresent(tx, playerId, claim.system_id, input.shipId);
       const cost = await this.buildCost(tx, party, moduleCosts[kind]);
@@ -613,8 +630,31 @@ export class BaseService {
     const name = baseName(nameInput);
     const type = await this.ownerType({ baseId });
     await this.as(playerId, type, "bases_build", async (tx, party) => {
-      await this.ownBase(tx, party, baseId);
+      const { claim } = await this.ownBase(tx, party, baseId);
       await tx`UPDATE bases SET name = ${name} WHERE id = ${baseId}::uuid`;
+      await renameBaseMarket(tx, claim.system_id, baseId, name);
+    });
+  }
+
+  /** What the owner keeps of sales between others at the market of the base. */
+  async setMarketFee(playerId: string, baseId: string, basisPoints: number): Promise<void> {
+    if (
+      !Number.isInteger(basisPoints) ||
+      basisPoints < 0 ||
+      basisPoints > baseMarketConfig.maxFeeBasisPoints
+    ) {
+      throw new AppError("Invalid market fee", 400, "VALIDATION_FAILED");
+    }
+    const type = await this.ownerType({ baseId });
+    await this.as(playerId, type, "bases_operate", async (tx, party) => {
+      const { base } = await this.ownBase(tx, party, baseId);
+      const configuration = JSON.stringify({ feeBasisPoints: basisPoints });
+      const changed = await tx`UPDATE station_services
+        SET configuration = ${configuration}::text::jsonb, updated_at = now()
+        WHERE service_type = 'trade' AND station_id = (SELECT id FROM base_modules
+          WHERE base_id = ${baseId}::uuid AND kind = 'trade' AND completed) RETURNING station_id`;
+      if (!changed.length) throw new AppError("The base has no market", 409, "MODULE_REQUIRED");
+      await this.log(tx, party, "base.market_fee", `${base.name}: ${basisPoints / 100} %`);
     });
   }
 
@@ -715,6 +755,7 @@ export class BaseService {
         WHERE base_id = ${id}::uuid AND completed`;
       if (finished.length) await this.resize(tx, id, modules);
       for (const module of finished) {
+        if (module.kind === "trade") await openBaseMarket(tx, claim!, base, module.id);
         await notifyOwner(
           tx,
           claim!,
@@ -920,6 +961,15 @@ export class BaseService {
       "base_id",
       rows.map((row) => row.id),
     );
+    const markets = await this.sql<
+      Array<{ base_id: string; view: NonNullable<BaseView["market"]> }>
+    >`
+      SELECT module.base_id, json_build_object('name', station.name,
+        'feeBasisPoints', (service.configuration->>'feeBasisPoints')::int) AS view
+      FROM base_modules module JOIN stations station ON station.id = module.id
+      JOIN station_services service ON service.station_id = station.id
+        AND service.service_type = 'trade'
+      WHERE module.base_id = ANY(${rows.map((row) => row.id)}::uuid[])`;
     const bases: BaseView[] = [];
     for (const row of rows) {
       const own = modules.filter((module) => module.base_id === row.id);
@@ -975,6 +1025,7 @@ export class BaseService {
           },
           this.now(),
         ),
+        market: markets.find((market) => market.base_id === row.id)?.view ?? null,
         raid: raid
           ? {
               status: raid.status,

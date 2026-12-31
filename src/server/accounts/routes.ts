@@ -1,3 +1,4 @@
+import type { SalvageService } from "../salvage/service.js";
 import type { ServerResponse } from "node:http";
 import { AppError } from "../errors.js";
 import {
@@ -209,6 +210,7 @@ export function registerAccountRoutes(
     upkeep?: UpkeepService;
     supplies?: SupplyService;
     lostShips?: LostShipService;
+    salvage?: SalvageService;
     orders?: OrderService;
     development?: CrewDevelopmentService;
     inventory?: InventoryService;
@@ -1867,6 +1869,34 @@ export function registerAccountRoutes(
       [authenticated],
     );
   }
+  if (options.salvage) {
+    const salvage = options.salvage;
+    router.add(
+      "GET",
+      "/api/salvage",
+      async ({ response, principal }) => {
+        send(response, 200, await salvage.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/salvage",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            id: uuidField(value.id, "id"),
+            shipId: stringField(value.shipId, "shipId", 64),
+            action: stringField(value.action, "action", 16),
+          })),
+        );
+        await salvage.act(context.principal!.subject, input);
+        send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+  }
   if (options.lostShips) {
     const lostShips = options.lostShips;
     const lists = [
@@ -2382,6 +2412,11 @@ export function registerAccountRoutes(
       "rename",
       (value) => ({ ...baseIn(value), name: stringField(value.name, "name", 64) }),
       (playerId, input) => bases.rename(playerId, input.baseId, input.name),
+    );
+    action(
+      "market",
+      (value) => ({ ...baseIn(value), feeBasisPoints: Number(value.feeBasisPoints) }),
+      (playerId, input) => bases.setMarketFee(playerId, input.baseId, input.feeBasisPoints),
     );
     action("store", goods, (playerId, input) => bases.store(playerId, input));
     action("take", goods, (playerId, input) => bases.take(playerId, input));

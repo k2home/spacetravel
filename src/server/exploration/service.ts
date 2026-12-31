@@ -597,7 +597,7 @@ export class ExplorationService {
   }
 
   async log(playerId: string): Promise<{ surveys: SurveyView[]; canSell: boolean }> {
-    const { stations } = await this.trade.overview(playerId);
+    const buyer = (await this.trade.overview(playerId)).stations.find((entry) => entry.kind);
     const { cartography } = await personalLevels(this.sql, playerId);
     const rows = await this.sql<
       Array<SurveyRow & { visited: number; source: string | null; published: boolean }>
@@ -611,14 +611,14 @@ export class ExplorationService {
       WHERE survey.player_id = ${playerId}
       ORDER BY scanned_at DESC, system_id LIMIT ${explorationConfig.logSize}`;
     return {
-      canSell: stations.length > 0,
+      canSell: buyer !== undefined,
       surveys: rows.map((row) => ({
         systemId: row.system_id,
         systemName: row.location.name,
         sector: row.location.sector,
         level: row.level,
         scannedAt: new Date(row.scanned_at).toISOString(),
-        value: this.value(row, cartography),
+        value: this.value(row, cartography, buyer?.kind?.surveyFactor),
         visitedLocations: row.visited,
         source: row.source,
         published: row.published,
@@ -630,7 +630,7 @@ export class ExplorationService {
   async sell(playerId: string, systemId: string): Promise<void> {
     const { stations } = await this.trade.overview(playerId);
     const { ships } = await this.travel.overview(playerId);
-    const station = stations[0];
+    const station = stations.find((entry) => entry.kind);
     const buyer = ships.find((ship) => !ship.trip && ship.location.name === station?.systemName);
     if (!station || !buyer) {
       throw new AppError("Your ship must be docked at a station", 409, "NOT_DOCKED");
@@ -641,7 +641,7 @@ export class ExplorationService {
         WHERE player_id = ${playerId} AND system_id = ${systemId} FOR UPDATE`;
       if (!survey) throw new AppError("No data about this system", 404, "SURVEY_NOT_FOUND");
       const { cartography } = await personalLevels(tx, playerId);
-      const value = this.value(survey, cartography);
+      const value = this.value(survey, cartography, station.kind?.surveyFactor);
       if (value === 0) return;
       const total = credits(value);
       await this.trade.payReward(
@@ -656,7 +656,7 @@ export class ExplorationService {
     });
   }
 
-  private value(row: SurveyRow, cartography: number): number {
+  private value(row: SurveyRow, cartography: number, factor = 1): number {
     if (row.own_level <= row.sold_level) return 0;
     const system = this.galaxy
       .previewSector(row.location.sector, row.location.generatorVersion)
@@ -667,7 +667,7 @@ export class ExplorationService {
       system?.npcPresence ?? true,
       age,
     );
-    return Math.round(richer(value, cartography));
+    return Math.round(richer(value, cartography) * factor);
   }
 
   private deposits(

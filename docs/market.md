@@ -99,6 +99,11 @@ alles in einer Transaktion. Blockierte Spieler können einander nichts vorschlag
 Spieler erfahren von verkauften Angeboten (`market.sold`), Lieferungen (`market.delivered`) und von neuen,
 angenommenen oder abgelehnten Tauschvorschlägen (`trade.*`).
 
+## Märkte in Basen
+
+Ein [Handelsmodul](bases.md) öffnet einen weiteren Markt im System. Dort legt der Betreiber die Gebühr fest
+und erhält sie. An Stationen der Handelsliga gilt die halbe Gebühr, siehe [Fraktionen](factions.md).
+
 ## Markt in der Ferne
 
 Von der Systemansicht führt „Markt ansehen“ zum Markt dieses einen Systems, mit Preisen, Angeboten,

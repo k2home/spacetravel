@@ -7,7 +7,7 @@ import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import type { SystemLocation } from "../navigation/travel.js";
-import { lossConfig } from "./lossRules.js";
+import { isProtected, lossConfig } from "./lossRules.js";
 import { buildShip, shipModules, type ManagedShip } from "./service.js";
 import { shipPrices } from "./shipyard.js";
 
@@ -140,9 +140,6 @@ export async function destroyShip(
     VALUES (${substitute.id}, ${playerId}, ${JSON.stringify(location)}::text::jsonb)`;
   return [substitute, ...remaining];
 }
-
-const isProtected = (category: string) =>
-  (lossConfig.protectedCategories as readonly string[]).includes(category);
 
 /** Destroyed ships that can still be rebuilt at the place where they were last docked. */
 export class LostShipService {

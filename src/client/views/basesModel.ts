@@ -5,7 +5,7 @@ export type Cost = {
   materials: Array<{ itemId: string; name: string; quantity: number }>;
 };
 export type SiteKind = "surface" | "orbital";
-export type ModuleKind = "core" | "storage" | "extractor" | "factory" | "lab" | "defense";
+export type ModuleKind = "core" | "storage" | "extractor" | "factory" | "lab" | "defense" | "trade";
 export type PlanetType = "rocky" | "gas-giant" | "ice" | "ocean";
 export type Base = {
   id: string;
@@ -34,6 +34,7 @@ export type Base = {
     fleets: number;
     total: number;
   };
+  market: { name: string; feeBasisPoints: number } | null;
   raid: {
     status: "announced" | "won" | "lost";
     strength: number;
@@ -73,7 +74,8 @@ export type Bases = {
   balanceMinorUnits: string;
   claimSeconds: number;
   maxModules: number;
-  costs: Record<SiteKind | "storage" | "extractor" | "factory" | "lab" | "defense", Cost>;
+  costs: Record<SiteKind | "storage" | "extractor" | "factory" | "lab" | "defense" | "trade", Cost>;
+  maxMarketFeeBasisPoints: number;
   /** Costs apply to one guard. */
   guards: { max: number; days: number; costMinorUnits: string };
   maxRuns: number;

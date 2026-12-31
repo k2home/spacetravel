@@ -1,6 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import { standing, type ReputationLevel } from "../factions/factions.js";
+import {
+  standing,
+  stationKindOf,
+  type ReputationLevel,
+  type StationKind,
+} from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { MoneyService } from "../economy/service.js";
 import type { RegionService } from "../economy/regions.js";
@@ -79,6 +84,10 @@ export interface TradeStationView {
   readonly systemId: string;
   readonly systemName: string;
   readonly factionName: string;
+  /** Markets of bases belong to a player or a crew. They only offer trade between players. */
+  readonly operatorType: StationView["operatorType"];
+  /** What stations of this faction are specialised in, or null at markets of bases. */
+  readonly kind: StationKind | null;
   /** What the station keeps of the player's own sales to other players. */
   readonly feeBasisPoints: number;
   /** Price for opening an own storage here, or null if there is one or none is offered. */
@@ -190,10 +199,11 @@ function assertPrice(expected: string | undefined, acceptable: (price: bigint) =
   }
 }
 
-/** Only stations of the factions take a fee. */
-function feeBasisPoints(station: Pick<StationView, "operatorType">, points: number): number {
-  return station.operatorType === "npc" ? tradeConfig.feeBasisPoints[standing(points).level] : 0;
-}
+/** At stations of the factions the fee depends on the standing and on the kind of the station. */
+const npcFee = (points: number, factionId: string) =>
+  Math.round(
+    tradeConfig.feeBasisPoints[standing(points).level] * stationKindOf(factionId).marketFeeFactor,
+  );
 
 function distanceTo(target: SystemLocation, places: readonly SystemLocation[]): number | null {
   if (places.length === 0) return null;
@@ -279,13 +289,18 @@ export class TradeService {
       for (const station of await this.tradeStations(location)) {
         const store = stores.find((entry) => entry.stationId === station.id);
         const market = await this.marketOf(playerId, crew, station, location, points, true);
+        const npc = station.operatorType === "npc";
         stations.push({
           id: station.id,
           name: station.name,
           systemId: location.systemId,
           systemName: location.name,
           factionName: faction.name,
-          feeBasisPoints: feeBasisPoints(station, points),
+          operatorType: station.operatorType,
+          kind: npc ? stationKindOf(faction.id) : null,
+          feeBasisPoints: npc
+            ? npcFee(points, faction.id)
+            : await this.operatorFee(station, playerId),
           storageOpeningMinorUnits:
             !store && station.services.includes("storage")
               ? String(stationStorageConfig.openingMinorUnits)
@@ -336,9 +351,6 @@ export class TradeService {
     systemId: string,
   ): Promise<RemoteMarketView> {
     const system = this.galaxy.getSystem(sector, systemId);
-    if (!system.npcPresence) {
-      throw new AppError("There is no trading station in this system", 404, "STATION_NOT_FOUND");
-    }
     const location = toLocation(sector, system);
     const { docked } = await this.docked(playerId);
     const crew = await this.crewOf(playerId);
@@ -348,6 +360,9 @@ export class TradeService {
     const known = (await this.stations.listInSystem(systemId)).filter(
       (station) => station.status === "operational" && station.services.includes("trade"),
     );
+    if (!system.npcPresence && known.length === 0) {
+      throw new AppError("There is no trading station in this system", 404, "STATION_NOT_FOUND");
+    }
     const stations = await Promise.all(
       known.map(async (station) => {
         const market = await this.marketOf(playerId, crew, station, location, points, false);
@@ -355,7 +370,7 @@ export class TradeService {
         return { name: station.name, region, offers, requests };
       }),
     );
-    if (stations.length === 0) {
+    if (system.npcPresence && !known.some((station) => station.operatorType === "npc")) {
       const { region, tick } = await this.regions.region(sector, false);
       const view = regionView(this.seed, region, tick, systemId, points);
       stations.push({ name: stationName(location), region: view, offers: [], requests: [] });
@@ -894,8 +909,30 @@ export class TradeService {
     sellerId: string,
     { station, location }: { station: StationView; location: SystemLocation },
   ): Promise<MarketFee> {
-    const points = await this.reputation(sellerId, location);
-    return { treasuryAccountId, basisPoints: feeBasisPoints(station, points) };
+    if (station.operatorType === "npc") {
+      const { id } = await this.factions.controller(location);
+      const points = (await this.factions.reputations(sellerId)).get(id) ?? 0;
+      return { accountId: treasuryAccountId, basisPoints: npcFee(points, id) };
+    }
+    const { operatorType, operatorId } = station;
+    const [account] = await this.sql<Array<{ id: string }>>`SELECT id FROM currency_accounts
+      WHERE owner_type = ${operatorType} AND owner_id = ${operatorId}
+        AND currency_code = ${tradeConfig.currency.code}`;
+    if (!account) return { accountId: treasuryAccountId, basisPoints: 0 };
+    return {
+      accountId: account.id,
+      crewId: operatorType === "crew" ? operatorId! : undefined,
+      basisPoints: await this.operatorFee(station, sellerId),
+    };
+  }
+
+  /** The operator of a market sets its fee and does not pay it. */
+  private async operatorFee(station: StationView, sellerId: string): Promise<number> {
+    if (station.operatorId === sellerId) return 0;
+    const [service] = await this.sql<Array<{ fee: number | null }>>`
+      SELECT (configuration->>'feeBasisPoints')::int AS fee FROM station_services
+      WHERE station_id = ${station.id}::uuid AND service_type = 'trade'`;
+    return service?.fee ?? 0;
   }
 
   /**
