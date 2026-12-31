@@ -39,6 +39,7 @@ import type { CrewPlanningService } from "../crews/planning.js";
 import type { CrewShipService } from "../crews/ships.js";
 import type { LostShipService } from "../ships/losses.js";
 import type { Supply, SupplyService } from "../ships/supplies.js";
+import type { OrderAction, OrderService } from "../ships/orders.js";
 import type { UpkeepService } from "../ships/upkeep.js";
 import type { CrewService } from "../crews/service.js";
 import type { ExplorationService } from "../exploration/service.js";
@@ -194,6 +195,7 @@ export function registerAccountRoutes(
     upkeep?: UpkeepService;
     supplies?: SupplyService;
     lostShips?: LostShipService;
+    orders?: OrderService;
     development?: CrewDevelopmentService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
@@ -1743,6 +1745,79 @@ export function registerAccountRoutes(
         );
         await supplies.use(playerId, input.shipId, input.supply, input.idempotencyKey);
         send(context.response, 200, await supplies.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+  if (options.orders) {
+    const orders = options.orders;
+    router.add(
+      "GET",
+      "/api/ships/orders",
+      async ({ response, principal }) => {
+        send(response, 200, await orders.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const wholeNumber = (value: unknown) => {
+      if (!Number.isSafeInteger(value)) {
+        throw new AppError("Invalid coordinate", 400, "VALIDATION_FAILED");
+      }
+      return value as number;
+    };
+    const step = objectSchema((value) => ({
+      sector: {
+        x: wholeNumber(value.x),
+        y: wholeNumber(value.y),
+        z: wholeNumber(value.z),
+      },
+      systemId: stringField(value.systemId, "systemId", 64),
+      action: stringField(value.action, "action", 8) as OrderAction,
+      itemId: value.itemId == null ? null : stringField(value.itemId, "itemId", 100),
+      quantity: value.quantity == null ? null : Number(value.quantity),
+      limitMinorUnits:
+        value.limitMinorUnits == null
+          ? null
+          : stringField(value.limitMinorUnits, "limitMinorUnits", 15),
+    }));
+    router.add(
+      "PUT",
+      "/api/ships/orders",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            if (!Array.isArray(value.steps) || value.steps.length > 20) {
+              throw new AppError("Invalid steps", 400, "VALIDATION_FAILED");
+            }
+            return {
+              shipId: stringField(value.shipId, "shipId", 64),
+              steps: value.steps.map((entry) => step.parse(entry)),
+              repeating: value.repeating === true,
+              autoCombat: value.autoCombat === true,
+            };
+          }),
+        );
+        await orders.save(playerId, input);
+        send(context.response, 200, await orders.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/ships/orders",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            shipId: stringField(value.shipId, "shipId", 64),
+            action: stringField(value.action, "action", 8) as "pause" | "resume" | "cancel",
+          })),
+        );
+        await orders.change(playerId, input.shipId, input.action);
+        send(context.response, 200, await orders.overview(playerId));
       },
       [authenticated],
     );

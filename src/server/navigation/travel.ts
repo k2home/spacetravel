@@ -974,6 +974,9 @@ export class TravelService {
             'sector', arrived.destination->'sector'),
           'trip.completed:' || arrived.id, arrived.arrives_at
         FROM arrived
+        -- Ships with a standing order only report when it ends or stops.
+        WHERE NOT EXISTS (SELECT 1 FROM ship_orders
+          WHERE ship_orders.ship_id = arrived.ship_id AND status = 'running')
         ON CONFLICT (idempotency_key) DO NOTHING
       )
       UPDATE ship_positions SET location = arrived.destination, updated_at = arrived.arrives_at
@@ -1108,6 +1111,9 @@ export class TravelService {
       });
       if (rows) return trips.length;
     }
+    const [order] = await tx`SELECT 1 FROM ship_orders
+      WHERE ship_id = ${event.ship_id} AND status = 'running'`;
+    if (order) return trips.length;
     await this.notify(
       tx,
       playerId,

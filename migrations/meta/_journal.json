@@ -267,6 +267,13 @@
       "when": 1798560037000,
       "tag": "0037_upkeep_supplies_losses",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798560038000,
+      "tag": "0038_ship_orders",
+      "breakpoints": true
     }
   ]
 }
