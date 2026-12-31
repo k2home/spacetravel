@@ -386,8 +386,42 @@ function newWar(
         : { attackerId: pair.b, territory: pair.index };
     }
   }
-  if (!plan) return null;
-  const { territory, attackerId } = plan;
+  return plan && warOver(seed, politics, places, tick, plan);
+}
+
+/** War between the two owners of the sector that get along worst. Null if one faction owns all. */
+export function forcedWar(
+  seed: string,
+  politics: SectorPolitics,
+  relations: Relations,
+  places: Places,
+  tick: number,
+): Incident | null {
+  const plans = politics.owners
+    .flatMap((defender, territory) =>
+      [...new Set(politics.owners)]
+        .filter((attacker) => attacker !== defender)
+        .map((attackerId) => ({
+          attackerId,
+          territory,
+          relation: relations[relationKey(attackerId, defender)] ?? 0,
+        })),
+    )
+    .sort((a, b) => a.relation - b.relation);
+  for (const plan of plans) {
+    const war = warOver(seed, politics, places, tick, plan);
+    if (war) return war;
+  }
+  return null;
+}
+
+function warOver(
+  seed: string,
+  { sector, owners }: SectorPolitics,
+  places: Places,
+  tick: number,
+  { attackerId, territory }: { readonly attackerId: string; readonly territory: number },
+): Incident | null {
   const roll2 = random(seed, sectorKey(sector), "war", tick);
   const place = pick(
     places(sector).filter(

@@ -13,6 +13,8 @@ import type { GalaxyWorldService } from "../world/service.js";
 import { factionById } from "./factions.js";
 import {
   advancePolitics,
+  forcedWar,
+  incident,
   initialPolitics,
   initialRelations,
   politicsConfig,
@@ -360,6 +362,57 @@ export class IncidentService {
     });
   }
 
+  /** Starts an incident at once. Only one of a kind can run in a sector. */
+  async trigger(
+    tx: TransactionSql,
+    kind: Exclude<IncidentKind, "aid">,
+    sector: SectorCoordinates,
+  ): Promise<string> {
+    const { x, y, z } = sector;
+    const [clock] = await tx<Array<{ last_tick: string; relations: Relations }>>`
+      SELECT last_tick::text, relations FROM politics_clock WHERE id = 1 FOR UPDATE`;
+    if (!clock) throw new AppError("The world has not started yet", 409, "WORLD_NOT_READY");
+    const tick = Number(clock.last_tick);
+    await this.addSector(tx, sector);
+    const id = `${kind}:${sectorKey(sector)}:${tick}`;
+    const [running] = await tx`SELECT 1 FROM world_incidents WHERE id = ${id}
+      OR (status = 'active' AND kind = ${kind}
+        AND sector_x = ${x} AND sector_y = ${y} AND sector_z = ${z})`;
+    if (running) {
+      throw new AppError("Such an event is already running there", 409, "INCIDENT_RUNNING");
+    }
+    const places = this.places();
+    let created: Incident | null = null;
+    if (kind === "war") {
+      const [row] = await tx<Array<{ owners: string[]; fleets: Fleet[] }>>`SELECT owners, fleets
+        FROM sector_politics WHERE sector_x = ${x} AND sector_y = ${y} AND sector_z = ${z}`;
+      const politics = { sector, ...row! };
+      created = forcedWar(this.galaxy.rootSeed, politics, clock.relations, places, tick);
+    } else {
+      const options = places(sector).filter((place) => place.inhabited || kind === "anomaly");
+      const place = options[tick % Math.max(1, options.length)];
+      const { goal, ticks } = politicsConfig[kind];
+      if (place) {
+        const { location } = place;
+        created = incident(kind, sectorKey(sector), location, goal, {}, tick, tick + ticks);
+      }
+    }
+    if (!created) throw new AppError("No suitable place there", 409, "INCIDENT_IMPOSSIBLE");
+    await this.save(tx, created);
+    return id;
+  }
+
+  /** Ends an incident as failed. A crisis has to end in the economy as well. */
+  async stop(tx: TransactionSql, id: string): Promise<void> {
+    await tx`SELECT 1 FROM politics_clock WHERE id = 1 FOR UPDATE`;
+    const [row] = await tx<IncidentRow[]>`UPDATE world_incidents SET status = 'failed',
+        finished_at = ${this.now().toISOString()}
+      WHERE id = ${id} AND status = 'active' RETURNING *`;
+    if (!row) throw new AppError("Event not found", 404, "INCIDENT_NOT_FOUND");
+    const { crisis } = row.details;
+    if (crisis) await this.regions.endCrisis(tx, row.location.sector, crisis);
+  }
+
   private async save(tx: TransactionSql, incident: Incident): Promise<void> {
     const { x, y, z } = incident.location.sector;
     const { endsTick, finishedTick } = incident;
@@ -384,12 +437,15 @@ export class IncidentService {
       WHERE NOT EXISTS (SELECT 1 FROM sector_politics known WHERE known.sector_x = needed.x
         AND known.sector_y = needed.y AND known.sector_z = needed.z)
       ORDER BY x, y, z`;
-    for (const { x, y, z } of missing) {
-      const { owners, fleets } = initialPolitics(this.galaxy.rootSeed, { x, y, z });
-      await tx`INSERT INTO sector_politics (sector_x, sector_y, sector_z, owners, fleets)
-        VALUES (${x}, ${y}, ${z}, ${JSON.stringify(owners)}::text::jsonb,
-          ${JSON.stringify(fleets)}::text::jsonb) ON CONFLICT DO NOTHING`;
-    }
+    for (const sector of missing) await this.addSector(tx, sector);
+  }
+
+  private async addSector(tx: TransactionSql, sector: SectorCoordinates): Promise<void> {
+    const { x, y, z } = sector;
+    const { owners, fleets } = initialPolitics(this.galaxy.rootSeed, sector);
+    await tx`INSERT INTO sector_politics (sector_x, sector_y, sector_z, owners, fleets)
+      VALUES (${x}, ${y}, ${z}, ${JSON.stringify(owners)}::text::jsonb,
+        ${JSON.stringify(fleets)}::text::jsonb) ON CONFLICT DO NOTHING`;
   }
 
   /** Every economic crisis is an occasion to help. */

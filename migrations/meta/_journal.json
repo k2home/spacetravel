@@ -232,6 +232,13 @@
       "when": 1798560032000,
       "tag": "0032_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798560033000,
+      "tag": "0033_admin",
+      "breakpoints": true
     }
   ]
 }

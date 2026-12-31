@@ -6,6 +6,7 @@ import {
   economyConfig,
   initialRegion,
   targetStock,
+  type CrisisKind,
   type Region,
 } from "./simulation.js";
 
@@ -101,7 +102,29 @@ export class RegionService {
     crisis: string | null,
   ): Promise<void> {
     await this.change(tx, sector, itemId, quantity);
-    if (crisis === null) return;
+    if (crisis !== null) await this.endCrisis(tx, sector, crisis);
+  }
+
+  /** The region must be stored. Returns whether the crisis is new there. */
+  async startCrisis(
+    tx: TransactionSql,
+    sector: SectorCoordinates,
+    kind: CrisisKind,
+  ): Promise<boolean> {
+    const { x, y, z } = sector;
+    const startedTick = await this.lastTick(tx);
+    const { minimumTicks, maximumTicks, maximum } = economyConfig.crisis;
+    const endsTick = startedTick + Math.round((minimumTicks + maximumTicks) / 2);
+    const updated = await tx`UPDATE market_regions SET updated_at = now(),
+        crises = crises || ${JSON.stringify([{ kind, startedTick, endsTick }])}::text::jsonb
+      WHERE sector_x = ${x} AND sector_y = ${y} AND sector_z = ${z}
+        AND jsonb_array_length(crises) < ${maximum}
+        AND NOT crises @> ${JSON.stringify([{ kind }])}::text::jsonb
+      RETURNING sector_x`;
+    return updated.length === 1;
+  }
+
+  async endCrisis(tx: TransactionSql, sector: SectorCoordinates, crisis: string): Promise<void> {
     const { x, y, z } = sector;
     await tx`UPDATE market_regions SET crises = (
         SELECT COALESCE(jsonb_agg(entry), '[]'::jsonb) FROM jsonb_array_elements(crises) AS entry
