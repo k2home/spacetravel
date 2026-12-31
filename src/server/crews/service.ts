@@ -32,6 +32,7 @@ export const crewRights = [
   "ships_trade",
   "trade",
   "trade_offers",
+  "trade_routes",
   "calendar",
   "polls",
   "research",

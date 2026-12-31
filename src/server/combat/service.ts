@@ -1,6 +1,7 @@
 import type { Sql, TransactionSql } from "postgres";
-import { lockPlayerShips, savePlayerShips } from "../crews/fleet.js";
+import { lockPlayerShips, savePlayerShips, clearAutopilot } from "../crews/fleet.js";
 import type { MoneyService } from "../economy/service.js";
+import { closeBooks, openBooks } from "../crews/trading.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
@@ -166,6 +167,7 @@ export class CombatService {
           JOIN crew_ships crew_ship ON crew_ship.ship_id = encounter.ship_id
           WHERE encounter.id = ${encounterId}::uuid AND encounter.player_id = ${playerId}
             AND encounter.status = 'waiting') FOR UPDATE`;
+      const onRoute = crew?.id === playerId;
       const [player] = await tx<Array<{ state: Record<string, unknown> }>>`
         SELECT state FROM player_states WHERE player_id = ${playerId} FOR UPDATE`;
       const [encounter] = await tx<EncounterRow[]>`SELECT * FROM ship_encounters
@@ -222,7 +224,7 @@ export class CombatService {
       let state = current.state;
       if (status === "won") {
         const { sector } = trip.destination;
-        await recordVictory(tx, playerId, sector, encounter.id, this.now());
+        await recordVictory(tx, onRoute ? null : playerId, sector, encounter.id, this.now());
         state = { ...state, loot: await this.takeLoot(tx, playerId, hold.id, encounter) };
       }
       let destroyed = false;
@@ -238,7 +240,10 @@ export class CombatService {
           ...current.ship,
           hull: Math.round(current.ship.maxHull * combatConfig.recoveredHullShare),
         };
-        state = { ...state, recoveryCredits: await this.payRecovery(tx, playerId, encounter.id) };
+        state = {
+          ...state,
+          recoveryCredits: await this.payRecovery(tx, playerId, encounter.id, onRoute),
+        };
       }
       const damaged = { ...current.ship, status: shipStatus(current.ship) };
       await this.saveShip(tx, playerId, player.state, damaged);
@@ -278,6 +283,7 @@ export class CombatService {
         withoutShip(fleet, ship.id, remaining),
       );
       await savePlayerShips(tx, playerId, { ...stored, fleets }, remaining);
+      if (onRoute) await clearAutopilot(tx, playerId);
     });
   }
 
@@ -354,16 +360,23 @@ export class CombatService {
   }
 
   /** Returns the paid credits, zero if the player cannot afford the recovery. */
-  private async payRecovery(tx: TransactionSql, playerId: string, encounterId: string) {
+  private async payRecovery(
+    tx: TransactionSql,
+    playerId: string,
+    encounterId: string,
+    onRoute: boolean,
+  ) {
+    const books = await openBooks(tx, onRoute ? [playerId] : []);
+    const type = onRoute ? "crew" : "player";
     const { code, fractionDigits } = tradeConfig.currency;
     const fee = BigInt(combatConfig.recoveryCredits) * 10n ** BigInt(fractionDigits);
     const accounts = await tx<Array<{ id: string; owner_type: string; balance: string }>>`
       SELECT id, owner_type, balance_minor_units::text AS balance FROM currency_accounts
       WHERE currency_code = ${code}
         AND ((owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
-          OR (owner_type = 'player' AND owner_id = ${playerId}))
+          OR (owner_type = ${type} AND owner_id = ${playerId}))
       ORDER BY id FOR UPDATE`;
-    const wallet = accounts.find((account) => account.owner_type === "player");
+    const wallet = accounts.find((account) => account.owner_type === type);
     const treasury = accounts.find((account) => account.owner_type === "treasury");
     if (!wallet || !treasury) throw new Error("Money accounts are missing");
     if (BigInt(wallet.balance) < fee) return 0;
@@ -371,10 +384,11 @@ export class CombatService {
       tx,
       wallet.id,
       treasury.id,
-      { type: "player", id: playerId },
+      { type, id: playerId },
       fee.toString(),
       `encounter:${encounterId}:recovery`,
     );
+    await closeBooks(tx, books, undefined, "ship");
     return combatConfig.recoveryCredits;
   }
 

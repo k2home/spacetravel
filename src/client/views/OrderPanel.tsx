@@ -40,12 +40,21 @@ type Orders = {
   places: Array<{ systemId: string; name: string; sector: Sector; inhabited: boolean }>;
 };
 
-/** Standing order of one ship: a list of places and what to do there. */
-export function OrderPanel({ shipId }: { shipId: string }) {
+/** Standing order of one ship, or route of a crew ship: a list of places and what to do there. */
+export function OrderPanel({
+  shipId,
+  crew = false,
+  onChanged,
+}: {
+  shipId: string;
+  crew?: boolean;
+  onChanged?: () => Promise<void>;
+}) {
+  const path = crew ? "/api/crew/ships/orders" : "/api/ships/orders";
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
-  const { data, error, reload } = useApiResource<Orders>("/api/ships/orders");
+  const { data, error, reload } = useApiResource<Orders>(path);
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [repeating, setRepeating] = useState(true);
   const [autoCombat, setAutoCombat] = useState(false);
@@ -56,7 +65,7 @@ export function OrderPanel({ shipId }: { shipId: string }) {
   const [limit, setLimit] = useState("");
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
-  useLiveReload(["events"], reload, 20_000);
+  useLiveReload([crew ? "crew" : "events"], reload, 20_000);
 
   const entry = data?.ships.find((ship) => ship.shipId === shipId);
   const order = entry?.order ?? null;
@@ -105,7 +114,7 @@ export function OrderPanel({ shipId }: { shipId: string }) {
     setSaving(true);
     setActionError("");
     try {
-      await apiRequest("/api/ships/orders", { method, csrfToken, body: { shipId, ...body } });
+      await apiRequest(path, { method, csrfToken, body: { shipId, ...body } });
       setSteps(null);
     } catch (cause) {
       setActionError(
@@ -114,6 +123,7 @@ export function OrderPanel({ shipId }: { shipId: string }) {
     } finally {
       setSaving(false);
       await reload();
+      await onChanged?.();
     }
   }
 
@@ -153,9 +163,13 @@ export function OrderPanel({ shipId }: { shipId: string }) {
     <section className="order-panel" aria-label={t("Selbstständiger Auftrag")}>
       <h3>{t("Selbstständiger Auftrag")}</h3>
       <p>
-        {t(
-          "Das Schiff fliegt die Ziele der Reihe nach an, tankt unterwegs und arbeitet auch weiter, wenn du nicht im Spiel bist.",
-        )}
+        {crew
+          ? t(
+              "Das Schiff arbeitet ohne steuerndes Mitglied. Käufe und Kosten zahlt die Crew-Kasse, bei Angriffen kämpft es selbst.",
+            )
+          : t(
+              "Das Schiff fliegt die Ziele der Reihe nach an, tankt unterwegs und arbeitet auch weiter, wenn du nicht im Spiel bist.",
+            )}
       </p>
       {actionError || error ? (
         <p className="form-error" role="alert">
@@ -322,14 +336,16 @@ export function OrderPanel({ shipId }: { shipId: string }) {
             />
             {t("Nach dem letzten Schritt von vorn beginnen")}
           </label>
-          <label className="order-choice">
-            <input
-              type="checkbox"
-              checked={autoCombat}
-              onChange={(event) => setAutoCombat(event.target.checked)}
-            />
-            {t("Bei Angriffen selbst kämpfen, statt auf dich zu warten")}
-          </label>
+          {crew ? null : (
+            <label className="order-choice">
+              <input
+                type="checkbox"
+                checked={autoCombat}
+                onChange={(event) => setAutoCombat(event.target.checked)}
+              />
+              {t("Bei Angriffen selbst kämpfen, statt auf dich zu warten")}
+            </label>
+          )}
           <div className="order-actions">
             <button
               type="button"

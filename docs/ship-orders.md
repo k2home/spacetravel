@@ -40,4 +40,4 @@ Abschnitt 23 der Roadmap sie festlegt. Aufträge haben außer den Betriebskosten
 ## Noch nicht enthalten
 
 - Umladen in Lager und Basen, Missionen und Herstellung als Schritte.
-- Aufträge für ganze Flotten und gemeinsame Handelsrouten der Crew.
+- Aufträge für ganze Flotten.

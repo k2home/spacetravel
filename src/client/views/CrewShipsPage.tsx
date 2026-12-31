@@ -6,6 +6,7 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { LostShips } from "./LostShips.js";
+import { OrderPanel } from "./OrderPanel.js";
 import { formatMoney } from "./marketModel.js";
 
 type ShipClass = "scout" | "courier" | "frigate";
@@ -16,6 +17,7 @@ type CrewShip = {
   hull: number;
   maxHull: number;
   pilot: { id: string; name: string } | null;
+  onRoute: boolean;
   systemName: string;
   destinationName: string | null;
   arrivesAt: string | null;
@@ -28,6 +30,7 @@ type CrewFleet = {
   crewName: string;
   mayUse: boolean;
   mayTrade: boolean;
+  mayRoute: boolean;
   treasuryMinorUnits: string;
   currency: { name: string; fractionDigits: number };
   shipPrices: Record<ShipClass, number>;
@@ -46,6 +49,7 @@ export function CrewShipsPage() {
   const [feedback, setFeedback] = useState("");
   const [actionError, setActionError] = useState("");
   const [sellingId, setSellingId] = useState<string | null>(null);
+  const [routeId, setRouteId] = useState<string | null>(null);
   const [shipClass, setShipClass] = useState<ShipClass>("scout");
   const [name, setName] = useState("");
   const [delivery, setDelivery] = useState("");
@@ -146,7 +150,7 @@ export function CrewShipsPage() {
                 <ul>
                   {data.ships.map((ship) => {
                     const mine = ship.pilot?.id === account?.id;
-                    const idle = ship.pilot === null;
+                    const idle = ship.pilot === null && !ship.onRoute;
                     return (
                       <li key={ship.id}>
                         <div>
@@ -156,7 +160,11 @@ export function CrewShipsPage() {
                           </span>
                           <span>{whereabouts(ship)}</span>
                           <small>
-                            {idle ? t("Frei") : `${t("Gesteuert von")} ${ship.pilot!.name}`}
+                            {ship.pilot
+                              ? `${t("Gesteuert von")} ${ship.pilot.name}`
+                              : ship.onRoute
+                                ? t("Auf einer Route")
+                                : t("Frei")}
                             {ship.cargo ? ` · ${ship.cargo} ${t("Einheiten Fracht")}` : ""}
                           </small>
                         </div>
@@ -171,7 +179,7 @@ export function CrewShipsPage() {
                               {t("Übernehmen")}
                             </button>
                           ) : null}
-                          {mine || (!idle && data.mayTrade) ? (
+                          {mine || (ship.pilot !== null && data.mayTrade) ? (
                             <button
                               type="button"
                               onClick={() =>
@@ -222,7 +230,19 @@ export function CrewShipsPage() {
                               </button>
                             </>
                           ) : null}
+                          {ship.pilot === null && data.mayRoute ? (
+                            <button
+                              type="button"
+                              aria-expanded={routeId === ship.id}
+                              onClick={() => setRouteId(routeId === ship.id ? null : ship.id)}
+                            >
+                              {t("Route")}
+                            </button>
+                          ) : null}
                         </div>
+                        {routeId === ship.id && ship.pilot === null ? (
+                          <OrderPanel shipId={ship.id} crew onChanged={reload} />
+                        ) : null}
                       </li>
                     );
                   })}

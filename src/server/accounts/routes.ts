@@ -36,6 +36,7 @@ import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
 import type { CrewDevelopmentService } from "../crews/development.js";
 import type { CrewPlanningService } from "../crews/planning.js";
+import type { CrewRouteService } from "../crews/routes.js";
 import type { CrewShipService } from "../crews/ships.js";
 import type { LostShipService } from "../ships/losses.js";
 import type { Supply, SupplyService } from "../ships/supplies.js";
@@ -192,6 +193,7 @@ export function registerAccountRoutes(
     bases?: BaseService;
     planning?: CrewPlanningService;
     crewShips?: CrewShipService;
+    crewRoutes?: CrewRouteService;
     upkeep?: UpkeepService;
     supplies?: SupplyService;
     lostShips?: LostShipService;
@@ -1750,11 +1752,15 @@ export function registerAccountRoutes(
       [authenticated],
     );
   }
-  if (options.orders) {
-    const orders = options.orders;
+  // Ships of the crew follow the same kind of order as own ones.
+  for (const [path, orders] of [
+    ["/api/ships/orders", options.orders],
+    ["/api/crew/ships/orders", options.crewRoutes],
+  ] as const) {
+    if (!orders) continue;
     router.add(
       "GET",
-      "/api/ships/orders",
+      path,
       async ({ response, principal }) => {
         send(response, 200, await orders.overview(principal!.subject));
       },
@@ -1783,7 +1789,7 @@ export function registerAccountRoutes(
     }));
     router.add(
       "PUT",
-      "/api/ships/orders",
+      path,
       async (context) => {
         const playerId = context.principal!.subject;
         const input = await readBody(
@@ -1807,7 +1813,7 @@ export function registerAccountRoutes(
     );
     router.add(
       "POST",
-      "/api/ships/orders",
+      path,
       async (context) => {
         const playerId = context.principal!.subject;
         const input = await readBody(

@@ -137,6 +137,7 @@ export function useCrewLabels() {
     ships_use: t("Crew-Schiffe steuern"),
     ships_trade: t("Crew-Schiffe kaufen und verkaufen"),
     trade: t("Waren der Crew kaufen und verkaufen"),
+    trade_routes: t("Handelsrouten für Crew-Schiffe verwalten"),
     trade_offers: t("Angebote und Kaufgesuche der Crew verwalten"),
     research: t("Forschung starten"),
     staff_hire: t("Personal einstellen"),
@@ -179,6 +180,10 @@ export function useCrewLabels() {
     "ship.repaired": t("Crew-Schiff repariert"),
     "ship.taken": t("Crew-Schiff übernommen"),
     "ship.returned": t("Crew-Schiff zurückgegeben"),
+    "route.started": t("Route für ein Crew-Schiff gestartet"),
+    "route.paused": t("Route eines Crew-Schiffs angehalten"),
+    "route.resumed": t("Route eines Crew-Schiffs fortgesetzt"),
+    "route.cancelled": t("Route eines Crew-Schiffs beendet"),
     "market.station.sell": t("Ware an eine Station verkauft"),
     "market.station.buy": t("Ware bei einer Station gekauft"),
     "market.sell_offer.purchase": t("Ware von Spielern gekauft"),
@@ -437,8 +442,8 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
                   {entry.playerName ??
                     (entry.kind === "staff"
                       ? t("Gehälter")
-                      : entry.kind === "trade"
-                        ? t("Andere Spieler")
+                      : entry.kind === "trade" || entry.kind === "ship"
+                        ? t("Route oder andere Spieler")
                         : t("Gelöschtes Konto"))}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                   {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}

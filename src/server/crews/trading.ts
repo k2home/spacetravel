@@ -25,6 +25,7 @@ export async function closeBooks(
   books: CrewBooks,
   /** The member who traded, and for which crew. */
   member?: { readonly crewId: string; readonly playerId: string },
+  kind: "trade" | "ship" = "trade",
 ): Promise<void> {
   if (books.crews.length === 0) return;
   const after = await balances(
@@ -40,7 +41,7 @@ export async function closeBooks(
     await tx`INSERT INTO crew_transactions
       (id, crew_id, player_id, amount_minor_units, created_at, kind)
       VALUES (${randomUUID()}::uuid, ${id}::uuid, ${playerId}::uuid, ${change.toString()},
-        ${now.toISOString()}, 'trade')`;
+        ${now.toISOString()}, ${kind})`;
     if (change < 0n && playerId) await announceExpense(tx, id, -change, BigInt(before), now);
   }
 }
