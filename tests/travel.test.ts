@@ -26,6 +26,8 @@ import {
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import type { PersonalShipService } from "../src/server/ships/service.js";
 import type { ShipyardService } from "../src/server/ships/shipyard.js";
+import { planJourney } from "../src/server/navigation/journey.js";
+import { spaceOf } from "../src/server/navigation/space.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
 const location = (x: number, localX: number): SystemLocation => ({
@@ -42,6 +44,45 @@ describe("travel calculations", () => {
   it("measures distances across sector borders", () => {
     expect(distanceBetween(location(0, 119_000), location(1, -119_000))).toBeCloseTo(2);
     expect(distanceBetween(location(0, 0), location(-2, 0))).toBeCloseTo(480);
+  });
+
+  it("knows calm space, nebulas and currents, and charges heavy ships more for haste", () => {
+    const sectors = Array.from({ length: 400 }, (_, x) => ({ x: x + 1, y: 0, z: 0 }));
+    expect(spaceOf(travelConfig.homeSector)).toBe("clear");
+    const count = (kind: string) => sectors.filter((entry) => spaceOf(entry) === kind).length;
+    expect(count("nebula")).toBeGreaterThan(count("current"));
+    expect(count("current")).toBeGreaterThan(0);
+    expect(count("clear")).toBeGreaterThan(200);
+
+    const ship = {
+      fuelPerDistance: 1,
+      maxSpeedFactor: 2,
+      engineDamage: 0,
+      baseSpeed: 5,
+      fuelEfficiency: 1,
+      mass: 1,
+      cargoLoad: 0,
+      navigationLevel: 0,
+    };
+    const plan = (kind: string, speedFactor = 1, strain = 1) => {
+      const at = sectors.find((entry) => spaceOf(entry) === kind)!.x;
+      return planJourney(
+        [{ id: "s", fuel: 100, maxFuel: 100, profile: { ...ship, strain } }],
+        location(at, 0),
+        [location(at, 5)],
+        { speedFactor, refuel: false, shareFuel: false },
+        () => false,
+      );
+    };
+    const [calm, slow, quick] = ["clear", "nebula", "current"].map(
+      (kind) => plan(kind).legs[0]!.durationSeconds,
+    );
+    expect(slow).toBeGreaterThan(calm!);
+    expect(quick).toBeLessThan(calm!);
+    const fuel = (speedFactor: number, strain: number) =>
+      plan("clear", speedFactor, strain).fuel.get("s")!;
+    expect(fuel(1, 2)).toBe(fuel(1, 1));
+    expect(fuel(1.5, 2)).toBeGreaterThan(fuel(1.5, 1));
   });
 
   it("locates a travelling ship across sector borders", () => {
@@ -421,6 +462,48 @@ integration("travel between systems", () => {
     expect((await travel.overview(id)).ships[0]!.trip!.id).toBe(trip.id);
     clock = new Date(arrivesAt);
     await expect(travel.start(back)).rejects.toMatchObject({ code: "ROUTE_STALE" });
+  });
+
+  it("holds the course with a damaged drive and on the final approach", async () => {
+    const { id } = await createAccount();
+    const { ship, systems } = await destinations(id);
+    await travel.start(await order(id, ship.shipId, systems.at(-1)!.id));
+    const back = await order(id, ship.shipId, ship.location.systemId);
+    const damage = (zones: string[]) =>
+      sql`UPDATE player_states SET state = jsonb_set(state, '{ships,0,damageZones}',
+        ${JSON.stringify(zones)}::text::jsonb) WHERE player_id = ${id}`;
+    await damage(["aft"]);
+    await expect(travel.start(back)).rejects.toMatchObject({ code: "DRIVE_DAMAGED" });
+    expect((await travel.overview(id)).ships[0]!.damageZones).toEqual(["aft"]);
+    await damage([]);
+    const { startedAt, arrivesAt } = (await travel.overview(id)).ships[0]!.trip!;
+    const start = Date.parse(startedAt);
+    clock = new Date(start + (Date.parse(arrivesAt) - start) * 0.96);
+    await expect(order(id, ship.shipId, ship.location.systemId)).rejects.toMatchObject({
+      code: "ON_APPROACH",
+    });
+  });
+
+  it("sends help to a ship that is stranded between the systems", async () => {
+    const { id } = await createAccount();
+    const { ship, systems } = await destinations(id);
+    await travel.start(await order(id, ship.shipId, systems.at(-1)!.id));
+    await sql`UPDATE player_states SET state = jsonb_set(state, '{ships,0,fuel}', '40')
+      WHERE player_id = ${id}`;
+    const shipyard = app.modules.resolve<ShipyardService>("ships.shipyard");
+    const call = () => shipyard.callForFuel(id, ship.shipId, randomUUID());
+    await expect(call()).rejects.toMatchObject({ code: "SHIP_IN_TRANSIT" });
+    await sql`UPDATE ship_trips SET status = 'paused', halted = true, paused_at = started_at
+      WHERE ship_id = ${ship.shipId}`;
+    const [stranded] = (await travel.overview(id)).ships;
+    expect(stranded!.emergencyCredits).toBe(emergencyPrice(40, 100, true));
+    expect(emergencyPrice(40, 100, true)).toBeGreaterThan(emergencyPrice(40, 100));
+    await call();
+    expect((await travel.overview(id)).ships[0]).toMatchObject({
+      fuel: 100,
+      emergencyCredits: null,
+      trip: { halted: true },
+    });
   });
 
   it("allows only one of two competing journeys", async () => {

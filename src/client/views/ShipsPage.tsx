@@ -509,6 +509,28 @@ export function ShipsPage() {
                       />
                       {t("Vorräte bei Bedarf selbst einsetzen")}
                     </label>
+                    <label>
+                      {t("Vorräte je Schiff an Stationen nachkaufen")}
+                      <select
+                        value={fleetRules.restock ?? 0}
+                        disabled={!csrfToken || saving}
+                        onChange={(event) =>
+                          void saveRules({ restock: Number(event.target.value) })
+                        }
+                      >
+                        <option value={0}>{t("Nicht nachkaufen")}</option>
+                        {[1, 2, 5, 10].map((amount) => (
+                          <option key={amount} value={amount}>
+                            {t("bis zu")} {amount}
+                          </option>
+                        ))}
+                      </select>
+                      <small>
+                        {t(
+                          "Reparatursatz 60 Credits, Treibstoffzelle 20 Credits. Gilt nicht für Crew-Schiffe.",
+                        )}
+                      </small>
+                    </label>
                     <p>
                       {t(
                         "Die Flotte fliegt mit dem Tempo des langsamsten Schiffs. Reisen startest du auf der Sternkarte.",

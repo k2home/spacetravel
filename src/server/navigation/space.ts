@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { SECTOR_EDGE_UNITS, type SectorCoordinates, type StarSystem } from "../world/generator.js";
 
 /** Provisional balancing values (roadmap section 23). All travel tuning belongs here. */
@@ -21,6 +22,17 @@ export const travelConfig = {
   saferDetour: 1.6,
   /** Credits for fuel delivered to a system without a supply station. */
   emergencyCall: { base: 100, perFuel: 3 },
+  /** Helpers need longer to find a ship between the systems. */
+  openSpaceCallFactor: 1.5,
+  /** Share of the usual speed in the space around the destination, and how common it is. */
+  space: {
+    nebula: { speed: 0.8, share: 0.15 },
+    current: { speed: 1.2, share: 0.1 },
+  },
+  /** Occupied slots raise the extra fuel that high speed costs. */
+  strain: { weapon: 0.25, cargo: 0.25, utility: 0.1 } as Readonly<Record<string, number>>,
+  /** From this share of a section on the ship is approaching and cannot turn any more. */
+  approachFrom: 0.95,
   homeSector: { x: 0, y: 0, z: 0 },
   /** Uninhabited systems only provide this share of the tank, so no ship can be stranded. */
   emergencyFuelShare: 0.25,
@@ -43,6 +55,21 @@ export interface SystemLocation {
   readonly localY: number;
   readonly localZ: number;
 }
+
+export type SpaceKind = "clear" | "nebula" | "current";
+
+/** Kind of space in a sector. It never changes. The home sector is always clear. */
+export function spaceOf({ x, y, z }: SectorCoordinates): SpaceKind {
+  const { homeSector, space } = travelConfig;
+  if (x === homeSector.x && y === homeSector.y && z === homeSector.z) return "clear";
+  const digest = createHash("sha256").update(`spacetravel/space/v1/${x},${y},${z}`).digest();
+  const share = digest.readUInt32BE(0) / 2 ** 32;
+  if (share < space.nebula.share) return "nebula";
+  return share < space.nebula.share + space.current.share ? "current" : "clear";
+}
+
+export const spaceSpeed = (kind: SpaceKind): number =>
+  kind === "clear" ? 1 : travelConfig.space[kind].speed;
 
 export function distanceBetween(from: SystemLocation, to: SystemLocation): number {
   const axis = (sector: number, local: number) => sector * travelConfig.sectorEdgeUnits + local;

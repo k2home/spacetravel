@@ -65,7 +65,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
 - [x] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
 - [x] PvE-Kämpfe werden grundsätzlich automatisch anhand von Schiffswerten, Modulen und Kampfregeln aufgelöst; kein manuelles Echtzeit-Kampfsystem.
-- [ ] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen. **Überarbeiten:** Fracht, Schilde und Antrieb sind umgesetzt; Angriffsmodule fehlen.
+- [x] Module und Upgrades beeinflussen Ladekapazität, Angriff, Verteidigung und Geschwindigkeit; Balancing muss Zielkonflikte erzeugen.
 - [x] Ressourcenabbau ist nur mit geeigneten Modulen möglich; Abbau läuft mit installiertem Modul automatisch über Zeit.
 - [x] Ressourcen können in Abbaugebieten erschöpft werden und regenerieren sich mit der Zeit; unterschiedliche Ressourcen haben unterschiedliche Modul- oder sonstige Voraussetzungen.
 - [x] Crafting nutzt feste Rezepte und benötigt geeignete Schiffs- oder Stationsmodule bzw. Stationszugang; hergestellte Gegenstände können Qualitätsstufen oder zufällige Attribute besitzen.
@@ -418,13 +418,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Uneingeschränkte parallele Verwaltung anderer Schiffe und Aufgaben während einer Reise ermöglichen.
 - [x] Laufende Reisen bei Logout/Verbindungsabbruch vollständig automatisch und unverändert fortsetzen.
 - [x] Wichtige Reiseereignisse über das Benachrichtigungszentrum anzeigen.
-- [ ] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln. **Überarbeiten:** Umkehren und Kurswechsel hängen vom Treibstoff ab; Einschränkungen durch Schiff und Gefahren fehlen.
+- [x] Reiseabbrüche abhängig von Schiff und aktueller Reisesituation regeln.
 - [x] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
 - [x] Freie Wahl eines neuen Rückkehrziels unterstützen.
-- [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen. **Überarbeiten:** Tankstopps und ein kostenpflichtiger Notruf in unbewohnten Systemen sind umgesetzt; ein Schiff im freien Raum kann noch keinen Notruf absetzen.
-- [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen. **Überarbeiten:** Treibstoff ist umgesetzt, und Flotten setzen Reparatursätze und Treibstoffzellen auf Wunsch selbst ein; automatisches Nachkaufen fehlt.
-- [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antrieb, Schäden, Beladung und Stufenwahl wirken; Besonderheiten des Raumgebiets fehlen.
-- [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen. **Überarbeiten:** Der Mehrverbrauch und ein sparsamer Antrieb wirken; weitere Ausrüstung hat noch keinen Einfluss.
+- [x] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen.
+- [x] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen.
+- [x] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen.
+- [x] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen.
 - [x] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
 - [x] Während der Reise die Prioritäten maximale Geschwindigkeit und minimaler Treibstoffverbrauch anbieten.
 - [x] In gefährlichen Raumgebieten die Reisegeschwindigkeit dem Spieler zur Entscheidung überlassen.
@@ -440,12 +440,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Handel mit Erkundungsdaten abhängig von Datenqualität und Datenart ermöglichen.
 - [x] Bei Erreichen des Reiseziels die Reise beenden und das Schiff auf weitere Anweisungen warten lassen.
 - [x] Erfolgreiche Ankünfte unmittelbar im Spiel anzeigen und im Reiseprotokoll dokumentieren.
-- [ ] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
+- [x] Bei nicht mehr verfügbaren Reisezielen anhalten und eine Spielerentscheidung abwarten.
 - [x] Anschlussreisen nur nach manuellem Start durch den Spieler ausführen.
 - [x] Nach Reiseabschluss automatisch sinnvolle Reiseeinstellungen für die nächste Reise übernehmen.
 - [x] Mehrere gleichzeitig reisende Schiffe über Gruppen und Flotten mit gemeinsamen Reisebefehlen verwalten.
 - [x] Dauerhaft gespeicherte Reiseprioritäten und Regeln für Flotten unterstützen.
-- [ ] Probleme bei mehreren gleichzeitig reisenden Schiffen zusammengefasst mit schiffsbezogenen Details anzeigen. **Überarbeiten:** Meldungen einer Flotte sind zusammengefasst; Details für mehrere betroffene Schiffe fehlen.
+- [x] Probleme bei mehreren gleichzeitig reisenden Schiffen zusammengefasst mit schiffsbezogenen Details anzeigen.
 - [x] Schiffe während einer Reise bei geeigneter Situation aus einer Flotte herauslösen können.
 - [x] Gemeinsame Flottenreisebefehle für den gleichzeitigen Start und die gleichzeitige Reise aller Flottenschiffe umsetzen.
 - [x] Bei gemeinsamen Flottenreisen die Geschwindigkeit am langsamsten Schiff ausrichten.
@@ -490,10 +490,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Serverseitige Reisevalidierung implementieren.
 - [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten in `travelConfig`; Kalibrierung offen.
 - [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten; Auftanken ist bis zur Preisfestlegung kostenlos.
-- [ ] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren. **Überarbeiten:** Beginn, Abschluss, Kursänderung und Startfehler sind umgesetzt; Anhalten fehlt.
+- [x] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren.
 - [x] Offline-Fortschritt für laufende Reisen berücksichtigen.
 - [x] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
-- [ ] Unzulässige Sprünge, Teleportation und Manipulation verhindern. **Überarbeiten:** Reisen und Frachtverschiebungen sind serverseitig geprüft; Entdeckungen verlangen noch keine Anwesenheit.
+- [x] Unzulässige Sprünge, Teleportation und Manipulation verhindern.
 - [x] Spielerzustand bei Wiederverbindung korrekt rekonstruieren.
 - [x] Interest Management für sichtbare Schiffe und relevante Systemobjekte integrieren.
 
@@ -524,7 +524,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme.
 - [x] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [x] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
-- [ ] Schiffsattribute und abgeleitete Werte zentral berechnen. **Überarbeiten:** Wirkungen eingebauter Module werden an einer Stelle berechnet; Grundwerte wie Tempo und Angriff leitet noch jedes Spielsystem selbst ab.
+- [x] Schiffsattribute und abgeleitete Werte zentral berechnen.
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
 - [x] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
 - **Beschlossen:** Technologiefortschritt kombiniert den Kauf verfügbarer Technik, zeit- und ressourcenbasierte Forschung sowie konkrete Forschungsprojekte.
@@ -1482,8 +1482,11 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 40 | Handelsrouten der Crew ohne steuerndes Mitglied | 2 | Umgesetzt (PR 71) |
 | 41 | Flotten und Expeditionen der Crew | 7 | Umgesetzt (PR 72) |
 | 42 | Angriffe auf Basen, Geschütztürme und Verteidigung der Crew | 6 | Umgesetzt (PR 73) |
-| 43 | Monde und Landezonen | 6 | Umgesetzt |
-| 44 | Verbleibende Teilpunkte: Handelsmodul für Basen, Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Als Nächstes |
+| 43 | Monde und Landezonen | 6 | Umgesetzt (PR 74) |
+| 44 | Reisen abrunden: Kurswechsel, Notruf im freien Raum, Nachkaufen, Raumgebiete, belegte Landestellen | 6 | Umgesetzt |
+| 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Als Nächstes |
+| 46 | Handelsmodul für Basen, Frachtbergung, Schadensfolgen, Crew-Regeln und Benachrichtigungen | 12 | Geplant |
+| 47 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1547,6 +1550,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Reisen abgerundet:** Schiffe mit beschädigtem Antrieb und im Anflug halten ihren Kurs. Notrufe gehen auch aus dem freien Raum. Flotten kaufen Vorräte an Stationen nach. Nebel und Strömungen verändern das Tempo, und schwere Ausrüstung erhöht den Mehrverbrauch bei hoher Geschwindigkeit. Fremd bebaute Landestellen sind gesperrt; unterwegs belegte Ziele führen in den Orbit und zu einer Meldung. Angehaltene Schiffe zeigen Hülle und Schäden. Paket 44 ist dafür in die Pakete 44 bis 47 aufgeteilt. **Vorläufige Annahme (noch zu bestätigen):** Anteil und Wirkung der Raumgebiete, Aufschlag für Notrufe, Preise der Vorräte und Mehrverbrauch je Modul.
 - **2026-12-31 – Monde und Landestellen:** Planeten haben Monde mit eigenen Bahnen, Oberflächen, Vorkommen und Bauplätzen; jeder Mond hat einen eigenen Besitzer. Reisen können an einer Station, im Orbit, an einer Landestelle oder an einem besonderen Ort enden. Innerhalb eines Systems fliegen Schiffe sofort zu einem anderen Ort. Auf Landestellen landen Spieler, erkunden die Umgebung und bauen Basen. **Vorläufige Annahme (noch zu bestätigen):** Anzahl der Monde, halbe Gebühr und halber Ertrag, kostenlose Flüge im System und die Funde.
 - **2026-12-31 – Angriffe auf Basen und Verteidigung:** Piraten greifen Basen außerhalb gesicherter Gebiete an und kündigen sich sechs Stunden vorher an. Geschütztürme, angeheuerte Wachen, Schiffe im System und Flotten der Crew wehren sie ab, sonst geht ein Teil der Waren verloren. Crews legen Regeln fest, nach denen Flotten und Wachen ohne weiteres Zutun reagieren; die Kasse zahlt. **Vorläufige Annahme (noch zu bestätigen):** Häufigkeit, Stärke, Preise und Verluste.
 - **2026-12-31 – Flotten und Expeditionen der Crew:** Crews stellen aus gemeinsamen Schiffen dauerhafte Flotten zusammen und schicken sie auf Expeditionen oder gegen Piraten. Verfügbare Mitglieder mit passendem Rang nehmen automatisch teil, alle anderen können beitreten. Die Kasse zahlt alle Kosten beim Start, Funde und Kopfgelder gehören der Crew. Zwei neue Rechte regeln Zusammenstellung und Start. **Vorläufige Annahme (noch zu bestätigen):** Kosten, Erfolgsaussichten, Funde und Schäden.

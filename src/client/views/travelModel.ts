@@ -54,6 +54,7 @@ export type FleetRules = {
   refuel: boolean;
   shareFuel: boolean;
   useSupplies?: boolean;
+  restock?: number;
 };
 export type TravelingFleet = {
   id: string;
@@ -67,6 +68,9 @@ export type TravelingShip = {
   name: string;
   fuel: number;
   maxFuel: number;
+  hull?: number;
+  maxHull?: number;
+  damageZones?: string[];
   location: SystemLocation;
   place?: LocalPlace | null;
   /** Place in the final destination of the current trip. */
