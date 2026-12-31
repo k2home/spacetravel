@@ -98,6 +98,7 @@ Alles Weitere steht in `/opt/spacetravel/.env`. Nach einer Änderung: `sudo syst
 | `PORT`, `HOST` | Port und Adresse des Spiels (Standard `3000` und `0.0.0.0`). Danach den Installer erneut starten, damit Caddy den Port kennt. |
 | `PUBLIC_APP_URL` | Adresse in Links, die das Spiel verschickt |
 | `MAIL_WEBHOOK_URL`, `MAIL_WEBHOOK_TOKEN` | Zustellung von Mails für Einladungen und vergessene Passwörter |
+| `HTTP_PORT`, `HTTPS_PORT` | Ports von Caddy (Standard `80` und `443`). Vor der ersten Installation mit Domain als `SPACETRAVEL_HTTP_PORT` und `SPACETRAVEL_HTTPS_PORT` angeben. Für Zertifikate müssen aus dem Internet trotzdem 80 und 443 dorthin führen. |
 | `SECURE_COOKIES`, `TRUST_PROXY` | setzt der Installer passend zur Domain |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Zugang zur Datenbank. Nach einer Änderung den Installer erneut starten, er erzeugt daraus `DATABASE_URL`. |
 

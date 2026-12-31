@@ -7,6 +7,8 @@ REPO_URL="https://github.com/k2home/spacetravel.git"
 BRANCH="${SPACETRAVEL_BRANCH:-main}"
 DOMAIN="${SPACETRAVEL_DOMAIN:-}"
 PROXY="${SPACETRAVEL_PROXY:-}"
+HTTP_PORT="${SPACETRAVEL_HTTP_PORT:-}"
+HTTPS_PORT="${SPACETRAVEL_HTTPS_PORT:-}"
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel}"
 
 log() { printf '\n[SpaceTravel] %s\n' "$*"; }
@@ -45,6 +47,7 @@ ask_domain() {
   DOMAIN="${DOMAIN,,}"
   [[ -z "$DOMAIN" || "$DOMAIN" == lokal || "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || fail "Ungültige Domain: $DOMAIN"
   [[ -z "$PROXY" || "$PROXY" == eigener || "$PROXY" == mitgeliefert ]] || fail "SPACETRAVEL_PROXY ist eigener oder mitgeliefert, nicht: $PROXY"
+  [[ "$HTTP_PORT$HTTPS_PORT" =~ ^[0-9]*$ ]] || fail "Ungültiger Port: $HTTP_PORT $HTTPS_PORT"
 }
 
 load_program() {
@@ -136,7 +139,7 @@ install_caddy() {
     echo "deb [signed-by=/etc/apt/keyrings/caddy.asc] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" > /etc/apt/sources.list.d/caddy.list
     apt-get update
     apt-get install -y caddy
-    : > /etc/caddy/Caddyfile
+    printf '{\n\thttp_port %s\n\thttps_port %s\n}\n' "$(get_env HTTP_PORT 80)" "$(get_env HTTPS_PORT 443)" > /etc/caddy/Caddyfile
   fi
   sed "s|DOMAIN|$1|g; s|PORT|$(get_env PORT 3000)|g" "$INSTALL_DIR/scripts/spacetravel.caddy" > /etc/caddy/spacetravel.caddy
   # Other sites of the same Caddy stay as they are.
@@ -162,12 +165,14 @@ configure_access() {
   fi
   [[ -z "$DOMAIN" ]] || set_env SPACETRAVEL_DOMAIN "$DOMAIN"
   [[ -z "$PROXY" ]] || set_env SPACETRAVEL_PROXY "$PROXY"
+  [[ -z "$HTTP_PORT" ]] || set_env HTTP_PORT "$HTTP_PORT"
+  [[ -z "$HTTPS_PORT" ]] || set_env HTTPS_PORT "$HTTPS_PORT"
   domain="$(get_env SPACETRAVEL_DOMAIN)"
   [[ -n "$domain" ]] || return 0
   set_env PUBLIC_APP_URL "https://$domain"
   set_env SECURE_COOKIES true
   set_env TRUST_PROXY true
-  busy="$(printf '%s %s' "$(port_owner 80)" "$(port_owner 443)" | tr ' ' '\n' | { grep -vx caddy || true; } | sort -u | paste -sd ' ' | sed 's/^ *//')"
+  busy="$(printf '%s %s' "$(port_owner "$(get_env HTTP_PORT 80)")" "$(port_owner "$(get_env HTTPS_PORT 443)")" | tr ' ' '\n' | { grep -vx caddy || true; } | sort -u | paste -sd ' ' | sed 's/^ *//')"
   if [[ "$(get_env SPACETRAVEL_PROXY)" == eigener || -n "$busy" ]]; then
     remove_site
     own_proxy="${busy:-eigener Proxy}"
@@ -216,9 +221,9 @@ report() {
   if [[ -n "$domain" ]]; then
     log "Spiel: https://$domain   Ersteinrichtung: https://$domain/setup"
     if [[ -n "$own_proxy" ]]; then
-      log "Port 80 oder 443 gehört bereits: $own_proxy. Richte dort die Weiterleitung von https://$domain auf Port $port dieses Servers ein. Beispiele: $INSTALL_DIR/docs/release.md"
+      log "Port $(get_env HTTP_PORT 80) oder $(get_env HTTPS_PORT 443) gehört bereits: $own_proxy. Richte dort die Weiterleitung von https://$domain auf Port $port dieses Servers ein. Beispiele: $INSTALL_DIR/docs/release.md"
     else
-      log "Port 80 und 443 müssen aus dem Internet erreichbar sein. Port $port ist absichtlich nur auf dem Server selbst erreichbar."
+      log "Port $(get_env HTTP_PORT 80) und $(get_env HTTPS_PORT 443) müssen aus dem Internet erreichbar sein. Port $port ist absichtlich nur auf dem Server selbst erreichbar."
       log "Das Zertifikat kommt beim ersten Aufruf. Bei Fehlern: journalctl -u caddy"
     fi
     log "Doch nur im lokalen Netz ohne HTTPS: sudo SPACETRAVEL_DOMAIN=lokal bash $INSTALL_DIR/scripts/install.sh"
@@ -227,7 +232,7 @@ report() {
     log "Spiel: http://${address:-<SERVER-IP>}:$port   Ersteinrichtung: http://${address:-<SERVER-IP>}:$port/setup"
   fi
   if command -v ufw >/dev/null && [[ "$(ufw status)" == *"Status: active"* ]]; then
-    if [[ -n "$domain" && -z "$own_proxy" ]]; then log "Die Firewall ist aktiv. Falls noch nicht geschehen: sudo ufw allow 80,443/tcp"
+    if [[ -n "$domain" && -z "$own_proxy" ]]; then log "Die Firewall ist aktiv. Falls noch nicht geschehen: sudo ufw allow $(get_env HTTP_PORT 80),$(get_env HTTPS_PORT 443)/tcp"
     elif [[ "$(get_env HOST)" == 0.0.0.0 ]]; then log "Die Firewall ist aktiv. Falls noch nicht geschehen: sudo ufw allow $port/tcp"; fi
   fi
   log "Bei einer neuen Installation sofort das erste Administratorkonto anlegen. Danach ist die Ersteinrichtung gesperrt."
@@ -237,7 +242,7 @@ main() {
   # Newer versions of sudo no longer pass the environment on.
   if [[ $EUID -ne 0 ]]; then
     [[ -f "$0" ]] || fail "Bitte mit sudo starten."
-    exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" SPACETRAVEL_BRANCH="$BRANCH" SPACETRAVEL_DOMAIN="$DOMAIN" SPACETRAVEL_PROXY="$PROXY" bash "$0" "$@"
+    exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" SPACETRAVEL_BRANCH="$BRANCH" SPACETRAVEL_DOMAIN="$DOMAIN" SPACETRAVEL_PROXY="$PROXY" SPACETRAVEL_HTTP_PORT="$HTTP_PORT" SPACETRAVEL_HTTPS_PORT="$HTTPS_PORT" bash "$0" "$@"
   fi
   umask 022
   trap 'fail "Installation abgebrochen (Zeile $LINENO)."' ERR
