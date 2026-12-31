@@ -389,7 +389,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Änderungen an einer gemeinsamen Flottenroute werden durch einen vergleichenden Blick auf alte und neue Route dargestellt.
 - **Beschlossen:** Die Flottenübersicht zeigt für jedes Schiff die wichtigsten Statusinformationen zum Reisezustand.
 - **Beschlossen:** Schiffe können auf der Sternkarte sowohl direkt über ihren Kartenmarker als auch über eine separate Schiffsliste ausgewählt werden.
-- **Beschlossen:** Die Sternkarte zentriert sich auf ein ausgewähltes Schiff nur auf ausdrücklichen Befehl des Spielers.
+- **Beschlossen:** Die Sternkarte zentriert sich auf ein ausgewähltes Schiff nur auf ausdrücklichen Befehl des Spielers. **Ergänzt (K 42, 2026-12-31):** Beim Öffnen liegt der Fokus auf dem aktuellen Standort.
 - **Beschlossen:** Laufende Reisen werden auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel dargestellt.
 - **Beschlossen:** Eine neue Reise wird von der Sternkarte aus gestartet, indem der Spieler zunächst ein Ziel auswählt und anschließend einen separaten Reisebefehl bestätigt.
 - **Beschlossen:** Spieler können auf der Karte direkt ein einzelnes Schiff oder eine Flotte auswählen und dadurch zwischen Einzel- und Flottenansicht wechseln.
@@ -470,6 +470,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] In der Flottenübersicht die wichtigsten Statusinformationen zum Reisezustand jedes Schiffs anzeigen.
 - [x] Schiffe sowohl über Kartenmarker als auch über eine separate Schiffsliste auf der Sternkarte auswählbar machen.
 - [x] Das Zentrieren der Sternkarte auf ein ausgewähltes Schiff nur auf ausdrücklichen Spielerbefehl ausführen.
+- [x] Die Sternkarte beim Öffnen auf den aktuellen Standort zentrieren, auch unterwegs, und mit „Mein Standort“ jederzeit dorthin zurückkehren.
 - [x] Laufende Reisen auf der Sternkarte durch eine durchgehende Linie zwischen Start und Ziel visualisieren.
 - [x] Den Start einer Reise von der Sternkarte aus über Zielauswahl und einen separaten bestätigenden Reisebefehl ermöglichen.
 - [x] Die direkte Auswahl einzelner Schiffe und von Flotten auf der Karte unterstützen, um zwischen Einzel- und Flottenansicht zu wechseln.
@@ -821,6 +822,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
 - [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (getestete perspektivische Upgrade-Deck-Referenz).
 - [x] Sternensysteme grafisch darstellen: Zentralstern nach Sterntyp, alle bekannten Planeten mit eigenen visuellen Typmerkmalen sowie eine schematische Umlaufbahn je Planet; die Darstellung bleibt bei bis zu zehn generierten Planeten innerhalb des Ansichtsbereichs.
+- [x] Sternenkarte als Weltraumansicht gestalten: leuchtende Sterne mit eigener Lichtform je Typ, Gasnebel in den Farben der Region, ferne Sterne mit Tiefenwirkung, Schiffe aus der Draufsicht und Namen ohne Überdeckung; auf Smartphones größer und an erster Stelle.
 - [x] Planetenoberflächen mit reproduzierbaren, planeten- und kachelgebundenen Geländedetails darstellen; Farbvariationen und Texturen verändern keine serverseitigen Terrain- oder Landestellendaten.
 - [x] Landestellen in der Oberflächengrafik als klar erkennbare Zielmarker darstellen und fehlerhafte bzw. außerhalb der Oberfläche liegende Koordinaten aus der Darstellung ausschließen.
 - [x] Grafische Ansichten mit responsiven Vektor-/Canvas-Flächen, beschreibenden Alternativtexten bzw. zugänglichen Textinformationen und nutzbaren Fallbacks bei nicht verfügbarem Renderer ergänzen.
@@ -1494,6 +1496,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Umgesetzt (PR 80) |
 | 50 | Entscheidungen umsetzen: Treibstoffpreis, Backups alle sechs Stunden, 50 gleichzeitige Spieler | 12 | Umgesetzt (PR 81) |
 | 51 | Betrieb ohne Docker, Port und Weiterleitung | 12 | Umgesetzt |
+| 52 | Sternenkarte: Start am eigenen Standort und neue Darstellung | 12 | Umgesetzt |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1558,6 +1561,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 
 ## 27. Änderungsprotokoll
 - **2026-12-31 – Ports von Caddy wieder einstellbar:** Der Installer nimmt für HTTP und HTTPS andere Ports als 80 und 443 an, wie schon vor dem Umbau. Der Installationstest nutzt das, weil manche Rechner der CI diese Ports selbst belegen, und prüft zusätzlich, dass ein fremder Webserver seinen Port behält.
+- **2026-12-31 – Sternenkarte neu gestaltet (Wunsch von K 42):** Die Karte öffnet am eigenen Schiff statt im Sektor 0 / 0 / 0; unterwegs zeigt sie dessen momentane Position. Statt Punkten auf einem Koordinatensystem erscheinen leuchtende Sterne vor Gasnebeln, deren Farben zur Region gehören. Der eigene Standort ist hervorgehoben, Systemnamen erscheinen, sobald Platz ist. Auf Smartphones ist die Karte größer und steht vor der Sektorsuche. Alle Bilder entstehen im Browser. Der Stil folgt der Entscheidung von K 42 für leuchtende Vektorgrafik ohne Bilddateien.
 - **2026-12-31 – Verbesserungsvorschläge aufgenommen (Auftrag von K 42):** Abschnitt 28 führt Vorschläge für alle Spielbereiche mit Kürzel und Stand. Das Dashboard zeigt sie in einem eigenen Bereich. Beauftragt ist bisher I2, alle übrigen warten auf eine Entscheidung.
 - **2026-12-31 – Betrieb ohne Docker (Entscheidung von K 42):** Docker entfällt. Begründung: Es war nur abgeleitet und nicht gewünscht. Der Installer richtet Node.js, PostgreSQL 17 und systemd-Dienste direkt auf dem Server ein und schaltet eine frühere Installation in Docker ab. Neue Versionen entstehen neben der laufenden, ein fehlgeschlagener Build unterbricht das Spiel nicht. Hinter Cloudflare oder einem anderen Dienst mit HTTPS gibt es keine Weiterleitungsschleife mehr; ist Port 80 oder 443 belegt, bleibt der vorhandene Webserver unberührt. Am Ende nennt der Installer die richtige Adresse und den Port. Die CI installiert, aktualisiert und stellt das Spiel auf einem frischen Server wieder her.
 - **2026-12-31 – Entscheidungen von K 42 umgesetzt:** Auftanken kostet an jeder Station 0,20 Credits je Einheit; Crew-Schiffe zahlt die Crew-Kasse. Reicht das Geld nicht, gibt es so viel wie bezahlbar, mindestens die kostenlose Notreserve. Die Reisevorschau nennt die Kosten unterwegs. Der Server sichert alle sechs Stunden. Der Lasttest spielt mit 50 Spielern in zehn Crews und hält alle Ziele ein. Bestätigt sind 1.000 Credits Startguthaben, eine Crew je Spieler, 30 % Verlustrisiko, die Fristen, die Moderatorenrolle, der Klangstil und alle übrigen Zahlenwerte bis zum Probespielen.
