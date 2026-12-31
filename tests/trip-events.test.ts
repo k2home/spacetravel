@@ -293,6 +293,7 @@ describe.skipIf(!databaseUrl)("events on the way", () => {
       .previewSector(sector)
       .systems.map((system) => system.id)
       .filter((id) => id !== ship!.location.systemId && id !== ship!.trip!.destination.systemId);
+    await change(playerId, "{ships,0,modules,computer}", "navigation-computer");
     const risks = async () => {
       for (const id of guarded) {
         const { risk } = await travel.preview(playerId, shipId, sector, id);

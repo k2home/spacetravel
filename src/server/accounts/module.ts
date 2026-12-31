@@ -118,6 +118,7 @@ export function createAccountModule(
         trade,
         context.resolve<MoneyService>("money.service"),
         factions,
+        travel,
       );
       context.provide("ships.shipyard", shipyard);
       const crafting = new CraftingService(sql, ships, storage, inventory, trade);

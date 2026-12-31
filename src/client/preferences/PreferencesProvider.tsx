@@ -1994,10 +1994,29 @@ const englishOverrides: Record<string, string> = {
   "Bitte prüfe deine Eingaben.": "Please check your input.",
   "Die Aktion ist fehlgeschlagen.": "The action failed.",
   "Wird geladen …": "Loading …",
+  "bis zu": "up to",
+  "Ein Navigationscomputer berechnet das genaue Risiko und sicherere Routen.":
+    "A navigation computer calculates the exact risk and safer routes.",
+  "Schiff ausrüsten": "Equip ship",
+  Reiseereignis: "Event on the way",
+  "Sicherere Route über": "Safer route via",
+  "Sicherere Route übernehmen": "Use safer route",
+  "Notruf fehlgeschlagen.": "The emergency call failed.",
+  "Notruf: voller Tank für": "Emergency call: full tank for",
+  Bordcomputer: "Ship computer",
+  Navigationscomputer: "Navigation computer",
+  Expeditionsrechner: "Expedition computer",
+  Credits: "Credits",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };
 const germanOverrides: Record<string, string> = {
+  "Navigation computer": "Navigationscomputer",
+  "Calculates exact risks and safer routes.": "Berechnet genaue Risiken und sicherere Routen.",
+  "Expedition computer": "Expeditionsrechner",
+  "Also predicts the risk of each section and events on the way.":
+    "Sagt zusätzlich das Risiko jedes Abschnitts und Ereignisse unterwegs voraus.",
+  navigation: "Navigationsstufe",
   "Deep scanner": "Tiefenscanner",
   "Reveals deposits and anomalies when scanning a system.":
     "Zeigt beim Scannen eines Systems Vorkommen und Anomalien.",

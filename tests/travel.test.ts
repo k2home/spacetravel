@@ -15,13 +15,17 @@ import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageView } from "../src/server/inventory/storage.js";
 import {
   distanceBetween,
+  emergencyPrice,
   positionOnRoute,
+  shipProfile,
+  toLocation,
   travelConfig,
   TravelService,
   type SystemLocation,
 } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import type { PersonalShipService } from "../src/server/ships/service.js";
+import type { ShipyardService } from "../src/server/ships/shipyard.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
 const location = (x: number, localX: number): SystemLocation => ({
@@ -215,6 +219,81 @@ integration("travel between systems", () => {
     expect(fast!.fuelRequired - middle!.fuelRequired).toBeGreaterThan(
       middle!.fuelRequired - slow!.fuelRequired,
     );
+  });
+
+  it("knows exact risks and safer routes only with a computer", async () => {
+    const { id } = await createPlayer();
+    const { ship, systems } = await destinations(id);
+    const fit = (module: string) =>
+      sql`UPDATE player_states SET state = jsonb_set(state, '{ships,0,modules,computer}',
+        ${JSON.stringify(module)}::text::jsonb) WHERE player_id = ${id}`;
+    const rough = await travel.preview(id, ship.shipId, sector, systems.at(-1)!.id);
+    expect(rough.navigationLevel).toBe(0);
+    expect(rough.risk.attackChance).toBe(Number(rough.risk.attackChance.toFixed(1)));
+    expect(rough.safer).toBeNull();
+    expect(rough.options[0]!.legs[0]!.attackChance).toBeUndefined();
+
+    // A full hold slows the ship down.
+    const own = (await ships.overview(id)).ships[0]!;
+    expect(shipProfile(own, 1).baseSpeed).toBeCloseTo(
+      shipProfile(own).baseSpeed / (1 + travelConfig.loadPenalty),
+    );
+
+    await fit("navigation-computer");
+    let found = 0;
+    for (const system of systems) {
+      const preview = await travel.preview(id, ship.shipId, sector, system.id);
+      if (!preview.safer) continue;
+      found += 1;
+      expect(preview.safer.stops.at(-1)!.systemId).toBe(system.id);
+      expect(preview.safer.attackChance).toBeLessThanOrEqual(preview.risk.attackChance * 0.8);
+      expect(preview.safer.durationSeconds).toBeGreaterThanOrEqual(
+        preview.options[0]!.durationSeconds,
+      );
+    }
+    expect(found).toBeGreaterThan(0);
+
+    await fit("expedition-computer");
+    const exact = await travel.preview(id, ship.shipId, sector, systems.at(-1)!.id);
+    expect(exact.options[0]!.legs[0]!).toMatchObject({
+      danger: exact.risk.danger,
+      attackChance: exact.risk.attackChance,
+    });
+    expect(exact.options[0]!.legs[0]!.eventChance).toBeGreaterThan(0);
+
+    // Emergency fuel exists only where no supply station is.
+    const shipyard = app.modules.resolve<ShipyardService>("ships.shipyard");
+    await expect(shipyard.callForFuel(id, ship.shipId, randomUUID())).rejects.toMatchObject({
+      code: "SUPPLY_AVAILABLE",
+    });
+    const wild = Array.from({ length: 200 }, (_, index) => ({
+      x: (index % 20) - 10,
+      y: Math.floor(index / 20) - 5,
+      z: 0,
+    }))
+      .flatMap((place) =>
+        galaxy
+          .previewSector(place)
+          .systems.filter((system) => !system.npcPresence)
+          .map((system) => ({ place, system })),
+      )
+      .at(0)!;
+    await sql`UPDATE ship_positions SET location = ${JSON.stringify(toLocation(wild.place, wild.system))}::text::jsonb
+      WHERE ship_id = ${ship.shipId}`;
+    await sql`UPDATE player_states SET state = jsonb_set(state, '{ships,0,fuel}', '30')
+      WHERE player_id = ${id}`;
+    const stranded = (await travel.overview(id)).ships[0]!;
+    expect(stranded.emergencyCredits).toBe(emergencyPrice(30, 100));
+    const balance = async () => Number((await shipyard.overview(id)).balanceMinorUnits);
+    const before = await balance();
+    const key = randomUUID();
+    await shipyard.callForFuel(id, ship.shipId, key);
+    await shipyard.callForFuel(id, ship.shipId, key);
+    expect((await travel.overview(id)).ships[0]).toMatchObject({
+      fuel: 100,
+      emergencyCredits: null,
+    });
+    expect(before - (await balance())).toBe(stranded.emergencyCredits! * 100);
   });
 
   it("starts once, deducts fuel once and arrives while the player is away", async () => {

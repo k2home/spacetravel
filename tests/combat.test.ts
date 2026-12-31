@@ -45,7 +45,7 @@ const ship: ManagedShip = {
   maxEnergy: 100,
   damageZones: [],
   activity: null,
-  modules: { drive: null, reactor: null, utility: null, cargo: null, weapon: null },
+  modules: { drive: null, reactor: null, utility: null, cargo: null, weapon: null, computer: null },
 };
 const round = (
   own: ManagedShip,
