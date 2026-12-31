@@ -1,48 +1,17 @@
 import { useState } from "react";
+import type { ApiResponses } from "../../shared/contracts.js";
 import { apiRequest } from "../api/http.js";
+import { useGameRules } from "../api/gameRules.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { CombatReplay } from "./CombatReplay.js";
+import { useEnemyWords } from "./enemyWords.js";
 
 type Zone = "bow" | "port" | "starboard" | "aft";
-type Round = {
-  action: "attack" | "boost" | "retreat";
-  target: "hull" | "weapons" | "drive" | null;
-  dealt: number;
-  taken: number;
-  disabled: "weapons" | "drive" | null;
-  damagedZone: Zone | null;
-  escaped: boolean;
-};
-type Encounter = {
-  id: string;
-  shipName: string;
-  destinationName: string;
-  status: "waiting" | "won" | "escaped" | "surrendered" | "defeated" | "rescued";
-  round: number;
-  enemy: {
-    kind?: "pirates" | "drones";
-    name: string;
-    hull: number;
-    maxHull: number;
-    attack: number;
-    weaponsDisabled: boolean;
-    driveDisabled: boolean;
-  };
-  shield: number;
-  maxShield: number;
-  hull: number;
-  maxHull: number;
-  attack: number;
-  retreatChance: number;
-  boostAvailable: boolean;
-  lossChance: number;
-  destroyed: boolean;
-  rounds: Round[];
-  loot: Array<{ itemName: string; quantity: number }>;
-  recoveryCredits: number;
-  startedAt: string;
-};
+type Encounters = ApiResponses["/api/encounters"];
+type Encounter = Encounters["encounters"][number];
+type Round = Encounter["rounds"][number];
 
 function RoundText({ round }: { round: Round }) {
   const t = useTranslation();
@@ -59,7 +28,7 @@ function RoundText({ round }: { round: Round }) {
         ? round.escaped
           ? t("Rückzug gelungen")
           : t("Rückzug misslungen")
-        : `${t("Treffer")}: ${round.dealt}`;
+        : `${round.action === "volley" ? t("Salve") : t("Treffer")}: ${round.dealt}`;
   const parts = [
     action,
     round.disabled === "weapons" ? t("Waffen des Gegners ausgefallen") : "",
@@ -68,6 +37,21 @@ function RoundText({ round }: { round: Round }) {
     round.damagedZone ? zones[round.damagedZone] : "",
   ];
   return <>{parts.filter(Boolean).join(" · ")}</>;
+}
+
+function Replay({ encounter, autoPlay = false }: { encounter: Encounter; autoPlay?: boolean }) {
+  const { enemy, start, rounds, shipClass } = encounter;
+  if (!start) return null;
+  return (
+    <CombatReplay
+      shipClass={shipClass}
+      enemyType={enemy.type ?? "raider"}
+      rounds={rounds}
+      start={start}
+      enemyHull={enemy.maxHull}
+      autoPlay={autoPlay}
+    />
+  );
 }
 
 /** Attacks that wait for a decision, and the last finished ones. */
@@ -82,9 +66,11 @@ export function EncounterPanel({
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
-  const { data, error, reload } = useApiResource<{ encounters: Encounter[] }>(
+  const { data, error, reload } = useApiResource<Encounters>(
     `/api/encounters?state=${encodeURIComponent(condition)}`,
   );
+  const describe = useEnemyWords();
+  const rules = useGameRules();
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   const outcomes = {
@@ -146,6 +132,8 @@ export function EncounterPanel({
                 {t(encounter.enemy.name)}: {encounter.shipName}
               </h3>
               <p>{t("Das Schiff wartet auf deine Entscheidung. Die Reise ruht so lange.")}</p>
+              {encounter.enemy.type ? <p>{describe(encounter.enemy.type)}</p> : null}
+              <Replay encounter={encounter} autoPlay />
               <dl>
                 <dt>{t("Deine Schilde")}</dt>
                 <dd>
@@ -155,8 +143,19 @@ export function EncounterPanel({
                 <dd>
                   {encounter.hull} / {encounter.maxHull}
                 </dd>
+                <dt>{t("Deine Energie")}</dt>
+                <dd>
+                  {encounter.energy} / {encounter.maxEnergy}
+                </dd>
                 <dt>{t("Dein Angriff")}</dt>
-                <dd>{encounter.attack}</dd>
+                <dd>
+                  {encounter.attack}
+                  {encounter.weakness && encounter.weakness === encounter.weapon
+                    ? ` (${t("passende Waffe")})`
+                    : encounter.resistance && encounter.resistance === encounter.weapon
+                      ? ` (${t("unpassende Waffe")})`
+                      : ""}
+                </dd>
                 <dt>{t("Hülle des Gegners")}</dt>
                 <dd>
                   {encounter.enemy.hull} / {encounter.enemy.maxHull}
@@ -181,13 +180,24 @@ export function EncounterPanel({
               <div className="encounter-actions">
                 {button(t("Angreifen"), "attack")}
                 {button(
+                  `${t("Salve")} (−${rules?.combat.volleyEnergy ?? "–"} ${t("Energie")})`,
+                  "volley",
+                  undefined,
+                  !encounter.volleyAvailable,
+                )}
+                {button(
                   t("Auf Waffen zielen"),
                   "attack",
                   "weapons",
                   encounter.enemy.weaponsDisabled,
                 )}
                 {button(t("Auf Antrieb zielen"), "attack", "drive", encounter.enemy.driveDisabled)}
-                {button(t("Schilde verstärken"), "boost", undefined, !encounter.boostAvailable)}
+                {button(
+                  `${t("Schilde verstärken")} (−${rules?.combat.boostEnergy ?? "–"} ${t("Energie")})`,
+                  "boost",
+                  undefined,
+                  !encounter.boostAvailable,
+                )}
                 {button(`${t("Rückzug")} (${percent})`, "retreat")}
                 {button(t("Automatisch kämpfen"), "auto")}
                 {encounter.enemy.kind === "drones"
@@ -212,23 +222,31 @@ export function EncounterPanel({
             <ul>
               {finished.map((encounter) => (
                 <li key={encounter.id}>
-                  {new Date(encounter.startedAt).toLocaleString(language, {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  })}
-                  : {encounter.shipName || t("Verkauftes Schiff")}, {t(encounter.enemy.name)},{" "}
-                  <strong>{outcomes[encounter.status]}</strong>
-                  {encounter.loot.length
-                    ? `. ${t("Beute")}: ${encounter.loot
-                        .map((item) => `${item.quantity} × ${t(item.itemName)}`)
-                        .join(", ")}`
-                    : ""}
-                  {encounter.destroyed
-                    ? `. ${t("Schiff zerstört. Du kannst es unter Schiffe wiederherstellen.")}`
-                    : ""}
-                  {encounter.status === "defeated" && !encounter.destroyed
-                    ? `. ${t("Fracht verloren, Schiff geborgen")}: ${encounter.recoveryCredits} Credits`
-                    : ""}
+                  <span>
+                    {new Date(encounter.startedAt).toLocaleString(language, {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                    : {encounter.shipName || t("Verkauftes Schiff")}, {t(encounter.enemy.name)},{" "}
+                    <strong>{outcomes[encounter.status]}</strong>
+                    {encounter.loot.length
+                      ? `. ${t("Beute")}: ${encounter.loot
+                          .map((item) => `${item.quantity} × ${t(item.itemName)}`)
+                          .join(", ")}`
+                      : ""}
+                    {encounter.destroyed
+                      ? `. ${t("Schiff zerstört. Du kannst es unter Schiffe wiederherstellen.")}`
+                      : ""}
+                    {encounter.status === "defeated" && !encounter.destroyed
+                      ? `. ${t("Fracht verloren, Schiff geborgen")}: ${encounter.recoveryCredits} Credits`
+                      : ""}
+                  </span>
+                  {encounter.start ? (
+                    <details>
+                      <summary>{t("Kampf ansehen")}</summary>
+                      <Replay encounter={encounter} />
+                    </details>
+                  ) : null}
                 </li>
               ))}
             </ul>

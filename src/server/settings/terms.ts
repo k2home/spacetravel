@@ -62,6 +62,11 @@ export const terms: Readonly<Record<string, Words>> = {
   working: ["funktioniert", "Working"],
   "consumable.probe": ["Erkundungssonde", "Probe"],
   // Danger
+  raider: ["übliche Piraten", "Usual pirates"],
+  swarm: ["Jägerschwarm", "Fighter swarm"],
+  armoured: ["Panzerkorvette", "Armoured corvette"],
+  jammer: ["Störschiff", "Jamming ship"],
+
   secure: ["gesichert", "secured"],
   guarded: ["teilweise gesichert", "partly secured"],
   dangerous: ["gefährlich", "dangerous"],

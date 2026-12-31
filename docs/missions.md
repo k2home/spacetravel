@@ -27,6 +27,17 @@ Läuft im Sektor ein Piratenüberfall, gibt es zusätzlich einen Jagdauftrag, be
 Transport, jeweils mit höherem Lohn. Das **Auftragsnetzwerk** zeigt je Art die fünf bestbezahlten Angebote
 anderer Stationen in den Sektoren der eigenen Schiffe. Sie lassen sich aus der Ferne annehmen, außer Transporte.
 
+Jedes Angebot nennt Reisezeit und Lohn je Stunde für das gewählte oder schnellste Schiff, gefährliche auch
+den [Gegner und die Siegchance](combat.md). „Annehmen und Reise planen“ öffnet die Karte mit Ziel und Schiff.
+
+## Geschichten der Fraktionen
+
+Jede Fraktion erzählt eine Geschichte in vier Missionen. Texte stehen in `src/shared/chains.ts`, Lohn und
+nötiger Ruf in `src/server/missions/chains.ts`. Der nächste Teil erscheint nur an Stationen der Fraktion,
+nicht im Netzwerk. Der Fortschritt folgt aus den abgeschlossenen Missionen, eigene Daten gibt es nicht.
+Ein abgebrochener Teil kommt mit den nächsten Angeboten zurück. Der letzte bringt sicher einen Bauplan
+und zusätzlichen Ruf.
+
 ## Ablauf
 
 1. **Annahme:** Vor Ort oder über das Netzwerk, bei Transporten nur mit einem Schiff an der Station. Transportfracht wird sofort eingeladen;

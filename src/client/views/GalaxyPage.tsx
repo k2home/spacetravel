@@ -198,7 +198,11 @@ export function GalaxyPage() {
   );
   const travel = useApiResource<TravelState>(account ? "/api/navigation" : null);
   const { data: travelState, reload: reloadTravel } = travel;
-  const [plan, setPlan] = useState<RoutePlan>({ unit: null, stops: [], refuel: null });
+  const [plan, setPlan] = useState<RoutePlan>(() => {
+    // A mission or another page can already have chosen the ship.
+    const shipId = searchParams.get("ship");
+    return { unit: shipId ? { kind: "ship", id: shipId } : null, stops: [], refuel: null };
+  });
   /** The chosen ship or fleet, otherwise the first one. */
   const ownShip = useMemo(() => {
     const groups = travelState ? groupShips(travelState) : [];

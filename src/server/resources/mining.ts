@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { energyFactor } from "../combat/rules.js";
 import { richer } from "../crews/technology.js";
 import { effectiveLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
@@ -198,7 +199,7 @@ export class MiningService {
         (id, idempotency_key, player_id, ship_id, planet_id, resource_id, units_per_hour,
          capacity, regeneration_per_hour, started_at, settled_at)
         VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${playerId}, ${shipId}, ${planetId},
-          ${resourceId}, ${richer(deposit.unitsPerHour, mining)}, ${deposit.capacity},
+          ${resourceId}, ${richer(deposit.unitsPerHour, mining) * energyFactor(ship)}, ${deposit.capacity},
           ${deposit.regenerationPerHour}, ${now}, ${now})`;
     });
   }
@@ -353,7 +354,8 @@ export class MiningService {
           row ? regenerated(row.available, deposit, now - time(row.updated_at)) : deposit.capacity,
         ),
         capacity: deposit.capacity,
-        unitsPerHour: Math.round(richer(deposit.unitsPerHour, level) * 10) / 10,
+        unitsPerHour:
+          Math.round(richer(deposit.unitsPerHour, level) * energyFactor(ship) * 10) / 10,
         requiredModule: deposit.resource.moduleId,
         moduleInstalled: hasModule(ship, deposit.resource.moduleId),
       };

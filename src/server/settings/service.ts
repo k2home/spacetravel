@@ -4,6 +4,7 @@ import { AppError } from "../errors.js";
 import { log } from "../logger.js";
 import { priceLimits } from "../../shared/pricing.js";
 import { recordWithin } from "../persistence/audit.js";
+import { combatConfig } from "../combat/rules.js";
 import { developmentConfig } from "../crews/technology.js";
 import { travelConfig } from "../navigation/space.js";
 import { researchConfig } from "../research/network.js";
@@ -86,6 +87,10 @@ export class SettingsService {
       instituteBonus: developmentConfig.instituteBonus,
       focusFactor: researchConfig.focusFactor,
       otherFactor: researchConfig.otherFactor,
+      combat: {
+        boostEnergy: combatConfig.energy.boost,
+        volleyEnergy: combatConfig.energy.volley,
+      },
     };
   }
 

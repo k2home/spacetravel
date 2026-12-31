@@ -231,6 +231,47 @@ test("a player decides on the way, names a system and remembers it", async () =>
   await expect(player.locator(".bookmark-list").getByRole("link", { name })).toBeVisible();
 });
 
+test("a player fights, watches it again and prepares the next mission", async () => {
+  const enemy = {
+    kind: "pirates",
+    type: "swarm",
+    name: "Jägerschwarm",
+    hull: 40,
+    maxHull: 40,
+    attack: 4,
+    weaponsDisabled: false,
+    driveDisabled: false,
+  };
+  const state = { enemy, shield: null, rounds: [], loot: [], recoveryCredits: 0 };
+  // Pirates may have planned an attack of their own.
+  await sql`DELETE FROM ship_encounters WHERE status = 'pending'`;
+  await sql`INSERT INTO ship_encounters (id, trip_id, player_id, ship_id, danger, state, starts_at)
+    SELECT gen_random_uuid(), id, player_id, ship_id, 'dangerous',
+      ${JSON.stringify(state)}::text::jsonb, now() FROM ship_trips WHERE status = 'running'`;
+  await visit(player, "/galaxy");
+  await player.reload();
+  const attacks = player.getByRole("region", { name: "Angriffe" });
+  await attacks.getByRole("button", { name: /^Salve/ }).click();
+  await expect(attacks.getByText("Runde 1 / 1")).toBeVisible();
+  await attacks.getByRole("button", { name: "Automatisch kämpfen" }).click();
+  await expect(attacks.getByText("Gewonnen").first()).toBeVisible();
+  await attacks.getByText("Kampf ansehen").first().click();
+  await expect(attacks.getByRole("img", { name: "Kampfverlauf" })).toBeVisible();
+
+  // Nothing else may stop the ship before it arrives.
+  await sql`DELETE FROM trip_events WHERE status = 'planned'`;
+  await sql`UPDATE ship_trips SET started_at = started_at - interval '9 days',
+    arrives_at = arrives_at - interval '9 days' WHERE status = 'running'`;
+  await visit(player, "/missions");
+  await player.reload();
+  await player.getByText("Angebote (").click();
+  const hunt = player.locator("li", { hasText: "Siegchance" }).first();
+  await expect(hunt.getByText("je Stunde")).toBeVisible();
+  await hunt.getByRole("button", { name: "Annehmen und Reise planen" }).click();
+  await expect(player).toHaveURL(/galaxy/);
+  await expect(player.locator(".fight-forecast").getByText("Siegchance")).toBeVisible();
+});
+
 test("messages arrive at once and stay text", async () => {
   await visit(admin, "/social");
   await visit(player, "/social");
@@ -297,7 +338,8 @@ test("every page fits on a phone", async () => {
 });
 
 test("sound starts with the first input and follows the settings", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: await player.context().storageState() });
+  // Every session may only ask so often, and the player has been busy.
+  const context = await browser.newContext({ storageState: await admin.context().storageState() });
   await context.addInitScript(() => {
     const created: AudioContext[] = [];
     const Original = window.AudioContext;

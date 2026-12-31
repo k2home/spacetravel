@@ -79,6 +79,7 @@ export interface ApiResponses {
   "/api/crew/ships/orders": Result<CrewRouteService, "overview">;
   "/api/crews": { crews: Result<CrewService, "directory"> };
   "/api/encounters": Result<CombatService, "overview">;
+  "/api/encounters/forecast": Result<CombatService, "forecast">;
   "/api/exploration/ground": Result<ExplorationService, "ground">;
   "/api/exploration/hints": Result<ExplorationService, "hints">;
   "/api/exploration/log": Result<ExplorationService, "log">;

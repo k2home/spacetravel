@@ -11,6 +11,7 @@ import { useEventWords } from "./eventWords.js";
 import { formatMoney } from "./marketModel.js";
 import { placeName } from "./places.js";
 import { PlaceSelect, type PlaceChoice, type SystemPlaces } from "./PlaceSelect.js";
+import { FightForecast, type Fight } from "./FightForecast.js";
 import {
   finalStop,
   formatDuration,
@@ -35,6 +36,7 @@ type Preview = {
     patrols: boolean;
     unrest: boolean;
     mission: boolean;
+    fight: Fight | null;
     lossChance: number;
   };
   options: Array<{
@@ -444,6 +446,9 @@ export function TravelPanel({
           ) : null}
           {preview.data.risk.mission ? (
             <p>{t("Eine deiner Missionen führt auf diesem Weg sicher zu einem Kampf.")}</p>
+          ) : null}
+          {preview.data.risk.fight && ship ? (
+            <FightForecast shipId={ship.shipId} fight={preview.data.risk.fight} />
           ) : null}
           <fieldset>
             <legend>{t("Geschwindigkeit")}</legend>
