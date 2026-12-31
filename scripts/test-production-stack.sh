@@ -8,7 +8,7 @@ set -Eeuo pipefail
 : "${UPDATE_AGENT_TOKEN:?UPDATE_AGENT_TOKEN is required}"
 
 cleanup() {
-  docker compose down --volumes --remove-orphans
+  docker compose --profile https down --volumes --remove-orphans
 }
 trap cleanup EXIT
 
@@ -53,7 +53,10 @@ database() { docker compose exec -T database sh -c "$1"; }
 database 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup"
 database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -qc "INSERT INTO account_deletions VALUES (gen_random_uuid(), now(), now(), now())"'
 database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -qc "DROP TABLE audit_events, account_roles CASCADE"'
-SPACETRAVEL_DIR="$PWD" bash scripts/restore.sh --confirm "$backup"
+SPACETRAVEL_DIR="$PWD" bash scripts/restore.sh --confirm "$backup" | tee /tmp/spacetravel-restore.log
+seconds="$(sed -n 's/^Dauer: \([0-9]*\) Sekunden.*/\1/p' /tmp/spacetravel-restore.log)"
+# The target in docs/release.md is 30 minutes with real data; this one is almost empty.
+[[ -n "$seconds" && "$seconds" -le 300 ]] || { echo "Restore took ${seconds:-unknown} seconds." >&2; exit 1; }
 roles="$(database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT role FROM account_roles"')"
 [[ "$roles" == "admin" ]] || { echo "Restored data is incomplete: $roles" >&2; exit 1; }
 deletions="$(database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT count(*) FROM account_deletions"')"
@@ -61,3 +64,16 @@ deletions="$(database 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT c
 curl --fail --silent http://127.0.0.1:3000/api/setup/status | grep -q '"setupRequired":false'
 rm -f "$backup"
 echo "Backup and restore test passed."
+
+# With a domain the bundled proxy serves the game over HTTPS. For localhost it signs its own certificate.
+export SPACETRAVEL_DOMAIN=localhost
+docker compose --profile https up -d proxy
+secure=false
+for _ in $(seq 1 30); do
+  if curl --fail --silent --insecure https://localhost/health >/dev/null; then secure=true; break; fi
+  sleep 1
+done
+[[ "$secure" == true ]] || { docker compose --profile https logs --no-color proxy; echo "HTTPS proxy failed." >&2; exit 1; }
+curl --silent --insecure --head https://localhost/ | grep -qi '^strict-transport-security:'
+curl --silent --output /dev/null --write-out '%{redirect_url}' http://localhost/ | grep -q '^https://localhost/'
+echo "HTTPS proxy test passed."

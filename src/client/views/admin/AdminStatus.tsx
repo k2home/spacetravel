@@ -3,7 +3,7 @@ import { apiRequest } from "../../api/http.js";
 import { useApiResource } from "../../api/useApiResource.js";
 import { useAuth } from "../../auth/AuthProvider.js";
 import { useTranslation } from "../../preferences/PreferencesProvider.js";
-import { LoadState, useFormats } from "./tools.js";
+import { LoadState, Notice, ReasonForm, useAdminAction, useFormats } from "./tools.js";
 
 type Status = {
   startedAt: string;
@@ -26,6 +26,15 @@ type Status = {
     lastFailedAt: string | null;
   }>;
   errors: Array<{ at: string; source: string; details: Record<string, unknown> }>;
+  failedWork: Array<{
+    job: string;
+    itemId: string;
+    attempts: number;
+    details: Record<string, unknown>;
+    firstFailedAt: string;
+    lastFailedAt: string;
+    retryAt: string | null;
+  }>;
   liveConnections: number;
   databaseMs: number;
   databaseMegabytes: number;
@@ -128,6 +137,7 @@ export function AdminStatus() {
             </tbody>
           </table>
         </div>
+        <FailedWork entries={data.failedWork} reload={reload} />
         <h3>{t("Letzte Fehler")}</h3>
         {data.errors.length === 0 ? <p>{t("Seit dem Start gab es keine Fehler.")}</p> : null}
         <ul className="admin-log">
@@ -144,6 +154,57 @@ export function AdminStatus() {
         </ul>
       </article>
       <ServerUpdate />
+    </>
+  );
+}
+
+/** Due work that failed, for example an arrival. Everything else goes on without it. */
+function FailedWork({
+  entries,
+  reload,
+}: {
+  entries: Status["failedWork"];
+  reload: () => Promise<void>;
+}) {
+  const t = useTranslation();
+  const { date, number } = useFormats();
+  const { busy, notice, send } = useAdminAction(reload);
+  return (
+    <>
+      <h3>{t("Zurückgestellte Arbeit")}</h3>
+      <Notice value={notice} />
+      {entries.length === 0 ? <p>{t("Keine Arbeit ist zurückgestellt.")}</p> : null}
+      <ul className="admin-log">
+        {entries.map((entry) => (
+          <li key={entry.job + entry.itemId}>
+            <details>
+              <summary>
+                {entry.job} · {t("Versuche")}: {number(entry.attempts)} ·{" "}
+                {entry.retryAt
+                  ? `${t("Nächster Versuch")}: ${date(entry.retryAt)}`
+                  : t("Wartet auf dich")}
+              </summary>
+              <p>
+                {t("Zuerst")}: {date(entry.firstFailedAt)} · {t("Zuletzt")}:{" "}
+                {date(entry.lastFailedAt)}
+              </p>
+              <pre>{JSON.stringify({ id: entry.itemId, ...entry.details }, null, 2)}</pre>
+              <ReasonForm
+                title={t("Erneut versuchen")}
+                action={t("Starten")}
+                busy={busy}
+                onSubmit={(reason) =>
+                  void send("/api/admin/work/retry", {
+                    job: entry.job,
+                    itemId: entry.itemId,
+                    reason,
+                  })
+                }
+              />
+            </details>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

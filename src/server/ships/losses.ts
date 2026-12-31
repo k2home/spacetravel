@@ -10,6 +10,7 @@ import type { SystemLocation } from "../navigation/travel.js";
 import { isProtected, lossConfig } from "./lossRules.js";
 import { buildShip, shipModules, type ManagedShip } from "./service.js";
 import { shipPrices } from "./shipyard.js";
+import { eachDue } from "../dueWork.js";
 
 interface LostShipRow {
   id: string;
@@ -259,13 +260,19 @@ export class LostShipService {
   async settle(): Promise<void> {
     const due = await this.sql<Array<{ id: string }>>`SELECT id FROM lost_ships
       WHERE expires_at <= ${this.now().toISOString()} ORDER BY expires_at, id LIMIT 100`;
-    for (const { id } of due) {
-      await this.sql.begin(async (tx) => {
-        const row = await this.lock(tx, id, true);
-        if (row) await refundPayments(tx, this.trade, [row.id]);
-        await tx`DELETE FROM lost_ships WHERE id = ${id}::uuid`;
-      });
-    }
+    await eachDue(
+      this.sql,
+      "lost-ship",
+      due,
+      ({ id }) => id,
+      async ({ id }) => {
+        await this.sql.begin(async (tx) => {
+          const row = await this.lock(tx, id, true);
+          if (row) await refundPayments(tx, this.trade, [row.id]);
+          await tx`DELETE FROM lost_ships WHERE id = ${id}::uuid`;
+        });
+      },
+    );
   }
 
   private async restore(tx: TransactionSql, row: LostShipRow, crewId: string): Promise<void> {

@@ -10,9 +10,11 @@ import { anonymousPath, describeError } from "../src/server/logger.js";
 import {
   authentication,
   authorization,
+  clientAddress,
   clientSecurityHeaders,
   rateLimit,
   readJsonBody,
+  trustForwardedAddress,
   type HttpContext,
 } from "../src/server/security.js";
 
@@ -35,6 +37,19 @@ describe("Phase 2 security foundations", () => {
     await expect(middleware(context(), async () => undefined)).rejects.toMatchObject({
       statusCode: 401,
     });
+  });
+
+  it("believes only the entry of the proxy about the address of a visitor", () => {
+    const { request } = context({ "x-forwarded-for": "10.9.9.9, 203.0.113.7" });
+    expect(clientAddress(request)).toBe("127.0.0.1");
+    trustForwardedAddress(request);
+    expect(clientAddress(request)).toBe("203.0.113.7");
+    const broken = context({ "x-forwarded-for": "nonsense" }).request;
+    trustForwardedAddress(broken);
+    expect(clientAddress(broken)).toBe("127.0.0.1");
+    expect(loadConfig({}).trustProxy).toBe(false);
+    expect(loadConfig({ TRUST_PROXY: "true" }).trustProxy).toBe(true);
+    expect(() => loadConfig({ TRUST_PROXY: "yes" })).toThrow("TRUST_PROXY");
   });
 
   it("enforces explicit permissions", async () => {

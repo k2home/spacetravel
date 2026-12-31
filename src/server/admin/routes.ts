@@ -181,6 +181,16 @@ export function registerAdminRoutes(
   );
 
   read("/api/admin/status", "server:read", () => admin.status());
+  write(
+    "/api/admin/work/retry",
+    "server:update",
+    (value) => ({
+      job: stringField(value.job, "job", 64),
+      itemId: stringField(value.itemId, "itemId", 400),
+      reason: reasonField(value.reason),
+    }),
+    (actorId, { job, itemId, reason }) => admin.retryWork(actorId, job, itemId, reason),
+  );
   read("/api/admin/diagnostics", "server:read", () => admin.diagnose());
   read("/api/admin/audit", "audit:read", async (context) => {
     const params = query(context);

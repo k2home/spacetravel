@@ -74,6 +74,9 @@ The installer:
 3. Creates `/opt/spacetravel/.env` with cryptographically random database, world, TOTP and update-agent secrets. The file is restricted to the root user (`0600`).
 4. Builds and starts the app and PostgreSQL using Docker Compose.
 5. Waits for the health endpoint and installs/enables the token-protected update agent through systemd.
+6. Sets up a daily database backup (`spacetravel-backup.timer`).
+
+Its only question is the domain. Leave it empty for a server in the local network. For unattended installations pass it as `SPACETRAVEL_DOMAIN`.
 
 When the script finishes, open the following address from a computer on the same network:
 
@@ -111,6 +114,7 @@ Useful settings:
 | `PUBLIC_APP_URL` | Public base URL used when generating links. |
 | `MAIL_WEBHOOK_URL` | Mail delivery webhook endpoint. Configure a real reachable provider before using email-based account recovery/invitations. |
 | `MAIL_WEBHOOK_TOKEN` | Bearer token for the mail webhook. |
+| `SPACETRAVEL_DOMAIN`, `COMPOSE_PROFILES`, `TRUST_PROXY` | Set by the installer when a domain is given, see below. |
 | `SECURE_COOKIES` | Keep `false` for initial LAN access over HTTP. Set to `true` when HTTPS is correctly configured. |
 
 After changing environment settings, recreate the app container:
@@ -147,7 +151,14 @@ Backups are stored in `/opt/spacetravel/backups/`; copy them to separate storage
 
 ### HTTPS and production exposure
 
-The initial setup is intended for a trusted LAN and uses HTTP with `SECURE_COOKIES=false`. Before exposing SpaceTravel to the internet, put it behind a correctly configured HTTPS reverse proxy, set `PUBLIC_APP_URL` to the HTTPS origin and set `SECURE_COOKIES=true`. The proxy should forward WebSocket upgrades for `/api/live`; without them the game falls back to polling. Restrict access to the server and keep the `.env` file and database backups private.
+The initial setup is intended for a trusted LAN and uses HTTP with `SECURE_COOKIES=false`. To expose SpaceTravel to the internet, point a domain to the server, open TCP ports 80 and 443 and enter the domain during the installation, or add it later:
+
+```bash
+cd /opt/spacetravel
+sudo SPACETRAVEL_DOMAIN=game.example.org bash scripts/install.sh
+```
+
+This starts the bundled Caddy proxy, which obtains and renews the certificate, and sets `PUBLIC_APP_URL`, `SECURE_COOKIES`, `TRUST_PROXY` and `BIND_ADDRESS`. Port 3000 is then only reachable on the server itself. If you use a proxy of your own, set these values yourself and forward WebSocket upgrades for `/api/live`; without them the game falls back to polling. Set `TRUST_PROXY=true` only if the proxy sets `X-Forwarded-For` itself and is the only way to the server. Restrict access to the server and keep the `.env` file and database backups private.
 
 ### Uninstall
 

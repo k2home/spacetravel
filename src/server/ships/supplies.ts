@@ -9,6 +9,7 @@ import type { PlayerStorageService } from "../inventory/storage.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { Fleet, ManagedShip, PersonalShipService } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 export type Supply = "repair-kit" | "fuel-cell";
 export const supplies: readonly Supply[] = ["repair-kit", "fuel-cell"];
@@ -194,7 +195,8 @@ export class SupplyService {
             WHERE hold.owner_type = 'ship' AND hold.owner_id = position.ship_id))
       ORDER BY position.player_id, position.ship_id`;
     const docked = rows.filter((row) => this.travel.isInhabited(row.location));
-    for (const playerId of new Set(docked.map((row) => row.player_id))) {
+    const players = [...new Set(docked.map((row) => row.player_id))];
+    await eachDue(this.sql, "fleet-restock", players, String, async (playerId) => {
       const entries = docked.filter((row) => row.player_id === playerId);
       await this.sql.begin(async (tx) => {
         await lockPlayerShips(tx, playerId);
@@ -208,7 +210,7 @@ export class SupplyService {
           entries.map((entry) => entry.ship_id).filter((id) => present.has(id)),
         );
       });
-    }
+    });
   }
 
   /** Helps ships of fleets whose rules allow it. */
@@ -217,24 +219,30 @@ export class SupplyService {
     const players = await this.sql<Array<{ id: string; ships: ManagedShip[]; fleets: Fleet[] }>>`
       SELECT player_id AS id, state->'ships' AS ships, state->'fleets' AS fleets FROM player_states
       WHERE state->'fleets' @> '[{"rules":{"useSupplies":true}}]'::jsonb`;
-    for (const { id, ships, fleets } of players) {
-      const helped = fleets
-        .filter((fleet) => fleet.rules?.useSupplies)
-        .flatMap((fleet) => ships.filter((ship) => fleet.shipIds.includes(ship.id)));
-      for (const ship of helped) {
-        const needed: Supply[] = [];
-        if (ship.hull < ship.maxHull * supplyConfig.repairBelow) needed.push("repair-kit");
-        if (ship.fuel < ship.maxFuel * supplyConfig.refuelBelow) needed.push("fuel-cell");
-        for (const supply of needed) {
-          try {
-            await this.use(id, ship.id, supply, randomUUID());
-          } catch (error) {
-            // Nothing left, or the ship is on its way. The next round tries again.
-            if (!(error instanceof AppError)) throw error;
+    await eachDue(
+      this.sql,
+      "fleet-supplies",
+      players,
+      ({ id }) => id,
+      async ({ id, ships, fleets }) => {
+        const helped = fleets
+          .filter((fleet) => fleet.rules?.useSupplies)
+          .flatMap((fleet) => ships.filter((ship) => fleet.shipIds.includes(ship.id)));
+        for (const ship of helped) {
+          const needed: Supply[] = [];
+          if (ship.hull < ship.maxHull * supplyConfig.repairBelow) needed.push("repair-kit");
+          if (ship.fuel < ship.maxFuel * supplyConfig.refuelBelow) needed.push("fuel-cell");
+          for (const supply of needed) {
+            try {
+              await this.use(id, ship.id, supply, randomUUID());
+            } catch (error) {
+              // Nothing left, or the ship is on its way. The next round tries again.
+              if (!(error instanceof AppError)) throw error;
+            }
           }
         }
-      }
-    }
+      },
+    );
   }
 
   /** The changed ship, or null if it needs nothing. */

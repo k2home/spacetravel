@@ -27,6 +27,7 @@ import {
   type TechnologyLevels,
 } from "./technology.js";
 import { cancelDevelopment } from "./windup.js";
+import { eachDue } from "../dueWork.js";
 
 const hourMs = 3_600_000;
 const weekMs = 7 * 24 * hourMs;
@@ -560,17 +561,23 @@ export class CrewDevelopmentService {
         OR id IN (SELECT crew_id FROM crew_research WHERE NOT completed AND finishes_at <= ${now})
         OR id IN (SELECT crew_id FROM crew_projects WHERE NOT completed AND finishes_at <= ${now})
       ORDER BY id`;
-    for (const { id } of due) {
-      await this.sql.begin(async (tx) => {
-        // The crew may have been dissolved since.
-        const [crew] = await tx<Array<{ payroll_at: Date | string }>>`SELECT payroll_at FROM crews
+    await eachDue(
+      this.sql,
+      "crew-development",
+      due,
+      ({ id }) => id,
+      async ({ id }) => {
+        await this.sql.begin(async (tx) => {
+          // The crew may have been dissolved since.
+          const [crew] = await tx<Array<{ payroll_at: Date | string }>>`SELECT payroll_at FROM crews
           WHERE id = ${id}::uuid FOR UPDATE`;
-        if (!crew) return;
-        await this.finishResearch(tx, id);
-        await this.finishProjects(tx, id);
-        await this.payroll(tx, id, new Date(crew.payroll_at));
-      });
-    }
+          if (!crew) return;
+          await this.finishResearch(tx, id);
+          await this.finishProjects(tx, id);
+          await this.payroll(tx, id, new Date(crew.payroll_at));
+        });
+      },
+    );
   }
 
   private async finishResearch(tx: TransactionSql, crewId: string): Promise<void> {

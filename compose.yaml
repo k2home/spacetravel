@@ -34,6 +34,7 @@ services:
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
       TOTP_ENCRYPTION_KEY_PREVIOUS: ${TOTP_ENCRYPTION_KEY_PREVIOUS:-}
       SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       UPDATE_AGENT_URL: http://host.docker.internal:8765
       UPDATE_AGENT_TOKEN: ${UPDATE_AGENT_TOKEN:?Set UPDATE_AGENT_TOKEN in .env}
     extra_hosts:
@@ -48,8 +49,27 @@ services:
       timeout: 5s
       retries: 5
 
+  # Only with a domain: COMPOSE_PROFILES=https. Fetches and renews the certificate on its own.
+  proxy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SPACETRAVEL_DOMAIN: ${SPACETRAVEL_DOMAIN:-localhost}
+    volumes:
+      - ./scripts/Caddyfile:/etc/caddy/Caddyfile:ro
+      - spacetravel-certificates:/data
+    networks:
+      - spacetravel-net
+    ports:
+      - "80:80"
+      - "443:443"
+
 volumes:
   spacetravel-postgres:
+  spacetravel-certificates:
 
 networks:
   spacetravel-net:

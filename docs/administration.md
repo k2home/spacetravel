@@ -43,6 +43,8 @@ enthalten.
 - **Serverstatus:** Laufzeit, Anfragen, Antwortzeiten, Datenbank, Hintergrundaufgaben, letzte Fehler und
   der Rückstand von Politik und Wirtschaft. „Daten prüfen“ startet dieselbe Prüfung wie
   `npm run db:diagnose`. Werte und Fehler gelten seit dem letzten Start und liegen nur im Arbeitsspeicher.
+  „Zurückgestellte Arbeit“ zeigt fällige Einträge, die mehrfach unerwartet gescheitert sind. Der Server versucht
+  es bis zu zehnmal selbst, danach startet ein Administrator den nächsten Versuch mit einer Begründung.
 
 **Vorläufige Annahmen (noch zu bestätigen):** Gemeldet werden Spieler, nicht einzelne Chatnachrichten. Die
 Moderatorenrolle betrifft Konten und Meldungen, den globalen Chat verwalten weiterhin nur Administratoren.
@@ -62,4 +64,5 @@ Alle Änderungen verlangen Sitzung, CSRF-Token und das genannte Recht.
 | `GET /api/admin/economy`, `POST /api/admin/economy/correct` | `economy:manage` |
 | `GET /api/admin/world`, `POST /api/admin/world/station`, `/trigger`, `/stop`, `/relation` | `world:manage` |
 | `GET /api/admin/status`, `GET /api/admin/diagnostics` | `server:read` |
+| `POST /api/admin/work/retry` | `server:update` |
 | `GET /api/admin/audit?before=&playerId=` | `audit:read` |

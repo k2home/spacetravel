@@ -20,9 +20,10 @@
 | Betrieb            | Verwundbare Abhängigkeiten                              | Automatische Prüfung bei jeder Änderung                                                                                                                                                               |
 
 Für Anfragen zählt ein enges Limit je Sitzung und ein weites je Netzwerkadresse. So stören sich Spieler
-hinter demselben Anschluss oder Reverse Proxy nicht gegenseitig. Das weite Limit und die Limits der
-Anmeldung sehen hinter einem Proxy nur dessen Adresse, er sollte deshalb eigene Limits je Besucher setzen.
-HTTPS und `Strict-Transport-Security` gehören ebenfalls dorthin.
+hinter demselben Anschluss oder Reverse Proxy nicht gegenseitig. Der mitgelieferte
+Proxy nennt die Adresse jedes Besuchers, und der Server glaubt ihm nur mit `TRUST_PROXY=true`. Ohne diese Einstellung
+teilen sich alle Besucher hinter einem Proxy die Limits seiner Adresse. HTTPS und `Strict-Transport-Security` übernimmt
+ebenfalls der Proxy (`scripts/Caddyfile`).
 
 ## Kontolöschung
 

@@ -337,6 +337,13 @@
       "when": 1798560047000,
       "tag": "0047_crew_rules_and_alarms",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798560048000,
+      "tag": "0048_failed_work",
+      "breakpoints": true
     }
   ]
 }
