@@ -2806,3 +2806,108 @@ button:disabled {
 .base-claims button[aria-pressed="true"] {
   outline: 2px solid currentcolor;
 }
+
+.admin-form {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.admin-form label {
+  flex: 1 1 200px;
+}
+
+.admin-form label.admin-axis {
+  flex: 0 1 110px;
+}
+
+.admin-form small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.admin-form textarea {
+  background: #17243a;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.market-station .admin-form input,
+.market-station .admin-form select,
+.admin-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.admin-action {
+  margin: 8px 0;
+}
+
+.admin-action summary {
+  cursor: pointer;
+}
+
+.admin-facts {
+  display: grid;
+  gap: 6px 14px;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  margin: 12px 0;
+}
+
+.admin-facts > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.admin-facts dt {
+  color: var(--muted);
+}
+
+.admin-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-table {
+  overflow-x: auto;
+}
+
+.admin-table table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.admin-table th,
+.admin-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.admin-table .supply-short {
+  color: #f0b45c;
+}
+
+.admin-log {
+  overflow-wrap: anywhere;
+}
+
+.admin-log pre {
+  white-space: pre-wrap;
+}
+
+.admin-page {
+  grid-template-columns: minmax(0, 1fr);
+}

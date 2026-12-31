@@ -54,6 +54,9 @@ export function AppShell() {
       />
     );
   }
+  const links = account.roles.some((role) => role !== "player")
+    ? [...navigation, { to: "/admin", label: "Verwaltung", icon: "⚙" }]
+    : navigation;
   const connection = t("shell.signedIn");
   return (
     <div className="app-shell">
@@ -72,7 +75,7 @@ export function AppShell() {
         </NavLink>
         <div className="nav-caption">{t("shell.navCaption")}</div>
         <nav className="nav-list">
-          {navigation.map((item) => (
+          {links.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

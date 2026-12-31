@@ -179,6 +179,10 @@ describe.skipIf(!databaseUrl)("account deletion", () => {
         (player_id, location_id, system_id, location_type, reward, visited_at)
       VALUES (${anna.id}, 'place', 'test', 'wreck', '[]', ${now})`;
 
+    await sql`INSERT INTO abuse_reports (id, reporter_id, player_id, reason, note, created_at)
+      VALUES (gen_random_uuid(), ${ben.id}::uuid, ${anna.id}::uuid, 'other', ${anna.name}, ${now}),
+        (gen_random_uuid(), ${anna.id}::uuid, ${ben.id}::uuid, 'other', '', ${now})`;
+
     // A crew that Anna leads, with money, votes and entries under this name.
     await crews.found(anna.id, { name: "Crew " + anna.id.slice(0, 8), emblem: "star" });
     const crewId = (await crews.overview(anna.id)).crew!.id;
@@ -407,7 +411,16 @@ describe.skipIf(!databaseUrl)("account deletion", () => {
         VALUES (gen_random_uuid(), ${anna.id}::uuid, ${randomUUID()}, 'x', ${ago(60)}, ${ago(60)},
           ${ago(expires)}, ${revoked === null ? null : ago(revoked)})`;
     }
+    for (const handled of [364, 366]) {
+      await sql`INSERT INTO abuse_reports
+          (id, player_id, reason, note, created_at, decision, handled_at)
+        VALUES (gen_random_uuid(), ${anna.id}::uuid, 'other', '', ${ago(400)}, 'Test',
+          ${ago(handled)})`;
+    }
     await new RetentionService(sql).sweep();
+    expect(await sql`SELECT 1 FROM abuse_reports WHERE player_id = ${anna.id}::uuid`).toHaveLength(
+      1,
+    );
     const kept = await sql`SELECT event_type FROM world_events
       WHERE aggregate_id = ${anna.id} ORDER BY occurred_at DESC`;
     expect(kept.map((row) => row.event_type)).toEqual(["friend.requested", "trip.completed"]);

@@ -5,6 +5,7 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { ReportForm } from "./ReportForm.js";
 import { avatarSymbols, Chat, PlayerName, type Player } from "./Chat.js";
 
 type Overview = {
@@ -52,6 +53,7 @@ export function SocialPage() {
     data && partnerId && !listed ? "/api/social/player?id=" + encodeURIComponent(partnerId) : null,
   );
   const partner = listed ?? (partnerId ? (linked.data?.player ?? null) : null);
+  const reportable = [partner, found].find((entry) => entry && entry.id !== data?.self.id) ?? null;
   const open = (id: string | null) => setSearchParams(id ? { with: id } : {});
 
   async function run(action: () => Promise<unknown>, success = "") {
@@ -155,6 +157,26 @@ export function SocialPage() {
                 onRead={refresh}
               />
             )}
+            {reportable ? (
+              <article className="market-station">
+                <ReportForm
+                  key={reportable.id}
+                  player={reportable}
+                  busy={busy || !csrfToken}
+                  onSubmit={(report) =>
+                    void run(
+                      () =>
+                        apiRequest("/api/social/report", {
+                          method: "POST",
+                          csrfToken,
+                          body: { playerId: reportable.id, ...report },
+                        }),
+                      t("Danke, die Moderation sieht sich das an."),
+                    )
+                  }
+                />
+              </article>
+            ) : null}
           </div>
           <div>
             <article className="market-station">

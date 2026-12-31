@@ -1273,7 +1273,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Rate Limits und Missbrauchsschutz für kritische Endpunkte implementieren.
 - [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten. **Überarbeiten:** Umgesetzt und serverseitig getestet, dazu eine strenge Content-Security-Policy; Browsertests gegen XSS fehlen.
 - [x] Sichere Speicherung und Rotation von Secrets vorsehen.
-- [ ] Adminaktionen mit Audit-Logs versehen. **Überarbeiten:** Kontostatus, Einladungen und Moderation werden protokolliert; weitere Adminaktionen folgen mit dem Adminbereich.
+- [x] Adminaktionen mit Audit-Logs versehen.
 - [x] Wirtschaftliche Operationen und Besitzänderungen gegen Replay und Race Conditions absichern.
 - [x] Private Nachrichten und sensible Kontodaten vor unbefugtem Zugriff schützen.
 - [x] Datenschutzfreundliche Logs ohne unnötige personenbezogene Inhalte sicherstellen.
@@ -1300,23 +1300,24 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 19. Administration, Betrieb und Moderation
 
-- [ ] Geschützten Adminbereich implementieren.
+- [x] Geschützten Adminbereich implementieren.
 - [x] Rollenbasierte Adminberechtigungen definieren.
-- [ ] Spieler suchen und Kontostatus einsehen können.
-- [ ] Einladungen erstellen, widerrufen und verwalten können. **Überarbeiten:** Erstellen ist möglich, eine neue Einladung ersetzt die alte; Liste und Widerruf fehlen.
-- [ ] Galaxie und Sternensysteme einsehen und administrativ bearbeiten können.
-- [ ] NPCs und Fraktionen verwalten können.
-- [ ] Wirtschaft und Transaktionen überwachen können.
-- [ ] Missionen und dynamische Ereignisse administrativ auslösen können.
-- [ ] Logs, Fehler und Serverstatus einsehen können.
-- [ ] Spieler sperren, entsperren oder deaktivieren können. **Überarbeiten:** Die Schnittstelle ist vorhanden; eine Oberfläche fehlt.
-- [ ] Missbrauchsmeldungen und Moderationsfälle bearbeiten können.
-- [ ] Weltzustände und Systemstatus diagnostizieren können.
-- [ ] Wirtschaftliche Transaktionen nachvollziehen können.
-- [ ] Administrative Korrekturen nur mit Berechtigung, Audit-Log und Begründung zulassen.
-- [ ] Hintergrundjobs und Generatorstatus überwachen können.
-- [ ] Betriebsmetriken und Fehlerübersichten bereitstellen.
-- [ ] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern. **Überarbeiten:** Umgesetzt für die vorhandenen Schnittstellen; der Adminbereich fehlt.
+- [x] Spieler suchen und Kontostatus einsehen können.
+- [x] Einladungen erstellen, widerrufen und verwalten können.
+- [x] Galaxie und Sternensysteme einsehen und administrativ bearbeiten können. (Stationen und Ereignisse; Sterne und Planeten entstehen unverändert aus dem Startwert.)
+- [x] NPCs und Fraktionen verwalten können. (Beziehungen, Kriege und NPC-Stationen)
+- [x] Wirtschaft und Transaktionen überwachen können.
+- [x] Missionen und dynamische Ereignisse administrativ auslösen können.
+- [x] Logs, Fehler und Serverstatus einsehen können.
+- [x] Spieler sperren, entsperren oder deaktivieren können.
+- [x] Missbrauchsmeldungen und Moderationsfälle bearbeiten können.
+- [x] Weltzustände und Systemstatus diagnostizieren können.
+- [x] Wirtschaftliche Transaktionen nachvollziehen können.
+- [x] Administrative Korrekturen nur mit Berechtigung, Audit-Log und Begründung zulassen.
+- [x] Hintergrundjobs und Generatorstatus überwachen können.
+- [x] Betriebsmetriken und Fehlerübersichten bereitstellen.
+- [x] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern.
+- **Vorläufige Annahme (noch zu bestätigen):** Spieler melden andere Spieler mit Grund und Beschreibung, aber keine einzelnen Chatnachrichten, weil Abschnitt 17 kein Meldesystem für den Chat vorsieht. Die Moderatorenrolle betrifft nur Konten und Meldungen, den globalen Chat verwalten weiterhin die Administratoren.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6 und 18.
 
@@ -1329,7 +1330,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren.
 - [ ] Nur relevante Zustandsänderungen an verbundene Clients übertragen. **Überarbeiten:** Livehinweise gehen nur an betroffene Spieler; sichtbare Schiffe anderer Spieler gibt es noch nicht.
 - [ ] Datenbankzugriffe und häufige Abfragen messen und optimieren.
-- [ ] Hintergrundjobs begrenzen und überwachen. **Überarbeiten:** Die Zahl gleichzeitiger Jobs ist begrenzt; eine Überwachung fehlt.
+- [x] Hintergrundjobs begrenzen und überwachen.
 - [x] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
 - **Beschlossen:** Die Offline-Welt nutzt ein hybrides Simulationsmodell aus ereignisbasierter Fortschreibung und regelmäßigen Updates relevanter Systeme.
 - [ ] Serverseitige Tick-/Update-Strategie und Intervalle für relevante Systeme definieren.
@@ -1468,9 +1469,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 28 | Regionale Preise und NPC-Wirtschaft | 8 | Umgesetzt (PR 59) |
 | 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Umgesetzt (PR 60) |
 | 30 | Forschung, Personal und Projekte für Crews | 11 | Umgesetzt (PR 61) |
-| 31 | Kontolöschung und Sicherheitsprüfung | 12 | Umgesetzt |
-| 32 | Adminbereich | 12 | Als Nächstes |
-| 33 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
+| 31 | Kontolöschung und Sicherheitsprüfung | 12 | Umgesetzt (PR 62) |
+| 32 | Adminbereich | 12 | Umgesetzt |
+| 33 | Audio, Browsertests, Lasttests und Release | 13 | Als Nächstes |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1534,6 +1535,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Adminbereich:** Moderatoren und Administratoren haben einen eigenen Bereich mit Spielersuche, Meldungen und Protokoll. Administratoren verwalten dort außerdem Einladungen und Rollen, überwachen die Wirtschaft, korrigieren Guthaben, lösen Ereignisse aus, ändern Stationen und Beziehungen der Fraktionen und sehen Serverstatus, Hintergrundaufgaben und Fehler. Jede Änderung braucht eine Begründung und steht im Protokoll. Moderatoren können keine Moderatoren oder Administratoren mehr sperren. Einladungen und Serverupdate sind von der Kontoseite dorthin umgezogen. Spieler können andere Spieler melden. Umfang der Meldungen und Limits sind vorläufig.
 - **2026-12-31 – Kontolöschung und Sicherheitsprüfung:** Spieler beantragen die Löschung mit Name, Passwort und Zwei-Faktor-Code. Nach 14 Tagen verschwinden Konto, Besitz, Nachrichten und Name endgültig; bis dahin lässt sich der Antrag zurücknehmen. Geldbuch und Audit-Protokoll behalten nur die zufällige Kennung. Nach einem eingespielten Backup wird die Löschung wiederholt. Das letzte Administratorkonto bleibt geschützt. Dazu kommen ein Bedrohungsmodell, eine strenge Content-Security-Policy, Logs ohne persönliche Inhalte, ein Schlüsselwechsel für die Zwei-Faktor-Anmeldung und automatische Fristen für Zugangsdaten und Benachrichtigungen. Benachrichtigungen gelten als gelesen, sobald die Liste angezeigt wird, der Knopf dafür entfällt. Der Adminbereich ist jetzt ein eigenes Paket. Fristen und die Nachfolge ohne Stellvertretung sind vorläufig.
 - **2026-12-31 – Forschung, Personal und Projekte für Crews:** Crews erforschen in eigenen Laboren sechs Technologien ohne letzte Stufe. Die Ergebnisse nützen allen Mitgliedern, auch bei persönlichen Vorhaben. NPC-Angestellte beschleunigen Fabriken, Forschung und Projekte oder verbilligen Reparaturen; ihr Gehalt zahlt die Kasse stündlich, ohne Geld ruhen sie. Für Projekte liefern Mitglieder Material gegen Bezahlung aus der Kasse, danach entstehen Einrichtungen mit dauerhaftem Nutzen. Eine Übersicht zeigt Vermögen und laufende Kosten, dazu kommen Wirtschaftsbericht und Warnungen bei Engpässen und hohen Ausgaben. Die Auflösung erstattet nicht verbrauchte Anteile. Kosten, Dauer und Wirkungen sind vorläufig; persönliche Forschung, Baupläne, Expeditionen, Handel und Verteidigung der Crew bleiben offen.
 - **2026-12-31 – Fraktionsentwicklung, Ereignisse und weitere Missionen:** Beziehungen zwischen Fraktionen verändern sich stündlich, auch ohne Spieler. Rivalen führen Kriege und erobern Gebiete, NPC-Flotten kämpfen, jagen Piraten und werden repariert. Kriege, Piratenüberfälle, Hilfsaktionen in Krisen und Anomalien erscheinen in der Ereignisübersicht und auf der Sternkarte. Alle Spieler können sie beeinflussen und teilen sich einen Bonus nach Beitrag. Neu sind Jagd- und Eskortmissionen mit sicherem Kampf, Zusatzaufträge bei Ereignissen und ein Auftragsnetzwerk zum Annehmen aus der Ferne. Reparaturpreise richten sich nach dem Ruf. Alle Werte sind vorläufig.

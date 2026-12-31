@@ -14,8 +14,8 @@
 | API                | Überlastung                                             | Allgemeines Limit je Adresse, höchstens 16 KB je Anfrage                                                                                                                                              |
 | Echtzeitverbindung | Fremde Seite öffnet eine Verbindung                     | Prüfung der Herkunft und der Sitzung, Limit für Verbindungen                                                                                                                                          |
 | Echtzeitverbindung | Mithören fremder Inhalte                                | Hinweise nennen nur das Thema, den Inhalt lädt der Client über die geprüfte API; ungültige Sitzungen werden getrennt                                                                                  |
-| Adminzugang        | Missbrauch einer Sitzung oder zu weite Rechte           | Einzelrechte je Route, Audit-Protokoll, Zwei-Faktor-Anmeldung empfohlen, niemand sperrt sich selbst                                                                                                   |
-| Adminzugang        | Ausfall des einzigen Administrators                     | Das letzte Administratorkonto kann nicht gelöscht werden                                                                                                                                              |
+| Adminzugang        | Missbrauch einer Sitzung oder zu weite Rechte           | Einzelrechte je Route, Audit-Protokoll, Begründung für jede Änderung, Zwei-Faktor-Anmeldung empfohlen, niemand ändert das eigene Konto                                                                                                   |
+| Adminzugang        | Ausfall des einzigen Administrators                     | Das letzte Administratorkonto kann weder gelöscht noch gesperrt oder herabgestuft werden                                                                                                                                              |
 | Betrieb            | Zugriff auf Datenbank, Backups oder Schlüssel           | Nur Hashes von Sitzungen und Links, verschlüsselte TOTP-Geheimnisse, Regeln für Zugänge weiter unten                                                                                                  |
 | Betrieb            | Verwundbare Abhängigkeiten                              | Automatische Prüfung bei jeder Änderung                                                                                                                                                               |
 
@@ -73,6 +73,7 @@ Alle Fristen sind **vorläufig** und stehen zentral im Code.
 | Alle anderen Benachrichtigungen                              | 90 Tage                                                 |
 | Chatnachrichten                                              | siehe [social.md](social.md)                            |
 | Aktionsprotokoll einer Crew                                  | 30 Tage                                                 |
+| Erledigte Meldungen über Spieler                             | 365 Tage nach der Entscheidung                          |
 | Audit-Protokoll, Geldbuch und Marktverkäufe                  | unbegrenzt; bei Fehlanmeldungen nur ein Hash der Adresse |
 
 ## Logs
