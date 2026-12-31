@@ -11,8 +11,10 @@ serverseitige Schiffszustand. Zugriff auf Frachträume erhält nur der Eigentüm
 | `GET /api/inventory` | Eigene Lager mit Beständen und Kapazitäten |
 | `POST /api/inventory/transfer` | Menge aus einem Stapel in ein anderes eigenes Lager verschieben |
 | `POST /api/inventory/split` | Stapel innerhalb eines Lagers teilen |
+| `POST /api/inventory/expansion` | Persönliches Inventar erweitern; `units` nennt die bisherige Größe |
 
-Schreibende Aufrufe benötigen Sitzung, CSRF-Token und einen `idempotencyKey` mit 8 bis 64 Zeichen.
+Schreibende Aufrufe benötigen Sitzung, CSRF-Token und einen `idempotencyKey` mit 8 bis 64 Zeichen. Die Erweiterung kommt ohne
+Schlüssel aus, weil die genannte Größe eine Wiederholung erkennt.
 Schlüssel gelten je Spieler. Eine Wiederholung mit demselben Schlüssel führt die Aktion nicht
 erneut aus. Kapazität, Besitz und Menge prüft immer der Server.
 
@@ -28,8 +30,13 @@ in [Reisen](travel.md).
 Lager an Stationen beschreibt [Stationsmärkte](market.md), Lager in eigenen Basen
 [Planeten und Basen](bases.md) und das gemeinsame Lager [Crews](crews.md).
 
-## Noch nicht enthalten
+## Persönliches Inventar erweitern
 
-- Drag-and-drop, Mehrfachauswahl und getrennte Ablage beim Verschieben.
-- Weitere Quellen für Gegenstände neben dem [Rohstoffabbau](mining.md). Neue Spieler starten mit
-  leeren Lagern.
+Liegt ein Schiff an einer Station, lässt sich das persönliche Inventar bis zu sechsmal um je 5 Einheiten erweitern. Die
+erste Erweiterung kostet 500 Credits, jede weitere 500 Credits mehr als die vorige.
+
+## Bedienung
+
+Gegenstände lassen sich einzeln mit frei wählbarer Menge verschieben, auf ein anderes Lager ziehen oder gesammelt
+auswählen. Mit einem Kategoriefilter wählt „Alle angezeigten auswählen“ eine ganze Kategorie. Passt nicht alles, wandert
+so viel wie möglich ins Ziel, der Rest bleibt liegen.

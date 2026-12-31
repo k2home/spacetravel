@@ -39,6 +39,21 @@ export function fittingQuantity(
   return Math.max(0, Math.min(stack.quantity, byWeight, byVolume));
 }
 
+/** Moves as many of the chosen stacks as fit, one after the other. */
+export function planMoves<T extends StoredStack>(
+  stacks: readonly T[],
+  target: StorageContainer,
+): Array<{ stack: T; quantity: number }> {
+  let { usedWeightGrams, usedVolumeCm3 } = target;
+  return stacks.flatMap((stack) => {
+    const quantity = fittingQuantity(stack, { ...target, usedWeightGrams, usedVolumeCm3 });
+    if (quantity === 0) return [];
+    usedWeightGrams += quantity * stack.unitWeightGrams;
+    usedVolumeCm3 += quantity * stack.unitVolumeCm3;
+    return [{ stack, quantity }];
+  });
+}
+
 export function visibleStacks<T extends StoredStack>(
   stacks: readonly T[],
   options: { readonly search: string; readonly category: string; readonly order: StackOrder },

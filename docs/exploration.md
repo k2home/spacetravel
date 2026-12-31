@@ -36,6 +36,25 @@ Frachtraum nicht, bleibt der Ort unberührt.
 | Anomalie | 1 bis 3 Kristalle, in jedem fünften Fall ein Artefakt |
 | Siedlung | 5 Ruf bei der örtlichen Fraktion |
 
+## Sonden
+
+Eine Erkundungssonde aus der Werkstatt untersucht ein System, ohne dass ein Schiff hinfliegt. Sie startet aus dem
+Frachtraum eines Schiffs, das höchstens 40 Entfernungseinheiten entfernt liegt, und liefert einen einfachen Scan. Als
+entdeckt gilt ein System erst, wenn ein Schiff vor Ort scannt. Orte lassen sich ebenfalls nur vor Ort untersuchen.
+
+## Daten weitergeben
+
+Im Logbuch lassen sich die Daten eines Systems mit Freunden teilen oder für alle veröffentlichen. Veröffentlichte Daten
+erscheinen in der Systemansicht aller Spieler, die weniger wissen, und lassen sich ins eigene Logbuch übernehmen. Bessere
+Daten ersetzen dort schlechtere, nie umgekehrt. Das Logbuch nennt die Quelle. Stationen bezahlen nur eigene Scans.
+
+## Einzigartige Entdeckungen
+
+Etwa jede hundertste Anomalie birgt ein Geheimnis. Es zeigt sich nach der Untersuchung. Zum Lösen braucht das Schiff vor
+Ort einen Tiefenscanner und drei unbekannte Artefakte im Frachtraum. Wer es zuerst löst, erhält ein Relikt und 2.500
+Credits. Jedes der sechs Relikte gibt es nur einmal in der ganzen Galaxie; der Ort nennt danach den Finder. Ein Relikt
+ist ein normaler Gegenstand und lässt sich handeln oder verlieren.
+
 ## Datenverkauf
 
 Eine Station zahlt für einfache Daten 5 und für Tiefendaten 25 Credits, bei unbewohnten Systemen das
@@ -51,6 +70,11 @@ bezahlt; ein späterer Tiefenscan bringt nur die Differenz.
 | `POST /api/exploration/investigate` | Ort untersuchen |
 | `GET /api/exploration/log` | Logbuch |
 | `POST /api/exploration/sale` | Daten verkaufen |
+| `POST /api/exploration/probe` | Sonde von einem Schiff starten |
+| `POST /api/exploration/share` | Daten mit `friendId` teilen |
+| `POST /api/exploration/publication` | Daten veröffentlichen |
+| `POST /api/exploration/adopt` | Veröffentlichte Daten übernehmen |
+| `POST /api/exploration/solve` | Geheimnis eines Ortes lösen |
 
 ## Vorläufige Annahmen
 
@@ -58,7 +82,5 @@ Alle Werte und Funde gelten, bis Abschnitt 23 der Roadmap sie festlegt.
 
 ## Noch nicht enthalten
 
-- Sonden, Teilen von Daten und bewusstes Veröffentlichen.
-- Baupläne, Technologien und galaxisweit einzigartige Entdeckungen.
 - Übernahme des Fortschritts bei einem Wechsel der Generatorversion.
 - Der Rohstoffabbau zeigt Vorkommen am Standort weiterhin ohne Tiefenscan.

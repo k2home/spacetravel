@@ -4,13 +4,15 @@ import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
-import { dataValue, explorationConfig, findsAt } from "../src/server/exploration/rules.js";
+import { dataValue, explorationConfig, findsAt, relicAt } from "../src/server/exploration/rules.js";
 import type { ExplorationService } from "../src/server/exploration/service.js";
 import type { FactionService } from "../src/server/factions/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
 import type { TradeService } from "../src/server/market/trade.js";
-import { toLocation } from "../src/server/navigation/travel.js";
+import { expansionPrice, type PersonalStorageService } from "../src/server/inventory/expansion.js";
+import { storageConfig } from "../src/server/inventory/storage.js";
+import { distanceBetween, toLocation } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import type { PersonalShipService } from "../src/server/ships/service.js";
 import type { SectorCoordinates, StarSystem } from "../src/server/world/generator.js";
@@ -271,6 +273,149 @@ describe.skipIf(!databaseUrl)("exploration", () => {
     await expect(exploration.sell(randomUUID(), system.id)).rejects.toMatchObject({
       code: expect.stringMatching(/SURVEY_NOT_FOUND|NOT_DOCKED/),
     });
+  });
+
+  const load = async (playerId: string, itemId: string, quantity: number) => {
+    const { id } = await hold(playerId);
+    await sql.begin((tx) =>
+      app.modules.resolve<InventoryService>("inventory.service").addFitting(tx, {
+        containerId: id,
+        actor: { type: "player", id: playerId },
+        itemId,
+        quantity,
+        operationKey: randomUUID(),
+        eventType: "test.items",
+        metadata: {},
+      }),
+    );
+  };
+  const account = async (playerId: string) => {
+    const name = "Scout" + playerId.slice(0, 8);
+    await sql`INSERT INTO accounts (id, email, player_name, password_hash, status, email_verified_at)
+      VALUES (${playerId}, ${playerId + "@example.invalid"}, ${name}, 'none', 'active', now())`;
+    return name;
+  };
+
+  it("shares data with friends and publishes it, but pays only for own scans", async () => {
+    const system = find((entry) => entry.npcPresence && has("anomaly")(entry));
+    const giver = await pilotAt(system, true);
+    const friend = await pilotAt(system);
+    const reader = await pilotAt(system);
+    const name = await account(giver.playerId);
+    await account(friend.playerId);
+    await exploration.scan(giver.playerId, where(system), system.id, giver.shipId);
+    const share = () => exploration.share(giver.playerId, system.id, friend.playerId);
+    await expect(share()).rejects.toMatchObject({ code: "NOT_FRIENDS" });
+    await sql`INSERT INTO friendships (requester_id, addressee_id, requested_at, accepted_at)
+      VALUES (${friend.playerId}, ${giver.playerId}, now(), now())`;
+    await share();
+    expect((await exploration.log(friend.playerId)).surveys).toMatchObject([
+      { level: 2, value: 0, source: name, published: false },
+    ]);
+    // A later own scan with a weaker scanner is worth something, but keeps the better data.
+    await exploration.scan(friend.playerId, where(system), system.id, friend.shipId);
+    expect((await exploration.log(friend.playerId)).surveys).toMatchObject([
+      { level: 2, value: explorationConfig.dataCredits[1], source: name },
+    ]);
+    await exploration.sell(friend.playerId, system.id);
+    expect((await exploration.log(friend.playerId)).surveys[0]!.value).toBe(0);
+
+    await exploration.publish(giver.playerId, system.id);
+    const view = () => exploration.system(reader.playerId, where(system), system.id);
+    expect(await view()).toMatchObject({ survey: null, published: { level: 2, playerName: name } });
+    await exploration.adopt(reader.playerId, where(system), system.id);
+    expect(await view()).toMatchObject({ survey: { level: 2 }, published: null });
+    expect((await exploration.log(reader.playerId)).surveys[0]).toMatchObject({ value: 0 });
+  });
+
+  it("uses one probe for a simple scan of a system within reach", async () => {
+    const base = find((entry) => entry.npcPresence);
+    const { playerId, shipId } = await pilotAt(base);
+    const sector = where(base);
+    const near = galaxy
+      .previewSector(sector)
+      .systems.filter((entry) => entry.id !== base.id)
+      .map((entry) => ({
+        entry,
+        distance: distanceBetween(toLocation(sector, base), toLocation(sector, entry)),
+      }))
+      .sort((left, right) => left.distance - right.distance)[0]!;
+    expect(near.distance).toBeLessThan(explorationConfig.probe.reach);
+    const launch = (target = sector, id = near.entry.id) =>
+      exploration.launchProbe(playerId, target, id, shipId);
+    await expect(launch()).rejects.toMatchObject({ code: "INSUFFICIENT_ITEMS" });
+    await load(playerId, explorationConfig.probe.itemId, 3);
+    expect((await exploration.system(playerId, sector, near.entry.id)).probes).toHaveLength(1);
+    await Promise.all([launch(), launch()]);
+    expect(await exploration.system(playerId, sector, near.entry.id)).toMatchObject({
+      survey: { level: 1 },
+      probes: [],
+    });
+    expect((await hold(playerId)).stacks).toMatchObject([{ quantity: 2 }]);
+    const distant = { ...sector, y: 50 };
+    await expect(
+      launch(distant, galaxy.previewSector(distant).systems[0]!.id),
+    ).rejects.toMatchObject({ code: "OUT_OF_REACH" });
+  });
+
+  it("gives a relic only to the first who solves its place", async () => {
+    const system = find((entry) => entry.locations.some((place) => relicAt(place)));
+    const place = system.locations.find((entry) => relicAt(entry))!;
+    const pilots = [await pilotAt(system, true), await pilotAt(system, true)];
+    const { keyItemId, keys, credits } = explorationConfig.relics;
+    const solve = ({ playerId, shipId }: { playerId: string; shipId: string }) =>
+      exploration.solve(playerId, where(system), system.id, place.id, shipId);
+    for (const pilot of pilots) {
+      await exploration.scan(pilot.playerId, where(system), system.id, pilot.shipId);
+      await expect(solve(pilot)).rejects.toMatchObject({ code: "LOCATION_NOT_FOUND" });
+      await exploration.investigate(
+        pilot.playerId,
+        where(system),
+        system.id,
+        place.id,
+        pilot.shipId,
+      );
+    }
+    await expect(solve(pilots[0]!)).rejects.toMatchObject({ code: "INSUFFICIENT_ITEMS" });
+    for (const pilot of pilots) await load(pilot.playerId, keyItemId, keys);
+    const before = await Promise.all(pilots.map((pilot) => balance(pilot.playerId)));
+    const results = await Promise.allSettled(pilots.map(solve));
+    const winner = results.findIndex((result) => result.status === "fulfilled");
+    expect(results[1 - winner]).toMatchObject({ reason: { code: "ALREADY_FOUND" } });
+    await solve(pilots[winner]!);
+    expect((await balance(pilots[winner]!.playerId)) - before[winner]!).toBe(minor(credits));
+    const relics = await Promise.all(
+      pilots.map(async ({ playerId }) =>
+        (await hold(playerId)).stacks.filter((stack) => stack.itemId === relicAt(place)),
+      ),
+    );
+    expect(relics.map((stacks) => stacks.length)).toEqual(winner === 0 ? [1, 0] : [0, 1]);
+    const { locations } = await exploration.system(
+      pilots[1 - winner]!.playerId,
+      where(system),
+      system.id,
+    );
+    expect(locations.find((entry) => entry.id === place.id)!.secret).toMatchObject({
+      solved: true,
+    });
+  });
+
+  it("enlarges the personal inventory step by step", async () => {
+    const { playerId } = await pilotAt(find((entry) => entry.npcPresence));
+    const personal = app.modules.resolve<PersonalStorageService>("inventory.expansion");
+    const size = async () =>
+      (await storage.list(playerId, [])).find((entry) => entry.ownerType === "player")!
+        .capacityWeightGrams / storageConfig.cargoUnitWeightGrams;
+    const { units, credits, most } = storageConfig.personalExpansion;
+    const first = await size();
+    await sql`UPDATE currency_accounts SET balance_minor_units = ${minor(credits)}
+      WHERE owner_type = 'player' AND owner_id = ${playerId}`;
+    await Promise.all([personal.expand(playerId, first), personal.expand(playerId, first)]);
+    expect(await size()).toBe(first + units);
+    expect(await balance(playerId)).toBe(0);
+    await expect(personal.expand(playerId, first + units)).rejects.toThrow();
+    expect(await size()).toBe(first + units);
+    expect(expansionPrice(first + units * most)).toBeNull();
   });
 
   it("shows only rough data of undiscovered systems and serves the routes", async () => {

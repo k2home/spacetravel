@@ -4,6 +4,7 @@ import { addresses, databases, databaseUrl } from "./environment.js";
 
 /** If a page treats this as HTML, it leaves a mark in the window. */
 const attack = "<img src=x onerror=window.hacked=1>";
+type Sector = { x: number; y: number; z: number };
 const password = "E2e-Password-Of-No-Value-1!";
 
 test.describe.configure({ mode: "serial" });
@@ -76,6 +77,28 @@ test("an invited player joins", async () => {
   await player.getByLabel(/^Passwort/).fill(password);
   await player.getByRole("button", { name: "Konto erstellen" }).click();
   await expect(player.getByRole("link", { name: "Pilotin" })).toBeVisible();
+});
+
+test("a scan puts the discoverer on both maps", async () => {
+  await visit(player, "/galaxy");
+  // The first view of the map puts the ship into its home system.
+  await expect(player.locator(".ship-locations")).toBeVisible();
+  const [ship] = await sql<Array<{ location: { systemId: string; sector: Sector } }>>`
+    SELECT location FROM ship_positions LIMIT 1`;
+  const { systemId, sector } = ship!.location;
+  const query = new URLSearchParams({
+    x: String(sector.x),
+    y: String(sector.y),
+    z: String(sector.z),
+    systemId,
+  });
+  await visit(player, "/system?" + query);
+  const note = player.locator(".discovery-status").first();
+  await expect(note).toContainText("Noch keine öffentliche Entdeckung");
+  await player.getByRole("button", { name: "System scannen" }).click();
+  await expect(note).toContainText("von Pilotin");
+  await visit(player, "/galaxy?" + query);
+  await expect(player.locator(".discovery-status").first()).toContainText("von Pilotin");
 });
 
 test("a player mines and sells", async () => {

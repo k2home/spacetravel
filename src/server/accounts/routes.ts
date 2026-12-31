@@ -54,7 +54,9 @@ import { travelConfig, type TravelService } from "../navigation/travel.js";
 import type { StarSystem } from "../world/generator.js";
 import { moonsOf } from "../world/moons.js";
 import type { InventoryService } from "../inventory/service.js";
+import { expansionPrice, type PersonalStorageService } from "../inventory/expansion.js";
 import {
+  storageConfig,
   usedCargoUnits,
   type PlayerStorageService,
   type PlayerStorageView,
@@ -211,6 +213,7 @@ export function registerAccountRoutes(
     development?: CrewDevelopmentService;
     inventory?: InventoryService;
     storage?: PlayerStorageService;
+    personalStorage?: PersonalStorageService;
     updateAgentUrl?: string;
     updateAgentToken?: string;
   },
@@ -2434,6 +2437,82 @@ export function registerAccountRoutes(
       [authenticated],
     );
     router.add(
+      "POST",
+      "/api/exploration/solve",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { sector, systemId, shipId, locationId } = await readBody(
+          context,
+          objectSchema((value) => ({
+            ...target(value),
+            locationId: stringField(value.locationId, "locationId", 64),
+          })),
+        );
+        await exploration.solve(playerId, sector, systemId, locationId, shipId);
+        send(context.response, 200, await exploration.system(playerId, sector, systemId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/probe",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { sector, systemId, shipId } = await readBody(context, objectSchema(target));
+        await exploration.launchProbe(playerId, sector, systemId, shipId);
+        send(context.response, 200, await exploration.system(playerId, sector, systemId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/adopt",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { sector, systemId } = await readBody(
+          context,
+          objectSchema((value) => ({
+            sector: sectorField((key) => value[key]),
+            systemId: stringField(value.systemId, "systemId", 40),
+          })),
+        );
+        await exploration.adopt(playerId, sector, systemId);
+        send(context.response, 200, await exploration.system(playerId, sector, systemId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/share",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { systemId, friendId } = await readBody(
+          context,
+          objectSchema((value) => ({
+            systemId: stringField(value.systemId, "systemId", 40),
+            friendId: stringField(value.friendId, "friendId", 36),
+          })),
+        );
+        await exploration.share(playerId, systemId, friendId);
+        send(context.response, 200, { ok: true });
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/publication",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const systemId = await readBody(
+          context,
+          objectSchema((value) => stringField(value.systemId, "systemId", 40)),
+        );
+        await exploration.publish(playerId, systemId);
+        send(context.response, 200, await exploration.log(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
       "GET",
       "/api/exploration/ground",
       async ({ request, response, principal }) => {
@@ -2756,10 +2835,36 @@ export function registerAccountRoutes(
       "GET",
       "/api/inventory",
       async ({ response, principal }) => {
-        send(response, 200, { containers: await listStorage(principal!.subject) });
+        const containers = await listStorage(principal!.subject);
+        const own = containers.find((entry) => entry.ownerType === "player");
+        const units = (own?.capacityWeightGrams ?? 0) / storageConfig.cargoUnitWeightGrams;
+        send(response, 200, {
+          containers,
+          expansion: {
+            units,
+            added: storageConfig.personalExpansion.units,
+            credits: expansionPrice(units),
+          },
+        });
       },
       [authenticated],
     );
+    if (options.personalStorage) {
+      const { personalStorage } = options;
+      router.add(
+        "POST",
+        "/api/inventory/expansion",
+        async (context) => {
+          const units = await readBody(
+            context,
+            objectSchema((value) => quantityField(value.units)),
+          );
+          await personalStorage.expand(context.principal!.subject, units);
+          send(context.response, 200, { ok: true });
+        },
+        [authenticated],
+      );
+    }
     router.add(
       "POST",
       "/api/inventory/transfer",
