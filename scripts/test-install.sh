@@ -85,20 +85,33 @@ seconds="$(sed -n 's/^Dauer: \([0-9]*\) Sekunden.*/\1/p' /tmp/restore.log)"
 [[ "$(query "SELECT count(*) FROM account_deletions")" == 1 ]]
 setup_required false
 
+# Build machines may already use the usual ports for themselves.
+export SPACETRAVEL_HTTP_PORT=8080 SPACETRAVEL_HTTPS_PORT=8443
+site=spiel.localhost
+
+step "Another web server keeps its port"
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$(mktemp -d)" >/dev/null 2>&1 &
+other=$!
+for _ in $(seq 1 20); do curl --silent --output /dev/null http://127.0.0.1:8080/ && break; sleep 0.5; done
+SPACETRAVEL_DOMAIN=$site bash "$SCRIPTS/install.sh"
+[[ "$(get_env HOST)" == 127.0.0.1 && ! -e /etc/caddy/spacetravel.caddy ]]
+kill -0 "$other"
+kill "$other"
+wait "$other" || true
+
 step "Domain with HTTPS"
 # For localhost Caddy signs its own certificate.
-site=spiel.localhost
 SPACETRAVEL_DOMAIN=$site bash "$SCRIPTS/install.sh"
 secure=false
 for _ in $(seq 1 30); do
-  if curl --fail --silent --insecure "https://$site/health" >/dev/null; then secure=true; break; fi
+  if curl --fail --silent --insecure "https://$site:8443/health" >/dev/null; then secure=true; break; fi
   sleep 1
 done
 [[ "$secure" == true ]]
-curl --silent --insecure --head "https://$site/" | grep -i '^strict-transport-security:' >/dev/null
-[[ "$(curl --silent --output /dev/null --write-out '%{redirect_url}' "http://$site/setup")" == "https://$site/setup" ]]
+curl --silent --insecure --head "https://$site:8443/" | grep -i '^strict-transport-security:' >/dev/null
+[[ "$(curl --silent --output /dev/null --write-out '%{redirect_url}' "http://$site:8080/setup")" == "https://$site/setup" ]]
 # A proxy in front that already speaks HTTPS must not be sent in circles.
-[[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'X-Forwarded-Proto: https' "http://$site/setup")" == 200 ]]
+[[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'X-Forwarded-Proto: https' "http://$site:8080/setup")" == 200 ]]
 setup_required false
 
 step "Own proxy, then back to the local network"
