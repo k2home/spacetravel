@@ -117,6 +117,11 @@ type WorldNotificationView = NotificationBase &
         readonly fleetName: string;
       }
     | {
+        readonly type: "order.finished" | "order.paused";
+        readonly shipName: string;
+        readonly reason: string;
+      }
+    | {
         readonly type: "mining.finished";
         readonly shipName: string;
         readonly resourceName: string;
@@ -603,6 +608,8 @@ function toNotification(row: Record<string, unknown>): NotificationView {
   if (
     row.event_type === "encounter.started" ||
     row.event_type === "ship.lost" ||
+    row.event_type === "order.finished" ||
+    row.event_type === "order.paused" ||
     row.event_type === "trip.completed" ||
     row.event_type === "trip.halted" ||
     row.event_type === "trip.decision" ||
@@ -638,6 +645,9 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       row.event_type === "encounter.started"
     ) {
       return { ...personal, type: row.event_type };
+    }
+    if (row.event_type === "order.finished" || row.event_type === "order.paused") {
+      return { ...personal, type: row.event_type, reason: payload.reason ?? "" };
     }
     if (row.event_type === "crafting.finished") {
       const { itemName, quantity, refined = 0 } = payload;

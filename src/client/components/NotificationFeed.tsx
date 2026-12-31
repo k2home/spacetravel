@@ -5,6 +5,7 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { audioEngine } from "../audio/engine.js";
 import { useAuth } from "../auth/AuthProvider.js";
+import { orderProblem } from "../views/orderModel.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import type { ModuleKind } from "../views/basesModel.js";
 import { useResearchLabels, type PersonalTechnologyId } from "../views/researchModel.js";
@@ -90,6 +91,8 @@ type WorldNotification = {
   | { type: "trip.completed"; shipName: string }
   | { type: "encounter.started"; shipName: string }
   | { type: "ship.lost"; shipName: string }
+  | { type: "order.finished"; shipName: string; reason: string }
+  | { type: "order.paused"; shipName: string; reason: string }
   | { type: "trip.halted"; shipName: string }
   | { type: "trip.decision"; shipName: string }
   | { type: "fleet.halted"; shipName: string; fleetName: string }
@@ -276,6 +279,22 @@ function NotificationText({ notification }: { notification: Notification }) {
         </strong>
         <p>
           {t("Flotte")}: {notification.fleetName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "order.finished" || notification.type === "order.paused") {
+    return (
+      <>
+        <strong>
+          {notification.type === "order.finished"
+            ? t("Auftrag abgeschlossen")
+            : t("Auftrag angehalten")}
+          : {notification.shipName}
+        </strong>
+        <p>
+          {notification.type === "order.paused" ? `${orderProblem(notification.reason, t)} ` : ""}
+          {t("Standort")}: {notification.systemName}
         </p>
       </>
     );

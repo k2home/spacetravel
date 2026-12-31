@@ -571,6 +571,24 @@ export const shipTrips = pgTable("ship_trips", {
   upkeepDue: boolean("upkeep_due").notNull().default(true),
 });
 
+export const shipOrders = pgTable("ship_orders", {
+  shipId: text("ship_id")
+    .primaryKey()
+    .references(() => shipPositions.shipId, { onDelete: "cascade" }),
+  id: uuid("id").notNull().unique(),
+  playerId: uuid("player_id").notNull(),
+  steps: jsonb("steps").notNull(),
+  repeating: boolean("repeating").notNull(),
+  autoCombat: boolean("auto_combat").notNull(),
+  status: text("status").notNull(),
+  step: integer("step").notNull().default(0),
+  run: integer("run").notNull().default(0),
+  attempts: integer("attempts").notNull().default(0),
+  problem: text("problem"),
+  nextAt: timestamp("next_at", { withTimezone: true, mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
 export const shipCosts = pgTable("ship_costs", {
   tripId: uuid("trip_id")
     .primaryKey()
@@ -1357,4 +1375,5 @@ export const schema = {
   shipCosts,
   lostShips,
   lostShipPayments,
+  shipOrders,
 };

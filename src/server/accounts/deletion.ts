@@ -155,6 +155,7 @@ export class AccountDeletionService {
       WHERE player_id = ${id} OR ship_id = ANY(${shipIds}::text[])`;
     await tx`DELETE FROM mining_operations WHERE player_id = ${id}`;
     await tx`DELETE FROM crafting_jobs WHERE player_id = ${id}`;
+    await tx`DELETE FROM ship_orders WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM ship_costs WHERE payer_type = 'player' AND payer_id = ${id}::uuid`;
     await tx`DELETE FROM lost_ships WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM lost_ship_payments WHERE player_id = ${id}::uuid`;
