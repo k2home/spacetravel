@@ -1,4 +1,4 @@
-import { describeError, log } from "./logger.js";
+import type { ServerMonitor } from "./monitor.js";
 
 export interface BackgroundJob {
   name: string;
@@ -88,15 +88,20 @@ export class JobRunner {
 export class Scheduler {
   private readonly timers = new Set<NodeJS.Timeout>();
 
+  constructor(private readonly monitor: ServerMonitor) {}
+
   schedule(intervalMs: number, job: BackgroundJob, runner: JobRunner): void {
     if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0 || intervalMs > 2_147_483_647) {
       throw new Error("intervalMs must be a positive integer");
     }
     const timer = setInterval(() => {
-      void runner.run(job).catch((error: unknown) => {
-        log("error", "Scheduled job failed", { job: job.name, ...describeError(error) });
-      });
+      const finish = this.monitor.jobStarted(job.name);
+      void runner.run(job).then(
+        () => finish(),
+        (error: unknown) => finish(error),
+      );
     }, intervalMs);
+    this.monitor.jobScheduled(job.name, intervalMs);
     timer.unref();
     this.timers.add(timer);
   }

@@ -119,6 +119,10 @@ export class LiveHub {
     }
   }
 
+  get size(): number {
+    return this.connections.size;
+  }
+
   /** Drops dead connections and those whose session has ended. */
   async beat(): Promise<void> {
     if (this.connections.size === 0) return;

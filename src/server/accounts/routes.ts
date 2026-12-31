@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AppError } from "../errors.js";
+import { objectSchema, quantityField, sectorField, send, stringField, uuidField } from "../http.js";
 import type { HttpRouter } from "../router.js";
 import {
   readJsonBody,
@@ -8,6 +9,8 @@ import {
   type JsonSchema,
   type Middleware,
 } from "../security.js";
+import { registerAdminRoutes } from "../admin/routes.js";
+import type { AdminService } from "../admin/service.js";
 import type { AccountDeletionService } from "./deletion.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
@@ -31,7 +34,7 @@ import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
 import { eventChoices, type TripEventChoice } from "../navigation/events.js";
 import { travelConfig, type TravelService } from "../navigation/travel.js";
-import type { SectorCoordinates, StarSystem } from "../world/generator.js";
+import type { StarSystem } from "../world/generator.js";
 import type { InventoryService } from "../inventory/service.js";
 import {
   usedCargoUnits,
@@ -44,30 +47,6 @@ import type {
   StationStatus,
   StationView,
 } from "../stations/service.js";
-
-const objectSchema = <T>(parse: (value: Record<string, unknown>) => T): JsonSchema<T> => ({
-  parse(value) {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-      throw new Error("Expected object");
-    }
-    return parse(value as Record<string, unknown>);
-  },
-});
-
-function stringField(value: unknown, name: string, max = 4096): string {
-  if (typeof value !== "string" || value.length === 0 || value.length > max) {
-    throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
-  }
-  return value;
-}
-
-function uuidField(value: unknown, name: string): string {
-  const text = stringField(value, name, 36).toLowerCase();
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(text)) {
-    throw new AppError("Invalid " + name, 400, "VALIDATION_FAILED");
-  }
-  return text;
-}
 
 /** Rough data only for systems that nobody has discovered yet. */
 function publicSystemContents(system: StarSystem, charted: boolean) {
@@ -99,29 +78,11 @@ function optionalText(value: unknown, name: string, limit: number): string {
   return value === "" ? "" : stringField(value, name, limit);
 }
 
-function quantityField(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
-    throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
-  }
-  return value;
-}
-
 /** Price the player saw. It only protects against changes and is never charged by itself. */
 function expectedPrice(value: Record<string, unknown>): string | undefined {
   return value.expectedUnitPrice === undefined
     ? undefined
     : stringField(value.expectedUnitPrice, "expectedUnitPrice", 19);
-}
-
-function sectorField(read: (key: "x" | "y" | "z") => unknown): SectorCoordinates {
-  const coordinate = (key: "x" | "y" | "z") => {
-    const value = read(key);
-    if (typeof value !== "number" || !Number.isSafeInteger(value) || Math.abs(value) > 1_000_000) {
-      throw new AppError("Invalid sector coordinate", 400, "VALIDATION_FAILED");
-    }
-    return value;
-  };
-  return { x: coordinate("x"), y: coordinate("y"), z: coordinate("z") };
 }
 
 /** Stops of a route before its destination. */
@@ -148,17 +109,6 @@ function playerOperationKey(playerId: string, value: unknown): string {
     throw new AppError("A valid idempotency key is required", 400, "INVALID_IDEMPOTENCY_KEY");
   }
   return "player:" + playerId + ":" + key;
-}
-
-function send(response: ServerResponse, status: number, body: unknown): void {
-  response.writeHead(status, {
-    "content-type": "application/json; charset=utf-8",
-    "cache-control": "no-store",
-    "x-content-type-options": "nosniff",
-    "referrer-policy": "no-referrer",
-    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-  });
-  response.end(JSON.stringify(body));
 }
 
 export function cookieValue(request: IncomingMessage, name: string): string | null {
@@ -219,6 +169,7 @@ export function registerAccountRoutes(
   options: {
     secureCookies: boolean;
     deletion?: AccountDeletionService;
+    admin?: AdminService;
     galaxy?: GalaxyWorldService;
     ships?: PersonalShipService;
     stations?: StationService;
@@ -2563,14 +2514,19 @@ export function registerAccountRoutes(
           if (!["active", "suspended", "disabled"].includes(status))
             throw new AppError("Invalid status", 400, "INVALID_ACCOUNT_STATUS");
           return {
-            accountId: stringField(value.accountId, "accountId", 64),
+            accountId: uuidField(value.accountId, "accountId"),
             status: status as "active" | "suspended" | "disabled",
+            reason: stringField(value.reason, "reason", 300),
           };
         }),
       );
-      await service.setAccountStatus(context.principal!.subject, input.accountId, input.status);
+      const { accountId, status, reason } = input;
+      await service.setAccountStatus(context.principal!.subject, accountId, status, reason);
       send(context.response, 200, { status: input.status });
     },
     [authenticated, requirePermission("account:suspend")],
   );
+  if (options.admin) {
+    registerAdminRoutes(router, service, options.admin, { authenticated, requirePermission });
+  }
 }

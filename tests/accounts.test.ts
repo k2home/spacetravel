@@ -673,7 +673,7 @@ integration("Phase 4 account and session flows", () => {
     expect(replay.status).toBe(401);
     expect(sessionCookie).toContain("st_session=");
     expect(loginBody.csrfToken.length).toBeGreaterThan(20);
-    await accountService.setAccountStatus(adminAccountId, accountId, "suspended");
+    await accountService.setAccountStatus(adminAccountId, accountId, "suspended", "Test");
     expect(
       (await fetch(baseUrl + "/api/account/me", { headers: { cookie: sessionCookie } })).status,
     ).toBe(401);

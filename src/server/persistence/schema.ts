@@ -116,6 +116,20 @@ export const accountInvites = pgTable("account_invites", {
   revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
 });
 
+export const abuseReports = pgTable("abuse_reports", {
+  id: uuid("id").primaryKey(),
+  reporterId: uuid("reporter_id").references(() => accounts.id, { onDelete: "set null" }),
+  playerId: uuid("player_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  decision: text("decision"),
+  handledBy: uuid("handled_by").references(() => accounts.id, { onDelete: "set null" }),
+  handledAt: timestamp("handled_at", { withTimezone: true, mode: "date" }),
+});
+
 /** Also a tombstone: the row stays when the account is gone. */
 export const accountDeletions = pgTable("account_deletions", {
   accountId: uuid("account_id").primaryKey(),
@@ -1199,6 +1213,7 @@ export const schema = {
   accountRoles,
   accountInvites,
   accountDeletions,
+  abuseReports,
   accountSessions,
   passwordResetTokens,
   accountRecoveryCodes,

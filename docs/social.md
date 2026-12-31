@@ -32,7 +32,7 @@ können sie bis zu deren Löschung enthalten sein. Benachrichtigungen nennen nur
 
 Für den globalen Chat sind die Administratoren zuständig. Sie können dort Nachrichten entfernen, was im
 Audit-Protokoll ohne den Text festgehalten wird. Für private Nachrichten gibt es keinen Verwaltungszugriff
-über das Spiel.
+über das Spiel. Spieler können andere Spieler melden, das beschreibt der [Adminbereich](administration.md).
 
 ## HTTP-Schnittstelle
 

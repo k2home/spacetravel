@@ -86,16 +86,17 @@ eine eigene Sitzung.
 
 Rollen werden serverseitig zu Berechtigungen aufgelöst:
 
-| Rolle     | Berechtigungen                                                   |
-| --------- | ---------------------------------------------------------------- |
-| player    | Profil lesen/ändern, eigene Sitzungen lesen/widerrufen           |
-| moderator | Spielerrechte plus Konten sperren/deaktivieren und Audit lesen   |
-| admin     | Moderatorrechte plus Einladungen ausstellen und Konten verwalten |
+| Rolle     | Berechtigungen                                                              |
+| --------- | --------------------------------------------------------------------------- |
+| player    | Profil lesen/ändern, eigene Sitzungen lesen/widerrufen                      |
+| moderator | Spielerrechte plus Spieler suchen und sperren, Meldungen und Audit bearbeiten |
+| admin     | Moderatorrechte plus Einladungen, Rollen, Wirtschaft, Welt und Server       |
 
 Jede geschützte Route verlangt sowohl eine gültige Sitzung als auch die erforderliche
 Berechtigung. Kontostatus `active`, `suspended` und `disabled` wird serverseitig geprüft.
 Sperrung/Deaktivierung widerruft Sitzungen sofort. Selbstsperrung des aktuell handelnden
-Administrators wird verhindert.
+Administrators wird verhindert. Moderatoren können weder Administratoren noch andere Moderatoren
+sperren. Einzelheiten stehen unter [Adminbereich](administration.md).
 
 ## Passwortzurücksetzung
 
@@ -151,7 +152,7 @@ Audit-Metadaten erscheinen.
 | POST    | `/api/account/2fa/setup`       | TOTP-Einrichtung beginnen                        |
 | POST    | `/api/account/2fa/enable`      | TOTP aktivieren und Recovery-Codes erzeugen      |
 | POST    | `/api/account/2fa/disable`     | TOTP mit Passwort und frischem Code deaktivieren |
-| PATCH   | `/api/admin/accounts/status`   | Konto sperren/aktivieren/deaktivieren            |
+| PATCH   | `/api/admin/accounts/status`   | Konto sperren/aktivieren/deaktivieren, mit Grund |
 | GET     | `/api/account/deletion`        | Stand der eigenen Kontolöschung                  |
 | POST    | `/api/account/deletion`        | Löschung beantragen (Name, Passwort, 2FA-Code)   |
 | DELETE  | `/api/account/deletion`        | Löschung in der Wartefrist zurücknehmen          |
