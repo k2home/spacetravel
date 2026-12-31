@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { connectLive } from "../api/live.js";
+import { useGameAudio } from "../audio/useGameAudio.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 import { NotificationLink } from "../components/NotificationFeed.js";
@@ -21,6 +22,7 @@ export function AppShell() {
   const location = useLocation();
   const t = useTranslation();
   const accountId = account?.id;
+  useGameAudio(location.pathname, accountId !== undefined);
   useEffect(
     () => (accountId ? connectLive(() => void refreshAccount()) : undefined),
     [accountId, refreshAccount],

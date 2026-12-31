@@ -16,10 +16,38 @@ export type RequestOptions = {
   signal?: AbortSignal;
 };
 
+type CommandListener = (path: string, accepted: boolean) => void;
+const commandListeners = new Set<CommandListener>();
+
+/** Reports every finished request that was meant to change something. */
+export function onCommand(listener: CommandListener): () => void {
+  commandListeners.add(listener);
+  return () => void commandListeners.delete(listener);
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
   fetcher: typeof fetch = fetch,
+): Promise<T> {
+  const report = (accepted: boolean) => {
+    if ((options.method ?? "GET") === "GET") return;
+    for (const listener of commandListeners) listener(path, accepted);
+  };
+  try {
+    const result = await request<T>(path, options, fetcher);
+    report(true);
+    return result;
+  } catch (cause) {
+    if (!options.signal?.aborted) report(false);
+    throw cause;
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestOptions,
+  fetcher: typeof fetch,
 ): Promise<T> {
   const headers = new Headers({ Accept: "application/json" });
   if (options.body !== undefined) headers.set("Content-Type", "application/json");

@@ -3,18 +3,31 @@ export type Preferences = {
   language: Language;
   fontScale: number;
   soundEnabled: boolean;
-  soundVolume: number;
+  musicVolume: number;
+  effectsVolume: number;
+  ambienceVolume: number;
 };
+export const volumeNames = ["musicVolume", "effectsVolume", "ambienceVolume"] as const;
+export type VolumeName = (typeof volumeNames)[number];
 export const defaultPreferences: Preferences = {
   language: "de",
   fontScale: 1,
   soundEnabled: true,
-  soundVolume: 55,
+  musicVolume: 45,
+  effectsVolume: 55,
+  ambienceVolume: 45,
 };
 export function normalizePreferences(value: unknown): Preferences {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     return defaultPreferences;
   const input = value as Record<string, unknown>;
+  // Earlier versions stored one volume for everything.
+  const volume = (name: VolumeName) => {
+    const stored = input[name] ?? input.soundVolume;
+    return typeof stored === "number" && Number.isFinite(stored)
+      ? Math.min(100, Math.max(0, Math.round(stored)))
+      : defaultPreferences[name];
+  };
   return {
     language: input.language === "en" ? "en" : "de",
     fontScale:
@@ -25,9 +38,8 @@ export function normalizePreferences(value: unknown): Preferences {
       typeof input.soundEnabled === "boolean"
         ? input.soundEnabled
         : defaultPreferences.soundEnabled,
-    soundVolume:
-      typeof input.soundVolume === "number" && Number.isFinite(input.soundVolume)
-        ? Math.min(100, Math.max(0, Math.round(input.soundVolume)))
-        : defaultPreferences.soundVolume,
+    musicVolume: volume("musicVolume"),
+    effectsVolume: volume("effectsVolume"),
+    ambienceVolume: volume("ambienceVolume"),
   };
 }

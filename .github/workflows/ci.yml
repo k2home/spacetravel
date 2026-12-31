@@ -50,7 +50,7 @@ jobs:
         run: npm ci
       - name: Validate installer and host update agent
         run: |
-          bash -n scripts/install.sh scripts/update.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
+          bash -n scripts/install.sh scripts/update.sh scripts/restore.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
           python3 -m py_compile scripts/update-agent.py scripts/test-update-agent.py
           python3 scripts/test-update-agent.py
           POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose config --quiet
@@ -83,6 +83,11 @@ jobs:
           done
       - name: Run quality checks
         run: npm run check
+      # The build of the checks above is what a release would run.
+      - name: Play in a real browser
+        run: npm run e2e -- --trace off
+      - name: Play with 20 players at once
+        run: npm run load -- --seconds 20 --relaxed
       - name: Run persistence diagnostics
         run: npm run db:diagnose
       - name: Audit dependencies

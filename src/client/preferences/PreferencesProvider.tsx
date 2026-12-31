@@ -12,14 +12,14 @@ import {
   normalizePreferences,
   type Language,
   type Preferences,
+  type VolumeName,
 } from "./model.js";
 
 type PreferencesContextValue = Preferences & {
   setLanguage(value: Language): void;
   setFontScale(value: number): void;
   setSoundEnabled(value: boolean): void;
-  setSoundVolume(value: number): void;
-  playTestSound(): void;
+  setVolume(name: VolumeName, value: number): void;
 };
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 const storageKey = "spacetravel.preferences.v1";
@@ -58,45 +58,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     (soundEnabled: boolean) => setPreferences((value) => ({ ...value, soundEnabled })),
     [],
   );
-  const setSoundVolume = useCallback(
-    (soundVolume: number) =>
-      setPreferences((value) => ({
-        ...value,
-        soundVolume: normalizePreferences({ ...value, soundVolume }).soundVolume,
-      })),
+  const setVolume = useCallback(
+    (name: VolumeName, volume: number) =>
+      setPreferences((value) => normalizePreferences({ ...value, [name]: volume })),
     [],
   );
-  const playTestSound = useCallback(() => {
-    if (
-      !preferences.soundEnabled ||
-      preferences.soundVolume === 0 ||
-      typeof window.AudioContext === "undefined"
-    )
-      return;
-    const context = new window.AudioContext();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    gain.gain.value = (preferences.soundVolume / 100) * 0.07;
-    oscillator.frequency.value = 660;
-    oscillator.type = "sine";
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.onended = () => {
-      void context.close();
-    };
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.14);
-  }, [preferences.soundEnabled, preferences.soundVolume]);
   const value = useMemo(
     () => ({
       ...preferences,
       setLanguage,
       setFontScale,
       setSoundEnabled,
-      setSoundVolume,
-      playTestSound,
+      setVolume,
     }),
-    [preferences, setLanguage, setFontScale, setSoundEnabled, setSoundVolume, playTestSound],
+    [preferences, setLanguage, setFontScale, setSoundEnabled, setVolume],
   );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
@@ -130,15 +105,17 @@ const messages = {
     "settings.link": "Einstellungen",
     "settings.eyebrow": "PERSÖNLICHE EINSTELLUNGEN",
     "settings.title": "Einstellungen",
-    "settings.description": "Passe Sprache, Lesbarkeit und grundlegende Soundsteuerung an.",
+    "settings.description": "Passe Sprache, Lesbarkeit und Ton an.",
     "settings.language": "Sprache",
     "settings.german": "Deutsch",
     "settings.english": "Englisch",
     "settings.font": "Schriftgröße",
     "settings.sound": "Audio",
-    "settings.soundEnabled": "Oberflächenklänge aktivieren",
-    "settings.volume": "Lautstärke",
-    "settings.test": "Testton abspielen",
+    "settings.soundEnabled": "Ton aktivieren",
+    "settings.musicVolume": "Musik",
+    "settings.effectsVolume": "Soundeffekte",
+    "settings.ambienceVolume": "Umgebungsgeräusche",
+    "settings.test": "Soundeffekt anhören",
     "settings.note":
       "Einstellungen werden lokal in diesem Browser gespeichert. Zugangsdaten und Sitzungstokens werden hier nicht gespeichert.",
     "LAGER UND FRACHT": "LAGER UND FRACHT",
@@ -173,15 +150,17 @@ const messages = {
     "settings.link": "Settings",
     "settings.eyebrow": "PERSONAL PREFERENCES",
     "settings.title": "Settings",
-    "settings.description": "Adjust language, readability and basic sound controls.",
+    "settings.description": "Adjust language, readability and sound.",
     "settings.language": "Language",
     "settings.german": "German",
     "settings.english": "English",
     "settings.font": "Font size",
     "settings.sound": "Audio",
-    "settings.soundEnabled": "Enable interface sounds",
-    "settings.volume": "Volume",
-    "settings.test": "Play test tone",
+    "settings.soundEnabled": "Enable sound",
+    "settings.musicVolume": "Music",
+    "settings.effectsVolume": "Sound effects",
+    "settings.ambienceVolume": "Ambient sounds",
+    "settings.test": "Play a sound effect",
     "settings.note":
       "Preferences are stored locally in this browser. Credentials and session tokens are never stored here.",
     "LAGER UND FRACHT": "CARGO AND STORAGE",

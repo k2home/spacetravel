@@ -14,11 +14,13 @@
     "dev": "tsx watch src/server/main.ts",
     "dev:client": "vite --host 127.0.0.1",
     "format": "prettier --write .",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.ts\" \"eslint.config.js\" \"vite.config.ts\" \"vitest.config.ts\" \"package.json\" \"tsconfig*.json\" \"docs/architecture/**/*.md\" \"docs/client-architecture.md\" \"index.html\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"eslint.config.js\" \"vite.config.ts\" \"vitest.config.ts\" \"package.json\" \"tsconfig*.json\" \"docs/architecture/**/*.md\" \"docs/client-architecture.md\" \"index.html\" \".github/workflows/*.yml\"",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test",
+    "load": "tsx e2e/load.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "start": "node dist/server/main.js",
     "db:migrate": "tsx src/server/persistence/migrate.ts",
@@ -27,6 +29,7 @@
     "accounts:bootstrap": "tsx src/server/accounts/bootstrap.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
