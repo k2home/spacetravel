@@ -276,6 +276,9 @@ export class ShipyardService {
     const { playerId, shipId, moduleId } = input;
     const module = shipModules.find((entry) => entry.id === moduleId);
     if (!module) throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
+    if (module.quality !== "standard") {
+      throw new AppError("Only workshops make this module", 409, "MODULE_NOT_FOR_SALE");
+    }
     if (module.cost === 0) {
       throw new AppError("Basic equipment does not need to be bought", 409, "MODULE_IS_FREE");
     }

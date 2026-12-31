@@ -54,6 +54,7 @@ type ShipModule = {
   compatibleClasses: ShipClass[];
   stats: Record<string, number>;
   cost: number;
+  quality: "standard" | "fine" | "superior" | "special";
 };
 type Overview = { ships: ManagedShip[]; fleets: Fleet[]; modules: ShipModule[] };
 
@@ -95,6 +96,13 @@ export function ShipsPage() {
   const ownShips = ships.filter((ship) => !ship.crewId).length;
   const fleets = data?.fleets ?? [];
   const modules = data?.modules ?? [];
+  const moduleName = (module: ShipModule) =>
+    t(module.name) +
+    (module.quality === "fine"
+      ? ` (${t("fein")})`
+      : module.quality === "superior"
+        ? ` (${t("meisterhaft")})`
+        : "");
   const [section, setSection] = useState<"ships" | "fleets">("ships");
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<
@@ -113,6 +121,14 @@ export function ShipsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const selectedShip = ships.find((ship) => ship.id === selectedShipId) ?? null;
+  // Better modules only appear when this ship carries or uses them.
+  const offeredModules = modules.filter(
+    (module) =>
+      module.quality === "standard" ||
+      (selectedShip !== null &&
+        (Object.values(selectedShip.modules).includes(module.id) ||
+          (shipyard.data?.storedModules[selectedShip.id] ?? []).includes(module.id))),
+  );
   const selectedFleet = fleets.find((fleet) => fleet.id === selectedFleetId) ?? null;
 
   useEffect(() => {
@@ -729,7 +745,9 @@ export function ShipsPage() {
                                         : "Fracht",
                             )}
                           </span>
-                          <strong>{installed ? t(installed.name) : t("Freier Modulplatz")}</strong>
+                          <strong>
+                            {installed ? moduleName(installed) : t("Freier Modulplatz")}
+                          </strong>
                           <small>{installed ? t("Belegt") : t("Frei")}</small>
                           {installed && !selectedShip.crewId ? (
                             <button
@@ -752,7 +770,7 @@ export function ShipsPage() {
                 </div>
                 <h3>{t("Verfügbare Module")}</h3>
                 <div className="ship-module-catalog">
-                  {modules.map((module) => {
+                  {offeredModules.map((module) => {
                     const compatible = module.compatibleClasses.includes(selectedShip.class);
                     return (
                       <button
@@ -767,7 +785,7 @@ export function ShipsPage() {
                           {compatible ? "✓" : "×"}
                         </span>
                         <span>
-                          <strong>{t(module.name)}</strong>
+                          <strong>{moduleName(module)}</strong>
                           <small>{t(module.description)}</small>
                           <small>
                             {t("Kompatibel")}:{" "}
@@ -784,14 +802,20 @@ export function ShipsPage() {
                               .join(", ")}
                           </small>
                         </span>
-                        <b>{module.cost ? credits(module.cost) : t("Kostenlos")}</b>
+                        <b>
+                          {module.quality !== "standard"
+                            ? t("Nur aus Werkstätten")
+                            : module.cost
+                              ? credits(module.cost)
+                              : t("Kostenlos")}
+                        </b>
                       </button>
                     );
                   })}
                 </div>
                 {selectedModule ? (
                   <div className="ship-module-confirm">
-                    <h3>{t(selectedModule.name)}</h3>
+                    <h3>{moduleName(selectedModule)}</h3>
                     <p>{t(selectedModule.description)}</p>
                     <p>
                       {t("Slot")}:{" "}
@@ -808,7 +832,9 @@ export function ShipsPage() {
                                   ? "Bordcomputer"
                                   : "Fracht",
                       )}{" "}
-                      · {t("Preis")}: {credits(selectedModule.cost)}
+                      {selectedModule.quality === "standard"
+                        ? `· ${t("Preis")}: ${credits(selectedModule.cost)}`
+                        : `· ${t("Nur aus Werkstätten")}`}
                     </p>
                     <p>
                       {t(
@@ -850,7 +876,7 @@ export function ShipsPage() {
                     >
                       {saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}
                     </button>
-                    {selectedModule.cost > 0 ? (
+                    {selectedModule.cost > 0 && selectedModule.quality === "standard" ? (
                       <button
                         type="button"
                         disabled={!csrfToken || saving || !docked || balance < selectedModule.cost}

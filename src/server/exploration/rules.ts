@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { foundBlueprint, qualityConfig } from "../crafting/blueprints.js";
 import type { StarSystem } from "../world/generator.js";
 
 export type LocationType = StarSystem["locations"][number]["type"];
@@ -45,6 +46,9 @@ export function findsAt(location: { readonly id: string; readonly type: Location
         { itemId: "component.circuit", quantity: 1 },
       ];
     case "anomaly":
+      if (fraction(1) > 1 - qualityConfig.anomalyChance) {
+        return [{ itemId: foundBlueprint(fraction(2)).blueprintId, quantity: 1 }];
+      }
       return fraction(1) < explorationConfig.artifactChance
         ? [{ itemId: "discovery.artifact", quantity: 1 }]
         : [{ itemId: "resource.crystal", quantity: amount(1, 3) }];

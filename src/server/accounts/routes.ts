@@ -28,6 +28,7 @@ import type { DirectTradeService } from "../market/direct.js";
 import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
+import type { ResearchService } from "../research/service.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
@@ -176,6 +177,7 @@ export function registerAccountRoutes(
     directTrades?: DirectTradeService;
     shipyard?: ShipyardService;
     crafting?: CraftingService;
+    research?: ResearchService;
     missions?: MissionService;
     factions?: FactionService;
     incidents?: IncidentService;
@@ -1314,6 +1316,71 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
+  }
+
+  if (options.research) {
+    const research = options.research;
+    router.add(
+      "GET",
+      "/api/research",
+      async ({ response, principal }) => {
+        send(response, 200, await research.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    const command = (
+      path: string,
+      run: (context: HttpContext, playerId: string) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/research/" + path,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          await run(context, playerId);
+          send(context.response, 200, await research.overview(playerId));
+        },
+        [authenticated],
+      );
+    command("start", async (context, playerId) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => ({
+          shipId: stringField(value.shipId, "shipId", 64),
+          technology: stringField(value.technology, "technology", 32),
+          idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+        })),
+      );
+      await research.start({ playerId, ...input });
+    });
+    command("focus", async (context, playerId) => {
+      const { branch } = await readBody(
+        context,
+        objectSchema((value) => ({ branch: stringField(value.branch, "branch", 32) })),
+      );
+      await research.specialize(playerId, branch);
+    });
+    command("blueprints/learn", async (context, playerId) => {
+      const { shipId, recipeId } = await readBody(
+        context,
+        objectSchema((value) => ({
+          shipId: stringField(value.shipId, "shipId", 64),
+          recipeId: stringField(value.recipeId, "recipeId", 64),
+        })),
+      );
+      await research.learn(playerId, shipId, recipeId);
+    });
+    command("blueprints/purchase", async (context, playerId) => {
+      const input = await readBody(
+        context,
+        objectSchema((value) => ({
+          shipId: stringField(value.shipId, "shipId", 64),
+          recipeId: stringField(value.recipeId, "recipeId", 64),
+          idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+        })),
+      );
+      await research.buyBlueprint({ playerId, ...input });
+    });
   }
 
   if (options.crafting) {

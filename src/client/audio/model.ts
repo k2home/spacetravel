@@ -47,6 +47,8 @@ const sent: ReadonlyArray<readonly [string, Effect | null]> = [
   ["/api/ships/modules", "build"],
   ["/api/bases", "build"],
   ["/api/crafting", "build"],
+  ["/api/research/blueprints/purchase", "trade"],
+  ["/api/research", "build"],
   ["/api/crew/development", "build"],
   ["/api/crew/ships", "trade"],
   ["/api/incidents", "trade"],

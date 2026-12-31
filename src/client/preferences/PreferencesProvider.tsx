@@ -2014,10 +2014,58 @@ const englishOverrides: Record<string, string> = {
   Handelsstation: "Trading station",
   "Ansicht drehen": "Rotate view",
   "Wähle auf der Karte einen Planeten oder Ort aus.": "Select a planet or place on the map.",
+  fein: "fine",
+  meisterhaft: "superior",
+  "Nur aus Werkstätten": "Workshops only",
+  "davon in besserer Qualität": "of better quality",
+  "Chance auf bessere Module": "Chance of better modules",
+  "Forschung und Baupläne": "Research and blueprints",
+  "Aus einem Bauplan gelernt": "Learned from a blueprint",
+  "Bauplan als Belohnung erhalten": "Blueprint received as a reward",
+  Phantomantrieb: "Phantom drive",
+  "Ägis-Schild": "Aegis shield",
+  "Herstellung dauert kürzer.": "Crafting takes less time.",
+  Präzisionsfertigung: "Precision manufacturing",
+  "Module gelingen häufiger in besserer Qualität.":
+    "Modules turn out in better quality more often.",
+  "Schiffe bauen mehr ab.": "Ships mine more.",
+  Kartografie: "Cartography",
+  "Erkundungsdaten bringen mehr ein.": "Survey data brings in more.",
+  "Forschung wird geladen …": "Loading research …",
+  Selten: "Rare",
+  "Sehr selten": "Very rare",
+  "Einzigartige Variante": "Unique variant",
+  "Eigene Forschung": "Own research",
+  "Du erforschst ein Thema nach dem anderen. Ergebnisse bleiben bei dir und kommen zu denen deiner Crew hinzu. Die Materialien stammen aus dem Frachtraum des gewählten Schiffs.":
+    "You research one topic at a time. Results stay with you and add to those of your crew. The materials come from the hold of the selected ship.",
+  Schwerpunkt: "Focus",
+  "Schwerpunkt gewählt.": "Focus selected.",
+  "Kein Schwerpunkt": "No focus",
+  "Forschung im Schwerpunkt dauert 25 % kürzer, in anderen Bereichen 25 % länger.":
+    "Research in your focus takes 25% less time, in other fields 25% more.",
+  Baupläne: "Blueprints",
+  "Baupläne findest du bei gefährlichen Missionen und Anomalien oder kaufst sie an Stationen und von anderen Spielern. Nach dem Lernen ist der Bauplan verbraucht, das Rezept behältst du.":
+    "You find blueprints on dangerous missions and at anomalies, or buy them at stations and from other players. Learning uses up the blueprint, but you keep the recipe.",
+  "Im Frachtraum": "In the hold",
+  "Rezept gelernt.": "Recipe learned.",
+  "Bereits bekannt": "Already known",
+  Lernen: "Learn",
+  "Gelernte Rezepte": "Learned recipes",
+  "Zur Herstellung": "Go to crafting",
+  "Du kennst noch keine besonderen Rezepte.": "You do not know any special recipes yet.",
+  "Nötiger Ruf bei": "Required reputation with",
+  "Bauplan gekauft. Er liegt im Frachtraum.": "Blueprint bought. It is in the hold.",
+  "Zum Kaufen muss das Schiff an einer Station liegen.":
+    "The ship must be docked at a station to buy.",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };
 const germanOverrides: Record<string, string> = {
+  "Phantom drive": "Phantomantrieb",
+  "Propulsion of unknown origin. Fast and economical.":
+    "Antrieb unbekannter Herkunft. Schnell und sparsam.",
+  "Aegis shield": "Ägis-Schild",
+  "Shield technology of unknown origin.": "Schildtechnik unbekannter Herkunft.",
   "Navigation computer": "Navigationscomputer",
   "Calculates exact risks and safer routes.": "Berechnet genaue Risiken und sicherere Routen.",
   "Expedition computer": "Expeditionsrechner",
@@ -2079,7 +2127,16 @@ const germanOverrides: Record<string, string> = {
 export function translateMessage(language: Language, key: string): string {
   const translated = messages[language][key as keyof typeof messages.de];
   if (translated) return translated;
-  return language === "en" ? (englishOverrides[key] ?? key) : (germanOverrides[key] ?? key);
+  const known = (language === "en" ? englishOverrides : germanOverrides)[key];
+  return known ?? (language === "en" ? (composedItemName(key) ?? key) : key);
+}
+/** Names of better modules and of blueprints consist of known names. */
+function composedItemName(key: string): string | undefined {
+  const blueprint = /^Bauplan: (.+)$/.exec(key)?.[1];
+  if (blueprint) return "Blueprint: " + translateMessage("en", blueprint);
+  const [, name, quality] = /^(.+) \((fein|meisterhaft)\)$/.exec(key) ?? [];
+  if (!name || !quality) return undefined;
+  return `${translateMessage("en", name)} (${translateMessage("en", quality)})`;
 }
 export function hasTranslation(language: Language, key: string): boolean {
   const dictionary = messages[language] as Readonly<Record<string, string>>;

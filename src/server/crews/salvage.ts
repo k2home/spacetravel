@@ -1,10 +1,13 @@
 import { priceLimits } from "../../shared/pricing.js";
 import type { TransactionSql } from "postgres";
+import { blueprintPrice, blueprintRecipes } from "../crafting/blueprints.js";
 import { recipes } from "../crafting/recipes.js";
 import { tradeConfig } from "../market/trade.js";
 import { shipModules } from "../ships/service.js";
 import { resaleShare } from "../ships/shipyard.js";
 
+/** Provisional: a used blueprint brings little. */
+const blueprintResale = 0.2;
 const minorUnits = 10 ** tradeConfig.currency.fractionDigits;
 
 /**
@@ -23,6 +26,8 @@ export function referencePrice(itemId: string): number {
   if (price !== undefined) return price;
   const module = shipModules.find((entry) => "module." + entry.id === itemId);
   if (module) return module.cost * resaleShare * minorUnits;
+  const blueprint = blueprintRecipes.find((entry) => entry.blueprintId === itemId);
+  if (blueprint) return blueprintPrice(blueprint) * blueprintResale * minorUnits;
   const recipe = recipes.find((entry) => entry.itemId === itemId);
   if (!recipe) return 0;
   const materials = Object.entries(recipe.materials);

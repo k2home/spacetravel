@@ -62,9 +62,13 @@ export interface ShipModule {
   readonly compatibleClasses: readonly ShipClass[];
   readonly stats: Readonly<Record<string, number>>;
   readonly cost: number;
+  /** Shipyards sell only standard modules. The others come from workshops. */
+  readonly quality: ModuleQuality;
 }
 
-export const shipModules: readonly ShipModule[] = [
+export type ModuleQuality = "standard" | "fine" | "superior" | "special";
+
+const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
   {
     id: "ion-drive",
     name: "Ion drive",
@@ -192,6 +196,77 @@ export const shipModules: readonly ShipModule[] = [
     cost: 1200,
   },
 ];
+
+/** Provisional values (roadmap section 23): advantages and worth of better modules. */
+export const moduleQualities = {
+  fine: { stats: 1.25, cost: 1.5 },
+  superior: { stats: 1.5, cost: 2.25 },
+} as const;
+
+/** Modules whose values gain from a better quality. */
+const improvable = [
+  "ion-drive",
+  "fusion-drive",
+  "compact-reactor",
+  "shield-booster",
+  "cargo-expander",
+  "pulse-laser",
+  "ion-cannon",
+  "railgun",
+];
+
+const improved = (["fine", "superior"] as const).flatMap((quality) =>
+  standardModules
+    .filter((module) => improvable.includes(module.id))
+    .map((module): ShipModule => {
+      const factor = moduleQualities[quality];
+      return {
+        ...module,
+        id: `${module.id}.${quality}`,
+        quality,
+        cost: Math.round(module.cost * factor.cost),
+        stats: Object.fromEntries(
+          Object.entries(module.stats).map(([name, value]) => [
+            name,
+            // Drawbacks stay as they are.
+            value > 0 ? Math.round(value * factor.stats) : value,
+          ]),
+        ),
+      };
+    }),
+);
+
+export const shipModules: readonly ShipModule[] = [
+  ...standardModules.map((module) => ({ ...module, quality: "standard" as const })),
+  ...improved,
+  {
+    id: "phantom-drive",
+    name: "Phantom drive",
+    slot: "drive",
+    description: "Propulsion of unknown origin. Fast and economical.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: { speed: 32, fuelEfficiency: 15 },
+    cost: 1_500,
+    quality: "special",
+  },
+  {
+    id: "aegis-shield",
+    name: "Aegis shield",
+    slot: "utility",
+    description: "Shield technology of unknown origin.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: { shield: 70 },
+    cost: 1_200,
+    quality: "special",
+  },
+];
+
+/** Sum of a value over all installed modules. All game systems read module effects here. */
+export const moduleStat = (ship: Pick<ManagedShip, "modules">, name: string): number =>
+  Object.values(ship.modules).reduce(
+    (sum, id) => sum + (shipModules.find((module) => module.id === id)?.stats[name] ?? 0),
+    0,
+  );
 
 interface StoredPlayerState {
   readonly state: Record<string, unknown>;

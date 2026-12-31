@@ -45,6 +45,14 @@ interface NotificationBase {
   readonly occurredAt: string;
   readonly read: boolean;
 }
+export type ProgressNotificationView = {
+  readonly id: number;
+  readonly occurredAt: string;
+  readonly read: boolean;
+} & (
+  | { readonly type: "research.finished"; readonly technology: string; readonly level: number }
+  | { readonly type: "blueprint.found"; readonly itemName: string }
+);
 export interface CrewNotificationView {
   readonly id: number;
   readonly occurredAt: string;
@@ -87,6 +95,7 @@ export type NotificationView =
   | MarketNotificationView
   | SocialNotificationView
   | CrewNotificationView
+  | ProgressNotificationView
   | PlanningNotificationView
   | WorldNotificationView;
 type WorldNotificationView = NotificationBase &
@@ -118,6 +127,8 @@ type WorldNotificationView = NotificationBase &
         readonly shipName: string;
         readonly itemName: string;
         readonly quantity: number;
+        /** Units of better quality than usual. */
+        readonly refined: number;
       }
     | {
         readonly type: "incident.finished";
@@ -493,6 +504,16 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     const { playerId, playerName } = row.payload as { playerId: string; playerName: string };
     return { ...base, type: row.event_type, playerId, playerName };
   }
+  if (row.event_type === "research.finished") {
+    // Written by ResearchService.
+    const { technology, level } = row.payload as { technology: string; level: number };
+    return { ...base, type: row.event_type, technology, level };
+  }
+  if (row.event_type === "blueprint.found") {
+    // Written by MissionService.
+    const { itemName } = row.payload as { itemName: string };
+    return { ...base, type: row.event_type, itemName };
+  }
   if (row.event_type === "market.sold" || row.event_type === "market.delivered") {
     // Written by MarketService.
     const { stationName, itemName, quantity } = row.payload as {
@@ -600,6 +621,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       reason: string;
       itemName: string;
       quantity: number;
+      refined?: number;
     };
     const { systemId, systemName, sector } = payload;
     const personal = { ...base, systemId, systemName, sector, shipName: payload.shipName ?? "" };
@@ -615,8 +637,8 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       return { ...personal, type: row.event_type };
     }
     if (row.event_type === "crafting.finished") {
-      const { itemName, quantity } = payload;
-      return { ...personal, type: "crafting.finished", itemName, quantity };
+      const { itemName, quantity, refined = 0 } = payload;
+      return { ...personal, type: "crafting.finished", itemName, quantity, refined };
     }
     const { resourceName, minedUnits, reason } = payload;
     return { ...personal, type: "mining.finished", resourceName, minedUnits, reason };
