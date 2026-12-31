@@ -32,14 +32,13 @@ export function PlaceSelect({
   const body = bodies.find((entry) => entry.id === value.id);
   const { data } = useApiResource<{ surface: { landingZones: Array<{ id: string }> } }>(
     body
-      ? "/api/world/planets/surface?" +
-          new URLSearchParams({
-            x: String(sector.x),
-            y: String(sector.y),
-            z: String(sector.z),
-            systemId,
-            planetId: body.id,
-          }).toString()
+      ? `/api/world/planets/surface?${new URLSearchParams({
+          x: String(sector.x),
+          y: String(sector.y),
+          z: String(sector.z),
+          systemId,
+          planetId: body.id,
+        }).toString()}`
       : null,
   );
   const zones = body ? (data?.surface.landingZones ?? []) : [];

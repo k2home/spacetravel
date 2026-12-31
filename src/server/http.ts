@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ApiPath, ApiResponses } from "../shared/contracts.js";
 import { AppError } from "./errors.js";
 import type { JsonSchema } from "./security.js";
 import type { SectorCoordinates } from "./world/generator.js";
@@ -54,6 +55,15 @@ export function send(response: ServerResponse, status: number, body: unknown): v
     "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
   });
   response.end(JSON.stringify(body));
+}
+
+/** Answers a reading request with exactly what the contract promises for its address. */
+export function reply<Path extends ApiPath>(
+  response: ServerResponse,
+  _path: Path,
+  body: ApiResponses[Path],
+): void {
+  send(response, 200, body);
 }
 
 export function cookieValue(request: IncomingMessage, name: string): string | null {

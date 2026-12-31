@@ -1,3 +1,11 @@
+import type { ApiUrl } from "../../shared/contracts.js";
+import {
+  clientErrors,
+  localizeServerMessage,
+  pageLanguage,
+} from "../preferences/serverMessages.js";
+import { noticeRelease } from "./release.js";
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -44,6 +52,15 @@ export async function apiRequest<T>(
   }
 }
 
+/** Reads an address of the contract. Any other answer than its own does not compile. */
+export function readApi<T>(
+  path: ApiUrl<T>,
+  options: Pick<RequestOptions, "signal"> = {},
+  fetcher: typeof fetch = fetch,
+): Promise<T> {
+  return apiRequest<T>(path, options, fetcher);
+}
+
 async function request<T>(
   path: string,
   options: RequestOptions,
@@ -64,12 +81,9 @@ async function request<T>(
     });
   } catch (cause) {
     if (options.signal?.aborted) throw cause;
-    throw new ApiError(
-      "Der Server ist derzeit nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.",
-      0,
-      "NETWORK_ERROR",
-    );
+    throw new ApiError(clientErrors.unreachable[pageLanguage()], 0, "NETWORK_ERROR");
   }
+  noticeRelease(response.headers.get("x-client-version"));
   const contentType = response.headers.get("content-type") ?? "";
   const payload: unknown = contentType.includes("application/json")
     ? await response.json().catch(() => null)
@@ -83,8 +97,8 @@ async function request<T>(
         : record;
     throw new ApiError(
       typeof nested.message === "string"
-        ? nested.message
-        : "Die Anfrage konnte nicht ausgeführt werden.",
+        ? localizeServerMessage(nested.message, pageLanguage())
+        : clientErrors.failed[pageLanguage()],
       response.status,
       typeof nested.code === "string" ? nested.code : undefined,
     );

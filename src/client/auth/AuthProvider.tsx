@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { apiRequest } from "../api/http.js";
+import { apiRequest, readApi } from "../api/http.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 export type AccountProfile = {
@@ -46,8 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshAccount = useCallback(async () => {
     try {
-      const result = await apiRequest<{ account: AccountProfile }>("/api/account/me");
-      const csrf = await apiRequest<{ csrfToken: string }>("/api/account/csrf");
+      const result = await readApi<{ account: AccountProfile }>("/api/account/me");
+      const csrf = await readApi<{ csrfToken: string }>("/api/account/csrf");
       setAccount(result.account);
       setCsrfToken(csrf.csrfToken);
       setStatus("authenticated");

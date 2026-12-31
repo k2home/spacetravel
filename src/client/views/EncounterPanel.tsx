@@ -83,7 +83,7 @@ export function EncounterPanel({
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
   const { data, error, reload } = useApiResource<{ encounters: Encounter[] }>(
-    "/api/encounters?state=" + encodeURIComponent(condition),
+    `/api/encounters?state=${encodeURIComponent(condition)}`,
   );
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");

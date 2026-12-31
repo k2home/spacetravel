@@ -114,7 +114,9 @@ export class CrewOperationService {
       const positions = await tx<Array<{ id: string; kind: "rank" | "role"; name: string }>>`
         SELECT id, kind, name FROM crew_positions WHERE crew_id = ${crewId}::uuid
         ORDER BY kind, sort_order, name`;
-      const operations = await tx<OperationRow[]>`SELECT *, cost_minor_units::text AS cost
+      const operations = await tx<
+        Array<OperationRow & { status: Exclude<OperationStatus, "cancelled"> }>
+      >`SELECT *, cost_minor_units::text AS cost
         FROM crew_operations WHERE crew_id = ${crewId}::uuid AND status <> 'cancelled'
         ORDER BY status = 'finished', created_at DESC, id
         LIMIT ${operationConfig.maxFleets + operationConfig.historySize}`;

@@ -40,7 +40,7 @@ export function SystemPage() {
   const z = searchParams.get("z") ?? "";
   const requestPath =
     systemId && x && y && z
-      ? "/api/world/systems/detail?" + new URLSearchParams({ systemId, x, y, z }).toString()
+      ? (`/api/world/systems/detail?${new URLSearchParams({ systemId, x, y, z }).toString()}` as const)
       : null;
   const {
     data,
