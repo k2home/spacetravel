@@ -28,7 +28,7 @@ ebenfalls der Proxy (`scripts/Caddyfile`).
 ## Kontolöschung
 
 Spieler beantragen die Löschung auf der Kontoseite mit Spielername, Passwort und, falls aktiv, einem
-Code der Authenticator-App. Danach läuft eine Wartefrist von **14 Tagen (vorläufig)**. Bis dahin
+Code der Authenticator-App. Danach läuft eine Wartefrist von **14 Tagen**. Bis dahin
 funktioniert das Konto normal, und der Antrag lässt sich zurücknehmen. Danach löscht ein
 Hintergrundjob:
 
@@ -67,7 +67,7 @@ Der Job läuft alle zehn Minuten und löscht zurückgekehrte Konten erneut.
 
 ## Aufbewahrung
 
-Alle Fristen sind **vorläufig** und stehen zentral im Code.
+Alle Fristen sind beschlossen (2026-12-31) und stehen zentral im Code.
 
 | Daten                                                        | Frist                                                   |
 | ------------------------------------------------------------ | ------------------------------------------------------- |

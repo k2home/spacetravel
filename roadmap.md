@@ -56,7 +56,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Eine gemeinsame Galaxie für alle Spieler.
 - [x] Die Galaxie verwendet intern ein dreidimensionales Koordinatensystem; die Sternkarte stellt sie als zweidimensionale Projektion dar.
 - [x] Die Galaxie ist praktisch unendlich und besteht aus prozedural erzeugten Sektoren, die bei Bedarf generiert werden.
-- [x] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
+- [x] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen. Zielgröße seit 2026-12-31: 50.
 - [x] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
 - [x] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [x] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
@@ -216,7 +216,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
 - [x] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
 - [x] Backup- und Aufbewahrungsabläufe dokumentieren.
-- [x] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren. **Vorläufige Annahme (noch zu bestätigen):** höchstens 24 Stunden Datenverlust und 30 Minuten Wiederherstellung ([Release und Wartung](docs/release.md)).
+- [x] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren. **Beschlossen (2026-12-31):** höchstens 6 Stunden Datenverlust, dazu vorläufig 30 Minuten Wiederherstellung ([Release und Wartung](docs/release.md)).
 - [x] Restore-Prüfung regelmäßig und vor riskanten Updates/Migrationen ausführen; soweit sinnvoll als automatisierten Betriebscheck in CI oder Deployment integrieren.
 - [x] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
 - [x] Seed- und Generatorversionsdaten dauerhaft speichern.
@@ -235,7 +235,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Anmeldung erfolgt mit E-Mail-Adresse und Passwort; zusätzlich ist eine optionale Anmeldung über externe Anbieter vorgesehen.
 - **Beschlossen:** Spieler können eine optionale Zwei-Faktor-Authentifizierung über eine Authenticator-App aktivieren.
 - **Beschlossen:** Vergessene Passwörter können über einen per E-Mail versendeten Zurücksetzungslink zurückgesetzt werden.
-- **Beschlossen:** Eine Account-Löschung erfolgt nach einer Wartefrist. **Vorläufige Annahme (noch zu bestätigen):** 14 Tage, in dieser Zeit lässt sich der Antrag zurücknehmen.
+- **Beschlossen:** Eine Account-Löschung erfolgt nach einer Wartefrist. **Beschlossen (2026-12-31):** 14 Tage, in dieser Zeit lässt sich der Antrag zurücknehmen.
 - **Beschlossen:** Es werden nur für den Betrieb notwendige Kontodaten gespeichert; persönliche Kontodaten werden nicht öffentlich angezeigt.
 - [x] Sichere Sitzungsverwaltung mit Ablauf und Widerruf implementieren.
 - [x] Kontostatus und Sperr-/Deaktivierungszustände definieren.
@@ -488,8 +488,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Auf Desktop-Geräten wird die Sternkarte durch Ziehen mit gedrückter linker Maustaste auf einer freien Kartenfläche verschoben; auf Touch-Geräten erfolgt das Verschieben durch Ziehen mit einem Finger auf einer freien Kartenfläche.
 - [x] Reiseziele über Menü und Sternkarten-Auswahl unterstützen.
 - [x] Serverseitige Reisevalidierung implementieren.
-- [ ] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten in `travelConfig`; Kalibrierung offen.
-- [ ] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Überarbeiten:** Umgesetzt mit vorläufigen Werten; Auftanken ist bis zur Preisfestlegung kostenlos.
+- [x] Reisezeiten anhand von Entfernung und Antrieb definieren; zusätzliche Treibstoffkosten können Reisen beschleunigen. **Beschlossen (2026-12-31):** Die Werte in `travelConfig` gelten. Angepasst wird nach dem Probespielen.
+- [x] Treibstoffverbrauch als Reisekosten definieren; höherer Verbrauch kann die Reisezeit verkürzen. **Beschlossen (2026-12-31):** Treibstoff hat an jeder Station denselben kleinen Festpreis (0,20 Credits je Einheit, Wert von Claude gewählt). Die Notreserve bleibt kostenlos.
 - [x] Reisebeginn, Reiseabschluss, Abbruch und Fehlerzustände modellieren.
 - [x] Offline-Fortschritt für laufende Reisen berücksichtigen.
 - [x] Reiseereignisse und Begegnungen sicher serverseitig auslösen.
@@ -544,7 +544,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Crafting-Module implementieren und feste Rezepte unterstützen.
 - [x] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
 - [x] Modulinstallation, -entfernung und -wechsel validieren.
-- [ ] Balancing-Regeln und Kosten für Upgrades definieren. **Überarbeiten:** Vorläufige Preise sind hinterlegt; das Balancing ist offen.
+- [x] Balancing-Regeln und Kosten für Upgrades definieren. **Beschlossen (2026-12-31):** Die hinterlegten Preise gelten. Angepasst wird nach dem Probespielen.
 - [x] Schiffskonfigurationen versionieren oder nachvollziehbar speichern: Jede Änderung der Module erzeugt eine neue Version.
 - [x] 2D-Top-Down-Schiffsdarstellung implementieren.
 - [x] 2.5D-Darstellung für geeignete Upgrade-/Konfigurationsmenüs ermöglichen.
@@ -641,7 +641,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Regionale Preisempfehlungen aus Nachfrage und Konkurrenz ableiten, ohne die Preisfestlegung des Spielers zu überschreiben.
 - [x] Direkthandel zwischen zwei Spielern nur innerhalb desselben Sternensystems erlauben; räumliche Voraussetzung serverseitig prüfen.
 - [x] Direkte Handelsgeschäfte atomar und gegen doppelte Ausführung absichern.
-- **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen. **Vorläufige Annahme (noch zu bestätigen):** Die Hälfte der Ladung treibt im Zielsystem. Je nach Gefahr bleibt sie 12 bis 48 Stunden dem Besitzer vorbehalten und verfällt nach 60 bis 120 Stunden, wertvolle Fracht hält anderthalbmal so lange ([Bergung verlorener Fracht](docs/salvage.md)).
+- **Beschlossen:** Verlorene Transportfracht kann geborgen werden, sofern ein geeignetes Rettungsschiff sie erreicht. Konkrete Bergungsfenster, Gefahren und Frachtzustände sind noch festzulegen. **Beschlossen (2026-12-31):** Die Hälfte der Ladung treibt im Zielsystem. Je nach Gefahr bleibt sie 12 bis 48 Stunden dem Besitzer vorbehalten und verfällt nach 60 bis 120 Stunden, wertvolle Fracht hält anderthalbmal so lange ([Bergung verlorener Fracht](docs/salvage.md)).
 - **Beschlossen:** Steuern und Gebühren sind konfigurierbare, kontextabhängige Regeln. Ihre Höhe bzw. Anwendung kann von Fraktion, Spieler-/Crew-Ruf, Standort und Art bzw. Umfang der wirtschaftlichen Aktivität abhängen.
 - [x] NPC-Händler und Fraktionsmärkte integrieren.
 - [x] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
@@ -664,7 +664,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Das Waffen- und Kampfsystem bietet eine umfangreiche Auswahl unterschiedlicher Waffen- und Modultypen.
 - **Beschlossen:** Schiffsschaden kann spezifische Ausfälle an Antrieb, Waffen, Schilden, Sensoren und Lebenserhaltung verursachen.
 - **Beschlossen:** Piraten greifen Spieler und NPCs in gefährlichen Gebieten zufällig an; ein Kopfgeld- oder Fahndungssystem ist nicht vorgesehen.
-- **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP. **Vorläufige Annahme (noch zu bestätigen):** Ein Schutzvertrag kostet 500 Credits, gilt sieben Tage und verlangt einen Ruf von 100. Er verstärkt die Verteidigung um 25 und halbiert die Gefahr eines Angriffs ([Verteidigung](docs/base-defense.md)).
+- **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP. **Beschlossen (2026-12-31):** Ein Schutzvertrag kostet 500 Credits, gilt sieben Tage und verlangt einen Ruf von 100. Er verstärkt die Verteidigung um 25 und halbiert die Gefahr eines Angriffs ([Verteidigung](docs/base-defense.md)).
 - [x] Schadens-, Reparatur- und Ausfallregeln definieren: Schäden schwächen Waffen, Antrieb, Schilde, Sensoren und Lebenserhaltung bis zur Reparatur.
 - [x] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
 - [x] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
@@ -951,6 +951,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - **Beschlossen:** Crews können ohne festes Mitgliederlimit wachsen. Sie unterstützen frei benennbare Ränge mit frei definierbarer Reihenfolge sowie zusätzliche, unabhängig vom Rang vergebbare Rollen; Untergruppen sind nicht vorgesehen.
 - **Beschlossen:** Jeder Spieler kann jederzeit kostenlos eine Crew gründen.
+- **Beschlossen (2026-12-31):** Ein Spieler gehört höchstens einer Crew an.
 - **Beschlossen:** Crews besitzen keine eigene Reputation. Ausschließlich die persönlichen Reputationen einzelner Mitglieder zählen; ein gemeinsamer Crew-Ruf, dessen Entwicklung oder öffentliche Reputationseinstufung ist nicht vorgesehen.
 - **Nicht vorgesehen:** Crews erhalten keine öffentlichen Auszeichnungen oder Titel für besondere Leistungen.
 - **Beschlossen:** Der Crew-Name kann jederzeit ausschließlich durch die Crew-Leitung geändert werden.
@@ -1317,7 +1318,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Hintergrundjobs und Generatorstatus überwachen können.
 - [x] Betriebsmetriken und Fehlerübersichten bereitstellen.
 - [x] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern.
-- **Vorläufige Annahme (noch zu bestätigen):** Spieler melden andere Spieler mit Grund und Beschreibung, aber keine einzelnen Chatnachrichten, weil Abschnitt 17 kein Meldesystem für den Chat vorsieht. Die Moderatorenrolle betrifft nur Konten und Meldungen, den globalen Chat verwalten weiterhin die Administratoren.
+- **Beschlossen (2026-12-31):** Spieler melden andere Spieler mit Grund und Beschreibung, aber keine einzelnen Chatnachrichten, weil Abschnitt 17 kein Meldesystem für den Chat vorsieht. Die Moderatorenrolle betrifft nur Konten und Meldungen, den globalen Chat verwalten weiterhin die Administratoren.
 
 **Vorher verstehen:** Abschnitte 4, 5, 6 und 18.
 
@@ -1392,19 +1393,21 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit wesentlicher Auswirkung ist eine dokumentierte Entscheidung erforderlich.
 
-- [ ] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; das qualitative Berechnungsmodell ist beschlossen. Diese Kalibrierung ist kein Blocker für den ersten Navigations- und Reiseablauf, sofern alle Werte zentral konfigurierbar und testbar sind.
-- [ ] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Vorläufige Annahme (noch zu bestätigen):** 1.000 Credits Startguthaben, regionale Preise zwischen dem halben und doppelten Grundpreis, zentral änderbar in `src/server/market/trade.ts` und `src/server/economy/simulation.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern.
-- [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen. **Vorläufige Annahme (noch zu bestätigen):** Schiffsaufträge mit bis zu zehn Schritten setzen einen Navigationscomputer voraus, versuchen es bei vorübergehenden Hindernissen fünfmal erneut und pausieren dann mit einer Meldung; außer den Betriebskosten gibt es keinen Aufpreis.
+**Beschlossen (2026-12-31):** K 42 hat die gesammelten Fragen beantwortet. Alle vorläufigen Zahlenwerte im Code und in `docs/` gelten jetzt und werden nach dem Probespielen angepasst.
+
+- [x] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; alle Werte sind zentral konfigurierbar und testbar. **Beschlossen (2026-12-31):** Die hinterlegten Werte gelten. Angepasst wird nach dem Probespielen.
+- [x] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Beschlossen (2026-12-31):** 1.000 Credits Startguthaben, regionale Preise zwischen dem halben und doppelten Grundpreis, zentral änderbar in `src/server/market/trade.ts` und `src/server/economy/simulation.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern. Angepasst wird nach dem Probespielen.
+- [x] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen. **Beschlossen (2026-12-31):** Schiffsaufträge mit bis zu zehn Schritten setzen einen Navigationscomputer voraus, versuchen es bei vorübergehenden Hindernissen fünfmal erneut und pausieren dann mit einer Meldung; außer den Betriebskosten gibt es keinen Aufpreis. Angepasst wird nach dem Probespielen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
-- [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen. **Vorläufige Annahme (noch zu bestätigen):** 60 % des Neupreises von Schiff und Modulen, 14 Tage Frist, freie Beiträge der Mitglieder mit Erstattung nach Fristablauf; den Rest kann die Crew-Kasse zahlen. Private Schiffe kosten ebenso viel, das letzte eigene Schiff wird kostenlos durch einen Aufklärer ersetzt.
-- [ ] Höhe der Schiffs-Betriebskosten, Verschleiß und Verlustrisiko. **Vorläufige Annahme (noch zu bestätigen):** 3, 8 oder 20 Credits je Reisestunde und Schiffsklasse plus 0,4 % des Modulpreises, Abrechnung nach jedem Abschnitt, schnellerer Verschleiß ohne Zahlung, 30 % Verlustrisiko nach einer Niederlage in gefährlichen Gebieten vor Abzug von Schilden und Rettungsbake.
-- [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
-- [ ] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen.
-- [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen. **Vorläufige Annahme (noch zu bestätigen):** 14 Tage Wartefrist vor der Kontolöschung, 30 Tage für Zugangsdaten, 30 oder 90 Tage für Benachrichtigungen; Audit-Protokoll und Geldbuch unbegrenzt ohne Namen.
-- [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
-- [ ] Audio- und Grafikstil sowie Asset-Pipeline. **Vorläufige Annahme (noch zu bestätigen):** ruhige, im Browser erzeugte Klangflächen ohne Klangdateien.
-- [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende.
+- [x] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen. **Beschlossen (2026-12-31):** 60 % des Neupreises von Schiff und Modulen, 14 Tage Frist, freie Beiträge der Mitglieder mit Erstattung nach Fristablauf; den Rest kann die Crew-Kasse zahlen. Private Schiffe kosten ebenso viel, das letzte eigene Schiff wird kostenlos durch einen Aufklärer ersetzt. Angepasst wird nach dem Probespielen.
+- [x] Höhe der Schiffs-Betriebskosten, Verschleiß und Verlustrisiko. **Beschlossen (2026-12-31):** 3, 8 oder 20 Credits je Reisestunde und Schiffsklasse plus 0,4 % des Modulpreises, Abrechnung nach jedem Abschnitt, schnellerer Verschleiß ohne Zahlung, 30 % Verlustrisiko nach einer Niederlage in gefährlichen Gebieten vor Abzug von Schilden und Rettungsbake. Angepasst wird nach dem Probespielen.
+- [x] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager. **Beschlossen (2026-12-31):** Die hinterlegten Größen und Preise gelten, Rechte regeln den Zugriff auf gemeinsame Lager. Angepasst wird nach dem Probespielen.
+- [x] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen. **Beschlossen (2026-12-31):** Die hinterlegten Kosten und Fristen gelten ([Basen](docs/bases.md)). Angepasst wird nach dem Probespielen.
+- [x] Datenschutz-, Aufbewahrungs- und Moderationsfristen. **Beschlossen (2026-12-31):** 14 Tage Wartefrist vor der Kontolöschung, 30 Tage für Zugangsdaten, 30 oder 90 Tage für Benachrichtigungen; Audit-Protokoll und Geldbuch unbegrenzt ohne Namen.
+- [x] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus. **Beschlossen (2026-12-31):** 50 gleichzeitige Spieler; die CI prüft das bei jeder Änderung.
+- [ ] Audio- und Grafikstil sowie Asset-Pipeline. **Beschlossen (2026-12-31):** ruhige, im Browser erzeugte Klangflächen ohne Klangdateien. Der Grafikstil ist noch offen.
+- [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende. **Beschlossen (2026-12-31):** Erst wird gespielt, dann entschieden, was als Nächstes entsteht.
 
 - **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
 - **Abgeleitet und festgelegt:** Die Anwendung wird containerisiert und mit Docker Compose betrieben. Backend, React-Client-Auslieferung und PostgreSQL werden als klar getrennte Container/Dienste verwaltet; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen.
@@ -1488,7 +1491,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 46 | Märkte in Basen, Bergung verlorener Fracht und Stationsarten der Fraktionen | 12 | Umgesetzt (PR 77) |
 | 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Umgesetzt (PR 78) |
 | 48 | Hintergrundaufgaben, Betrieb mit HTTPS und Backups, Schiffe der Fraktionen | 12 | Umgesetzt (PR 79) |
-| 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Umgesetzt |
+| 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Umgesetzt (PR 80) |
+| 50 | Entscheidungen umsetzen: Treibstoffpreis, Backups alle sechs Stunden, 50 gleichzeitige Spieler | 12 | Umgesetzt |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1552,6 +1556,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Entscheidungen von K 42 umgesetzt:** Auftanken kostet an jeder Station 0,20 Credits je Einheit; Crew-Schiffe zahlt die Crew-Kasse. Reicht das Geld nicht, gibt es so viel wie bezahlbar, mindestens die kostenlose Notreserve. Die Reisevorschau nennt die Kosten unterwegs. Der Server sichert alle sechs Stunden. Der Lasttest spielt mit 50 Spielern in zehn Crews und hält alle Ziele ein. Bestätigt sind 1.000 Credits Startguthaben, eine Crew je Spieler, 30 % Verlustrisiko, die Fristen, die Moderatorenrolle, der Klangstil und alle übrigen Zahlenwerte bis zum Probespielen.
 - **2026-12-31 – Schnittstellenverträge und deutsche Servermeldungen:** Server und Client teilen sich die Beschreibung aller lesenden Antworten; weicht eine Seite ab, schlägt die Typprüfung fehl. Der Abgleich deckte unter anderem Schiffe ohne Namen in der Forschungsansicht und zu enge Typen für Monde und Inventare auf. Fehlermeldungen des Servers erscheinen in der gewählten Sprache; ein Test verlangt für jede neue Meldung eine Übersetzung. Nach einem Update weist eine offene Seite auf die neue Version hin. Eigene Prüfungen bleiben statt einer Validierungsbibliothek. Damit sind alle geplanten Pakete umgesetzt; offen sind die Entscheidungen in Abschnitt 23 und die Kalibrierung der vorläufigen Werte.
 - **2026-12-31 – Hintergrundaufgaben, Betrieb und Schiffe der Fraktionen:** Scheitert ein fälliger Vorgang unerwartet, stellt der Server ihn zurück und versucht es mit wachsenden Pausen erneut, ohne andere aufzuhalten. Nach zehn Versuchen entscheidet ein Administrator. Tests mit zwei Servern und einem Absturz belegen, dass nichts doppelt geschieht oder verloren geht. Der Installer fragt nach einer Domain und richtet HTTPS mit Zertifikat ein; ein tägliches Backup ist immer dabei. In bewohnten Systemen kommen und gehen Schiffe der Fraktionen. Der technische Rest ist jetzt Paket 49. **Vorläufige Annahme (noch zu bestätigen):** Wiederholungen, höchstens 24 Stunden Datenverlust, 30 Minuten Wiederherstellung, Backups für 14 Tage sowie Anzahl und Arten der Schiffe.
 - **2026-12-31 – Schiffsschäden, Crew-Regeln und Benachrichtigungen:** Beschädigte Schiffsteile schwächen auch Schilde und Sensoren, und bei schwerem Schaden an der Hülle verhindert die Lebenserhaltung schnelle Reisen. Umbauten von Schiffen sind nachvollziehbar. Crews legen interne Regeln fest und können Bewerbungen abschalten; ihr Protokoll ist auch gegen Löschen geschützt. Basen lassen sich mit Schutzverträgen und einem Alarm verteidigen, der Schiffe zurückruft. Private Nachrichten zeigen ihre Zustellung. Benachrichtigungen beschränken sich auf Wichtiges und werden nach einer Abwesenheit vollständig nachgeliefert. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Ausfälle, Preis und Wirkung der Schutzverträge, Auswahl der wichtigen Ereignisse und kein Hinweis auf gelesene Nachrichten.

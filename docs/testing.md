@@ -29,8 +29,9 @@ Szenarien setzen `GALAXY_SEED`. Tests für Regeln übergeben Startwert, Uhr und 
 
 ## Lasttest
 
-`npm run load -- --players 20 --seconds 30` legt die Datenbank `spacetravel_load` neu an, startet den Server
-und lässt Spieler Seiten öffnen, reisen, einkaufen und chatten. Ihre Entscheidungen folgen aus einem festen
+`npm run load -- --players 50 --seconds 30` legt die Datenbank `spacetravel_load` neu an, startet den Server
+und lässt Spieler Seiten öffnen, tanken, reisen, einkaufen, chatten und in
+Crews zu fünft zusammenarbeiten. Ihre Entscheidungen folgen aus einem festen
 Startwert. Am Ende stehen Antwortzeiten je Schnittstelle und eine Prüfung der Daten. Ziele und Messwerte
 stehen unter [Leistung und Überwachung](performance.md). `--relaxed` lockert die Zeitgrenzen für fremde
 Rechner wie in der CI.

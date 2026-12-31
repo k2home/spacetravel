@@ -46,7 +46,7 @@ enthalten.
   „Zurückgestellte Arbeit“ zeigt fällige Einträge, die mehrfach unerwartet gescheitert sind. Der Server versucht
   es bis zu zehnmal selbst, danach startet ein Administrator den nächsten Versuch mit einer Begründung.
 
-**Vorläufige Annahmen (noch zu bestätigen):** Gemeldet werden Spieler, nicht einzelne Chatnachrichten. Die
+**Beschlossen (2026-12-31):** Gemeldet werden Spieler, nicht einzelne Chatnachrichten. Die
 Moderatorenrolle betrifft Konten und Meldungen, den globalen Chat verwalten weiterhin nur Administratoren.
 
 ## HTTP-Schnittstelle

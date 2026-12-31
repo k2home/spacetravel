@@ -31,17 +31,17 @@ Danach prüfen: Anmeldung, Serverstatus ohne neue Fehler, alle Hintergrundaufgab
 
 ## Backups
 
-Der Installer richtet ein tägliches Backup ein (`spacetravel-backup.timer`, `scripts/backup.sh`). Es prüft jede Datei, bevor
-es sie behält, und löscht tägliche Backups nach 14 Tagen (`BACKUP_KEEP_DAYS`). Ältere Installationen erhalten es, wenn
+Der Installer richtet ein Backup alle sechs Stunden ein (`spacetravel-backup.timer`, `scripts/backup.sh`). Es prüft jede Datei, bevor
+es sie behält, und löscht diese Backups nach 14 Tagen (`BACKUP_KEEP_DAYS`). Ältere Installationen erhalten es, wenn
 `scripts/install.sh` erneut läuft; vorhandene Einstellungen bleiben dabei erhalten. Backups auf demselben Server
 schützen nicht vor dessen Ausfall.
 
 | Ziel | Wert | Nachweis |
 | --- | --- | --- |
-| Höchster Datenverlust (RPO) | 24 Stunden | tägliches Backup; `restore.sh` nennt das Alter der Daten |
+| Höchster Datenverlust (RPO) | 6 Stunden | Backup alle sechs Stunden; `restore.sh` nennt das Alter der Daten |
 | Dauer der Wiederherstellung (RTO) | 30 Minuten | `restore.sh` nennt die Dauer; die CI misst sie bei jeder Änderung mit kleiner Datenbank |
 
-**Vorläufige Annahme (noch zu bestätigen):** beide Ziele und die Aufbewahrung von 14 Tagen.
+Der höchste Datenverlust ist beschlossen (2026-12-31), Dauer und Aufbewahrung gelten vorläufig.
 
 ## Zurück zur vorherigen Version
 

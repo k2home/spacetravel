@@ -74,7 +74,7 @@ The installer:
 3. Creates `/opt/spacetravel/.env` with cryptographically random database, world, TOTP and update-agent secrets. The file is restricted to the root user (`0600`).
 4. Builds and starts the app and PostgreSQL using Docker Compose.
 5. Waits for the health endpoint and installs/enables the token-protected update agent through systemd.
-6. Sets up a daily database backup (`spacetravel-backup.timer`).
+6. Sets up a database backup every six hours (`spacetravel-backup.timer`).
 
 Its only question is the domain. Leave it empty for a server in the local network. For unattended installations pass it as `SPACETRAVEL_DOMAIN`.
 

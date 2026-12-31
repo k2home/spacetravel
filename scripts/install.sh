@@ -116,7 +116,7 @@ for unit in service timer; do
 done
 systemctl daemon-reload
 systemctl enable --now spacetravel-backup.timer
-log "Tägliches Backup eingerichtet: $INSTALL_DIR/backups. Kopiere es regelmäßig an einen zweiten Ort."
+log "Backup alle sechs Stunden eingerichtet: $INSTALL_DIR/backups. Kopiere es regelmäßig an einen zweiten Ort."
 
 log "Installation erfolgreich."
 if [[ "${SECURE_COOKIES:-false}" == true && -n "${SPACETRAVEL_DOMAIN:-}" ]]; then

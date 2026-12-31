@@ -10,7 +10,13 @@ import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
 import type { TradeService } from "../src/server/market/trade.js";
-import { payFuel, planJourney, planLeg, suggestStops } from "../src/server/navigation/journey.js";
+import {
+  fuelPrice,
+  payFuel,
+  planJourney,
+  planLeg,
+  suggestStops,
+} from "../src/server/navigation/journey.js";
 import {
   distanceBetween,
   toLocation,
@@ -76,6 +82,9 @@ describe("journeys of several ships", () => {
       planJourney([craft("a", 100)], at(0), stops, { ...options, refuel }, inhabited);
     expect(plan(false).affordable).toBe(false);
     expect(plan(true)).toMatchObject({ affordable: true });
+    // Only the stop on the way costs fuel money, the destination does not.
+    expect(plan(true).fuelCost.get("a")).toBe(fuelPrice(plan(true).legs[0]!.fuel.get("a")!));
+    expect(plan(false).fuelCost.get("a")).toBe(0);
     const near = () => [10, 40, 80, 95, 99, 170].map((x) => at(x));
     const suggest = (fuel: number, target: number) =>
       suggestStops([craft("a", fuel)], at(0), [at(target)], false, inhabited, near)?.map(

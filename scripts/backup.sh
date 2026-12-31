@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Daily backup of all game data. spacetravel-backup.timer starts it.
+# Backup of all game data every six hours. spacetravel-backup.timer starts it.
 set -Eeuo pipefail
 umask 077
 INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel}"

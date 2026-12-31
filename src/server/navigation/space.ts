@@ -20,6 +20,8 @@ export const travelConfig = {
   /** A safer route must lower the risk to this share and may be this much longer. */
   saferRiskShare: 0.8,
   saferDetour: 1.6,
+  /** Price of one unit of fuel at every supply station, in minor units of the currency. */
+  fuelPriceMinorUnits: 20,
   /** Credits for fuel delivered to a system without a supply station. */
   emergencyCall: { base: 100, perFuel: 3 },
   /** Helpers need longer to find a ship between the systems. */

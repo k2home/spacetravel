@@ -2,7 +2,7 @@
 
 ## Annahmen und Ziele
 
-Ausgelegt ist der Server auf mindestens 20 gleichzeitige Spieler. Ein Spieler öffnet alle ein bis fünf
+Ausgelegt ist der Server auf 50 gleichzeitige Spieler (beschlossen am 31.12.2026). Ein Spieler öffnet alle ein bis fünf
 Sekunden eine Seite mit zwei bis vier Anfragen, bei jedem zweiten Mal folgt ein Befehl.
 
 | Messwert | Ziel |
@@ -20,6 +20,7 @@ Entwicklungsrechner mit vier Kernen, auf dem Server, Datenbank und simulierte Sp
 | --- | --- | --- | --- | --- |
 | 20 | 25 | 15 ms | 45 ms | 75 ms |
 | 100 | 121 | 13 ms | 48 ms | 70 ms |
+| 50 in zehn Crews | 67 | 15 ms | 58 ms | 108 ms |
 
 Der Lasttest hat einen echten Engpass gezeigt: Alle Spieler hinter einer gemeinsamen Adresse, etwa einem
 Reverse Proxy, teilten sich ein Limit von zwei Anfragen je Sekunde, und fast zwei Drittel der Anfragen
