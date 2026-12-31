@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
+import { LostShips } from "./LostShips.js";
 import { MiningPanel } from "./MiningPanel.js";
+import { ShipCarePanel } from "./ShipCarePanel.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import type { FleetRules } from "./travelModel.js";
@@ -37,6 +39,7 @@ type ManagedShip = {
   activity: { label: string; status: "idle" | "in_progress"; progress: number } | null;
   modules: Record<ShipSlot, string | null>;
   crewId?: string;
+  wear?: number;
 };
 type Fleet = {
   id: string;
@@ -155,7 +158,7 @@ export function ShipsPage() {
     try {
       const fingerprint = JSON.stringify([path, body]);
       const key = pending?.fingerprint === fingerprint ? pending.key : createIdempotencyKey();
-      const purchase = path.startsWith("/api/shipyard/");
+      const purchase = path.startsWith("/api/shipyard/") || path === "/api/ships/supplies";
       if (purchase) setPending({ fingerprint, key });
       await apiRequest(path, {
         method,
@@ -321,6 +324,11 @@ export function ShipsPage() {
                   <p className="ships-empty">{t("Noch keine Schiffe vorhanden.")}</p>
                 ) : null}
               </div>
+              <LostShips
+                owner="player"
+                version={ships.map((ship) => ship.id).join()}
+                onChanged={() => Promise.all([reload(), shipyard.reload()])}
+              />
               {shipyard.data ? (
                 <form className="ship-create-form" onSubmit={(event) => void buyShip(event)}>
                   <h3>{t("Neues Schiff kaufen")}</h3>
@@ -491,6 +499,15 @@ export function ShipsPage() {
                       />
                       {t("Treibstoff untereinander teilen")}
                     </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={fleetRules.useSupplies ?? false}
+                        disabled={!csrfToken || saving}
+                        onChange={(event) => void saveRules({ useSupplies: event.target.checked })}
+                      />
+                      {t("Vorräte bei Bedarf selbst einsetzen")}
+                    </label>
                     <p>
                       {t(
                         "Die Flotte fliegt mit dem Tempo des langsamsten Schiffs. Reisen startest du auf der Sternkarte.",
@@ -654,6 +671,34 @@ export function ShipsPage() {
                     </button>
                     {docked ? null : <p>{t("Reparaturen sind an Handelsstationen möglich.")}</p>}
                   </div>
+                ) : null}
+                <ShipCarePanel
+                  key={selectedShip.id}
+                  ship={selectedShip}
+                  groupIds={
+                    fleets.find((fleet) => fleet.shipIds.includes(selectedShip.id))?.shipIds ?? [
+                      selectedShip.id,
+                    ]
+                  }
+                  disabled={!csrfToken || saving}
+                  onUse={(supply) =>
+                    perform("/api/ships/supplies", "POST", { shipId: selectedShip.id, supply })
+                  }
+                />
+                {selectedShip.status === "operational" &&
+                (shipyard.data?.repairCosts[selectedShip.id] ?? 0) > 0 ? (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={!csrfToken || saving || !docked}
+                    onClick={() =>
+                      void perform("/api/shipyard/ships/repair", "POST", {
+                        shipId: selectedShip.id,
+                      })
+                    }
+                  >
+                    {t("Schiff warten")} ({credits(shipyard.data!.repairCosts[selectedShip.id]!)})
+                  </button>
                 ) : null}
                 <div className="ship-activity">
                   <strong>{t("Aktivität")}</strong>

@@ -260,6 +260,13 @@
       "when": 1798560036000,
       "tag": "0036_quality_blueprints_research",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798560037000,
+      "tag": "0037_upkeep_supplies_losses",
+      "breakpoints": true
     }
   ]
 }

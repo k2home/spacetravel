@@ -2057,10 +2057,47 @@ const englishOverrides: Record<string, string> = {
   "Bauplan gekauft. Er liegt im Frachtraum.": "Blueprint bought. It is in the hold.",
   "Zum Kaufen muss das Schiff an einer Station liegen.":
     "The ship must be docked at a station to buy.",
+  "Wartung und Vorräte": "Maintenance and supplies",
+  Verschleiß: "Wear",
+  "bremst das Schiff": "slows the ship down",
+  "zahlt die Crew-Kasse": "paid by the crew treasury",
+  "Ein Teil der Kosten blieb unbezahlt. Das Schiff verschleißt dadurch schneller.":
+    "Some of the costs were not paid. The ship wears out faster because of this.",
+  Reparatursätze: "Repair kits",
+  Treibstoffzellen: "Fuel cells",
+  Reparatursatz: "Repair kit",
+  Treibstoffzelle: "Fuel cell",
+  Rettungsbake: "Rescue beacon",
+  Sicherungstresor: "Secure vault",
+  "Vorräte bei Bedarf selbst einsetzen": "Use supplies automatically when needed",
+  "Schiff warten": "Service ship",
+  "Zerstörte Schiffe": "Destroyed ships",
+  "Ein zerstörtes Schiff lässt sich mit seinen Modulen am letzten Standort wiederherstellen. Die Fracht ist verloren.":
+    "A destroyed ship can be rebuilt with its modules at its last location. The cargo is lost.",
+  "möglich bis": "possible until",
+  "Bereits gezahlt": "Already paid",
+  Wiederherstellen: "Rebuild",
+  "Eigener Beitrag in Credits": "Your contribution in credits",
+  Beitragen: "Contribute",
+  "Rest aus der Crew-Kasse zahlen": "Pay the rest from the crew treasury",
+  "Gefahr des Schiffsverlusts nach einer Niederlage": "Chance of losing the ship after a defeat",
+  "Eine Rettungsbake und stärkere Schilde senken sie.":
+    "A rescue beacon and stronger shields lower it.",
+  "Schiff zerstört. Du kannst es unter Schiffe wiederherstellen.":
+    "Ship destroyed. You can rebuild it under Ships.",
+  "Schiff zerstört": "Ship destroyed",
+  "Es lässt sich für begrenzte Zeit wiederherstellen.": "It can be rebuilt for a limited time.",
+  "Letzter Standort": "Last location",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };
 const germanOverrides: Record<string, string> = {
+  "Rescue beacon": "Rettungsbake",
+  "Calls help early, so a defeated ship is rarely lost.":
+    "Ruft früh Hilfe, damit ein besiegtes Schiff selten verloren geht.",
+  "Secure vault": "Sicherungstresor",
+  "Saves equipment, supplies and artifacts if the ship is destroyed.":
+    "Rettet Ausrüstung, Vorräte und Artefakte, wenn das Schiff zerstört wird.",
   "Phantom drive": "Phantomantrieb",
   "Propulsion of unknown origin. Fast and economical.":
     "Antrieb unbekannter Herkunft. Schnell und sparsam.",

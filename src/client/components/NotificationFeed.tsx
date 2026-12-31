@@ -89,6 +89,7 @@ type WorldNotification = {
     }
   | { type: "trip.completed"; shipName: string }
   | { type: "encounter.started"; shipName: string }
+  | { type: "ship.lost"; shipName: string }
   | { type: "trip.halted"; shipName: string }
   | { type: "trip.decision"; shipName: string }
   | { type: "fleet.halted"; shipName: string; fleetName: string }
@@ -275,6 +276,19 @@ function NotificationText({ notification }: { notification: Notification }) {
         </strong>
         <p>
           {t("Flotte")}: {notification.fleetName}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "ship.lost") {
+    return (
+      <>
+        <strong>
+          {t("Schiff zerstört")}: {notification.shipName}
+        </strong>
+        <p>
+          {t("Es lässt sich für begrenzte Zeit wiederherstellen.")} {t("Letzter Standort")}:{" "}
+          {notification.systemName}
         </p>
       </>
     );

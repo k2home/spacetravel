@@ -10,6 +10,8 @@ import {
   type Danger,
 } from "../combat/rules.js";
 import { AppError } from "../errors.js";
+import { travelCost, wearFactor } from "../ships/costs.js";
+import { lossChance } from "../ships/lossRules.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
 import { defaultFleetRules, moduleStat, type Fleet, type FleetRules } from "../ships/service.js";
 import type { SectorCoordinates } from "../world/generator.js";
@@ -132,7 +134,13 @@ export interface TravelOption {
   readonly durationSeconds: number;
   readonly fuelRequired: number;
   readonly affordable: boolean;
-  readonly ships: ReadonlyArray<{ readonly shipId: string; readonly fuelRequired: number }>;
+  readonly ships: ReadonlyArray<{
+    readonly shipId: string;
+    readonly fuelRequired: number;
+    readonly costMinorUnits: number;
+    /** Ships of a crew are paid by its treasury. */
+    readonly payer: "player" | "crew";
+  }>;
   readonly legs: ReadonlyArray<{
     readonly name: string;
     readonly distance: number;
@@ -215,7 +223,7 @@ function interrupted(row: TripRow, at: number) {
 export function shipProfile(ship: ManagedShip, load = 0): NavigationShipProfile {
   return {
     baseSpeed:
-      (travelConfig.baseSpeed * (1 + moduleStat(ship, "speed") / 100)) /
+      (travelConfig.baseSpeed * wearFactor(ship.wear) * (1 + moduleStat(ship, "speed") / 100)) /
       (1 + travelConfig.loadPenalty * Math.min(1, load)),
     fuelPerDistance: travelConfig.fuelPerLightUnit,
     fuelEfficiency: 1 + moduleStat(ship, "fuelEfficiency") / 100,
@@ -351,6 +359,8 @@ interface JourneyRisk {
   readonly patrols: boolean;
   /** Pirates raid the sector or factions fight there. */
   readonly unrest: boolean;
+  /** Chance that a defeat destroys the most endangered ship. */
+  readonly lossChance: number;
   /** A mission leads into a certain fight. */
   readonly mission: boolean;
 }
@@ -568,12 +578,21 @@ export class TravelService {
             )
           : null,
       options: plans.map(({ speedFactor, plan }) => ({
+        // Every section is billed by itself.
+        ships: ships.map((ship) => ({
+          shipId: ship.id,
+          fuelRequired: plan.fuel.get(ship.id)!,
+          costMinorUnits: plan.legs.reduce(
+            (sum, leg) => sum + travelCost(ship, leg.durationSeconds),
+            0,
+          ),
+          payer: ship.crewId ? ("crew" as const) : ("player" as const),
+        })),
         speedFactor,
         distance: Number(plan.legs.reduce((sum, leg) => sum + leg.distance, 0).toFixed(3)),
         durationSeconds: plan.legs.reduce((sum, leg) => sum + leg.durationSeconds, 0),
         fuelRequired: roundFuel([...plan.fuel.values()].reduce((sum, value) => sum + value, 0)),
         affordable: plan.affordable,
-        ships: ids.map((id) => ({ shipId: id, fuelRequired: plan.fuel.get(id)! })),
         legs: plan.legs.map((leg, index) => ({
           name: stops[index]!.name,
           distance: leg.distance,
@@ -1428,6 +1447,7 @@ export class TravelService {
     }
     return {
       danger,
+      lossChance: Number(Math.max(...ships.map((ship) => lossChance(danger, ship))).toFixed(4)),
       attackChance: Number((1 - safe).toFixed(4)),
       patrols,
       unrest,
@@ -1517,7 +1537,7 @@ export class TravelService {
     ships: readonly ManagedShip[],
     destination: SystemLocation,
     distance: number,
-  ): Promise<Omit<JourneyRisk, "mission"> & { readonly missionId: string | null }> {
+  ): Promise<Omit<JourneyRisk, "mission" | "lossChance"> & { readonly missionId: string | null }> {
     const danger = dangerOf(destination, this.isInhabited(destination));
     const [hold] = await sql<Array<{ share: number }>>`WITH hold AS (
         SELECT id, capacity_weight_grams FROM inventory_containers

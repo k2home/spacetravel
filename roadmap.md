@@ -60,7 +60,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
 - [x] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt. **Überarbeiten:** Planetenoberflächen zeigen erzeugte Landestellen; Aktionen an diesen Orten fehlen.
-- [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten. **Überarbeiten:** Mehrere Schiffe mit gleichzeitigen Reisen, Abbau und Herstellung sind umgesetzt; selbstständige Aufträge und ihre laufenden Kosten fehlen.
+- [ ] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten. **Überarbeiten:** Mehrere Schiffe mit gleichzeitigen Reisen, Abbau und Herstellung sowie laufende Kosten sind umgesetzt; selbstständige Aufträge fehlen.
 - [x] Schiffe können gekauft und verkauft werden.
 - [x] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
 - [x] Reisen benötigen reale Zeit; leistungsfähigere Antriebe verkürzen sie, zusätzlicher Treibstoffverbrauch ermöglicht eine weitere Beschleunigung.
@@ -83,8 +83,8 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung sowie Forschung, Personal und Projekten sind umgesetzt; gemeinsame Flotten, Expeditionen und Verteidigung fehlen noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
-- [ ] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos. **Überarbeiten:** Frachtverlust und Bergung sind umgesetzt; der vollständige Schiffsverlust fehlt.
-- [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
+- [x] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
+- [x] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
 - [x] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
 - [x] Zugang ausschließlich privat/invite-only.
 - [x] Admin-Webpanel.
@@ -422,7 +422,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Treibstoffkosten bei Reiseabbruch anhand der tatsächlich zurückgelegten Strecke berechnen.
 - [x] Freie Wahl eines neuen Rückkehrziels unterstützen.
 - [ ] Bei Treibstoffmangel automatische Routen zu erreichbaren Versorgungsstationen sowie kostenpflichtige Notrufhilfe ermöglichen. **Überarbeiten:** Tankstopps und ein kostenpflichtiger Notruf in unbewohnten Systemen sind umgesetzt; ein Schiff im freien Raum kann noch keinen Notruf absetzen.
-- [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen. **Überarbeiten:** Treibstoff ist umgesetzt; andere Vorräte gibt es noch nicht.
+- [ ] Vom Spieler vorab festgelegte automatische Versorgung mit Treibstoff und anderen Vorräten an Zwischenstationen unterstützen. **Überarbeiten:** Treibstoff ist umgesetzt, und Flotten setzen Reparatursätze und Treibstoffzellen auf Wunsch selbst ein; automatisches Nachkaufen fehlt.
 - [ ] Reisegeschwindigkeit anhand von Antrieb, Ausrüstung und Reisesituation bestimmen und begrenzte manuelle Einstellungen ermöglichen. **Überarbeiten:** Antrieb, Schäden, Beladung und Stufenwahl wirken; Besonderheiten des Raumgebiets fehlen.
 - [ ] Den zusätzlichen Treibstoffverbrauch höherer Geschwindigkeiten abhängig von Antrieb und Schiffsausrüstung berechnen. **Überarbeiten:** Der Mehrverbrauch und ein sparsamer Antrieb wirken; weitere Ausrüstung hat noch keinen Einfluss.
 - [x] Bei Antriebsschäden die Reise mit reduzierter Geschwindigkeit fortsetzen.
@@ -458,11 +458,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Keine individuellen Schiffrollen innerhalb von Flotten vorsehen.
 - [x] Das größte oder stärkste Schiff automatisch als Führungsschiff bestimmen.
 - [x] Flotten dauerhaft speichern und bis zur manuellen Änderung wiederverwendbar halten.
-- [ ] Treibstoffkosten gemeinsamer Flottenreisen abhängig von privatem oder Crew-Eigentum der Schiffe abrechnen.
-- [ ] Gemeinsame Vorräte für jede Flotte bereitstellen und verwalten.
-- [ ] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen. **Überarbeiten:** Treibstoff wird geteilt; andere Ressourcen fehlen.
-- [ ] Reparaturunterstützung zwischen Flottenschiffen mit geeigneter Ausrüstung ermöglichen.
-- [ ] Kosten und Ressourcenverbrauch sowohl als Flottengesamtsumme als auch aufgeschlüsselt pro Schiff anzeigen. **Überarbeiten:** Treibstoff wird als Summe und je Schiff angezeigt; Kosten in Credits gibt es noch nicht.
+- [x] Treibstoffkosten gemeinsamer Flottenreisen abhängig von privatem oder Crew-Eigentum der Schiffe abrechnen.
+- [x] Gemeinsame Vorräte für jede Flotte bereitstellen und verwalten.
+- [x] Automatische Übertragung von Treibstoff und anderen Ressourcen zwischen Flottenschiffen bei Bedarf und ausreichenden Vorräten ermöglichen.
+- [x] Reparaturunterstützung zwischen Flottenschiffen mit geeigneter Ausrüstung ermöglichen.
+- [x] Kosten und Ressourcenverbrauch sowohl als Flottengesamtsumme als auch aufgeschlüsselt pro Schiff anzeigen.
 - [x] Während einer Flottenreise auf der Sternkarte nur die Position des Führungsschiffs anzeigen.
 - [x] Die voraussichtliche Ankunftszeit der Flotte anhand des langsamsten Schiffs berechnen und anzeigen.
 - [x] Abweichungen einzelner Flottenschiffe vom gemeinsamen Reiseverlauf durch Meldungen bei tatsächlichem Auftreten anzeigen.
@@ -521,12 +521,12 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Schiffsdefinitionen und Schiffsinstanzen trennen.
 - **Beschlossen:** Eigene Schiffe können automatische Transportaufträge ausführen; Spieler können eigene Logistikflotten betreiben und zusätzlich NPC-Transportdienste gegen Gebühr nutzen.
-- [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme. **Überarbeiten:** Mehrere Schiffe sind umgesetzt; autonome Aufträge und Fernsteuerung fehlen.
+- [ ] Mehrere Schiffe pro Spieler unterstützen, einschließlich autonomer Aufträge und computervermittelter Fernsteuerung/Teilnahme. **Überarbeiten:** Mehrere Schiffe lassen sich aus der Ferne steuern; autonome Aufträge fehlen.
 - [x] Besitz, aktives Schiff und Schiffsstatus serverseitig verwalten.
 - [x] Kauf und Verkauf von Schiffen transaktionssicher implementieren.
 - [ ] Schiffsattribute und abgeleitete Werte zentral berechnen. **Überarbeiten:** Wirkungen eingebauter Module werden an einer Stelle berechnet; Grundwerte wie Tempo und Angriff leitet noch jedes Spielsystem selbst ab.
 - **Beschlossen:** Laufende Betriebskosten kombinieren schiffsgrößen-/leistungsabhängige Kosten mit nutzungs- und wartungsabhängigen Kosten.
-- [ ] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
+- [x] Betriebskostenmodell, Abrechnungsintervalle, Wartungszustände und Folgen ausbleibender Zahlungen definieren.
 - **Beschlossen:** Technologiefortschritt kombiniert den Kauf verfügbarer Technik, zeit- und ressourcenbasierte Forschung sowie konkrete Forschungsprojekte.
 - **Beschlossen:** Forschung erfolgt über ein komplexes Forschungsnetzwerk mit Spezialisierungen, Voraussetzungen und unterschiedlichen Forschungswegen.
 - **Beschlossen:** Technologien können durch Kauf, Forschung, Missionen, Erkundung und Fraktionsruf freigeschaltet werden; Experimente und wissenschaftliche Entdeckungen können zusätzliche Technologien hervorbringen.
@@ -666,9 +666,9 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Piraten greifen Spieler und NPCs in gefährlichen Gebieten zufällig an; ein Kopfgeld- oder Fahndungssystem ist nicht vorgesehen.
 - **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP.
 - [ ] Schadens-, Reparatur- und Ausfallregeln definieren. **Überarbeiten:** Hülle, Waffen und Antrieb sind umgesetzt; Ausfälle von Schilden, Sensoren und Lebenserhaltung fehlen.
-- [ ] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades. **Überarbeiten:** Gefahrenzonen, Frachtverlust und Bergung sind umgesetzt; vollständiger Schiffsverlust fehlt.
+- [x] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
 - [x] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
-- [ ] Standardverlust: Fracht geht verloren, Schiff und Upgrades bleiben erhalten. In besonders gefährlichen Gebieten kann das Schiff vollständig verloren gehen; Risiko ist je Gebiet festgelegt. **Überarbeiten:** Der Standardverlust ist umgesetzt; der vollständige Verlust fehlt.
+- [x] Standardverlust: Fracht geht verloren, Schiff und Upgrades bleiben erhalten. In besonders gefährlichen Gebieten kann das Schiff vollständig verloren gehen; Risiko ist je Gebiet festgelegt.
 - [x] Kampfbelohnungen und Drops gegen Duplikation absichern.
 - [x] Kampfereignisse für Client und Logs sicher aufbereiten.
 
@@ -1135,8 +1135,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
 - [ ] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern. **Überarbeiten:** Umgesetzt für Lager, Planeten, Basen und Schiffe; Fracht an Bord eines Crew-Schiffs kann die steuernde Person noch auf eigene Rechnung verkaufen.
 - [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen. **Überarbeiten:** Gemeinsame Schiffe sind umgesetzt; gemeinsame Flotten fehlen.
-- [ ] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
-- [ ] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen. **Überarbeiten:** Reparaturen zahlt die Crew-Kasse, in die alle einzahlen können; eine Wiederherstellung gibt es noch nicht.
+- [x] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
+- [x] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
 - [x] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
 - [x] Bau und Erweiterung gemeinsamer Crew-Basen und -Stationen anhand individueller Berechtigungen autorisieren.
 - [x] Veränderung und Entfernung von Modulen, Gebäuden und Einrichtungen anhand individueller Berechtigungen autorisieren.
@@ -1397,7 +1397,8 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen.
 - [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung.
 
-- [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
+- [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen. **Vorläufige Annahme (noch zu bestätigen):** 60 % des Neupreises von Schiff und Modulen, 14 Tage Frist, freie Beiträge der Mitglieder mit Erstattung nach Fristablauf; den Rest kann die Crew-Kasse zahlen. Private Schiffe kosten ebenso viel, das letzte eigene Schiff wird kostenlos durch einen Aufklärer ersetzt.
+- [ ] Höhe der Schiffs-Betriebskosten, Verschleiß und Verlustrisiko. **Vorläufige Annahme (noch zu bestätigen):** 3, 8 oder 20 Credits je Reisestunde und Schiffsklasse plus 0,4 % des Modulpreises, Abrechnung nach jedem Abschnitt, schnellerer Verschleiß ohne Zahlung, 30 % Verlustrisiko nach einer Niederlage in gefährlichen Gebieten vor Abzug von Schilden und Rettungsbake.
 - [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
 - [ ] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen.
 - [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen. **Vorläufige Annahme (noch zu bestätigen):** 14 Tage Wartefrist vor der Kontolöschung, 30 Tage für Zugangsdaten, 30 oder 90 Tage für Benachrichtigungen; Audit-Protokoll und Geldbuch unbegrenzt ohne Namen.
@@ -1474,10 +1475,12 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 33 | Audio, Browsertests, Lasttests und Release | 13 | Umgesetzt (PR 64) |
 | 34 | Sicherere Routen, Bordcomputer und Notruf | 6 | Umgesetzt (PR 65) |
 | 35 | Karten: Symbole, Landezonen, Drehung, andere Schiffe | 6 | Umgesetzt (PR 66) |
-| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Umgesetzt |
-| 37 | Flottenvorräte, autonome Aufträge, Betriebskosten und Schiffsverlust | 7 | Als Nächstes |
-| 38 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Geplant |
-| 39 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
+| 36 | Qualität, Baupläne und persönliche Forschung | 7 | Umgesetzt (PR 67) |
+| 37 | Betriebskosten, Verschleiß, Flottenvorräte und Schiffsverlust | 12 | Umgesetzt |
+| 38 | Autonome Schiffsaufträge | 2 | Als Nächstes |
+| 39 | Handel, Flotten, Expeditionen und Verteidigung der Crew | 11 | Geplant |
+| 40 | Monde, Landezonen und weitere Basismodule | 7 | Geplant |
+| 41 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1541,6 +1544,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Betriebskosten, Flottenvorräte und Schiffsverlust:** Reisen kosten je nach Schiffsgröße, Ausrüstung und Dauer Credits; die Vorschau nennt sie als Summe und je Schiff. Private Schiffe zahlt der Spieler, Crew-Schiffe die Kasse. Schiffe verschleißen und werden an Stationen gewartet. Reparatursätze und Treibstoffzellen lassen sich herstellen und innerhalb einer Flotte teilen, auf Wunsch automatisch; eine Bordwerkstatt verdoppelt die Reparatur. In gefährlichen Gebieten kann eine Niederlage das Schiff zerstören. Es lässt sich 14 Tage lang gegen Bezahlung wiederherstellen, bei Crew-Schiffen gemeinsam. Rettungsbake und Sicherungstresor mindern Risiko und Verlust. Alle Werte sind vorläufig. Autonome Aufträge sind jetzt ein eigenes Paket.
 - **2026-12-31 – Qualität, Baupläne und eigene Forschung:** Acht Module gibt es auch fein und meisterhaft, dazu zwei besondere Varianten. Bessere Stücke gelingen zufällig oder sicher mit einem Bauplan. Baupläne sind handelbar und stammen von Stationen, gefährlichen Missionen und Anomalien; sehr seltene verkaufen Stationen nur bei gutem Ruf. Spieler erforschen sechs eigene Themen ohne letzte Stufe und wählen einen Schwerpunkt. Werte, Preise und Chancen sind vorläufig.
 - **2026-12-31 – Karten mit Symbolen, Drehung und anderen Schiffen:** Sterne, Stationen, Orte und Ereignisse haben eigene Formen. Dichte Marker rücken auseinander, und die Sternkarte lässt sich mit Mausrad oder zwei Fingern vergrößern. Die Systemkarte ist drehbar und verschiebbar; Planeten, Orte und Landestellen sind direkt auf den Karten auswählbar. Schiffe anderer Spieler und Crews sind in Systemen sichtbar, in denen ein eigenes Schiff liegt. Diese Sichtweite ist vorläufig.
 - **2026-12-31 – Sicherere Routen, Bordcomputer und Notruf:** Schiffe haben einen neuen Steckplatz für Bordcomputer. Ohne ihn nennt die Reisevorschau das Risiko nur grob. Ein Navigationscomputer berechnet es genau und schlägt sicherere Routen über geschützte Systeme vor, ein Expeditionsrechner zeigt dazu Risiko und Ereignisse je Abschnitt. Volle Frachträume machen Schiffe langsamer. In Systemen ohne Versorgung füllt ein kostenpflichtiger Notruf den Tank. Preise und Wirkungen sind vorläufig.

@@ -28,6 +28,11 @@ import { miningSweepMs, type MiningService } from "./resources/mining.js";
 import { travelConfig, type TravelService } from "./navigation/travel.js";
 import { baseConfig } from "./bases/rules.js";
 import type { BaseService } from "./bases/service.js";
+import { upkeepConfig } from "./ships/costs.js";
+import { lossConfig } from "./ships/lossRules.js";
+import type { LostShipService } from "./ships/losses.js";
+import { supplyConfig, type SupplyService } from "./ships/supplies.js";
+import type { UpkeepService } from "./ships/upkeep.js";
 import { crewShipConfig, type CrewShipService } from "./crews/ships.js";
 import type { CrewDevelopmentService } from "./crews/development.js";
 import { developmentConfig } from "./crews/technology.js";
@@ -289,6 +294,24 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           crewShipConfig.sweepMs,
           { name: "crew-ships", run: () => crewShips.settle() },
+          jobs,
+        );
+        const upkeep = modules.resolve<UpkeepService>("ships.upkeep");
+        scheduler.schedule(
+          upkeepConfig.sweepMs,
+          { name: "ship-costs", run: () => upkeep.settle() },
+          jobs,
+        );
+        const supplies = modules.resolve<SupplyService>("ships.supplies");
+        scheduler.schedule(
+          supplyConfig.sweepMs,
+          { name: "fleet-supplies", run: () => supplies.settle() },
+          jobs,
+        );
+        const lostShips = modules.resolve<LostShipService>("ships.lost");
+        scheduler.schedule(
+          lossConfig.sweepMs,
+          { name: "lost-ships", run: () => lostShips.settle() },
           jobs,
         );
         const development = modules.resolve<CrewDevelopmentService>("crews.development");

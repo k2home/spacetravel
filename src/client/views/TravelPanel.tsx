@@ -6,6 +6,7 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { EncounterPanel } from "./EncounterPanel.js";
+import { formatMoney } from "./marketModel.js";
 import {
   finalStop,
   formatDuration,
@@ -30,6 +31,7 @@ type Preview = {
     patrols: boolean;
     unrest: boolean;
     mission: boolean;
+    lossChance: number;
   };
   options: Array<{
     speedFactor: number;
@@ -37,7 +39,12 @@ type Preview = {
     durationSeconds: number;
     fuelRequired: number;
     affordable: boolean;
-    ships: Array<{ shipId: string; fuelRequired: number }>;
+    ships: Array<{
+      shipId: string;
+      fuelRequired: number;
+      costMinorUnits: number;
+      payer: "player" | "crew";
+    }>;
     legs: Array<{
       name: string;
       distance: number;
@@ -174,6 +181,17 @@ export function TravelPanel({
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
   const amount = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
+  const costs = (entries: Preview["options"][number]["ships"]) =>
+    [
+      ["player", ""],
+      ["crew", ` (${t("Crew-Kasse")})`],
+    ]
+      .flatMap(([payer, note]) => {
+        const own = entries.filter((entry) => entry.payer === payer);
+        const sum = own.reduce((total, entry) => total + entry.costMinorUnits, 0);
+        return own.length ? `${formatMoney(String(sum), 2, language)} Credits${note}` : [];
+      })
+      .join(", ");
   const share = (value: number) =>
     value.toLocaleString(language, { style: "percent", maximumFractionDigits: 1 });
   const moveUp = (index: number) =>
@@ -324,6 +342,13 @@ export function TravelPanel({
               : ""}
             {share(preview.data.risk.attackChance)}
           </p>
+          {preview.data.risk.lossChance > 0 ? (
+            <p>
+              {t("Gefahr des Schiffsverlusts nach einer Niederlage")}:{" "}
+              <strong>{share(preview.data.risk.lossChance)}</strong>.{" "}
+              {t("Eine Rettungsbake und stärkere Schilde senken sie.")}
+            </p>
+          ) : null}
           {preview.data.navigationLevel === 0 ? (
             <p>
               {t("Ein Navigationscomputer berechnet das genaue Risiko und sicherere Routen.")}{" "}
@@ -357,7 +382,7 @@ export function TravelPanel({
                     {priorities[entry.speedFactor]} ({Math.round(entry.speedFactor * 100)} %)
                   </strong>{" "}
                   {formatDuration(entry.durationSeconds)}, {t("Treibstoff")}{" "}
-                  {amount(entry.fuelRequired)}
+                  {amount(entry.fuelRequired)}, {t("Betriebskosten")} {costs(entry.ships)}
                   {entry.affordable ? "" : " (" + t("reicht nicht") + ")"}
                 </span>
               </label>
@@ -385,7 +410,7 @@ export function TravelPanel({
                       return (
                         <li key={entry.shipId}>
                           {member?.name}: {t("Treibstoff")} {amount(entry.fuelRequired)} /{" "}
-                          {amount(member?.fuel ?? 0)}
+                          {amount(member?.fuel ?? 0)}, {t("Betriebskosten")} {costs([entry])}
                         </li>
                       );
                     })

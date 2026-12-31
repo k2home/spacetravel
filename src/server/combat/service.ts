@@ -1,4 +1,5 @@
 import type { Sql, TransactionSql } from "postgres";
+import { lockPlayerShips, savePlayerShips } from "../crews/fleet.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -7,6 +8,8 @@ import { recordVictory } from "../factions/incidents.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import { dropEvents, lockConvoy, resumeTrips } from "../navigation/convoy.js";
 import { travelConfig, type SystemLocation } from "../navigation/travel.js";
+import { destroyShip } from "../ships/losses.js";
+import { lossChance } from "../ships/lossRules.js";
 import type { Fleet, ManagedShip, PersonalShipService } from "../ships/service.js";
 import {
   attackValue,
@@ -43,6 +46,9 @@ export interface EncounterView {
   readonly attack: number;
   readonly retreatChance: number;
   readonly boostAvailable: boolean;
+  /** Chance that a defeat destroys the ship, and whether it did. */
+  readonly lossChance: number;
+  readonly destroyed: boolean;
   readonly rounds: readonly CombatRound[];
   readonly loot: ReadonlyArray<{ readonly itemName: string; readonly quantity: number }>;
   readonly recoveryCredits: number;
@@ -104,7 +110,7 @@ export class CombatService {
         return {
           id: row.id,
           shipId: row.ship_id,
-          shipName: ship?.name ?? "",
+          shipName: ship?.name ?? row.state.lostShipName ?? "",
           destinationName: row.destination.name,
           danger: row.danger,
           status: row.status,
@@ -117,6 +123,8 @@ export class CombatService {
           attack: ship ? attackValue(ship) : 0,
           retreatChance: ship ? Math.min(1, retreatChance(ship, row.state)) : 0,
           boostAvailable: !row.state.boostUsed,
+          lossChance: ship ? lossChance(row.danger, ship, row.state.enemy.kind === "drones") : 0,
+          destroyed: row.state.lostShipName !== undefined,
           rounds: row.state.rounds,
           loot: row.state.loot.map(({ itemId, quantity }) => ({
             itemName: items.find((item) => item.item_id === itemId)?.display_name ?? itemId,
@@ -152,6 +160,12 @@ export class CombatService {
       (await this.ships.overview(playerId)).ships,
     );
     await this.sql.begin(async (tx) => {
+      // The crew row always comes first, because a defeat can destroy a ship of the crew.
+      const [crew] = await tx<Array<{ id: string }>>`SELECT id FROM crews WHERE id = (
+          SELECT crew_ship.crew_id FROM ship_encounters encounter
+          JOIN crew_ships crew_ship ON crew_ship.ship_id = encounter.ship_id
+          WHERE encounter.id = ${encounterId}::uuid AND encounter.player_id = ${playerId}
+            AND encounter.status = 'waiting') FOR UPDATE`;
       const [player] = await tx<Array<{ state: Record<string, unknown> }>>`
         SELECT state FROM player_states WHERE player_id = ${playerId} FOR UPDATE`;
       const [encounter] = await tx<EncounterRow[]>`SELECT * FROM ship_encounters
@@ -167,7 +181,9 @@ export class CombatService {
       const hold = containers.find(
         (entry) => entry.ownerType === "ship" && entry.ownerId === encounter.ship_id,
       );
-      if (!trip || !ship || !hold) throw new Error("The attacked ship is missing");
+      const personal = containers.find((entry) => entry.ownerType === "player");
+      if (!trip || !ship || !hold || !personal) throw new Error("The attacked ship is missing");
+      if (ship.crewId && !crew) throw new Error("The crew of the ship is missing");
       if (action === "boost" && encounter.state.boostUsed) {
         throw new AppError("The shield boost is used up", 409, "BOOST_USED");
       }
@@ -209,7 +225,14 @@ export class CombatService {
         await recordVictory(tx, playerId, sector, encounter.id, this.now());
         state = { ...state, loot: await this.takeLoot(tx, playerId, hold.id, encounter) };
       }
+      let destroyed = false;
       if (status === "defeated") {
+        const chance = lossChance(encounter.danger, current.ship, state.enemy.kind === "drones");
+        destroyed = chance > 0 && this.random() < chance;
+      }
+      if (destroyed) {
+        state = { ...state, lostShipName: ship.name };
+      } else if (status === "defeated") {
         await this.loseCargo(tx, playerId, hold.id, encounter.id);
         current.ship = {
           ...current.ship,
@@ -239,6 +262,22 @@ export class CombatService {
         state = ${JSON.stringify(state)}::text::jsonb,
         finished_at = ${status === "waiting" ? null : now.toISOString()}
         WHERE id = ${encounter.id}::uuid`;
+      if (!destroyed) return;
+      const stored = await lockPlayerShips(tx, playerId);
+      const remaining = await destroyShip(tx, this.inventory, {
+        playerId,
+        ships: stored.ships,
+        ship: damaged,
+        crewId: ship.crewId ?? null,
+        holdId: hold.id,
+        personalId: personal.id,
+        encounterId: encounter.id,
+        now,
+      });
+      const fleets = ((stored.fleets ?? []) as Fleet[]).map((fleet) =>
+        withoutShip(fleet, ship.id, remaining),
+      );
+      await savePlayerShips(tx, playerId, { ...stored, fleets }, remaining);
     });
   }
 
@@ -352,4 +391,13 @@ export class CombatService {
       SET state = ${JSON.stringify({ ...state, ships, personalShip: ships[0] })}::text::jsonb,
         version = version + 1, updated_at = now() WHERE player_id = ${playerId}`;
   }
+}
+
+function withoutShip(fleet: Fleet, shipId: string, ships: readonly ManagedShip[]): Fleet {
+  if (!fleet.shipIds.includes(shipId)) return fleet;
+  const shipIds = fleet.shipIds.filter((id) => id !== shipId);
+  const [leader] = ships
+    .filter((ship) => shipIds.includes(ship.id))
+    .sort((left, right) => right.maxHull - left.maxHull || left.id.localeCompare(right.id));
+  return { ...fleet, shipIds, leaderShipId: leader?.id ?? null };
 }

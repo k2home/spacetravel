@@ -32,6 +32,8 @@ export interface ManagedShip extends PersonalShip {
   readonly modules: Readonly<Record<ShipSlot, string | null>>;
   /** Set while a member controls a ship of this crew. Such a ship cannot be sold or stripped. */
   readonly crewId?: string;
+  /** Percent of wear. Maintenance at a station removes it. */
+  readonly wear?: number;
 }
 
 /** Standing orders for common journeys of a fleet. */
@@ -41,6 +43,8 @@ export interface FleetRules {
   readonly refuel: boolean;
   /** Ships give fuel to others that would not reach the destination. */
   readonly shareFuel: boolean;
+  /** Ships use repair kits and fuel cells of the fleet by themselves. */
+  readonly useSupplies?: boolean;
 }
 
 export const defaultFleetRules: FleetRules = { speedFactor: 1, refuel: false, shareFuel: true };
@@ -140,6 +144,24 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     compatibleClasses: ["scout", "courier", "frigate"],
     stats: {},
     cost: 350,
+  },
+  {
+    id: "rescue-beacon",
+    name: "Rescue beacon",
+    slot: "utility",
+    description: "Calls help early, so a defeated ship is rarely lost.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: {},
+    cost: 500,
+  },
+  {
+    id: "secure-vault",
+    name: "Secure vault",
+    slot: "cargo",
+    description: "Saves equipment, supplies and artifacts if the ship is destroyed.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: {},
+    cost: 450,
   },
   {
     id: "cargo-expander",
