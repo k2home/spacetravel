@@ -22,6 +22,7 @@ import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { LogbookPage } from "./views/LogbookPage.js";
 import { MarketPage } from "./views/MarketPage.js";
+import { ResearchPage } from "./views/ResearchPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
 import { ShipsPage } from "./views/ShipsPage.js";
 import { SocialPage } from "./views/SocialPage.js";
@@ -44,6 +45,7 @@ export const appRoutes: RouteObject[] = [
       { path: "market", element: <MarketPage /> },
       { path: "factions", element: <FactionsPage /> },
       { path: "social", element: <SocialPage /> },
+      { path: "research", element: <ResearchPage /> },
       { path: "logbook", element: <LogbookPage /> },
       { path: "missions", element: <MissionsPage /> },
       { path: "crew", element: <CrewPage /> },

@@ -15,6 +15,16 @@ Je Schiff läuft ein Auftrag. Ein Auftrag an der Station hält das Schiff dort f
 ausgeliefert ist. Die Bordwerkstatt braucht doppelt so lange, dafür kann das Schiff reisen. Sie passt
 in Kurier und Fregatte und belegt denselben Modulplatz wie Bergbaulaser und Schildverstärker.
 
+## Qualität
+
+Acht Module gibt es zusätzlich in feiner (+25 %) und meisterhafter Qualität (+50 %). Nur die Vorteile
+wachsen, Nachteile bleiben gleich. Jede Stufe ist ein eigener Gegenstand (`module.ion-drive.fine`) und
+lässt sich normal einbauen und handeln. Werften verkaufen nur normale Module.
+
+Bei gewöhnlichen Rezepten entscheidet der Zufall je Stück: 8 % fein, 1 % meisterhaft. Der Server legt
+das Ergebnis beim Start fest und zeigt es erst nach der Fertigstellung. Eigene Forschung erhöht die
+Chancen. Baupläne führen sicher zur gewünschten Qualität, siehe [Forschung und Baupläne](research.md).
+
 ## HTTP-Schnittstelle
 
 | Methode und Pfad | Zweck |
@@ -32,7 +42,7 @@ wert sind wie der Erlös beim Wiederverkauf. Alle NPC-Stationen besitzen eine We
 
 ## Noch nicht enthalten
 
-- Qualitätsstufen, zufällige Attribute, Baupläne und Forschung.
+- Fabriken in Basen liefern immer normale Qualität und kennen keine Baupläne.
 - Abbruch laufender Aufträge und Warteschlangen.
 - Nutzungsgebühren der Stationen.
 

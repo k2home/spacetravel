@@ -253,6 +253,13 @@
       "when": 1798560035000,
       "tag": "0035_ship_positions_by_system",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798560036000,
+      "tag": "0036_quality_blueprints_research",
+      "breakpoints": true
     }
   ]
 }

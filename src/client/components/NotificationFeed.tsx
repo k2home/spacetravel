@@ -7,6 +7,7 @@ import { audioEngine } from "../audio/engine.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import type { ModuleKind } from "../views/basesModel.js";
+import { useResearchLabels, type PersonalTechnologyId } from "../views/researchModel.js";
 import { useDevelopmentLabels } from "../views/developmentModel.js";
 import { useIncidentTitles, type IncidentKind } from "../views/incidentsModel.js";
 import { formatMoney } from "../views/marketModel.js";
@@ -25,6 +26,10 @@ type SocialNotification = {
   playerId: string;
   playerName: string;
 };
+type ProgressNotification = { id: number; occurredAt: string; read: boolean } & (
+  | { type: "research.finished"; technology: PersonalTechnologyId; level: number }
+  | { type: "blueprint.found"; itemName: string }
+);
 type CrewNotification = {
   id: number;
   occurredAt: string;
@@ -64,6 +69,7 @@ type MarketNotification = {
 type Notification =
   | MarketNotification
   | SocialNotification
+  | ProgressNotification
   | CrewNotification
   | PlanningNotification
   | WorldNotification;
@@ -99,7 +105,13 @@ type WorldNotification = {
   | { type: "claim.failed"; orbit: number }
   | { type: "construction.finished"; baseName: string; module: ModuleKind }
   | { type: "production.finished"; baseName: string; itemName: string; quantity: number }
-  | { type: "crafting.finished"; shipName: string; itemName: string; quantity: number }
+  | {
+      type: "crafting.finished";
+      shipName: string;
+      itemName: string;
+      quantity: number;
+      refined: number;
+    }
 );
 
 /** Arrivals and finished mining happen on the server without any action on this page. */
@@ -116,6 +128,25 @@ function NotificationText({ notification }: { notification: Notification }) {
   const { language } = usePreferences();
   const incidentTitle = useIncidentTitles();
   const development = useDevelopmentLabels();
+  const research = useResearchLabels();
+  if (notification.type === "research.finished") {
+    return (
+      <>
+        <strong>{t("Forschung abgeschlossen")}</strong>
+        <p>
+          {research[notification.technology].name} · {t("Stufe")} {notification.level}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "blueprint.found") {
+    return (
+      <>
+        <strong>{t("Bauplan als Belohnung erhalten")}</strong>
+        <p>{t(notification.itemName)}</p>
+      </>
+    );
+  }
   if ("stationName" in notification) {
     return (
       <>
@@ -331,6 +362,9 @@ function NotificationText({ notification }: { notification: Notification }) {
         </strong>
         <p>
           {notification.quantity} × {t(notification.itemName)} · {notification.systemName}
+          {notification.refined
+            ? ` · ${t("davon in besserer Qualität")}: ${notification.refined}`
+            : ""}
         </p>
       </>
     );

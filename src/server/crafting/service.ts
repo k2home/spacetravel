@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { Sql } from "postgres";
-import { quicker, technologyLevels } from "../crews/technology.js";
+import { quicker } from "../crews/technology.js";
 import { AppError } from "../errors.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import type { TradeService } from "../market/trade.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
+import { effectiveLevels, personalLevels } from "../research/network.js";
+import { secureRandom } from "../navigation/travel.js";
+import { blueprintRecipes, qualityChances, rollResults } from "./blueprints.js";
 import { craftingConfig, recipes } from "./recipes.js";
 
 export type CraftingPlace = "station" | "ship";
@@ -19,6 +22,8 @@ export interface CraftingJobView {
   readonly status: "running" | "finished";
   readonly startedAt: string;
   readonly finishesAt: string;
+  /** Units of better quality, once the job is finished. */
+  readonly refined: number;
 }
 
 export interface CraftingShipView {
@@ -40,9 +45,13 @@ export interface CraftingOverview {
     readonly itemName: string;
     readonly output: number;
     readonly seconds: number;
+    /** Learned from a blueprint. The result always has the named quality. */
+    readonly blueprint: boolean;
     readonly materials: ReadonlyArray<{ itemId: string; name: string; quantity: number }>;
   }>;
   readonly ships: readonly CraftingShipView[];
+  /** Chances of better modules with common recipes. */
+  readonly chances: { readonly fine: number; readonly superior: number };
 }
 
 interface JobRow {
@@ -57,7 +66,15 @@ interface JobRow {
   status: "running" | "finished";
   started_at: Date | string;
   finishes_at: Date | string;
+  /** Missing in jobs from before qualities existed. */
+  results: ReadonlyArray<{ readonly itemId: string; readonly quantity: number }> | null;
 }
+
+const resultsOf = (job: JobRow) => job.results ?? [{ itemId: job.item_id, quantity: job.quantity }];
+const refinedUnits = (job: JobRow) =>
+  resultsOf(job)
+    .filter((entry) => entry.itemId !== job.item_id)
+    .reduce((sum, entry) => sum + entry.quantity, 0);
 
 const hasWorkshop = (ship: ManagedShip) =>
   Object.values(ship.modules).includes(craftingConfig.workshopModuleId);
@@ -71,6 +88,7 @@ export class CraftingService {
     private readonly inventory: InventoryService,
     private readonly trade: TradeService,
     private readonly now: () => Date = () => new Date(),
+    private readonly random: () => number = secureRandom,
   ) {}
 
   async overview(playerId: string): Promise<CraftingOverview> {
@@ -89,15 +107,25 @@ export class CraftingService {
     const jobs = await this.sql<JobRow[]>`SELECT DISTINCT ON (ship_id) *
       FROM crafting_jobs WHERE player_id = ${playerId}
       ORDER BY ship_id, (status = 'running') DESC, started_at DESC`;
-    const levels = await technologyLevels(this.sql, { type: "player", id: playerId });
+    const levels = await effectiveLevels(this.sql, { type: "player", id: playerId });
     const names = new Map(market.items.map((item) => [item.id, item.name]));
     const nameOf = (itemId: string) => names.get(itemId) ?? itemId;
-    const used = new Set(recipes.flatMap((recipe) => Object.keys(recipe.materials)));
+    const known = await this.sql<Array<{ recipe_id: string }>>`
+      SELECT recipe_id FROM player_blueprints WHERE player_id = ${playerId}::uuid`;
+    const available = [
+      ...recipes.map((recipe) => ({ ...recipe, blueprint: false })),
+      ...blueprintRecipes
+        .filter((recipe) => known.some((row) => row.recipe_id === recipe.id))
+        .map((recipe) => ({ ...recipe, blueprint: true })),
+    ];
+    const used = new Set(available.flatMap((recipe) => Object.keys(recipe.materials)));
     return {
       serverTime: this.now().toISOString(),
       maxRuns: craftingConfig.maxRuns,
       shipDurationFactor: craftingConfig.shipDurationFactor,
-      recipes: recipes.map((recipe) => ({
+      chances: qualityChances((await personalLevels(this.sql, playerId)).precision),
+      recipes: available.map((recipe) => ({
+        blueprint: recipe.blueprint,
         id: recipe.id,
         itemName: nameOf(recipe.itemId),
         output: recipe.output,
@@ -133,6 +161,7 @@ export class CraftingService {
                 quantity: job.quantity,
                 delivered: job.delivered,
                 status: job.status,
+                refined: job.status === "finished" ? refinedUnits(job) : 0,
                 startedAt: new Date(job.started_at).toISOString(),
                 finishesAt: new Date(job.finishes_at).toISOString(),
               }
@@ -152,7 +181,8 @@ export class CraftingService {
     readonly idempotencyKey: string;
   }): Promise<void> {
     const { playerId, shipId, place, runs, idempotencyKey } = input;
-    const recipe = recipes.find((entry) => entry.id === input.recipeId);
+    const common = recipes.find((entry) => entry.id === input.recipeId);
+    const recipe = common ?? blueprintRecipes.find((entry) => entry.id === input.recipeId);
     if (!recipe) throw new AppError("Recipe not found", 404, "RECIPE_NOT_FOUND");
     if (!Number.isInteger(runs) || runs < 1 || runs > craftingConfig.maxRuns) {
       throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
@@ -207,6 +237,15 @@ export class CraftingService {
           throw new AppError("Your ship must be docked at this station", 409, "NOT_DOCKED");
         }
       }
+      if (!common) {
+        const [known] = await tx`SELECT 1 FROM player_blueprints
+          WHERE player_id = ${playerId}::uuid AND recipe_id = ${recipe.id}`;
+        if (!known) throw new AppError("A blueprint is required", 409, "BLUEPRINT_REQUIRED");
+      }
+      const { precision } = await personalLevels(tx, playerId);
+      const results = common
+        ? rollResults(common, quantity, precision, this.random)
+        : [{ itemId: recipe.itemId, quantity }];
       const id = randomUUID();
       for (const [itemId, needed] of Object.entries(recipe.materials)) {
         const taken = await this.inventory.take(tx, {
@@ -223,15 +262,16 @@ export class CraftingService {
         }
       }
       const startedAt = this.now();
-      const levels = await technologyLevels(tx, { type: "player", id: playerId });
+      const levels = await effectiveLevels(tx, { type: "player", id: playerId });
       const seconds = quicker(recipe.seconds, levels.materials);
       const factor = place === "ship" ? craftingConfig.shipDurationFactor : 1;
       const finishesAt = new Date(startedAt.getTime() + seconds * runs * factor * 1_000);
       await tx`INSERT INTO crafting_jobs
         (id, idempotency_key, player_id, ship_id, recipe_id, place, item_id, quantity,
-         started_at, finishes_at)
+         started_at, finishes_at, results)
         VALUES (${id}::uuid, ${idempotencyKey}, ${playerId}, ${shipId}, ${recipe.id}, ${place},
-          ${recipe.itemId}, ${quantity}, ${startedAt.toISOString()}, ${finishesAt.toISOString()})`;
+          ${recipe.itemId}, ${quantity}, ${startedAt.toISOString()}, ${finishesAt.toISOString()},
+          ${JSON.stringify(results)}::text::jsonb)`;
     });
   }
 
@@ -255,17 +295,25 @@ export class CraftingService {
       const [job] = await tx<JobRow[]>`SELECT * FROM crafting_jobs
         WHERE id = ${id}::uuid AND player_id = ${playerId} AND status = 'running' FOR UPDATE`;
       if (!job) return;
-      const stored = await this.inventory.addFitting(tx, {
-        containerId: holdId,
-        actor: { type: "player", id: playerId },
-        itemId: job.item_id,
-        quantity: job.quantity - job.delivered,
-        operationKey: `crafting:${id}:out:${job.delivered}`,
-        eventType: "items.crafted",
-        metadata: { jobId: id, recipeId: job.recipe_id },
-      });
-      if (stored === 0) return;
-      const delivered = job.delivered + stored;
+      let delivered = job.delivered;
+      let skipped = job.delivered;
+      for (const { itemId, quantity } of resultsOf(job)) {
+        const before = Math.min(skipped, quantity);
+        skipped -= before;
+        if (before === quantity) continue;
+        const stored = await this.inventory.addFitting(tx, {
+          containerId: holdId,
+          actor: { type: "player", id: playerId },
+          itemId,
+          quantity: quantity - before,
+          operationKey: `crafting:${id}:out:${delivered}`,
+          eventType: "items.crafted",
+          metadata: { jobId: id, recipeId: job.recipe_id },
+        });
+        delivered += stored;
+        if (stored < quantity - before) break;
+      }
+      if (delivered === job.delivered) return;
       const complete = delivered === job.quantity;
       await tx`UPDATE crafting_jobs SET delivered = ${delivered},
         status = ${complete ? "finished" : "running"} WHERE id = ${id}::uuid`;
@@ -281,7 +329,7 @@ export class CraftingService {
             'sector', position.location->'sector',
             'itemName', (SELECT display_name FROM item_definitions
               WHERE item_id = ${job.item_id} ORDER BY version DESC LIMIT 1),
-            'quantity', ${job.quantity}::int),
+            'quantity', ${job.quantity}::int, 'refined', ${refinedUnits(job)}::int),
           ${"crafting.finished:" + id}, ${this.now().toISOString()}
         FROM ship_positions position WHERE position.ship_id = ${shipId}
         ON CONFLICT (idempotency_key) DO NOTHING`;

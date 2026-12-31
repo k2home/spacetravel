@@ -1,4 +1,6 @@
 import type { Sql, TransactionSql } from "postgres";
+import { richer } from "../crews/technology.js";
+import { personalLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
 import type { FactionService } from "../factions/service.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -229,6 +231,7 @@ export class ExplorationService {
 
   async log(playerId: string): Promise<{ surveys: SurveyView[]; canSell: boolean }> {
     const { stations } = await this.trade.overview(playerId);
+    const { cartography } = await personalLevels(this.sql, playerId);
     const rows = await this.sql<Array<SurveyRow & { visited: number }>>`
       SELECT survey.*, (SELECT count(*)::int FROM location_visits visit
         WHERE visit.player_id = survey.player_id AND visit.system_id = survey.system_id) AS visited
@@ -242,7 +245,7 @@ export class ExplorationService {
         sector: row.location.sector,
         level: row.level,
         scannedAt: new Date(row.scanned_at).toISOString(),
-        value: this.value(row),
+        value: this.value(row, cartography),
         visitedLocations: row.visited,
       })),
     };
@@ -262,7 +265,8 @@ export class ExplorationService {
       const [survey] = await tx<SurveyRow[]>`SELECT * FROM system_surveys
         WHERE player_id = ${playerId} AND system_id = ${systemId} FOR UPDATE`;
       if (!survey) throw new AppError("No data about this system", 404, "SURVEY_NOT_FOUND");
-      const value = this.value(survey);
+      const { cartography } = await personalLevels(tx, playerId);
+      const value = this.value(survey, cartography);
       if (value === 0) return;
       const total = credits(value);
       await this.trade.payReward(
@@ -277,16 +281,17 @@ export class ExplorationService {
     });
   }
 
-  private value(row: SurveyRow): number {
+  private value(row: SurveyRow, cartography: number): number {
     const system = this.galaxy
       .previewSector(row.location.sector, row.location.generatorVersion)
       .systems.find((entry) => entry.id === row.system_id);
     const age = (this.now().getTime() - new Date(row.scanned_at).getTime()) / 86_400_000;
-    return dataValue(
+    const value = dataValue(
       { level: row.level, soldLevel: row.sold_level },
       system?.npcPresence ?? true,
       age,
     );
+    return Math.round(richer(value, cartography));
   }
 
   private deposits(

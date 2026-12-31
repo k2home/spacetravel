@@ -1,5 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
+import { foundBlueprint, qualityConfig } from "../crafting/blueprints.js";
 import { AppError } from "../errors.js";
 import { adjustedPay, reputationConfig } from "../factions/factions.js";
 import { systemsOf } from "../factions/incidents.js";
@@ -318,9 +319,44 @@ export class MissionService {
         }
       }
       await this.trade.payReward(tx, playerId, mission.reward, `mission:${mission.id}:reward`);
+      if (isDangerous(mission.mission_type))
+        await this.reward(tx, playerId, mission.id, containers);
       await this.factions.missionCompleted(tx, playerId, mission.origin);
       await this.finish(tx, mission.id, "completed");
     });
+  }
+
+  /** Dangerous missions sometimes bring a blueprint. Id and result are fixed from the beginning. */
+  private async reward(
+    tx: TransactionSql,
+    playerId: string,
+    missionId: string,
+    containers: Awaited<ReturnType<PlayerStorageService["list"]>>,
+  ): Promise<void> {
+    const digest = createHash("sha256").update(`spacetravel/loot/v1/${missionId}`).digest();
+    const fraction = (index: number) => digest.readUInt32BE(index * 4) / 2 ** 32;
+    if (fraction(0) >= qualityConfig.missionChance) return;
+    const { blueprintId } = foundBlueprint(fraction(1));
+    // The personal inventory always travels with the player.
+    for (const container of containers) {
+      const stored = await this.inventory.addFitting(tx, {
+        containerId: container.id,
+        actor: { type: "player", id: playerId },
+        itemId: blueprintId,
+        quantity: 1,
+        operationKey: `mission:${missionId}:blueprint:${container.id}`,
+        eventType: "mission.blueprint",
+        metadata: { missionId },
+      });
+      if (stored === 0) continue;
+      await tx`INSERT INTO world_events
+        (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
+        SELECT 'player', ${playerId}, 'blueprint.found',
+          jsonb_build_object('itemName', display_name), ${"blueprint.found:" + missionId},
+          ${this.now().toISOString()}
+        FROM item_definitions WHERE item_id = ${blueprintId} ORDER BY version DESC LIMIT 1`;
+      return;
+    }
   }
 
   /** The offer does not come back. Cargo of the mission that is still aboard is removed. */

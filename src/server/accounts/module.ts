@@ -27,6 +27,7 @@ import { RegionService } from "../economy/regions.js";
 import { DirectTradeService } from "../market/direct.js";
 import { StationStorageService } from "../market/stores.js";
 import { TradeService } from "../market/trade.js";
+import { ResearchService } from "../research/service.js";
 import { CraftingService } from "../crafting/service.js";
 import { CombatService } from "../combat/service.js";
 import { BaseService } from "../bases/service.js";
@@ -121,8 +122,18 @@ export function createAccountModule(
         travel,
       );
       context.provide("ships.shipyard", shipyard);
-      const crafting = new CraftingService(sql, ships, storage, inventory, trade);
+      const crafting = new CraftingService(
+        sql,
+        ships,
+        storage,
+        inventory,
+        trade,
+        undefined,
+        random,
+      );
       context.provide("crafting.service", crafting);
+      const research = new ResearchService(sql, inventory, trade, factions);
+      context.provide("research.service", research);
       const incidents = new IncidentService(
         sql,
         galaxy,
@@ -247,6 +258,7 @@ export function createAccountModule(
         directTrades,
         shipyard,
         crafting,
+        research,
         missions,
         factions,
         incidents,

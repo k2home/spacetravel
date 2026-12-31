@@ -4,6 +4,16 @@ import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
+import {
+  blueprintRecipes,
+  blueprintsAt,
+  foundBlueprint,
+  qualityConfig,
+  rollResults,
+} from "../src/server/crafting/blueprints.js";
+import { ResearchService } from "../src/server/research/service.js";
+import { effectiveLevels, personalTechnologies } from "../src/server/research/network.js";
+import type { FactionService } from "../src/server/factions/service.js";
 import { craftingConfig, recipes } from "../src/server/crafting/recipes.js";
 import { CraftingService } from "../src/server/crafting/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
@@ -24,7 +34,8 @@ describe("recipes", () => {
     const value = (itemId: string): number => {
       const price = tradeConfig.stationPrices[itemId];
       if (price !== undefined) return price / 100;
-      const recipe = recipes.find((entry) => entry.itemId === itemId)!;
+      if (itemId === "discovery.artifact") return 0;
+      const recipe = [...recipes, ...blueprintRecipes].find((entry) => entry.itemId === itemId)!;
       const materials = Object.entries(recipe.materials);
       return materials.reduce((sum, [id, count]) => sum + value(id) * count, 0) / recipe.output;
     };
@@ -33,6 +44,27 @@ describe("recipes", () => {
         module.cost * resaleShare,
       );
     }
+  });
+
+  it("improves modules by chance and leaves other goods alone", () => {
+    const recipe = recipes.find((entry) => entry.id === "ion-drive")!;
+    const rolls = [0.005, 0.05, 0.5];
+    expect(rollResults(recipe, 3, 0, () => rolls.shift()!)).toEqual([
+      { itemId: "module.ion-drive", quantity: 1 },
+      { itemId: "module.ion-drive.fine", quantity: 1 },
+      { itemId: "module.ion-drive.superior", quantity: 1 },
+    ]);
+    // The same roll is not enough without the research.
+    expect(rollResults(recipe, 1, 0, () => 0.2)[0]!.itemId).toBe("module.ion-drive");
+    expect(rollResults(recipe, 1, 5, () => 0.2)[0]!.itemId).toBe("module.ion-drive.fine");
+    expect(rollResults(plate, 4, 5, () => 0)).toEqual([{ itemId: plate.itemId, quantity: 4 }]);
+  });
+
+  it("finds blueprints of every rarity", () => {
+    const found = Array.from({ length: 200 }, (_, index) => foundBlueprint(index / 200));
+    expect(new Set(found)).toEqual(new Set(blueprintRecipes));
+    expect(foundBlueprint(1).rarity).toBe("unique");
+    for (const { rarity } of blueprintsAt("sys_any")) expect(rarity).not.toBe("unique");
   });
 });
 
@@ -54,6 +86,9 @@ integration("crafting", () => {
   let galaxy: GalaxyWorldService;
   let travel: TravelService;
   let crafting: CraftingService;
+  let research: ResearchService;
+  /** Common results, unless a test wants something else. */
+  let roll = 1;
   // Jobs of this suite lie in the future of the real clock, so the server's sweep ignores them.
   let clock = new Date(Date.now() + 86_400_000);
 
@@ -119,7 +154,17 @@ integration("crafting", () => {
     galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
     travel = app.modules.resolve<TravelService>("navigation.travel");
     const trade = app.modules.resolve<TradeService>("market.trade");
-    crafting = new CraftingService(sql, ships, storage, inventory, trade, () => clock);
+    crafting = new CraftingService(
+      sql,
+      ships,
+      storage,
+      inventory,
+      trade,
+      () => clock,
+      () => roll,
+    );
+    const factions = app.modules.resolve<FactionService>("factions.service");
+    research = new ResearchService(sql, inventory, trade, factions, () => clock);
   });
 
   afterAll(async () => {
@@ -131,7 +176,7 @@ integration("crafting", () => {
   it("knows an item definition for every product and material", async () => {
     const rows = await sql<Array<{ item_id: string }>>`SELECT item_id FROM item_definitions`;
     const known = rows.map((row) => row.item_id);
-    for (const recipe of recipes) {
+    for (const recipe of [...recipes, ...blueprintRecipes]) {
       expect(known).toEqual(
         expect.arrayContaining([recipe.itemId, ...Object.keys(recipe.materials)]),
       );
@@ -161,6 +206,105 @@ integration("crafting", () => {
     expect((await galaxy.getNotificationFeed(player.playerId, 5)).notifications).toMatchObject([
       { type: "crafting.finished", itemName: "Metallplatte", quantity: 4, shipName: "Pioneer" },
     ]);
+  });
+
+  it("delivers better modules, which only workshops make", async () => {
+    const player = await createPlayer({ "component.metal-plate": 5, "component.circuit": 1 });
+    roll = 0;
+    await start(player, { recipeId: "ion-drive" });
+    roll = 1;
+    expect(await job(player.playerId)).toMatchObject({ status: "running", refined: 0 });
+    advance(300);
+    expect(await job(player.playerId)).toMatchObject({ status: "finished", refined: 1 });
+    const { playerId, shipId } = player;
+    await shipyard.installModule(playerId, shipId, "ion-drive.superior");
+    expect((await ships.overview(playerId)).ships[0]!.modules.drive).toBe("ion-drive.superior");
+    await expect(
+      shipyard.buyModule({
+        playerId,
+        shipId,
+        moduleId: "ion-drive.superior",
+        idempotencyKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "MODULE_NOT_FOR_SALE" });
+  });
+
+  it("teaches recipes with blueprints and sells them only once per command", async () => {
+    const player = await createPlayer({ "blueprint.ion-drive.fine": 2 });
+    const { playerId, shipId } = player;
+    const recipeId = "ion-drive.fine";
+    await expect(start(player, { recipeId })).rejects.toMatchObject({ code: "BLUEPRINT_REQUIRED" });
+    await expect(research.learn(playerId, shipId, "railgun.fine")).rejects.toMatchObject({
+      code: "INSUFFICIENT_ITEMS",
+    });
+    await Promise.all([1, 2].map(() => research.learn(playerId, shipId, recipeId)));
+    // The second copy is not lost.
+    expect(await count(playerId, "blueprint.ion-drive.fine")).toBe(1);
+    expect((await research.overview(playerId)).blueprints).toMatchObject([{ recipeId }]);
+    await add(playerId, "component.metal-plate", 8);
+    await add(playerId, "component.circuit", 2);
+    await start(player, { recipeId });
+    advance(450);
+    await crafting.settle();
+    expect(await count(playerId, "module.ion-drive.fine")).toBe(1);
+
+    const { stations } = await research.overview(playerId);
+    const costly = stations[0]!.offers.find((offer) => offer.rarity === "very-rare")!;
+    const buy = (id: string, idempotencyKey = randomUUID()) =>
+      research.buyBlueprint({ playerId, shipId, recipeId: id, idempotencyKey });
+    await expect(buy(costly.recipeId)).rejects.toMatchObject({ code: "REPUTATION_REQUIRED" });
+    await expect(buy("phantom-drive")).rejects.toMatchObject({ code: "BLUEPRINT_NOT_FOUND" });
+    await sql`UPDATE currency_accounts SET balance_minor_units = 10000000
+      WHERE owner_type = 'player' AND owner_id = ${playerId}`;
+    const offer = stations[0]!.offers.find((entry) => entry.rarity === "rare")!;
+    const owned = await count(playerId, "blueprint." + offer.recipeId);
+    const key = randomUUID();
+    await Promise.all([buy(offer.recipeId, key), buy(offer.recipeId, key)]);
+    expect(await count(playerId, "blueprint." + offer.recipeId)).toBe(owned + 1);
+    expect((await research.overview(playerId)).balanceMinorUnits).toBe(
+      String(10_000_000 - Number(offer.priceMinorUnits)),
+    );
+    expect(qualityConfig.blueprintPrice.rare).toBeGreaterThan(1);
+  });
+
+  it("researches one topic at a time, faster in the own focus", async () => {
+    const player = await createPlayer({ "component.metal-plate": 20, "component.circuit": 20 });
+    const { playerId, shipId } = player;
+    const begin = (technology: string, idempotencyKey = randomUUID()) =>
+      research.start({ playerId, technology, shipId, idempotencyKey });
+    await expect(begin("precision")).rejects.toMatchObject({ code: "TECHNOLOGY_REQUIRED" });
+    await expect(research.specialize(playerId, "magic")).rejects.toMatchObject({ statusCode: 400 });
+    await research.specialize(playerId, "production");
+    const key = randomUUID();
+    await Promise.all([begin("materials", key), begin("materials", key)]);
+    const { credits, seconds, materials } = personalTechnologies.materials.cost;
+    const during = await research.overview(playerId);
+    expect(during.running).toMatchObject({ technology: "materials", level: 1 });
+    expect(during.balanceMinorUnits).toBe(
+      String(Number(tradeConfig.startingBalance) - credits * 100),
+    );
+    expect(await count(playerId, "component.metal-plate")).toBe(
+      20 - materials["component.metal-plate"]!,
+    );
+    await expect(begin("geology")).rejects.toMatchObject({ code: "RESEARCH_RUNNING" });
+    await expect(research.specialize(playerId, "resources")).rejects.toMatchObject({
+      code: "RESEARCH_RUNNING",
+    });
+    advance(seconds * 0.75 - 1);
+    expect((await research.overview(playerId)).running).not.toBeNull();
+    advance(1);
+    expect((await research.overview(playerId)).technologies[0]).toMatchObject({ level: 1 });
+    expect(await effectiveLevels(sql, { type: "player", id: playerId })).toMatchObject({
+      materials: 1,
+      mining: 0,
+    });
+    expect((await galaxy.getNotificationFeed(playerId, 5)).notifications[0]).toMatchObject({
+      type: "research.finished",
+      technology: "materials",
+      level: 1,
+    });
+    const drive = (await crafting.overview(playerId)).recipes.find(({ id }) => id === "ion-drive")!;
+    expect(drive.seconds).toBeLessThan(300);
   });
 
   it("changes nothing when materials, module or station are missing", async () => {

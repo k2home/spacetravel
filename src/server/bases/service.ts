@@ -1,15 +1,9 @@
+import { effectiveLevels } from "../research/network.js";
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { craftingConfig, recipes } from "../crafting/recipes.js";
 import type { CrewRight, CrewService } from "../crews/service.js";
-import {
-  developmentConfig,
-  quicker,
-  richer,
-  staffAt,
-  staffFactor,
-  technologyLevels,
-} from "../crews/technology.js";
+import { developmentConfig, quicker, richer, staffAt, staffFactor } from "../crews/technology.js";
 import type { MoneyService } from "../economy/service.js";
 import { AppError } from "../errors.js";
 import type { InventoryService, InventoryStackView } from "../inventory/service.js";
@@ -238,7 +232,7 @@ export class BaseService {
         }),
       });
     }
-    const levels = await technologyLevels(this.sql, { type: "player", id: playerId });
+    const levels = await effectiveLevels(this.sql, { type: "player", id: playerId });
     const cost = (value: BuildCost): CostView => ({
       creditsMinorUnits: minorUnits(value.credits),
       seconds: value.seconds,
@@ -523,7 +517,7 @@ export class BaseService {
           throw new AppError("The storage of the base lacks materials", 409, "INSUFFICIENT_ITEMS");
         }
       }
-      const levels = await technologyLevels(tx, party);
+      const levels = await effectiveLevels(tx, party);
       const seconds = quicker(recipe.seconds, levels.materials);
       const engineers = await staffAt(tx, "engineer", "base_id", [baseId]);
       const factor = jobDurationFactor(levels.automation, engineers.get(baseId));
@@ -747,7 +741,7 @@ export class BaseService {
     const wallet = accounts.find((account) => account.owner_type === claim.owner_type);
     if (!treasury || !wallet) throw new Error("Money accounts are missing");
     const { resource, unitsPerHour } = baseConfig.planets[claim.planet_type];
-    const { geology } = await technologyLevels(tx, { type: claim.owner_type, id: claim.owner_id });
+    const { geology } = await effectiveLevels(tx, { type: claim.owner_type, id: claim.owner_id });
     const from = new Date(base.settled_at);
     const result = produce({
       fromMs: from.getTime(),
@@ -857,7 +851,7 @@ export class BaseService {
       this.sql,
       rows.map((row) => row.id),
     );
-    const levels = await technologyLevels(this.sql, { type: claim.owner_type, id: claim.owner_id });
+    const levels = await effectiveLevels(this.sql, { type: claim.owner_type, id: claim.owner_id });
     const engineers = await staffAt(
       this.sql,
       "engineer",
@@ -981,7 +975,7 @@ export class BaseService {
   }
 
   private async buildCost(tx: TransactionSql, party: Party, cost: BuildCost): Promise<BuildCost> {
-    const { construction } = await technologyLevels(tx, party);
+    const { construction } = await effectiveLevels(tx, party);
     return { ...cost, seconds: quicker(cost.seconds, construction) };
   }
 
