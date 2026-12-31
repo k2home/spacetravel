@@ -6,7 +6,15 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 export type Player = { id: string; name: string; avatar: string };
-type Message = { id: string; sender: Player; text: string; sentAt: string; pinned: boolean };
+type Message = {
+  id: string;
+  sender: Player;
+  text: string;
+  sentAt: string;
+  pinned: boolean;
+  /** Only for own private messages. */
+  delivered: boolean | null;
+};
 
 const messageRefreshMs = 5_000;
 export const avatarSymbols: Record<string, string> = {
@@ -130,6 +138,9 @@ export function Chat({
                   timeStyle: "short",
                 })}
               </time>
+              {message.delivered === null ? null : (
+                <span> · {message.delivered ? t("Zugestellt") : t("Gesendet")}</span>
+              )}
               {message.pinned ? <strong> {t("Angeheftet")}</strong> : null}
               {crew && mayPin ? (
                 <button

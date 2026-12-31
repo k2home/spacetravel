@@ -104,6 +104,7 @@ describe.skipIf(!databaseUrl)("crew development", () => {
   let app: ReturnType<typeof createApplication>;
   let baseUrl: string;
   let sql: Sql;
+  let galaxy: GalaxyWorldService;
   let shipyard: ShipyardService;
   let ships: PersonalShipService;
   let storage: PlayerStorageService;
@@ -168,10 +169,12 @@ describe.skipIf(!databaseUrl)("crew development", () => {
     const id = randomUUID();
     const planet = "pln_" + id.replaceAll("-", "");
     const now = clock.toISOString();
-    const location = { name: "Test", systemId: "test-" + id, sector: { x: 0, y: 0, z: 0 } };
+    const sector = { x: 0, y: 0, z: 0 };
+    const system = galaxy.previewSector(sector).systems[0]!;
+    const location = { name: "Test", systemId: system.id, sector };
     await sql`INSERT INTO planet_claims (planet_id, system_id, location, orbital_index, planet_type,
         owner_type, owner_id, attempt_id, ship_id, pilot_id, status, fee_minor_units, started_at, completes_at)
-      VALUES (${planet}, ${"test-" + id}, ${JSON.stringify(location)}::text::jsonb, 1, 'rocky',
+      VALUES (${planet}, ${system.id}, ${JSON.stringify(location)}::text::jsonb, 1, 'rocky',
         ${owner.type}, ${owner.id}, ${randomUUID()}::uuid, 'ship', 'pilot', 'owned', 1000, ${now}, ${now})`;
     await sql`INSERT INTO bases (id, planet_id, site, site_kind, name, settled_at, created_at)
       VALUES (${id}::uuid, ${planet}, 'orbit-1', 'orbital', 'Testbasis', ${now}, ${now})`;
@@ -223,6 +226,7 @@ describe.skipIf(!databaseUrl)("crew development", () => {
     await app.listen();
     baseUrl = "http://127.0.0.1:" + (app.server.address() as AddressInfo).port;
     sql = app.modules.resolve<Sql>("persistence.client");
+    galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
     ships = app.modules.resolve<PersonalShipService>("ships.personal");
     shipyard = app.modules.resolve<ShipyardService>("ships.shipyard");
     storage = app.modules.resolve<PlayerStorageService>("inventory.storage");
@@ -234,7 +238,7 @@ describe.skipIf(!databaseUrl)("crew development", () => {
     fleet = new CrewShipService(sql, crews, ships, shipyard, now);
     bases = new BaseService(
       sql,
-      app.modules.resolve<GalaxyWorldService>("world.galaxy"),
+      galaxy,
       ships,
       app.modules.resolve<TravelService>("navigation.travel"),
       storage,
@@ -242,6 +246,7 @@ describe.skipIf(!databaseUrl)("crew development", () => {
       trade,
       money,
       crews,
+      app.modules.resolve("factions.service"),
       now,
     );
     development = new CrewDevelopmentService(sql, crews, inventory, trade, now);

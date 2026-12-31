@@ -545,7 +545,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Qualitätsstufen bzw. zufällige Attribute hergestellter Gegenstände als Teil des Crafting-Systems unterstützen.
 - [x] Modulinstallation, -entfernung und -wechsel validieren.
 - [ ] Balancing-Regeln und Kosten für Upgrades definieren. **Überarbeiten:** Vorläufige Preise sind hinterlegt; das Balancing ist offen.
-- [ ] Schiffskonfigurationen versionieren oder nachvollziehbar speichern.
+- [x] Schiffskonfigurationen versionieren oder nachvollziehbar speichern: Jede Änderung der Module erzeugt eine neue Version.
 - [x] 2D-Top-Down-Schiffsdarstellung implementieren.
 - [x] 2.5D-Darstellung für geeignete Upgrade-/Konfigurationsmenüs ermöglichen.
 - [x] Schiffsstatus und Schadenszustände darstellen.
@@ -599,7 +599,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Bau-/Platzierungsregeln und Ressourcenbedarf für planetare und orbitale Standorte festlegen.
 - **Beschlossen:** Basisverteidigung kombiniert installierte Verteidigungsmodule/Geschütztürme, eigene Verteidigungsschiffe und anheuerbare NPC-Sicherheitskräfte. Die Gesamtstärke hängt unter anderem von Investitionen und Standort ab.
 - **Beschlossen:** Spieler können zusätzlich Alarm- und Rückrufaktionen auslösen sowie Schutzverträge mit Fraktionen und Stationen abschließen.
-- [ ] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel. **Überarbeiten:** Lagermodule, Förderanlagen, Fabriken, Labore und Geschütztürme vorhanden; Handel fehlt.
+- [x] Modulare Erweiterungen und Spezialisierungen für Basen/Stationen unterstützen, z. B. Produktion, Verteidigung und Handel.
 - [x] Persistenz und Schutz vor konkurrierenden Bauaktionen implementieren.
 - [x] NPC- und Fraktionsstationen integrieren: Bewohnte Systeme haben eine NPC-Handelsstation der Fraktion des Gebiets. Jede Fraktion betreibt eine eigene Stationsart mit einem Vorteil.
 
@@ -664,8 +664,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Das Waffen- und Kampfsystem bietet eine umfangreiche Auswahl unterschiedlicher Waffen- und Modultypen.
 - **Beschlossen:** Schiffsschaden kann spezifische Ausfälle an Antrieb, Waffen, Schilden, Sensoren und Lebenserhaltung verursachen.
 - **Beschlossen:** Piraten greifen Spieler und NPCs in gefährlichen Gebieten zufällig an; ein Kopfgeld- oder Fahndungssystem ist nicht vorgesehen.
-- **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP.
-- [ ] Schadens-, Reparatur- und Ausfallregeln definieren. **Überarbeiten:** Hülle, Waffen und Antrieb sind umgesetzt; Ausfälle von Schilden, Sensoren und Lebenserhaltung fehlen.
+- **Beschlossen:** In gefährlichen Gebieten kann die Basisverteidigung aus installierten Modulen/Geschütztürmen, eigenen Schiffen und angeheuerten NPC-Sicherheitskräften kombiniert werden. Spieler können zusätzlich Alarm-/Rückrufaktionen auslösen und Schutzverträge mit Fraktionen oder Stationen nutzen. Angriffe auf Basen und Lager erfolgen ausschließlich durch NPCs; kein PvP. **Vorläufige Annahme (noch zu bestätigen):** Ein Schutzvertrag kostet 500 Credits, gilt sieben Tage und verlangt einen Ruf von 100. Er verstärkt die Verteidigung um 25 und halbiert die Gefahr eines Angriffs ([Verteidigung](docs/base-defense.md)).
+- [x] Schadens-, Reparatur- und Ausfallregeln definieren: Schäden schwächen Waffen, Antrieb, Schilde, Sensoren und Lebenserhaltung bis zur Reparatur.
 - [x] Gebietsabhängige Zerstörungsrisiken und Respawn implementieren; Standardfolge ist Frachtverlust bei Erhalt von Schiff und Upgrades.
 - [x] Respawn gegen Geld ermöglichen; wenn der Spieler nicht zahlen kann, kostenlosen Respawn erlauben.
 - [x] Standardverlust: Fracht geht verloren, Schiff und Upgrades bleiben erhalten. In besonders gefährlichen Gebieten kann das Schiff vollständig verloren gehen; Risiko ist je Gebiet festgelegt.
@@ -1162,8 +1162,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
 - [x] Veröffentlichung offizieller Crew-Ankündigungen anhand individueller Berechtigungen autorisieren.
 - [x] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
-- [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
-- [ ] **Überarbeiten:** Aufnahmen, Austritte, Ausschlüsse, Leitungswechsel, Ränge und Mitteilungen stehen im Entscheidungsprotokoll; weitere Entscheidungen folgen mit den jeweiligen Funktionen.
+- [x] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
+- [x] Entscheidungsprotokoll: Aufnahmen, Austritte, Ausschlüsse, Leitungswechsel, Ränge, Mitteilungen, interne Regeln, Schutzverträge und die Entscheidungen der übrigen Crew-Funktionen werden festgehalten.
 - [x] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
 - [x] Start gemeinsamer Crew-Expeditionen und Flotteneinsätze anhand individueller Berechtigungen autorisieren.
 - [x] Teilnahme an gemeinsamen Crew-Einsätzen anhand von Rolle und Verfügbarkeit automatisch berücksichtigen und zugleich einen freiwilligen offenen Beitritt ermöglichen.
@@ -1196,8 +1196,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - Nicht vorgesehen: Gesondertes Meldesystem für interne Crew-Konflikte oder Missbrauch.
 - Nicht vorgesehen: Besonderes Verfahren zur vorübergehenden Sperrung von Crew-Leitungsrechten; es gelten die regulären Nachfolgeregeln.
 - [x] Freiwilligen Crew-Austritt durch eine einfache Bestätigung auslösen und Crew-Zugriffe danach sofort entziehen.
-- [ ] **Überarbeiten:** Aufgaben eines Mitglieds enden mit dem Austritt; Crew-Aufträge folgen, sobald es sie gibt. Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen; private Handelsgeschäfte und persönliche Aufträge unverändert fortführen.
-- [ ] Persönliche Vermögenswerte an Crew-Standorten beim Austritt/Ausschluss automatisch und sicher in persönliche Lager übertragen.
+- [x] Crew-Aufgaben und -Aufträge eines austretenden oder ausgeschlossenen Mitglieds sofort abbrechen; private Handelsgeschäfte und persönliche Aufträge unverändert fortführen. Aufträge der Crew-Schiffe gehören der Crew und laufen weiter.
+- [x] Persönliche Vermögenswerte an Crew-Standorten beim Austritt/Ausschluss automatisch und sicher in persönliche Lager übertragen. Der Fall tritt nicht ein: Crew-Lager und Crew-Basen nehmen nur Eigentum der Crew auf, Persönliches bleibt immer in persönlichen Lagern.
 - [x] Ausschlüsse unmittelbar nach Entscheidung einer entsprechend berechtigten Person wirksam machen, ohne verpflichtende vorherige Anhörung.
 - [x] Ausgeschlossene Mitglieder stets über den konkreten Ausschlussgrund informieren.
 - [x] Wiedereintritt ehemaliger Mitglieder über eine neue Einladung ermöglichen.
@@ -1230,8 +1230,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Wichtige Crew-Aktionen aus den Bereichen Schiffe, Gebäude, Forschung, Personal, Handel und Verteidigung protokollieren.
 - [x] Einsicht in interne Crew-Aktionsprotokolle anhand individueller Berechtigungen beschränken.
 - [x] Crew-Aktionsprotokolle nach 30 Tagen automatisch auslaufen lassen.
-- [ ] **Überarbeiten:** Die Datenbank verhindert Änderungen an Protokolleinträgen. Das Löschen ist nur beim Ablauf der Frist und bei der Crew-Auflösung vorgesehen, wird aber noch nicht technisch gesperrt.
-- [ ] Hinweise auf protokollierte Aktionen ausschließlich in der zentralen Ereignisübersicht darstellen und keine zusätzlichen Einzelbenachrichtigungen auslösen.
+- [x] Die Datenbank verhindert Änderungen an Protokolleinträgen und ihr Löschen, außer nach Ablauf der Frist und bei der Crew-Auflösung.
+- [x] Hinweise auf protokollierte Aktionen ausschließlich in der zentralen Ereignisübersicht darstellen und keine zusätzlichen Einzelbenachrichtigungen auslösen.
 - [x] Globalen Chat mit administrativer Verwaltung und Moderation implementieren.
 - Nicht vorgesehen: Systembezogene Chatkanäle.
 - [x] Crew-Chat implementieren.
@@ -1251,11 +1251,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Blockieren von Spielern unterstützen. Ein separates Meldesystem für Chatnachrichten ist nicht vorgesehen.
 - [x] Technischen Spam-Schutz und Rate Limits für Chat-Endpunkte implementieren; kein separates automatisiertes Inhaltsmoderationssystem.
 - [x] Kurze technische Aufbewahrungsdauer und administrative Zuständigkeit für den globalen Chat dokumentieren.
-- [ ] **Überarbeiten:** Nachrichten erscheinen sofort über WebSocket, mit Wiederverbindung und Rückfall auf regelmäßige Abrufe. Ein sichtbarer Zustellstatus fehlt noch.
+- [x] Nachrichten erscheinen sofort über WebSocket, mit Wiederverbindung, Rückfall auf regelmäßige Abrufe und sichtbarem Zustellstatus.
 - [x] Nachrichteninhalte sicher rendern und XSS verhindern.
 - [x] Freundschaftsanfragen, Zusagen und neue private Nachrichten sowie Einladung, Aufnahme, Ausschluss, Leitungswechsel und Auflösung einer Crew erzeugen Benachrichtigungen, ebenso Crew-Termine, Aufgaben, Abstimmungen und Stellvertretungen.
-- [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
-- [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
+- [x] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken; alles Weitere ist in der Ereignisübersicht einblendbar.
+- [x] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern.
 - [x] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
 - [x] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten.
 - [x] Aufbewahrungs- und Löschfristen abhängig von der Benachrichtigungsart automatisch anwenden. (30 Tage für Freunde, Nachrichten und Tausch, sonst 90 Tage; vorläufig.)
@@ -1485,9 +1485,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 43 | Monde und Landezonen | 6 | Umgesetzt (PR 74) |
 | 44 | Reisen abrunden: Kurswechsel, Notruf im freien Raum, Nachkaufen, Raumgebiete, belegte Landestellen | 6 | Umgesetzt (PR 75) |
 | 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Umgesetzt (PR 76) |
-| 46 | Märkte in Basen, Bergung verlorener Fracht und Stationsarten der Fraktionen | 12 | Umgesetzt |
-| 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Als Nächstes |
-| 48 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Geplant |
+| 46 | Märkte in Basen, Bergung verlorener Fracht und Stationsarten der Fraktionen | 12 | Umgesetzt (PR 77) |
+| 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Umgesetzt |
+| 48 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Als Nächstes |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1551,6 +1551,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Schiffsschäden, Crew-Regeln und Benachrichtigungen:** Beschädigte Schiffsteile schwächen auch Schilde und Sensoren, und bei schwerem Schaden an der Hülle verhindert die Lebenserhaltung schnelle Reisen. Umbauten von Schiffen sind nachvollziehbar. Crews legen interne Regeln fest und können Bewerbungen abschalten; ihr Protokoll ist auch gegen Löschen geschützt. Basen lassen sich mit Schutzverträgen und einem Alarm verteidigen, der Schiffe zurückruft. Private Nachrichten zeigen ihre Zustellung. Benachrichtigungen beschränken sich auf Wichtiges und werden nach einer Abwesenheit vollständig nachgeliefert. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Ausfälle, Preis und Wirkung der Schutzverträge, Auswahl der wichtigen Ereignisse und kein Hinweis auf gelesene Nachrichten.
 - **2026-12-31 – Märkte in Basen und Bergung:** Ein Handelsmodul öffnet in einer Basis einen Markt, dessen Gebühr der Besitzer festlegt und erhält. Nach einer Niederlage treibt ein Teil der Ladung im Zielsystem. Zuerst dürfen nur Besitzer und Crew sie bergen, danach auch andere mit Rückkaufrecht des Besitzers und Vergütung für den Finder. Jede Fraktion betreibt eine eigene Stationsart mit einem Vorteil. **Vorläufige Annahme (noch zu bestätigen):** Baukosten des Handelsmoduls, Gebühr von 3 % (0 bis 10 % einstellbar), Anteil und Fristen der treibenden Fracht, Rückkaufpreis von 30 %, Bergungsarm als nötiges Modul sowie Arten und Vorteile der Stationen.
 - **2026-12-31 – Erkundungsdaten und Inventar:** Sonden scannen nahe Systeme aus der Ferne. Spieler teilen Daten mit Freunden oder veröffentlichen sie; Stationen bezahlen nur eigene Scans. Seltene Anomalien bergen eines von sechs Relikten, die es nur einmal in der Galaxie gibt. Das persönliche Inventar ist an Stationen erweiterbar. Gegenstände lassen sich ziehen, gesammelt auswählen und gemeinsam verschieben. **Vorläufige Annahme (noch zu bestätigen):** Reichweite und Herstellung der Sonden, Häufigkeit, Bedingungen und Belohnung der Relikte sowie Größe und Preis der Erweiterungen.
 - **2026-12-31 – Reisen abgerundet:** Schiffe mit beschädigtem Antrieb und im Anflug halten ihren Kurs. Notrufe gehen auch aus dem freien Raum. Flotten kaufen Vorräte an Stationen nach. Nebel und Strömungen verändern das Tempo, und schwere Ausrüstung erhöht den Mehrverbrauch bei hoher Geschwindigkeit. Fremd bebaute Landestellen sind gesperrt; unterwegs belegte Ziele führen in den Orbit und zu einer Meldung. Angehaltene Schiffe zeigen Hülle und Schäden. Paket 44 ist dafür in die Pakete 44 bis 47 aufgeteilt. **Vorläufige Annahme (noch zu bestätigen):** Anteil und Wirkung der Raumgebiete, Aufschlag für Notrufe, Preise der Vorräte und Mehrverbrauch je Modul.

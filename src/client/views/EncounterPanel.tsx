@@ -48,8 +48,8 @@ function RoundText({ round }: { round: Round }) {
   const t = useTranslation();
   const zones: Record<Zone, string> = {
     bow: t("Bug beschädigt, Angriff halbiert"),
-    port: t("Backbord beschädigt"),
-    starboard: t("Steuerbord beschädigt"),
+    port: t("Schilde beschädigt"),
+    starboard: t("Sensoren beschädigt"),
     aft: t("Antrieb beschädigt, Schiff langsamer"),
   };
   const action =

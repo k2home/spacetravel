@@ -32,6 +32,8 @@ export type Base = {
     guardsUntil: string | null;
     ships: number;
     fleets: number;
+    protection: number;
+    protectedUntil: string | null;
     total: number;
   };
   market: { name: string; feeBasisPoints: number } | null;
@@ -46,6 +48,13 @@ export type Base = {
 export type OwnPlanet = {
   owner: { type: "player" | "crew"; name: string | null };
   rights: { build: boolean; operate: boolean; goods: boolean; defense: boolean };
+  protection: {
+    factionName: string;
+    costMinorUnits: string;
+    days: number;
+    requiredReputation: number;
+    trusted: boolean;
+  } | null;
   /** The account that pays here: the own one or the treasury of the crew. */
   balanceMinorUnits: string;
   planetId: string;

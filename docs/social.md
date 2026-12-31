@@ -46,6 +46,8 @@ Audit-Protokoll ohne den Text festgehalten wird. Für private Nachrichten gibt e
 | `POST /api/social/messages` | Nachricht senden |
 | `POST /api/admin/chat/remove` | globale Nachricht entfernen (Administratoren) |
 
-## Noch nicht enthalten
+## Zustellung
 
-- Sichtbarer Zustellstatus. Neue Nachrichten meldet die [sofortige Aktualisierung](live.md).
+Eigene private Nachrichten zeigen „Gesendet“ oder „Zugestellt“. Zugestellt ist eine Nachricht, sobald der Client des
+Empfängers sich nach ihr meldet. Ob sie gelesen wurde, erfährt der Absender nicht. Neue Nachrichten meldet die
+[sofortige Aktualisierung](live.md).

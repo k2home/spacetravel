@@ -1,3 +1,4 @@
+import { failuresOf } from "../ships/failures.js";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import {
@@ -371,6 +372,9 @@ export const emergencyPrice = (fuel: number, maxFuel: number, openSpace = false)
       (openSpace ? travelConfig.openSpaceCallFactor : 1),
   );
 
+/** The crew would not survive a hard acceleration. */
+const lacksLifeSupport = (ship: ManagedShip) => failuresOf(ship).includes("lifeSupport");
+
 /** Whether ships on their way can change course now. Ships that wait in space always can. */
 function assertManoeuvrable(
   active: readonly TripRow[],
@@ -580,7 +584,10 @@ export class TravelService {
     );
     const shareFuel = (fleet?.rules ?? defaultFleetRules).shareFuel && ships.length > 1;
     const inhabited = (location: SystemLocation) => this.isInhabited(location);
-    const plans = travelConfig.speedFactors.map((speedFactor) => ({
+    const speeds = travelConfig.speedFactors.filter(
+      (factor) => factor <= 1 || !ships.some(lacksLifeSupport),
+    );
+    const plans = speeds.map((speedFactor) => ({
       speedFactor,
       plan: planJourney(
         travellers,
@@ -745,6 +752,13 @@ export class TravelService {
           "Requested speed factor is outside the ship's supported range",
           409,
           "ROUTE_UNAVAILABLE",
+        );
+      }
+      if (speedFactor > 1 && ships.some(lacksLifeSupport)) {
+        throw new AppError(
+          "A ship with failing life support cannot travel faster",
+          409,
+          "LIFE_SUPPORT_DAMAGED",
         );
       }
       await this.assertNotBusy(tx, ids);

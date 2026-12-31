@@ -155,6 +155,7 @@ describe.skipIf(!databaseUrl)("crews", () => {
         name: crew.name,
         emblem: "star",
         description: "",
+        acceptsApplications: true,
         members: 1,
         leader: { id: anna, name: crew.members[0]!.name },
       },
@@ -514,11 +515,47 @@ describe.skipIf(!databaseUrl)("crews", () => {
       sql`UPDATE crew_log SET subject = 'anders' WHERE crew_id = ${id}::uuid`,
     ).rejects.toThrow(/cannot be changed/);
     const now = clock;
-    clock = new Date(now.getTime() + crewConfig.actionLogMs + 1);
-    await crews.sweep();
-    expect(await types(leader)).not.toContain("member.invited");
-    expect(await types(leader)).toContain("announcement");
+    clock = new Date(now.getTime() - crewConfig.actionLogMs - 2 * 86_400_000);
+    await crews.invite(leader, await player());
+    await crews.announce(leader, "Lange her");
     clock = now;
+    const stored = async () => {
+      const rows = await sql<Array<{ event_type: string }>>`SELECT event_type FROM crew_log
+        WHERE crew_id = ${id}::uuid AND event_type IN ('member.invited', 'announcement')
+        ORDER BY event_type`;
+      return rows.map((row) => row.event_type);
+    };
+    expect(await stored()).toHaveLength(4);
+    await crews.sweep();
+    expect(await stored()).toEqual(["announcement", "announcement", "member.invited"]);
+    await expect(sql`DELETE FROM crew_log WHERE crew_id = ${id}::uuid`).rejects.toThrow(
+      /cannot be deleted/,
+    );
+  });
+
+  it("set rules for members and can stop taking applications", async () => {
+    const { id, leader, members } = await crewWith(2);
+    const [helper, member] = members as [string, string];
+    const change = { internalRules: "Erst fragen, dann fliegen.", acceptsApplications: false };
+    await expect(crews.edit(member, change)).rejects.toMatchObject({ code: "CREW_FORBIDDEN" });
+    await grant(leader, helper, ["rules"]);
+    await crews.edit(helper, change);
+    await crews.edit(helper, change);
+    expect(await crewOf(member)).toMatchObject(change);
+    const logged = (await crewOf(member)).log.map((entry) => entry.type);
+    expect(logged.filter((type) => type === "crew.rules")).toHaveLength(1);
+    expect(logged.filter((type) => type === "applications.closed")).toHaveLength(1);
+    // Others learn that the crew is closed, but not its rules.
+    const [listed] = (await crews.directory("")).filter((entry) => entry.id === id);
+    expect(listed).toMatchObject({ acceptsApplications: false });
+    expect(JSON.stringify(listed)).not.toContain("fragen");
+    const [invited, stranger] = [await player(), await player()];
+    await expect(crews.apply(stranger, id)).rejects.toMatchObject({ code: "APPLICATIONS_CLOSED" });
+    await crews.invite(leader, invited);
+    await crews.apply(invited, id);
+    expect((await crewOf(leader)).members).toHaveLength(4);
+    await crews.edit(leader, { acceptsApplications: true });
+    await crews.apply(stranger, id);
   });
 
   it("have a chat of their own with pinned messages", async () => {

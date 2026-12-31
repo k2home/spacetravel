@@ -172,6 +172,27 @@ describe.skipIf(!databaseUrl)("exploration", () => {
     expect((await exploration.system(playerId, where(system), system.id)).status).toBe("explored");
   });
 
+  it("allows only a simple scan with damaged sensors", async () => {
+    const system = find((entry) => !entry.npcPresence);
+    const { playerId, shipId } = await pilotAt(system);
+    const change = (path: string, value: unknown) => sql`UPDATE player_states
+      SET state = jsonb_set(state, ${["ships", "0", ...path.split(",")]}::text[],
+        ${JSON.stringify(value)}::text::jsonb)
+      WHERE player_id = ${playerId}::uuid`;
+    await change("modules,utility", explorationConfig.scannerModuleId);
+    const level = async () =>
+      (await exploration.system(playerId, where(system), system.id)).ships.find(
+        (entry) => entry.id === shipId,
+      )!.level;
+    expect(await level()).toBe(2);
+    await change("damageZones", ["starboard"]);
+    expect(await level()).toBe(1);
+    await exploration.scan(playerId, where(system), system.id, shipId);
+    const [row] = await sql<Array<{ level: number }>>`SELECT level FROM system_surveys
+      WHERE player_id = ${playerId} AND system_id = ${system.id}`;
+    expect(row!.level).toBe(1);
+  });
+
   it("rewards only the first of two simultaneous discoverers", async () => {
     const system = find((entry) => !entry.npcPresence);
     const pilots = await Promise.all([pilotAt(system), pilotAt(system)]);

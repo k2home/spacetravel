@@ -14,6 +14,8 @@ export const defenseConfig = {
   guardDays: 7,
   /** Pirates look at every base once in this time, and first after a few days (migration 0042). */
   checkHours: 24,
+  /** A faction protects bases of players it trusts. */
+  protection: { credits: 500, days: 7, strength: 25, reputation: 100, raidFactor: 0.5 },
   raidChance: { secure: 0, guarded: 0.03, dangerous: 0.1 } satisfies Record<Danger, number>,
   /** Sensors detect the pirates this long before the attack. */
   warningHours: 6,
@@ -52,6 +54,9 @@ export interface Defense {
   /** Strength of ships in the system and of fleets that arrive in time. */
   readonly ships: number;
   readonly fleets: number;
+  /** Strength of the patrols of a faction, and until when they stay. */
+  readonly protection: number;
+  readonly protectedUntil: string | null;
   readonly total: number;
 }
 
@@ -63,8 +68,13 @@ export async function defenseOf(
 ): Promise<Defense> {
   const { baseId, systemId, ownerType, ownerId } = target;
   const [base] = await sql<
-    Array<{ guards: number; guards_until: Date | string | null; turrets: number }>
-  >`SELECT guards, guards_until, (SELECT count(*)::int FROM base_modules module
+    Array<{
+      guards: number;
+      guards_until: Date | string | null;
+      protected_until: Date | string | null;
+      turrets: number;
+    }>
+  >`SELECT guards, guards_until, protected_until, (SELECT count(*)::int FROM base_modules module
       WHERE module.base_id = base.id AND module.completed AND module.kind = 'defense') AS turrets
     FROM bases base WHERE id = ${baseId}::uuid`;
   if (!base) throw new Error("The base is missing");
@@ -92,7 +102,10 @@ export async function defenseOf(
       AND operation.status = 'running'`;
   const hired = base.guards_until !== null && new Date(base.guards_until) > now;
   const guards = hired ? base.guards : 0;
+  const protectedNow = base.protected_until !== null && new Date(base.protected_until) > now;
   const result = {
+    protection: protectedNow ? defenseConfig.protection.strength : 0,
+    protectedUntil: protectedNow ? new Date(base.protected_until!).toISOString() : null,
     turrets: base.turrets,
     guards,
     guardsUntil: hired ? new Date(base.guards_until!).toISOString() : null,
@@ -100,7 +113,7 @@ export async function defenseOf(
     fleets: fleets.reduce((sum, fleet) => sum + fleetStrength(fleet.ships, fleet.members), 0),
   };
   const { turretStrength, guardStrength } = defenseConfig;
-  const fixed = result.turrets * turretStrength + guards * guardStrength;
+  const fixed = result.turrets * turretStrength + guards * guardStrength + result.protection;
   return { ...result, total: fixed + result.ships + result.fleets };
 }
 

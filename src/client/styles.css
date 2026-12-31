@@ -2579,6 +2579,9 @@ button:disabled {
   display: grid;
   gap: 8px;
 }
+.crew-rules {
+  white-space: pre-line;
+}
 .crew-log {
   display: grid;
   gap: 8px;

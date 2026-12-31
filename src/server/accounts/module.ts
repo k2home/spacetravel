@@ -215,6 +215,7 @@ export function createAccountModule(
         trade,
         context.resolve<MoneyService>("money.service"),
         crews,
+        factions,
       );
       context.provide("bases.service", bases);
       const raids = new RaidService(sql, galaxy, inventory, crews, undefined, random);

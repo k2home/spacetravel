@@ -32,6 +32,10 @@ Schiffs geliefert und lassen sich von dort ein- und ausbauen.
 | `POST /api/shipyard/modules` | Modul mit `shipId`, `moduleId` kaufen |
 | `PUT /api/ships/modules` | Modul einbauen oder tauschen |
 | `DELETE /api/ships/modules` | Modul aus `slot` ausbauen |
+| `GET /api/ships/configurations?shipId=` | Bisherige Ausstattungen eines eigenen Schiffs |
+
+Jede Änderung der Module erzeugt eine neue Version in `ship_configurations`. Das übernehmen Datenbanktrigger, damit kein
+Weg der Änderung fehlt. Die Schiffsseite zeigt die letzten 50 unter „Umbauten“.
 
 ## Vorläufige Annahmen
 
