@@ -8,6 +8,7 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { NearbyShips, type Nearby } from "./NearbyShips.js";
 import type { PlaceKind } from "./MapSymbols.js";
 import { DiscoveryNote, useDiscovery } from "./DiscoveryNote.js";
+import { bodyType, orbitName, type MoonView } from "./places.js";
 import { ExplorationPanel } from "./ExplorationPanel.js";
 
 type SystemDetails = {
@@ -23,6 +24,7 @@ type SystemDetails = {
     id: string;
     type: "rocky" | "gas-giant" | "ice" | "ocean";
     orbitalIndex: number;
+    moons: MoonView[];
   }>;
   locations: Array<{ id: string; type: Exclude<PlaceKind, "station"> }>;
 };
@@ -52,7 +54,19 @@ export function SystemPage() {
   const { account } = useAuth();
   const nearby = useApiResource<Nearby>(account ? "/api/navigation/nearby" : null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const planet = system?.planets.find((entry) => entry.id === selectedId);
+  const bodies = (system?.planets ?? []).flatMap((entry) => [
+    { id: entry.id, type: entry.type, orbitalIndex: entry.orbitalIndex, moonIndex: null },
+    ...entry.moons.map((moon) => ({ ...moon, orbitalIndex: entry.orbitalIndex })),
+  ]);
+  const body = bodies.find((entry) => entry.id === selectedId);
+  const travelLink = (id: string) => (
+    <Link
+      className="text-link"
+      to={"/galaxy?" + new URLSearchParams({ x, y, z, systemId, place: id }).toString()}
+    >
+      {t("Als Reiseziel wählen")}
+    </Link>
+  );
   const place = system?.locations.find((entry) => entry.id === selectedId);
   const [tab, setTab] = useState<SystemTab>("overview");
 
@@ -132,7 +146,7 @@ export function SystemPage() {
               aria-pressed={tab === "planets"}
               onClick={() => setTab("planets")}
             >
-              {t("Planeten")}
+              {t("Planeten und Monde")}
             </button>
             <button
               type="button"
@@ -174,23 +188,27 @@ export function SystemPage() {
                   label={t("Schematische Systemansicht mit Zentralstern und Planetenorbits")}
                   starLabel={t("Zentralstern")}
                   orbitLabel={t("Orbit")}
+                  moonLabel={t("Mond")}
                 />
                 <div className="system-selection" aria-live="polite">
-                  {planet ? (
+                  {body ? (
                     <>
                       <strong>
-                        {t(planet.type)}, {t("Orbit ")}
-                        {planet.orbitalIndex + 1}
+                        {bodyType(t, body.type, body.moonIndex)}, {orbitName(t, body)}
                       </strong>
                       <Link
                         className="text-link"
-                        to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}
+                        to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${body.id}`}
                       >
                         {t("Oberfläche ansehen")}
                       </Link>
+                      {travelLink(body.id)}
                     </>
                   ) : place ? (
-                    <strong>{t(place.type)}</strong>
+                    <>
+                      <strong>{t(place.type)}</strong>
+                      {travelLink(place.id)}
+                    </>
                   ) : selectedId === "station" ? (
                     <>
                       <strong>{t("Handelsstation")}</strong>
@@ -200,9 +218,10 @@ export function SystemPage() {
                       >
                         {t("Markt ansehen")}
                       </Link>
+                      {travelLink("station")}
                     </>
                   ) : (
-                    <span>{t("Wähle auf der Karte einen Planeten oder Ort aus.")}</span>
+                    <span>{t("Wähle auf der Karte einen Planeten, Mond oder Ort aus.")}</span>
                   )}
                 </div>
                 <NearbyShips
@@ -210,7 +229,7 @@ export function SystemPage() {
                 />
                 <p>
                   {t(
-                    "Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.",
+                    "Die Darstellung zeigt alle bekannten Bahnen von Planeten und Monden in schematischen Abständen. Sie ist nicht maßstabsgetreu.",
                   )}
                 </p>
               </section>
@@ -235,6 +254,9 @@ export function SystemPage() {
                     {system.charted ? system.planets.length : "?"} {t("Planeten")}
                   </p>
                   <p>
+                    {system.charted ? bodies.length - system.planets.length : "?"} {t("Monde")}
+                  </p>
+                  <p>
                     {system.charted ? system.locations.length : "?"} {t("Orte")}
                   </p>
                 </article>
@@ -246,13 +268,10 @@ export function SystemPage() {
               {system.planets.length === 0 ? (
                 <p className="system-state">{t("Dieses System ist noch nicht erkundet.")}</p>
               ) : (
-                system.planets.map((planet) => (
+                bodies.map((planet) => (
                   <article className="system-info-card" key={planet.id}>
-                    <h2>{t(planet.type)}</h2>
-                    <p>
-                      {t("Orbit ")}
-                      {planet.orbitalIndex + 1}
-                    </p>
+                    <h2>{bodyType(t, planet.type, planet.moonIndex)}</h2>
+                    <p>{orbitName(t, planet)}</p>
                     <small>{planet.id}</small>
                     <Link
                       className="text-link"
@@ -274,6 +293,7 @@ export function SystemPage() {
                   <article className="system-info-card" key={location.id}>
                     <h2>{t(location.type)}</h2>
                     <small>{location.id}</small>
+                    {travelLink(location.id)}
                   </article>
                 ))
               )}

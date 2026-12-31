@@ -16,6 +16,7 @@ interface RaidedBase {
   system_id: string;
   location: SystemLocation;
   orbital_index: number;
+  moon_index: number | null;
 }
 
 /**
@@ -135,7 +136,8 @@ export class RaidService {
         await tx`SELECT 1 FROM crews WHERE id = ${claim.owner_id}::uuid FOR UPDATE`;
       }
       const [base] = await tx<RaidedBase[]>`SELECT base.id, base.name, claim.owner_type,
-          claim.owner_id, claim.system_id, claim.location, claim.orbital_index
+          claim.owner_id, claim.system_id, claim.location, claim.orbital_index,
+          claim.moon_index
         FROM bases base JOIN planet_claims claim ON claim.planet_id = base.planet_id
         WHERE base.id = ${baseId}::uuid FOR UPDATE OF base`;
       if (base) await action(tx, base);

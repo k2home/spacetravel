@@ -36,6 +36,7 @@ import {
   type TripEventRow,
   type TripEvents,
 } from "./events.js";
+import { placeIn, type LocalPlace } from "../world/places.js";
 import type { NavigationShipProfile } from "./planner.js";
 import {
   distanceBetween,
@@ -67,6 +68,8 @@ export interface RouteOptions {
   /** Stops before the destination. */
   readonly stops?: readonly SystemReference[] | undefined;
   readonly refuel?: boolean | undefined;
+  /** Place in the destination system, for example a landing zone. */
+  readonly placeId?: string | undefined;
 }
 
 export interface TripView {
@@ -123,6 +126,10 @@ export interface TravelingShipView {
   readonly maxFuel: number;
   /** Last confirmed system. While a trip is running this is its origin. */
   readonly location: SystemLocation;
+  /** Place in this system. Null while a trip is running or if none was chosen. */
+  readonly place: LocalPlace | null;
+  /** Place in the final destination of the running trip. */
+  readonly heading: LocalPlace | null;
   /** Price of an emergency delivery of fuel, null where it is not needed. */
   readonly emergencyCredits: number | null;
   readonly trip: TripView | null;
@@ -390,7 +397,8 @@ export class TravelService {
     await this.ensurePositions(playerId, ships);
     // One statement, so a concurrent arrival cannot show a ship without trip at its old position.
     const rows = await this.sql<Array<{ kind: string; ship_id: string; data: unknown }>>`
-      SELECT 'position' AS kind, ship_id, location AS data FROM ship_positions
+      SELECT 'position' AS kind, ship_id, jsonb_build_object('location', location, 'place', place,
+          'heading', heading->'place') AS data FROM ship_positions
         WHERE player_id = ${playerId}
       UNION ALL
       SELECT 'trip', ship_id, to_jsonb(ship_trips) FROM ship_trips
@@ -409,16 +417,21 @@ export class TravelService {
         const find = (kind: string) =>
           rows.find((row) => row.kind === kind && row.ship_id === ship.id)?.data;
         const trip = find("trip") as TripRow | undefined;
+        const { location, place, heading } = find("position") as {
+          location: SystemLocation;
+          place: LocalPlace | null;
+          heading: LocalPlace | null;
+        };
         return {
           shipId: ship.id,
           name: ship.name,
           fuel: ship.fuel,
           maxFuel: ship.maxFuel,
-          location: find("position") as SystemLocation,
+          location,
+          place: trip ? null : place,
+          heading: trip ? heading : null,
           emergencyCredits:
-            trip ||
-            ship.fuel >= ship.maxFuel ||
-            this.isInhabited(find("position") as SystemLocation)
+            trip || ship.fuel >= ship.maxFuel || this.isInhabited(location)
               ? null
               : emergencyPrice(ship.fuel, ship.maxFuel),
           trip: trip ? toTripView(trip, events) : null,
@@ -637,6 +650,7 @@ export class TravelService {
       refuel,
       speedFactor,
       graphRevision,
+      ...(input.placeId === undefined ? [] : [input.placeId]),
     ]);
     const find = async (sql: Sql | TransactionSql) => {
       const [row] = await sql<TripRow[]>`SELECT * FROM ship_trips
@@ -652,6 +666,10 @@ export class TravelService {
     };
     const previous = await find(this.sql);
     if (previous) return previous;
+    const place =
+      input.placeId === undefined
+        ? null
+        : await this.knownPlace(input.sector, input.systemId, input.placeId);
     const all = await this.ships.overview(playerId);
     await this.ensurePositions(playerId, all.ships);
     await this.settleArrivals(playerId);
@@ -714,8 +732,62 @@ export class TravelService {
         revision: graphRevision,
       });
       if (!rows) throw new AppError("Insufficient fuel", 409, "INSUFFICIENT_FUEL");
+      const heading = place && { systemId: input.systemId, place };
+      await tx`UPDATE ship_positions
+        SET heading = ${heading && JSON.stringify(heading)}::text::jsonb
+        WHERE ship_id = ANY(${ids}::text[])`;
       return { trip: toStarted(rows[0]!), replayed: false };
     });
+  }
+
+  /** Flies to another place in the same system. This is immediate and costs nothing. */
+  async visit(
+    playerId: string,
+    input: {
+      readonly shipId: string;
+      readonly fleetId?: string | undefined;
+      readonly placeId: string;
+    },
+  ): Promise<void> {
+    const travelling = (await this.overview(playerId)).ships;
+    const { ships: own, fleets } = await this.ships.overview(playerId);
+    const wanted = selectShips(own, fleets, input.shipId, input.fleetId).ships.map(({ id }) => id);
+    const first = travelling.find((ship) => ship.shipId === wanted[0]);
+    if (!first || first.trip) {
+      throw new AppError("Your ship must be in this system", 409, "SHIP_NOT_PRESENT");
+    }
+    const { sector, systemId } = first.location;
+    const place = await this.knownPlace(sector, systemId, input.placeId);
+    await this.sql.begin(async (tx) => {
+      const state = await this.lockPlayer(tx, playerId);
+      const ids = selectShips(
+        state.ships,
+        state.fleets ?? [],
+        input.shipId,
+        input.fleetId,
+      ).ships.map(({ id }) => id);
+      const present = await this.shipsInSystem(tx, playerId, systemId);
+      if (ids.some((id) => !present.includes(id))) {
+        throw new AppError("Your ship must be in this system", 409, "SHIP_NOT_PRESENT");
+      }
+      await this.assertNotBusy(tx, ids);
+      await tx`UPDATE ship_positions SET place = ${JSON.stringify(place)}::text::jsonb,
+        heading = NULL WHERE ship_id = ANY(${ids}::text[])`;
+    });
+  }
+
+  /** The same answer for places that do not exist and for those nobody has charted yet. */
+  private async knownPlace(
+    sector: SectorCoordinates,
+    systemId: string,
+    placeId: string,
+  ): Promise<LocalPlace> {
+    const system = this.galaxy.getSystem(sector, systemId);
+    const place = placeIn(system, placeId);
+    if (!place || (place.kind !== "station" && !(await this.galaxy.isCharted(system)))) {
+      throw new AppError("No such place is known here", 404, "LOCATION_NOT_FOUND");
+    }
+    return place;
   }
 
   /** Continues the journey of ships that stopped after the loss of another ship. */

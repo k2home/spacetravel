@@ -594,8 +594,8 @@ const englishOverrides: Record<string, string> = {
     "Schematic system view with central star and planetary orbits",
   Zentralstern: "Central star",
   Orbit: "Orbit",
-  "Die Darstellung zeigt alle bekannten Planetenorbits in schematischen Abständen. Sie ist nicht maßstabsgetreu.":
-    "The visualization shows all known planetary orbits at schematic distances. It is not to scale.",
+  "Die Darstellung zeigt alle bekannten Bahnen von Planeten und Monden in schematischen Abständen. Sie ist nicht maßstabsgetreu.":
+    "The view shows all known orbits of planets and moons at schematic distances. It is not to scale.",
   "Systemparameter fehlen.": "System parameters are missing.",
   "Systemdaten werden geladen …": "Loading system data …",
   "Systemansicht konnte nicht geladen werden.": "Could not load system view.",
@@ -842,15 +842,15 @@ const englishOverrides: Record<string, string> = {
   "Zur Systemansicht": "Back to system view",
   LANDESTELLEN: "LANDING SITES",
   "Generierte Landestellen": "Generated landing sites",
-  "Dieser Planet besitzt keine stabile Oberfläche für eine Landung.":
-    "This planet has no stable surface for landing.",
+  "Hier gibt es keine feste Oberfläche für eine Landung.":
+    "There is no solid surface to land on here.",
   Landestelle: "Landing site",
   Gelände: "Terrain",
   "Ausgewählte Landestelle": "Selected landing site",
   "2D-Renderer wird vorbereitet oder ist nicht verfügbar. Landestellen und Geländedaten bleiben unten zugänglich.":
     "The 2D renderer is starting or is unavailable. Landing sites and terrain data remain accessible below.",
-  "Die Geländeansicht ist prozedural und reproduzierbar. Landestellen sind derzeit reine Erkundungsmarkierungen; Landung, Bau, Besitz und Einrichtungen werden erst mit den zugehörigen serverseitigen Spielsystemen aktiviert.":
-    "The terrain view is procedural and reproducible. Landing sites are currently exploration markers only; landing, construction, ownership and facilities will be enabled with their corresponding server-side game systems.",
+  "Das Gelände ist für alle Spieler gleich. Flüge innerhalb eines Systems sind sofort möglich und kosten nichts. Jede Landestelle bietet dir einmal einen Fund und ist zugleich ein Bauplatz.":
+    "The terrain is the same for all players. Flights within a system are immediate and free. Every landing site offers you one find and is a building site as well.",
   "Oberfläche ansehen": "View surface",
   Fels: "Rock",
   Staub: "Dust",
@@ -1285,7 +1285,7 @@ const englishOverrides: Record<string, string> = {
   "freie Bauplätze": "free sites",
   "Basis am Boden bauen": "Build surface base",
   "Station im Orbit bauen": "Build orbital station",
-  "Planeten in der Nähe": "Planets nearby",
+  "Planeten und Monde in der Nähe": "Planets and moons nearby",
   "Scanne das System zuerst mit deinem Schiff.": "Scan the system with your ship first.",
   "Dieses System hat keine Planeten.": "This system has no planets.",
   "Zum Beanspruchen braucht ein Schiff im System eine Besitzbake im Frachtraum. Es muss so lange bleiben:":
@@ -2013,7 +2013,8 @@ const englishOverrides: Record<string, string> = {
   "und weitere": "and more",
   Handelsstation: "Trading station",
   "Ansicht drehen": "Rotate view",
-  "Wähle auf der Karte einen Planeten oder Ort aus.": "Select a planet or place on the map.",
+  "Wähle auf der Karte einen Planeten, Mond oder Ort aus.":
+    "Choose a planet, moon or place on the map.",
   fein: "fine",
   meisterhaft: "superior",
   "Nur aus Werkstätten": "Workshops only",
@@ -2279,6 +2280,27 @@ const englishOverrides: Record<string, string> = {
   Anheuern: "Hire",
   "Ein neuer Vertrag ersetzt den alten. Laufzeit in Tagen":
     "A new contract replaces the old one. Term in days",
+  Mond: "Moon",
+  Monde: "Moons",
+  Eismond: "Ice moon",
+  Gesteinsmond: "Rocky moon",
+  "Planeten und Monde": "Planets and moons",
+  "Ort im Zielsystem": "Place in the destination system",
+  "Kein bestimmter Ort": "No particular place",
+  "Im Orbit bleiben": "Stay in orbit",
+  "Anmelden, um zu landen": "Sign in to land",
+  "Aktionen vor Ort": "Actions on site",
+  "Niemand hat diesen Himmelskörper beansprucht.": "Nobody has claimed this body.",
+  "Im System, ohne festen Ort": "In the system, at no particular place",
+  "Keines deiner Schiffe ist in diesem System.": "None of your ships is in this system.",
+  "Umgebung erkundet": "Surroundings explored",
+  "Auf dieser Landestelle steht eine Basis.": "There is a base on this landing site.",
+  "Hier landen": "Land here",
+  "In den Orbit fliegen": "Fly into orbit",
+  "Umgebung erkunden": "Explore the surroundings",
+  "Basis bauen": "Build a base",
+  "Als Reiseziel wählen": "Choose as destination",
+  "Im System dorthin fliegen": "Fly there within the system",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

@@ -52,6 +52,7 @@ import type { MissionService } from "../missions/service.js";
 import { eventChoices, type TripEventChoice } from "../navigation/events.js";
 import { travelConfig, type TravelService } from "../navigation/travel.js";
 import type { StarSystem } from "../world/generator.js";
+import { moonsOf } from "../world/moons.js";
 import type { InventoryService } from "../inventory/service.js";
 import {
   usedCargoUnits,
@@ -71,7 +72,12 @@ function publicSystemContents(system: StarSystem, charted: boolean) {
     charted,
     inhabited: system.npcPresence,
     planets: charted
-      ? system.planets.map(({ id, type, orbitalIndex }) => ({ id, type, orbitalIndex }))
+      ? system.planets.map((planet) => ({
+          id: planet.id,
+          type: planet.type,
+          orbitalIndex: planet.orbitalIndex,
+          moons: moonsOf(planet).map(({ id, type, moonIndex }) => ({ id, type, moonIndex })),
+        }))
       : [],
     locations: charted ? system.locations.map(({ id, type }) => ({ id, type })) : [],
   };
@@ -948,12 +954,36 @@ export function registerAccountRoutes(
               refuel: value.refuel === true,
               speedFactor: value.speedFactor,
               graphRevision: stringField(value.graphRevision, "graphRevision", 64),
+              placeId:
+                value.placeId === undefined ? undefined : stringField(value.placeId, "placeId", 64),
               idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
             };
           }),
         );
         const { replayed } = await travel.start({ playerId, ...input });
         send(context.response, replayed ? 200 : 201, await travel.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/navigation/place",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const input = await readBody(
+          context,
+          objectSchema((value) => {
+            const fleetId =
+              value.fleetId === undefined ? undefined : stringField(value.fleetId, "fleetId", 64);
+            return {
+              fleetId,
+              shipId: fleetId === undefined ? stringField(value.shipId, "shipId", 64) : "",
+              placeId: stringField(value.placeId, "placeId", 64),
+            };
+          }),
+        );
+        await travel.visit(playerId, input);
+        send(context.response, 200, await travel.overview(playerId));
       },
       [authenticated],
     );
@@ -2399,6 +2429,42 @@ export function registerAccountRoutes(
         );
         await exploration.investigate(playerId, sector, systemId, locationId, shipId);
         send(context.response, 200, await exploration.system(playerId, sector, systemId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/exploration/ground",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const sector = sectorField((key) => {
+          const raw = query.get(key);
+          return raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : undefined;
+        });
+        const systemId = stringField(query.get("systemId"), "systemId", 40);
+        const planetId = stringField(query.get("planetId"), "planetId", 40);
+        send(
+          response,
+          200,
+          await exploration.ground(principal!.subject, sector, systemId, planetId),
+        );
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/exploration/zone",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { sector, systemId, shipId, zoneId } = await readBody(
+          context,
+          objectSchema((value) => ({
+            ...target(value),
+            zoneId: stringField(value.zoneId, "zoneId", 64),
+          })),
+        );
+        await exploration.exploreZone(playerId, sector, systemId, zoneId, shipId);
+        send(context.response, 200, { ok: true });
       },
       [authenticated],
     );

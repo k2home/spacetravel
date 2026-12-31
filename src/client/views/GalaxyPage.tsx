@@ -21,6 +21,8 @@ import { useLiveReload } from "../api/live.js";
 import { useIncidentTitles, type Incidents } from "./incidentsModel.js";
 import { AlertSymbol, PlaceSymbol, StarSymbol } from "./MapSymbols.js";
 import { spreadMarkers, zoomAround } from "./mapLayout.js";
+import type { SystemPlaces } from "./PlaceSelect.js";
+import { bodyType, orbitName } from "./places.js";
 import { NearbyShips, type Nearby } from "./NearbyShips.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
@@ -36,7 +38,7 @@ type Sector = {
     localY: number;
     localZ: number;
     star: { type: string; luminosity: number };
-    planets: Array<{ id: string; type: string; orbitalIndex: number }>;
+    planets: SystemPlaces["planets"];
     locations: Array<{ id: string; type: string }>;
     charted: boolean;
     inhabited: boolean;
@@ -89,6 +91,11 @@ export function GalaxyPage() {
   const [error, setError] = useState("");
   const [retryableError, setRetryableError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get("systemId"));
+  // A destination that was chosen in the system view. Later the address only follows the map.
+  const [wanted] = useState(() => ({
+    systemId: searchParams.get("systemId"),
+    place: { id: searchParams.get("place") ?? "", zoneId: searchParams.get("zone") ?? "" },
+  }));
   const [restoredView, setRestoredView] = useState(false);
   const [pixiReady, setPixiReady] = useState(false);
   const [zoom, setZoom] = useState(() =>
@@ -745,11 +752,13 @@ export function GalaxyPage() {
                     <ul className="system-list">
                       {selected.planets.map((planet) => (
                         <li key={planet.id}>
-                          <span>{t(planet.type)}</span>
-                          <small>
-                            {t("Orbit ")}
-                            {planet.orbitalIndex + 1}
-                          </small>
+                          <span>
+                            {[
+                              t(planet.type),
+                              ...planet.moons.map((moon) => bodyType(t, moon.type, moon.moonIndex)),
+                            ].join(", ")}
+                          </span>
+                          <small>{orbitName(t, planet)}</small>
                         </li>
                       ))}
                     </ul>
@@ -788,6 +797,10 @@ export function GalaxyPage() {
                       localY: selected.localY,
                       localZ: selected.localZ,
                     }}
+                    places={selected}
+                    initialPlace={
+                      selected.id === wanted.systemId ? wanted.place : { id: "", zoneId: "" }
+                    }
                     plan={plan}
                     onPlan={setPlan}
                     onChanged={reloadTravel}

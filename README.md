@@ -31,6 +31,7 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Gemeinsamer Handel der Crew](docs/crew-trade.md) – Kasse, Rechte, Angebote und Schutz der Fracht.
 - [Handelsrouten der Crew](docs/crew-routes.md) – Schiffe, die ohne steuerndes Mitglied für die Kasse arbeiten.
 - [Flotten und Einsätze der Crew](docs/crew-operations.md) – Expeditionen und Angriffe auf Piraten, Teilnahme und Abrechnung.
+- [Monde, lokale Orte und Landestellen](docs/local-places.md) – Navigationsebenen, Landen und Erkunden.
 - [Angriffe auf Basen und Verteidigung](docs/base-defense.md) – Piraten, Geschütztürme, Wachen und Regeln der Crew.
 - [Forschung, Personal und Projekte der Crew](docs/crew-development.md) – Technologien, Gehälter, Einrichtungen und Wirtschaftsbericht.
 - [Adminbereich](docs/administration.md) – Rechte, Meldungen, Korrekturen, Ereignisse und Serverstatus.

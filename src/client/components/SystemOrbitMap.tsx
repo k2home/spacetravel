@@ -23,6 +23,7 @@ export type SystemOrbitPlanet = {
   id: string;
   type: PlanetType;
   orbitalIndex: number;
+  moons?: ReadonlyArray<{ id: string; type: PlanetType; moonIndex: number }>;
 };
 
 export type SystemOrbitPoint = SystemOrbitPlanet & {
@@ -60,6 +61,22 @@ export function getSystemOrbitLayout(
   });
 }
 
+/** Every moon has its own small orbit around the planet. Distances are schematic. */
+export function getMoonLayout(planet: SystemOrbitPoint, turn = 0) {
+  return (planet.moons ?? []).map((moon) => {
+    const radiusX = 17 + moon.moonIndex * 6;
+    const radiusY = radiusX * tilt;
+    const angle = 0.6 + moon.moonIndex * 2.3 + planet.orbitalIndex + turn;
+    return {
+      ...moon,
+      radiusX,
+      radiusY,
+      x: planet.x + Math.cos(angle) * radiusX,
+      y: planet.y + Math.sin(angle) * radiusY,
+    };
+  });
+}
+
 /** Stations and other places lie on a ring outside all planets. */
 export function getPlaceLayout(places: readonly SystemPlace[], turn = 0) {
   return places.map((place, index) => {
@@ -79,6 +96,7 @@ export function SystemOrbitMap({
   label,
   starLabel,
   orbitLabel,
+  moonLabel,
   controls,
   selectedId,
   onSelect,
@@ -89,6 +107,7 @@ export function SystemOrbitMap({
   label: string;
   starLabel: string;
   orbitLabel: string;
+  moonLabel: string;
   controls: { turn: string; zoomIn: string; zoomOut: string; reset: string };
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -102,11 +121,11 @@ export function SystemOrbitMap({
   const placeLayout = getPlaceLayout(places, radians);
   const starColor = starColors[starType];
   const instanceId = useId().replace(/:/g, "");
-  const marker = (id: string, name: string, x: number, y: number) => (
+  const marker = (id: string, name: string, x: number, y: number, radius = 15) => (
     <circle
       cx={x}
       cy={y}
-      r="15"
+      r={radius}
       className={selectedId === id ? "system-orbit-target selected" : "system-orbit-target"}
       role="button"
       tabIndex={0}
@@ -284,6 +303,32 @@ export function SystemOrbitMap({
                   {orbitLabel} {planet.orbitalIndex + 1}
                 </text>
               </g>
+              {getMoonLayout(planet, radians).map((moon) => (
+                <g key={moon.id}>
+                  <ellipse
+                    className="system-orbit-path"
+                    cx={planet.x}
+                    cy={planet.y}
+                    rx={moon.radiusX}
+                    ry={moon.radiusY}
+                    pointerEvents="none"
+                  />
+                  <circle
+                    cx={moon.x}
+                    cy={moon.y}
+                    r="2.8"
+                    fill={planetColors[moon.type]}
+                    pointerEvents="none"
+                  />
+                  {marker(
+                    moon.id,
+                    `${orbitLabel} ${planet.orbitalIndex + 1}, ${moonLabel} ${moon.moonIndex + 1}`,
+                    moon.x,
+                    moon.y,
+                    6,
+                  )}
+                </g>
+              ))}
             </g>
           ))}
           {placeLayout.map((place) => (

@@ -59,7 +59,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
 - [x] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
 - [x] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
-- [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt. **Überarbeiten:** Planetenoberflächen zeigen erzeugte Landestellen; Aktionen an diesen Orten fehlen.
+- [x] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt.
 - [x] Spieler können mehrere Schiffe besitzen und betreiben. Weitere Schiffe können selbstständig Aufgaben erledigen oder vom Spieler über den Computer ferngesteuert/mitgeführt werden; solche Einsätze verursachen laufende Kosten.
 - [x] Schiffe können gekauft und verkauft werden.
 - [x] Spielerfortschritt erfolgt grundsätzlich über Ausrüstung, Schiffe, Module, Besitz und erreichte Möglichkeiten statt über ein klassisches Charakter-Levelsystem.
@@ -81,7 +81,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [x] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
 - [x] Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung, Forschung, Personal, Projekten, Flotten, Expeditionen und gemeinsamer Verteidigung sind umgesetzt.
-- [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
+- [ ] **Überarbeiten:** Spieler beanspruchen Planeten und Monde und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; ein Handelsmodul fehlt noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [x] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [x] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
@@ -405,8 +405,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Unterschiedliche Arten von Kartenobjekten werden durch eine Kombination aus verschiedenen Symbolen, Formen und Farben unterschieden.
 - **Beschlossen:** Ausgewählte Kartenobjekte werden durch einen deutlich sichtbaren Rahmen oder eine entsprechende Markierung hervorgehoben.
 
-- [ ] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
-- [ ] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
+- [x] Navigationsmodell zwischen Sternkarte, Systemkarte und lokalen Orten definieren.
+- [x] Zielauswahl für alle bekannten Orte bis hin zu lokalen Landezonen unterstützen.
 - [x] Mehrere Routenalternativen mit vergleichbaren Eigenschaften berechnen und darstellen.
 - [x] Manuelle Routen mit beliebig vielen Zwischenzielen unterstützen.
 - [x] Automatische Routensuche über erreichbare Zwischenstationen für nicht direkt erreichbare Ziele implementieren.
@@ -477,7 +477,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Lokale Orte und Landezonen in der Systemansicht sowohl über direkte Kartenauswahl als auch über eine Liste auswählbar machen.
 - [x] Eine Zurück-Funktion implementieren, die die vorherige Kartenansicht einschließlich Kartenausschnitt wiederherstellt.
 - [x] Planeten und Monde auf Systemkarten schematisch mit gut erkennbaren, nicht maßstabsgetreuen Abständen anordnen.
-- [ ] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen. **Überarbeiten:** Planetenbahnen sind umgesetzt; Monde gibt es noch nicht.
+- [x] Alle bekannten Umlaufbahnen von Planeten und Monden auf Systemkarten darstellen.
 - [x] Himmelskörperpositionen ohne sichtbare Bewegungsanimation nur bei Bedarf aktualisieren.
 - [x] Frei verschiebbare und drehbare Systemkarten zur räumlichen Orientierung implementieren.
 - [x] Kartenbeschriftungen abhängig von Zoomlevel und verfügbarem Platz automatisch ein- und ausblenden.
@@ -580,7 +580,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ## 11. Raumstationen, Außenposten und Landezonen
 
 - [x] Stations- und Außenpostentypen definieren.
-- [ ] Interaktive Landezonen als primäre lokale Spielorte implementieren. **Überarbeiten:** Erzeugte Landestellen sind auf der Planetenoberfläche auswählbar; Aktionen dort fehlen.
+- [x] Interaktive Landezonen als primäre lokale Spielorte implementieren.
 - [x] Prozedural erzeugte grafische Darstellung der Landezonen bereitstellen.
 - [x] Services je Station definieren (Handel, Lagerung, Reparatur, Crafting etc.).
 - [x] Spielerbetriebene Verkaufsstände und Shops an Stationen unterstützen; Besitz, Warenbestand, Preise und Berechtigungen serverseitig verwalten.
@@ -1481,9 +1481,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 39 | Gemeinsamer Handel der Crew und Schutz ihrer Fracht | 4 | Umgesetzt (PR 70) |
 | 40 | Handelsrouten der Crew ohne steuerndes Mitglied | 2 | Umgesetzt (PR 71) |
 | 41 | Flotten und Expeditionen der Crew | 7 | Umgesetzt (PR 72) |
-| 42 | Angriffe auf Basen, Geschütztürme und Verteidigung der Crew | 6 | Umgesetzt |
-| 43 | Monde und Landezonen | 6 | Als Nächstes |
-| 44 | Verbleibende Teilpunkte: Handelsmodul für Basen, Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
+| 42 | Angriffe auf Basen, Geschütztürme und Verteidigung der Crew | 6 | Umgesetzt (PR 73) |
+| 43 | Monde und Landezonen | 6 | Umgesetzt |
+| 44 | Verbleibende Teilpunkte: Handelsmodul für Basen, Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Als Nächstes |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1547,6 +1547,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Monde und Landestellen:** Planeten haben Monde mit eigenen Bahnen, Oberflächen, Vorkommen und Bauplätzen; jeder Mond hat einen eigenen Besitzer. Reisen können an einer Station, im Orbit, an einer Landestelle oder an einem besonderen Ort enden. Innerhalb eines Systems fliegen Schiffe sofort zu einem anderen Ort. Auf Landestellen landen Spieler, erkunden die Umgebung und bauen Basen. **Vorläufige Annahme (noch zu bestätigen):** Anzahl der Monde, halbe Gebühr und halber Ertrag, kostenlose Flüge im System und die Funde.
 - **2026-12-31 – Angriffe auf Basen und Verteidigung:** Piraten greifen Basen außerhalb gesicherter Gebiete an und kündigen sich sechs Stunden vorher an. Geschütztürme, angeheuerte Wachen, Schiffe im System und Flotten der Crew wehren sie ab, sonst geht ein Teil der Waren verloren. Crews legen Regeln fest, nach denen Flotten und Wachen ohne weiteres Zutun reagieren; die Kasse zahlt. **Vorläufige Annahme (noch zu bestätigen):** Häufigkeit, Stärke, Preise und Verluste.
 - **2026-12-31 – Flotten und Expeditionen der Crew:** Crews stellen aus gemeinsamen Schiffen dauerhafte Flotten zusammen und schicken sie auf Expeditionen oder gegen Piraten. Verfügbare Mitglieder mit passendem Rang nehmen automatisch teil, alle anderen können beitreten. Die Kasse zahlt alle Kosten beim Start, Funde und Kopfgelder gehören der Crew. Zwei neue Rechte regeln Zusammenstellung und Start. **Vorläufige Annahme (noch zu bestätigen):** Kosten, Erfolgsaussichten, Funde und Schäden.
 - **2026-12-31 – Handelsrouten der Crew:** Freie Crew-Schiffe mit Navigationscomputer fahren Routen, ohne dass ein Mitglied sie steuert. Einkäufe, Betriebskosten und Bergung zahlt die Crew-Kasse, Erlöse gehen dorthin. Ein eigenes Recht regelt, wer Routen anlegt, anhält und beendet. Sie laufen weiter, wenn dieses Mitglied die Crew verlässt. Flotten und Expeditionen bilden jetzt ein eigenes Paket.

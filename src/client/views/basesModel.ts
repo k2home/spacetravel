@@ -52,6 +52,7 @@ export type OwnPlanet = {
   systemName: string;
   sector: { x: number; y: number; z: number };
   orbitalIndex: number;
+  moonIndex: number | null;
   type: PlanetType;
   status: "reserved" | "owned";
   completesAt: string;
@@ -87,6 +88,7 @@ export type Bases = {
     planets: Array<{
       planetId: string;
       orbitalIndex: number;
+      moonIndex: number | null;
       type: PlanetType;
       feeMinorUnits: string;
       sites: number;

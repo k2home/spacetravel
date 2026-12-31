@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { foundBlueprint, qualityConfig } from "../crafting/blueprints.js";
 import type { StarSystem } from "../world/generator.js";
+import type { LandingZone, SurfaceTerrain } from "../world/surface.js";
 
 export type LocationType = StarSystem["locations"][number]["type"];
 export type SurveyLevel = 1 | 2;
@@ -23,6 +24,20 @@ export const explorationConfig = {
   settlementReputation: 5,
   artifactChance: 0.2,
   logSize: 50,
+  /** Resource with the smallest and largest amount around a landing zone. */
+  zoneFinds: {
+    rock: ["resource.iron-ore", 2, 6],
+    crater: ["resource.titanium-ore", 1, 3],
+    dust: ["resource.iron-ore", 1, 4],
+    sand: ["resource.titanium-ore", 1, 3],
+    ice: ["resource.water-ice", 3, 8],
+    snow: ["resource.water-ice", 2, 6],
+    vegetation: ["resource.deuterium", 1, 3],
+    // Nobody can land there.
+    water: ["resource.deuterium", 1, 3],
+    cloud: ["resource.deuterium", 1, 3],
+  } satisfies Record<SurfaceTerrain, readonly [string, number, number]>,
+  zoneArtifactChance: 0.03,
 } as const;
 
 /** Anomalies only show up in a deep scan. */
@@ -53,6 +68,19 @@ export function findsAt(location: { readonly id: string; readonly type: Location
         ? [{ itemId: "discovery.artifact", quantity: 1 }]
         : [{ itemId: "resource.crystal", quantity: amount(1, 3) }];
   }
+}
+
+/** What lies around a landing zone. It follows from the place, like all other finds. */
+export function findsAround(zone: Pick<LandingZone, "id" | "terrain">): Find[] {
+  const digest = createHash("sha256")
+    .update("spacetravel/zone-finds/v1/" + zone.id)
+    .digest();
+  const fraction = (index: number) => digest.readUInt32BE(index * 4) / 2 ** 32;
+  if (fraction(1) < explorationConfig.zoneArtifactChance) {
+    return [{ itemId: "discovery.artifact", quantity: 1 }];
+  }
+  const [itemId, min, max] = explorationConfig.zoneFinds[zone.terrain];
+  return [{ itemId, quantity: min + Math.floor(fraction(0) * (max - min + 1)) }];
 }
 
 /** Credits a station pays for survey data that has not been sold at this level before. */
