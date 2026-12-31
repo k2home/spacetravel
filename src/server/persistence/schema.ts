@@ -1267,6 +1267,7 @@ export const crewShips = pgTable("crew_ships", {
     .notNull()
     .references(() => crews.id, { onDelete: "restrict" }),
   pilotId: uuid("pilot_id"),
+  autopilot: boolean("autopilot").notNull().default(false),
   state: jsonb("state").$type<Record<string, unknown>>(),
 });
 

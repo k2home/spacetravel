@@ -41,5 +41,4 @@ Offene Angebote werden geschlossen. Reserviertes Geld kommt zurück, Waren werde
 
 ## Noch nicht enthalten
 
-- Handelsrouten, die ohne steuerndes Mitglied laufen.
 - Eigene Stationslager der Crew; vor Ort zählt nur ein Crew-Schiff.

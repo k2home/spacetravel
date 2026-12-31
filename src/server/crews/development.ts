@@ -758,7 +758,7 @@ export class CrewDevelopmentService {
     return tx<Array<{ id: string; name: string }>>`SELECT crew_ship.ship_id AS id,
         COALESCE(crew_ship.state->>'name', (SELECT ship->>'name' FROM player_states player,
           jsonb_array_elements(player.state->'ships') ship
-          WHERE player.player_id = crew_ship.pilot_id
+          WHERE player.player_id = COALESCE(crew_ship.pilot_id, crew_ship.crew_id)
             AND ship->>'id' = crew_ship.ship_id)) AS name
       FROM crew_ships crew_ship WHERE crew_ship.crew_id = ${crewId}::uuid ORDER BY name, id`;
   }

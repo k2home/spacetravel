@@ -1156,10 +1156,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Fortschritt gemeinsamer Crew-Projekte für alle Crew-Mitglieder vollständig sichtbar machen.
 - [x] Bei Austritt oder Ausschluss eines Projektverantwortlichen laufende Projekte unverändert fortsetzen und die Verantwortung an die Crew zurückgeben.
 - [x] Käufe und Verkäufe gemeinsamer Crew-Waren anhand individueller Berechtigungen autorisieren.
-- [ ] Einrichtung und Änderung gemeinsamer Handelsrouten und automatischer Handelsaufträge anhand individueller Berechtigungen autorisieren.
+- [x] Einrichtung und Änderung gemeinsamer Handelsrouten und automatischer Handelsaufträge anhand individueller Berechtigungen autorisieren.
 - [x] Investitionen und laufende Ausgaben gemeinsamer Handelsaktivitäten automatisch vollständig aus der Crew-Kasse bezahlen.
 - [x] Verwaltung gemeinsamer Handelsbestände und Handelsangebote anhand individueller Berechtigungen autorisieren.
-- [ ] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
+- [x] Gemeinsame Handelsrouten und Handelsaufträge bei Austritt oder Ausschluss eines verantwortlichen Mitglieds unverändert fortsetzen und in die Verantwortung der Crew überführen.
 - [x] Veröffentlichung offizieller Crew-Ankündigungen anhand individueller Berechtigungen autorisieren.
 - [x] Anheften wichtiger Crew-Chat-Nachrichten anhand individueller Berechtigungen autorisieren.
 - [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
@@ -1478,11 +1478,12 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 36 | Qualität, Baupläne und persönliche Forschung | 7 | Umgesetzt (PR 67) |
 | 37 | Betriebskosten, Verschleiß, Flottenvorräte und Schiffsverlust | 12 | Umgesetzt (PR 68) |
 | 38 | Autonome Schiffsaufträge | 2 | Umgesetzt (PR 69) |
-| 39 | Gemeinsamer Handel der Crew und Schutz ihrer Fracht | 4 | Umgesetzt |
-| 40 | Handelsrouten, Flotten und Expeditionen der Crew | 8 | Als Nächstes |
-| 41 | Verteidigung der Crew und Basismodule dafür | 6 | Geplant |
-| 42 | Monde und Landezonen | 6 | Geplant |
-| 43 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
+| 39 | Gemeinsamer Handel der Crew und Schutz ihrer Fracht | 4 | Umgesetzt (PR 70) |
+| 40 | Handelsrouten der Crew ohne steuerndes Mitglied | 2 | Umgesetzt |
+| 41 | Flotten und Expeditionen der Crew | 7 | Als Nächstes |
+| 42 | Verteidigung der Crew und Basismodule dafür | 6 | Geplant |
+| 43 | Monde und Landezonen | 6 | Geplant |
+| 44 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1546,6 +1547,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Handelsrouten der Crew:** Freie Crew-Schiffe mit Navigationscomputer fahren Routen, ohne dass ein Mitglied sie steuert. Einkäufe, Betriebskosten und Bergung zahlt die Crew-Kasse, Erlöse gehen dorthin. Ein eigenes Recht regelt, wer Routen anlegt, anhält und beendet. Sie laufen weiter, wenn dieses Mitglied die Crew verlässt. Flotten und Expeditionen bilden jetzt ein eigenes Paket.
 - **2026-12-31 – Gemeinsamer Handel der Crew:** Wer ein Crew-Schiff steuert, handelt mit dessen Fracht für die Crew. Käufe zahlt die Crew-Kasse, Erlöse gehen dorthin, und jeder Handel steht im Kassenbuch und im Aktionsprotokoll. Die Crew kann auch Angebote und Kaufgesuche für andere Spieler einstellen. Zwei neue Rechte regeln, wer handeln und wer Angebote verwalten darf. Fracht aus Crew-Schiffen gelangt nicht mehr ohne Berechtigung in private Hände. Das bisherige Paket 39 ist dafür in drei Pakete aufgeteilt.
 - **2026-12-31 – Autonome Schiffsaufträge:** Schiffe mit Navigationscomputer arbeiten eine Liste von Zielen selbst ab: anfliegen, einkaufen, verkaufen und abbauen, auf Wunsch immer wieder und auch, während der Spieler offline ist. Preisgrenzen, automatisches Tanken und selbstständiger Kampf sind einstellbar. Bei Hindernissen versuchen sie es erneut und pausieren dann mit einer Meldung samt Grund. Regeln und Wartezeiten sind vorläufig.
 - **2026-12-31 – Betriebskosten, Flottenvorräte und Schiffsverlust:** Reisen kosten je nach Schiffsgröße, Ausrüstung und Dauer Credits; die Vorschau nennt sie als Summe und je Schiff. Private Schiffe zahlt der Spieler, Crew-Schiffe die Kasse. Schiffe verschleißen und werden an Stationen gewartet. Reparatursätze und Treibstoffzellen lassen sich herstellen und innerhalb einer Flotte teilen, auf Wunsch automatisch; eine Bordwerkstatt verdoppelt die Reparatur. In gefährlichen Gebieten kann eine Niederlage das Schiff zerstören. Es lässt sich 14 Tage lang gegen Bezahlung wiederherstellen, bei Crew-Schiffen gemeinsam. Rettungsbake und Sicherungstresor mindern Risiko und Verlust. Alle Werte sind vorläufig. Autonome Aufträge sind jetzt ein eigenes Paket.

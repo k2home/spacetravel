@@ -22,6 +22,11 @@ export class PlayerStateRepository {
     return row ?? null;
   }
 
+  async isCrew(id: string): Promise<boolean> {
+    const rows = await this.connection.db.execute(sql`SELECT 1 FROM crews WHERE id::text = ${id}`);
+    return rows.length > 0;
+  }
+
   async save(
     playerId: string,
     state: Record<string, unknown>,

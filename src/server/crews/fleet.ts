@@ -17,6 +17,8 @@ export interface CrewShipRow {
   readonly ship_id: string;
   readonly pilot_id: string | null;
   readonly state: ManagedShip | null;
+  /** The ship works on a route, and the crew takes the place of the pilot. */
+  readonly autopilot: boolean;
 }
 
 export async function lockPlayerShips(tx: TransactionSql, playerId: string) {
@@ -35,6 +37,22 @@ export async function savePlayerShips(
   await tx`UPDATE player_states
     SET state = ${JSON.stringify({ ...state, ships, personalShip: ships[0] })}::text::jsonb,
       version = version + 1, updated_at = now() WHERE player_id = ${playerId}::uuid`;
+}
+
+/** Lets the crew control an idle ship like a pilot, so that it can follow a route. */
+export async function engageAutopilot(
+  tx: TransactionSql,
+  crewId: string,
+  shipId: string,
+): Promise<void> {
+  const [row] = await tx<Array<{ state: ManagedShip | null }>>`SELECT state FROM crew_ships
+    WHERE ship_id = ${shipId} AND crew_id = ${crewId}::uuid FOR UPDATE`;
+  if (!row?.state) throw new Error("The ship is not idle");
+  await tx`UPDATE crew_ships SET state = NULL, autopilot = true WHERE ship_id = ${shipId}`;
+  await tx`INSERT INTO player_states (player_id, state, version)
+    VALUES (${crewId}::uuid, '{"ships": [], "fleets": []}'::jsonb, 1) ON CONFLICT DO NOTHING`;
+  const state = await lockPlayerShips(tx, crewId);
+  await savePlayerShips(tx, crewId, state, [...state.ships, row.state]);
 }
 
 /** Hands journey, attack and running production of a ship to another controller. */
@@ -64,7 +82,8 @@ export async function reclaimShips(
   onlyShipId?: string,
 ): Promise<ManagedShip[]> {
   const rows = await tx<Array<{ ship_id: string }>>`SELECT ship_id FROM crew_ships
-    WHERE crew_id = ${crewId}::uuid AND pilot_id = ${pilotId}::uuid
+    WHERE crew_id = ${crewId}::uuid
+      AND (pilot_id = ${pilotId}::uuid OR (autopilot AND crew_id = ${pilotId}::uuid))
       ${onlyShipId === undefined ? tx`` : tx`AND ship_id = ${onlyShipId}`}
     ORDER BY ship_id FOR UPDATE`;
   if (rows.length === 0) return [];
@@ -72,24 +91,28 @@ export async function reclaimShips(
   const returned = state.ships.filter((ship) => rows.some((row) => row.ship_id === ship.id));
   if (returned.length !== rows.length) throw new Error("A ship of the crew is missing");
   for (const ship of returned) {
-    await tx`UPDATE crew_ships SET pilot_id = NULL, state = ${JSON.stringify(ship)}::text::jsonb
+    await tx`UPDATE crew_ships SET pilot_id = NULL, autopilot = false,
+        state = ${JSON.stringify(ship)}::text::jsonb
       WHERE ship_id = ${ship.id}`;
     await tx`UPDATE mining_operations SET status = 'finished', finish_reason = 'stopped',
       finished_at = ${now.toISOString()} WHERE ship_id = ${ship.id} AND status = 'running'`;
     // Without a pilot nobody can give commands, so the journey ends at the next stop.
     await leaveConvoy(tx, ship.id, now, false);
     await handOverShip(tx, ship.id, crewId);
+    await tx`DELETE FROM ship_orders WHERE ship_id = ${ship.id}`;
     await tx`DELETE FROM inventory_access access USING inventory_containers container
       WHERE access.container_id = container.id AND container.owner_type = 'ship'
         AND container.owner_id = ${ship.id}`;
   }
-  await savePlayerShips(
-    tx,
-    pilotId,
-    state,
-    state.ships.filter((ship) => !returned.includes(ship)),
-  );
+  const remaining = state.ships.filter((ship) => !returned.includes(ship));
+  await savePlayerShips(tx, pilotId, state, remaining);
+  await clearAutopilot(tx, crewId);
   return returned;
+}
+
+/** The crew only has a player state while it controls ships. */
+export async function clearAutopilot(tx: TransactionSql, crewId: string): Promise<void> {
+  await tx`DELETE FROM player_states WHERE player_id = ${crewId}::uuid AND state->'ships' = '[]'`;
 }
 
 /** The ship must stand still at an operational station with this service. */
@@ -122,6 +145,7 @@ export async function sellShips(
   const pilots = await tx<Array<{ pilot_id: string }>>`SELECT DISTINCT pilot_id FROM crew_ships
     WHERE crew_id = ${crewId}::uuid AND pilot_id IS NOT NULL ORDER BY pilot_id`;
   for (const { pilot_id: pilotId } of pilots) await reclaimShips(tx, crewId, pilotId, now);
+  await reclaimShips(tx, crewId, crewId, now);
   const sold = await tx<Array<{ ship_id: string; state: ManagedShip }>>`DELETE FROM crew_ships
     WHERE crew_id = ${crewId}::uuid RETURNING ship_id, state`;
   const ids = sold.map((row) => row.ship_id);

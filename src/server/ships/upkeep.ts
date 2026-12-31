@@ -68,10 +68,10 @@ export class UpkeepService {
       let idle: ManagedShip | null = null;
       if (trip.crew_id) {
         await tx`SELECT 1 FROM crews WHERE id = ${trip.crew_id}::uuid FOR UPDATE`;
-        const [row] = await tx<Array<{ pilot_id: string | null; state: ManagedShip | null }>>`
-          SELECT pilot_id, state FROM crew_ships WHERE ship_id = ${trip.ship_id} FOR UPDATE`;
+        const [row] = await tx<Array<{ controller: string | null; state: ManagedShip | null }>>`
+          SELECT CASE WHEN autopilot THEN crew_id ELSE pilot_id END AS controller, state FROM crew_ships WHERE ship_id = ${trip.ship_id} FOR UPDATE`;
         // The ship has been sold or lost in the meantime.
-        pilotId = row?.pilot_id ?? null;
+        pilotId = row?.controller ?? null;
         idle = row?.state ?? null;
       }
       const state = pilotId === null ? null : await lockPlayerShips(tx, pilotId);
@@ -117,7 +117,8 @@ export class UpkeepService {
     try {
       await tx.savepoint(async (inner) => {
         const key = "upkeep:" + trip.id;
-        if (trip.crew_id) await this.crews.pay(inner, trip.crew_id, pilotId, amount, key, "ship");
+        const member = pilotId === trip.crew_id ? null : pilotId;
+        if (trip.crew_id) await this.crews.pay(inner, trip.crew_id, member, amount, key, "ship");
         else await this.trade.charge(inner, trip.player_id, amount, key);
       });
       return true;
