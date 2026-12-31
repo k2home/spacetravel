@@ -46,6 +46,7 @@ export function AuditList({ playerId }: { playerId?: string }) {
     "money.corrected": t("Guthaben korrigiert"),
     "report.closed": t("Meldung erledigt"),
     "station.edited": t("Station geändert"),
+    "work.retried": t("Fehlgeschlagene Arbeit erneut gestartet"),
   };
   // The newest page may have moved on since older ones were loaded.
   const first = data?.events ?? [];

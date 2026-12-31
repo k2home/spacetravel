@@ -2,6 +2,7 @@ import type { Sql, TransactionSql } from "postgres";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import { npcShipsAt } from "./npcShips.js";
 import {
   initialPolitics,
   initialRelations,
@@ -168,6 +169,22 @@ export class FactionService {
     sql: Sql | TransactionSql = this.sql,
   ): Promise<Faction> {
     return (await this.territories([location.sector], sql))(location);
+  }
+
+  /** Ships of the factions in the inhabited systems where ships of the player are. */
+  async npcShips(playerId: string, now = new Date()) {
+    const { ships } = await this.travel.overview(playerId);
+    const places = new Map(
+      ships
+        .filter((ship) => !ship.trip && this.travel.isInhabited(ship.location))
+        .map((ship) => [ship.location.systemId, ship.location]),
+    );
+    if (places.size === 0) return [];
+    const controller = await this.territories([...places.values()].map(({ sector }) => sector));
+    return [...places.values()].map((location) => ({
+      systemId: location.systemId,
+      ships: npcShipsAt(location.systemId, controller(location), now),
+    }));
   }
 
   private async politics(sectors: readonly SectorCoordinates[]) {

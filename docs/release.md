@@ -29,6 +29,20 @@ Reisen und andere Abläufe holen die Zeit nach.
 
 Danach prüfen: Anmeldung, Serverstatus ohne neue Fehler, alle Hintergrundaufgaben gelaufen.
 
+## Backups
+
+Der Installer richtet ein tägliches Backup ein (`spacetravel-backup.timer`, `scripts/backup.sh`). Es prüft jede Datei, bevor
+es sie behält, und löscht tägliche Backups nach 14 Tagen (`BACKUP_KEEP_DAYS`). Ältere Installationen erhalten es, wenn
+`scripts/install.sh` erneut läuft; vorhandene Einstellungen bleiben dabei erhalten. Backups auf demselben Server
+schützen nicht vor dessen Ausfall.
+
+| Ziel | Wert | Nachweis |
+| --- | --- | --- |
+| Höchster Datenverlust (RPO) | 24 Stunden | tägliches Backup; `restore.sh` nennt das Alter der Daten |
+| Dauer der Wiederherstellung (RTO) | 30 Minuten | `restore.sh` nennt die Dauer; die CI misst sie bei jeder Änderung mit kleiner Datenbank |
+
+**Vorläufige Annahme (noch zu bestätigen):** beide Ziele und die Aufbewahrung von 14 Tagen.
+
 ## Zurück zur vorherigen Version
 
 Der Name eines Backups vor dem Update enthält die passende Version: `pre-update-<Zeit>-<Commit>.dump`.
@@ -50,8 +64,8 @@ werden ersetzt.
 | --- | --- |
 | täglich | Backup verschlüsselt an einen zweiten Ort kopieren |
 | wöchentlich | Serverstatus und Meldungen ansehen, Speicherplatz prüfen |
-| monatlich | „Daten prüfen“, Betriebssystem und Docker aktualisieren, alte Backups löschen |
-| vierteljährlich | Backup auf dem Testserver einspielen und anmelden, Zugänge und Rollen prüfen |
+| monatlich | „Daten prüfen“, Betriebssystem und Docker aktualisieren, alte Backups vor Updates löschen |
+| vierteljährlich | Backup auf dem Testserver einspielen und anmelden, Dauer notieren, Zugänge und Rollen prüfen |
 
 Die CI spielt bei jedem Pull Request ein Backup in frische Container ein. Das ersetzt nicht die Probe mit
 den eigenen Backups.

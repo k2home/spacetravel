@@ -28,6 +28,7 @@ Datei ist absichtlich nicht Bestandteil der Serverlaufzeit.
 | `HOST` | `127.0.0.1` | Bind-Adresse |
 | `PORT` | `3000` | TCP-Port (positive Ganzzahl) |
 | `SHUTDOWN_TIMEOUT_MS` | `10000` | Zeitbudget für kontrolliertes Herunterfahren |
+| `TRUST_PROXY` | `false` | `true` nur, wenn der Server ausschließlich über einen Reverse Proxy erreichbar ist, der `X-Forwarded-For` selbst setzt |
 | `JOB_CONCURRENCY` | `2` | Maximale Zahl paralleler Hintergrundjobs |
 
 ## Systemendpunkte
@@ -76,6 +77,5 @@ sie mehrere Serverprozesse. Vor produktiven kritischen Commands müssen transakt
 gemeinsam genutzte PostgreSQL-Adapter implementiert und getestet werden. Ebenso muss der
 Credential-Resolver an das spätere Account-/Sessionmodell angebunden werden.
 
-Der Jobrunner und Scheduler sind ebenfalls prozesslokal. Sie dürfen bis zur Einführung eines
-persistenten, transaktionalen Job-/Fortschrittsmodells keine maßgebliche Offline-Spielzeit
-berechnen oder unbegrenzte Offline-Aufträge repräsentieren. Siehe ADR-0004.
+Der Jobrunner und Scheduler sind ebenfalls prozesslokal. Fälligkeiten und fehlgeschlagene Arbeit liegen
+deshalb in der Datenbank. Siehe ADR-0004.

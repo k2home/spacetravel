@@ -1,10 +1,11 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApplication } from "../src/server/app.js";
 import { combatConfig } from "../src/server/combat/rules.js";
 import { CombatService } from "../src/server/combat/service.js";
+import { qualityConfig } from "../src/server/crafting/blueprints.js";
 import { RegionService } from "../src/server/economy/regions.js";
 import type { MoneyService } from "../src/server/economy/service.js";
 import { factions, serviceFactor } from "../src/server/factions/factions.js";
@@ -437,10 +438,27 @@ integration("shared events", () => {
     // The certain fight is over, so the next journey is normal again.
     now = new Date(Date.parse((await travel.overview(playerId)).ships[0]!.trip!.arrivesAt) + 1_000);
     await travel.overview(playerId);
-    await missions.complete(playerId, mission.id);
+    // Whether a mission brings a blueprint follows from its id alone.
+    const roll = (id: string) =>
+      createHash("sha256")
+        .update("spacetravel/loot/v1/" + id)
+        .digest()
+        .readUInt32BE() /
+      2 ** 32;
+    let lucky = randomUUID();
+    while (roll(lucky) >= qualityConfig.missionChance) lucky = randomUUID();
+    await sql`UPDATE ship_encounters
+      SET state = jsonb_set(state, '{missionId}', to_jsonb(${lucky}::text))
+      WHERE state->>'missionId' = ${mission.id}`;
+    await sql`UPDATE missions SET id = ${lucky}::uuid WHERE id = ${mission.id}::uuid`;
+    await Promise.allSettled([1, 2].map(() => missions.complete(playerId, lucky)));
     expect(
-      (await missions.overview(playerId)).missions.find((entry) => entry.id === mission.id),
+      (await missions.overview(playerId)).missions.find((entry) => entry.id === lucky),
     ).toMatchObject({ status: "completed" });
+    const found = (await storage.list(playerId, (await ships.overview(playerId)).ships))
+      .flatMap((container) => container.stacks)
+      .filter((stack) => stack.itemId.startsWith("blueprint."));
+    expect(found).toMatchObject([{ quantity: 1 }]);
     const [impulse] = await sql`SELECT 1 FROM politics_impulses WHERE points > 0`;
     expect(impulse).toBeDefined();
   });

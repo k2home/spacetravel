@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AppError } from "./errors.js";
 import type { Clock } from "./clock.js";
@@ -106,6 +107,18 @@ interface Bucket {
   updatedAt: number;
 }
 
+const forwardedAddresses = new WeakMap<IncomingMessage, string>();
+
+/** Only for a configured proxy. Its own entry is the last one, everything before is a claim. */
+export function trustForwardedAddress(request: IncomingMessage): void {
+  const header = request.headers["x-forwarded-for"];
+  const address = (Array.isArray(header) ? header.join(",") : header)?.split(",").at(-1)?.trim();
+  if (address && isIP(address)) forwardedAddresses.set(request, address);
+}
+
+export const clientAddress = (request: IncomingMessage): string =>
+  forwardedAddresses.get(request) ?? request.socket.remoteAddress ?? "unknown";
+
 export function rateLimit(
   options: RateLimitOptions,
 ): (context: Pick<HttpContext, "request" | "principal">, next: Next) => Promise<void> {
@@ -128,12 +141,10 @@ export function rateLimit(
   let requestCount = 0;
 
   return async (context, next) => {
-    // Do not trust X-Forwarded-For without an explicit trusted-proxy policy.
     const key =
       options.key?.(context.request) ??
       context.principal?.subject ??
-      context.request.socket.remoteAddress ??
-      "unknown";
+      clientAddress(context.request);
     const now = clock.nowMs();
     const previous = buckets.get(key) ?? {
       tokens: options.capacity,

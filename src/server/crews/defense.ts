@@ -7,6 +7,7 @@ import type { SystemLocation } from "../navigation/travel.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { CrewOperationService } from "./operations.js";
 import type { CrewActor, CrewRight, CrewService } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 export type Response = "never" | "needed" | "always";
 interface Rules {
@@ -164,13 +165,20 @@ export class CrewDefenseService {
       JOIN crew_defense_rules rules ON rules.crew_id::text = claim.owner_id
       WHERE raid.status = 'announced' AND claim.owner_type = 'crew'
         AND (rules.respond <> 'never' OR rules.guards > 0) ORDER BY crew_id`;
-    for (const { crew_id: crewId } of crews) {
-      await this.sql.begin(async (tx) => {
-        await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
-        const rules = await this.rules(tx, crewId);
-        for (const raid of await this.raids(tx, crewId)) await this.react(tx, crewId, rules, raid);
-      });
-    }
+    await eachDue(
+      this.sql,
+      "crew-defense",
+      crews,
+      (crew) => crew.crew_id,
+      async ({ crew_id: crewId }) => {
+        await this.sql.begin(async (tx) => {
+          await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
+          const rules = await this.rules(tx, crewId);
+          for (const raid of await this.raids(tx, crewId))
+            await this.react(tx, crewId, rules, raid);
+        });
+      },
+    );
   }
 
   private async react(

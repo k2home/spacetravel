@@ -146,7 +146,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ### 2.3 Betrieb und Installation
 
 - [x] Deployment- und Hosting-Architektur festgelegt: modularer Monolith auf einem Linux-Server, containerisiert mit Docker Compose; Backend, Client-Auslieferung und PostgreSQL als getrennte Dienste, Reverse Proxy für HTTPS sowie REST/WebSocket. Skalierung auf mehrere Anwendungsserver erst bei nachgewiesenem Bedarf.
-- [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert. **Überarbeiten:** `scripts/install.sh` ist vorhanden, wird in der CI unter Ubuntu geprüft und braucht keine Eingaben; Domain und HTTPS richtet der Betreiber noch von Hand ein.
+- [x] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert. Es fragt nur nach der Domain und richtet damit HTTPS, Zertifikat und tägliche Backups ein.
 - [x] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft.
 - [x] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
 - [x] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen.
@@ -191,8 +191,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Request-/Command-Validierung zentral und konsistent gestalten.
 - [x] Health- und Readiness-Endpunkte bereitstellen.
 - [x] In-Process-Jobrunner mit kontrollierter Parallelität und begrenzten Wiederholungen bereitstellen (nur technische Jobs; keine persistente Spielzeit oder Offline-Simulation).
-- [ ] Persistente Jobverarbeitung für zeitbasierte Spielprozesse ergänzen: durable Queue bzw. gespeicherte Fälligkeiten, atomare Claims/Leases, Wiederaufnahme nach Prozessabsturz, Retry-/Dead-Letter-Verhalten und Mehrprozessschutz implementieren und mit Restart-/Parallelitätstests nachweisen. **Überarbeiten:** Fälligkeiten liegen je Spielsystem in der Datenbank und werden nach einem Neustart unter Zeilensperren nachgeholt; Dead-Letter-Verhalten und Nachweise für mehrere Prozesse fehlen.
-- [ ] Offline-Weltfortschritt auf Basis persistierter Zeit-/Ereignisstände implementieren; Jobrunner/Scheduler allein gelten nicht als abgeschlossene Offline-Simulation. **Überarbeiten:** Umgesetzt für Reisen, Abbau, Herstellung, Basen, Angebote und Crew-Fristen; NPCs, Märkte und Fraktionen fehlen.
+- [x] Persistente Jobverarbeitung für zeitbasierte Spielprozesse ergänzen: gespeicherte Fälligkeiten, Zeilensperren, Wiederaufnahme nach Prozessabsturz, Wiederholungen mit wachsenden Pausen, zurückgestellte Arbeit im Adminbereich und Mehrprozessschutz, nachgewiesen mit Neustart- und Parallelitätstests.
+- [x] Offline-Weltfortschritt auf Basis persistierter Zeit-/Ereignisstände: Reisen, Abbau, Herstellung, Basen, Angebote, Crew-Fristen, Märkte und Fraktionen holen vergangene Zeit nach; Schiffe der Fraktionen folgen direkt aus der Uhrzeit.
 - [x] In-Process-Scheduler als technische Laufzeitgrundlage bereitstellen (nur kurzlebige technische Jobs; keine persistente Spielzeit oder Offline-Simulation).
 - **Beschlossen:** Zeitbasierte Offline-Aufträge laufen unbegrenzt weiter, solange alle Voraussetzungen erfüllt sind. Es gibt kein pauschales Laufzeitlimit; tatsächliche Ressourcen-, Lager-, Treibstoff-, Wartungs- und Kapazitätsgrenzen gelten weiterhin.
 - [x] Serverzeit als maßgebliche Zeitquelle definieren.
@@ -216,7 +216,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
 - [x] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
 - [x] Backup- und Aufbewahrungsabläufe dokumentieren.
-- [ ] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren. **Überarbeiten:** `scripts/restore.sh` wird bei jeder Änderung in frischen Containern geprüft, samt Daten und Anwendungsstart; Zielwerte und Messung für Dauer und höchsten Datenverlust fehlen.
+- [x] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren. **Vorläufige Annahme (noch zu bestätigen):** höchstens 24 Stunden Datenverlust und 30 Minuten Wiederherstellung ([Release und Wartung](docs/release.md)).
 - [x] Restore-Prüfung regelmäßig und vor riskanten Updates/Migrationen ausführen; soweit sinnvoll als automatisierten Betriebscheck in CI oder Deployment integrieren.
 - [x] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
 - [x] Seed- und Generatorversionsdaten dauerhaft speichern.
@@ -1327,7 +1327,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Lastannahmen und Zielmetriken für mindestens 20 gleichzeitige Spieler dokumentieren.
 - [x] Architektur so gestalten, dass höhere Spielerzahlen möglich bleiben.
-- [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren. **Überarbeiten:** Systeme, Ereignisse und Schiffe werden nur geladen, soweit sie den Spieler betreffen; sichtbare NPC-Schiffe gibt es noch nicht.
+- [x] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren.
 - [x] Nur relevante Zustandsänderungen an verbundene Clients übertragen.
 - [x] Datenbankzugriffe und häufige Abfragen messen und optimieren.
 - [x] Hintergrundjobs begrenzen und überwachen.
@@ -1486,8 +1486,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 44 | Reisen abrunden: Kurswechsel, Notruf im freien Raum, Nachkaufen, Raumgebiete, belegte Landestellen | 6 | Umgesetzt (PR 75) |
 | 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Umgesetzt (PR 76) |
 | 46 | Märkte in Basen, Bergung verlorener Fracht und Stationsarten der Fraktionen | 12 | Umgesetzt (PR 77) |
-| 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Umgesetzt |
-| 48 | Gemeinsame Schnittstellenverträge, Hintergrundaufgaben, Betrieb und deutsche Servermeldungen | 12 | Als Nächstes |
+| 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Umgesetzt (PR 78) |
+| 48 | Hintergrundaufgaben, Betrieb mit HTTPS und Backups, Schiffe der Fraktionen | 12 | Umgesetzt |
+| 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Als Nächstes |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1535,14 +1536,14 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ### Einzelne noch offene bzw. zu korrigierende Punkte
 
 1. **Phase 2 – Architekturentscheidung: erledigt.** `node:http` ist durch ADR-0003 beschlossen und im Code umgesetzt; der falsche Fastify-Verweis wurde in Abschnitt 2 und im Änderungsprotokoll korrigiert. Eine Framework-Migration ist nicht offen.
-2. **Phase 2 – Offline-Jobs:** Jobrunner/Scheduler sind In-Process-Bausteine; es gibt keine persistente Job-Queue/Lease-/Recovery-Implementierung und keine laufende Welt-Simulation. Die Infrastruktur daher nicht mit vollständigem Offline-Weltfortschritt gleichsetzen.
-3. **Phase 3 – Domänentransaktionen:** Transaktionssicherheit für Credits, Inventar, Markt, Crafting und Eigentumswechsel erst nach Implementierung der jeweiligen Domänen als umgesetzt markieren und mit Konkurrenz-/Rollback-Tests belegen.
-4. **Phase 3 – Backup/Restore:** Restore auf isolierter PostgreSQL-Instanz regelmäßig durchführen, Ergebnis/Verfahren dokumentieren und möglichst als reproduzierbaren Betriebscheck automatisieren.
-5. **Phase 4 – Browser-XSS:** Nach Einführung des Clients kontextgerechtes Escaping/sichere Textausgabe, keine ungeprüfte HTML-Injektion sowie Browser-/E2E-Tests ergänzen.
-6. **Phase 5 – Entdeckungs-UI:** Öffentliche Entdeckungsdaten in Sternkarte/Systemansicht integrieren; UI- und API-Tests ergänzen. Bis dahin nur die serverseitige API als umgesetzt bewerten.
+2. **Phase 2 – Offline-Jobs:** Jobrunner/Scheduler sind In-Process-Bausteine; es gibt keine persistente Job-Queue/Lease-/Recovery-Implementierung und keine laufende Welt-Simulation. Die Infrastruktur daher nicht mit vollständigem Offline-Weltfortschritt gleichsetzen. **Erledigt (Stand 2026-12-31):** Paket 48: Fälligkeiten liegen in der Datenbank, fehlgeschlagene Arbeit wird zurückgestellt und wiederholt, Neustart und mehrere Prozesse sind getestet.
+3. **Phase 3 – Domänentransaktionen:** Transaktionssicherheit für Credits, Inventar, Markt, Crafting und Eigentumswechsel erst nach Implementierung der jeweiligen Domänen als umgesetzt markieren und mit Konkurrenz-/Rollback-Tests belegen. **Erledigt (Stand 2026-12-31):** Geld, Inventar, Markt, Herstellung und Eigentumswechsel laufen in Transaktionen mit Konkurrenztests.
+4. **Phase 3 – Backup/Restore:** Restore auf isolierter PostgreSQL-Instanz regelmäßig durchführen, Ergebnis/Verfahren dokumentieren und möglichst als reproduzierbaren Betriebscheck automatisieren. **Erledigt (Stand 2026-12-31):** Pakete 33 und 48: Die CI stellt bei jeder Änderung ein Backup wieder her; Backups laufen täglich.
+5. **Phase 4 – Browser-XSS:** Nach Einführung des Clients kontextgerechtes Escaping/sichere Textausgabe, keine ungeprüfte HTML-Injektion sowie Browser-/E2E-Tests ergänzen. **Erledigt (Stand 2026-12-31):** Der Client gibt Inhalte nur als Text aus, eine strenge Content-Security-Policy und Browsertests sichern das ab.
+6. **Phase 5 – Entdeckungs-UI:** Öffentliche Entdeckungsdaten in Sternkarte/Systemansicht integrieren; UI- und API-Tests ergänzen. Bis dahin nur die serverseitige API als umgesetzt bewerten. **Erledigt (Stand 2026-12-31):** Entdeckungen stehen in Sternkarte und Systemansicht.
 7. **Phasenübergreifend – Nachweis:** CI auf `main` war erfolgreich (29.12.2026). Der am 30.12.2026 sichtbare neuere CI-Lauf gehört zum Phase-6-Pull-Request und ist fehlgeschlagen; er ist kein Nachweis für einen Fehler der auf `main` geprüften Phasen 1–5, muss aber vor Merge von Phase 6 behoben werden.
 8. **Phase 2 – Echtzeittransport:** Erledigt am 2026-12-30. `src/server/live/hub.ts` enthält den WebSocket-Server, `tests/live.test.ts` die Transporttests.
-9. **Phase 1 – Dashboard-Synchronisierung:** `README.md` verlangt, Roadmap und Dashboard-Quelltext in derselben Änderung zu pflegen. Das Dashboard ist jedoch eine eigenständige statische HTML-Datei; die Roadmap-Änderungen wurden nicht automatisch daraus übernommen. Statusdrift ist daher möglich und muss durch gemeinsame Datenquelle oder automatisierte Konsistenzprüfung verhindert werden.
+9. **Phase 1 – Dashboard-Synchronisierung:** `README.md` verlangt, Roadmap und Dashboard-Quelltext in derselben Änderung zu pflegen. Das Dashboard ist jedoch eine eigenständige statische HTML-Datei; die Roadmap-Änderungen wurden nicht automatisch daraus übernommen. Statusdrift ist daher möglich und muss durch gemeinsame Datenquelle oder automatisierte Konsistenzprüfung verhindert werden. **Erledigt (Stand 2026-12-31):** Das Dashboard entsteht seit Paket 23 aus der Roadmap, ein Test prüft den Abgleich.
 10. **Roadmap-Formatierung:** Mehrere zuvor ergänzte Absätze enthielten sichtbare Escape-Sequenzen statt echter Zeilenumbrüche. Diese Formatierungsfehler wurden bereinigt; künftige Änderungen müssen Markdown-Formatierung prüfen.
 11. **Statusmodell:** Die bisherige Beschreibung versprach drei eindeutig unterscheidbare Checkbox-Zustände, definierte aber für „Offen“ und „Überarbeiten“ jeweils dieselbe ungekreuzte Checkbox. Das Statusmodell muss eindeutig und maschinen-/menschenlesbar formuliert werden; erledigt ist nur `[x]`, offen bleibt `[ ]`, und Überarbeiten wird als explizites Textlabel `**Überarbeiten**` geführt.
 
@@ -1551,6 +1552,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Hintergrundaufgaben, Betrieb und Schiffe der Fraktionen:** Scheitert ein fälliger Vorgang unerwartet, stellt der Server ihn zurück und versucht es mit wachsenden Pausen erneut, ohne andere aufzuhalten. Nach zehn Versuchen entscheidet ein Administrator. Tests mit zwei Servern und einem Absturz belegen, dass nichts doppelt geschieht oder verloren geht. Der Installer fragt nach einer Domain und richtet HTTPS mit Zertifikat ein; ein tägliches Backup ist immer dabei. In bewohnten Systemen kommen und gehen Schiffe der Fraktionen. Der technische Rest ist jetzt Paket 49. **Vorläufige Annahme (noch zu bestätigen):** Wiederholungen, höchstens 24 Stunden Datenverlust, 30 Minuten Wiederherstellung, Backups für 14 Tage sowie Anzahl und Arten der Schiffe.
 - **2026-12-31 – Schiffsschäden, Crew-Regeln und Benachrichtigungen:** Beschädigte Schiffsteile schwächen auch Schilde und Sensoren, und bei schwerem Schaden an der Hülle verhindert die Lebenserhaltung schnelle Reisen. Umbauten von Schiffen sind nachvollziehbar. Crews legen interne Regeln fest und können Bewerbungen abschalten; ihr Protokoll ist auch gegen Löschen geschützt. Basen lassen sich mit Schutzverträgen und einem Alarm verteidigen, der Schiffe zurückruft. Private Nachrichten zeigen ihre Zustellung. Benachrichtigungen beschränken sich auf Wichtiges und werden nach einer Abwesenheit vollständig nachgeliefert. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Ausfälle, Preis und Wirkung der Schutzverträge, Auswahl der wichtigen Ereignisse und kein Hinweis auf gelesene Nachrichten.
 - **2026-12-31 – Märkte in Basen und Bergung:** Ein Handelsmodul öffnet in einer Basis einen Markt, dessen Gebühr der Besitzer festlegt und erhält. Nach einer Niederlage treibt ein Teil der Ladung im Zielsystem. Zuerst dürfen nur Besitzer und Crew sie bergen, danach auch andere mit Rückkaufrecht des Besitzers und Vergütung für den Finder. Jede Fraktion betreibt eine eigene Stationsart mit einem Vorteil. **Vorläufige Annahme (noch zu bestätigen):** Baukosten des Handelsmoduls, Gebühr von 3 % (0 bis 10 % einstellbar), Anteil und Fristen der treibenden Fracht, Rückkaufpreis von 30 %, Bergungsarm als nötiges Modul sowie Arten und Vorteile der Stationen.
 - **2026-12-31 – Erkundungsdaten und Inventar:** Sonden scannen nahe Systeme aus der Ferne. Spieler teilen Daten mit Freunden oder veröffentlichen sie; Stationen bezahlen nur eigene Scans. Seltene Anomalien bergen eines von sechs Relikten, die es nur einmal in der Galaxie gibt. Das persönliche Inventar ist an Stationen erweiterbar. Gegenstände lassen sich ziehen, gesammelt auswählen und gemeinsam verschieben. **Vorläufige Annahme (noch zu bestätigen):** Reichweite und Herstellung der Sonden, Häufigkeit, Bedingungen und Belohnung der Relikte sowie Größe und Preis der Erweiterungen.

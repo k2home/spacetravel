@@ -23,7 +23,7 @@ import { AlertSymbol, PlaceSymbol, StarSymbol } from "./MapSymbols.js";
 import { spreadMarkers, zoomAround } from "./mapLayout.js";
 import type { SystemPlaces } from "./PlaceSelect.js";
 import { bodyType, orbitName } from "./places.js";
-import { NearbyShips, type Nearby } from "./NearbyShips.js";
+import { NearbyShips, NpcShips, type Nearby } from "./NearbyShips.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
@@ -785,6 +785,9 @@ export function GalaxyPage() {
                   </p>
                 ))}
                 <NearbyShips nearby={nearbyAt(selected.id)} />
+                <NpcShips
+                  ships={nearby.data?.npcs.find((entry) => entry.systemId === selected.id)?.ships}
+                />
                 {travelState ? (
                   <TravelPanel
                     key={selected.id}

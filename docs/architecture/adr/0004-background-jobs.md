@@ -18,3 +18,18 @@ Dafür ist später ein persistentes, transaktionales Job-/Fortschrittsmodell mit
 serverseitiger Zeitberechnung und Schutz vor doppelter Ausführung erforderlich. Bis dahin darf
 der Scheduler nur kurzlebige technische Hintergrundaufgaben und keine maßgebliche
 Spielzeit-/Wirtschaftslogik ausführen.
+
+## Ergänzung vom 2026-12-31: fällige Arbeit
+
+Dieses Modell gibt es jetzt, ohne eine eigene Warteschlange. Jedes Spielsystem speichert in seinen Tabellen, was wann
+fällig ist. Die Hintergrundaufgaben suchen nur danach und erledigen jeden Eintrag in einer eigenen Transaktion.
+
+- **Neustart und Absturz:** Eine abgebrochene Transaktion hinterlässt nichts, der Eintrag bleibt fällig.
+- **Mehrere Prozesse:** Zeilensperren und eine erneute Prüfung unter der Sperre sorgen dafür, dass jeder Eintrag
+  genau einmal wirkt. Buchungen haben zusätzlich feste Schlüssel.
+- **Fehler:** `eachDue` (`src/server/dueWork.ts`) stellt einen Eintrag mit unerwartetem Fehler in `failed_work`
+  zurück und macht mit den anderen weiter. Die Pausen wachsen von 30 Sekunden bis zu einer Stunde. Nach zehn Versuchen
+  wartet der Eintrag auf einen Administrator. Gespeichert werden Fehlerart und Stelle im Code, nie der Text.
+- Kontolöschungen und Schiffsaufträge haben eigene Wiederholungen und nutzen `failed_work` nicht.
+
+Belegt durch `tests/due-work.test.ts` mit zwei Servern auf derselben Datenbank und einem Abbruch mitten in der Arbeit.

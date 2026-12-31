@@ -10,6 +10,7 @@ import { effectiveLevels, personalLevels } from "../research/network.js";
 import { secureRandom } from "../navigation/travel.js";
 import { blueprintRecipes, qualityChances, rollResults } from "./blueprints.js";
 import { craftingConfig, recipes } from "./recipes.js";
+import { eachDue } from "../dueWork.js";
 
 export type CraftingPlace = "station" | "ship";
 
@@ -293,7 +294,13 @@ export class CraftingService {
           WHERE crew_ship.ship_id = crafting_jobs.ship_id AND crew_ship.pilot_id IS NULL)
         ${playerId === undefined ? this.sql`` : this.sql`AND player_id = ${playerId}`}
       ORDER BY finishes_at, id`;
-    for (const job of due) await this.deliver(job.id, job.player_id, job.ship_id);
+    await eachDue(
+      this.sql,
+      playerId === undefined ? "crafting" : null,
+      due,
+      (job) => job.id,
+      (job) => this.deliver(job.id, job.player_id, job.ship_id),
+    );
   }
 
   private async deliver(id: string, playerId: string, shipId: string): Promise<void> {

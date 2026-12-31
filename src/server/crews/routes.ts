@@ -5,6 +5,7 @@ import type { OrderService, OrderStepInput } from "../ships/orders.js";
 import type { ManagedShip } from "../ships/service.js";
 import { engageAutopilot, reclaimShips } from "./fleet.js";
 import type { CrewActor, CrewService } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 interface RouteShip {
   readonly location: SystemLocation;
@@ -98,14 +99,20 @@ export class CrewRouteService {
       SELECT ship.ship_id, ship.crew_id FROM crew_ships ship
       WHERE ship.autopilot AND NOT EXISTS (SELECT 1 FROM ship_orders
         WHERE ship_orders.ship_id = ship.ship_id AND status IN ('running', 'paused'))`;
-    for (const { ship_id: shipId, crew_id: crewId } of done) {
-      await this.sql.begin(async (tx) => {
-        await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
-        const [open] = await tx`SELECT 1 FROM ship_orders WHERE ship_id = ${shipId}
+    await eachDue(
+      this.sql,
+      "crew-route",
+      done,
+      (row) => row.ship_id,
+      async ({ ship_id: shipId, crew_id: crewId }) => {
+        await this.sql.begin(async (tx) => {
+          await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
+          const [open] = await tx`SELECT 1 FROM ship_orders WHERE ship_id = ${shipId}
           AND status IN ('running', 'paused')`;
-        if (!open) await reclaimShips(tx, crewId, crewId, this.now(), shipId);
-      });
-    }
+          if (!open) await reclaimShips(tx, crewId, crewId, this.now(), shipId);
+        });
+      },
+    );
   }
 
   private async lockShip(tx: TransactionSql, actor: CrewActor, shipId: string) {

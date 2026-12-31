@@ -50,7 +50,7 @@ jobs:
         run: npm ci
       - name: Validate installer and host update agent
         run: |
-          bash -n scripts/install.sh scripts/update.sh scripts/restore.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
+          bash -n scripts/install.sh scripts/update.sh scripts/restore.sh scripts/backup.sh scripts/test-production-stack.sh scripts/test-ubuntu-install.sh
           python3 -m py_compile scripts/update-agent.py scripts/test-update-agent.py
           python3 scripts/test-update-agent.py
           POSTGRES_PASSWORD=test-password GALAXY_SEED=spacetravel-test-seed-123456 UPDATE_AGENT_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef docker compose config --quiet

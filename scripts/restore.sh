@@ -13,6 +13,8 @@ INSTALL_DIR="${SPACETRAVEL_DIR:-/opt/spacetravel}"
 if [[ $EUID -ne 0 && ! -w "$INSTALL_DIR" ]]; then exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" bash "$0" "$@"; fi
 [[ -r "$2" ]] || { echo "Backup nicht lesbar: $2" >&2; exit 1; }
 backup="$(realpath "$2")"
+taken="$(stat -c %Y "$backup")"
+SECONDS=0
 commit="${3:-}"
 cd "$INSTALL_DIR"
 if [[ -n "$commit" ]]; then
@@ -42,12 +44,17 @@ keep_deletions() {
     || echo "Achtung: Kontolöschungen seit dem Backup fehlen, siehe docs/security.md." >&2
 }
 
+report() {
+  echo "Wiederherstellung erfolgreich."
+  echo "Dauer: $SECONDS Sekunden. Stand der Daten: $(date -u -d "@$taken" +%Y-%m-%dT%H:%M:%SZ), $(( ($(date +%s) - taken) / 3600 )) Stunden alt."
+}
+
 in_database 'dropdb -U "$POSTGRES_USER" --force --if-exists "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
 in_database 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < "$backup"
 [[ -z "$commit" ]] || git checkout --detach "$commit"
 docker compose up -d --build app
 for _ in $(seq 1 30); do
-  curl --fail --silent "http://$(docker compose port app 3000 2>/dev/null)/health" >/dev/null && { keep_deletions; echo "Wiederherstellung erfolgreich."; exit 0; }
+  curl --fail --silent "http://$(docker compose port app 3000 2>/dev/null)/health" >/dev/null && { keep_deletions; report; exit 0; }
   sleep 2
 done
 echo "Der Server startet nicht; docker compose logs app prüfen. Vorheriger Stand: $current" >&2

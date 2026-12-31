@@ -2,6 +2,7 @@ import type { Sql, TransactionSql } from "postgres";
 import { randomUUID } from "node:crypto";
 import { AppError } from "../errors.js";
 import { crewRights, type CrewActor, type CrewRight, type CrewService } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 const dayMs = 24 * 60 * 60_000;
 
@@ -488,7 +489,13 @@ export class CrewPlanningService {
     const due = await this.sql<Array<{ id: string; crew_id: string }>>`SELECT id, crew_id
       FROM crew_polls WHERE tally IS NULL AND ends_at <= ${now.toISOString()}
       ORDER BY ends_at, id`;
-    for (const poll of due) await this.closePoll(poll.id, poll.crew_id);
+    await eachDue(
+      this.sql,
+      "crew-poll",
+      due,
+      (poll) => poll.id,
+      (poll) => this.closePoll(poll.id, poll.crew_id),
+    );
   }
 
   async sweep(): Promise<void> {

@@ -16,7 +16,13 @@ import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
 import { anonymousPath, log } from "./logger.js";
-import { clientSecurityHeaders, rateLimit, type HttpContext } from "./security.js";
+import {
+  clientAddress,
+  clientSecurityHeaders,
+  rateLimit,
+  trustForwardedAddress,
+  type HttpContext,
+} from "./security.js";
 import type { AccountService } from "./accounts/service.js";
 import { deletionConfig, type AccountDeletionService } from "./accounts/deletion.js";
 import { retentionConfig, type RetentionService } from "./accounts/retention.js";
@@ -107,8 +113,7 @@ export function createApplication(config: ServerConfig): Application {
     key: (request) =>
       cookieValue(request, sessionCookieName(true)) ??
       cookieValue(request, sessionCookieName(false)) ??
-      request.socket.remoteAddress ??
-      "unknown",
+      clientAddress(request),
   });
   let ready = false;
   let live: LiveHub | undefined;
@@ -117,6 +122,7 @@ export function createApplication(config: ServerConfig): Application {
     request: IncomingMessage,
     response: ServerResponse,
   ): Promise<void> => {
+    if (config.trustProxy) trustForwardedAddress(request);
     try {
       if (request.method === "GET" && request.url === "/health") {
         send(response, 200, { status: "ok" });

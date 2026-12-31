@@ -1,3 +1,4 @@
+import { npcShipConfig, npcShipsAt } from "../src/server/factions/npcShips.js";
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
@@ -23,6 +24,25 @@ import { runMigrations } from "../src/server/persistence/migrate.js";
 import type { PersonalShipService } from "../src/server/ships/service.js";
 
 describe("factions", () => {
+  it("send ships that come and go, the same for everybody", () => {
+    const at = (hours: number, faction = factions[0]!) =>
+      npcShipsAt("sys_a", faction, new Date(hours * 3_600_000));
+    expect(at(500_000)).toEqual(at(500_000.9));
+    const days = Array.from({ length: 200 }, (_, index) => at(500_000 + index));
+    const average = days.reduce((sum, ships) => sum + ships.length, 0) / days.length;
+    expect(average / npcShipConfig.berths).toBeGreaterThan(npcShipConfig.busy - 0.25);
+    expect(average / npcShipConfig.berths).toBeLessThan(npcShipConfig.busy + 0.25);
+    for (const [index, ships] of days.entries()) {
+      for (const ship of ships) {
+        const rest = Date.parse(ship.leavesAt) / 3_600_000 - (500_000 + index);
+        expect(rest).toBeGreaterThan(0);
+        expect(rest).toBeLessThanOrEqual(npcShipConfig.longestStayHours);
+        const later = days[index + 1]?.some((entry) => entry.id === ship.id);
+        if (later !== undefined) expect(later).toBe(rest > 1);
+      }
+    }
+  });
+
   it("have mutual allies and rivals", () => {
     for (const faction of factions) {
       expect(factionById(faction.allyId).allyId).toBe(faction.id);

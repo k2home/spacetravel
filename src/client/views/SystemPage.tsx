@@ -5,7 +5,7 @@ import { useApiResource } from "../api/useApiResource.js";
 import { SystemOrbitMap } from "../components/SystemOrbitMap.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 import { useAuth } from "../auth/AuthProvider.js";
-import { NearbyShips, type Nearby } from "./NearbyShips.js";
+import { NearbyShips, NpcShips, type Nearby } from "./NearbyShips.js";
 import type { PlaceKind } from "./MapSymbols.js";
 import { DiscoveryNote, useDiscovery } from "./DiscoveryNote.js";
 import { bodyType, orbitName, type MoonView } from "./places.js";
@@ -226,6 +226,9 @@ export function SystemPage() {
                 </div>
                 <NearbyShips
                   nearby={nearby.data?.systems.find((entry) => entry.systemId === system.id)}
+                />
+                <NpcShips
+                  ships={nearby.data?.npcs.find((entry) => entry.systemId === system.id)?.ships}
                 />
                 <p>
                   {t(

@@ -27,6 +27,7 @@ import {
   type Relations,
 } from "./politics.js";
 import type { FactionService } from "./service.js";
+import { eachDue } from "../dueWork.js";
 
 /** So long a gap is worked off in several transactions. */
 const ticksPerStep = 24;
@@ -497,56 +498,64 @@ export class IncidentService {
       JOIN world_incidents incident ON incident.id = part.incident_id
       WHERE part.settled_at IS NULL AND incident.status <> 'active'
       ORDER BY incident.finished_at, part.incident_id, part.player_id LIMIT 500`;
-    for (const { incident_id: id, player_id: playerId, side } of open) {
-      await this.sql.begin(async (tx) => {
-        const [part] = await tx<Array<{ amount: number }>>`UPDATE incident_contributions
+    await eachDue(
+      this.sql,
+      "incident-bonus",
+      open,
+      (part) => `${part.incident_id}:${part.player_id}:${part.side}`,
+      async ({ incident_id: id, player_id: playerId, side }) => {
+        await this.sql.begin(async (tx) => {
+          const [part] = await tx<Array<{ amount: number }>>`UPDATE incident_contributions
           SET settled_at = ${this.now().toISOString()}
           WHERE incident_id = ${id} AND player_id = ${playerId} AND side = ${side}
             AND settled_at IS NULL RETURNING amount`;
-        if (!part) return;
-        const [incident] = await tx<IncidentRow[]>`SELECT * FROM world_incidents WHERE id = ${id}`;
-        const { kind, status, location, details, goal } = incident!;
-        const won =
-          kind === "war"
-            ? side === (status === "succeeded" ? details.attackerId : details.defenderId)
-            : status === "succeeded";
-        let bonus = 0;
-        if (won) {
-          const [all] = await tx<Array<{ total: number }>>`SELECT sum(amount)::int AS total
+          if (!part) return;
+          const [incident] = await tx<
+            IncidentRow[]
+          >`SELECT * FROM world_incidents WHERE id = ${id}`;
+          const { kind, status, location, details, goal } = incident!;
+          const won =
+            kind === "war"
+              ? side === (status === "succeeded" ? details.attackerId : details.defenderId)
+              : status === "succeeded";
+          let bonus = 0;
+          if (won) {
+            const [all] = await tx<Array<{ total: number }>>`SELECT sum(amount)::int AS total
             FROM incident_contributions WHERE incident_id = ${id} AND side = ${side}`;
-          const share = part.amount / Math.max(goal, all!.total);
-          bonus = Math.round(incidentConfig.bonusCredits[kind] * share * minorPerCredit);
-          if (bonus > 0) {
-            // The money module only accepts short keys without commas.
-            const digest = createHash("sha256").update(`${id}|${side}|${playerId}`).digest("hex");
-            const key = "incident-bonus:" + digest;
-            await this.trade.payReward(tx, playerId, String(bonus), key);
+            const share = part.amount / Math.max(goal, all!.total);
+            bonus = Math.round(incidentConfig.bonusCredits[kind] * share * minorPerCredit);
+            if (bonus > 0) {
+              // The money module only accepts short keys without commas.
+              const digest = createHash("sha256").update(`${id}|${side}|${playerId}`).digest("hex");
+              const key = "incident-bonus:" + digest;
+              await this.trade.payReward(tx, playerId, String(bonus), key);
+            }
+            const factionId = side || (await this.factions.controller(location, tx)).id;
+            await this.factions.supported(
+              tx,
+              playerId,
+              factionId,
+              incidentConfig.bonusReputation,
+              side !== "",
+            );
           }
-          const factionId = side || (await this.factions.controller(location, tx)).id;
-          await this.factions.supported(
-            tx,
-            playerId,
-            factionId,
-            incidentConfig.bonusReputation,
-            side !== "",
-          );
-        }
-        const payload = {
-          kind,
-          won,
-          bonusMinorUnits: String(bonus),
-          systemId: location.systemId,
-          systemName: location.name,
-          sector: location.sector,
-        };
-        await tx`INSERT INTO world_events
+          const payload = {
+            kind,
+            won,
+            bonusMinorUnits: String(bonus),
+            systemId: location.systemId,
+            systemName: location.name,
+            sector: location.sector,
+          };
+          await tx`INSERT INTO world_events
           (aggregate_type, aggregate_id, event_type, payload, idempotency_key, occurred_at)
           VALUES ('player', ${playerId}, 'incident.finished',
             ${JSON.stringify(payload)}::text::jsonb,
             ${`incident.finished:${id}:${side}:${playerId}`}, ${this.now().toISOString()})
           ON CONFLICT (idempotency_key) DO NOTHING`;
-      });
-    }
+        });
+      },
+    );
   }
 
   /** Generates each sector only once per run. */

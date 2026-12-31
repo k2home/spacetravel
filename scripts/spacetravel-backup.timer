@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily SpaceTravel database backup
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+# Makes up for a backup that was due while the server was off.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

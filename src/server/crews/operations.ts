@@ -24,6 +24,7 @@ import {
 import { salvagePrice } from "./salvage.js";
 import type { CrewActor, CrewRight, CrewService } from "./service.js";
 import { staffAt } from "./technology.js";
+import { eachDue } from "../dueWork.js";
 
 type OperationStatus = "planned" | "running" | "finished" | "cancelled";
 
@@ -369,14 +370,20 @@ export class CrewOperationService {
         AND NOT EXISTS (SELECT 1 FROM base_raids raid
           WHERE raid.id = operation.raid_id AND raid.status = 'announced')
       ORDER BY finishes_at, id`;
-    for (const { id, crew_id: crewId } of due) {
-      await this.sql.begin(async (tx) => {
-        await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
-        const [operation] = await tx<OperationRow[]>`SELECT *, cost_minor_units::text AS cost
+    await eachDue(
+      this.sql,
+      "crew-operation",
+      due,
+      ({ id }) => id,
+      async ({ id, crew_id: crewId }) => {
+        await this.sql.begin(async (tx) => {
+          await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
+          const [operation] = await tx<OperationRow[]>`SELECT *, cost_minor_units::text AS cost
           FROM crew_operations WHERE id = ${id}::uuid AND status = 'running' FOR UPDATE`;
-        if (operation) await this.finish(tx, operation);
-      });
-    }
+          if (operation) await this.finish(tx, operation);
+        });
+      },
+    );
   }
 
   private async finish(tx: TransactionSql, operation: OperationRow): Promise<void> {

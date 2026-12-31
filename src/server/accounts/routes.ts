@@ -910,7 +910,12 @@ export function registerAccountRoutes(
       "GET",
       "/api/navigation/nearby",
       async ({ response, principal }) => {
-        send(response, 200, await travel.nearby(principal!.subject));
+        const playerId = principal!.subject;
+        const { systems } = await travel.nearby(playerId);
+        send(response, 200, {
+          systems,
+          npcs: (await options.factions?.npcShips(playerId)) ?? [],
+        });
       },
       [authenticated],
     );
