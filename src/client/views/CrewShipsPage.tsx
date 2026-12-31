@@ -8,8 +8,8 @@ import { usePreferences, useTranslation } from "../preferences/PreferencesProvid
 import { LostShips } from "./LostShips.js";
 import { OrderPanel } from "./OrderPanel.js";
 import { formatMoney } from "./marketModel.js";
+import { shipClassName, shipTypes, type ShipClass } from "./shipClasses.js";
 
-type ShipClass = "scout" | "courier" | "frigate";
 type CrewShip = {
   id: string;
   name: string;
@@ -60,11 +60,6 @@ export function CrewShipsPage() {
   const attempt = useRef<{ signature: string; key: string } | null>(null);
   useLiveReload(["crew"], reload, refreshMs);
 
-  const classes: Record<ShipClass, string> = {
-    scout: t("Aufklärer"),
-    courier: t("Kurier"),
-    frigate: t("Fregatte"),
-  };
   const credits = (value: number) => `${value.toLocaleString(language)} ${data?.currency.name}`;
 
   async function run(action: string, body: Record<string, unknown>, success: string) {
@@ -160,7 +155,7 @@ export function CrewShipsPage() {
                         <div>
                           <strong>{ship.name}</strong>
                           <span>
-                            {classes[ship.class]} · {ship.hull}/{ship.maxHull} {t("Hülle")}
+                            {t(shipClassName(ship.class))} · {ship.hull}/{ship.maxHull} {t("Hülle")}
                           </span>
                           <span>{whereabouts(ship)}</span>
                           <small>
@@ -282,9 +277,9 @@ export function CrewShipsPage() {
                       value={shipClass}
                       onChange={(event) => setShipClass(event.target.value as ShipClass)}
                     >
-                      {(Object.keys(classes) as ShipClass[]).map((entry) => (
+                      {shipTypes.map(({ variant: entry, name: label }) => (
                         <option key={entry} value={entry}>
-                          {classes[entry]} ({credits(data.shipPrices[entry])})
+                          {t(label)} ({credits(data.shipPrices[entry])})
                         </option>
                       ))}
                     </select>

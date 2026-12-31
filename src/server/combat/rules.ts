@@ -1,9 +1,15 @@
 import { createHash } from "node:crypto";
 import { territoryOf } from "../factions/factions.js";
 import type { SystemLocation } from "../navigation/travel.js";
-import { enemyMatchups, weaponOf, type EnemyType, type PirateType } from "./enemies.js";
+import { enemyMatchups, weaponsOf, type EnemyType, type PirateType } from "./enemies.js";
 import { failureConfig, failuresOf, usableShield } from "../ships/failures.js";
-import { moduleStat, shipConfig, type ManagedShip, type ShipDamageZone } from "../ships/service.js";
+import {
+  classStat,
+  moduleStat,
+  shipConfig,
+  type ManagedShip,
+  type ShipDamageZone,
+} from "../ships/service.js";
 
 export type Danger = "secure" | "guarded" | "dangerous";
 export type CombatAction = "attack" | "volley" | "boost" | "retreat";
@@ -107,7 +113,7 @@ export const combatConfig = {
   warFactor: 1.25,
   huntedFactor: 0.5,
   /** Attack of the built-in weapons, before weapon modules. */
-  baseAttack: { scout: 8, courier: 10, frigate: 18 },
+  baseAttack: { scout: 8, courier: 10, explorer: 8, miner: 10, freighter: 10, frigate: 18 },
   /** Hits vary by up to this share. */
   spread: 0.2,
   /** Aiming at a system deals this share of the damage and may disable it. */
@@ -242,10 +248,18 @@ export function attackValue(ship: ManagedShip): number {
 
 /** How well the weapon of the ship suits this enemy. */
 export function weaponFactor(ship: ManagedShip, type: EnemyType | undefined): number {
-  const weapon = weaponOf(ship);
-  if (!type || !weapon) return 1;
-  if (enemyMatchups[type].weakness === weapon) return combatConfig.weaknessFactor;
-  return enemyMatchups[type].resistance === weapon ? combatConfig.resistanceFactor : 1;
+  const weapons = weaponsOf(ship);
+  if (!type || weapons.length === 0) return 1;
+  const { weakness, resistance } = enemyMatchups[type];
+  // With two weapons the average counts.
+  const factors = weapons.map((weapon) =>
+    weapon === weakness
+      ? combatConfig.weaknessFactor
+      : weapon === resistance
+        ? combatConfig.resistanceFactor
+        : 1,
+  );
+  return factors.reduce((sum, factor) => sum + factor, 0) / factors.length;
 }
 
 export const energyLeft = (ship: ManagedShip, state: EncounterState): number =>
@@ -265,7 +279,8 @@ export const energyFactor = (ship: Pick<ManagedShip, "class" | "maxEnergy">): nu
 
 export function retreatChance(ship: ManagedShip, state: EncounterState): number {
   if (state.enemy.driveDisabled) return 1;
-  const chance = combatConfig.retreatChance + moduleStat(ship, "speed") / 100;
+  const chance =
+    combatConfig.retreatChance + (moduleStat(ship, "speed") + classStat(ship, "speed")) / 100;
   return ship.damageZones.includes("aft") ? chance / 2 : chance;
 }
 
@@ -309,7 +324,7 @@ export function resolveRound(
       Math.max(1, hit(strength * (aimed ? combatConfig.aimedDamage : 1))),
     );
     enemy.hull -= dealt;
-    const jammed = enemy.type === "jammer" && weaponOf(ship) !== enemyMatchups.jammer.weakness;
+    const jammed = enemy.type === "jammer" && !weaponsOf(ship).includes("ion-cannon");
     const aim =
       (failuresOf(ship).includes("sensors") ? failureConfig.sensors : 1) *
       (jammed ? combatConfig.jammedAim : 1);

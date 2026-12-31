@@ -25,5 +25,7 @@ export const enemyMatchups: Readonly<Record<EnemyType, Matchup>> = {
 const weapons: readonly WeaponKind[] = ["pulse-laser", "ion-cannon", "railgun"];
 
 /** Better qualities of a weapon belong to the same kind. */
-export const weaponOf = (ship: Pick<ManagedShip, "modules">): WeaponKind | null =>
-  weapons.find((kind) => ship.modules.weapon?.split(".")[0] === kind) ?? null;
+export const weaponsOf = (ship: Pick<ManagedShip, "modules">): WeaponKind[] =>
+  [ship.modules.weapon, ship.modules.weapon2].flatMap((id) =>
+    weapons.filter((kind) => id?.split(".")[0] === kind),
+  );

@@ -27,6 +27,7 @@ import type { GuideService } from "../server/guide/service.js";
 import type { PlayerStorageService } from "../server/inventory/storage.js";
 import type { DirectTradeService } from "../server/market/direct.js";
 import type { TradeService } from "../server/market/trade.js";
+import type { LoadoutService } from "../server/ships/loadouts.js";
 import type { MissionService } from "../server/missions/service.js";
 import type { TravelService } from "../server/navigation/travel.js";
 import type { ResearchService } from "../server/research/service.js";
@@ -78,6 +79,7 @@ export interface ApiResponses {
   "/api/crew/ships/lost": Result<LostShipService, "ofCrew">;
   "/api/crew/ships/orders": Result<CrewRouteService, "overview">;
   "/api/crews": { crews: Result<CrewService, "directory"> };
+  "/api/ships/loadouts": Result<LoadoutService, "list">;
   "/api/encounters": Result<CombatService, "overview">;
   "/api/encounters/forecast": Result<CombatService, "forecast">;
   "/api/exploration/ground": Result<ExplorationService, "ground">;

@@ -11,12 +11,11 @@ import { mineableResources } from "../resources/deposits.js";
 import { upkeepConfig } from "../ships/costs.js";
 import { lossConfig } from "../ships/lossRules.js";
 import { orderConfig } from "../ships/orders.js";
-import { buildShip, type ShipClass } from "../ships/service.js";
+import { buildShip, classStat, shipClasses, slotsOf } from "../ships/service.js";
 import { shipPrices } from "../ships/shipyard.js";
 import { socialConfig } from "../social/service.js";
 import { traitConfig } from "../world/traits.js";
 
-const shipClasses: readonly ShipClass[] = ["scout", "courier", "frigate"];
 const dangers = ["secure", "guarded", "dangerous"] as const;
 
 /** The rules as they apply right now, so that the codex never names outdated numbers. */
@@ -24,18 +23,25 @@ export function codexFigures() {
   const credits = (minorUnits: number | string) =>
     Number(minorUnits) / 10 ** tradeConfig.currency.fractionDigits;
   return {
-    ships: shipClasses.map((shipClass) => {
-      const ship = buildShip("codex", [], shipClass, "Codex");
-      return {
-        class: shipClass,
-        price: shipPrices[shipClass],
-        hull: ship.maxHull,
-        shield: ship.maxShield,
-        cargo: ship.cargoCapacity,
-        attack: combatConfig.baseAttack[shipClass],
-        hourlyCredits: upkeepConfig.hourlyCredits[shipClass],
-      };
-    }),
+    ships: [...shipClasses]
+      .sort((a, b) => shipPrices[a] - shipPrices[b])
+      .map((shipClass) => {
+        const ship = buildShip("codex", [], shipClass, "Codex");
+        return {
+          class: shipClass,
+          price: shipPrices[shipClass],
+          hull: ship.maxHull,
+          shield: ship.maxShield,
+          cargo: ship.cargoCapacity,
+          fuel: ship.maxFuel,
+          speedPercent: classStat(ship, "speed"),
+          economyPercent: classStat(ship, "economy"),
+          miningPercent: classStat(ship, "mining"),
+          slots: slotsOf(shipClass),
+          attack: combatConfig.baseAttack[shipClass],
+          hourlyCredits: upkeepConfig.hourlyCredits[shipClass],
+        };
+      }),
     travel: {
       speed: travelConfig.baseSpeed,
       fuelPer100: travelConfig.fuelPerLightUnit * 100,

@@ -18,6 +18,10 @@ import {
   type ManagedShip,
   type PersonalShipService,
   type ShipClass,
+  isShipSlot,
+  shipClasses,
+  slotsOf,
+  slotFor,
   type ShipSlot,
 } from "./service.js";
 
@@ -25,6 +29,9 @@ import {
 export const shipPrices: Readonly<Record<ShipClass, number>> = {
   scout: 2_000,
   courier: 6_000,
+  miner: 9_000,
+  explorer: 12_000,
+  freighter: 15_000,
   frigate: 18_000,
 };
 
@@ -61,7 +68,6 @@ export function resaleValue(
   return Math.max(1, value - repairCost(ship));
 }
 
-const slots: readonly ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon", "computer"];
 const itemOf = (moduleId: string) => "module." + moduleId;
 const minorUnits = (credits: number) =>
   (BigInt(Math.round(credits)) * 10n ** BigInt(tradeConfig.currency.fractionDigits)).toString();
@@ -70,6 +76,8 @@ export interface ShipyardOverview {
   readonly balanceMinorUnits: string;
   readonly currency: { code: string; name: string; fractionDigits: number };
   readonly shipPrices: Readonly<Record<ShipClass, number>>;
+  /** Places for modules of every class. */
+  readonly slots: Readonly<Record<ShipClass, readonly ShipSlot[]>>;
   /** Credits paid for each ship including its installed modules. */
   readonly resaleValues: Readonly<Record<string, number>>;
   readonly repairCosts: Readonly<Record<string, number>>;
@@ -112,6 +120,9 @@ export class ShipyardService {
       balanceMinorUnits: market.balanceMinorUnits,
       currency: market.currency,
       shipPrices,
+      slots: Object.fromEntries(
+        shipClasses.map((shipClass) => [shipClass, slotsOf(shipClass)]),
+      ) as unknown as ShipyardOverview["slots"],
       resaleValues: Object.fromEntries(ships.map((ship) => [ship.id, resaleValue(ship)])),
       repairCosts: Object.fromEntries(repairs),
       dockedShipIds: holds.filter((hold) => docked.has(hold.id)).map((hold) => hold.ownerId),
@@ -336,23 +347,55 @@ export class ShipyardService {
   }
 
   /** Free basic equipment is always available, everything else must be in the ship's hold. */
-  async installModule(playerId: string, shipId: string, moduleId: string): Promise<void> {
+  async installModule(
+    playerId: string,
+    shipId: string,
+    moduleId: string,
+    slot?: ShipSlot,
+  ): Promise<void> {
     const module = shipModules.find((entry) => entry.id === moduleId);
     if (!module) throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
-    await this.refit(playerId, shipId, module.slot, module.id);
+    if (slot !== undefined && !isShipSlot(slot)) {
+      throw new AppError("Invalid slot", 400, "VALIDATION_FAILED");
+    }
+    await this.refit(playerId, shipId, (ship) => [
+      { slot: slot ?? slotFor(ship, module), moduleId },
+    ]);
   }
 
   async removeModule(playerId: string, shipId: string, slot: ShipSlot): Promise<void> {
-    if (!slots.includes(slot)) throw new AppError("Invalid slot", 400, "VALIDATION_FAILED");
-    await this.refit(playerId, shipId, slot, null);
+    if (!isShipSlot(slot)) throw new AppError("Invalid slot", 400, "VALIDATION_FAILED");
+    await this.refit(playerId, shipId, () => [{ slot, moduleId: null }]);
+  }
+
+  /** Fits a ship with a saved set of modules, completely or not at all. */
+  async applyModules(
+    playerId: string,
+    shipId: string,
+    modules: ManagedShip["modules"],
+  ): Promise<void> {
+    await this.refit(playerId, shipId, (ship) => {
+      const slots = slotsOf(ship.class);
+      return [
+        // Removed modules go to the hold first, from where they may return into another slot.
+        ...slots
+          .filter((slot) => ship.modules[slot] && ship.modules[slot] !== (modules[slot] ?? null))
+          .map((slot) => ({ slot, moduleId: null })),
+        ...slots.flatMap((slot) =>
+          modules[slot] ? [{ slot, moduleId: modules[slot] as string }] : [],
+        ),
+      ];
+    });
   }
 
   /** Repeating a confirmed change has no further effect. */
   private async refit(
     playerId: string,
     shipId: string,
-    slot: ShipSlot,
-    moduleId: string | null,
+    plan: (ship: ManagedShip) => ReadonlyArray<{
+      readonly slot: ShipSlot;
+      readonly moduleId: string | null;
+    }>,
   ): Promise<void> {
     // Credits the yield of the previous module before it is replaced.
     await this.mining.settle(playerId);
@@ -361,45 +404,11 @@ export class ShipyardService {
       const player = await this.lockPlayer(tx, playerId);
       const ship = player.ships.find((entry) => entry.id === shipId);
       if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
-      const previousId = ship.modules[slot] ?? null;
-      if (previousId === moduleId) return;
-      if (previousId !== null && ship.crewId) throw crewShip();
-      const [trip] = await tx`SELECT 1 FROM ship_trips
-        WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;
-      if (trip) throw new AppError("The ship is travelling", 409, "SHIP_IN_TRANSIT");
-      if (previousId === craftingConfig.workshopModuleId) {
-        const [job] = await tx`SELECT 1 FROM crafting_jobs
-          WHERE ship_id = ${shipId} AND status = 'running' AND place = 'ship'`;
-        if (job) throw new AppError("The workshop is in use", 409, "SHIP_BUSY");
+      let refitted = ship;
+      for (const { slot, moduleId } of plan(ship)) {
+        refitted = await this.change(tx, playerId, holdId, refitted, slot, moduleId);
       }
-      const refitted = fitModule(ship, slot, moduleId);
-      const key = `refit:${randomUUID()}`;
-      const isFree = (id: string) => shipModules.some((entry) => entry.id === id && !entry.cost);
-      if (moduleId !== null && !isFree(moduleId)) {
-        const taken = await this.inventory.take(tx, {
-          containerId: holdId,
-          actor: { type: "player", id: playerId },
-          itemId: itemOf(moduleId),
-          quantity: 1,
-          operationKey: key + ":in",
-          eventType: "module.installed",
-          metadata: { shipId, slot },
-        });
-        if (!taken) {
-          throw new AppError("The module is not in the ship's hold", 409, "MODULE_NOT_OWNED");
-        }
-      }
-      if (refitted.cargoCapacity !== ship.cargoCapacity) {
-        await tx`UPDATE inventory_containers
-          SET capacity_weight_grams = ${String(refitted.cargoCapacity * storageConfig.cargoUnitWeightGrams)},
-            capacity_volume_cm3 = ${String(refitted.cargoCapacity * storageConfig.cargoUnitVolumeCm3)},
-            revision = revision + 1, updated_at = now()
-          WHERE id = ${holdId}::uuid`;
-      }
-      // Fails if the hold has no room, also when removing the module shrinks the hold.
-      if (previousId !== null && !isFree(previousId)) {
-        await this.store(tx, playerId, holdId, previousId, "module.removed", key + ":out");
-      }
+      if (refitted === ship) return;
       await this.saveShips(
         tx,
         playerId,
@@ -407,6 +416,58 @@ export class ShipyardService {
         player.ships.map((entry) => (entry.id === shipId ? refitted : entry)),
       );
     });
+  }
+
+  /** Moves one module between the hold and a slot. */
+  private async change(
+    tx: TransactionSql,
+    playerId: string,
+    holdId: string,
+    ship: ManagedShip,
+    slot: ShipSlot,
+    moduleId: string | null,
+  ): Promise<ManagedShip> {
+    const shipId = ship.id;
+    const previousId = ship.modules[slot] ?? null;
+    if (previousId === moduleId) return ship;
+    if (previousId !== null && ship.crewId) throw crewShip();
+    const [trip] = await tx`SELECT 1 FROM ship_trips
+      WHERE ship_id = ${shipId} AND status IN ('running', 'paused')`;
+    if (trip) throw new AppError("The ship is travelling", 409, "SHIP_IN_TRANSIT");
+    if (previousId === craftingConfig.workshopModuleId) {
+      const [job] = await tx`SELECT 1 FROM crafting_jobs
+        WHERE ship_id = ${shipId} AND status = 'running' AND place = 'ship'`;
+      if (job) throw new AppError("The workshop is in use", 409, "SHIP_BUSY");
+    }
+    const refitted = fitModule(ship, slot, moduleId);
+    const key = `refit:${randomUUID()}`;
+    const isFree = (id: string) => shipModules.some((entry) => entry.id === id && !entry.cost);
+    if (moduleId !== null && !isFree(moduleId)) {
+      const taken = await this.inventory.take(tx, {
+        containerId: holdId,
+        actor: { type: "player", id: playerId },
+        itemId: itemOf(moduleId),
+        quantity: 1,
+        operationKey: key + ":in",
+        eventType: "module.installed",
+        metadata: { shipId, slot },
+      });
+      if (!taken) {
+        throw new AppError("The module is not in the ship's hold", 409, "MODULE_NOT_OWNED");
+      }
+    }
+    if (refitted.cargoCapacity !== ship.cargoCapacity) {
+      await tx`UPDATE inventory_containers
+        SET capacity_weight_grams = ${String(refitted.cargoCapacity * storageConfig.cargoUnitWeightGrams)},
+          capacity_volume_cm3 = ${String(refitted.cargoCapacity * storageConfig.cargoUnitVolumeCm3)},
+          revision = revision + 1, updated_at = now()
+        WHERE id = ${holdId}::uuid`;
+    }
+    // Fails if the hold has no room, also when removing the module shrinks the hold.
+    if (previousId !== null && !isFree(previousId)) {
+      await this.store(tx, playerId, holdId, previousId, "module.removed", key + ":out");
+    }
+    return refitted;
   }
 
   private async store(

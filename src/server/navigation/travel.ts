@@ -16,7 +16,15 @@ import { AppError } from "../errors.js";
 import { travelCost, wearFactor } from "../ships/costs.js";
 import { lossChance } from "../ships/lossRules.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
-import { defaultFleetRules, moduleStat, type Fleet, type FleetRules } from "../ships/service.js";
+import {
+  classStat,
+  defaultFleetRules,
+  moduleStat,
+  slotKind,
+  type Fleet,
+  type FleetRules,
+  type ShipSlot,
+} from "../ships/service.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { starTrait, traitConfig } from "../world/traits.js";
@@ -248,15 +256,18 @@ function interrupted(row: TripRow, at: number) {
 export function shipProfile(ship: ManagedShip, load = 0): NavigationShipProfile {
   return {
     baseSpeed:
-      (travelConfig.baseSpeed * wearFactor(ship.wear) * (1 + moduleStat(ship, "speed") / 100)) /
+      (travelConfig.baseSpeed *
+        wearFactor(ship.wear) *
+        (1 + (moduleStat(ship, "speed") + classStat(ship, "speed")) / 100)) /
       (1 + travelConfig.loadPenalty * Math.min(1, load)),
     fuelPerDistance: travelConfig.fuelPerLightUnit,
-    fuelEfficiency: 1 + moduleStat(ship, "fuelEfficiency") / 100,
+    fuelEfficiency: 1 + (moduleStat(ship, "fuelEfficiency") + classStat(ship, "economy")) / 100,
     maxSpeedFactor: travelConfig.maxSpeedFactor,
     engineDamage: ship.damageZones.includes("aft") ? travelConfig.damagedEngine : 0,
     navigationLevel: moduleStat(ship, "navigation"),
     strain: Object.entries(ship.modules).reduce(
-      (sum, [slot, module]) => sum + (module ? (travelConfig.strain[slot] ?? 0) : 0),
+      (sum, [slot, module]) =>
+        sum + (module ? (travelConfig.strain[slotKind(slot as ShipSlot)] ?? 0) : 0),
       1,
     ),
   };

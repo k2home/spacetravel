@@ -14,15 +14,17 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import type { FleetRules } from "./travelModel.js";
 import { useAuth } from "../auth/AuthProvider.js";
-import {
-  ShipSchematic,
-  type ShipDamageZone,
-  type ShipDesignId,
-} from "../components/ShipSchematic.js";
+import { ShipSchematic, type ShipDamageZone } from "../components/ShipSchematic.js";
+import type { ApiResponses } from "../../shared/contracts.js";
+import type { Paint } from "../../shared/paint.js";
+import { ModuleTable } from "./ModuleTable.js";
+import { ShipLoadouts } from "./ShipLoadouts.js";
+import { ShipPaint } from "./ShipPaint.js";
+import { shipClassName, shipTypes, type ShipClass } from "./shipClasses.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
-type ShipClass = ShipDesignId;
-type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon" | "computer";
+type ModuleSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon" | "computer";
+type ShipSlot = ModuleSlot | "utility2" | "weapon2";
 type ManagedShip = {
   id: string;
   name: string;
@@ -40,7 +42,8 @@ type ManagedShip = {
   status: "operational" | "damaged" | "critical";
   damageZones: ShipDamageZone[];
   activity: { label: string; status: "idle" | "in_progress"; progress: number } | null;
-  modules: Record<ShipSlot, string | null>;
+  modules: Record<ModuleSlot, string | null> & Partial<Record<ShipSlot, string | null>>;
+  paint?: Paint;
   crewId?: string;
   wear?: number;
 };
@@ -55,7 +58,7 @@ type Fleet = {
 type ShipModule = {
   id: string;
   name: string;
-  slot: ShipSlot;
+  slot: ModuleSlot;
   description: string;
   compatibleClasses: ShipClass[];
   stats: Record<string, number>;
@@ -64,28 +67,11 @@ type ShipModule = {
 };
 type Overview = { ships: ManagedShip[]; fleets: Fleet[]; modules: ShipModule[] };
 
-const shipTypes: Array<{ variant: ShipDesignId; name: string; description: string }> = [
-  {
-    variant: "scout",
-    name: "Aufklärer",
-    description: "Klein, günstig und sparsam im Betrieb. Gut zum Erkunden und für den Anfang.",
-  },
-  {
-    variant: "courier",
-    name: "Kurier",
-    description: "Mehr Hülle und viel Frachtraum. Gut für Handel, Abbau und Transporte.",
-  },
-  {
-    variant: "frigate",
-    name: "Fregatte",
-    description:
-      "Größter Frachtraum, stärkste Hülle und Bewaffnung. Gut für gefährliche Gebiete, aber teuer im Betrieb.",
-  },
-];
 type Shipyard = {
   balanceMinorUnits: string;
   currency: { name: string; fractionDigits: number };
-  shipPrices: Record<"scout" | "courier" | "frigate", number>;
+  shipPrices: Record<ShipClass, number>;
+  slots: Record<ShipClass, ShipSlot[]>;
   resaleValues: Record<string, number>;
   repairCosts: Record<string, number>;
   dockedShipIds: string[];
@@ -93,7 +79,15 @@ type Shipyard = {
 };
 const detailTabs = ["status", "equipment", "cargo", "mining", "crafting", "order"] as const;
 type DetailTab = (typeof detailTabs)[number];
-const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon", "computer"];
+const slotNames: Record<ModuleSlot, string> = {
+  drive: "Antrieb",
+  reactor: "Reaktor",
+  utility: "Zusatzplatz",
+  weapon: "Bewaffnung",
+  computer: "Bordcomputer",
+  cargo: "Fracht",
+};
+const slotKind = (slot: ShipSlot) => slot.replace("2", "") as ModuleSlot;
 
 export function ShipsPage() {
   const t = useTranslation();
@@ -123,6 +117,7 @@ export function ShipsPage() {
   const [fleetName, setFleetName] = useState("");
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
+  const [wantedSlot, setWantedSlot] = useState<ShipSlot | null>(null);
   const [saving, setSaving] = useState(false);
   const [sellingShipId, setSellingShipId] = useState<string | null>(null);
   const [newShipName, setNewShipName] = useState("");
@@ -131,6 +126,9 @@ export function ShipsPage() {
   const [pending, setPending] = useState<{ fingerprint: string; key: string } | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const codex = useApiResource<ApiResponses["/api/codex"]>("/api/codex");
+  const classFigures = codex.data?.ships.find((ship) => ship.class === newShipClass);
+  const percent = (value: number) => (value > 0 ? "+" : "") + value + " %";
   const selectedShip = ships.find((ship) => ship.id === selectedShipId) ?? null;
   const failures: Record<ShipDamageZone, string> = {
     bow: t("Bug beschädigt: Angriff halbiert"),
@@ -227,9 +225,16 @@ export function ShipsPage() {
     ? (shipyard.data?.dockedShipIds.includes(selectedShip.id) ?? false)
     : false;
   const selectedModule = modules.find((module) => module.id === selectedModuleId) ?? null;
+  const slots = selectedShip ? (shipyard.data?.slots[selectedShip.class] ?? []) : [];
+  const fittingSlots = slots.filter((slot) => slotKind(slot) === selectedModule?.slot);
+  // The chosen slot, otherwise a free one.
+  const targetSlot =
+    fittingSlots.find((slot) => slot === wantedSlot) ??
+    fittingSlots.find((slot) => !selectedShip?.modules[slot]) ??
+    fittingSlots[0];
   const replacedModule =
-    selectedModule && selectedShip
-      ? (modules.find((module) => module.id === selectedShip.modules[selectedModule.slot]) ?? null)
+    selectedShip && targetSlot
+      ? (modules.find((module) => module.id === selectedShip.modules[targetSlot]) ?? null)
       : null;
   const moduleReady =
     selectedModule && selectedShip
@@ -320,14 +325,7 @@ export function ShipsPage() {
                     <span className="ship-list-copy">
                       <strong>{ship.name}</strong>
                       <small>
-                        {t(
-                          ship.class === "scout"
-                            ? "Aufklärer"
-                            : ship.class === "courier"
-                              ? "Kurier"
-                              : "Fregatte",
-                        )}{" "}
-                        · {ship.hull}/{ship.maxHull} {t("Hülle")}
+                        {t(shipClassName(ship.class))} · {ship.hull}/{ship.maxHull} {t("Hülle")}
                         {ship.crewId ? ` · ${t("Crew")}` : ""}
                       </small>
                     </span>
@@ -376,6 +374,27 @@ export function ShipsPage() {
                     designLabel={t(newShipType.name)}
                   />
                   <p>{t(newShipType.description)}</p>
+                  {classFigures ? (
+                    <dl className="ship-class-figures">
+                      {(
+                        [
+                          [t("Fracht"), classFigures.cargo],
+                          [t("Tank"), classFigures.fuel],
+                          [t("Hülle"), classFigures.hull],
+                          [t("Schilde"), classFigures.shield],
+                          [t("Tempo"), percent(classFigures.speedPercent)],
+                          [t("Sparsamkeit"), percent(classFigures.economyPercent)],
+                          [t("Abbau"), percent(classFigures.miningPercent)],
+                          [t("Modulplätze"), classFigures.slots.length],
+                        ] as const
+                      ).map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
                   <label>
                     {t("Schiffsname")}
                     <input
@@ -580,15 +599,7 @@ export function ShipsPage() {
               <div>
                 <div className="eyebrow">{t("SCHIFFSDETAILS")}</div>
                 <h2>{selectedShip.name}</h2>
-                <p>
-                  {t(
-                    selectedShip.class === "scout"
-                      ? "Aufklärer"
-                      : selectedShip.class === "courier"
-                        ? "Kurier"
-                        : "Fregatte",
-                  )}
-                </p>
+                <p>{t(shipClassName(selectedShip.class))}</p>
               </div>
               <span className={"ship-status-pill " + selectedShip.status}>
                 {t(
@@ -694,7 +705,22 @@ export function ShipsPage() {
                   label={t("Schiffsschadensübersicht")}
                   designLabel={selectedShip.name}
                   damage={selectedShip.damageZones}
+                  modules={Object.values(selectedShip.modules)}
+                  paint={selectedShip.paint}
                 />
+                {selectedShip.crewId ? null : (
+                  <ShipPaint
+                    key={`paint:${selectedShip.id}`}
+                    ship={selectedShip}
+                    disabled={!csrfToken || saving}
+                    onSave={(paint) =>
+                      void perform("/api/ships/paint", "PUT", {
+                        shipId: selectedShip.id,
+                        ...paint,
+                      })
+                    }
+                  />
+                )}
                 <div className="ship-resource-grid">
                   {(
                     [
@@ -843,6 +869,8 @@ export function ShipsPage() {
                     variant={selectedShip.class}
                     label={t("Modulplätze des Schiffs")}
                     designLabel={selectedShip.name}
+                    modules={Object.values(selectedShip.modules)}
+                    paint={selectedShip.paint}
                   />
                   <div className="ship-module-slots">
                     {slots.map((slot) => {
@@ -854,21 +882,7 @@ export function ShipsPage() {
                           className={"ship-module-slot " + (installed ? "occupied" : "empty")}
                           key={slot}
                         >
-                          <span>
-                            {t(
-                              slot === "drive"
-                                ? "Antrieb"
-                                : slot === "reactor"
-                                  ? "Reaktor"
-                                  : slot === "utility"
-                                    ? "Utility"
-                                    : slot === "weapon"
-                                      ? "Bewaffnung"
-                                      : slot === "computer"
-                                        ? "Bordcomputer"
-                                        : "Fracht",
-                            )}
-                          </span>
+                          <span>{t(slotNames[slotKind(slot)])}</span>
                           <strong>
                             {installed ? moduleName(installed) : t("Freier Modulplatz")}
                           </strong>
@@ -892,6 +906,17 @@ export function ShipsPage() {
                     })}
                   </div>
                 </div>
+                <ShipLoadouts
+                  key={selectedShip.id}
+                  ship={selectedShip}
+                  stored={shipyard.data?.storedModules[selectedShip.id] ?? []}
+                  names={new Map(modules.map((module) => [module.id, moduleName(module)]))}
+                  free={new Set(modules.filter(({ cost }) => !cost).map(({ id }) => id))}
+                  disabled={!csrfToken || saving}
+                  onChange={(path, method, body) =>
+                    perform(path, method, body as Record<string, unknown>)
+                  }
+                />
                 <h3>{t("Verfügbare Module")}</h3>
                 <div className="ship-module-catalog">
                   {offeredModules.map((module) => {
@@ -903,7 +928,10 @@ export function ShipsPage() {
                         className={
                           "ship-module-option" + (selectedModuleId === module.id ? " selected" : "")
                         }
-                        onClick={() => setSelectedModuleId(module.id)}
+                        onClick={() => {
+                          setSelectedModuleId(module.id);
+                          setWantedSlot(null);
+                        }}
                       >
                         <span className={compatible ? "compatibility-ok" : "compatibility-no"}>
                           {compatible ? "✓" : "×"}
@@ -914,15 +942,7 @@ export function ShipsPage() {
                           <small>
                             {t("Kompatibel")}:{" "}
                             {module.compatibleClasses
-                              .map((value) =>
-                                t(
-                                  value === "scout"
-                                    ? "Aufklärer"
-                                    : value === "courier"
-                                      ? "Kurier"
-                                      : "Fregatte",
-                                ),
-                              )
+                              .map((value) => t(shipClassName(value)))
                               .join(", ")}
                           </small>
                         </span>
@@ -942,20 +962,7 @@ export function ShipsPage() {
                     <h3>{moduleName(selectedModule)}</h3>
                     <p>{t(selectedModule.description)}</p>
                     <p>
-                      {t("Slot")}:{" "}
-                      {t(
-                        selectedModule.slot === "drive"
-                          ? "Antrieb"
-                          : selectedModule.slot === "reactor"
-                            ? "Reaktor"
-                            : selectedModule.slot === "utility"
-                              ? "Utility"
-                              : selectedModule.slot === "weapon"
-                                ? "Bewaffnung"
-                                : selectedModule.slot === "computer"
-                                  ? "Bordcomputer"
-                                  : "Fracht",
-                      )}{" "}
+                      {t("Slot")}: {t(slotNames[slotKind(selectedModule.slot)])}{" "}
                       {selectedModule.quality === "standard"
                         ? `· ${t("Preis")}: ${credits(selectedModule.cost)}`
                         : `· ${t("Nur aus Werkstätten")}`}
@@ -971,6 +978,26 @@ export function ShipsPage() {
                         ? t("Kompatibel")
                         : t("Nicht kompatibel")}
                     </p>
+                    {fittingSlots.length > 1 ? (
+                      <label>
+                        {t("Einbauplatz")}{" "}
+                        <select
+                          value={targetSlot}
+                          onChange={(event) => setWantedSlot(event.target.value as ShipSlot)}
+                        >
+                          {fittingSlots.map((slot, index) => {
+                            const current = modules.find(
+                              (module) => module.id === selectedShip.modules[slot],
+                            );
+                            return (
+                              <option key={slot} value={slot}>
+                                {index + 1}: {current ? moduleName(current) : t("Frei")}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </label>
+                    ) : null}
                     <div className="ship-module-stats">
                       <h4>{t("Wertevergleich")}</h4>
                       {comparisonStats.map((stat) => (
@@ -982,6 +1009,20 @@ export function ShipsPage() {
                         </div>
                       ))}
                     </div>
+                    <ModuleTable
+                      modules={modules.filter(
+                        (module) =>
+                          module.slot === selectedModule.slot &&
+                          module.compatibleClasses.includes(selectedShip.class),
+                      )}
+                      installed={Object.values(selectedShip.modules)}
+                      nameOf={moduleName}
+                      priceOf={(module) =>
+                        module.quality === "standard"
+                          ? credits(module.cost)
+                          : t("Nur aus Werkstätten")
+                      }
+                    />
                     <button
                       type="button"
                       disabled={
@@ -995,6 +1036,7 @@ export function ShipsPage() {
                         void perform("/api/ships/modules", "PUT", {
                           shipId: selectedShip.id,
                           moduleId: selectedModule.id,
+                          ...(targetSlot ? { slot: targetSlot } : {}),
                         })
                       }
                     >

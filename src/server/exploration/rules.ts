@@ -14,7 +14,6 @@ export interface Find {
 
 /** Provisional balancing values (roadmap section 23). All exploration tuning belongs here. */
 export const explorationConfig = {
-  scannerModuleId: "survey-scanner",
   /** Credits for the data of a system by survey level. A better survey pays the difference. */
   dataCredits: { 1: 5, 2: 25 },
   uninhabitedFactor: 6,

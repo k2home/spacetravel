@@ -3,7 +3,14 @@ import { shipModules, type ManagedShip, type ShipClass } from "./service.js";
 /** Provisional balancing values (roadmap section 23). All tuning of running costs is here. */
 export const upkeepConfig = {
   /** Credits per hour of travel, by size of the ship. */
-  hourlyCredits: { scout: 3, courier: 8, frigate: 20 } satisfies Record<ShipClass, number>,
+  hourlyCredits: {
+    scout: 3,
+    courier: 8,
+    explorer: 10,
+    miner: 12,
+    freighter: 16,
+    frigate: 20,
+  } satisfies Record<ShipClass, number>,
   /** Better equipment needs more care: this share of its price per hour. */
   hourlyModuleShare: 0.004,
   /** Wear in percent per light unit, and as a penalty if nobody pays. */
@@ -13,7 +20,14 @@ export const upkeepConfig = {
   slowFrom: 50,
   slowest: 0.75,
   /** Credits for removing one percent of wear. */
-  maintenanceCredits: { scout: 2, courier: 4, frigate: 8 } satisfies Record<ShipClass, number>,
+  maintenanceCredits: {
+    scout: 2,
+    courier: 4,
+    explorer: 5,
+    miner: 5,
+    freighter: 7,
+    frigate: 8,
+  } satisfies Record<ShipClass, number>,
   sweepMs: 15_000,
   /** Period of the summary for the player. */
   reportDays: 7,

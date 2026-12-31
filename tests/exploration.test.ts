@@ -179,7 +179,7 @@ describe.skipIf(!databaseUrl)("exploration", () => {
       SET state = jsonb_set(state, ${["ships", "0", ...path.split(",")]}::text[],
         ${JSON.stringify(value)}::text::jsonb)
       WHERE player_id = ${playerId}::uuid`;
-    await change("modules,utility", explorationConfig.scannerModuleId);
+    await change("modules,utility", "survey-scanner");
     const level = async () =>
       (await exploration.system(playerId, where(system), system.id)).ships.find(
         (entry) => entry.id === shipId,

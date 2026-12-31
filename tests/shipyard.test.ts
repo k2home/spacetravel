@@ -8,7 +8,9 @@ import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
 import { tradeConfig } from "../src/server/market/trade.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
+import type { LoadoutService } from "../src/server/ships/loadouts.js";
 import {
+  hasDeepScanner,
   shipModules,
   type ManagedShip,
   type PersonalShipService,
@@ -33,6 +35,7 @@ integration("shipyard", () => {
   let sql: Sql;
   let ships: PersonalShipService;
   let shipyard: ShipyardService;
+  let loadouts: LoadoutService;
   let inventory: InventoryService;
   let storage: PlayerStorageService;
 
@@ -73,6 +76,7 @@ integration("shipyard", () => {
     sql = app.modules.resolve<Sql>("persistence.client");
     ships = app.modules.resolve<PersonalShipService>("ships.personal");
     shipyard = app.modules.resolve<ShipyardService>("ships.shipyard");
+    loadouts = app.modules.resolve<LoadoutService>("ships.loadouts");
     inventory = app.modules.resolve<InventoryService>("inventory.service");
     storage = app.modules.resolve<PlayerStorageService>("inventory.storage");
   });
@@ -155,6 +159,110 @@ integration("shipyard", () => {
       WHERE owner_type = 'player' AND owner_id = ${playerId}`;
     await expect(buy("ion-drive")).rejects.toMatchObject({ code: "INSUFFICIENT_FUNDS" });
     expect((await hold(playerId)).stacks).toHaveLength(1);
+  });
+
+  it("gives larger ships second slots, but no second copy of a module without values", async () => {
+    const { playerId, shipId } = await createPlayer(100_000);
+    const order = (shipClass: "frigate" | "explorer", name: string) =>
+      shipyard.buyShip({
+        playerId,
+        deliveryShipId: shipId,
+        shipClass,
+        name,
+        idempotencyKey: key(),
+      });
+    await order("frigate", "Bastion");
+    await order("explorer", "Kundschafter");
+    const [, frigate, explorer] = (await ships.overview(playerId)).ships;
+    expect(hasDeepScanner(explorer!)).toBe(true);
+    expect(hasDeepScanner(frigate!)).toBe(false);
+
+    const get = async (moduleId: string, copies = 1) => {
+      for (let copy = 0; copy < copies; copy++) {
+        await shipyard.buyModule({
+          playerId,
+          shipId: frigate!.id,
+          moduleId,
+          idempotencyKey: key(),
+        });
+      }
+    };
+    await get("shield-booster", 2);
+    await shipyard.installModule(playerId, frigate!.id, "shield-booster");
+    await shipyard.installModule(playerId, frigate!.id, "shield-booster");
+    const boosted = await ship(playerId, 1);
+    expect(boosted.modules).toMatchObject({
+      utility: "shield-booster",
+      utility2: "shield-booster",
+    });
+    expect(boosted.maxShield).toBe(frigate!.maxShield + 50);
+    await shipyard.installModule(playerId, frigate!.id, "mining-laser", "utility");
+    await expect(
+      shipyard.installModule(playerId, frigate!.id, "mining-laser", "utility2"),
+    ).rejects.toMatchObject({ code: "MODULE_DUPLICATE" });
+    await expect(
+      shipyard.installModule(playerId, frigate!.id, "mining-laser", "weapon2"),
+    ).rejects.toMatchObject({ code: "MODULE_INCOMPATIBLE" });
+    await expect(
+      shipyard.installModule(playerId, shipId, "mining-laser", "utility2"),
+    ).rejects.toMatchObject({ code: "MODULE_INCOMPATIBLE" });
+  });
+
+  it("saves sets of modules and fits them completely or not at all", async () => {
+    const { playerId, shipId } = await createPlayer(5_000);
+    for (const moduleId of ["ion-drive", "shield-booster"]) {
+      await shipyard.buyModule({ playerId, shipId, moduleId, idempotencyKey: key() });
+      await shipyard.installModule(playerId, shipId, moduleId);
+    }
+    const full = (await ship(playerId)).modules;
+    await loadouts.save(playerId, shipId, " Schutz ");
+    await shipyard.removeModule(playerId, shipId, "drive");
+    await shipyard.installModule(playerId, shipId, "mining-laser");
+    const mining = (await ship(playerId)).modules;
+    await loadouts.save(playerId, shipId, "Abbau");
+    const sets = (await loadouts.list(playerId)).loadouts;
+    expect(sets.map((set) => set.name)).toEqual(["Abbau", "Schutz"]);
+
+    await loadouts.apply(playerId, shipId, sets[1]!.id);
+    expect((await ship(playerId)).modules).toEqual(full);
+    expect((await hold(playerId)).stacks).toEqual([]);
+    await loadouts.apply(playerId, shipId, sets[0]!.id);
+    expect((await ship(playerId)).modules).toEqual(mining);
+
+    // Without one of its modules the set changes nothing.
+    await sql`DELETE FROM inventory_stacks WHERE item_id = 'module.ion-drive'
+      AND container_id = ${(await hold(playerId)).id}::uuid`;
+    await expect(loadouts.apply(playerId, shipId, sets[1]!.id)).rejects.toMatchObject({
+      code: "MODULE_NOT_OWNED",
+    });
+    expect((await ship(playerId)).modules).toEqual(mining);
+    expect((await hold(playerId)).stacks).toHaveLength(1);
+
+    const other = await createPlayer();
+    await expect(loadouts.apply(other.playerId, other.shipId, sets[0]!.id)).rejects.toMatchObject({
+      code: "LOADOUT_NOT_FOUND",
+    });
+    await loadouts.remove(other.playerId, sets[0]!.id);
+    expect((await loadouts.list(playerId)).loadouts).toHaveLength(2);
+    await loadouts.remove(playerId, sets[0]!.id);
+    expect((await loadouts.list(playerId)).loadouts).toHaveLength(1);
+    await expect(loadouts.save(playerId, shipId, "  ")).rejects.toMatchObject({
+      code: "INVALID_NAME",
+    });
+  });
+
+  it("paints own ships and keeps the paint after a refit", async () => {
+    const { playerId, shipId } = await createPlayer();
+    const paint = { colour: "crimson", pattern: "stripe" };
+    await ships.paint(playerId, shipId, paint);
+    await shipyard.installModule(playerId, shipId, "gas-collector");
+    expect((await ship(playerId)).paint).toEqual(paint);
+    await expect(
+      ships.paint(playerId, shipId, { colour: "constructor", pattern: "plain" }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(ships.paint((await createPlayer()).playerId, shipId, paint)).rejects.toMatchObject(
+      { code: "SHIP_NOT_FOUND" },
+    );
   });
 
   it("delivers one ship per order, next to the docked ship", async () => {
@@ -294,6 +402,14 @@ integration("shipyard", () => {
     expect(await send("PUT", "/api/ships/modules", module)).toBe(200);
     expect(await send("DELETE", "/api/ships/modules", { shipId, slot: "drive" })).toBe(200);
     expect(await send("DELETE", "/api/ships/modules", { shipId, slot: "engine" })).toBe(400);
+    expect(
+      await send("PUT", "/api/ships/modules", { shipId, moduleId: "ion-drive", slot: "x" }),
+    ).toBe(400);
+    expect(await send("POST", "/api/ships/loadouts", { shipId, name: "Reise" })).toBe(200);
+    expect(await send("DELETE", "/api/ships/loadouts", { loadoutId: "x" })).toBe(400);
+    expect(
+      await send("PUT", "/api/ships/paint", { shipId, colour: "gold", pattern: "bands" }),
+    ).toBe(200);
     const order = { deliveryShipId: shipId, shipClass: "scout", name: "Späher" };
     expect(
       await send("POST", "/api/shipyard/ships", {

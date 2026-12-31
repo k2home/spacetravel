@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { guideTopics } from "../src/client/content/guide.js";
+import { shipTypes } from "../src/client/views/shipClasses.js";
 import { hasTranslation, translateMessage } from "../src/client/preferences/PreferencesProvider.js";
 
 function collectClientSourceFiles(directory: string): string[] {
@@ -52,6 +53,13 @@ describe("client localization", () => {
 
     const missing = [...keys].filter((key) => !hasTranslation("en", key));
     expect(missing).toEqual([]);
+  });
+
+  it("translates the names and advice of all ship classes", () => {
+    for (const { name, description } of shipTypes) {
+      expect(hasTranslation("en", name), name).toBe(true);
+      expect(hasTranslation("en", description), description).toBe(true);
+    }
   });
 
   it("translates procedural world and ship labels into English", () => {

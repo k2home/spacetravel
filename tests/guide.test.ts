@@ -13,7 +13,9 @@ import { shipPrices } from "../src/server/ships/shipyard.js";
 describe("codex figures", () => {
   it("shows the rules that apply", () => {
     const figures = codexFigures();
-    expect(figures.ships.map((ship) => ship.price)).toEqual(Object.values(shipPrices));
+    expect(figures.ships.map((ship) => ship.price)).toEqual(
+      Object.values(shipPrices).sort((a, b) => a - b),
+    );
     expect(figures.trade.startingCredits).toBe(1_000);
     expect(figures.danger.find((entry) => entry.danger === "secure")?.lossPercent).toBe(0);
     expect(figures.bases.planets.every((planet) => planet.resourceName.length > 0)).toBe(true);

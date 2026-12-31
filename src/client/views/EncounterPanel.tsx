@@ -40,11 +40,12 @@ function RoundText({ round }: { round: Round }) {
 }
 
 function Replay({ encounter, autoPlay = false }: { encounter: Encounter; autoPlay?: boolean }) {
-  const { enemy, start, rounds, shipClass } = encounter;
+  const { enemy, start, rounds, shipClass, paint } = encounter;
   if (!start) return null;
   return (
     <CombatReplay
       shipClass={shipClass}
+      paint={paint}
       enemyType={enemy.type ?? "raider"}
       rounds={rounds}
       start={start}
@@ -150,9 +151,9 @@ export function EncounterPanel({
                 <dt>{t("Dein Angriff")}</dt>
                 <dd>
                   {encounter.attack}
-                  {encounter.weakness && encounter.weakness === encounter.weapon
+                  {encounter.weaponFactor > 1
                     ? ` (${t("passende Waffe")})`
-                    : encounter.resistance && encounter.resistance === encounter.weapon
+                    : encounter.weaponFactor < 1
                       ? ` (${t("unpassende Waffe")})`
                       : ""}
                 </dd>

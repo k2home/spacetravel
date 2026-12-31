@@ -397,8 +397,8 @@ const englishOverrides: Record<string, string> = {
     "You travel, trade and fight with ships. Modules make them better.",
   "Module und weitere Schiffe kaufst du an einer Handelsstation. Dort lässt du ein Schiff auch reparieren.":
     "You buy modules and more ships at a trading station. You can also have a ship repaired there.",
-  "Jeder Platz im Schiff trägt ein Modul: Antrieb, Reaktor, Zusatzplatz, Fracht, Waffe und Computer. Bergbaulaser und Schildverstärker teilen sich den Zusatzplatz.":
-    "Each slot of a ship holds one module: drive, reactor, utility, cargo, weapon and computer. Mining laser and shield booster share the utility slot.",
+  "Jeder Platz im Schiff trägt ein Modul: Antrieb, Reaktor, Zusatzplatz, Fracht, Waffe und Computer. Bergbaulaser und Schildverstärker teilen sich den Zusatzplatz. Größere Schiffe haben einen zweiten Zusatzplatz, die Fregatte auch einen zweiten Waffenplatz.":
+    "Each slot of a ship holds one module: drive, reactor, utility, cargo, weapon and computer. Mining laser and shield booster share the utility slot. Larger ships have a second utility slot, and the frigate also has a second weapon slot.",
   "Jede Reise kostet je nach Schiffsklasse Betriebskosten und verursacht Verschleiß. Ein stark verschlissenes Schiff fliegt langsamer; eine Reparatur setzt ihn zurück.":
     "Each journey costs running costs depending on the ship class and causes wear. A badly worn ship flies slower; a repair resets it.",
   "Module gibt es auch in feiner und meisterhafter Qualität. Sie entstehen bei der Herstellung und lassen sich handeln.":
@@ -491,12 +491,42 @@ const englishOverrides: Record<string, string> = {
   Gemeinschaft: "Community",
   Hilfe: "Help",
   Ereignisse: "Events",
-  "Klein, günstig und sparsam im Betrieb. Gut zum Erkunden und für den Anfang.":
-    "Small, cheap and economical to run. Good for exploring and for the beginning.",
-  "Mehr Hülle und viel Frachtraum. Gut für Handel, Abbau und Transporte.":
-    "More hull and a lot of cargo space. Good for trade, mining and transport.",
-  "Größter Frachtraum, stärkste Hülle und Bewaffnung. Gut für gefährliche Gebiete, aber teuer im Betrieb.":
-    "Largest cargo hold, strongest hull and weapons. Good for dangerous areas, but expensive to run.",
+  "Schnell, sparsam und günstig im Betrieb. Gut zum Erkunden und für den Anfang, aber mit wenig Platz.":
+    "Fast, economical and cheap to run. Good for exploring and for the beginning, but with little space.",
+  "Ausgewogen, mit ordentlichem Frachtraum. Gut für Handel, Abbau und Transporte.":
+    "Balanced, with a decent cargo hold. Good for trade, mining and transport.",
+  "Baut Rohstoffe deutlich schneller ab und hat zwei Zusatzplätze. Dafür langsam und schwach geschützt.":
+    "Mines resources much faster and has two utility slots. In return it is slow and poorly protected.",
+  "Großer Tank, sparsamer Antrieb und ein eingebauter Tiefenscanner. Kommt am weitesten, trägt aber wenig.":
+    "Large tank, economical drive and a built-in deep scanner. Travels the furthest but carries little.",
+  "Der größte Frachtraum von allen. Langsam und ein lohnendes Ziel für Piraten, also gut schützen.":
+    "The largest cargo hold of all. Slow and a rewarding target for pirates, so protect it well.",
+  "Starke Schilde, dicke Hülle und zwei Waffenplätze. Gut für gefährliche Gebiete, aber teuer im Betrieb.":
+    "Strong shields, thick hull and two weapon slots. Good for dangerous areas, but expensive to run.",
+  Tank: "Tank",
+  Tempo: "Speed",
+  Sparsamkeit: "Economy",
+  "Zusatz- und Waffenplätze": "Utility and weapon slots",
+  "Alle Module dieser Art vergleichen": "Compare all modules of this kind",
+  Modul: "Module",
+  eingebaut: "installed",
+  "Gespeicherte Ausrüstungen": "Saved sets",
+  "Fehlt im Frachtraum": "Missing in the cargo hold",
+  "Speichere die eingebauten Module als Set, um sie später mit einem Klick einzubauen.":
+    "Save the installed modules as a set to fit them again later with one click.",
+  "Sets für andere Schiffsklassen": "Sets for other ship classes",
+  "dieses Schiff": "this ship",
+  "Name des Sets": "Name of the set",
+  "Ausrüstung speichern": "Save equipment",
+  Lackierung: "Paint",
+  "Vorschau der Lackierung": "Preview of the paint",
+  Farbe: "Colour",
+  Muster: "Pattern",
+  "Lackierung übernehmen": "Apply paint",
+  Einbauplatz: "Slot",
+  Modulplätze: "Module slots",
+  Frachter: "Freighter",
+  Zusatzplatz: "Utility",
   "Neues Schiff kaufen": "Buy a new ship",
   "Schiff kaufen": "Buy ship",
   "Zum Kaufen muss eines deiner Schiffe an einer Handelsstation liegen.":

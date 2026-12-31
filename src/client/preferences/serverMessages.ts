@@ -6,6 +6,15 @@ import type { Language } from "./model.js";
  */
 const germanMessages: Readonly<Record<string, string>> = {
   "An unexpected error occurred": "Es ist ein unerwarteter Fehler aufgetreten.",
+  "The name must contain 1 to 40 characters": "Der Name muss 1 bis 40 Zeichen haben.",
+  "Too many saved sets": "Du hast zu viele Ausrüstungen gespeichert. Lösche zuerst eine.",
+  "Saved set not found": "Diese gespeicherte Ausrüstung gibt es nicht mehr.",
+  "The set belongs to another ship class":
+    "Diese Ausrüstung gehört zu einer anderen Schiffsklasse.",
+  "This ship has no such slot": "Diesen Einbauplatz hat das Schiff nicht.",
+  "The ship already carries this module":
+    "Dieses Modul ist schon eingebaut, ein zweites bringt keinen Vorteil.",
+  "Unknown paint": "Diese Lackierung gibt es nicht.",
   "A blueprint is required": "Dafür brauchst du einen Bauplan.",
   "A laboratory is required": "Dafür ist ein Labor nötig.",
   "A navigation computer is required": "Dafür braucht das Schiff einen Navigationscomputer.",

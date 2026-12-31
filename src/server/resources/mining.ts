@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { energyFactor } from "../combat/rules.js";
+import { classStat } from "../ships/service.js";
 import { richer } from "../crews/technology.js";
 import { effectiveLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
@@ -199,7 +200,7 @@ export class MiningService {
         (id, idempotency_key, player_id, ship_id, planet_id, resource_id, units_per_hour,
          capacity, regeneration_per_hour, started_at, settled_at)
         VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${playerId}, ${shipId}, ${planetId},
-          ${resourceId}, ${richer(deposit.unitsPerHour, mining) * energyFactor(ship)}, ${deposit.capacity},
+          ${resourceId}, ${richer(deposit.unitsPerHour, mining) * miningFactor(ship)}, ${deposit.capacity},
           ${deposit.regenerationPerHour}, ${now}, ${now})`;
     });
   }
@@ -355,7 +356,7 @@ export class MiningService {
         ),
         capacity: deposit.capacity,
         unitsPerHour:
-          Math.round(richer(deposit.unitsPerHour, level) * energyFactor(ship) * 10) / 10,
+          Math.round(richer(deposit.unitsPerHour, level) * miningFactor(ship) * 10) / 10,
         requiredModule: deposit.resource.moduleId,
         moduleInstalled: hasModule(ship, deposit.resource.moduleId),
       };
@@ -366,3 +367,7 @@ export class MiningService {
 function hasModule(ship: ManagedShip, moduleId: string): boolean {
   return Object.values(ship.modules).includes(moduleId);
 }
+
+/** Mining ships and strong reactors work faster. */
+const miningFactor = (ship: ManagedShip): number =>
+  energyFactor(ship) * (1 + classStat(ship, "mining") / 100);

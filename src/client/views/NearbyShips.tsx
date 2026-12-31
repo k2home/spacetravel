@@ -1,4 +1,5 @@
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { shipClassName } from "./shipClasses.js";
 
 export type Nearby = {
   systems: Array<{
@@ -18,8 +19,6 @@ export type Nearby = {
   }>;
 };
 
-const classNames: Record<string, string> = { scout: "Aufklärer", courier: "Kurier" };
-
 /** Ships of other players in a system where the player has a ship as well. */
 export function NearbyShips({ nearby }: { nearby: Nearby["systems"][number] | undefined }) {
   const t = useTranslation();
@@ -33,7 +32,7 @@ export function NearbyShips({ nearby }: { nearby: Nearby["systems"][number] | un
         {nearby.ships.map((ship) => (
           <li key={ship.id}>
             <span>
-              {ship.name} ({t(classNames[ship.class] ?? "Fregatte")})
+              {ship.name} ({t(shipClassName(ship.class))})
             </span>
             <small>{ship.owner}</small>
           </li>

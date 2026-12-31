@@ -31,6 +31,12 @@ const visit = (page: Page, path: string) => page.goto("/#" + path);
 /** The server decides by its own clock, so time passes in its database. */
 const letTimePass = (table: string, column: string) =>
   sql`UPDATE ${sql(table)} SET ${sql(column)} = ${sql(column)} - interval '30 minutes'`;
+/** Every session may only ask so often. This robot is faster than any player, so it signs in again. */
+async function newSession(page: Page, email: string): Promise<void> {
+  const response = await page.request.post("/api/auth/login", { data: { email, password } });
+  expect(response.status()).toBe(200);
+  await page.reload();
+}
 
 test.beforeAll(async ({ browser }) => {
   sql = postgres(databaseUrl(databases.browser), { max: 1 });
@@ -180,6 +186,28 @@ test("the overview pays for the first steps and leads to the next one", async ()
   );
 });
 
+test("a player paints the ship and saves its equipment", async () => {
+  await newSession(player, "player@example.invalid");
+  await visit(player, "/ships");
+  await player.getByRole("tab", { name: "Status" }).click();
+  await player.getByText("Lackierung", { exact: true }).click();
+  await player.getByRole("radio", { name: "Karmesin" }).check();
+  await player.getByLabel("Muster").selectOption("bands");
+  await player.getByRole("button", { name: "Lackierung übernehmen" }).click();
+  await expect(player.getByRole("button", { name: "Lackierung übernehmen" })).toBeDisabled();
+  await player.getByRole("tab", { name: "Ausrüstung" }).click();
+  await player.getByLabel("Name des Sets").fill("Abbau " + attack);
+  await player.getByRole("button", { name: "Ausrüstung speichern" }).click();
+  const sets = player.locator(".ship-loadouts li");
+  await expect(sets).toHaveCount(1);
+  await sets.getByRole("button", { name: "Einbauen" }).click();
+  await player.reload();
+  await player.getByRole("tab", { name: "Ausrüstung" }).click();
+  await expect(player.locator(".ship-pattern rect").first()).toBeAttached();
+  await sets.getByRole("button", { name: /^Löschen/ }).click();
+  await expect(sets).toHaveCount(0);
+});
+
 test("a player travels and keeps the flight after a reload", async () => {
   await visit(player, "/galaxy");
   const target = player.locator(".system-marker circle[role=button]").nth(5);
@@ -232,6 +260,7 @@ test("a player decides on the way, names a system and remembers it", async () =>
 });
 
 test("a player fights, watches it again and prepares the next mission", async () => {
+  await newSession(player, "player@example.invalid");
   const enemy = {
     kind: "pirates",
     type: "swarm",
@@ -313,6 +342,7 @@ test("players have no access to the administration", async () => {
 });
 
 test("every page fits on a phone", async () => {
+  await newSession(player, "player@example.invalid");
   await player.setViewportSize({ width: 390, height: 844 });
   const pages = "/ /galaxy /ships /inventory /market /missions /social /crew /crew/plan";
   const more = "/crew/ships /crew/development /stations /factions /logbook /events /account";

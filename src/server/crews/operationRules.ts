@@ -1,9 +1,8 @@
 import { attackValue, combatConfig, shipStatus, type Danger } from "../combat/rules.js";
-import { explorationConfig } from "../exploration/rules.js";
 import { shipProfile } from "../navigation/travel.js";
 import { travelConfig } from "../navigation/space.js";
 import { hourlyCost, upkeepConfig } from "../ships/costs.js";
-import type { ManagedShip, ShipClass } from "../ships/service.js";
+import { hasDeepScanner, type ManagedShip, type ShipClass } from "../ships/service.js";
 import { staffFactor } from "./technology.js";
 
 export type OperationKind = "expedition" | "strike" | "defense";
@@ -31,7 +30,14 @@ export const operationConfig = {
   /** A failed operation still brings this share. */
   failureShare: 0.25,
   /** Larger ships bring more. */
-  classShare: { scout: 1, courier: 2, frigate: 3 } satisfies Record<ShipClass, number>,
+  classShare: {
+    scout: 1,
+    courier: 2,
+    explorer: 2,
+    frigate: 3,
+    miner: 3,
+    freighter: 3,
+  } satisfies Record<ShipClass, number>,
   scannerBonus: 0.25,
   /** Highest loss of hull, as a share of the maximum. No ship is lost. */
   damage: { secure: 0, guarded: 0.2, dangerous: 0.4 } satisfies Record<Danger, number>,
@@ -130,7 +136,7 @@ export function resolveOperation(
     input.success ?? random() < successChance(danger, fleetStrength(ships, input.members));
   const share = success ? 1 : config.failureShare;
   const size = ships.reduce((sum, ship) => {
-    const scanner = Object.values(ship.modules).includes(explorationConfig.scannerModuleId);
+    const scanner = hasDeepScanner(ship);
     const bonus = kind === "expedition" && scanner ? 1 + config.scannerBonus : 1;
     return sum + config.classShare[ship.class] * bonus;
   }, 0);

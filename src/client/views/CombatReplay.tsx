@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { paintColours, type Paint } from "../../shared/paint.js";
 import { shipDesigns, type ShipDesignId } from "../components/ShipSchematic.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 import type { EnemyType } from "./enemyWords.js";
@@ -62,6 +63,7 @@ function Bar({
 /** The fight as a short animation. New rounds of a running fight play by themselves. */
 export function CombatReplay({
   shipClass,
+  paint,
   enemyType,
   rounds,
   start,
@@ -69,6 +71,7 @@ export function CombatReplay({
   autoPlay,
 }: {
   shipClass: ShipDesignId;
+  paint: Paint | null;
   enemyType: EnemyType;
   rounds: readonly ReplayRound[];
   start: { readonly shield: number; readonly hull: number };
@@ -112,7 +115,11 @@ export function CombatReplay({
         >
           <g transform="translate(80 84) rotate(90) scale(0.26) translate(-120 -220)">
             <path d={shipDesigns[shipClass].wings} className="replay-own" />
-            <path d={shipDesigns[shipClass].hull} className="replay-own" />
+            <path
+              d={shipDesigns[shipClass].hull}
+              className="replay-own"
+              {...(paint ? { style: { fill: paintColours[paint.colour]?.hex } } : {})}
+            />
           </g>
           {now.shield > 0 ? (
             <ellipse className="replay-shield" cx="80" cy="84" rx="66" ry="40" />

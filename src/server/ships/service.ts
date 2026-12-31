@@ -1,8 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
+import { isPaint, type Paint } from "../../shared/paint.js";
 import { AppError } from "../errors.js";
 
-export type ShipClass = "scout" | "courier" | "frigate";
-export type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon" | "computer";
+export type ShipClass = "scout" | "courier" | "frigate" | "miner" | "freighter" | "explorer";
+/** What fits into a slot. */
+export type ModuleSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon" | "computer";
+export type ShipSlot = ModuleSlot | "utility2" | "weapon2";
 export type ShipDamageZone = "bow" | "port" | "starboard" | "aft";
 
 export interface PersonalShip {
@@ -29,7 +32,12 @@ export interface ManagedShip extends PersonalShip {
     readonly status: "idle" | "in_progress";
     readonly progress: number;
   } | null;
-  readonly modules: Readonly<Record<ShipSlot, string | null>>;
+  /** Second slots only exist on classes that have them. */
+  readonly modules: Readonly<
+    Record<ModuleSlot, string | null> &
+      Partial<Record<Exclude<ShipSlot, ModuleSlot>, string | null>>
+  >;
+  readonly paint?: Paint;
   /** Set while a member controls a ship of this crew. Such a ship cannot be sold or stripped. */
   readonly crewId?: string;
   /** Percent of wear. Maintenance at a station removes it. */
@@ -52,11 +60,64 @@ export interface FleetRules {
 /** Provisional values (roadmap section 23). They apply to ships that are built from now on. */
 export const shipConfig = {
   classes: {
-    scout: { hull: 100, shield: 100, fuel: 100, energy: 100, cargoCapacity: 20 },
-    courier: { hull: 120, shield: 100, fuel: 100, energy: 100, cargoCapacity: 32 },
-    frigate: { hull: 160, shield: 100, fuel: 100, energy: 100, cargoCapacity: 40 },
+    // Speed, economy and mining are percent more or less than usual.
+    scout: {
+      ...{ hull: 100, shield: 100, fuel: 100, energy: 100, cargoCapacity: 20 },
+      ...{ speed: 15, economy: 15, mining: 0 },
+    },
+    courier: {
+      ...{ hull: 120, shield: 100, fuel: 120, energy: 100, cargoCapacity: 32 },
+      ...{ speed: 0, economy: 0, mining: 0 },
+    },
+    frigate: {
+      ...{ hull: 160, shield: 160, fuel: 130, energy: 120, cargoCapacity: 28 },
+      ...{ speed: -5, economy: -15, mining: 0 },
+    },
+    miner: {
+      ...{ hull: 140, shield: 90, fuel: 110, energy: 130, cargoCapacity: 48 },
+      ...{ speed: -10, economy: 0, mining: 40 },
+    },
+    freighter: {
+      ...{ hull: 180, shield: 110, fuel: 160, energy: 90, cargoCapacity: 100 },
+      ...{ speed: -20, economy: -10, mining: 0 },
+    },
+    explorer: {
+      ...{ hull: 110, shield: 120, fuel: 180, energy: 110, cargoCapacity: 24 },
+      ...{ speed: 10, economy: 20, mining: 0 },
+    },
   } satisfies Record<ShipClass, object>,
 } as const;
+
+export const shipClasses = Object.keys(shipConfig.classes) as ShipClass[];
+const largerClasses = shipClasses.filter((entry) => entry !== "scout");
+
+const basicSlots: readonly ShipSlot[] = [
+  "drive",
+  "reactor",
+  "utility",
+  "cargo",
+  "weapon",
+  "computer",
+];
+const moreSlots: Readonly<Record<ShipClass, readonly ShipSlot[]>> = {
+  scout: [],
+  courier: [],
+  frigate: ["utility2", "weapon2"],
+  miner: ["utility2"],
+  freighter: ["utility2"],
+  explorer: ["utility2"],
+};
+
+export const slotsOf = (shipClass: ShipClass): readonly ShipSlot[] => [
+  ...basicSlots,
+  ...moreSlots[shipClass],
+];
+
+/** Which modules a slot takes. */
+export const slotKind = (slot: ShipSlot): ModuleSlot => slot.replace("2", "") as ModuleSlot;
+
+export const isShipSlot = (value: string): value is ShipSlot =>
+  [...basicSlots, "utility2", "weapon2"].includes(value);
 
 export const defaultFleetRules: FleetRules = { speedFactor: 1, refuel: false, shareFuel: true };
 
@@ -72,7 +133,7 @@ export interface Fleet {
 export interface ShipModule {
   readonly id: string;
   readonly name: string;
-  readonly slot: ShipSlot;
+  readonly slot: ModuleSlot;
   readonly description: string;
   readonly compatibleClasses: readonly ShipClass[];
   readonly stats: Readonly<Record<string, number>>;
@@ -89,7 +150,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Ion drive",
     slot: "drive",
     description: "Efficient standard propulsion.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { speed: 10, fuelEfficiency: 8 },
     cost: 120,
   },
@@ -98,7 +159,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Fusion drive",
     slot: "drive",
     description: "High-output propulsion with greater fuel demand.",
-    compatibleClasses: ["courier", "frigate"],
+    compatibleClasses: largerClasses,
     stats: { speed: 24, fuelEfficiency: -5 },
     cost: 420,
   },
@@ -107,7 +168,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Compact reactor",
     slot: "reactor",
     description: "More energy for shield boosts, volleys and faster mining.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { energy: 20 },
     cost: 160,
   },
@@ -116,7 +177,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Shield booster",
     slot: "utility",
     description: "Additional shield capacity.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { shield: 25 },
     cost: 210,
   },
@@ -125,7 +186,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Mining laser",
     slot: "utility",
     description: "Extracts ore, ice and crystals. Basic equipment.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: {},
     cost: 0,
   },
@@ -134,7 +195,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Gas collector",
     slot: "utility",
     description: "Extracts gases from gas giants and oceans. Basic equipment.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: {},
     cost: 0,
   },
@@ -143,7 +204,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Workshop",
     slot: "utility",
     description: "Crafts items aboard the ship.",
-    compatibleClasses: ["courier", "frigate"],
+    compatibleClasses: largerClasses,
     stats: {},
     cost: 600,
   },
@@ -152,7 +213,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Deep scanner",
     slot: "utility",
     description: "Reveals deposits and anomalies when scanning a system.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: {},
     cost: 350,
   },
@@ -161,7 +222,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Rescue beacon",
     slot: "utility",
     description: "Calls help early, so a defeated ship is rarely lost.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: {},
     cost: 500,
   },
@@ -170,7 +231,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Salvage arm",
     slot: "utility",
     description: "Recovers drifting cargo from lost ships.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: {},
     cost: 400,
   },
@@ -179,7 +240,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Secure vault",
     slot: "cargo",
     description: "Saves equipment, supplies and artifacts if the ship is destroyed.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: {},
     cost: 450,
   },
@@ -188,7 +249,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Cargo expander",
     slot: "cargo",
     description: "Additional cargo capacity.",
-    compatibleClasses: ["courier", "frigate"],
+    compatibleClasses: largerClasses,
     stats: { cargo: 12 },
     cost: 180,
   },
@@ -197,7 +258,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Pulse laser",
     slot: "weapon",
     description: "Light all-round weapon.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { attack: 8 },
     cost: 300,
   },
@@ -206,7 +267,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Ion cannon",
     slot: "weapon",
     description: "Disables enemy weapons and drives more often.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { attack: 5, disable: 35 },
     cost: 450,
   },
@@ -215,7 +276,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Railgun",
     slot: "weapon",
     description: "Heavy weapon for large hulls.",
-    compatibleClasses: ["courier", "frigate"],
+    compatibleClasses: largerClasses,
     stats: { attack: 18 },
     cost: 900,
   },
@@ -224,7 +285,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Navigation computer",
     slot: "computer",
     description: "Calculates exact risks and safer routes.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { navigation: 1 },
     cost: 400,
   },
@@ -233,7 +294,7 @@ const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
     name: "Expedition computer",
     slot: "computer",
     description: "Also predicts the risk of each section and events on the way.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { navigation: 2 },
     cost: 1200,
   },
@@ -288,7 +349,7 @@ export const shipModules: readonly ShipModule[] = [
     name: "Phantom drive",
     slot: "drive",
     description: "Propulsion of unknown origin. Fast and economical.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { speed: 32, fuelEfficiency: 15 },
     cost: 1_500,
     quality: "special",
@@ -298,7 +359,7 @@ export const shipModules: readonly ShipModule[] = [
     name: "Aegis shield",
     slot: "utility",
     description: "Shield technology of unknown origin.",
-    compatibleClasses: ["scout", "courier", "frigate"],
+    compatibleClasses: shipClasses,
     stats: { shield: 70 },
     cost: 1_200,
     quality: "special",
@@ -313,6 +374,22 @@ export function refreshShipModules(): void {
     Object.assign(module, improve(standard, module.quality));
   }
 }
+
+/** Percent that a class is better or worse than usual at something. */
+export const classStat = (
+  ship: Pick<ManagedShip, "class">,
+  name: "speed" | "economy" | "mining",
+): number => shipConfig.classes[ship.class][name];
+
+/** The free slot for a module, otherwise the first one of its kind. */
+export function slotFor(ship: ManagedShip, module: Pick<ShipModule, "slot">): ShipSlot {
+  const fitting = slotsOf(ship.class).filter((slot) => slotKind(slot) === module.slot);
+  return fitting.find((slot) => !ship.modules[slot]) ?? module.slot;
+}
+
+/** Research ships have a deep scanner built in. */
+export const hasDeepScanner = (ship: Pick<ManagedShip, "class" | "modules">): boolean =>
+  ship.class === "explorer" || Object.values(ship.modules).includes("survey-scanner");
 
 /** Sum of a value over all installed modules. All game systems read module effects here. */
 export const moduleStat = (ship: Pick<ManagedShip, "modules">, name: string): number =>
@@ -343,7 +420,8 @@ function isShip(value: unknown): value is PersonalShip {
   return (
     typeof ship.id === "string" &&
     typeof ship.name === "string" &&
-    (ship.class === "scout" || ship.class === "courier" || ship.class === "frigate") &&
+    typeof ship.class === "string" &&
+    Object.hasOwn(shipConfig.classes, ship.class) &&
     typeof ship.hull === "number" &&
     Number.isFinite(ship.hull) &&
     typeof ship.maxHull === "number" &&
@@ -427,7 +505,7 @@ export function buildShip(
 ): ManagedShip {
   const name = validateName(requestedName, "Ship name");
   if (ships.length >= 20) throw new AppError("Fleet ship limit reached", 409, "SHIP_LIMIT");
-  if (!["scout", "courier", "frigate"].includes(shipClass))
+  if (!Object.hasOwn(shipConfig.classes, shipClass))
     throw new AppError("Invalid ship class", 400, "INVALID_SHIP_CLASS");
   if (ships.some((entry) => entry.name.toLowerCase() === name.toLowerCase()))
     throw new AppError("Ship name already in use", 409, "DUPLICATE_SHIP_NAME");
@@ -438,14 +516,24 @@ export function buildShip(
 export function fitModule(ship: ManagedShip, slot: ShipSlot, moduleId: string | null): ManagedShip {
   const module = shipModules.find((entry) => entry.id === moduleId);
   if (moduleId !== null) {
-    if (!module || module.slot !== slot) {
-      throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
+    if (!module) throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
+    if (!slotsOf(ship.class).includes(slot)) {
+      throw new AppError("This ship has no such slot", 409, "MODULE_INCOMPATIBLE");
     }
-    if (!module.compatibleClasses.includes(ship.class)) {
+    if (module.slot !== slotKind(slot) || !module.compatibleClasses.includes(ship.class)) {
       throw new AppError("Module is not compatible with this ship", 409, "MODULE_INCOMPATIBLE");
     }
   }
   const modules = { ...ship.modules, [slot]: moduleId };
+  if (moduleId === null && slot !== slotKind(slot)) delete modules[slot];
+  // Equipment without values works or does not, so a second piece would only waste the slot.
+  if (
+    module &&
+    Object.keys(module.stats).length === 0 &&
+    Object.values(modules).filter((id) => id === moduleId).length > 1
+  ) {
+    throw new AppError("The ship already carries this module", 409, "MODULE_DUPLICATE");
+  }
   // Counted anew, because administrators can change these values while a module is installed.
   const basic = shipConfig.classes[ship.class];
   const maxShield = basic.shield + moduleStat({ modules }, "shield");
@@ -766,6 +854,17 @@ export class PersonalShipService {
       const updated: Fleet = { ...fleets[index]!, rules };
       fleets[index] = updated;
       return updated;
+    });
+  }
+
+  async paint(playerId: string, shipId: string, paint: Paint): Promise<void> {
+    if (!isPaint(paint)) throw new AppError("Unknown paint", 400, "VALIDATION_FAILED");
+    await this.mutate(playerId, (ships) => {
+      const index = ships.findIndex((ship) => ship.id === shipId);
+      const ship = ships[index];
+      if (!ship) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
+      if (ship.crewId) throw new AppError("This belongs to your crew", 409, "CREW_PROPERTY");
+      ships[index] = { ...ship, paint };
     });
   }
 
