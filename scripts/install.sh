@@ -9,7 +9,8 @@ log() { printf '\n[SpaceTravel] %s\n' "$*"; }
 fail() { printf '\n[SpaceTravel] FEHLER: %s\n' "$*" >&2; exit 1; }
 trap 'fail "Installation abgebrochen (Zeile $LINENO)." ' ERR
 
-if [[ $EUID -ne 0 ]]; then exec sudo -E bash "$0" "$@"; fi
+# Newer versions of sudo no longer pass the environment on.
+if [[ $EUID -ne 0 ]]; then exec sudo env SPACETRAVEL_DIR="$INSTALL_DIR" SPACETRAVEL_BRANCH="$BRANCH" bash "$0" "$@"; fi
 if ! command -v curl >/dev/null || ! command -v git >/dev/null || ! command -v openssl >/dev/null; then
   command -v apt-get >/dev/null || fail "curl, git und openssl installieren; automatische Paketinstallation unterstützt Ubuntu/Debian."
   apt-get update

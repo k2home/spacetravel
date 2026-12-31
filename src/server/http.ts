@@ -1,4 +1,4 @@
-import type { ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { AppError } from "./errors.js";
 import type { JsonSchema } from "./security.js";
 import type { SectorCoordinates } from "./world/generator.js";
@@ -55,3 +55,16 @@ export function send(response: ServerResponse, status: number, body: unknown): v
   });
   response.end(JSON.stringify(body));
 }
+
+export function cookieValue(request: IncomingMessage, name: string): string | null {
+  const header = request.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === name) return part.slice(separator + 1).trim();
+  }
+  return null;
+}
+
+export const sessionCookieName = (secure: boolean) => (secure ? "__Host-st_session" : "st_session");

@@ -30,6 +30,10 @@ SpaceTravel ist ein browserbasiertes Multiplayer-Sandbox-Spiel im Science-Fictio
 - [Sicherheit und Datenschutz](docs/security.md) – Bedrohungsmodell, Kontolöschung, Fristen, Logs und Schlüsselwechsel.
 - [Planeten und Basen](docs/bases.md) – Beanspruchung, Bau, Lager, Förderung und Betriebskosten.
 - [Schiffe, Module und Werft](docs/shipyard.md) – Kauf, Umbau und vorläufige Preise.
+- [Klang](docs/audio.md) – Musik, Umgebung und Effekte ohne Klangdateien.
+- [Tests](docs/testing.md) – Browsertests, Lasttest, Testwelten und Migrationen.
+- [Leistung und Überwachung](docs/performance.md) – Ziele, Messwerte, Intervalle und Alarme.
+- [Release und Wartung](docs/release.md) – Umgebungen, Checkliste, Update, Rückkehr und Wartungsplan.
 - [Architekturentscheidungen](docs/architecture/adr/) – dokumentierte technische Entscheidungen.
 - [Dashboard-Quelltext](docs/implementation-dashboard.html)
 
@@ -127,6 +131,8 @@ The update script can also be run directly:
 cd /opt/spacetravel
 sudo bash scripts/update.sh
 ```
+
+To return to a backup, and if needed to the matching earlier version, see [Release und Wartung](docs/release.md) (`scripts/restore.sh`).
 
 Backups are stored in `/opt/spacetravel/backups/`; copy them to separate storage regularly. The PostgreSQL Docker volume persists across ordinary container rebuilds. **Do not use** `docker compose down -v` on a production installation because it deletes the database volume.
 

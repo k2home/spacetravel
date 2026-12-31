@@ -1,6 +1,10 @@
+import { Fragment } from "react";
+import { audioEngine } from "../audio/engine.js";
+import { volumeNames } from "../preferences/model.js";
 import { useTranslation, usePreferences } from "../preferences/PreferencesProvider.js";
 export function SettingsPage() {
   const t = useTranslation();
+  const preferences = usePreferences();
   const {
     language,
     setLanguage,
@@ -8,10 +12,8 @@ export function SettingsPage() {
     setFontScale,
     soundEnabled,
     setSoundEnabled,
-    soundVolume,
-    setSoundVolume,
-    playTestSound,
-  } = usePreferences();
+    setVolume,
+  } = preferences;
   return (
     <section className="section-placeholder settings-panel">
       <div className="eyebrow">{t("settings.eyebrow")}</div>
@@ -52,24 +54,28 @@ export function SettingsPage() {
           />
           {t("settings.soundEnabled")}
         </label>
-        <label htmlFor="settings-volume">
-          {t("settings.volume")}: {soundVolume}%
-        </label>
-        <input
-          id="settings-volume"
-          type="range"
-          min={0}
-          max={100}
-          step={5}
-          value={soundVolume}
-          disabled={!soundEnabled}
-          onChange={(event) => setSoundVolume(Number(event.target.value))}
-        />
+        {volumeNames.map((name) => (
+          <Fragment key={name}>
+            <label htmlFor={"settings-" + name}>
+              {t(`settings.${name}`)}: {preferences[name]}%
+            </label>
+            <input
+              id={"settings-" + name}
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={preferences[name]}
+              disabled={!soundEnabled}
+              onChange={(event) => setVolume(name, Number(event.target.value))}
+            />
+          </Fragment>
+        ))}
         <button
           type="button"
           className="secondary-button"
-          disabled={!soundEnabled || soundVolume === 0}
-          onClick={playTestSound}
+          disabled={!soundEnabled || preferences.effectsVolume === 0}
+          onClick={() => audioEngine.play("notification")}
         >
           {t("settings.test")}
         </button>

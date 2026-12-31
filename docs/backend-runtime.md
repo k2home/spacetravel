@@ -33,7 +33,7 @@ Datei ist absichtlich nicht Bestandteil der Serverlaufzeit.
 ## Systemendpunkte
 
 - `GET /health`: Prozess-Liveness; liefert `200` bei erreichbarem HTTP-Server.
-- `GET /ready`: Readiness; liefert `200` nach erfolgreichem Modulstart, sonst `503`.
+- `GET /ready`: Readiness; liefert `200` nach erfolgreichem Modulstart, solange die Datenbank antwortet, sonst `503`.
 - `GET /time`: maßgebliche Serverzeit als ISO-8601-String und Unix-Millisekunden.
 
 Alle Antworten verwenden JSON und `Cache-Control: no-store`. Unbekannte Routen liefern

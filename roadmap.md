@@ -56,7 +56,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Eine gemeinsame Galaxie für alle Spieler.
 - [x] Die Galaxie verwendet intern ein dreidimensionales Koordinatensystem; die Sternkarte stellt sie als zweidimensionale Projektion dar.
 - [x] Die Galaxie ist praktisch unendlich und besteht aus prozedural erzeugten Sektoren, die bei Bedarf generiert werden.
-- [ ] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen. **Überarbeiten:** Ein Lasttest fehlt noch.
+- [x] Mindestens 20 gleichzeitige Spieler; Architektur soll höhere Spielerzahlen ermöglichen.
 - [x] Navigation über Menüs und/oder Auswahl auf einer Sternenkarte.
 - [x] Primär 2D mit Top-Down-Perspektive; ausgewählte Menüs, insbesondere Schiff-Upgrades, dürfen 2.5D-Darstellungen nutzen.
 - [ ] Das Spiel ist überwiegend menübasiert. Landezonen werden als interaktive Orte mit prozedural erzeugten Grafiken dargestellt. **Überarbeiten:** Planetenoberflächen zeigen erzeugte Landestellen; Aktionen an diesen Orten fehlen.
@@ -87,10 +87,10 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [ ] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
 - [x] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
 - [x] Zugang ausschließlich privat/invite-only.
-- [ ] Admin-Webpanel. **Überarbeiten:** Einladungen und Serverupdates lassen sich auf der Kontoseite auslösen; ein eigener Adminbereich fehlt.
+- [x] Admin-Webpanel.
 - [x] Deutsch und Englisch.
 - [x] Kein Modding-System als Produktumfang.
-- [ ] Audio und Soundeffekte. **Überarbeiten:** Lautstärke und Testton sind vorhanden; Musik und Effekte fehlen.
+- [x] Audio und Soundeffekte.
 - [x] Seed-basierte prozedurale Generierung.
 - [x] Generatorversionierung: bestehende Galaxien/Systeme bleiben unverändert; neu entdeckte Galaxien/Systeme können mit einer neueren Generatorversion erzeugt werden.
 - [x] Transaktionssicherheit für wirtschaftliche und spielrelevante Operationen.
@@ -124,7 +124,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Idempotente Verarbeitung dort, wo Wiederholungen durch Netzwerkfehler auftreten können.
 - [x] Explizite Fehler- und Ereignismodelle.
 - [x] Konfiguration über Umgebungsvariablen bzw. sichere Konfigurationsmechanismen; keine Secrets im Quellcode.
-- [ ] Beobachtbarkeit über strukturierte Logs, Metriken und nachvollziehbare Fehlerberichte. **Überarbeiten:** Strukturierte Logs sind vorhanden; Metriken und Fehlerberichte fehlen.
+- [x] Beobachtbarkeit über strukturierte Logs, Metriken und nachvollziehbare Fehlerberichte.
 - [x] Architekturentscheidungen in kurzen ADRs (Architecture Decision Records) dokumentieren.
 
 ### 2.2 Beschlossene Grundentscheidungen
@@ -140,19 +140,19 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] WebSocket-Transport implementieren: authentifizierte Verbindungen, Session-/Berechtigungsprüfung, Origin-/Handshake-Schutz, Nachrichtenvalidierung, Größen-/Rate-Limits, Heartbeat, Reconnect-/Resync-Vertrag und Integrationstests ergänzen. Umgesetzt als Hinweiskanal, siehe `docs/live.md`; Daten laufen weiter über REST.
 - [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen. **Überarbeiten:** Eingaben werden mit eigenen Prüfungen validiert; gemeinsame Verträge fehlen.
 - [x] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
-- [ ] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt.
-- [ ] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen (Vitest für Unit-/Integrationstests ist festgelegt; ein End-to-End-Framework folgt mit den Client-/Serverabläufen).
+- [x] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt. Ergebnis: derzeit kein Bedarf, siehe ADR-0010.
+- [x] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen: Vitest und Playwright.
 
 ### 2.3 Betrieb und Installation
 
 - [x] Deployment- und Hosting-Architektur festgelegt: modularer Monolith auf einem Linux-Server, containerisiert mit Docker Compose; Backend, Client-Auslieferung und PostgreSQL als getrennte Dienste, Reverse Proxy für HTTPS sowie REST/WebSocket. Skalierung auf mehrere Anwendungsserver erst bei nachgewiesenem Bedarf.
-- [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert. **Überarbeiten:** `scripts/install.sh` ist vorhanden und wird in der CI unter Ubuntu geprüft; der Umfang der Abfragen ist noch abzugleichen.
-- [ ] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft. **Überarbeiten:** Das Skript sichert die Datenbank, aktualisiert und prüft den Dienst; eine Rückkehr zum alten Stand bei Fehlern fehlt.
-- [ ] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
-- [ ] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen. **Überarbeiten:** Vor Updates entsteht eine Sicherung; ein geprüfter Wiederherstellungstest fehlt.
-- [ ] Installation und Updates idempotent bzw. sicher wiederholbar gestalten; bestehende Konfigurationen und Daten dürfen nicht unbeabsichtigt überschrieben werden.
-- [ ] Skripte so gestalten, dass sie nur notwendige Entscheidungen abfragen (z. B. Domain, Admin-/Datenbank-Zugang oder gewünschte Installationspfade, soweit erforderlich) und sichere Standardwerte für den Rest verwenden; konkrete Fragen erst beim Entwurf der Skripte festlegen.
-- [ ] Gewählte Betriebsdetails und Gründe in ADRs dokumentieren.
+- [ ] Ein Installationsskript für einen Linuxserver bereitstellen, das erforderliche Systemvoraussetzungen und Abhängigkeiten prüft, notwendige Angaben interaktiv abfragt und die übrige Installation möglichst vollständig automatisiert. **Überarbeiten:** `scripts/install.sh` ist vorhanden, wird in der CI unter Ubuntu geprüft und braucht keine Eingaben; Domain und HTTPS richtet der Betreiber noch von Hand ein.
+- [x] Ein Updateskript bereitstellen, das Updates kontrolliert einspielt, notwendige Abhängigkeiten/Migrationen behandelt und den Dienst anschließend überprüft.
+- [x] Skripte müssen Eingaben validieren, verständliche Status-/Fehlermeldungen ausgeben und bei Fehlern einen sicheren Zustand gewährleisten.
+- [x] Backup- und Wiederherstellungsstrategie vor Updates bzw. Datenbankmigrationen definieren und testen.
+- [x] Installation und Updates idempotent bzw. sicher wiederholbar gestalten; bestehende Konfigurationen und Daten dürfen nicht unbeabsichtigt überschrieben werden.
+- [x] Skripte so gestalten, dass sie nur notwendige Entscheidungen abfragen und sichere Standardwerte für den Rest verwenden. Ergebnis: Die Installation braucht keine Eingaben, abweichende Werte stehen in `.env`.
+- [x] Gewählte Betriebsdetails und Gründe in ADRs dokumentieren.
 
 **Vorher verstehen:** Abschnitte 3, 4, 5, 6 und 20.
 
@@ -216,8 +216,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Eindeutige Constraints gegen doppelte Buchungen und mehrfachen Besitz definieren.
 - [x] Zeitstempel und Zeitmodell konsistent festlegen (UTC serverseitig).
 - [x] Backup- und Aufbewahrungsabläufe dokumentieren.
-- [ ] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren.
-- [ ] Restore-Prüfung regelmäßig und vor riskanten Updates/Migrationen ausführen; soweit sinnvoll als automatisierten Betriebscheck in CI oder Deployment integrieren.
+- [ ] Wiederherstellung auf einer isolierten PostgreSQL-Instanz praktisch durchführen und einen reproduzierbaren Restore-Test (Schema, Datenintegrität, Anwendungsstart und Zeit-/RPO-/RTO-Nachweis) dokumentieren. **Überarbeiten:** `scripts/restore.sh` wird bei jeder Änderung in frischen Containern geprüft, samt Daten und Anwendungsstart; Zielwerte und Messung für Dauer und höchsten Datenverlust fehlen.
+- [x] Restore-Prüfung regelmäßig und vor riskanten Updates/Migrationen ausführen; soweit sinnvoll als automatisierten Betriebscheck in CI oder Deployment integrieren.
 - [x] Datenintegritätsprüfungen und Reparatur-/Diagnosewerkzeuge bereitstellen.
 - [x] Seed- und Generatorversionsdaten dauerhaft speichern.
 - [x] Weltzustände, Spielerzustände und Ereignishistorie nachvollziehbar persistieren.
@@ -245,7 +245,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Verbindungsabbrüche und Wiederverbindung unterstützen.
 - [x] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
 - [x] Serverseitigen Schutz gegen Session-Fixation, CSRF und Credential-Angriffe umsetzen.
-- [ ] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte. **Überarbeiten:** React gibt Texte sicher aus, der Client setzt kein rohes HTML ein, und eine Content-Security-Policy erlaubt nur eigene Skripte; Browsertests mit schädlichen Eingaben fehlen.
+- [x] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte.
 - [x] Sicherheitsrelevante Kontoaktionen protokollieren.
 
 - [x] Optionale TOTP-Zwei-Faktor-Authentifizierung mit verschlüsselten Secrets und einmaligen Recovery-Codes implementieren.
@@ -297,7 +297,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] HTTP-Integrationstests für Authentifizierung, ungültige System-IDs und parallele Entdeckungsanfragen bereitstellen.
 - [x] Entdeckungszeitpunkt und Entdecker dauerhaft speichern.
 - [x] Öffentliche Entdeckungsdaten serverseitig kontrolliert bereitstellen, ohne versteckte Weltzustände preiszugeben.
-- [ ] **Überarbeiten:** Sternkarte und Systemansicht zeigen Entdecker, Zeitpunkt und Erstentdeckung, ohne unentdeckte Systeminhalte offenzulegen; API- und Berechtigungstests sind vorhanden. Automatisierte UI-Tests fehlen noch.
+- [ ] **Überarbeiten:** Sternkarte und Systemansicht zeigen Entdecker, Zeitpunkt und Erstentdeckung, ohne unentdeckte Systeminhalte offenzulegen; API- und Berechtigungstests sind vorhanden. Browsertests öffnen die Ansichten, prüfen die Angaben zu Entdeckern aber noch nicht.
 
 **Vorher verstehen:** Abschnitte 2, 5, 8, 15 und 20.
 
@@ -646,7 +646,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] NPC-Händler und Fraktionsmärkte integrieren.
 - [x] Dynamische Wirtschaftskrisen und ihre Wechselwirkungen modellieren; Auswirkungen auf Produktion, Versorgung, Preise und Regionen nachvollziehbar simulieren.
 - [x] Schutz vor Arbitrage-Exploits, Duplikation und negativen Beständen implementieren.
-- [ ] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen. **Überarbeiten:** Jede Buchung und Warenbewegung wird festgehalten; eine Admin-Diagnose fehlt.
+- [x] Wirtschaftliche Audit-Trails und Admin-Diagnose bereitstellen.
 - [x] Seed-/Testökonomien für reproduzierbare Tests bereitstellen.
 
 **Vorher verstehen:** Abschnitte 5, 10, 11, 14 und 18.
@@ -1271,7 +1271,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Authentifizierung, Autorisierung und Rollenprüfungen zentral umsetzen.
 - [x] Eingaben und Payloads strikt validieren.
 - [x] Rate Limits und Missbrauchsschutz für kritische Endpunkte implementieren.
-- [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten. **Überarbeiten:** Umgesetzt und serverseitig getestet, dazu eine strenge Content-Security-Policy; Browsertests gegen XSS fehlen.
+- [x] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten.
 - [x] Sichere Speicherung und Rotation von Secrets vorsehen.
 - [x] Adminaktionen mit Audit-Logs versehen.
 - [x] Wirtschaftliche Operationen und Besitzänderungen gegen Replay und Race Conditions absichern.
@@ -1325,21 +1325,21 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 20. Performance, Skalierung und Zuverlässigkeit
 
-- [ ] Lastannahmen und Zielmetriken für mindestens 20 gleichzeitige Spieler dokumentieren.
-- [ ] Architektur so gestalten, dass höhere Spielerzahlen möglich bleiben.
+- [x] Lastannahmen und Zielmetriken für mindestens 20 gleichzeitige Spieler dokumentieren.
+- [x] Architektur so gestalten, dass höhere Spielerzahlen möglich bleiben.
 - [ ] Interest Management für Systeme, Schiffe, NPCs und Ereignisse implementieren.
 - [ ] Nur relevante Zustandsänderungen an verbundene Clients übertragen. **Überarbeiten:** Livehinweise gehen nur an betroffene Spieler; sichtbare Schiffe anderer Spieler gibt es noch nicht.
-- [ ] Datenbankzugriffe und häufige Abfragen messen und optimieren.
+- [x] Datenbankzugriffe und häufige Abfragen messen und optimieren.
 - [x] Hintergrundjobs begrenzen und überwachen.
 - [x] Generierung bei Bedarf durchführen und teure Berechnungen cachen.
 - **Beschlossen:** Die Offline-Welt nutzt ein hybrides Simulationsmodell aus ereignisbasierter Fortschreibung und regelmäßigen Updates relevanter Systeme.
-- [ ] Serverseitige Tick-/Update-Strategie und Intervalle für relevante Systeme definieren.
+- [x] Serverseitige Tick-/Update-Strategie und Intervalle für relevante Systeme definieren.
 - [x] Backpressure und Limits für Echtzeitnachrichten implementieren.
 - [x] Wiederverbindung und kurzzeitige Ausfälle robust behandeln.
-- [ ] Lasttests mit reproduzierbaren Seed-Testwelten erstellen.
-- [ ] Engpässe anhand von Messungen statt Vermutungen beheben.
-- [ ] Backup- und Restore-Prozesse regelmäßig testen.
-- [ ] Monitoring, Alerts und Fehlerdiagnose dokumentieren.
+- [x] Lasttests mit reproduzierbaren Seed-Testwelten erstellen.
+- [x] Engpässe anhand von Messungen statt Vermutungen beheben.
+- [x] Backup- und Restore-Prozesse regelmäßig testen.
+- [x] Monitoring, Alerts und Fehlerdiagnose dokumentieren.
 
 **Vorher verstehen:** Abschnitte 2, 4, 5, 7, 8 und 16.
 
@@ -1352,13 +1352,13 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Umgebungsgeräusche sind ortsabhängig und unterscheiden sich beispielsweise zwischen Stationen, Schiffen und Planeten.
 - **Beschlossen:** Umfangreiche Soundeffekte begleiten nahezu alle relevanten Spielaktionen.
 - **Beschlossen:** Musik, Soundeffekte und Umgebungsgeräusche besitzen getrennte Lautstärkeregler.
-- [ ] Audioarchitektur und Asset-Organisation definieren.
-- [ ] Hintergrundmusik und ortsabhängige Umgebungsatmosphäre integrieren.
-- [ ] Umfangreiche Soundeffekte für relevante Spielaktionen integrieren.
-- [ ] Getrennte Lautstärkeregler für Musik, Effekte und Umgebungsgeräusche bereitstellen.
-- [ ] Audioeinstellungen dauerhaft speichern. **Überarbeiten:** Eine Gesamtlautstärke wird im Browser gespeichert; getrennte Regler fehlen.
-- [ ] Audio nur bei passenden Zuständen und ohne unnötige Netzwerkabhängigkeit abspielen.
-- [ ] Performance und Barrierefreiheit berücksichtigen.
+- [x] Audioarchitektur und Asset-Organisation definieren.
+- [x] Hintergrundmusik und ortsabhängige Umgebungsatmosphäre integrieren.
+- [x] Umfangreiche Soundeffekte für relevante Spielaktionen integrieren.
+- [x] Getrennte Lautstärkeregler für Musik, Effekte und Umgebungsgeräusche bereitstellen.
+- [x] Audioeinstellungen dauerhaft speichern.
+- [x] Audio nur bei passenden Zuständen und ohne unnötige Netzwerkabhängigkeit abspielen.
+- [x] Performance und Barrierefreiheit berücksichtigen.
 
 **Vorher verstehen:** Abschnitt 16.
 
@@ -1368,21 +1368,21 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Unit-Tests für Domänenlogik und Berechnungen erstellen.
 - [x] Integrationstests für Persistenz, Transaktionen und Services erstellen.
-- [ ] API- und Client-Server-Verträge testen. **Überarbeiten:** API-Tests je Spielsystem sind vorhanden; ein Abgleich mit den Typen des Clients fehlt.
+- [ ] API- und Client-Server-Verträge testen. **Überarbeiten:** API-Tests je Spielsystem und Browsertests mit dem echten Client sind vorhanden; ein vollständiger Abgleich der Datentypen fehlt.
 - [x] Tests für konkurrierende wirtschaftliche Operationen erstellen.
 - [x] Tests für Wiederverbindung und doppelte Requests erstellen.
 - [x] Generatoren mit festen Seeds und erwarteten Ergebnissen testen.
 - [x] Generatorversionen und Rückwärtskompatibilität testen.
 - [x] Offline-Fortschritt mit kontrollierter Zeit simulieren und testen.
-- [ ] End-to-End-Tests für zentrale Spielerabläufe erstellen.
-- [ ] Seed-basierte Testwelten für reproduzierbare Szenarien bereitstellen.
-- [ ] Last- und Stabilitätstests für Multiplayer-Sitzungen erstellen.
+- [x] End-to-End-Tests für zentrale Spielerabläufe erstellen.
+- [x] Seed-basierte Testwelten für reproduzierbare Szenarien bereitstellen.
+- [x] Last- und Stabilitätstests für Multiplayer-Sitzungen erstellen.
 - [x] Sicherheitsrelevante Regressionstests ergänzen.
 - [x] CI muss relevante Tests und Builds ausführen.
-- [ ] Release- und Rollback-Prozess dokumentieren.
-- [ ] Datenbankmigrationen vor Release testen. **Überarbeiten:** Die CI spielt alle Migrationen auf einer leeren Datenbank ein; ein Test mit Bestandsdaten fehlt.
-- [ ] Produktions- und Testumgebungen strikt trennen.
-- [ ] Release-Checkliste und Wartungsprozess dokumentieren.
+- [x] Release- und Rollback-Prozess dokumentieren.
+- [x] Datenbankmigrationen vor Release testen.
+- [x] Produktions- und Testumgebungen strikt trennen.
+- [x] Release-Checkliste und Wartungsprozess dokumentieren.
 
 **Vorher verstehen:** Abschnitte 3 bis 21.
 
@@ -1402,7 +1402,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen.
 - [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen. **Vorläufige Annahme (noch zu bestätigen):** 14 Tage Wartefrist vor der Kontolöschung, 30 Tage für Zugangsdaten, 30 oder 90 Tage für Benachrichtigungen; Audit-Protokoll und Geldbuch unbegrenzt ohne Namen.
 - [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
-- [ ] Audio- und Grafikstil sowie Asset-Pipeline.
+- [ ] Audio- und Grafikstil sowie Asset-Pipeline. **Vorläufige Annahme (noch zu bestätigen):** ruhige, im Browser erzeugte Klangflächen ohne Klangdateien.
 - [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende.
 
 - **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
@@ -1470,8 +1470,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Umgesetzt (PR 60) |
 | 30 | Forschung, Personal und Projekte für Crews | 11 | Umgesetzt (PR 61) |
 | 31 | Kontolöschung und Sicherheitsprüfung | 12 | Umgesetzt (PR 62) |
-| 32 | Adminbereich | 12 | Umgesetzt |
-| 33 | Audio, Browsertests, Lasttests und Release | 13 | Als Nächstes |
+| 32 | Adminbereich | 12 | Umgesetzt (PR 63) |
+| 33 | Audio, Browsertests, Lasttests und Release | 13 | Umgesetzt |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1535,6 +1535,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Klang, Browsertests und Release:** Das Spiel hat Musik, ortsabhängige Umgebungsgeräusche und Effekte mit getrennten Reglern, alles im Browser erzeugt. Automatische Tests spielen zentrale Abläufe in einem echten Browser, ein Lasttest simuliert viele Spieler gleichzeitig. Dabei fielen zwei Fehler auf und sind behoben: Die Ersteinrichtung des Servers war im Browser blockiert, und Spieler hinter derselben Adresse teilten sich ein zu enges Anfragelimit. Neu sind ein geprüftes Skript zur Wiederherstellung von Backups, Migrationstests mit vorhandenen Daten sowie Unterlagen zu Leistung, Überwachung, Release und Wartung. Der Klangstil ist vorläufig.
 - **2026-12-31 – Adminbereich:** Moderatoren und Administratoren haben einen eigenen Bereich mit Spielersuche, Meldungen und Protokoll. Administratoren verwalten dort außerdem Einladungen und Rollen, überwachen die Wirtschaft, korrigieren Guthaben, lösen Ereignisse aus, ändern Stationen und Beziehungen der Fraktionen und sehen Serverstatus, Hintergrundaufgaben und Fehler. Jede Änderung braucht eine Begründung und steht im Protokoll. Moderatoren können keine Moderatoren oder Administratoren mehr sperren. Einladungen und Serverupdate sind von der Kontoseite dorthin umgezogen. Spieler können andere Spieler melden. Umfang der Meldungen und Limits sind vorläufig.
 - **2026-12-31 – Kontolöschung und Sicherheitsprüfung:** Spieler beantragen die Löschung mit Name, Passwort und Zwei-Faktor-Code. Nach 14 Tagen verschwinden Konto, Besitz, Nachrichten und Name endgültig; bis dahin lässt sich der Antrag zurücknehmen. Geldbuch und Audit-Protokoll behalten nur die zufällige Kennung. Nach einem eingespielten Backup wird die Löschung wiederholt. Das letzte Administratorkonto bleibt geschützt. Dazu kommen ein Bedrohungsmodell, eine strenge Content-Security-Policy, Logs ohne persönliche Inhalte, ein Schlüsselwechsel für die Zwei-Faktor-Anmeldung und automatische Fristen für Zugangsdaten und Benachrichtigungen. Benachrichtigungen gelten als gelesen, sobald die Liste angezeigt wird, der Knopf dafür entfällt. Der Adminbereich ist jetzt ein eigenes Paket. Fristen und die Nachfolge ohne Stellvertretung sind vorläufig.
 - **2026-12-31 – Forschung, Personal und Projekte für Crews:** Crews erforschen in eigenen Laboren sechs Technologien ohne letzte Stufe. Die Ergebnisse nützen allen Mitgliedern, auch bei persönlichen Vorhaben. NPC-Angestellte beschleunigen Fabriken, Forschung und Projekte oder verbilligen Reparaturen; ihr Gehalt zahlt die Kasse stündlich, ohne Geld ruhen sie. Für Projekte liefern Mitglieder Material gegen Bezahlung aus der Kasse, danach entstehen Einrichtungen mit dauerhaftem Nutzen. Eine Übersicht zeigt Vermögen und laufende Kosten, dazu kommen Wirtschaftsbericht und Warnungen bei Engpässen und hohen Ausgaben. Die Auflösung erstattet nicht verbrauchte Anteile. Kosten, Dauer und Wirkungen sind vorläufig; persönliche Forschung, Baupläne, Expeditionen, Handel und Verteidigung der Crew bleiben offen.

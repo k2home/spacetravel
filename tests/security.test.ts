@@ -58,6 +58,22 @@ describe("Phase 2 security foundations", () => {
     await expect(middleware(ctx, async () => undefined)).rejects.toMatchObject({ statusCode: 429 });
   });
 
+  it("counts by the given key, so players behind one address do not share a limit", async () => {
+    const middleware = rateLimit({
+      capacity: 1,
+      refillPerSecond: 0.001,
+      key: (request) => request.headers.cookie ?? "none",
+    });
+    const visitor = (cookie: string) => {
+      const ctx = context();
+      Object.assign(ctx.request, { headers: { cookie } });
+      return middleware(ctx, async () => undefined);
+    };
+    await visitor("a");
+    await visitor("b");
+    await expect(visitor("a")).rejects.toMatchObject({ statusCode: 429 });
+  });
+
   it("validates JSON bodies with a schema", async () => {
     const request = Readable.from([Buffer.from('{"name":"ship"}')]) as unknown as IncomingMessage;
     Object.assign(request, {

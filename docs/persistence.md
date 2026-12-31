@@ -39,7 +39,8 @@ Idempotenzschlüssel und parallelen Besitz. Konflikte werden explizit zurückgew
 
 ## Backup, Restore und Aufbewahrung
 
-Vor Migrationen und Updates ist ein konsistentes PostgreSQL-Backup zu erstellen:
+In der Installation mit Docker erledigen das `scripts/update.sh` und `scripts/restore.sh`, siehe
+[Release und Wartung](release.md). Von Hand gilt: Vor Migrationen und Updates ist ein konsistentes PostgreSQL-Backup zu erstellen:
 
 ```sh
 pg_dump --format=custom --no-owner --file="spacetravel-$(date -u +%Y%m%dT%H%M%SZ).dump" "$DATABASE_URL"

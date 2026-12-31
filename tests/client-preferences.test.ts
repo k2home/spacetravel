@@ -13,13 +13,24 @@ describe("client preferences", () => {
         language: "en",
         fontScale: 9,
         soundEnabled: false,
-        soundVolume: -10,
+        musicVolume: -10,
+        effectsVolume: 40.4,
       }),
     ).toEqual({
       language: "en",
       fontScale: 1.3,
       soundEnabled: false,
-      soundVolume: 0,
+      musicVolume: 0,
+      effectsVolume: 40,
+      ambienceVolume: defaultPreferences.ambienceVolume,
+    });
+  });
+
+  it("spreads the single volume of earlier versions", () => {
+    expect(normalizePreferences({ soundVolume: 20 })).toMatchObject({
+      musicVolume: 20,
+      effectsVolume: 20,
+      ambienceVolume: 20,
     });
   });
 

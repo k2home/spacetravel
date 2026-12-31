@@ -2,12 +2,14 @@ import type { RegionService } from "./economy/regions.js";
 import { economyConfig } from "./economy/simulation.js";
 import type { IncidentService } from "./factions/incidents.js";
 import { politicsConfig } from "./factions/politics.js";
+import type postgres from "postgres";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { systemClock } from "./clock.js";
 import type { ServerConfig } from "./config.js";
 import { errorResponse } from "./errors.js";
+import { cookieValue, sessionCookieName } from "./http.js";
 import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
@@ -53,6 +55,23 @@ function send(response: ServerResponse, status: number, body: unknown): void {
   response.end(JSON.stringify(body));
 }
 
+async function databaseAnswers(modules: ModuleRegistry): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const client = modules.resolve<postgres.Sql>("persistence.client");
+    // Without the database a query waits for a new connection instead of failing.
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Database timeout")), 2_000);
+    });
+    await Promise.race([client`SELECT 1`, timeout]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function createApplication(config: ServerConfig): Application {
   const modules = new ModuleRegistry();
   const monitor = new ServerMonitor();
@@ -63,9 +82,17 @@ export function createApplication(config: ServerConfig): Application {
   });
   const scheduler = new Scheduler(monitor);
   const router = new HttpRouter();
-  const apiRateLimit = rateLimit({
-    capacity: 120,
-    refillPerSecond: 2,
+  // Behind a proxy or in one household many players share an address. So each session has its own
+  // limit, and the wide one of the address also stops invented sessions.
+  const addressRateLimit = rateLimit({ capacity: 2_400, refillPerSecond: 80 });
+  const sessionRateLimit = rateLimit({
+    capacity: 240,
+    refillPerSecond: 4,
+    key: (request) =>
+      cookieValue(request, sessionCookieName(true)) ??
+      cookieValue(request, sessionCookieName(false)) ??
+      request.socket.remoteAddress ??
+      "unknown",
   });
   let ready = false;
   let live: LiveHub | undefined;
@@ -88,8 +115,9 @@ export function createApplication(config: ServerConfig): Application {
         return;
       }
       if (request.method === "GET" && request.url === "/ready") {
-        send(response, ready ? 200 : 503, {
-          status: ready ? "ready" : "not_ready",
+        const usable = ready && (!config.databaseUrl || (await databaseAnswers(modules)));
+        send(response, usable ? 200 : 503, {
+          status: usable ? "ready" : "not_ready",
         });
         return;
       }
@@ -147,7 +175,9 @@ export function createApplication(config: ServerConfig): Application {
       }
 
       const context: HttpContext = { request, response };
-      await apiRateLimit(context, () => router.handle(context));
+      await addressRateLimit(context, () =>
+        sessionRateLimit(context, () => router.handle(context)),
+      );
     } catch (error) {
       if (response.headersSent) {
         response.destroy(error instanceof Error ? error : undefined);

@@ -97,6 +97,8 @@ export interface RateLimitOptions {
   readonly refillPerSecond: number;
   readonly clock?: Clock;
   readonly maxBuckets?: number;
+  /** Who is counted. Without it, the signed-in account or else the address. */
+  readonly key?: (request: IncomingMessage) => string;
 }
 
 interface Bucket {
@@ -127,7 +129,11 @@ export function rateLimit(
 
   return async (context, next) => {
     // Do not trust X-Forwarded-For without an explicit trusted-proxy policy.
-    const key = context.principal?.subject ?? context.request.socket.remoteAddress ?? "unknown";
+    const key =
+      options.key?.(context.request) ??
+      context.principal?.subject ??
+      context.request.socket.remoteAddress ??
+      "unknown";
     const now = clock.nowMs();
     const previous = buckets.get(key) ?? {
       tokens: options.capacity,
