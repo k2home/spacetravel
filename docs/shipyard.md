@@ -20,7 +20,7 @@ Schiffs geliefert und lassen sich von dort ein- und ausbauen.
   der Verkauf des Schiffs gesperrt.
 - Umbauten sind während einer Reise nicht möglich. Laufender Abbau wird vor dem Umbau abgerechnet.
 - `fitModule` in `src/server/ships/service.ts` leitet Schild, Energie und Frachtraum zentral ab.
-  Antriebe wirken über die [Reiseberechnung](travel.md).
+  Antriebe und Bordcomputer wirken über die [Reiseberechnung](travel.md).
 
 ## HTTP-Schnittstelle
 

@@ -63,6 +63,29 @@ Start, Ziel, Zeiten und `convoy_id`.
 Die Sternkarte zeigt für einen Verband nur das Führungsschiff. Schiffe und Flotten lassen sich über den
 Kartenmarker oder die Liste auswählen.
 
+## Bordcomputer und sicherere Routen
+
+Die Genauigkeit der Vorschau hängt vom Bordcomputer ab. In einer Flotte zählt der beste.
+
+| Computer | Vorschau |
+| --- | --- |
+| keiner | Risiko eines Angriffs nur in Schritten von 10 %, aufgerundet |
+| Navigationscomputer | genaues Risiko und eine sicherere Route, wenn es eine gibt |
+| Expeditionsrechner | zusätzlich Gefahr, Angriffsrisiko und Reiseereignisse je Abschnitt |
+
+Das Risiko eines Abschnitts folgt aus seinem Ziel und seiner Länge. Eine sicherere Route fliegt deshalb zuerst
+ein geschütztes System an und verkürzt so den gefährlichen Teil. Vorgeschlagen wird sie, wenn sie das Risiko um
+mindestens ein Fünftel senkt und der Treibstoff reicht (`saferRoute` in `travel.ts`).
+
+Ein voller Frachtraum verringert die Geschwindigkeit um ein Sechstel. Ändert sich die Beladung nach der
+Vorschau, muss die Route neu berechnet werden.
+
+## Notruf
+
+In einem unbewohnten System füllt ein Notruf den Tank vollständig (`POST /api/navigation/emergency`). Er
+kostet 100 Credits und 3 Credits je Einheit Treibstoff. Bei Crew-Schiffen zahlt vorläufig, wer sie steuert.
+Wer nicht zahlen kann, erhält wie bisher kostenlos die Notreserve.
+
 ## Reiseereignisse
 
 Beim Start jedes Abschnitts entscheidet der Server verdeckt, ob unterwegs etwas geschieht. Die
@@ -105,6 +128,7 @@ wie die Ankunft oder das Abbauende. Der Zähler in der Kopfzeile aktualisiert si
 | `POST /api/navigation/resume` | Angehaltene Schiffe weiterfliegen lassen |
 | `PUT /api/fleets/rules` | Reiseregeln einer Flotte speichern |
 | `POST /api/navigation/refuel` | Schiff auftanken |
+| `POST /api/navigation/emergency` | Kostenpflichtiger Notruf mit `shipId` und `idempotencyKey` |
 
 Alle Aufrufe benötigen eine Sitzung, schreibende zusätzlich ein CSRF-Token. Wiederholt ein Client
 den Start mit demselben Schlüssel, erhält er die bereits gestartete Reise.
@@ -125,7 +149,7 @@ Transaktion; ein genau gleichzeitig startendes Schiff kann sie knapp überholen.
 ## Noch nicht enthalten
 
 - Freiwilliges Anhalten im freien Raum sowie Einschränkungen des Kurswechsels durch Schiff oder Gefahren.
-- Lokale Orte als Ziel und risikoärmere Routen.
+- Lokale Orte als Ziel und Notrufe aus dem freien Raum.
 - Weitere Arten von Ereignissen und Hindernissen.
-- Gemeinsame Vorräte und Reparaturhilfe in Flotten, Crew-Flotten und der Einfluss der Schiffsmasse.
+- Gemeinsame Vorräte und Reparaturhilfe in Flotten und Crew-Flotten.
 - Anwesenheit als Voraussetzung für Entdeckungen.

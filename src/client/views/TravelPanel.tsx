@@ -38,8 +38,22 @@ type Preview = {
     fuelRequired: number;
     affordable: boolean;
     ships: Array<{ shipId: string; fuelRequired: number }>;
-    legs: Array<{ name: string; distance: number; durationSeconds: number }>;
+    legs: Array<{
+      name: string;
+      distance: number;
+      durationSeconds: number;
+      danger?: "secure" | "guarded" | "dangerous";
+      attackChance?: number;
+      eventChance?: number;
+    }>;
   }>;
+  navigationLevel: number;
+  safer: {
+    stops: SystemLocation[];
+    attackChance: number;
+    durationSeconds: number;
+    fuelRequired: number;
+  } | null;
   suggestion: SystemLocation[] | null;
 };
 
@@ -160,6 +174,8 @@ export function TravelPanel({
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
   const amount = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
+  const share = (value: number) =>
+    value.toLocaleString(language, { style: "percent", maximumFractionDigits: 1 });
   const moveUp = (index: number) =>
     plan.stops.map((stop, place) =>
       place === index - 1 ? plan.stops[index]! : place === index ? plan.stops[index - 1]! : stop,
@@ -303,11 +319,17 @@ export function TravelPanel({
           <p>
             {t("Gefahr am Ziel")}: <strong>{dangers[preview.data.risk.danger]}</strong>,{" "}
             {t("Risiko eines Angriffs")}{" "}
-            {preview.data.risk.attackChance.toLocaleString(language, {
-              style: "percent",
-              maximumFractionDigits: 1,
-            })}
+            {preview.data.navigationLevel === 0 && preview.data.risk.attackChance > 0
+              ? t("bis zu") + " "
+              : ""}
+            {share(preview.data.risk.attackChance)}
           </p>
+          {preview.data.navigationLevel === 0 ? (
+            <p>
+              {t("Ein Navigationscomputer berechnet das genaue Risiko und sicherere Routen.")}{" "}
+              <Link to="/ships">{t("Schiff ausrüsten")}</Link>
+            </p>
+          ) : null}
           {preview.data.risk.patrols ? (
             <p>{t("Sicherheitskräfte verfolgen dort gerade Piraten. Das Risiko ist geringer.")}</p>
           ) : null}
@@ -341,15 +363,19 @@ export function TravelPanel({
               </label>
             ))}
           </fieldset>
-          {option && (option.legs.length > 1 || ships.length > 1) ? (
+          {option &&
+          (option.legs.length > 1 || ships.length > 1 || preview.data.navigationLevel > 1) ? (
             <details>
               <summary>{t("Abschnitte und Verbrauch")}</summary>
               <ul>
-                {option.legs.length > 1
+                {option.legs.length > 1 || preview.data.navigationLevel > 1
                   ? option.legs.map((leg, index) => (
                       <li key={"leg" + index}>
                         {t("bis")} {leg.name}: {amount(leg.distance)} {t("LE")},{" "}
                         {formatDuration(leg.durationSeconds)}
+                        {leg.danger
+                          ? `, ${dangers[leg.danger]}, ${t("Angriff")} ${share(leg.attackChance ?? 0)}, ${t("Reiseereignis")} ${share(leg.eventChance ?? 0)}`
+                          : ""}
                       </li>
                     ))
                   : null}
@@ -366,6 +392,26 @@ export function TravelPanel({
                   : null}
               </ul>
             </details>
+          ) : null}
+          {preview.data.safer ? (
+            <div className="travel-suggestion">
+              <p>
+                {t("Sicherere Route über")} {preview.data.safer.stops.at(-2)?.name}:{" "}
+                {t("Risiko eines Angriffs")} {share(preview.data.safer.attackChance)},{" "}
+                {formatDuration(preview.data.safer.durationSeconds)}, {t("Treibstoff")}{" "}
+                {amount(preview.data.safer.fuelRequired)}
+              </p>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => {
+                  setChosenSpeed(1);
+                  onPlan({ unit, stops: preview.data!.safer!.stops.slice(0, -1), refuel });
+                }}
+              >
+                {t("Sicherere Route übernehmen")}
+              </button>
+            </div>
           ) : null}
           {preview.data.suggestion ? (
             <div className="travel-suggestion">
@@ -694,6 +740,26 @@ export function ShipLocations({
                     {t("Auftanken")}
                   </button>
                 )}
+                {ship.emergencyCredits ? (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={saving || !csrfToken}
+                    onClick={() =>
+                      void perform(
+                        () =>
+                          post("/api/navigation/emergency", {
+                            shipId: ship.shipId,
+                            idempotencyKey: createIdempotencyKey(),
+                          }),
+                        t("Notruf fehlgeschlagen."),
+                      )
+                    }
+                  >
+                    {t("Notruf: voller Tank für")} {ship.emergencyCredits.toLocaleString(language)}{" "}
+                    {t("Credits")}
+                  </button>
+                ) : null}
               </div>
             </li>
           );

@@ -17,7 +17,7 @@ import { ShipUpgradeDeckPreview } from "../components/ShipUpgradeDeckPreview.js"
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type ShipClass = ShipDesignId;
-type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon";
+type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon" | "computer";
 type ManagedShip = {
   id: string;
   name: string;
@@ -83,7 +83,7 @@ type Shipyard = {
   dockedShipIds: string[];
   storedModules: Record<string, string[]>;
 };
-const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon"];
+const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon", "computer"];
 
 export function ShipsPage() {
   const t = useTranslation();
@@ -724,7 +724,9 @@ export function ShipsPage() {
                                     ? "Utility"
                                     : slot === "weapon"
                                       ? "Bewaffnung"
-                                      : "Fracht",
+                                      : slot === "computer"
+                                        ? "Bordcomputer"
+                                        : "Fracht",
                             )}
                           </span>
                           <strong>{installed ? t(installed.name) : t("Freier Modulplatz")}</strong>
@@ -802,7 +804,9 @@ export function ShipsPage() {
                               ? "Utility"
                               : selectedModule.slot === "weapon"
                                 ? "Bewaffnung"
-                                : "Fracht",
+                                : selectedModule.slot === "computer"
+                                  ? "Bordcomputer"
+                                  : "Fracht",
                       )}{" "}
                       · {t("Preis")}: {credits(selectedModule.cost)}
                     </p>

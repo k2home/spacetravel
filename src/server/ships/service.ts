@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { AppError } from "../errors.js";
 
 export type ShipClass = "scout" | "courier" | "frigate";
-export type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon";
+export type ShipSlot = "drive" | "reactor" | "utility" | "cargo" | "weapon" | "computer";
 export type ShipDamageZone = "bow" | "port" | "starboard" | "aft";
 
 export interface PersonalShip {
@@ -173,6 +173,24 @@ export const shipModules: readonly ShipModule[] = [
     stats: { attack: 18 },
     cost: 900,
   },
+  {
+    id: "navigation-computer",
+    name: "Navigation computer",
+    slot: "computer",
+    description: "Calculates exact risks and safer routes.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: { navigation: 1 },
+    cost: 400,
+  },
+  {
+    id: "expedition-computer",
+    name: "Expedition computer",
+    slot: "computer",
+    description: "Also predicts the risk of each section and events on the way.",
+    compatibleClasses: ["scout", "courier", "frigate"],
+    stats: { navigation: 2 },
+    cost: 1200,
+  },
 ];
 
 interface StoredPlayerState {
@@ -260,7 +278,14 @@ function createShip(
     maxEnergy: 100,
     damageZones: [],
     activity: null,
-    modules: { drive: null, reactor: null, utility: null, cargo: null, weapon: null },
+    modules: {
+      drive: null,
+      reactor: null,
+      utility: null,
+      cargo: null,
+      weapon: null,
+      computer: null,
+    },
   };
 }
 
@@ -355,16 +380,25 @@ function isManagedShip(value: unknown): value is ManagedShip {
 }
 
 function normalizeShip(ship: PersonalShip): ManagedShip {
-  // Ships stored before weapons existed have no such slot yet.
-  if (isManagedShip(ship))
-    return { ...ship, modules: { ...ship.modules, weapon: ship.modules.weapon ?? null } };
+  // Ships stored before weapons and computers existed have no such slots yet.
+  if (isManagedShip(ship)) {
+    const { weapon = null, computer = null } = ship.modules;
+    return { ...ship, modules: { ...ship.modules, weapon, computer } };
+  }
   return {
     ...ship,
     energy: 100,
     maxEnergy: 100,
     damageZones: [],
     activity: null,
-    modules: { drive: null, reactor: null, utility: null, cargo: null, weapon: null },
+    modules: {
+      drive: null,
+      reactor: null,
+      utility: null,
+      cargo: null,
+      weapon: null,
+      computer: null,
+    },
   };
 }
 

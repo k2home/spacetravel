@@ -239,6 +239,13 @@
       "when": 1798560033000,
       "tag": "0033_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798560034000,
+      "tag": "0034_navigation_computer",
+      "breakpoints": true
     }
   ]
 }

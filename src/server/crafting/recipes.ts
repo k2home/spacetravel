@@ -110,6 +110,20 @@ export const recipes: readonly Recipe[] = [
     seconds: 1_500,
   },
   {
+    id: "navigation-computer",
+    itemId: "module.navigation-computer",
+    output: 1,
+    materials: { [plate]: 3, [circuit]: 8 },
+    seconds: 540,
+  },
+  {
+    id: "expedition-computer",
+    itemId: "module.expedition-computer",
+    output: 1,
+    materials: { [plate]: 6, [alloy]: 6, [circuit]: 18 },
+    seconds: 1_500,
+  },
+  {
     id: "claim-beacon",
     itemId: "consumable.claim-beacon",
     output: 1,
