@@ -119,7 +119,11 @@ export function AppShell() {
         {outdated ? (
           <p className="release-notice" role="status">
             {t("Eine neue Version von SpaceTravel ist da.")}{" "}
-            <button className="primary-button" type="button" onClick={() => window.location.reload()}>
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => window.location.reload()}
+            >
               {t("Seite neu laden")}
             </button>
           </p>
