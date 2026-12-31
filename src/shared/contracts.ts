@@ -41,6 +41,8 @@ import type { UpkeepService } from "../server/ships/upkeep.js";
 import type { SettingsService } from "../server/settings/service.js";
 import type { SocialService } from "../server/social/service.js";
 import type { PublicSector, PublicSystem } from "../server/world/public.js";
+import type { BookmarkService } from "../server/world/bookmarks.js";
+import type { NamingService } from "../server/world/naming.js";
 import type { GalaxyWorldService } from "../server/world/service.js";
 
 type Result<Service, Method extends keyof Service> = Service[Method] extends (
@@ -78,6 +80,7 @@ export interface ApiResponses {
   "/api/crews": { crews: Result<CrewService, "directory"> };
   "/api/encounters": Result<CombatService, "overview">;
   "/api/exploration/ground": Result<ExplorationService, "ground">;
+  "/api/exploration/hints": Result<ExplorationService, "hints">;
   "/api/exploration/log": Result<ExplorationService, "log">;
   "/api/exploration/system": Result<ExplorationService, "system">;
   "/api/factions": Result<FactionService, "overview">;
@@ -114,10 +117,12 @@ export interface ApiResponses {
   "/api/social/messages": { messages: Result<SocialService, "conversation"> };
   "/api/social/player": { player: Result<SocialService, "find"> };
   "/api/trades": Result<DirectTradeService, "overview">;
+  "/api/world/bookmarks": Result<BookmarkService, "list">;
   "/api/world/discoveries/mine": {
     discoveries: Result<GalaxyWorldService, "getPlayerDiscoveries">;
   };
   "/api/world/events/recent": { events: Result<GalaxyWorldService, "getRecentDiscoveries"> };
+  "/api/world/names": Result<NamingService, "pending">;
   "/api/world/planets/surface": { surface: Result<GalaxyWorldService, "getPlanetSurface"> };
   "/api/world/sectors/preview": { sector: PublicSector };
   "/api/world/systems/detail": { system: PublicSystem };

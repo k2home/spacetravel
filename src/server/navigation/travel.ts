@@ -17,6 +17,7 @@ import type { ManagedShip, PersonalShipService } from "../ships/service.js";
 import { defaultFleetRules, moduleStat, type Fleet, type FleetRules } from "../ships/service.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import { starTrait, traitConfig } from "../world/traits.js";
 import { leaveConvoy, lockConvoy, passOnEvents, resumeTrips } from "./convoy.js";
 import {
   fuelAfterStop,
@@ -32,6 +33,7 @@ import {
 } from "./journey.js";
 import {
   eventChance,
+  choicesWithCosts,
   type TripEventChoice,
   type TripEventDetail,
   type TripEventKind,
@@ -101,7 +103,8 @@ export interface TripView {
   /** Waits for a command, because of an event or the loss of another ship of the fleet. */
   readonly halted: boolean;
   /** Event that waits for a choice. */
-  readonly decision: TripEventView | null;
+  readonly decision:
+    (TripEventView & { readonly choices: ReturnType<typeof choicesWithCosts> }) | null;
   /** What has happened on the way so far. */
   readonly events: readonly TripEventView[];
 }
@@ -317,7 +320,10 @@ function toTripView(row: TripRow, events: readonly EventViewRow[]): TripView {
     convoyId: row.convoy_id,
     fleetId: row.fleet_id,
     halted: row.halted,
-    decision: waiting && row.halted ? view(waiting) : null,
+    decision:
+      waiting && waiting.kind !== "attack" && row.halted
+        ? { ...view(waiting), choices: choicesWithCosts(waiting.kind) }
+        : null,
     events: own.filter((event) => event.status === "done").map(view),
   };
 }
@@ -1390,10 +1396,14 @@ export class TravelService {
     return route;
   }
 
-  isInhabited(location: SystemLocation): boolean {
+  private systemAt(location: SystemLocation) {
     return this.galaxy
       .previewSector(location.sector, location.generatorVersion)
-      .systems.some((entry) => entry.id === location.systemId && entry.npcPresence);
+      .systems.find((entry) => entry.id === location.systemId);
+  }
+
+  isInhabited(location: SystemLocation): boolean {
+    return this.systemAt(location)?.npcPresence ?? false;
   }
 
   /** Inhabited systems around the farthest point in reach on the way to the destination. */
@@ -1764,8 +1774,11 @@ export class TravelService {
           WHERE encounter.player_id = missions.player_id AND encounter.status IN ('won', 'rescued')
             AND encounter.state->>'missionId' = missions.id::text)
       ORDER BY accepted_at, id LIMIT 1`;
+    const system = this.systemAt(destination);
+    const hidden = system !== undefined && starTrait(system) === "dark-cloud";
     const chance =
       attackChance(danger, distance, hold?.share ?? 0, deterrence(ships)) *
+      (hidden ? traitConfig.darkCloud.attackFactor : 1) *
       (patrols ? combatConfig.huntedFactor : 1) *
       (incidents.some(({ kind }) => kind === "raid") ? combatConfig.raidFactor : 1) *
       (incidents.some(({ kind }) => kind === "war") ? combatConfig.warFactor : 1);

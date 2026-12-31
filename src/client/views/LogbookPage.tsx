@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
+import { BookmarkList } from "./Bookmarks.js";
+import { StationHints } from "./StationHints.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type Log = {
@@ -74,6 +76,8 @@ export function LogbookPage() {
         <p>{t("Zum Verkaufen muss eines deiner Schiffe an einer Station liegen.")}</p>
       ) : null}
       {data && !data.surveys.length ? <p>{t("Du hast noch kein System gescannt.")}</p> : null}
+      <BookmarkList />
+      <StationHints />
       {data?.surveys.length ? (
         <article className="market-station">
           <ul>

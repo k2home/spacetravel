@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { foundBlueprint, qualityConfig } from "../crafting/blueprints.js";
 import type { StarSystem } from "../world/generator.js";
+import { traitConfig, type PlanetTrait } from "../world/traits.js";
 import type { LandingZone, SurfaceTerrain } from "../world/surface.js";
 
 export type LocationType = StarSystem["locations"][number]["type"];
@@ -25,6 +26,8 @@ export const explorationConfig = {
   artifactChance: 0.2,
   logSize: 50,
   probe: { itemId: "consumable.probe", reach: 40 },
+  /** Stations name the nearest uninhabited systems that nobody has discovered. */
+  hints: { count: 3 },
   /** A few anomalies hide a relic. Whoever solves such a place first gets it. */
   relics: {
     items: [
@@ -110,12 +113,16 @@ export function relicAt(location: {
 }
 
 /** What lies around a landing zone. It follows from the place, like all other finds. */
-export function findsAround(zone: Pick<LandingZone, "id" | "terrain">): Find[] {
+export function findsAround(
+  zone: Pick<LandingZone, "id" | "terrain">,
+  trait: PlanetTrait | null = null,
+): Find[] {
   const digest = createHash("sha256")
     .update("spacetravel/zone-finds/v1/" + zone.id)
     .digest();
   const fraction = (index: number) => digest.readUInt32BE(index * 4) / 2 ** 32;
-  if (fraction(1) < explorationConfig.zoneArtifactChance) {
+  const luck = trait === "living" ? traitConfig.living.artifactFactor : 1;
+  if (fraction(1) < explorationConfig.zoneArtifactChance * luck) {
     return [{ itemId: "discovery.artifact", quantity: 1 }];
   }
   const [itemId, min, max] = explorationConfig.zoneFinds[zone.terrain];

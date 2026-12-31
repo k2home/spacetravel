@@ -198,7 +198,7 @@ export class MiningService {
         (id, idempotency_key, player_id, ship_id, planet_id, resource_id, units_per_hour,
          capacity, regeneration_per_hour, started_at, settled_at)
         VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${playerId}, ${shipId}, ${planetId},
-          ${resourceId}, ${richer(deposit.resource.unitsPerHour, mining)}, ${deposit.capacity},
+          ${resourceId}, ${richer(deposit.unitsPerHour, mining)}, ${deposit.capacity},
           ${deposit.regenerationPerHour}, ${now}, ${now})`;
     });
   }
@@ -353,7 +353,7 @@ export class MiningService {
           row ? regenerated(row.available, deposit, now - time(row.updated_at)) : deposit.capacity,
         ),
         capacity: deposit.capacity,
-        unitsPerHour: Math.round(richer(deposit.resource.unitsPerHour, level) * 10) / 10,
+        unitsPerHour: Math.round(richer(deposit.unitsPerHour, level) * 10) / 10,
         requiredModule: deposit.resource.moduleId,
         moduleInstalled: hasModule(ship, deposit.resource.moduleId),
       };

@@ -174,6 +174,58 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  "Auf deiner Merkliste": "On your list",
+  "Gemerkt von": "Remembered by",
+  "Für meine Crew sichtbar": "Visible to my crew",
+  "Notiz bearbeiten": "Edit note",
+  "System merken": "Remember system",
+  "Von der Merkliste nehmen": "Remove from the list",
+  Merkliste: "Remembered systems",
+  "Merke dir Systeme auf ihrer Seite, um sie hier wiederzufinden.":
+    "Remember systems on their pages to find them here again.",
+  "Für deine Crew sichtbar": "Visible to your crew",
+  "Pulsar: Wert der Daten": "Pulsar: value of the data",
+  "Riesenstern: Gasabbau": "Giant star: gas mining",
+  "Dunkelwolke: Angriffe durch Piraten": "Dark cloud: attacks by pirates",
+  "Ringplanet: Größe der Vorkommen": "Ringed planet: size of the deposits",
+  "Vulkanwelt: Erzabbau": "Volcanic world: ore mining",
+  "Kristallwelt: Größe der Kristallvorkommen": "Crystal world: size of the crystal deposits",
+  "Lebenswelt: Artefakte an Landestellen": "Living world: artifacts at landing sites",
+  "Gib dem System einen Namen": "Give the system a name",
+  "Du hast hier als Erstes gebaut. Wähle einen Namen, den ab dann alle sehen. Er lässt sich später nicht ändern.":
+    "You were the first to build here. Choose a name that everybody will see from then on. It cannot be changed later.",
+  "Andere Vorschläge": "Other suggestions",
+  "Hinweise der Station": "Tips from the station",
+  "Händler berichten von unbewohnten Systemen, die noch niemand erforscht hat. Daten von dort sind besonders wertvoll.":
+    "Traders talk about uninhabited systems that nobody has explored yet. Data from there is especially valuable.",
+  schneller: "faster",
+  langsamer: "slower",
+  "Anomalie entdeckt. Möchtest du sie untersuchen?":
+    "Anomaly discovered. Do you want to investigate it?",
+  "Wrack entdeckt. Möchtest du es untersuchen?": "Wreck discovered. Do you want to investigate it?",
+  Pulsar: "Pulsar",
+  "Forschungsdaten über dieses System sind mehr wert.":
+    "Survey data about this system is worth more.",
+  Sternenwind: "Stellar wind",
+  "Der Riesenstern treibt Gas heran. Gassammler füllen sich schneller.":
+    "The giant star drives gas towards you. Gas collectors fill faster.",
+  Dunkelwolke: "Dark cloud",
+  "Staub verbirgt die Schiffe. Piraten greifen auf dem Weg hierher seltener an.":
+    "Dust hides the ships. Pirates attack less often on the way here.",
+  Ringplanet: "Ringed planet",
+  "Die Ringe enthalten größere Vorkommen.": "The rings contain larger deposits.",
+  Vulkanwelt: "Volcanic world",
+  "Erz liegt offen an der Oberfläche und lässt sich schneller abbauen.":
+    "Ore lies open on the surface and can be mined faster.",
+  Kristallwelt: "Crystal world",
+  "Hier gibt es immer Resonanzkristalle.": "There are always resonance crystals here.",
+  "Lebenswelt mit Ruinen": "Living world with ruins",
+  "An den Landestellen finden sich häufiger Artefakte.":
+    "Artifacts turn up more often at the landing sites.",
+  "Unbewohnte Systeme tragen nur ein Kürzel. Wer dort die erste Basis oder Station baut, gibt dem System seinen Namen.":
+    "Uninhabited systems only have a code. Whoever builds the first base or station there gives the system its name.",
+  "Unterwegs triffst du auf Begegnungen mit Entscheidungen. Manche haben auf einer späteren Reise ein Nachspiel.":
+    "On the way you run into encounters that need a decision. Some have a sequel on a later journey.",
   "Ein Mindestwert darf nicht über seinem Höchstwert liegen.":
     "A lower limit must not exceed its upper limit.",
   Spielwerte: "Game values",

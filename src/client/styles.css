@@ -3083,3 +3083,48 @@ button:disabled {
   font-size: 12px;
   line-height: 1.5;
 }
+.name-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.naming-panel,
+.bookmark,
+.station-hints {
+  margin: 16px 0;
+}
+.bookmark form {
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+}
+.bookmark form > label:not(.bookmark-shared) {
+  display: grid;
+  gap: 4px;
+}
+.bookmark form > button {
+  justify-self: start;
+}
+.bookmark-shared {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.system-bookmark {
+  fill: #ffd479;
+  font-size: 9px;
+  pointer-events: none;
+}
+.system-note {
+  overflow-wrap: anywhere;
+  color: #ffd479;
+}
+.bookmark textarea {
+  padding: 8px 10px;
+  border: 1px solid #35506d;
+  border-radius: 8px;
+  background: #0b1624;
+  color: inherit;
+  font: inherit;
+}

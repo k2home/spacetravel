@@ -1499,8 +1499,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 51 | Betrieb ohne Docker, Port und Weiterleitung | 12 | Umgesetzt (PR 82) |
 | 52 | Sternenkarte: Start am eigenen Standort und neue Darstellung | 12 | Umgesetzt (PR 84) |
 | 53 | Einstieg und Bedienung: Kommandozentrale, Einführung mit Belohnungen, Menü, Nachschlagewerk (A1 bis A6) | 12 | Umgesetzt (PR 86) |
-| 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Als Nächstes |
-| 55 | Missionen und Kampf (C1 bis C6) | 12 | Geplant |
+| 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Umgesetzt (PR 88) |
+| 55 | Missionen und Kampf (C1 bis C6) | 12 | Als Nächstes |
 | 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Geplant |
 | 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Geplant |
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Geplant |
@@ -1572,6 +1572,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Galaxie und Erkundung (Paket 54):** Bewohnte Systeme tragen sprechende Namen aus Eigenname und Sektorname, unbewohnte ein Kürzel; beide folgen eindeutig aus der Lage, der Generator bleibt unverändert. Wer in einem unbewohnten System die erste Basis baut, wählt aus fünf Zufallsvorschlägen einen Namen, den es nur einmal gibt. Pulsare, Riesensterne, Dunkelwolken sowie Ring-, Vulkan-, Kristall- und Lebenswelten haben eigene Wirkungen. 15 neue Reiseereignisse mit Entscheidungen und drei Fortsetzungen kommen hinzu. Stationen nennen die nächsten unentdeckten unbewohnten Systeme, und eine Merkliste hält Systeme mit Notizen fest, auf Wunsch sichtbar für die Crew. Alle neuen Zahlen sind im Adminbereich einstellbar.
 - **2026-12-31 – Spielwerte im Adminbereich (Paket 63, I2, Vorgabe von K 42):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
 - **2026-12-31 – Einstieg und Bedienung (Paket 53):** Die Startseite zeigt Schiffe, laufende Vorgänge, neue Ereignisse und den nächsten sinnvollen Schritt. Die Einführung besteht aus fünf Schritten, die der Server selbst erkennt und einmalig belohnt; sie ersetzt die persönliche Aufgabenliste. Das Nachschlagewerk liest seine Zahlen aus den geltenden Regeln.
 - **2026-12-31 – Verbesserungen entschieden (Pakete 53 bis 62):** K 42 hat alle vorgelegten Vorschläge beantwortet und weitere angenommen. Angenommenes steht in Abschnitt 28 und wird je Bereich umgesetzt. Damit sind auch der Grafikstil und die Grenzfälle der Offline-Simulation entschieden.
@@ -1805,11 +1806,11 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | A4 | Einstieg und Bedienung | Guthaben, aktives Schiff und ungelesene Nachrichten in der Kopfzeile | Umgesetzt (PR 86) |
 | A5 | Einstieg und Bedienung | Techniktexte und interne Kennungen entfernen, Nachschlagewerk mit echten Spielerklärungen | Umgesetzt (PR 86) |
 | A6 | Einstieg und Bedienung | Schiffsseite kürzen, Bilder der Klassen zum Schiffskauf verschieben | Umgesetzt (PR 86) |
-| B1 | Galaxie, Reisen und Erkundung | Bewohnte Systeme und Planeten bekommen aussprechbare Namen, unbewohnte bleiben kryptisch. Wer dort als Erstes eine Station oder Basis baut, benennt das System mit einem von mehreren Zufallsvorschlägen. Kein Name kommt zweimal vor, die Galaxie bleibt unverändert | Angenommen |
-| B2 | Galaxie, Reisen und Erkundung | Besondere Sterne und Planeten mit eigener Wirkung | Angenommen |
-| B3 | Galaxie, Reisen und Erkundung | Etwa 15 weitere Reiseereignisse mit Entscheidungen | Angenommen |
-| B4 | Galaxie, Reisen und Erkundung | Hinweise der Stationen auf unbewohnte Systeme | Angenommen |
-| B5 | Galaxie, Reisen und Erkundung | Merkliste für Systeme mit Notizen | Angenommen |
+| B1 | Galaxie, Reisen und Erkundung | Bewohnte Systeme und Planeten bekommen aussprechbare Namen, unbewohnte bleiben kryptisch. Wer dort als Erstes eine Station oder Basis baut, benennt das System mit einem von mehreren Zufallsvorschlägen. Kein Name kommt zweimal vor, die Galaxie bleibt unverändert | Umgesetzt (PR 88) |
+| B2 | Galaxie, Reisen und Erkundung | Besondere Sterne und Planeten mit eigener Wirkung | Umgesetzt (PR 88) |
+| B3 | Galaxie, Reisen und Erkundung | Etwa 15 weitere Reiseereignisse mit Entscheidungen | Umgesetzt (PR 88) |
+| B4 | Galaxie, Reisen und Erkundung | Hinweise der Stationen auf unbewohnte Systeme | Umgesetzt (PR 88) |
+| B5 | Galaxie, Reisen und Erkundung | Merkliste für Systeme mit Notizen | Umgesetzt (PR 88) |
 | C1 | Kampf und Missionen | Siegchance und Tipp zur Ausrüstung vor gefährlichen Missionen | Angenommen |
 | C2 | Kampf und Missionen | Energie und Kompaktreaktor bekommen eine Wirkung | Angenommen |
 | C3 | Kampf und Missionen | Gegnertypen mit Schwächen für mehr Taktik | Angenommen |

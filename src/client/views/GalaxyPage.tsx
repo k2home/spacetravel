@@ -30,7 +30,10 @@ import { useIncidentTitles, type Incidents } from "./incidentsModel.js";
 import { AlertSymbol, PlaceSymbol, StarSymbol } from "./MapSymbols.js";
 import { centerOn, placeLabels, spreadMarkers, zoomAround } from "./mapLayout.js";
 import type { SystemPlaces } from "./PlaceSelect.js";
-import { bodyType, orbitName } from "./places.js";
+import { bodyType } from "./places.js";
+import { bodyName } from "../../shared/bodyNames.js";
+import { useBookmarks } from "./Bookmarks.js";
+import { useTraitWords, type PlanetTrait, type StarTrait } from "./traitWords.js";
 import { NearbyShips, NpcShips, type Nearby } from "./NearbyShips.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
@@ -45,7 +48,8 @@ type Sector = {
     localY: number;
     localZ: number;
     star: { type: string; luminosity: number };
-    planets: SystemPlaces["planets"];
+    trait: StarTrait | null;
+    planets: Array<SystemPlaces["planets"][number] & { trait: PlanetTrait | null }>;
     locations: Array<{ id: string; type: string }>;
     charted: boolean;
     inhabited: boolean;
@@ -106,6 +110,8 @@ export function GalaxyPage() {
   const firstZoom = view === views.narrow ? startZoom.narrow : startZoom.wide;
   const t = useTranslation();
   const { language } = usePreferences();
+  const traitWords = useTraitWords();
+  const bookmarks = useBookmarks().data?.bookmarks ?? [];
   const [sector, setSector] = useState<Sector | null>(null);
   const [x, setX] = useState(() => String(readGalaxyCoordinate(searchParams, "x")));
   const [y, setY] = useState(() => String(readGalaxyCoordinate(searchParams, "y")));
@@ -689,6 +695,11 @@ export function GalaxyPage() {
                               r={2.6}
                             />
                           ) : null}
+                          {bookmarks.some((entry) => entry.systemId === system.id) ? (
+                            <text x={sx + radius + 4} y={sy - radius} className="system-bookmark">
+                              ★
+                            </text>
+                          ) : null}
                           {visitors > 0 ? (
                             <text
                               x={sx - radius - 5}
@@ -825,6 +836,14 @@ export function GalaxyPage() {
                   </button>
                 </div>
                 <h2>{selected.name}</h2>
+                {bookmarks
+                  .filter((entry) => entry.systemId === selected.id && entry.note)
+                  .map((entry) => (
+                    <p key={entry.owner} className="system-note">
+                      ★ {entry.owner ? entry.owner + ": " : ""}
+                      {entry.note}
+                    </p>
+                  ))}
                 <div className="system-star">
                   <span
                     className="legend-dot"
@@ -836,6 +855,11 @@ export function GalaxyPage() {
                       {t("Leuchtkraft ")}
                       {selected.star.luminosity.toFixed(2)}
                     </span>
+                    {selected.trait ? (
+                      <span title={traitWords(selected.trait).effect}>
+                        ✦ {traitWords(selected.trait).title}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
                 <div className="system-stats">
@@ -862,11 +886,12 @@ export function GalaxyPage() {
                         <li key={planet.id}>
                           <span>
                             {[
-                              t(planet.type),
+                              t(planet.type) +
+                                (planet.trait ? ` (${traitWords(planet.trait).title})` : ""),
                               ...planet.moons.map((moon) => bodyType(t, moon.type, moon.moonIndex)),
                             ].join(", ")}
                           </span>
-                          <small>{orbitName(t, planet)}</small>
+                          <small>{bodyName(selected.name, planet)}</small>
                         </li>
                       ))}
                     </ul>

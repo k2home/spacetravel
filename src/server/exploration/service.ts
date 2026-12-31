@@ -20,6 +20,7 @@ import type { SectorCoordinates, StarSystem } from "../world/generator.js";
 import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
 import type { LocalPlace } from "../world/places.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import { planetTrait, starTrait, traitConfig } from "../world/traits.js";
 import {
   dataValue,
   explorationConfig,
@@ -107,6 +108,17 @@ export interface GroundView {
   }>;
   /** Only known after an own deep scan. */
   readonly resourceNames: readonly string[] | null;
+}
+
+export interface StationHints {
+  readonly systemId: string;
+  readonly systemName: string;
+  readonly hints: ReadonlyArray<{
+    readonly systemId: string;
+    readonly systemName: string;
+    readonly sector: SectorCoordinates;
+    readonly distance: number;
+  }>;
 }
 
 interface SurveyRow {
@@ -219,6 +231,50 @@ export class ExplorationService {
       hiddenLocations: survey ? system.locations.length - visible.length : 0,
       deposits: survey?.level === 2 ? this.deposits(sector, system, names) : [],
     };
+  }
+
+  /** What the stations where the player is docked know about uninhabited systems nearby. */
+  async hints(playerId: string): Promise<{ stations: StationHints[] }> {
+    const { ships } = await this.travel.overview(playerId);
+    const docked = new Map(
+      ships
+        .filter((ship) => !ship.trip && this.travel.isInhabited(ship.location))
+        .map((ship) => [ship.location.systemId, ship.location]),
+    );
+    const stations: StationHints[] = [];
+    for (const here of docked.values()) {
+      const near = [-1, 0, 1].flatMap((x) =>
+        [-1, 0, 1].flatMap((y) =>
+          [-1, 0, 1].flatMap((z) => {
+            const sector = { x: here.sector.x + x, y: here.sector.y + y, z: here.sector.z + z };
+            if (Object.values(sector).some((value) => Math.abs(value) > 1_000_000)) return [];
+            return this.galaxy
+              .previewSector(sector)
+              .systems.filter((system) => !system.npcPresence)
+              .map((system) => toLocation(sector, system));
+          }),
+        ),
+      );
+      const known = await this.sql<Array<{ system_id: string }>>`
+        SELECT system_id FROM system_discoveries
+          WHERE system_id = ANY(${near.map((entry) => entry.systemId)}::text[])
+        UNION SELECT system_id FROM system_surveys WHERE player_id = ${playerId}`;
+      stations.push({
+        systemId: here.systemId,
+        systemName: here.name,
+        hints: near
+          .filter((entry) => !known.some((row) => row.system_id === entry.systemId))
+          .map((entry) => ({
+            systemId: entry.systemId,
+            systemName: entry.name,
+            sector: entry.sector,
+            distance: Math.round(distanceBetween(here, entry)),
+          }))
+          .sort((left, right) => left.distance - right.distance)
+          .slice(0, explorationConfig.hints.count),
+      });
+    }
+    return { stations };
   }
 
   /** Scans the system from a ship on site and registers it as discovered. */
@@ -465,19 +521,21 @@ export class ExplorationService {
     shipId: string,
   ): Promise<void> {
     const system = this.galaxy.getSystem(sector, systemId);
-    const zone = bodiesOf(system)
-      .flatMap((body) => surfaceOf(body).landingZones)
-      .find((entry) => entry.id === zoneId);
+    const [found] = bodiesOf(system).flatMap((body) =>
+      surfaceOf(body)
+        .landingZones.filter((entry) => entry.id === zoneId)
+        .map((zone) => ({ zone, body })),
+    );
     await this.search(
       playerId,
       sector,
       system,
       shipId,
-      zone && {
-        id: zone.id,
+      found && {
+        id: found.zone.id,
         type: "landing-zone",
         level: 1,
-        finds: findsAround(zone),
+        finds: findsAround(found.zone, planetTrait(found.body)),
       },
     );
   }
@@ -668,7 +726,8 @@ export class ExplorationService {
       system?.npcPresence ?? true,
       age,
     );
-    return Math.round(richer(value, cartography) * factor);
+    const special = system && starTrait(system) === "pulsar" ? traitConfig.pulsar.surveyFactor : 1;
+    return Math.round(richer(value, cartography) * factor * special);
   }
 
   private deposits(

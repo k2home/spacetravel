@@ -15,6 +15,7 @@ import { toLocation, type SystemLocation, type TravelService } from "../navigati
 import type { PersonalShipService } from "../ships/service.js";
 import type { StarSystem } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
+import { bodyName } from "../../shared/bodyNames.js";
 import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
 import type { PlanetType } from "../world/surface.js";
 import { openBaseMarket, renameBaseMarket } from "./market.js";
@@ -183,6 +184,11 @@ export interface GoodsInput {
  * production continue while nobody is online.
  */
 export class BaseService {
+  /** Called for every new base, in the transaction that builds it. */
+  founded:
+    ((tx: TransactionSql, playerId: string, location: SystemLocation) => Promise<void>) | null =
+    null;
+
   constructor(
     private readonly sql: Sql,
     private readonly galaxy: GalaxyWorldService,
@@ -396,10 +402,7 @@ export class BaseService {
         throw new AppError("The ship needs a claim beacon in its hold", 409, "INSUFFICIENT_ITEMS");
       }
       await this.charge(tx, party, fee, `claim:${attemptId}:fee`);
-      const place = `${location.name}, Orbit ${planet.orbitalIndex + 1}${
-        planet.moonIndex === null ? "" : `, Mond ${planet.moonIndex + 1}`
-      }`;
-      await this.log(tx, party, "base.claimed", place);
+      await this.log(tx, party, "base.claimed", bodyName(location.name, planet));
     });
   }
 
@@ -436,6 +439,7 @@ export class BaseService {
         (id, owner_type, owner_id, capacity_weight_grams, capacity_volume_cm3)
         VALUES (${randomUUID()}::uuid, 'base', ${id}, 0, 0)`;
       await this.construct(tx, party, holdId, id, id, "core", cost, startedAt);
+      await this.founded?.(tx, playerId, claim.location);
       await this.log(tx, party, "base.built", name);
     });
   }

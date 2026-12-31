@@ -3,7 +3,7 @@ import type { Sql, TransactionSql } from "postgres";
 import type { CombatService } from "../combat/service.js";
 import { notifyCrew } from "../crews/notices.js";
 import { AppError } from "../errors.js";
-import { eventChoices, type TripEventKind } from "../navigation/events.js";
+import { choicesOf, type TripEventKind } from "../navigation/events.js";
 import type { InventoryService } from "../inventory/service.js";
 import { tradeConfig, type TradeService } from "../market/trade.js";
 import {
@@ -321,9 +321,8 @@ export class OrderService {
       JOIN ship_trips trip ON trip.id = event.trip_id
       WHERE trip.ship_id = ${shipId} AND trip.status = 'paused' AND event.status = 'waiting'`;
     if (!event) return this.travel.resume(playerId, shipId);
-    const choices = eventChoices[event.kind] ?? [];
-    const choice = choices.includes("detour") ? "detour" : "ignore";
-    await this.travel.decide(playerId, event.id, choice);
+    // The last choice is the careful one.
+    await this.travel.decide(playerId, event.id, choicesOf(event.kind).at(-1)!);
   }
 
   private async crewOf(ownerId: string): Promise<boolean> {

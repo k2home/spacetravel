@@ -29,6 +29,7 @@ import type { AccountService } from "./accounts/service.js";
 import { deletionConfig, type AccountDeletionService } from "./accounts/deletion.js";
 import { retentionConfig, type RetentionService } from "./accounts/retention.js";
 import type { LiveHub } from "./live/hub.js";
+import type { NamingService } from "./world/naming.js";
 import { createPersistenceModule } from "./persistence/module.js";
 import { researchConfig } from "./research/network.js";
 import type { ResearchService } from "./research/service.js";
@@ -258,6 +259,7 @@ export function createApplication(config: ServerConfig): Application {
         );
         await modules.register(createSettingsModule(() => scheduler.refresh()));
         await modules.register(createAccountModule(config, router, monitor));
+        await modules.resolve<NamingService>("world.naming").load();
         live = modules.resolve<LiveHub>("live.hub");
         await live.start();
         const rotated = await modules

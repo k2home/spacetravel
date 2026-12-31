@@ -7,15 +7,24 @@ import type { InventoryService } from "../inventory/service.js";
 import type { ManagedShip } from "../ships/service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import { roundFuel } from "./journey.js";
+import { drawResult, isStory, pickStory, storyOf, type StoryKind } from "./stories.js";
 import { distanceBetween, positionOnRoute, toLocation, type SystemLocation } from "./space.js";
 
-export type TripEventKind = "trader" | "patrol" | "cargo" | "scan" | "hazard" | "discovery";
-export type TripEventChoice = "through" | "detour" | "investigate" | "ignore";
+type BasicKind = "trader" | "patrol" | "cargo" | "scan" | "hazard" | "discovery";
+export type TripEventKind = BasicKind | StoryKind;
+/** Each kind has its own choices, see `choicesOf`. */
+export type TripEventChoice = string;
 
 export interface TripEventDetail {
   readonly place?: "wreck" | "anomaly";
   readonly choice?: TripEventChoice;
-  /** Fuel received from traders. */
+  /** Which of the possible results of a decision came true. */
+  readonly result?: string;
+  /** Earned if positive, paid if negative. */
+  readonly credits?: number;
+  /** Rest of the journey in relation to the plan. */
+  readonly durationFactor?: number;
+  /** Fuel received if positive, used if negative. */
   readonly fuel?: number;
   /** Repaired hull if positive, damage if negative. Of all ships together. */
   readonly hull?: number;
@@ -41,9 +50,9 @@ export const tripEventConfig = {
   to: 0.9,
   /** Relative frequency by the danger at the destination. */
   weights: {
-    secure: { trader: 5, patrol: 4, cargo: 1, hazard: 0, discovery: 0 },
-    guarded: { trader: 3, patrol: 2, cargo: 2, hazard: 1, discovery: 1 },
-    dangerous: { trader: 1, patrol: 0, cargo: 2, hazard: 3, discovery: 3 },
+    secure: { trader: 5, patrol: 4, cargo: 1, hazard: 0, discovery: 0, story: 6 },
+    guarded: { trader: 3, patrol: 2, cargo: 2, hazard: 1, discovery: 1, story: 7 },
+    dangerous: { trader: 1, patrol: 0, cargo: 2, hazard: 3, discovery: 3, story: 8 },
   },
   traderFuel: 5,
   patrolRepair: 10,
@@ -65,19 +74,32 @@ export const tripEventConfig = {
   scanReach: 60,
 } as const;
 
-export const eventChoices: Partial<Record<TripEventKind, readonly TripEventChoice[]>> = {
-  hazard: ["through", "detour"],
-  discovery: ["investigate", "ignore"],
-};
+/** The last choice is the careful one. */
+export function choicesOf(kind: TripEventKind): readonly TripEventChoice[] {
+  if (isStory(kind)) return Object.keys(storyOf(kind));
+  if (kind === "hazard") return ["through", "detour"];
+  return kind === "discovery" ? ["investigate", "ignore"] : [];
+}
+
+/** What players see before they decide. */
+export const choicesWithCosts = (kind: TripEventKind) =>
+  choicesOf(kind).map((id) => {
+    const cost = isStory(kind)
+      ? storyOf(kind)[id]!.cost
+      : id === "investigate"
+        ? { fuel: tripEventConfig.investigationFuel }
+        : undefined;
+    return { id, fuel: cost?.fuel ?? 0, credits: cost?.credits ?? 0 };
+  });
+
+type RandomKind = Exclude<BasicKind, "scan"> | "story";
 
 export function eventChance(distance: number, hours: number): number {
   return 1 - (1 - tripEventConfig.chancePerStep) ** (distance / 100 + hours);
 }
 
-export function pickEvent(danger: Danger, random: number): Exclude<TripEventKind, "scan"> {
-  const weights = Object.entries(tripEventConfig.weights[danger]) as Array<
-    [Exclude<TripEventKind, "scan">, number]
-  >;
+export function pickEvent(danger: Danger, random: number): RandomKind {
+  const weights = Object.entries(tripEventConfig.weights[danger]) as Array<[RandomKind, number]>;
   let rest = random * weights.reduce((sum, [, weight]) => sum + weight, 0);
   for (const [kind, weight] of weights) {
     rest -= weight;
@@ -91,6 +113,7 @@ const hasScanner = (ships: readonly ManagedShip[]) =>
 
 interface EventTrip {
   readonly id: string;
+  readonly player_id: string;
   readonly origin: SystemLocation;
   readonly destination: SystemLocation;
   readonly route: { readonly distance: number };
@@ -106,6 +129,11 @@ export interface EventResult {
 
 /** Plans and resolves what ships meet on the way. The caller holds the lock on the player. */
 export class TripEvents {
+  /** Pays the player, or takes money if the amount is negative. False if there is no wallet. */
+  pay:
+    | ((tx: TransactionSql, playerId: string, credits: number, key: string) => Promise<boolean>)
+    | null = null;
+
   constructor(
     private readonly galaxy: GalaxyWorldService,
     private readonly inventory: InventoryService,
@@ -128,7 +156,11 @@ export class TripEvents {
           ${JSON.stringify(detail)}::text::jsonb,
           ${new Date(start + duration * progress).toISOString()})`;
     if (this.random() < eventChance(trip.route.distance, duration / 3_600_000)) {
-      const kind = pickEvent(danger, this.random());
+      const picked = pickEvent(danger, this.random());
+      const kind =
+        picked === "story"
+          ? ((await this.sequel(tx, trip.player_id)) ?? pickStory(danger, this.random()))
+          : picked;
       const { from, to } = tripEventConfig;
       // Anomalies are invisible without a deep scanner.
       const place =
@@ -146,7 +178,7 @@ export class TripEvents {
     trip: EventTrip,
     ships: readonly ManagedShip[],
   ): Promise<EventResult | null> {
-    if (eventChoices[event.kind]) {
+    if (choicesOf(event.kind).length > 0) {
       await tx`UPDATE trip_events SET status = 'waiting' WHERE id = ${event.id}::uuid`;
       return null;
     }
@@ -180,8 +212,11 @@ export class TripEvents {
     choice: TripEventChoice,
     ships: readonly ManagedShip[],
   ): Promise<EventResult> {
-    if (!eventChoices[event.kind]?.includes(choice)) {
+    if (!choicesOf(event.kind).includes(choice)) {
       throw new AppError("This choice does not fit the event", 400, "VALIDATION_FAILED");
+    }
+    if (isStory(event.kind)) {
+      return this.tell(tx, playerId, event, event.kind, choice, ships);
     }
     let changed = ships;
     let detail: TripEventDetail = { ...event.detail, choice };
@@ -209,6 +244,80 @@ export class TripEvents {
     }
     await this.finish(tx, event, detail);
     return { ships: changed, factor: choice === "detour" ? tripEventConfig.detourFactor : 1 };
+  }
+
+  /** The oldest sequel that is due takes the place of an event by chance. */
+  private async sequel(tx: TransactionSql, playerId: string): Promise<StoryKind | null> {
+    const [next] = await tx<Array<{ kind: string }>>`DELETE FROM trip_event_sequels
+      WHERE player_id = ${playerId} AND kind = (SELECT kind FROM trip_event_sequels
+        WHERE player_id = ${playerId} ORDER BY created_at, kind LIMIT 1)
+      RETURNING kind`;
+    return next && isStory(next.kind) ? next.kind : null;
+  }
+
+  /** Costs, result and sequel of a decision in a story. */
+  private async tell(
+    tx: TransactionSql,
+    playerId: string,
+    event: TripEventRow,
+    kind: StoryKind,
+    choice: TripEventChoice,
+    ships: readonly ManagedShip[],
+  ): Promise<EventResult> {
+    const { cost, results } = storyOf(kind)[choice]!;
+    let changed = ships;
+    if (cost?.fuel) {
+      const ship = ships.find((entry) => entry.fuel >= cost.fuel!);
+      if (!ship) throw new AppError("Insufficient fuel", 409, "INSUFFICIENT_FUEL");
+      changed = replace(changed, ship.id, { fuel: roundFuel(ship.fuel - cost.fuel) });
+    }
+    let credits = 0;
+    const pay = async (amount: number, reason: string) => {
+      const paid = await this.pay?.(tx, playerId, amount, `trip-event:${event.id}:${reason}`);
+      if (paid) credits += amount;
+    };
+    if (cost?.credits) await pay(-cost.credits, "cost");
+    const [result, effect] = drawResult(results, this.random());
+    const beforeFuel = changed.reduce((sum, ship) => sum + ship.fuel, 0);
+    if (effect.fuel) changed = withFuel(changed, effect.fuel);
+    const fuel = changed.reduce((sum, ship) => sum + ship.fuel, 0) - beforeFuel;
+    const healthy = changed;
+    if (effect.hull) {
+      const hull = effect.hull;
+      // Like debris this damages ships but never destroys them.
+      changed = changed.map((ship) => ({
+        ...ship,
+        hull: Math.max(Math.min(1, ship.hull), Math.min(ship.maxHull, ship.hull + hull)),
+      }));
+    }
+    if (effect.credits) await pay(effect.credits, "reward");
+    const items =
+      effect.items &&
+      (await this.store(
+        tx,
+        playerId,
+        event,
+        ships,
+        Object.entries(effect.items).map(([itemId, amount]) => ({ itemId, ...amount })),
+      ));
+    if (effect.sequel) {
+      await tx`INSERT INTO trip_event_sequels (player_id, kind, created_at)
+        VALUES (${playerId}, ${effect.sequel}, ${new Date(event.happens_at).toISOString()})
+        ON CONFLICT DO NOTHING`;
+    }
+    const hull = hullChange(healthy, changed);
+    const spent = Math.round((fuel - (cost?.fuel ?? 0)) * 100) / 100;
+    const factor = effect.durationFactor ?? 1;
+    await this.finish(tx, event, {
+      choice,
+      result,
+      ...(spent ? { fuel: spent } : {}),
+      ...(hull ? { hull } : {}),
+      ...(credits ? { credits } : {}),
+      ...(factor === 1 ? {} : { durationFactor: factor }),
+      ...(items ? { items } : {}),
+    });
+    return { ships: changed, factor };
   }
 
   /** A deep scanner records the closest system without data that lies near the route. */
@@ -293,6 +402,25 @@ export class TripEvents {
     await tx`UPDATE trip_events SET status = 'done', detail = ${JSON.stringify(detail)}::text::jsonb
       WHERE id = ${event.id}::uuid`;
   }
+}
+
+const replace = (ships: readonly ManagedShip[], id: string, change: Partial<ManagedShip>) =>
+  ships.map((ship) => (ship.id === id ? { ...ship, ...change } : ship));
+
+/** Fills the emptiest tanks first, or drains the fullest ones. A little always stays. */
+function withFuel(ships: readonly ManagedShip[], amount: number): readonly ManagedShip[] {
+  let rest = amount;
+  let changed = ships;
+  const order = [...ships].sort((left, right) =>
+    amount > 0 ? left.fuel - right.fuel : right.fuel - left.fuel,
+  );
+  for (const ship of order) {
+    const change =
+      amount > 0 ? Math.min(rest, ship.maxFuel - ship.fuel) : -Math.min(-rest, ship.fuel);
+    changed = replace(changed, ship.id, { fuel: roundFuel(ship.fuel + change) });
+    rest -= change;
+  }
+  return changed;
 }
 
 const hullChange = (before: readonly ManagedShip[], after: readonly ManagedShip[]) =>
