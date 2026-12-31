@@ -63,6 +63,16 @@ Start, Ziel, Zeiten und `convoy_id`.
 Die Sternkarte zeigt für einen Verband nur das Führungsschiff. Schiffe und Flotten lassen sich über den
 Kartenmarker oder die Liste auswählen.
 
+## Schiffe anderer Spieler
+
+`GET /api/navigation/nearby` nennt Schiffe anderer Spieler und Crews mit Name, Klasse und Besitzer,
+aber nur in Systemen, in denen ein eigenes Schiff liegt. Reisende Schiffe erscheinen nicht. Je System
+werden höchstens 30 Schiffe aufgeführt (`nearbyLimit`), dazu die Gesamtzahl. Sternkarte und
+Systemansicht zeigen die Angaben an; die Sternkarte lädt sie regelmäßig neu.
+
+**Vorläufige Annahme (noch zu bestätigen):** Sichtbar ist nur, wer im selben System liegt. Tarnung
+oder Sensoren gibt es nicht.
+
 ## Bordcomputer und sicherere Routen
 
 Die Genauigkeit der Vorschau hängt vom Bordcomputer ab. In einer Flotte zählt der beste.

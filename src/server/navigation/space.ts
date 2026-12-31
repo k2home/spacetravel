@@ -26,6 +26,8 @@ export const travelConfig = {
   emergencyFuelShare: 0.25,
   arrivalSweepMs: 5_000,
   tripLogSize: 20,
+  /** Ships of other players listed per system. */
+  nearbyLimit: 30,
   /** Destinations of one command, the final one included. */
   maxStops: 20,
   /** Part of the range that suggested refuelling stops use up, so rounding never matters. */

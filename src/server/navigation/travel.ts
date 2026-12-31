@@ -855,6 +855,74 @@ export class TravelService {
     return rows.map((row) => row.ship_id);
   }
 
+  /**
+   * Ships of other players in the systems where the player has a docked ship. Everything else in
+   * the galaxy stays hidden, so no client receives more than it can see.
+   */
+  async nearby(playerId: string): Promise<{
+    systems: Array<{
+      systemId: string;
+      count: number;
+      ships: Array<{ id: string; name: string; class: string; owner: string }>;
+    }>;
+  }> {
+    await this.settleArrivals(playerId);
+    const rows = await this.sql<
+      Array<{
+        system_id: string;
+        id: string;
+        name: string;
+        class: string;
+        owner: string;
+        count: number;
+      }>
+    >`WITH own AS (
+        SELECT DISTINCT position.location->>'systemId' AS system_id FROM ship_positions position
+        WHERE position.player_id = ${playerId} AND NOT EXISTS (SELECT 1 FROM ship_trips trip
+          WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))
+      ), visible AS (
+        SELECT own.system_id, position.ship_id AS id, position.player_id AS owner_id
+        FROM own JOIN ship_positions position ON position.location->>'systemId' = own.system_id
+        WHERE position.player_id <> ${playerId} AND NOT EXISTS (SELECT 1 FROM ship_trips trip
+          WHERE trip.ship_id = position.ship_id AND trip.status IN ('running', 'paused'))
+      ), named AS (
+        SELECT system_id, visible.id, ship->>'name' AS name, ship->>'class' AS class,
+          account.player_name AS owner
+        FROM visible
+        JOIN accounts account ON account.id = visible.owner_id::uuid AND account.status = 'active'
+        JOIN player_states player ON player.player_id = account.id
+        JOIN LATERAL jsonb_array_elements(player.state->'ships') AS ship
+          ON ship->>'id' = visible.id
+        UNION ALL
+        SELECT system_id, visible.id, crew_ship.state->>'name', crew_ship.state->>'class', crew.name
+        FROM visible
+        JOIN crew_ships crew_ship ON crew_ship.ship_id = visible.id
+        JOIN crews crew ON crew.id = crew_ship.crew_id
+        WHERE NOT EXISTS (SELECT 1 FROM crew_members member
+          WHERE member.crew_id = crew.id AND member.player_id = ${playerId})
+      ), others AS (
+        SELECT *, count(*) OVER (PARTITION BY system_id)::int AS count,
+          row_number() OVER (PARTITION BY system_id ORDER BY lower(owner), id) AS place
+        FROM named
+      )
+      SELECT system_id, id, name, class, owner, count FROM others
+      WHERE place <= ${travelConfig.nearbyLimit} ORDER BY system_id, place`;
+    const systems = new Map<
+      string,
+      {
+        systemId: string;
+        count: number;
+        ships: Array<{ id: string; name: string; class: string; owner: string }>;
+      }
+    >();
+    for (const { system_id: systemId, count, ...ship } of rows) {
+      const system = systems.get(systemId) ?? { systemId, count, ships: [] };
+      system.ships.push(ship);
+      systems.set(systemId, system);
+    }
+    return { systems: [...systems.values()] };
+  }
+
   /** Completes due trips. Safe to run in several processes; also covers downtime and logouts. */
   async settleArrivals(playerId?: string): Promise<number> {
     // First, because the last section of a route is an ordinary journey that may be due as well.
