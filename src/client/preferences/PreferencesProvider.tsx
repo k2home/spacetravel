@@ -426,7 +426,6 @@ const englishOverrides: Record<string, string> = {
   "Die 2.5D-Grafik ergänzt die interaktive Modulplatzübersicht als räumliche Layoutreferenz.":
     "The 2.5D graphic complements the interactive module slot overview as a spatial layout reference.",
   KOMMANDOZENTRALE: "COMMAND CENTER",
-  "Benachrichtigungen konnten nicht aktualisiert werden.": "Notifications could not be updated.",
   "Herstellung beendet": "Crafting finished",
   "Rezepte werden geladen …": "Loading recipes …",
   Herstellung: "Crafting",
@@ -461,8 +460,6 @@ const englishOverrides: Record<string, string> = {
   "Du bist auf dem neuesten Stand.": "You are all caught up.",
   "Benachrichtigungen werden geladen …": "Loading notifications …",
   "Noch keine Ereignisse vorhanden.": "No events yet.",
-  "Alle als gelesen markieren": "Mark all as read",
-  "Sitzung bitte erneut laden.": "Please refresh your session.",
   Neu: "New",
   "Auf Sternenkarte anzeigen": "Show on star map",
   "Alle Ereignisse anzeigen": "View all events",
@@ -1839,6 +1836,24 @@ const englishOverrides: Record<string, string> = {
   "Crew-Personal ruht, weil Geld fehlt": "Crew staff rests for lack of money",
   "Crew-Kasse reicht keinen Tag mehr": "Crew treasury lasts less than a day",
   "Hohe Ausgabe der Crew": "High expense of the crew",
+  "Gelöschtes Konto": "Deleted account",
+  "Der Spielername stimmt nicht.": "The player name does not match.",
+  "Passwort oder Bestätigungscode stimmt nicht.": "The password or verification code is wrong.",
+  "Das letzte Administratorkonto kann nicht gelöscht werden.":
+    "The last administrator account cannot be deleted.",
+  "Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut.":
+    "The request failed. Please try again.",
+  "Konto löschen": "Delete account",
+  "Dein Konto wird endgültig gelöscht am": "Your account will be deleted for good on",
+  "Bis dahin kannst du weiterspielen und die Löschung zurücknehmen.":
+    "Until then you can keep playing and withdraw the deletion.",
+  "Löschung zurücknehmen": "Withdraw deletion",
+  "Löschung beantragen": "Request deletion",
+  "Schiffe, Waren, Geld, Planeten, Basen, Nachrichten und dein Fortschritt gehen endgültig verloren. Nichts davon wird übertragen oder ausgezahlt. Deine Crew bekommt eine neue Leitung oder wird aufgelöst, wenn niemand sonst dabei ist.":
+    "Ships, goods, money, planets, bases, messages and your progress are lost for good. Nothing is transferred or paid out. Your crew gets a new leader or is dissolved if nobody else belongs to it.",
+  "Wartefrist in Tagen": "Waiting period in days",
+  "Zur Bestätigung dein Spielername": "To confirm, your player name",
+  Bestätigungscode: "Verification code",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

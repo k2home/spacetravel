@@ -64,12 +64,7 @@ Wiederherstellbarkeit.
   Metadaten getrennt und mit engerem Zugriff aufbewahrt.
 - **Backups:** Löschanforderungen müssen als Tombstones nachvollziehbar bleiben und nach einer
   Wiederherstellung erneut angewendet werden, bevor das restaurierte System Nutzerzugriff erhält.
-- **Fristen:** Konkrete Zeiträume sind Betreiber-/Produkt- und Datenschutzkonfigurationen. Sie
-  müssen vor Aktivierung der Account- und Kommunikationsdomänen freigegeben werden; Phase 3
-  setzt bewusst keine unbegründeten Standardfristen im Code fest.
-
-Damit sind Datenminimierung, Löschablauf, getrennte Nachweisaufbewahrung und Backup-Verhalten
-definiert. Die spätere Account-/Kommunikationsphase bindet die freigegebenen Fristen technisch ein.
+- **Fristen:** Umsetzung und vorläufige Fristen stehen in [Sicherheit und Datenschutz](security.md).
 
 ## Diagnose und Integrität
 

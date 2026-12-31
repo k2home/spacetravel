@@ -1,3 +1,5 @@
+import { describeError, log } from "./logger.js";
+
 export interface BackgroundJob {
   name: string;
   run(signal: AbortSignal): Promise<void>;
@@ -92,7 +94,7 @@ export class Scheduler {
     }
     const timer = setInterval(() => {
       void runner.run(job).catch((error: unknown) => {
-        process.stderr.write("Scheduled job " + job.name + " failed: " + String(error) + "\n");
+        log("error", "Scheduled job failed", { job: job.name, ...describeError(error) });
       });
     }, intervalMs);
     timer.unref();

@@ -98,6 +98,7 @@ export interface CrewRow {
 interface MemberRow {
   player_id: string;
   player_name: string;
+  account_status: string;
   rank_id: string;
   role_ids: string[];
   status_text: string;
@@ -631,74 +632,104 @@ export class CrewService {
       if (confirmedName.trim() !== crew.name) {
         throw new AppError("The crew name does not match", 400, "CONFIRMATION_REQUIRED");
       }
-      const members = await this.members(tx, crew.id);
-      const positions = await this.positions(tx, crew.id);
-      const storageId = await this.storageId(tx, crew.id);
-      const projects = await cancelDevelopment(tx, crew.id, this.now());
-      const sale = await sellBases(tx, crew.id);
-      const fleet = await sellShips(tx, crew.id, this.now());
-      const goods = sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
-      const proceeds = sale.bases + fleet.ships + goods + projects;
-      // All accounts at once and in order, so parallel trades of members cannot deadlock.
-      const accounts = await tx<
-        Array<{ id: string; owner_type: string; owner_id: string; balance: string }>
-      >`SELECT id, owner_type, owner_id, balance_minor_units::text AS balance
-        FROM currency_accounts WHERE currency_code = ${tradeConfig.currency.code}
-          AND ((owner_type = 'crew' AND owner_id = ${crew.id})
-            OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
-            OR (owner_type = 'player' AND owner_id = ANY(${members.map((member) => member.player_id)}::text[])))
-        ORDER BY id FOR UPDATE`;
-      const treasury = accounts.find((account) => account.owner_type === "crew")!;
-      if (proceeds > 0n) {
-        await this.money.transferWithin(
-          tx,
-          accounts.find((account) => account.owner_type === "treasury")!.id,
-          treasury.id,
-          { type: "system", id: tradeConfig.treasuryId },
-          proceeds.toString(),
-          `crew:${crew.id}:goods-sold`,
-        );
-      }
-      const amounts = shareOut(
-        BigInt(treasury.balance) + proceeds,
-        members.map((member) => ({
-          id: member.player_id,
-          share: positions.find((position) => position.id === member.rank_id)!.share,
-        })),
-        crew.leader_id,
+      await this.windUp(tx, crew, playerId);
+    });
+  }
+
+  private async windUp(tx: TransactionSql, crew: CrewRow, playerId: string): Promise<void> {
+    const members = await this.members(tx, crew.id);
+    const positions = await this.positions(tx, crew.id);
+    const storageId = await this.storageId(tx, crew.id);
+    const projects = await cancelDevelopment(tx, crew.id, this.now());
+    const sale = await sellBases(tx, crew.id);
+    const fleet = await sellShips(tx, crew.id, this.now());
+    const goods = sale.goods + fleet.goods + (await clearStock(tx, [storageId]));
+    const proceeds = sale.bases + fleet.ships + goods + projects;
+    // All accounts at once and in order, so parallel trades of members cannot deadlock.
+    const accounts = await tx<
+      Array<{ id: string; owner_type: string; owner_id: string; balance: string }>
+    >`SELECT id, owner_type, owner_id, balance_minor_units::text AS balance
+      FROM currency_accounts WHERE currency_code = ${tradeConfig.currency.code}
+        AND ((owner_type = 'crew' AND owner_id = ${crew.id})
+          OR (owner_type = 'treasury' AND owner_id = ${tradeConfig.treasuryId})
+          OR (owner_type = 'player' AND owner_id = ANY(${members.map((member) => member.player_id)}::text[])))
+      ORDER BY id FOR UPDATE`;
+    const treasury = accounts.find((account) => account.owner_type === "crew")!;
+    if (proceeds > 0n) {
+      await this.money.transferWithin(
+        tx,
+        accounts.find((account) => account.owner_type === "treasury")!.id,
+        treasury.id,
+        { type: "system", id: tradeConfig.treasuryId },
+        proceeds.toString(),
+        `crew:${crew.id}:goods-sold`,
       );
-      for (const [memberId, amount] of amounts) {
-        if (amount === 0n) continue;
-        const wallet = accounts.find((account) => account.owner_id === memberId);
-        if (!wallet) throw new Error("A member has no money account");
-        await this.money.transferWithin(
-          tx,
-          treasury.id,
-          wallet.id,
-          { type: "crew", id: crew.id },
-          amount.toString(),
-          `crew:${crew.id}:settled:${memberId}`,
+    }
+    const amounts = shareOut(
+      BigInt(treasury.balance) + proceeds,
+      members.map((member) => ({
+        id: member.player_id,
+        share: positions.find((position) => position.id === member.rank_id)!.share,
+      })),
+      crew.leader_id,
+    );
+    for (const [memberId, amount] of amounts) {
+      if (amount === 0n) continue;
+      const wallet = accounts.find((account) => account.owner_id === memberId);
+      if (!wallet) throw new Error("A member has no money account");
+      await this.money.transferWithin(
+        tx,
+        treasury.id,
+        wallet.id,
+        { type: "crew", id: crew.id },
+        amount.toString(),
+        `crew:${crew.id}:settled:${memberId}`,
+      );
+    }
+    await tx`INSERT INTO crew_settlements
+      (id, crew_name, dissolved_at, goods_minor_units, bases_minor_units,
+        ships_minor_units, projects_minor_units, payouts)
+      VALUES (${crew.id}::uuid, ${crew.name}, ${this.now().toISOString()}, ${goods.toString()},
+        ${sale.bases.toString()}, ${fleet.ships.toString()}, ${projects.toString()},
+        ${JSON.stringify(
+          members.map((member) => ({
+            playerId: member.player_id,
+            playerName: member.player_name,
+            amountMinorUnits: amounts.get(member.player_id)!.toString(),
+          })),
+        )}::text::jsonb)`;
+    for (const member of members) {
+      if (member.player_id !== playerId) {
+        await this.notify(tx, "crew.dissolved", member.player_id, crew.name);
+      }
+    }
+    await tx`DELETE FROM crew_members WHERE crew_id = ${crew.id}::uuid`;
+    await tx`DELETE FROM crews WHERE id = ${crew.id}::uuid`;
+  }
+
+  /**
+   * Ends the membership of a player whose account is deleted. Without a deputy the highest ranked
+   * member leads the crew; a crew without other members is dissolved.
+   */
+  async releaseMember(playerId: string): Promise<void> {
+    const [member] = await this.sql`SELECT 1 FROM crew_members WHERE player_id = ${playerId}::uuid`;
+    if (!member) return;
+    await this.act(playerId, async (tx, actor) => {
+      const { crew } = actor;
+      if (actor.leader) {
+        const others = (await this.members(tx, crew.id)).filter(
+          (entry) => entry.player_id !== playerId,
         );
+        const successor =
+          (await this.deputy(tx, crew)) ??
+          others.find((entry) => entry.account_status === "active") ??
+          others[0];
+        if (!successor) return this.windUp(tx, crew, playerId);
+        await this.handOver(tx, crew, successor, actor.name);
       }
-      await tx`INSERT INTO crew_settlements
-        (id, crew_name, dissolved_at, goods_minor_units, bases_minor_units,
-          ships_minor_units, projects_minor_units, payouts)
-        VALUES (${crew.id}::uuid, ${crew.name}, ${this.now().toISOString()}, ${goods.toString()},
-          ${sale.bases.toString()}, ${fleet.ships.toString()}, ${projects.toString()},
-          ${JSON.stringify(
-            members.map((member) => ({
-              playerId: member.player_id,
-              playerName: member.player_name,
-              amountMinorUnits: amounts.get(member.player_id)!.toString(),
-            })),
-          )}::text::jsonb)`;
-      for (const member of members) {
-        if (member.player_id !== playerId) {
-          await this.notify(tx, "crew.dissolved", member.player_id, crew.name);
-        }
-      }
-      await tx`DELETE FROM crew_members WHERE crew_id = ${crew.id}::uuid`;
-      await tx`DELETE FROM crews WHERE id = ${crew.id}::uuid`;
+      await reclaimShips(tx, crew.id, playerId, this.now());
+      await tx`DELETE FROM crew_members WHERE player_id = ${playerId}::uuid`;
+      await this.log(tx, crew.id, "decision", "member.left", actor.name);
     });
   }
 
@@ -1165,7 +1196,8 @@ export class CrewService {
   }
 
   private async members(tx: TransactionSql, crewId: string): Promise<MemberRow[]> {
-    return tx<MemberRow[]>`SELECT member.player_id, account.player_name, member.rank_id,
+    return tx<MemberRow[]>`SELECT member.player_id, account.player_name,
+        account.status AS account_status, member.rank_id,
         member.status_text, member.joined_at,
         ARRAY(SELECT role.role_id::text FROM crew_member_roles role
           WHERE role.player_id = member.player_id) AS role_ids

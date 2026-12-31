@@ -5,6 +5,8 @@ import type { ModuleContext, ServerModule } from "../modules.js";
 import type { ServerConfig } from "../config.js";
 import type { HttpRouter } from "../router.js";
 import { PostgresAuditSink } from "../persistence/audit.js";
+import { AccountDeletionService } from "./deletion.js";
+import { RetentionService } from "./retention.js";
 import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
 import { cookieValue, registerAccountRoutes, sessionCookieName } from "./routes.js";
@@ -55,6 +57,8 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         mailer,
         config.publicAppUrl,
         config.totpEncryptionKey,
+        systemClock,
+        config.previousTotpEncryptionKey,
       );
       context.provide("accounts.service", service);
       const galaxy = context.resolve<GalaxyWorldService>("world.galaxy");
@@ -161,6 +165,15 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
         trade,
         inventory,
       );
+      const deletion = new AccountDeletionService(
+        sql,
+        service,
+        crews,
+        context.resolve<MoneyService>("money.service"),
+        audit,
+      );
+      context.provide("accounts.deletion", deletion);
+      context.provide("accounts.retention", new RetentionService(sql));
       const bases = new BaseService(
         sql,
         galaxy,
@@ -199,6 +212,7 @@ export function createAccountModule(config: ServerConfig, router: HttpRouter): S
       );
       registerAccountRoutes(router, service, {
         secureCookies,
+        deletion,
         galaxy,
         ships,
         stations,

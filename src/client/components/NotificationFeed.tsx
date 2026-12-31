@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest, isRetryableApiError } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
@@ -381,33 +381,22 @@ export function NotificationFeed({
   const { data, loading, error, reload } = useApiResource<NotificationFeedData>(
     `/api/notifications?limit=${limit}`,
   );
-  const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState("");
+  const latest = data && data.unreadCount > 0 ? data.latestEventId : 0;
+  // Showing the full list is what marks events as read. They stay highlighted until it reloads.
+  useEffect(() => {
+    if (compact || !csrfToken || latest < 1) return;
+    apiRequest("/api/notifications/read", {
+      method: "POST",
+      body: { throughEventId: latest },
+      csrfToken,
+    }).then(
+      () => window.dispatchEvent(new Event("spacetravel:notifications-updated")),
+      // The next visit tries again.
+      () => undefined,
+    );
+  }, [compact, csrfToken, latest]);
   const feed = data?.notifications ?? [];
   const dateLocale = language === "de" ? "de-DE" : "en-US";
-
-  async function markAllRead() {
-    if (!csrfToken || !data || data.latestEventId < 1) return;
-    setBusy(true);
-    setActionError("");
-    try {
-      await apiRequest<{ unreadCount: number }>("/api/notifications/read", {
-        method: "POST",
-        body: { throughEventId: data.latestEventId },
-        csrfToken,
-      });
-      await reload();
-      window.dispatchEvent(new Event("spacetravel:notifications-updated"));
-    } catch (cause) {
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : t("Benachrichtigungen konnten nicht aktualisiert werden."),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <section
@@ -434,21 +423,10 @@ export function NotificationFeed({
             type="button"
             className="secondary-button"
             onClick={() => void reload()}
-            disabled={loading || busy}
+            disabled={loading}
           >
             {t("Aktualisieren")}
           </button>
-          {data && data.unreadCount > 0 ? (
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => void markAllRead()}
-              disabled={busy || !csrfToken}
-              title={!csrfToken ? t("Sitzung bitte erneut laden.") : undefined}
-            >
-              {busy ? t("Wird gespeichert …") : t("Alle als gelesen markieren")}
-            </button>
-          ) : null}
         </div>
       </header>
       {!compact ? (
@@ -473,11 +451,6 @@ export function NotificationFeed({
             </button>
           ) : null}
         </div>
-      ) : null}
-      {actionError ? (
-        <p className="notification-error" role="alert">
-          {actionError}
-        </p>
       ) : null}
       {!loading && !error && feed.length === 0 ? (
         <p className="notification-state">{t("Noch keine Ereignisse vorhanden.")}</p>
