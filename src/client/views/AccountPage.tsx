@@ -234,9 +234,7 @@ export function AccountPage() {
         </dl>
         {!csrfToken && (
           <p className="implementation-note">
-            {t(
-              "Deine Sitzung wurde über das sichere HttpOnly-Cookie wiederhergestellt. Der CSRF-Token wird bewusst nicht dauerhaft gespeichert. Für schreibende Kontoaktionen musst du dich erneut anmelden.",
-            )}
+            {t("Zum Ändern deines Kontos musst du dich aus Sicherheitsgründen erneut anmelden.")}
           </p>
         )}
         <button

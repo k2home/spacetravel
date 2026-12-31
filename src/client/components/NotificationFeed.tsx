@@ -500,9 +500,11 @@ function NotificationText({ notification }: { notification: Notification }) {
 export function NotificationFeed({
   limit = 30,
   compact = false,
+  title,
 }: {
   limit?: number;
   compact?: boolean;
+  title?: string;
 }) {
   const t = useTranslation();
   const { language } = usePreferences();
@@ -531,14 +533,14 @@ export function NotificationFeed({
   return (
     <section
       className={compact ? "notification-panel notification-panel-compact" : "notification-panel"}
-      aria-label={compact ? t("Benachrichtigungen") : undefined}
+      aria-label={compact ? (title ?? t("Benachrichtigungen")) : undefined}
       aria-labelledby={compact ? undefined : "notification-feed-title"}
     >
       <header className="notification-panel-heading">
         <div>
           {!compact && <div className="eyebrow">{t("GALAKTISCHE EREIGNISSE")}</div>}
           {compact ? (
-            <h2>{t("Benachrichtigungen")}</h2>
+            <h2>{title ?? t("Benachrichtigungen")}</h2>
           ) : (
             <h1 id="notification-feed-title">{t("Benachrichtigungen")}</h1>
           )}

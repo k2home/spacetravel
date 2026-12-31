@@ -24,7 +24,6 @@ const terrainLabels: Record<SurfaceTerrain, string> = {
 
 type PlanetSurfaceData = {
   planetId: string;
-  generatorVersion: number;
   planetType: string;
   orbitalIndex: number;
   moonIndex: number | null;
@@ -92,8 +91,7 @@ export function PlanetSurfacePage() {
               <h1>{orbitName(t, surface)}</h1>
               <p>
                 {bodyType(t, surface.planetType, surface.moonIndex)} · {surface.width} ×{" "}
-                {surface.height} {t("Geländefelder")} · {t("Generator v")}
-                {surface.generatorVersion}
+                {surface.height} {t("Geländefelder")}
               </p>
             </div>
             <Link className="text-link" to={`/system?x=${x}&y=${y}&z=${z}&systemId=${systemId}`}>
@@ -160,7 +158,6 @@ export function PlanetSurfacePage() {
                 <span>
                   {selectedZone.x}, {selectedZone.y} · {t(terrainLabels[selectedZone.terrain])}
                 </span>
-                <small>{selectedZone.id}</small>
               </div>
             ) : null}
           </section>

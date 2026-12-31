@@ -820,7 +820,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 ### 16.4 Prozedurale Grafik und visuelle Darstellung
 
 - [x] 2D-Top-Down-Darstellung für Schiffe und relevante Orte erstellen (prozedurale Stern-/Planetenansichten und getestete Schiffsschemata als visuelle Grundlagen).
-- [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (getestete perspektivische Upgrade-Deck-Referenz).
+- [x] 2.5D-Darstellungen für ausgewählte Menüs, insbesondere Schiff-Upgrades, ermöglichen (die feste Vorschau entfiel mit Paket 53, eingebaute Module zeigt künftig das Schiff selbst, Vorschlag D5).
 - [x] Sternensysteme grafisch darstellen: Zentralstern nach Sterntyp, alle bekannten Planeten mit eigenen visuellen Typmerkmalen sowie eine schematische Umlaufbahn je Planet; die Darstellung bleibt bei bis zu zehn generierten Planeten innerhalb des Ansichtsbereichs.
 - [x] Sternenkarte als Weltraumansicht gestalten: leuchtende Sterne mit eigener Lichtform je Typ, Gasnebel in den Farben der Region, ferne Sterne mit Tiefenwirkung, Schiffe aus der Draufsicht und Namen ohne Überdeckung; auf Smartphones größer und an erster Stelle.
 - [x] Planetenoberflächen mit reproduzierbaren, planeten- und kachelgebundenen Geländedetails darstellen; Farbvariationen und Texturen verändern keine serverseitigen Terrain- oder Landestellendaten.
@@ -1401,7 +1401,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [x] Konkrete numerische Reiseparameter und Balancing-Kennwerte für Geschwindigkeit, Treibstoffverbrauch und Beschleunigung festlegen; alle Werte sind zentral konfigurierbar und testbar. **Beschlossen (2026-12-31):** Die hinterlegten Werte gelten. Angepasst wird nach dem Probespielen.
 - [x] Konkrete Wirtschaftsformeln, Startkapital, Wechselkursmechanismen, Steuersätze, Gebühren, Preisgrenzen und Balanceparameter. **Beschlossen (2026-12-31):** 1.000 Credits Startguthaben, regionale Preise zwischen dem halben und doppelten Grundpreis, zentral änderbar in `src/server/market/trade.ts` und `src/server/economy/simulation.ts`. Stationen behalten je nach Ruf 1 bis 8 Prozent von Verkäufen zwischen Spielern. Angepasst wird nach dem Probespielen.
 - [x] Details der automatisierten Logistik (Routenplanung, Auftragsprioritäten, Lagerreservierung, Treibstoff und Fehlerbehandlung) festlegen. **Beschlossen (2026-12-31):** Schiffsaufträge mit bis zu zehn Schritten setzen einen Navigationscomputer voraus, versuchen es bei vorübergehenden Hindernissen fünfmal erneut und pausieren dann mit einer Meldung; außer den Betriebskosten gibt es keinen Aufpreis. Angepasst wird nach dem Probespielen.
-- [ ] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung. **Zur Entscheidung vorgelegt (2026-12-31).**
+- [x] Verbleibende fachliche Grenzfälle der Offline-Simulation konkretisieren, insbesondere Prioritäten bei konkurrierenden Ereignissen und die Wahrung identischer Ergebnisse bei mathematischer Zusammenfassung. **Beschlossen (2026-12-31):** Es wird exakt gerechnet, als wäre der Server durchgelaufen. Treffen Ereignisse auf denselben Zeitpunkt, kommt der Spieler zuerst: Ankunft und Lieferung zählen vor einem Angriff.
 
 - [x] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen. **Beschlossen (2026-12-31):** 60 % des Neupreises von Schiff und Modulen, 14 Tage Frist, freie Beiträge der Mitglieder mit Erstattung nach Fristablauf; den Rest kann die Crew-Kasse zahlen. Private Schiffe kosten ebenso viel, das letzte eigene Schiff wird kostenlos durch einen Aufklärer ersetzt. Angepasst wird nach dem Probespielen.
 - [x] Höhe der Schiffs-Betriebskosten, Verschleiß und Verlustrisiko. **Beschlossen (2026-12-31):** 3, 8 oder 20 Credits je Reisestunde und Schiffsklasse plus 0,4 % des Modulpreises, Abrechnung nach jedem Abschnitt, schnellerer Verschleiß ohne Zahlung, 30 % Verlustrisiko nach einer Niederlage in gefährlichen Gebieten vor Abzug von Schilden und Rettungsbake. Angepasst wird nach dem Probespielen.
@@ -1409,8 +1409,8 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [x] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen. **Beschlossen (2026-12-31):** Die hinterlegten Kosten und Fristen gelten ([Basen](docs/bases.md)). Angepasst wird nach dem Probespielen.
 - [x] Datenschutz-, Aufbewahrungs- und Moderationsfristen. **Beschlossen (2026-12-31):** 14 Tage Wartefrist vor der Kontolöschung, 30 Tage für Zugangsdaten, 30 oder 90 Tage für Benachrichtigungen; Audit-Protokoll und Geldbuch unbegrenzt ohne Namen.
 - [x] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus. **Beschlossen (2026-12-31):** 50 gleichzeitige Spieler; die CI prüft das bei jeder Änderung.
-- [ ] Audio- und Grafikstil sowie Asset-Pipeline. **Beschlossen (2026-12-31):** ruhige, im Browser erzeugte Klangflächen ohne Klangdateien. Der Grafikstil ist noch offen. **Zur Entscheidung vorgelegt (2026-12-31).**
-- [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende. **Beschlossen (2026-12-31):** Erst wird gespielt, dann entschieden, was als Nächstes entsteht. Auf Wunsch von K 42 erneut vorgelegt; bis zu einer neuen Wahl gilt die bisherige.
+- [x] Audio- und Grafikstil sowie Asset-Pipeline. **Beschlossen (2026-12-31):** ruhige, im Browser erzeugte Klangflächen ohne Klangdateien. Der Grafikstil ist leuchtende Vektorgrafik, ebenfalls im Browser erzeugt und ohne Bilddateien.
+- [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende. **Beschlossen (2026-12-31):** Erst wird gespielt, dann entschieden, was als Nächstes entsteht. Auf Wunsch von K 42 am selben Tag erneut vorgelegt und bestätigt.
 
 - **Abgeleitet und festgelegt:** Der erste produktive Betrieb läuft als modularer Monolith auf einem einzelnen Linux-Server. Eine Aufteilung in mehrere Anwendungsserver oder Dienste erfolgt erst bei nachgewiesenem Skalierungsbedarf.
 - **Beschlossen (2026-12-31):** Die Anwendung läuft ohne Docker direkt auf dem Server: als systemd-Dienst mit eigenem Node.js, daneben PostgreSQL. Das Backend liefert den React-Client aus; ein Reverse Proxy übernimmt HTTPS und die Weiterleitung von REST- und WebSocket-Verbindungen. Die frühere Festlegung auf Docker Compose war abgeleitet und nicht von K 42 beschlossen.
@@ -1496,9 +1496,19 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 48 | Hintergrundaufgaben, Betrieb mit HTTPS und Backups, Schiffe der Fraktionen | 12 | Umgesetzt (PR 79) |
 | 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Umgesetzt (PR 80) |
 | 50 | Entscheidungen umsetzen: Treibstoffpreis, Backups alle sechs Stunden, 50 gleichzeitige Spieler | 12 | Umgesetzt (PR 81) |
-| 51 | Betrieb ohne Docker, Port und Weiterleitung | 12 | Umgesetzt |
-| 52 | Sternenkarte: Start am eigenen Standort und neue Darstellung | 12 | Umgesetzt |
-| 53 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien | 12 | Umgesetzt |
+| 51 | Betrieb ohne Docker, Port und Weiterleitung | 12 | Umgesetzt (PR 82) |
+| 52 | Sternenkarte: Start am eigenen Standort und neue Darstellung | 12 | Umgesetzt (PR 84) |
+| 53 | Einstieg und Bedienung: Kommandozentrale, Einführung mit Belohnungen, Menü, Nachschlagewerk (A1 bis A6) | 12 | Umgesetzt (PR 86) |
+| 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Als Nächstes |
+| 55 | Missionen und Kampf (C1 bis C6) | 12 | Geplant |
+| 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Geplant |
+| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Geplant |
+| 58 | Basen und Forschung (F1 bis F4) | 12 | Geplant |
+| 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Geplant |
+| 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
+| 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
+| 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
+| 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1562,7 +1572,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
-- **2026-12-31 – Spielwerte im Adminbereich (Vorgabe von K 42, I2):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
+- **2026-12-31 – Spielwerte im Adminbereich (Paket 63, I2, Vorgabe von K 42):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
+- **2026-12-31 – Einstieg und Bedienung (Paket 53):** Die Startseite zeigt Schiffe, laufende Vorgänge, neue Ereignisse und den nächsten sinnvollen Schritt. Die Einführung besteht aus fünf Schritten, die der Server selbst erkennt und einmalig belohnt; sie ersetzt die persönliche Aufgabenliste. Das Nachschlagewerk liest seine Zahlen aus den geltenden Regeln.
+- **2026-12-31 – Verbesserungen entschieden (Pakete 53 bis 62):** K 42 hat alle vorgelegten Vorschläge beantwortet und weitere angenommen. Angenommenes steht in Abschnitt 28 und wird je Bereich umgesetzt. Damit sind auch der Grafikstil und die Grenzfälle der Offline-Simulation entschieden.
 - **2026-12-31 – Ports von Caddy wieder einstellbar:** Der Installer nimmt für HTTP und HTTPS andere Ports als 80 und 443 an, wie schon vor dem Umbau. Der Installationstest nutzt das, weil manche Rechner der CI diese Ports selbst belegen, und prüft zusätzlich, dass ein fremder Webserver seinen Port behält.
 - **2026-12-31 – Sternenkarte neu gestaltet (Wunsch von K 42):** Die Karte öffnet am eigenen Schiff statt im Sektor 0 / 0 / 0; unterwegs zeigt sie dessen momentane Position. Statt Punkten auf einem Koordinatensystem erscheinen leuchtende Sterne vor Gasnebeln, deren Farben zur Region gehören. Der eigene Standort ist hervorgehoben, Systemnamen erscheinen, sobald Platz ist. Auf Smartphones ist die Karte größer und steht vor der Sektorsuche. Alle Bilder entstehen im Browser. Der Stil folgt der Entscheidung von K 42 für leuchtende Vektorgrafik ohne Bilddateien.
 - **2026-12-31 – Verbesserungsvorschläge aufgenommen (Auftrag von K 42):** Abschnitt 28 führt Vorschläge für alle Spielbereiche mit Kürzel und Stand. Das Dashboard zeigt sie in einem eigenen Bereich. Beauftragt ist bisher I2, alle übrigen warten auf eine Entscheidung.
@@ -1631,27 +1643,17 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 
 - **2026-12-29 – Moduldetails und Ausrüstungsänderungen festgelegt:** Moduldetails öffnen sich über die Modulliste. Vor dem Einbau werden Leistungsdaten, Verbrauch, Kosten und Kompatibilität angezeigt. Modulaustausch wird mit einem Vorher-nachher-Wertevergleich dargestellt und muss nach Anzeige von Kosten und Auswirkungen separat bestätigt werden.
 
-
 - **2026-12-29 – Phase 4 umgesetzt:** Invite-only-Konten, Einladungsverwaltung, scrypt-Passwörter, Passwort-Reset, TOTP-2FA, Rollen und Berechtigungen, persistente CSRF-geschützte Sitzungen, Wiederverbindung, Kontosperren und Auditierung implementiert. Mehrfachsitzungen sind erlaubt und einzeln widerrufbar; Sitzungen laufen nach 30 Tagen absolut oder sieben Tagen Inaktivität ab. Externe Identitätsanbieter besitzen einen Adaptervertrag, konkrete Provider sind noch nicht festgelegt.
 
 - **2026-12-29 – Crew-Kommunikation und interne Organisation festgelegt:** Offizielle Ankündigungen, das Anheften wichtiger Nachrichten und Änderungen organisatorischer Einstellungen sind entsprechend berechtigten Mitgliedern vorbehalten. Wichtige organisatorische Entscheidungen werden automatisch für alle sichtbar protokolliert. Interne Aufgaben und Erinnerungen können für sich selbst sowie für andere Mitglieder mit deren Zustimmung erstellt werden. Die Berechtigung zum Anheften von Chat-Nachrichten wurde von der Crew-Leitung auf entsprechend berechtigte Mitglieder erweitert.
 
-
-
 - **2026-12-29 – Crew-Handel und Handelsnetzwerke festgelegt:** Warenkäufe/-verkäufe, Handelsrouten, automatische Handelsaufträge sowie die Verwaltung gemeinsamer Bestände und Angebote sind Mitgliedern mit entsprechender Berechtigung vorbehalten. Handelsinvestitionen und laufende Ausgaben werden vollständig aus der Crew-Kasse bezahlt. Beim Austritt oder Ausschluss eines Verantwortlichen laufen Routen und Aufträge unverändert weiter und gehen in die Verantwortung der Crew über.
-
-
 
 - **2026-12-29 – Crew-Aufträge und gemeinsame Projekte festgelegt:** Projektstart sowie Aufgabenverteilung und -änderungen sind entsprechend berechtigten Mitgliedern vorbehalten. Projektkosten werden vollständig aus der Crew-Kasse bezahlt, der Fortschritt ist für alle Mitglieder sichtbar. Beim Austritt oder Ausschluss eines Projektverantwortlichen läuft das Projekt unverändert weiter; die Verantwortung fällt an die Crew zurück.
 
-
-
 - **2026-12-29 – Crew-Personal und NPC-Verwaltung festgelegt:** Einstellung, Entlassung und Zuweisung von gemeinsamem NPC-Personal sind Mitgliedern mit entsprechender individueller Berechtigung vorbehalten. Gehälter und laufende Personalkosten werden automatisch vollständig aus der Crew-Kasse bezahlt. Gemeinsames Personal bleibt beim Austritt oder Ausschluss eines Mitglieds unverändert bei der Crew.
 
-
-
 - **2026-12-29 – Crew-Forschung und Technologieverwaltung festgelegt:** Gemeinsame Forschungsprojekte dürfen von individuell berechtigten Mitgliedern gestartet werden. Forschungsbudgets und -ressourcen können Berechtigte innerhalb ihrer individuellen Limits einsetzen. Forschungsergebnisse gehören ausschließlich der Crew und stehen zugleich allen Crew-Mitgliedern persönlich zur Verfügung. Gemeinsame Forschungsanlagen und Labore werden durch entsprechend berechtigte Mitglieder verwaltet und verändert. Laufende gemeinsame Forschungsprojekte werden durch Austritt oder Ausschluss eines Mitglieds nicht verändert und laufen unverändert weiter.
-
 
 - **2026-12-29 – Crew-Basen und -Stationen präzisiert:** Bau, Erweiterung, Umbau/Entfernung von Modulen sowie Produktions- und Betriebsverwaltung setzen individuelle Berechtigungen voraus. Laufende Betriebskosten werden automatisch vollständig aus der Crew-Kasse bezahlt. Gemeinsame Basen und Stationen bleiben bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum.
 
@@ -1791,60 +1793,80 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 
 ## 28. Verbesserungsvorschläge
 
-Vorschläge aus der Durchsicht aller Spielbereiche vom 2026-12-31. K 42 entscheidet über jeden Bereich. Bis dahin ändert sich am Spiel nichts,
-und bei Gruppe J gilt die bisherige Entscheidung weiter. Diese Tabelle erscheint im Implementation-Dashboard. Erlaubte Stände: Entscheidung offen,
+Vorschläge aus der Durchsicht aller Spielbereiche vom 2026-12-31. K 42 hat über alle Vorschläge bis J4 entschieden,
+weitere (Gruppe K) werden einzeln besprochen. Umgesetzt wird in der Reihenfolge der Kürzel. Diese Tabelle erscheint im Implementation-Dashboard. Erlaubte Stände: Entscheidung offen,
 Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenommene Vorschläge werden Arbeitspakete in Abschnitt 24.
 
 | Kürzel | Bereich | Vorschlag | Stand |
 | --- | --- | --- | --- |
-| A1 | Einstieg und Bedienung | Startseite als Kommandozentrale mit Schiffen, laufenden Vorgängen und Ereignissen seit dem letzten Besuch | Entscheidung offen |
-| A2 | Einstieg und Bedienung | Geführter Einstieg mit fünf vom Server erkannten Aufträgen statt Textseiten | Entscheidung offen |
-| A3 | Einstieg und Bedienung | Menü in Gruppen ordnen, auf dem Handy fünf feste Einträge und „Mehr“ | Entscheidung offen |
-| A4 | Einstieg und Bedienung | Guthaben, aktives Schiff und ungelesene Nachrichten in der Kopfzeile | Entscheidung offen |
-| A5 | Einstieg und Bedienung | Techniktexte und interne Kennungen entfernen, Nachschlagewerk mit echten Spielerklärungen | Entscheidung offen |
-| A6 | Einstieg und Bedienung | Schiffsseite kürzen, Bilder der Klassen zum Schiffskauf verschieben | Entscheidung offen |
-| B1 | Galaxie, Reisen und Erkundung | Aussprechbare Namen für Systeme und Planeten, ohne die Galaxie zu ändern | Entscheidung offen |
-| B2 | Galaxie, Reisen und Erkundung | Besondere Sterne und Planeten mit eigener Wirkung | Entscheidung offen |
-| B3 | Galaxie, Reisen und Erkundung | Etwa 15 weitere Reiseereignisse mit Entscheidungen | Entscheidung offen |
-| B4 | Galaxie, Reisen und Erkundung | Hinweise der Stationen auf unbewohnte Systeme | Entscheidung offen |
-| B5 | Galaxie, Reisen und Erkundung | Merkliste für Systeme mit Notizen | Entscheidung offen |
-| C1 | Kampf und Missionen | Siegchance und Tipp zur Ausrüstung vor gefährlichen Missionen | Entscheidung offen |
-| C2 | Kampf und Missionen | Energie und Kompaktreaktor bekommen eine Wirkung | Entscheidung offen |
-| C3 | Kampf und Missionen | Gegnertypen mit Schwächen für mehr Taktik | Entscheidung offen |
-| C4 | Kampf und Missionen | Kampfbericht als kurze Animation | Entscheidung offen |
-| C5 | Kampf und Missionen | Missionsketten der Fraktionen mit Geschichte | Entscheidung offen |
-| C6 | Kampf und Missionen | Mission annehmen und Reise direkt planen, Lohn je Stunde anzeigen | Entscheidung offen |
-| D1 | Schiffe und Ausrüstung | Schiffsklassen mit unterschiedlicher Geschwindigkeit, Tank und Schilden | Entscheidung offen |
-| D2 | Schiffe und Ausrüstung | Bergbauschiff, Frachter und Forschungsschiff als neue Klassen | Entscheidung offen |
-| D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Entscheidung offen |
-| D4 | Schiffe und Ausrüstung | Module vergleichen und Ausrüstung als Set speichern | Entscheidung offen |
-| D5 | Schiffe und Ausrüstung | Farben und Muster für eigene Schiffe | Entscheidung offen |
-| E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Entscheidung offen |
-| E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Entscheidung offen |
-| E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Entscheidung offen |
-| E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Entscheidung offen |
-| E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Entscheidung offen |
-| E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Entscheidung offen |
-| F1 | Basen und Forschung | Basis als Bild auf der Planetenoberfläche | Entscheidung offen |
-| F2 | Basen und Forschung | Checkliste zur ersten Basis | Entscheidung offen |
-| F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Entscheidung offen |
-| F4 | Basen und Forschung | Meilensteine in der Forschung schalten Neues frei | Entscheidung offen |
-| F5 | Basen und Forschung | Ausbau zur gemeinsamen Raumstation als langfristiges Ziel | Entscheidung offen |
-| G1 | Fraktionen, Crews und Gemeinschaft | Belohnungen für hohen Ruf | Entscheidung offen |
-| G2 | Fraktionen, Crews und Gemeinschaft | Galaxienachrichten | Entscheidung offen |
-| G3 | Fraktionen, Crews und Gemeinschaft | Erfolge und freundliche Bestenlisten | Entscheidung offen |
-| G4 | Fraktionen, Crews und Gemeinschaft | Wochenziele für Crews | Entscheidung offen |
-| G5 | Fraktionen, Crews und Gemeinschaft | Liste der Mitspieler mit Abmeldemöglichkeit | Entscheidung offen |
-| G6 | Fraktionen, Crews und Gemeinschaft | Globaler Chat bleibt sieben Tage statt einer Stunde | Entscheidung offen |
-| H1 | Grafik und Erreichbarkeit | Einheitlicher Grafikstil (Entscheidung auch in Abschnitt 23) | Entscheidung offen |
-| H2 | Grafik und Erreichbarkeit | Schönere Planetenoberflächen und Planetenkugeln | Entscheidung offen |
-| H3 | Grafik und Erreichbarkeit | Bewegte Systemansicht | Entscheidung offen |
-| H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Entscheidung offen |
-| H5 | Grafik und Erreichbarkeit | Installation als App | Entscheidung offen |
-| I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Entscheidung offen |
-| I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt |
-| I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Entscheidung offen |
-| J1 | Frühere Entscheidungen neu prüfen | Handelssuche in besuchten Stationen (bisher: keine Suche über mehrere Stationen) | Entscheidung offen |
-| J2 | Frühere Entscheidungen neu prüfen | Freiwillige Übungsduelle ohne Verluste (bisher: kein Kampf zwischen Spielern) | Entscheidung offen |
-| J3 | Frühere Entscheidungen neu prüfen | Mehr unbewohnte Systeme in neuen Randsektoren (bisher: überall selten) | Entscheidung offen |
-| J4 | Frühere Entscheidungen neu prüfen | Kein Schiffsverlust in den ersten sieben Tagen (bisher: 30 % Risiko für alle) | Entscheidung offen |
+| A1 | Einstieg und Bedienung | Startseite als Kommandozentrale mit Schiffen, laufenden Vorgängen und Ereignissen seit dem letzten Besuch | Umgesetzt (PR 86) |
+| A2 | Einstieg und Bedienung | Geführter Einstieg mit fünf vom Server erkannten Aufträgen statt Textseiten | Umgesetzt (PR 86) |
+| A3 | Einstieg und Bedienung | Menü in Gruppen ordnen, auf dem Handy fünf feste Einträge und „Mehr“ | Umgesetzt (PR 86) |
+| A4 | Einstieg und Bedienung | Guthaben, aktives Schiff und ungelesene Nachrichten in der Kopfzeile | Umgesetzt (PR 86) |
+| A5 | Einstieg und Bedienung | Techniktexte und interne Kennungen entfernen, Nachschlagewerk mit echten Spielerklärungen | Umgesetzt (PR 86) |
+| A6 | Einstieg und Bedienung | Schiffsseite kürzen, Bilder der Klassen zum Schiffskauf verschieben | Umgesetzt (PR 86) |
+| B1 | Galaxie, Reisen und Erkundung | Bewohnte Systeme und Planeten bekommen aussprechbare Namen, unbewohnte bleiben kryptisch. Wer dort als Erstes eine Station oder Basis baut, benennt das System mit einem von mehreren Zufallsvorschlägen. Kein Name kommt zweimal vor, die Galaxie bleibt unverändert | Angenommen |
+| B2 | Galaxie, Reisen und Erkundung | Besondere Sterne und Planeten mit eigener Wirkung | Angenommen |
+| B3 | Galaxie, Reisen und Erkundung | Etwa 15 weitere Reiseereignisse mit Entscheidungen | Angenommen |
+| B4 | Galaxie, Reisen und Erkundung | Hinweise der Stationen auf unbewohnte Systeme | Angenommen |
+| B5 | Galaxie, Reisen und Erkundung | Merkliste für Systeme mit Notizen | Angenommen |
+| C1 | Kampf und Missionen | Siegchance und Tipp zur Ausrüstung vor gefährlichen Missionen | Angenommen |
+| C2 | Kampf und Missionen | Energie und Kompaktreaktor bekommen eine Wirkung | Angenommen |
+| C3 | Kampf und Missionen | Gegnertypen mit Schwächen für mehr Taktik | Angenommen |
+| C4 | Kampf und Missionen | Kampfbericht als kurze Animation | Angenommen |
+| C5 | Kampf und Missionen | Missionsketten der Fraktionen mit Geschichte | Angenommen |
+| C6 | Kampf und Missionen | Mission annehmen und Reise direkt planen, Lohn je Stunde anzeigen | Angenommen |
+| D1 | Schiffe und Ausrüstung | Schiffsklassen mit unterschiedlicher Geschwindigkeit, Tank und Schilden | Angenommen |
+| D2 | Schiffe und Ausrüstung | Bergbauschiff, Frachter und Forschungsschiff als neue Klassen | Angenommen |
+| D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Angenommen |
+| D4 | Schiffe und Ausrüstung | Module vergleichen und Ausrüstung als Set speichern | Angenommen |
+| D5 | Schiffe und Ausrüstung | Farben und Muster für eigene Schiffe | Angenommen |
+| E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Angenommen |
+| E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Angenommen |
+| E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Angenommen |
+| E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Angenommen |
+| E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Angenommen |
+| E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Angenommen |
+| F1 | Basen und Forschung | Basis als Bild auf der Planetenoberfläche | Angenommen |
+| F2 | Basen und Forschung | Checkliste zur ersten Basis | Angenommen |
+| F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Angenommen |
+| F4 | Basen und Forschung | Meilensteine in der Forschung schalten Neues frei | Angenommen |
+| F5 | Basen und Forschung | Ausbau zur gemeinsamen Raumstation als langfristiges Ziel | Zurückgestellt |
+| G1 | Fraktionen, Crews und Gemeinschaft | Belohnungen für hohen Ruf: ab „Befreundet“ Titel und Lackierung, ab „Verbündet“ ein eigenes Modul jeder Fraktion | Angenommen |
+| G2 | Fraktionen, Crews und Gemeinschaft | Galaxienachrichten | Angenommen |
+| G3 | Fraktionen, Crews und Gemeinschaft | Erfolge und freundliche Bestenlisten | Angenommen |
+| G4 | Fraktionen, Crews und Gemeinschaft | Wochenziele für Crews | Zurückgestellt |
+| G5 | Fraktionen, Crews und Gemeinschaft | Liste der Mitspieler mit Abmeldemöglichkeit | Angenommen |
+| G6 | Fraktionen, Crews und Gemeinschaft | Globaler Chat bleibt sieben Tage statt einer Stunde | Angenommen |
+| H1 | Grafik und Erreichbarkeit | Einheitlicher Grafikstil: leuchtende Vektorgrafik, im Browser erzeugt (Entscheidung auch in Abschnitt 23) | Angenommen |
+| H2 | Grafik und Erreichbarkeit | Schönere Planetenoberflächen und Planetenkugeln | Angenommen |
+| H3 | Grafik und Erreichbarkeit | Bewegte Systemansicht | Angenommen |
+| H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Angenommen |
+| H5 | Grafik und Erreichbarkeit | Installation als App | Angenommen |
+| I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Angenommen |
+| I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt (PR 87) |
+| I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Angenommen |
+| J1 | Frühere Entscheidungen neu prüfen | Handelssuche in besuchten Stationen (bisher: keine Suche über mehrere Stationen) | Angenommen |
+| J2 | Frühere Entscheidungen neu prüfen | Freiwillige Übungsduelle ohne Verluste (bisher: kein Kampf zwischen Spielern) | Angenommen |
+| J3 | Frühere Entscheidungen neu prüfen | Mehr unbewohnte Systeme in neuen Randsektoren (bisher: überall selten) | Angenommen |
+| J4 | Frühere Entscheidungen neu prüfen | Kein Schiffsverlust in den ersten sieben Tagen (bisher: 30 % Risiko für alle) | Angenommen |
+| K1 | Neue Vorschläge | Eilaufträge mit Frist: Bonus bei Pünktlichkeit, sonst der normale Lohn ohne Strafe | Angenommen |
+| K2 | Neue Vorschläge | Passagiere mit Wünschen und Trinkgeld, dazu eine Passagierkabine als neues Modul | Angenommen |
+| K3 | Neue Vorschläge | Gebrauchte Schiffe samt Modulen an Stationen zum eigenen Preis verkaufen | Angenommen |
+| K4 | Neue Vorschläge | Offiziere mit Namen, Geschichte, fester Fähigkeit und Lohn, ohne Stufen | Angenommen |
+| K5 | Neue Vorschläge | Piratenfestungen, die alle Spieler über mehrere Tage gemeinsam angreifen, Beute nach Beitrag | Angenommen |
+| K6 | Neue Vorschläge | Schmuggel und Schwarzmarkt mit Kontrollen: Warenverlust, Strafe und Rufverlust | Angenommen |
+| K7 | Neue Vorschläge | Kriege der Fraktionen verändern Preise und Warenangebot deutlich, im Kriegsgebiet auch den Treibstoffpreis | Angenommen |
+| K8 | Neue Vorschläge | Berüchtigte Piraten mit Kopfgeld und Spurensuche über mehrere Systeme | Angenommen |
+| K9 | Neue Vorschläge | Kometen als wandernde Abbaugebiete, Bahn und Ankunft für alle auf der Sternenkarte | Angenommen |
+| K10 | Neue Vorschläge | Private Basen verteidigen sich nach eigenen Regeln selbst | Abgelehnt |
+| K11 | Neue Vorschläge | Versicherung für Schiff und Fracht mit Beitrag je nach Gefahr, ohne doppelte Erstattung | Angenommen |
+| K12 | Neue Vorschläge | Auktionen für seltene Gegenstände | Abgelehnt |
+| K13 | Neue Vorschläge | Aktionen zu Feiertagen und Jahreszeiten, automatisch nach Kalender | Angenommen |
+| K14 | Neue Vorschläge | Urlaubsmodus für 3 bis 30 Tage: keine Piratenangriffe auf Basen, halbe Förderung | Angenommen |
+| K15 | Neue Vorschläge | Konvoi mit Freunden ohne gemeinsame Crew, mit gemeinsamer Verteidigung | Angenommen |
+| K16 | Neue Vorschläge | Hintergrundgeschichte über eine verschwundene Zivilisation, Kapitel je Spieler im eigenen Logbuch | Angenommen |
+| K17 | Neue Vorschläge | Außeneinsätze an Landestellen mit zwei bis vier Entscheidungen, Risiko und Beute | Angenommen |
+| K18 | Neue Vorschläge | Sprungtore zwischen festen Sektoren gegen Gebühr, von Anfang an nutzbar, ohne Änderung bestehender Sektoren | Angenommen |
+| K19 | Neue Vorschläge | Kredite der Stationen | Abgelehnt |
+| K20 | Neue Vorschläge | Schiffe kostenlos an Freunde verleihen, Rückholung an einer Station | Angenommen |

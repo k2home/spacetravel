@@ -22,6 +22,8 @@ import type { CrewShipService } from "../server/crews/ships.js";
 import type { ExplorationService } from "../server/exploration/service.js";
 import type { IncidentService } from "../server/factions/incidents.js";
 import type { FactionService } from "../server/factions/service.js";
+import type { codexFigures } from "../server/guide/codex.js";
+import type { GuideService } from "../server/guide/service.js";
 import type { PlayerStorageService } from "../server/inventory/storage.js";
 import type { DirectTradeService } from "../server/market/direct.js";
 import type { TradeService } from "../server/market/trade.js";
@@ -63,6 +65,7 @@ export interface ApiResponses {
   "/api/admin/status": Result<AdminService, "status">;
   "/api/admin/world": Result<AdminService, "world">;
   "/api/bases": Result<BaseService, "overview">;
+  "/api/codex": ReturnType<typeof codexFigures>;
   "/api/crafting": Result<CraftingService, "overview">;
   "/api/crew": Result<CrewService, "overview">;
   "/api/crew/defense": Result<CrewDefenseService, "overview">;
@@ -93,6 +96,8 @@ export interface ApiResponses {
   };
   "/api/navigation/preview": Result<TravelService, "preview">;
   "/api/notifications": Result<GalaxyWorldService, "getNotificationFeed">;
+  "/api/overview": Result<GuideService, "overview">;
+  "/api/overview/summary": Result<GuideService, "summary">;
   "/api/research": Result<ResearchService, "overview">;
   "/api/rules": Result<SettingsService, "rules">;
   "/api/salvage": Result<SalvageService, "overview">;

@@ -166,6 +166,20 @@ test("a player mines and sells", async () => {
   await expect(player.locator(".form-success")).toBeVisible();
 });
 
+test("the overview pays for the first steps and leads to the next one", async () => {
+  await visit(player, "/");
+  const claim = player.getByRole("button", { name: "Belohnung abholen" });
+  // Scanned, mined and sold in the tests before.
+  await expect(claim).toHaveCount(3);
+  await claim.first().click();
+  await expect(claim).toHaveCount(2);
+  await player.getByRole("link", { name: /Los geht/ }).click();
+  await expect(player.getByRole("tab", { name: "Ausrüstung" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
 test("a player travels and keeps the flight after a reload", async () => {
   await visit(player, "/galaxy");
   const target = player.locator(".system-marker circle[role=button]").nth(5);
@@ -239,6 +253,10 @@ test("every page fits on a phone", async () => {
     );
     expect(tooWide, path).toEqual([]);
   }
+  await player.getByRole("button", { name: "Mehr" }).click();
+  await player.getByRole("link", { name: "Fraktionen" }).click();
+  await expect(player).toHaveURL(/#\/factions$/);
+  await expect(player.getByRole("link", { name: "Fraktionen" })).toBeHidden();
   await player.setViewportSize({ width: 1280, height: 900 });
 });
 

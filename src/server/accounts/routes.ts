@@ -31,6 +31,8 @@ import type { DirectTradeService } from "../market/direct.js";
 import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
 import type { ShipyardService } from "../ships/shipyard.js";
+import { codexFigures } from "../guide/codex.js";
+import type { GuideService } from "../guide/service.js";
 import type { ResearchService } from "../research/service.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
@@ -178,6 +180,7 @@ export function registerAccountRoutes(
     shipyard?: ShipyardService;
     crafting?: CraftingService;
     research?: ResearchService;
+    guide?: GuideService;
     missions?: MissionService;
     factions?: FactionService;
     incidents?: IncidentService;
@@ -1340,6 +1343,48 @@ export function registerAccountRoutes(
         );
         await mining.stop(playerId, input.shipId);
         await sendOverview(context.response, 200, playerId);
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.guide) {
+    const guide = options.guide;
+    router.add(
+      "GET",
+      "/api/overview",
+      async ({ response, principal }) => {
+        reply(response, "/api/overview", await guide.overview(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/codex",
+      async ({ response }) => {
+        reply(response, "/api/codex", codexFigures());
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/overview/summary",
+      async ({ response, principal }) => {
+        reply(response, "/api/overview/summary", await guide.summary(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/guide/claim",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { step } = await readBody(
+          context,
+          objectSchema((value) => ({ step: stringField(value.step, "step", 32) })),
+        );
+        await guide.claim(playerId, step);
+        send(context.response, 200, await guide.overview(playerId));
       },
       [authenticated],
     );

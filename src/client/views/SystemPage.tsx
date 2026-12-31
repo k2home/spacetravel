@@ -248,9 +248,6 @@ export function SystemPage() {
                 <article className="system-info-card">
                   <div className="eyebrow">{t("SYSTEMDATEN")}</div>
                   <p>
-                    {t("System-ID")}: <span className="system-id">{system.id}</span>
-                  </p>
-                  <p>
                     {t("Lokale Koordinaten")}: {system.localX}, {system.localY}, {system.localZ}
                   </p>
                   <p>
@@ -275,7 +272,6 @@ export function SystemPage() {
                   <article className="system-info-card" key={planet.id}>
                     <h2>{bodyType(t, planet.type, planet.moonIndex)}</h2>
                     <p>{orbitName(t, planet)}</p>
-                    <small>{planet.id}</small>
                     <Link
                       className="text-link"
                       to={`/planet?x=${x}&y=${y}&z=${z}&systemId=${system.id}&planetId=${planet.id}`}

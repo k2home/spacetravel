@@ -18,6 +18,7 @@ import { reputationConfig, stationKinds } from "../factions/factions.js";
 import { incidentConfig } from "../factions/incidents.js";
 import { npcShipConfig } from "../factions/npcShips.js";
 import { politicsConfig } from "../factions/politics.js";
+import { guideConfig } from "../guide/service.js";
 import { storageConfig } from "../inventory/storage.js";
 import { directTradeConfig } from "../market/direct.js";
 import { stationStorageConfig } from "../market/stores.js";
@@ -1273,6 +1274,18 @@ export const categories: readonly Category[] = [
             "percent",
             { min: 0.5 },
           ],
+        ],
+      },
+      {
+        id: "guide",
+        title: ["Belohnungen der Einführung", "Rewards of the introduction"],
+        source: guideConfig,
+        fields: [
+          ["rewards/mine", ["Rohstoffe abbauen", "Mine resources"], "credits"],
+          ["rewards/sell", ["Waren verkaufen", "Sell goods"], "credits"],
+          ["rewards/module", ["Modul einbauen", "Fit a module"], "credits"],
+          ["rewards/travel", ["In ein anderes System fliegen", "Fly to another system"], "credits"],
+          ["rewards/scan", ["System scannen", "Scan a system"], "credits"],
         ],
       },
       {

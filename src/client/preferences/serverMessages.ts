@@ -327,6 +327,8 @@ const germanMessages: Readonly<Record<string, string>> = {
   "This belongs to your crew": "Das gehört deiner Crew.",
   "This cargo is gone": "Diese Fracht gibt es nicht mehr.",
   "This choice does not fit the event": "Diese Entscheidung passt nicht zum Ereignis.",
+  "This step is not finished yet": "Dieser Schritt ist noch nicht erledigt.",
+  "Unknown step": "Diesen Schritt gibt es nicht.",
   "This crew accepts no applications": "Diese Crew nimmt keine Bewerbungen an.",
   "This crew name is already taken": "Dieser Crew-Name ist schon vergeben.",
   "This delivery is complete": "Diese Lieferung ist schon vollständig.",
