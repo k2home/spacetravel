@@ -148,3 +148,32 @@ export function mapPoint(
     y: 300 - location.localY / 400 - (location.sector.y - viewed.y) * 600,
   };
 }
+
+/** Edge of a sector in local coordinates, whose origin is the middle of the sector. */
+const sectorEdge = 240_000;
+
+/** Where a ship is at the given time, also between two systems. */
+export function shipPosition(
+  ship: Pick<TravelingShip, "location" | "trip">,
+  now: number,
+): Pick<SystemLocation, "sector" | "localX" | "localY"> {
+  if (!ship.trip) return ship.location;
+  const { origin, destination } = ship.trip;
+  const progress = tripProgress(ship.trip, now);
+  const between = (from: number, to: number) => from + (to - from) * progress;
+  const axis = (key: "x" | "y" | "z", local: "localX" | "localY" | "localZ") => {
+    const value = between(
+      origin.sector[key] * sectorEdge + origin[local],
+      destination.sector[key] * sectorEdge + destination[local],
+    );
+    const sector = Math.round(value / sectorEdge);
+    return { sector, local: value - sector * sectorEdge };
+  };
+  const x = axis("x", "localX");
+  const y = axis("y", "localY");
+  return {
+    sector: { x: x.sector, y: y.sector, z: axis("z", "localZ").sector },
+    localX: x.local,
+    localY: y.local,
+  };
+}
