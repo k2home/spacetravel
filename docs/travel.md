@@ -129,6 +129,11 @@ Vorgänge wie Kursänderungen werden nicht gemeldet. Die Ereignisse liegen in `w
 `player` und der Konto-ID; nur dieses Konto kann sie lesen. Sie entstehen in derselben Transaktion
 wie die Ankunft oder das Abbauende. Der Zähler in der Kopfzeile aktualisiert sich alle 30 Sekunden.
 
+Gemeldet wird nur, was wichtig ist. Entdeckungen anderer, fertige Waren, Forschung, Projekte und Einsätze der Crew sowie
+angenommene Freundschaften (`quietEvents` in `src/server/world/service.ts`) zählen nicht und erscheinen nur mit
+`GET /api/notifications?scope=all`, in der Ereignisübersicht über „Auch weniger wichtige Ereignisse“. Nach einer
+Abwesenheit liefert der Server alle ungelesenen wichtigen Ereignisse auf einmal, höchstens 500.
+
 ## HTTP-Schnittstelle
 
 | Methode und Pfad | Zweck |

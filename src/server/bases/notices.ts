@@ -6,6 +6,7 @@ export type BaseNotice =
   | "claim.failed"
   | "construction.finished"
   | "production.finished"
+  | "base.alarm"
   | "base.raid.announced"
   | "base.raid.won"
   | "base.raid.lost";

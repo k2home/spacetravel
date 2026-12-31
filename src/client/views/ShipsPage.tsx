@@ -4,6 +4,7 @@ import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
 import { LostShips } from "./LostShips.js";
+import { ShipHistory } from "./ShipHistory.js";
 import { SalvagePanel } from "./SalvagePanel.js";
 import { MiningPanel } from "./MiningPanel.js";
 import { OrderPanel } from "./OrderPanel.js";
@@ -126,6 +127,12 @@ export function ShipsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const selectedShip = ships.find((ship) => ship.id === selectedShipId) ?? null;
+  const failures: Record<ShipDamageZone, string> = {
+    bow: t("Bug beschädigt: Angriff halbiert"),
+    aft: t("Heck beschädigt: Reisen dauern länger"),
+    port: t("Backbord beschädigt: Schilde halbiert"),
+    starboard: t("Steuerbord beschädigt: kein Tiefenscan, gezielte Treffer wirken seltener"),
+  };
   // Better modules only appear when this ship carries or uses them.
   const offeredModules = modules.filter(
     (module) =>
@@ -692,11 +699,16 @@ export function ShipsPage() {
                 {selectedShip.status !== "operational" ? (
                   <div className="ship-warning" role="alert">
                     <strong>⚠ {t("Schiff benötigt Aufmerksamkeit")}</strong>
-                    <p>
-                      {t(
-                        "Schäden am Bug halbieren den Angriff, Schäden am Heck bremsen das Schiff.",
-                      )}
-                    </p>
+                    <ul>
+                      {selectedShip.damageZones.map((zone) => (
+                        <li key={zone}>{failures[zone]}</li>
+                      ))}
+                      {selectedShip.hull < selectedShip.maxHull * 0.35 ? (
+                        <li>
+                          {t("Lebenserhaltung gestört: keine schnellen Reisen bis zur Reparatur")}
+                        </li>
+                      ) : null}
+                    </ul>
                     <button
                       type="button"
                       disabled={!csrfToken || saving || !docked}
@@ -740,6 +752,14 @@ export function ShipsPage() {
                     {t("Schiff warten")} ({credits(shipyard.data!.repairCosts[selectedShip.id]!)})
                   </button>
                 ) : null}
+                <details>
+                  <summary>{t("Umbauten")}</summary>
+                  <ShipHistory
+                    key={`${selectedShip.id}:${Object.values(selectedShip.modules).join()}`}
+                    shipId={selectedShip.id}
+                    names={new Map(modules.map((module) => [module.id, module.name]))}
+                  />
+                </details>
                 <div className="ship-activity">
                   <strong>{t("Aktivität")}</strong>
                   {selectedShip.activity ? (

@@ -330,6 +330,13 @@
       "when": 1798560046000,
       "tag": "0046_base_markets_and_salvage",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798560047000,
+      "tag": "0047_crew_rules_and_alarms",
+      "breakpoints": true
     }
   ]
 }

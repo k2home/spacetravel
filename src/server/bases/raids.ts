@@ -50,8 +50,10 @@ export class RaidService {
   private async look(tx: TransactionSql, base: RaidedBase): Promise<void> {
     const now = this.now();
     const next = new Date(now.getTime() + defenseConfig.checkHours * 3_600_000).toISOString();
-    const [due] = await tx`UPDATE bases SET raid_check_at = ${next}
-      WHERE id = ${base.id}::uuid AND raid_check_at <= ${now.toISOString()} RETURNING id`;
+    const [due] = await tx<
+      Array<{ protected_until: Date | string | null }>
+    >`UPDATE bases SET raid_check_at = ${next}
+      WHERE id = ${base.id}::uuid AND raid_check_at <= ${now.toISOString()} RETURNING protected_until`;
     const [open] = await tx`SELECT 1 FROM base_raids
       WHERE base_id = ${base.id}::uuid AND status = 'announced'`;
     const [built] = await tx<Array<{ core: boolean; extensions: number }>>`
@@ -61,7 +63,9 @@ export class RaidService {
     if (!due || open || !built?.core) return;
     const { npcPresence } = this.galaxy.getSystem(base.location.sector, base.system_id);
     const danger = dangerOf(base.location, npcPresence);
-    if (this.random() >= defenseConfig.raidChance[danger]) return;
+    const guarded = due.protected_until !== null && new Date(due.protected_until) > now;
+    const factor = guarded ? defenseConfig.protection.raidFactor : 1;
+    if (this.random() >= defenseConfig.raidChance[danger] * factor) return;
     const id = randomUUID();
     const strength = raidStrength(danger, built.extensions, this.random);
     const strikesAt = new Date(now.getTime() + defenseConfig.warningHours * 3_600_000);

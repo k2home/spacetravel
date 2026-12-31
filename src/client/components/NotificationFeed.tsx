@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest, isRetryableApiError } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
@@ -112,6 +112,7 @@ type WorldNotification = {
     }
   | { type: "incident.finished"; kind: IncidentKind; won: boolean; bonusMinorUnits: string }
   | { type: "claim.completed"; orbit: number; moon?: number }
+  | { type: "base.alarm"; baseName: string }
   | { type: "base.raid.announced"; baseName: string }
   | { type: "base.raid.won"; baseName: string }
   | { type: "base.raid.lost"; baseName: string }
@@ -406,11 +407,13 @@ function NotificationText({ notification }: { notification: Notification }) {
     );
   }
   if (
+    notification.type === "base.alarm" ||
     notification.type === "base.raid.announced" ||
     notification.type === "base.raid.won" ||
     notification.type === "base.raid.lost"
   ) {
     const titles = {
+      "base.alarm": t("Alarm: Deine Crew braucht Schiffe an einer Basis"),
       "base.raid.announced": t("Piraten nähern sich deiner Basis"),
       "base.raid.won": t("Angriff auf eine Basis abgewehrt"),
       "base.raid.lost": t("Basis geplündert"),
@@ -504,8 +507,9 @@ export function NotificationFeed({
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
+  const [all, setAll] = useState(false);
   const { data, loading, error, reload } = useApiResource<NotificationFeedData>(
-    `/api/notifications?limit=${limit}`,
+    `/api/notifications?limit=${limit}${all ? "&scope=all" : ""}`,
   );
   const latest = data && data.unreadCount > 0 ? data.latestEventId : 0;
   // Showing the full list is what marks events as read. They stay highlighted until it reloads.
@@ -545,6 +549,16 @@ export function NotificationFeed({
           </p>
         </div>
         <div className="notification-actions">
+          {compact ? null : (
+            <button
+              type="button"
+              className="secondary-button"
+              aria-pressed={all}
+              onClick={() => setAll(!all)}
+            >
+              {t("Auch weniger wichtige Ereignisse")}
+            </button>
+          )}
           <button
             type="button"
             className="secondary-button"
@@ -558,7 +572,7 @@ export function NotificationFeed({
       {!compact ? (
         <p className="notification-scope">
           {t(
-            "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe, neue Planeten und Bauten, Nachrichten und Freundschaftsanfragen sowie Entdeckungen in der Galaxie.",
+            "Wichtige Ereignisse werden gesammelt, während du weg bist. Fertige Waren, Entdeckungen anderer und Routine deiner Crew melden sich nicht, lassen sich hier aber einblenden.",
           )}
         </p>
       ) : null}

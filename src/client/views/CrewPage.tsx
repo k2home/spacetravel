@@ -1,3 +1,4 @@
+import { CrewLog } from "./CrewLog.js";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
@@ -7,7 +8,6 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { Chat } from "./Chat.js";
 import { GoodsForm } from "./GoodsForm.js";
-import { useDevelopmentLabels } from "./developmentModel.js";
 import { formatMoney, parseMoney } from "./marketModel.js";
 
 type Position = {
@@ -36,6 +36,8 @@ type Crew = {
   name: string;
   emblem: string;
   description: string;
+  internalRules: string;
+  acceptsApplications: boolean;
   isLeader: boolean;
   rights: string[];
   treasuryMinorUnits: string;
@@ -112,6 +114,7 @@ type Listed = {
   name: string;
   emblem: string;
   description: string;
+  acceptsApplications: boolean;
   members: number;
   leader: { id: string; name: string };
 };
@@ -161,6 +164,7 @@ export function useCrewLabels() {
     calendar: t("Termine planen"),
     polls: t("Abstimmungen starten"),
     description: t("Beschreibung ändern"),
+    rules: t("Interne Regeln und Bewerbungen verwalten"),
     announce: t("Mitteilungen veröffentlichen"),
     pin: t("Nachrichten anheften"),
     log: t("Aktionsprotokoll einsehen"),
@@ -169,6 +173,11 @@ export function useCrewLabels() {
     "crew.founded": t("Crew gegründet"),
     "crew.renamed": t("Crew umbenannt"),
     "crew.described": t("Beschreibung geändert"),
+    "crew.rules": t("Interne Regeln geändert"),
+    "applications.opened": t("Bewerbungen geöffnet"),
+    "applications.closed": t("Bewerbungen geschlossen"),
+    "defense.protection": t("Schutzvertrag für eine Basis geschlossen"),
+    "defense.alarm": t("Alarm für eine Basis ausgelöst"),
     "member.invited": t("Eingeladen"),
     "member.joined": t("Aufgenommen"),
     "member.left": t("Crew verlassen"),
@@ -381,7 +390,9 @@ function NoCrew({ data, run }: { data: Overview; run: Run }) {
                   >
                     {t("Bewerbung zurückziehen")}
                   </button>
-                ) : request ? null : (
+                ) : request ? null : !crew.acceptsApplications ? (
+                  <span>{t("Nimmt keine Bewerbungen an")}</span>
+                ) : (
                   <button
                     type="button"
                     onClick={() => void run("apply", { crewId: crew.id }, t("Bewerbung gesendet."))}
@@ -873,9 +884,6 @@ function CrewView({
   run: Run;
 }) {
   const t = useTranslation();
-  const labels = useCrewLabels();
-  const development = useDevelopmentLabels();
-  const { language } = usePreferences();
   const [leaving, setLeaving] = useState(false);
   const self = crew.members.find((entry) => entry.id === selfId);
   const may = (right: string) => crew.rights.includes(right);
@@ -923,26 +931,7 @@ function CrewView({
                 }
               />
             ) : null}
-            <ol className="crew-log">
-              {crew.log.map((entry) => (
-                <li key={entry.id}>
-                  <small>
-                    {new Date(entry.occurredAt).toLocaleString(language, {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}{" "}
-                    {entry.actorName ? `· ${entry.actorName}` : ""}
-                    {entry.kind === "action" ? ` · ${t("nur für Berechtigte")}` : ""}
-                  </small>
-                  <span>
-                    {labels.events[entry.type] ?? entry.type}
-                    {entry.subject
-                      ? `: ${/^(research|project)\./.test(entry.type) ? development.subject(entry.subject) : entry.subject}`
-                      : ""}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <CrewLog entries={crew.log} />
           </>,
         )}
       </div>
@@ -1048,6 +1037,48 @@ function CrewView({
                   </li>
                 ))}
               </ul>,
+            )
+          : null}
+        {crew.internalRules || may("rules")
+          ? card(
+              t("Interne Regeln"),
+              <>
+                {crew.internalRules ? (
+                  <p className="crew-rules">{crew.internalRules}</p>
+                ) : (
+                  <p>{t("Es gibt noch keine Regeln.")}</p>
+                )}
+                {may("rules") ? (
+                  <details>
+                    <summary>{t("Regeln und Bewerbungen ändern")}</summary>
+                    <TextAction
+                      label={t("Regeln, nur für Mitglieder sichtbar")}
+                      button={t("Speichern")}
+                      maxLength={2000}
+                      initial={crew.internalRules}
+                      multiline
+                      required={false}
+                      onSubmit={(internalRules) =>
+                        run("edit", { internalRules }, t("Änderung gespeichert."))
+                      }
+                    />
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={crew.acceptsApplications}
+                        onChange={(event) =>
+                          void run(
+                            "edit",
+                            { acceptsApplications: event.target.checked },
+                            t("Änderung gespeichert."),
+                          )
+                        }
+                      />{" "}
+                      {t("Bewerbungen annehmen")}
+                    </label>
+                  </details>
+                ) : null}
+              </>,
             )
           : null}
         {may("description")

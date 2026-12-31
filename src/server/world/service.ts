@@ -161,7 +161,7 @@ type WorldNotificationView = NotificationBase &
         readonly moon?: number;
       }
     | {
-        readonly type: "base.raid.announced" | "base.raid.won" | "base.raid.lost";
+        readonly type: "base.alarm" | "base.raid.announced" | "base.raid.won" | "base.raid.lost";
         readonly baseName: string;
       }
     | {
@@ -176,6 +176,24 @@ type WorldNotificationView = NotificationBase &
         readonly quantity: number;
       }
   );
+
+/**
+ * Events that need no reaction. They appear in the event overview, but do not notify anybody. Most
+ * of them are actions of a crew that are in its log as well.
+ */
+const quietEvents = [
+  "system.discovered",
+  "crafting.finished",
+  "production.finished",
+  "crew.research",
+  "crew.project",
+  "crew.operation.started",
+  "crew.operation.finished",
+  "friend.accepted",
+] as const;
+const important = `e.event_type NOT IN (${quietEvents.map((type) => `'${type}'`).join(",")})`;
+/** Everything important that has happened while the player was away is delivered at once. */
+const largestBacklog = 500;
 
 /** Discoveries are public. Events of the aggregate "player" belong to one account only. */
 const visibleEvents = (accountParameter: string) =>
@@ -238,6 +256,7 @@ export class GalaxyWorldService {
   async getNotificationFeed(
     accountId: string,
     limit: number,
+    onlyImportant = false,
   ): Promise<{
     notifications: NotificationView[];
     unreadCount: number;
@@ -255,15 +274,24 @@ export class GalaxyWorldService {
     );
     const lastSeenEventId = Number(state?.last_seen_event_id ?? 0);
     const [summary] = await this.sql.unsafe(
-      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$1) AS unread_count FROM world_events e WHERE " +
+      "SELECT COALESCE(MAX(e.id),0) AS latest_event_id,COUNT(*) FILTER (WHERE e.id>$1 AND " +
+        important +
+        ") AS unread_count FROM world_events e WHERE " +
         visibleEvents("$2"),
       [lastSeenEventId, accountId],
     );
     const rows = await this.sql.unsafe(
       "SELECT e.id,e.aggregate_id,e.event_type,e.payload,e.occurred_at,e.payload->>'firstDiscoverer' AS first_discoverer,a.player_name,ws.state->>'name' AS system_name,sec.state->>'galacticRegion' AS region_name,ws.sector_x,ws.sector_y,ws.sector_z,(e.id<=$2) AS is_read FROM world_events e LEFT JOIN world_systems ws ON ws.system_id=e.aggregate_id LEFT JOIN world_sectors sec ON sec.x=ws.sector_x AND sec.y=ws.sector_y AND sec.z=ws.sector_z LEFT JOIN accounts a ON a.id::text=e.payload->>'discovererId' WHERE " +
         visibleEvents("$3") +
+        (onlyImportant ? " AND " + important : "") +
         " AND (e.aggregate_type='player' OR sec.x IS NOT NULL) ORDER BY e.occurred_at DESC,e.id DESC LIMIT $1",
-      [limit, lastSeenEventId, accountId],
+      [
+        onlyImportant && limit > 1
+          ? Math.max(limit, Math.min(largestBacklog, Number(summary?.unread_count ?? 0)))
+          : limit,
+        lastSeenEventId,
+        accountId,
+      ],
     );
     return {
       notifications: rows.map((row) => toNotification(row)),
@@ -612,6 +640,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     return { ...place, type: row.event_type, baseName, itemName, quantity };
   }
   if (
+    row.event_type === "base.alarm" ||
     row.event_type === "base.raid.announced" ||
     row.event_type === "base.raid.won" ||
     row.event_type === "base.raid.lost"

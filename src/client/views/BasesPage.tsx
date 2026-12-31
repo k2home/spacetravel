@@ -203,6 +203,7 @@ function Protection({
   const money = useMoney(data);
   const [guards, setGuards] = useState(1);
   const pending = useRef<{ guards: number; id: string } | null>(null);
+  const contract = useRef<string | null>(null);
   const { defense, raid } = base;
   const when = (value: string) =>
     new Date(value).toLocaleString(language, { dateStyle: "short", timeStyle: "short" });
@@ -213,12 +214,31 @@ function Protection({
     const body = { id: pending.current.id, baseId: base.id, guards };
     if (await run("guard", body, t("Wachen angeheuert."))) pending.current = null;
   }
+  async function protect() {
+    contract.current ??= crypto.randomUUID();
+    const body = { id: contract.current, baseId: base.id };
+    if (await run("protect", body, t("Schutzvertrag geschlossen."))) contract.current = null;
+  }
   return (
     <>
       {raid?.status === "announced" ? (
         <p role="alert">
           {t("Piraten greifen an")}: {when(raid.strikesAt)}, {t("Stärke")} {raid.strength}.{" "}
-          {t("Schiffe im System, Wachen und Geschütztürme verteidigen die Basis.")}
+          {t("Schiffe im System, Wachen und Geschütztürme verteidigen die Basis.")}{" "}
+          {planet.rights.defense ? (
+            <button
+              type="button"
+              onClick={() =>
+                void run(
+                  "alarm",
+                  { baseId: base.id },
+                  t("Alarm ausgelöst. Alle Schiffe, die es rechtzeitig schaffen, sind unterwegs."),
+                )
+              }
+            >
+              {t("Alarm: Schiffe zurückrufen")}
+            </button>
+          ) : null}
         </p>
       ) : raid ? (
         <p>
@@ -235,7 +255,37 @@ function Protection({
         {defense.guardsUntil ? ` (${t("bis")} ${when(defense.guardsUntil)})` : ""}
         {defense.ships > 0 ? ` · ${t("Schiffe")}: ${Math.round(defense.ships)}` : ""}
         {defense.fleets > 0 ? ` · ${t("Flotten")}: ${Math.round(defense.fleets)}` : ""}
+        {defense.protectedUntil
+          ? ` · ${t("Schutzvertrag")}: ${defense.protection} (${t("bis")} ${when(defense.protectedUntil)})`
+          : ""}
       </p>
+      {planet.rights.defense && planet.protection ? (
+        <details>
+          <summary>{t("Schutzvertrag schließen")}</summary>
+          <p>
+            {t(
+              "Patrouillen der Fraktion verstärken die Verteidigung und halbieren die Gefahr von Angriffen.",
+            )}{" "}
+            {t("Fraktion")}: {t(planet.protection.factionName)} · {t("Laufzeit in Tagen")}:{" "}
+            {planet.protection.days}
+          </p>
+          <button
+            type="button"
+            disabled={
+              !planet.protection.trusted ||
+              BigInt(planet.balanceMinorUnits) < BigInt(planet.protection.costMinorUnits)
+            }
+            onClick={() => void protect()}
+          >
+            {t("Schutzvertrag schließen")} ({money(planet.protection.costMinorUnits)})
+          </button>
+          {planet.protection.trusted ? null : (
+            <small>
+              {t("Nötiger Ruf bei der Fraktion")}: {planet.protection.requiredReputation}
+            </small>
+          )}
+        </details>
+      ) : null}
       {planet.rights.defense ? (
         <details>
           <summary>{t("Wachen anheuern")}</summary>

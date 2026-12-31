@@ -11,6 +11,7 @@ import type { CrewDefenseService } from "../src/server/crews/defense.js";
 import type { CrewOperationService } from "../src/server/crews/operations.js";
 import type { CrewService } from "../src/server/crews/service.js";
 import type { CrewShipService } from "../src/server/crews/ships.js";
+import { factions } from "../src/server/factions/factions.js";
 import { toLocation, type SystemLocation } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import {
@@ -316,6 +317,62 @@ describe.skipIf(!databaseUrl)("base defence", () => {
     expect((await operations.overview(leader)).operations[0]).toMatchObject({
       outcome: { success: false },
     });
+  });
+
+  it("is supported by a faction that trusts the owner", async () => {
+    const owner = await player();
+    const baseId = await base({ type: "player", id: owner });
+    const contract = { id: randomUUID(), baseId };
+    await expect(bases.protect(owner, contract)).rejects.toMatchObject({
+      code: "REPUTATION_REQUIRED",
+    });
+    expect((await bases.overview(owner)).planets[0]!.protection).toMatchObject({ trusted: false });
+    await sql`INSERT INTO player_reputations (player_id, faction_id, points)
+      SELECT ${owner}, id, ${defenseConfig.protection.reputation}
+      FROM unnest(${factions.map((entry) => entry.id)}::text[]) id
+      ON CONFLICT (player_id, faction_id) DO UPDATE SET points = excluded.points`;
+    await Promise.all([bases.protect(owner, contract), bases.protect(owner, contract)]);
+    const [wallet] = await sql<Array<{ balance: string }>>`
+      SELECT balance_minor_units::text AS balance FROM currency_accounts
+      WHERE owner_type = 'player' AND owner_id = ${owner}`;
+    expect(wallet!.balance).toBe(String(100_000 - defenseConfig.protection.credits * 100));
+    const { strength } = defenseConfig.protection;
+    expect((await viewOf(owner, baseId)).defense).toMatchObject({
+      protection: strength,
+      total: strength,
+    });
+    const raidId = await announce(baseId, 10);
+    await sql`UPDATE bases SET protected_until = now() + interval '7 days'
+      WHERE id = ${baseId}::uuid`;
+    await strike(raidId);
+    expect(await ore(baseId)).toBe(40);
+    await sql`UPDATE bases SET protected_until = now() - interval '1 second'
+      WHERE id = ${baseId}::uuid`;
+    expect((await viewOf(owner, baseId)).defense).toMatchObject({ total: 0, protectedUntil: null });
+  });
+
+  it("calls ships back to a base in danger", async () => {
+    const { id: crewId, leader } = await crewWithShip();
+    const member = await join(crewId, leader, []);
+    const baseId = await base({ type: "crew", id: crewId });
+    await expect(bases.alarm(leader, baseId)).rejects.toMatchObject({ code: "NO_RAID" });
+    await announce(baseId, 30);
+    await expect(bases.alarm(member, baseId)).rejects.toMatchObject({ code: "CREW_FORBIDDEN" });
+    await bases.alarm(leader, baseId);
+    await bases.alarm(leader, baseId);
+    const [claim] = await sql<Array<{ system_id: string }>>`SELECT claim.system_id
+      FROM planet_claims claim JOIN bases base ON base.planet_id = claim.planet_id
+      WHERE base.id = ${baseId}::uuid`;
+    const trips = await sql<Array<{ destination: SystemLocation }>>`SELECT destination
+      FROM ship_trips WHERE player_id = ${leader}`;
+    expect(trips.map((trip) => trip.destination.systemId)).toEqual([claim!.system_id]);
+    const calls = await sql`SELECT 1 FROM world_events
+      WHERE event_type = 'base.alarm' AND aggregate_id = ${member}`;
+    expect(calls).toHaveLength(1);
+    const { notifications } = await galaxy.getNotificationFeed(member, 20, true);
+    expect(notifications).toContainEqual(
+      expect.objectContaining({ type: "base.alarm", baseName: "Vorposten" }),
+    );
   });
 
   it("does not hinder dissolving the crew", async () => {

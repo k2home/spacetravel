@@ -52,9 +52,18 @@ Das persönliche Inventar ist nicht betroffen.
 ## Schaden und Reparatur
 
 Schilde fangen Treffer zuerst ab und sind nach dem Kampf wieder voll. Hüllenschaden bleibt und kann
-Schiffsteile beschädigen: Am Bug halbiert er den Angriff, am Heck bremst er das Schiff und erschwert den
-Rückzug. Backbord und Steuerbord haben noch keine Wirkung. Stationen mit dem Dienst `repair` stellen
-alles gegen Bezahlung wieder her. Offene Reparaturen mindern den Verkaufswert.
+Schiffsteile beschädigen. Bis zur Reparatur fallen Systeme aus (`src/server/ships/failures.ts`):
+
+| Schaden | Wirkung |
+| --- | --- |
+| Bug (Waffen) | halber Angriff |
+| Heck (Antrieb) | langsamere Reisen, schwieriger Rückzug, keine Kursänderung im Flug |
+| Backbord (Schilde) | halbe Schilde |
+| Steuerbord (Sensoren) | kein Tiefenscan, gezielte Treffer schalten Systeme halb so oft aus |
+| Hülle unter 35 % (Lebenserhaltung) | keine Reisen mit erhöhter Geschwindigkeit |
+
+Stationen mit dem Dienst `repair` stellen alles gegen Bezahlung wieder her. Offene Reparaturen mindern den
+Verkaufswert.
 
 ## Waffen
 
@@ -88,4 +97,4 @@ Alle Werte, die Gefahrenzonen und die Bergungsgebühr gelten, bis Abschnitt 23 d
 ## Noch nicht enthalten
 
 - Angriffe auf NPCs, Basen und Lager.
-- Flottenkämpfe, weitere Waffenarten und Ausfälle von Sensoren und Lebenserhaltung.
+- Flottenkämpfe und weitere Waffenarten.

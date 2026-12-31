@@ -194,6 +194,7 @@ describe.skipIf(!databaseUrl)("crew operations", () => {
       }),
     ).rejects.toMatchObject(away);
     await crews.leave(helper);
+    expect((await operation(leader, id)).participants).toHaveLength(1);
     await pass(id);
     luck = 0.9999;
     const done = await operation(leader, id);

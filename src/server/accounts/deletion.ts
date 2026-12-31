@@ -153,6 +153,7 @@ export class AccountDeletionService {
     // Attacks and events of a journey go with it.
     await tx`DELETE FROM ship_trips
       WHERE player_id = ${id} OR ship_id = ANY(${shipIds}::text[])`;
+    await tx`DELETE FROM ship_configurations WHERE ship_id = ANY(${shipIds}::text[])`;
     await tx`DELETE FROM mining_operations WHERE player_id = ${id}`;
     await tx`DELETE FROM crafting_jobs WHERE player_id = ${id}`;
     await tx`DELETE FROM ship_orders WHERE player_id = ${id}::uuid`;

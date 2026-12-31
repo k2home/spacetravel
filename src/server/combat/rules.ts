@@ -1,5 +1,6 @@
 import { territoryOf } from "../factions/factions.js";
 import type { SystemLocation } from "../navigation/travel.js";
+import { failureConfig, failuresOf, usableShield } from "../ships/failures.js";
 import { moduleStat, type ManagedShip, type ShipDamageZone } from "../ships/service.js";
 
 export type Danger = "secure" | "guarded" | "dangerous";
@@ -182,13 +183,13 @@ export function resolveRound(
   const { spread } = combatConfig;
   const hit = (value: number) => Math.round(value * (1 - spread + random() * 2 * spread));
   const enemy = { ...state.enemy };
-  let shield = state.shield ?? ship.maxShield;
+  let shield = state.shield ?? usableShield(ship);
   let dealt = 0;
   let disabled: CombatRound["disabled"] = null;
   let escaped = false;
 
   if (action === "boost") {
-    shield += Math.round(ship.maxShield * combatConfig.boostShare);
+    shield += Math.round(usableShield(ship) * combatConfig.boostShare);
   } else if (action === "retreat") {
     escaped = random() < retreatChance(ship, state);
   } else {
@@ -198,7 +199,8 @@ export function resolveRound(
       Math.max(1, hit(attackValue(ship) * (aimed ? combatConfig.aimedDamage : 1))),
     );
     enemy.hull -= dealt;
-    const chance = combatConfig.disableChance + moduleStat(ship, "disable") / 100;
+    const aim = failuresOf(ship).includes("sensors") ? failureConfig.sensors : 1;
+    const chance = (combatConfig.disableChance + moduleStat(ship, "disable") / 100) * aim;
     if (target === "weapons" && !enemy.weaponsDisabled && random() < chance) {
       enemy.weaponsDisabled = true;
       disabled = "weapons";
