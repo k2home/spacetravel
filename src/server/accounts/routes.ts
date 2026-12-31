@@ -8,6 +8,7 @@ import {
   type JsonSchema,
   type Middleware,
 } from "../security.js";
+import type { AccountDeletionService } from "./deletion.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService, ShipClass, ShipSlot } from "../ships/service.js";
@@ -217,6 +218,7 @@ export function registerAccountRoutes(
   service: AccountService,
   options: {
     secureCookies: boolean;
+    deletion?: AccountDeletionService;
     galaxy?: GalaxyWorldService;
     ships?: PersonalShipService;
     stations?: StationService;
@@ -2511,6 +2513,44 @@ export function registerAccountRoutes(
     },
     [authenticated, credentialRateLimit, requirePermission("profile:write")],
   );
+
+  const { deletion } = options;
+  if (deletion) {
+    router.add(
+      "GET",
+      "/api/account/deletion",
+      async ({ response, principal }) => {
+        send(response, 200, await deletion.status(principal!.subject));
+      },
+      [authenticated, requirePermission("profile:read")],
+    );
+    router.add(
+      "POST",
+      "/api/account/deletion",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            playerName: stringField(value.playerName, "playerName", 64),
+            password: stringField(value.password, "password", 128),
+            ...(value.code === undefined ? {} : { code: stringField(value.code, "code", 32) }),
+          })),
+        );
+        const accountId = context.principal!.subject;
+        send(context.response, 200, await deletion.request({ accountId, ...input }));
+      },
+      [authenticated, credentialRateLimit, requirePermission("profile:write")],
+    );
+    router.add(
+      "DELETE",
+      "/api/account/deletion",
+      async ({ response, principal }) => {
+        await deletion.cancel(principal!.subject);
+        send(response, 200, await deletion.status(principal!.subject));
+      },
+      [authenticated, requirePermission("profile:write")],
+    );
+  }
 
   router.add(
     "PATCH",

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Sql } from "postgres";
+import type { Row, Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 import type { AuditLogger } from "../audit.js";
 import { systemClock, type Clock } from "../clock.js";
@@ -122,6 +122,8 @@ export class AccountService {
     private readonly publicAppUrl?: string,
     private readonly totpEncryptionKey?: string,
     private readonly clock: Clock = systemClock,
+    /** Only while the key is being changed. */
+    private readonly previousTotpKey?: string,
   ) {}
 
   private async profileWith(executor: Sql, accountId: string): Promise<AccountProfile> {
@@ -290,46 +292,12 @@ export class AccountService {
             "INVALID_CREDENTIALS",
           );
         }
-        if (account.totp_enabled_at !== null) {
-          if (!totpCode || !this.totpEncryptionKey || !account.totp_secret_encrypted) {
-            throw new AppError(
-              "Invalid email, password or verification code",
-              401,
-              "INVALID_CREDENTIALS",
-            );
-          }
-          const secret = decryptSecret(
-            account.totp_secret_encrypted as string,
-            this.totpEncryptionKey,
+        if (!(await this.acceptSecondFactor(tx, account, totpCode))) {
+          throw new AppError(
+            "Invalid email, password or verification code",
+            401,
+            "INVALID_CREDENTIALS",
           );
-          const step = verifyTotp(secret, totpCode, this.clock.now().getTime());
-          let accepted = false;
-          if (step !== null) {
-            const updated = await tx`
-            UPDATE accounts SET last_totp_step = ${step}
-            WHERE id = ${account.id}::uuid
-              AND totp_secret_encrypted = ${account.totp_secret_encrypted}
-              AND totp_enabled_at IS NOT NULL
-              AND (last_totp_step IS NULL OR last_totp_step < ${step})
-            RETURNING id
-          `;
-            accepted = updated.length === 1;
-          } else {
-            const recovery = await tx`
-            UPDATE account_recovery_codes SET used_at = ${this.clock.now().toISOString()}
-            WHERE account_id = ${account.id}::uuid
-              AND code_hash = ${tokenHash(totpCode.toUpperCase())}
-              AND used_at IS NULL
-            RETURNING account_id
-          `;
-            accepted = recovery.length === 1;
-          }
-          if (!accepted)
-            throw new AppError(
-              "Invalid email, password or verification code",
-              401,
-              "INVALID_CREDENTIALS",
-            );
         }
         const accountId = account.id as string;
         return {
@@ -351,6 +319,90 @@ export class AccountService {
     }
     await this.audit.record(result.accountId, "account.login", "account", result.accountId, {});
     return result.credentials;
+  }
+
+  /** Asks again for the password, and for a code if the account uses one. */
+  async confirmIdentity(accountId: string, password: string, totpCode?: string): Promise<void> {
+    await this.sql.begin(async (tx) => {
+      const [account] = await tx`
+        SELECT id, password_hash, totp_secret_encrypted, totp_enabled_at
+        FROM accounts WHERE id = ${accountId}::uuid AND status = 'active' FOR UPDATE`;
+      if (
+        !account ||
+        !(await verifyPassword(password, account.password_hash as string)) ||
+        !(await this.acceptSecondFactor(tx, account, totpCode))
+      ) {
+        throw new AppError("Invalid credentials or verification code", 401, "INVALID_CREDENTIALS");
+      }
+    });
+  }
+
+  /** Every code works once. Accounts without a second factor pass. */
+  private async acceptSecondFactor(
+    tx: TransactionSql,
+    account: Row,
+    totpCode: string | undefined,
+  ): Promise<boolean> {
+    if (account.totp_enabled_at === null) return true;
+    if (!totpCode || !account.totp_secret_encrypted) return false;
+    const secret = this.openSecret(account.totp_secret_encrypted as string);
+    const step = verifyTotp(secret, totpCode, this.clock.now().getTime());
+    if (step !== null) {
+      const updated = await tx`UPDATE accounts SET last_totp_step = ${step}
+        WHERE id = ${account.id}::uuid
+          AND totp_secret_encrypted = ${account.totp_secret_encrypted}
+          AND totp_enabled_at IS NOT NULL
+          AND (last_totp_step IS NULL OR last_totp_step < ${step})
+        RETURNING id`;
+      return updated.length === 1;
+    }
+    const recovery = await tx`
+      UPDATE account_recovery_codes SET used_at = ${this.clock.now().toISOString()}
+      WHERE account_id = ${account.id}::uuid
+        AND code_hash = ${tokenHash(totpCode.toUpperCase())} AND used_at IS NULL
+      RETURNING account_id`;
+    return recovery.length === 1;
+  }
+
+  /** Reads secrets of both keys while the key is being changed. */
+  private openSecret(encrypted: string): string {
+    if (!this.totpEncryptionKey) {
+      throw new AppError("Two-factor authentication is not configured", 503, "TOTP_UNAVAILABLE");
+    }
+    try {
+      return decryptSecret(encrypted, this.totpEncryptionKey);
+    } catch (error) {
+      if (!this.previousTotpKey) throw error;
+      return decryptSecret(encrypted, this.previousTotpKey);
+    }
+  }
+
+  /**
+   * Encrypts all secrets with the current key. Returns how many still used the previous one.
+   * Fails if a secret fits neither key, so that nobody removes a key that is still needed.
+   */
+  async rotateTotpSecrets(): Promise<number> {
+    if (!this.totpEncryptionKey || !this.previousTotpKey) return 0;
+    const rows = await this.sql<Array<{ id: string; secret: string }>>`
+      SELECT id, totp_secret_encrypted AS secret FROM accounts
+      WHERE totp_secret_encrypted IS NOT NULL ORDER BY id`;
+    let rotated = 0;
+    for (const { id, secret } of rows) {
+      try {
+        decryptSecret(secret, this.totpEncryptionKey);
+        continue;
+      } catch {
+        // Written with the previous key.
+      }
+      const renewed = encryptSecret(
+        decryptSecret(secret, this.previousTotpKey),
+        this.totpEncryptionKey,
+      );
+      const updated = await this.sql`UPDATE accounts SET totp_secret_encrypted = ${renewed}
+        WHERE id = ${id}::uuid AND totp_secret_encrypted = ${secret} RETURNING id`;
+      rotated += updated.length;
+    }
+    return rotated;
   }
 
   async authenticateSession(token: string): Promise<AuthenticatedSession | null> {
@@ -585,7 +637,7 @@ export class AccountService {
         409,
         "TOTP_ALREADY_ENABLED",
       );
-    const secret = decryptSecret(account.totp_secret_encrypted as string, this.totpEncryptionKey);
+    const secret = this.openSecret(account.totp_secret_encrypted as string);
     const step = verifyTotp(secret, code, this.clock.now().getTime());
     if (step === null) throw new AppError("Verification code is invalid", 400, "INVALID_TOTP");
     const recoveryCodes = Array.from({ length: 10 }, () => randomToken(8).toUpperCase());
@@ -615,7 +667,7 @@ export class AccountService {
     ) {
       throw new AppError("Invalid credentials or verification code", 401, "INVALID_CREDENTIALS");
     }
-    const secret = decryptSecret(account.totp_secret_encrypted as string, this.totpEncryptionKey);
+    const secret = this.openSecret(account.totp_secret_encrypted as string);
     const step = verifyTotp(secret, code, this.clock.now().getTime());
     if (
       step === null ||

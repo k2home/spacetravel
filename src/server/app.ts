@@ -11,7 +11,11 @@ import { errorResponse } from "./errors.js";
 import { JobRunner, Scheduler } from "./jobs.js";
 import { ModuleRegistry } from "./modules.js";
 import { HttpRouter } from "./router.js";
-import { rateLimit, type HttpContext } from "./security.js";
+import { anonymousPath, describeError, log } from "./logger.js";
+import { clientSecurityHeaders, rateLimit, type HttpContext } from "./security.js";
+import type { AccountService } from "./accounts/service.js";
+import { deletionConfig, type AccountDeletionService } from "./accounts/deletion.js";
+import { retentionConfig, type RetentionService } from "./accounts/retention.js";
 import type { LiveHub } from "./live/hub.js";
 import { createPersistenceModule } from "./persistence/module.js";
 import { craftingConfig } from "./crafting/recipes.js";
@@ -109,9 +113,8 @@ export function createApplication(config: ServerConfig): Application {
               ".woff2": "font/woff2",
             };
             response.writeHead(200, {
+              ...clientSecurityHeaders,
               "content-type": types[extname(file)] ?? "application/octet-stream",
-              "x-content-type-options": "nosniff",
-              "referrer-policy": "strict-origin-when-cross-origin",
               "cache-control":
                 relative === "index.html" ? "no-cache" : "public, max-age=31536000, immutable",
             });
@@ -127,9 +130,9 @@ export function createApplication(config: ServerConfig): Application {
               try {
                 const index = await readFile(resolve(root, "index.html"));
                 response.writeHead(200, {
+                  ...clientSecurityHeaders,
                   "content-type": "text/html; charset=utf-8",
                   "cache-control": "no-cache",
-                  "x-content-type-options": "nosniff",
                 });
                 response.end(request.method === "HEAD" ? undefined : index);
                 return;
@@ -149,6 +152,13 @@ export function createApplication(config: ServerConfig): Application {
         return;
       }
       const result = errorResponse(error);
+      if (result.statusCode === 500) {
+        log("error", "Request failed", {
+          method: request.method,
+          path: anonymousPath(request.url),
+          ...describeError(error),
+        });
+      }
       send(response, result.statusCode, result.body);
     }
   };
@@ -178,6 +188,24 @@ export function createApplication(config: ServerConfig): Application {
         await modules.register(createAccountModule(config, router));
         live = modules.resolve<LiveHub>("live.hub");
         await live.start();
+        const rotated = await modules
+          .resolve<AccountService>("accounts.service")
+          .rotateTotpSecrets();
+        if (config.previousTotpEncryptionKey) {
+          log("info", "Second factors use the current key", { rotated });
+        }
+        const deletion = modules.resolve<AccountDeletionService>("accounts.deletion");
+        scheduler.schedule(
+          deletionConfig.sweepMs,
+          { name: "account-deletion", run: () => deletion.settle() },
+          jobs,
+        );
+        const retention = modules.resolve<RetentionService>("accounts.retention");
+        scheduler.schedule(
+          retentionConfig.sweepMs,
+          { name: "data-retention", run: () => retention.sweep() },
+          jobs,
+        );
         const mining = modules.resolve<MiningService>("resources.mining");
         scheduler.schedule(
           miningSweepMs,

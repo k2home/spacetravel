@@ -109,13 +109,19 @@ export const accountInvites = pgTable("account_invites", {
   email: text("email").notNull(),
   role: text("role").notNull(),
   tokenHash: text("token_hash").notNull().unique(),
-  createdBy: uuid("created_by")
-    .notNull()
-    .references(() => accounts.id),
+  createdBy: uuid("created_by").references(() => accounts.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
   revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+});
+
+/** Also a tombstone: the row stays when the account is gone. */
+export const accountDeletions = pgTable("account_deletions", {
+  accountId: uuid("account_id").primaryKey(),
+  requestedAt: timestamp("requested_at", { withTimezone: true, mode: "date" }).notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true, mode: "date" }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true, mode: "date" }),
 });
 
 export const accountSessions = pgTable("account_sessions", {
@@ -998,7 +1004,7 @@ export const crewTransactions = pgTable("crew_transactions", {
   crewId: uuid("crew_id")
     .notNull()
     .references(() => crews.id, { onDelete: "cascade" }),
-  playerId: uuid("player_id").references(() => accounts.id, { onDelete: "cascade" }),
+  playerId: uuid("player_id").references(() => accounts.id, { onDelete: "set null" }),
   amountMinorUnits: bigint("amount_minor_units", { mode: "bigint" }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
   kind: text("kind").notNull().default("cash"),
@@ -1192,6 +1198,7 @@ export const schema = {
   accounts,
   accountRoles,
   accountInvites,
+  accountDeletions,
   accountSessions,
   passwordResetTokens,
   accountRecoveryCodes,

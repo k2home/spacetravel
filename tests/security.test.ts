@@ -3,11 +3,14 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, expect, it } from "vitest";
 import { AuditLogger, InMemoryAuditSink } from "../src/server/audit.js";
 import { systemClock } from "../src/server/clock.js";
+import { loadConfig } from "../src/server/config.js";
 import { AppError } from "../src/server/errors.js";
 import { IdempotencyService, InMemoryIdempotencyStore } from "../src/server/idempotency.js";
+import { anonymousPath, describeError } from "../src/server/logger.js";
 import {
   authentication,
   authorization,
+  clientSecurityHeaders,
   rateLimit,
   readJsonBody,
   type HttpContext,
@@ -137,5 +140,43 @@ describe("Phase 2 security foundations", () => {
     expect(sink.snapshot()).toHaveLength(1);
     expect(sink.snapshot()[0]?.actorId).toBe("admin-1");
     expect(Object.isFrozen(sink.snapshot()[0])).toBe(true);
+  });
+});
+
+describe("logs and headers", () => {
+  it("describes errors without their message", () => {
+    const error = Object.assign(new Error('invalid input: "secret@example.invalid"'), {
+      code: "22P02",
+      detail: "Key (email)=(secret@example.invalid)",
+    });
+    const entry = describeError(error);
+    expect(entry).toMatchObject({ error: "Error", code: "22P02" });
+    expect(entry.places).not.toHaveLength(0);
+    expect(JSON.stringify(entry)).not.toContain("secret");
+    expect(describeError("secret")).toEqual({ error: "string" });
+  });
+
+  it("removes ids and queries from paths", () => {
+    expect(anonymousPath("/api/x/0b8f7d9e-1c2d-4e3f-8a9b-0c1d2e3f4a5b/y?name=secret")).toBe(
+      "/api/x/:id/y",
+    );
+  });
+
+  it("allows the client neither inline scripts nor foreign hosts", () => {
+    const policy = clientSecurityHeaders["content-security-policy"]!;
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain("script-src 'self';");
+    expect(policy).not.toMatch(/unsafe-eval|https?:|\*/);
+  });
+
+  it("requires a strong previous key for second factors", () => {
+    const key = "k".repeat(32);
+    expect(
+      loadConfig({ TOTP_ENCRYPTION_KEY: key, TOTP_ENCRYPTION_KEY_PREVIOUS: key })
+        .previousTotpEncryptionKey,
+    ).toBe(key);
+    expect(() =>
+      loadConfig({ TOTP_ENCRYPTION_KEY: key, TOTP_ENCRYPTION_KEY_PREVIOUS: "short" }),
+    ).toThrow("TOTP_ENCRYPTION_KEY_PREVIOUS");
   });
 });

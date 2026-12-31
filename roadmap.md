@@ -235,7 +235,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Anmeldung erfolgt mit E-Mail-Adresse und Passwort; zusätzlich ist eine optionale Anmeldung über externe Anbieter vorgesehen.
 - **Beschlossen:** Spieler können eine optionale Zwei-Faktor-Authentifizierung über eine Authenticator-App aktivieren.
 - **Beschlossen:** Vergessene Passwörter können über einen per E-Mail versendeten Zurücksetzungslink zurückgesetzt werden.
-- **Beschlossen:** Eine Account-Löschung erfolgt nach einer Wartefrist; die konkrete Dauer und die genaue Abwicklung werden noch festgelegt.
+- **Beschlossen:** Eine Account-Löschung erfolgt nach einer Wartefrist. **Vorläufige Annahme (noch zu bestätigen):** 14 Tage, in dieser Zeit lässt sich der Antrag zurücknehmen.
 - **Beschlossen:** Es werden nur für den Betrieb notwendige Kontodaten gespeichert; persönliche Kontodaten werden nicht öffentlich angezeigt.
 - [x] Sichere Sitzungsverwaltung mit Ablauf und Widerruf implementieren.
 - [x] Kontostatus und Sperr-/Deaktivierungszustände definieren.
@@ -245,7 +245,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Verbindungsabbrüche und Wiederverbindung unterstützen.
 - [x] Server prüft bei jeder Aktion Spieleridentität und Berechtigung.
 - [x] Serverseitigen Schutz gegen Session-Fixation, CSRF und Credential-Angriffe umsetzen.
-- [ ] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte. **Überarbeiten:** React gibt Texte sicher aus und der Client setzt kein rohes HTML ein; Browsertests mit schädlichen Eingaben fehlen.
+- [ ] Nach Einführung der Browseroberfläche XSS-Schutz vollständig umsetzen und nachweisen: kontextgerechtes Escaping, sichere DOM-APIs, Verzicht auf ungeprüfte HTML-Injektion, geeignete Content-Security-Policy sowie Browser-/E2E-Tests für nutzerkontrollierte Inhalte. **Überarbeiten:** React gibt Texte sicher aus, der Client setzt kein rohes HTML ein, und eine Content-Security-Policy erlaubt nur eigene Skripte; Browsertests mit schädlichen Eingaben fehlen.
 - [x] Sicherheitsrelevante Kontoaktionen protokollieren.
 
 - [x] Optionale TOTP-Zwei-Faktor-Authentifizierung mit verschlüsselten Secrets und einmaligen Recovery-Codes implementieren.
@@ -1212,7 +1212,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Beim Austritt der Leitung ohne benannte Nachfolge den ranghöchsten berechtigten Stellvertreter übernehmen lassen.
 - [x] Freiwillige Abgabe der Leitungsposition nur zusammen mit einer Nachfolgebestimmung zulassen.
 - [x] Zeitlich begrenzte Stellvertretungen mit erweiterten, konfigurierbaren Leitungsrechten unterstützen.
-- [ ] **Überarbeiten:** Bei dauerhaft deaktiviertem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. Eine Regel für gelöschte Konten fehlt noch, da es keine Kontolöschung gibt.
+- [x] Bei dauerhaft deaktiviertem oder gelöschtem Konto übernimmt das ranghöchste Mitglied mit dem Recht „Stellvertretung“. **Vorläufige Annahme (noch zu bestätigen):** Fehlt bei einer Löschung eine Stellvertretung, übernimmt das ranghöchste Mitglied; eine Crew ohne weitere Mitglieder wird aufgelöst.
 - [x] Konfigurierbare Crew-Abstimmungen mit unterschiedlichen Wahlberechtigungen und Mehrheitsregeln unterstützen.
 - [x] Crew-Auflösung ausschließlich durch die Crew-Leitung auslösen lassen; keine Mitgliederabstimmung voraussetzen.
 - [x] Crew-Auflösung unmittelbar wirksam werden lassen und die vollständige Abwicklung automatisch durch das Spielsystem durchführen.
@@ -1257,8 +1257,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Automatische Benachrichtigungen auf besonders wichtige Ereignisse beschränken.
 - [ ] Während der Offline-Zeit angefallene wichtige Benachrichtigungen sammeln und beim nächsten Login vollständig nachliefern. **Überarbeiten:** Umgesetzt für Ankünfte und beendeten Abbau; weitere Ereignisarten folgen mit ihren Systemen.
 - [x] Benachrichtigungen ausschließlich im persönlichen Benachrichtigungszentrum anzeigen; keine zusätzlichen Spiel-Pop-ups ausgeben.
-- [ ] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten. **Überarbeiten:** Der Status liegt auf dem Server; die Oberfläche bietet noch einen Knopf zum Markieren als gelesen.
-- [ ] Aufbewahrungs- und Löschfristen abhängig von der Benachrichtigungsart automatisch anwenden.
+- [x] Benachrichtigungsstatus und -verwaltung automatisch durch das Spielsystem steuern; keine manuelle Gelesen-Markierung oder Archivierung anbieten.
+- [x] Aufbewahrungs- und Löschfristen abhängig von der Benachrichtigungsart automatisch anwenden. (30 Tage für Freunde, Nachrichten und Tausch, sonst 90 Tage; vorläufig.)
 
 **Vorher verstehen:** Abschnitte 4, 5, 6, 16 und 18.
 
@@ -1266,27 +1266,27 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 18. Sicherheit, Datenschutz und Missbrauchsschutz
 
-- [ ] Bedrohungsmodell für Client, API, Echtzeitverbindungen und Adminzugänge erstellen.
+- [x] Bedrohungsmodell für Client, API, Echtzeitverbindungen und Adminzugänge erstellen. (`docs/security.md`)
 - [x] Serverautorität für alle Spielregeln erzwingen.
 - [x] Authentifizierung, Autorisierung und Rollenprüfungen zentral umsetzen.
 - [x] Eingaben und Payloads strikt validieren.
 - [x] Rate Limits und Missbrauchsschutz für kritische Endpunkte implementieren.
-- [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten. **Überarbeiten:** Umgesetzt und serverseitig getestet; Browsertests gegen XSS fehlen.
-- [ ] Sichere Speicherung und Rotation von Secrets vorsehen. **Überarbeiten:** Secrets kommen aus der Umgebung und liegen gehasht oder verschlüsselt; ein geprüfter Schlüsselwechsel fehlt.
+- [ ] Schutz gegen CSRF, XSS, Injection und unsichere Deserialisierung gewährleisten. **Überarbeiten:** Umgesetzt und serverseitig getestet, dazu eine strenge Content-Security-Policy; Browsertests gegen XSS fehlen.
+- [x] Sichere Speicherung und Rotation von Secrets vorsehen.
 - [ ] Adminaktionen mit Audit-Logs versehen. **Überarbeiten:** Kontostatus, Einladungen und Moderation werden protokolliert; weitere Adminaktionen folgen mit dem Adminbereich.
 - [x] Wirtschaftliche Operationen und Besitzänderungen gegen Replay und Race Conditions absichern.
 - [x] Private Nachrichten und sensible Kontodaten vor unbefugtem Zugriff schützen.
-- [ ] Datenschutzfreundliche Logs ohne unnötige personenbezogene Inhalte sicherstellen.
-- [ ] Datenaufbewahrung und Löschprozesse definieren. **Überarbeiten:** Das Konzept steht in `docs/persistence.md`; Fristen und Umsetzung für Konten fehlen.
+- [x] Datenschutzfreundliche Logs ohne unnötige personenbezogene Inhalte sicherstellen.
+- [x] Datenaufbewahrung und Löschprozesse definieren.
 - [x] Sicherheitsupdates und Dependency-Scanning in den Entwicklungsprozess aufnehmen.
-- [ ] Backup-Zugriffe und Produktionszugänge restriktiv gestalten.
+- [x] Backup-Zugriffe und Produktionszugänge restriktiv gestalten. (Regeln in `docs/security.md`; Backups und `.env` legt der Installer nur für den Betriebsbenutzer lesbar an.)
 - [x] Einladungssystem gegen Enumeration und Missbrauch absichern.
 - [x] Optionale Zwei-Faktor-Authentifizierung per Authenticator-App sicher implementieren.
-- [ ] Accountlöschung jederzeit nach ausdrücklicher Bestätigung durch den Spieler ermöglichen und sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig löschen.
+- [x] Accountlöschung jederzeit nach ausdrücklicher Bestätigung durch den Spieler ermöglichen und sämtliche zugehörigen Spielbesitztümer und Spieldaten endgültig löschen.
 - Nicht vorgesehen: Automatische Deaktivierung oder Löschung inaktiver Accounts.
 - Nicht vorgesehen: Eigenständige Kontodaten-Ansicht oder Datenexport für Spieler.
 - [x] Passwort-Zurücksetzung über zeitlich begrenzte, einmalig verwendbare E-Mail-Links absichern.
-- [ ] Account-Löschung mit ausdrücklicher Bestätigung und nachvollziehbarem, endgültigem Löschprozess umsetzen; sämtliche zugehörigen Spielbesitztümer und Spieldaten löschen.
+- [x] Account-Löschung mit ausdrücklicher Bestätigung und nachvollziehbarem, endgültigem Löschprozess umsetzen; sämtliche zugehörigen Spielbesitztümer und Spieldaten löschen.
 - [x] Datensparsamkeit durchsetzen: nur notwendige Kontodaten speichern und nicht öffentlich ausgeben.
 - **Beschlossen:** Eine Zwei-Faktor-Authentifizierung wird allen Spielern optional angeboten.
 - **Beschlossen:** Inaktive Accounts bleiben unbegrenzt bestehen und werden nicht automatisch deaktiviert oder gelöscht.
@@ -1399,7 +1399,7 @@ Diese Punkte sind nicht stillschweigend zu entscheiden. Vor einer Umsetzung mit 
 - [ ] Konkrete Kosten- und Beitragsregeln für Wiederherstellung von Crew-Schiffen.
 - [ ] Details zu Lagerzugriff, Lagerkapazitäten und möglichem Schutz gemeinsamer Lager.
 - [ ] Weitere Detailregeln für freie Planeten, Bauplätze und Beanspruchungskosten in Abhängigkeit von Größe/Attraktivität; Dauer, Verlängerung, Ablauf und Missbrauchsschutz der Reservierung sowie Konfliktfälle festlegen.
-- [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen.
+- [ ] Datenschutz-, Aufbewahrungs- und Moderationsfristen. **Vorläufige Annahme (noch zu bestätigen):** 14 Tage Wartefrist vor der Kontolöschung, 30 Tage für Zugangsdaten, 30 oder 90 Tage für Benachrichtigungen; Audit-Protokoll und Geldbuch unbegrenzt ohne Namen.
 - [ ] Konkrete Skalierungsziele über die Mindestanforderung von 20 gleichzeitigen Spielern hinaus.
 - [ ] Audio- und Grafikstil sowie Asset-Pipeline.
 - [ ] Konkrete Ausgestaltung langfristiger Sandbox-Ziele und Endgame-Balancing; vorgesehen sind große Schiffe/Flotten, Megabasen/Raumstationen, wirtschaftliche Macht/Handelsnetzwerke und seltene Entdeckungen/gefährliche Gebiete, ohne festes Spielende.
@@ -1467,9 +1467,10 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 27 | Direkthandel, Shops und Lager an Stationen | 8 | Umgesetzt (PR 58) |
 | 28 | Regionale Preise und NPC-Wirtschaft | 8 | Umgesetzt (PR 59) |
 | 29 | Fraktionsentwicklung, Ereignisse und weitere Missionen | 9 | Umgesetzt (PR 60) |
-| 30 | Forschung, Personal und Projekte für Crews | 11 | Umgesetzt |
-| 31 | Adminbereich, Kontolöschung und Sicherheitsprüfung | 12 | Als Nächstes |
-| 32 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
+| 30 | Forschung, Personal und Projekte für Crews | 11 | Umgesetzt (PR 61) |
+| 31 | Kontolöschung und Sicherheitsprüfung | 12 | Umgesetzt |
+| 32 | Adminbereich | 12 | Als Nächstes |
+| 33 | Audio, Browsertests, Lasttests und Release | 13 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1533,6 +1534,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Kontolöschung und Sicherheitsprüfung:** Spieler beantragen die Löschung mit Name, Passwort und Zwei-Faktor-Code. Nach 14 Tagen verschwinden Konto, Besitz, Nachrichten und Name endgültig; bis dahin lässt sich der Antrag zurücknehmen. Geldbuch und Audit-Protokoll behalten nur die zufällige Kennung. Nach einem eingespielten Backup wird die Löschung wiederholt. Das letzte Administratorkonto bleibt geschützt. Dazu kommen ein Bedrohungsmodell, eine strenge Content-Security-Policy, Logs ohne persönliche Inhalte, ein Schlüsselwechsel für die Zwei-Faktor-Anmeldung und automatische Fristen für Zugangsdaten und Benachrichtigungen. Benachrichtigungen gelten als gelesen, sobald die Liste angezeigt wird, der Knopf dafür entfällt. Der Adminbereich ist jetzt ein eigenes Paket. Fristen und die Nachfolge ohne Stellvertretung sind vorläufig.
 - **2026-12-31 – Forschung, Personal und Projekte für Crews:** Crews erforschen in eigenen Laboren sechs Technologien ohne letzte Stufe. Die Ergebnisse nützen allen Mitgliedern, auch bei persönlichen Vorhaben. NPC-Angestellte beschleunigen Fabriken, Forschung und Projekte oder verbilligen Reparaturen; ihr Gehalt zahlt die Kasse stündlich, ohne Geld ruhen sie. Für Projekte liefern Mitglieder Material gegen Bezahlung aus der Kasse, danach entstehen Einrichtungen mit dauerhaftem Nutzen. Eine Übersicht zeigt Vermögen und laufende Kosten, dazu kommen Wirtschaftsbericht und Warnungen bei Engpässen und hohen Ausgaben. Die Auflösung erstattet nicht verbrauchte Anteile. Kosten, Dauer und Wirkungen sind vorläufig; persönliche Forschung, Baupläne, Expeditionen, Handel und Verteidigung der Crew bleiben offen.
 - **2026-12-31 – Fraktionsentwicklung, Ereignisse und weitere Missionen:** Beziehungen zwischen Fraktionen verändern sich stündlich, auch ohne Spieler. Rivalen führen Kriege und erobern Gebiete, NPC-Flotten kämpfen, jagen Piraten und werden repariert. Kriege, Piratenüberfälle, Hilfsaktionen in Krisen und Anomalien erscheinen in der Ereignisübersicht und auf der Sternkarte. Alle Spieler können sie beeinflussen und teilen sich einen Bonus nach Beitrag. Neu sind Jagd- und Eskortmissionen mit sicherem Kampf, Zusatzaufträge bei Ereignissen und ein Auftragsnetzwerk zum Annehmen aus der Ferne. Reparaturpreise richten sich nach dem Ruf. Alle Werte sind vorläufig.
 - **2026-12-31 – Regionale Preise und NPC-Wirtschaft:** Jeder Sektor hat eigene Vorräte, Produktion, Verbrauch und Konjunktur. Preise folgen der Knappheit und verändern sich mit jedem Geschäft. Stationen verkaufen jetzt auch Rohstoffe und Bauteile. NPC-Händler gleichen Preisunterschiede zwischen Nachbarregionen aus, Krisen verstärken sich gegenseitig, und die Wirtschaft läuft auch ohne Spieler weiter. Für eigene Angebote gibt es Preisvorschläge. Alle Werte sind vorläufig.
