@@ -2007,6 +2007,13 @@ const englishOverrides: Record<string, string> = {
   Navigationscomputer: "Navigation computer",
   Expeditionsrechner: "Expedition computer",
   Credits: "Credits",
+  Unbewohnt: "Uninhabited",
+  "Schiffe anderer Spieler": "Ships of other players",
+  "Bewohnt, mit Station": "Inhabited, with station",
+  "und weitere": "and more",
+  Handelsstation: "Trading station",
+  "Ansicht drehen": "Rotate view",
+  "Wähle auf der Karte einen Planeten oder Ort aus.": "Select a planet or place on the map.",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

@@ -19,6 +19,9 @@ import { ShipLocations, TravelMapLayer, TravelPanel } from "./TravelPanel.js";
 import { mapPoint, type RoutePlan, type SystemLocation, type TravelState } from "./travelModel.js";
 import { useLiveReload } from "../api/live.js";
 import { useIncidentTitles, type Incidents } from "./incidentsModel.js";
+import { AlertSymbol, PlaceSymbol, StarSymbol } from "./MapSymbols.js";
+import { spreadMarkers, zoomAround } from "./mapLayout.js";
+import { NearbyShips, type Nearby } from "./NearbyShips.js";
 import { getSectorEventSystemIds, readGalaxyCoordinate } from "./galaxyViewState.js";
 
 type Sector = {
@@ -36,6 +39,7 @@ type Sector = {
     planets: Array<{ id: string; type: string; orbitalIndex: number }>;
     locations: Array<{ id: string; type: string }>;
     charted: boolean;
+    inhabited: boolean;
   }>;
 };
 type WorldEvent = {
@@ -54,6 +58,8 @@ const starColors: Record<string, string> = {
   giant: "#ffad72",
   neutron: "#b8a4ff",
 };
+/** Zoom steps of the buttons are 0.25. */
+const zoomLimits = { min: 1, max: 2.5 };
 const regionNames: Record<string, string> = {
   core: "Galaktischer Kern",
   "spiral-arm": "Spiralarm",
@@ -86,10 +92,17 @@ export function GalaxyPage() {
   const [restoredView, setRestoredView] = useState(false);
   const [pixiReady, setPixiReady] = useState(false);
   const [zoom, setZoom] = useState(() =>
-    Number.isFinite(initialZoom) && initialZoom >= 1 && initialZoom <= 2.5 ? initialZoom : 1,
+    Number.isFinite(initialZoom) && initialZoom >= zoomLimits.min && initialZoom <= zoomLimits.max
+      ? initialZoom
+      : 1,
   );
   const [pan, setPan] = useState(() => (validPan ? initialPan : { x: 0, y: 0 }));
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const map = useRef<SVGSVGElement>(null);
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef(0);
+  const view = useRef({ zoom, pan });
+  view.current = { zoom, pan };
   const requestedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const loadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const hasLoadedSector = useRef(false);
@@ -127,6 +140,29 @@ export function GalaxyPage() {
   const incidentTitle = useIncidentTitles();
   const incidentsAt = (systemId: string) =>
     (incidents.data?.incidents ?? []).filter((entry) => entry.location.systemId === systemId);
+  const nearby = useApiResource<Nearby>(account ? "/api/navigation/nearby" : null);
+  const nearbyAt = (systemId: string) =>
+    nearby.data?.systems.find((entry) => entry.systemId === systemId);
+  /** Where the markers appear. Close neighbours move apart until the zoom separates them. */
+  const placed = useMemo(
+    () =>
+      spreadMarkers(
+        (sector?.systems ?? []).map((system) => ({
+          id: system.id,
+          ...mapPoint({ ...system, sector: { x: 0, y: 0, z: 0 } }, { x: 0, y: 0 }),
+        })),
+        zoom,
+      ),
+    [sector, zoom],
+  );
+  const drawn = useMemo(
+    () =>
+      (sector?.systems ?? []).map((system) => {
+        const { x: placedX, y: placedY } = placed.get(system.id)!;
+        return { ...system, localX: (placedX - 400) * 300, localY: (300 - placedY) * 400 };
+      }),
+    [sector, placed],
+  );
   const travel = useApiResource<TravelState>(account ? "/api/navigation" : null);
   const { data: travelState, reload: reloadTravel } = travel;
   const [plan, setPlan] = useState<RoutePlan>({ unit: null, stops: [], refuel: null });
@@ -147,6 +183,12 @@ export function GalaxyPage() {
     );
     return () => window.clearTimeout(timer);
   }, [travelState, reloadTravel]);
+  const { reload: reloadNearby } = nearby;
+  // Own arrivals and departures change what is in sight, other ships follow at intervals.
+  useEffect(() => {
+    if (travelState) void reloadNearby();
+  }, [travelState, reloadNearby]);
+  useLiveReload([], reloadNearby, 60_000);
   const loadSector = useCallback(async (coords: { x: number; y: number; z: number }) => {
     const requestId = ++sectorRequest.current;
     const sameSector =
@@ -255,10 +297,53 @@ export function GalaxyPage() {
     document.querySelector(".galaxy-heading")?.scrollIntoView({ block: "start" });
     setPan({ x: (400 - point.x) * zoom, y: (300 - point.y) * zoom });
   }
+  const zoomBy = useCallback((factor: number, clientX: number, clientY: number) => {
+    const bounds = map.current?.getBoundingClientRect();
+    if (!bounds) return;
+    // Relative to the centre of the map, where the zoom has its origin.
+    const point = {
+      x: ((clientX - bounds.left) / bounds.width - 0.5) * 800,
+      y: ((clientY - bounds.top) / bounds.height - 0.5) * 600,
+    };
+    const next = zoomAround(view.current, view.current.zoom * factor, point, zoomLimits);
+    view.current = next;
+    setZoom(next.zoom);
+    setPan(next.pan);
+  }, []);
+  // React listens passively to the wheel, which would scroll the page as well.
+  const hasMap = sector !== null;
+  useEffect(() => {
+    const element = map.current;
+    if (!element) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      zoomBy(Math.exp(-Math.sign(event.deltaY) * 0.15), event.clientX, event.clientY);
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, [hasMap, zoomBy]);
   function pointerDown(event: ReactPointerEvent<SVGSVGElement>) {
+    fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (fingers.current.size > 1) {
+      drag.current = null;
+      pinch.current = 0;
+      return;
+    }
     drag.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
   }
   function pointerMove(event: ReactPointerEvent<SVGSVGElement>) {
+    if (fingers.current.has(event.pointerId)) {
+      fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    const [first, second] = [...fingers.current.values()];
+    if (first && second) {
+      const distance = Math.hypot(first.x - second.x, first.y - second.y);
+      if (pinch.current > 0) {
+        zoomBy(distance / pinch.current, (first.x + second.x) / 2, (first.y + second.y) / 2);
+      }
+      pinch.current = distance;
+      return;
+    }
     if (!drag.current) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     setPan({
@@ -266,7 +351,8 @@ export function GalaxyPage() {
       y: drag.current.panY + ((event.clientY - drag.current.y) * 600) / bounds.height,
     });
   }
-  function pointerUp() {
+  function pointerUp(event: ReactPointerEvent<SVGSVGElement>) {
+    fingers.current.delete(event.pointerId);
     drag.current = null;
   }
   return (
@@ -401,7 +487,7 @@ export function GalaxyPage() {
               </div>
               <div className="galaxy-canvas-wrap">
                 <PixiStarField
-                  systems={sector.systems}
+                  systems={drawn}
                   selectedId={selectedId}
                   discoveredIds={discoveredIds}
                   zoom={zoom}
@@ -410,6 +496,7 @@ export function GalaxyPage() {
                 />
 
                 <svg
+                  ref={map}
                   className="galaxy-map"
                   viewBox="0 0 800 600"
                   role="group"
@@ -424,8 +511,8 @@ export function GalaxyPage() {
                     transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
                   >
                     {sector.systems.map((system) => {
-                      const sx = 400 + system.localX / 300,
-                        sy = 300 - system.localY / 400;
+                      const { x: sx, y: sy } = placed.get(system.id)!;
+                      const visitors = nearbyAt(system.id)?.count ?? 0;
                       const radius = Math.max(
                         2.5,
                         Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
@@ -468,9 +555,30 @@ export function GalaxyPage() {
                                 : "") +
                               incidentsAt(system.id)
                                 .map((entry) => ", " + incidentTitle(entry.kind))
-                                .join("")
+                                .join("") +
+                              (system.inhabited ? "" : ", " + t("Unbewohnt")) +
+                              (visitors > 0 ? `, ${t("Schiffe anderer Spieler")}: ${visitors}` : "")
                             }
                           />
+                          <StarSymbol type={system.star.type} x={sx} y={sy} r={radius} />
+                          {system.inhabited ? (
+                            <PlaceSymbol
+                              kind="station"
+                              x={sx + radius + 5}
+                              y={sy + radius + 3}
+                              r={2.6}
+                            />
+                          ) : null}
+                          {visitors > 0 ? (
+                            <text
+                              x={sx - radius - 5}
+                              y={sy + radius + 8}
+                              textAnchor="end"
+                              className="system-visitors"
+                            >
+                              ▲{visitors}
+                            </text>
+                          ) : null}
                           {incidentsAt(system.id).length > 0 ? (
                             <circle
                               className="incident-ring"
@@ -482,6 +590,9 @@ export function GalaxyPage() {
                               strokeWidth="2.4"
                               pointerEvents="none"
                             />
+                          ) : null}
+                          {incidentsAt(system.id).length > 0 ? (
+                            <AlertSymbol x={sx} y={sy - radius - 14} />
                           ) : null}
                           {recentEventSystemIds.has(system.id) ? (
                             <circle
@@ -542,6 +653,7 @@ export function GalaxyPage() {
                       <TravelMapLayer
                         travel={travelState}
                         viewed={sector.coordinates}
+                        placed={placed}
                         selected={plan.unit}
                         onSelect={(unit) => setPlan({ ...plan, unit, refuel: null })}
                       />
@@ -565,6 +677,13 @@ export function GalaxyPage() {
                 <span>
                   <i className="legend-dot neutron" /> {t("Neutronenstern")}
                 </span>
+                <span>
+                  <svg width="12" height="12" viewBox="0 0 12 12">
+                    <PlaceSymbol kind="station" x={6} y={6} r={3.4} />
+                  </svg>{" "}
+                  {t("Bewohnt, mit Station")}
+                </span>
+                <span>▲ {t("Schiffe anderer Spieler")}</span>
                 <span>
                   <i className="legend-ring" /> {t("Entdeckt")}
                 </span>
@@ -656,6 +775,7 @@ export function GalaxyPage() {
                     <Link to="/events">{t("Ereignis ansehen")}</Link>
                   </p>
                 ))}
+                <NearbyShips nearby={nearbyAt(selected.id)} />
                 {travelState ? (
                   <TravelPanel
                     key={selected.id}

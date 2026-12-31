@@ -111,7 +111,8 @@ integration("travel between systems", () => {
   let clock = new Date();
   let travel: TravelService;
 
-  async function createPlayer() {
+  /** An account without a session, which spares the login limit. */
+  async function createAccount() {
     const id = randomUUID();
     const email = "travel-" + id + "@example.invalid";
     await sql`INSERT INTO accounts
@@ -119,6 +120,11 @@ integration("travel between systems", () => {
       VALUES (${id}::uuid, ${email}, ${"Trv" + id.slice(0, 12)}, ${await hashPassword(password)},
         'active', now())`;
     await sql`INSERT INTO account_roles (account_id, role) VALUES (${id}::uuid, 'player')`;
+    return { id, email };
+  }
+
+  async function createPlayer() {
+    const { id, email } = await createAccount();
     const login = await fetch(baseUrl + "/api/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -294,6 +300,22 @@ integration("travel between systems", () => {
       emergencyCredits: null,
     });
     expect(before - (await balance())).toBe(stranded.emergencyCredits! * 100);
+  });
+
+  it("shows ships of others only where the player has a docked ship", async () => {
+    const [viewer, other] = [await createAccount(), await createAccount()];
+    const { ship, systems } = await destinations(viewer.id);
+    await travel.overview(other.id);
+    const seen = async () =>
+      (await travel.nearby(viewer.id)).systems.flatMap((system) =>
+        system.ships.filter((entry) => entry.owner === "Trv" + other.id.slice(0, 12)),
+      );
+    expect(await seen()).toMatchObject([{ name: "Pioneer", class: "scout" }]);
+    const command = await order(viewer.id, ship.shipId, systems[0]!.id);
+    await travel.start(command);
+    expect(await travel.nearby(viewer.id)).toEqual({ systems: [] });
+    clock = new Date(Date.parse((await travel.overview(viewer.id)).ships[0]!.trip!.arrivesAt));
+    expect(await seen()).toEqual([]);
   });
 
   it("starts once, deducts fuel once and arrives while the player is away", async () => {
