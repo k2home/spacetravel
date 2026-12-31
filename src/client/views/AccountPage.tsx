@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { ApiError, apiRequest } from "../api/http.js";
+import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
+type Deletion = { waitDays: number; dueAt: string | null };
 type Session = { id: string; createdAt: string; lastSeenAt: string; expiresAt: string };
 function date(value: string, language: "de" | "en") {
   return new Intl.DateTimeFormat(language === "de" ? "de-DE" : "en-US", {
@@ -11,6 +13,136 @@ function date(value: string, language: "de" | "en") {
     timeStyle: "short",
   }).format(new Date(value));
 }
+/** Asks for name and password, so that nobody deletes an account by accident or in passing. */
+function DeletionPanel({ playerName, twoFactor }: { playerName: string; twoFactor: boolean }) {
+  const { csrfToken } = useAuth();
+  const { language } = usePreferences();
+  const t = useTranslation();
+  const { data, error, reload } = useApiResource<Deletion>("/api/account/deletion");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  async function send(method: "POST" | "DELETE") {
+    if (!csrfToken) return;
+    setBusy(true);
+    setFailure("");
+    try {
+      await apiRequest("/api/account/deletion", {
+        method,
+        csrfToken,
+        ...(method === "POST"
+          ? { body: { playerName: name, password, ...(twoFactor ? { code: code.trim() } : {}) } }
+          : {}),
+      });
+      setName("");
+      await reload();
+    } catch (cause) {
+      const reasons: Record<string, string> = {
+        CONFIRMATION_REQUIRED: t("Der Spielername stimmt nicht."),
+        INVALID_CREDENTIALS: t("Passwort oder Bestätigungscode stimmt nicht."),
+        LAST_ADMIN: t("Das letzte Administratorkonto kann nicht gelöscht werden."),
+      };
+      setFailure(
+        (cause instanceof ApiError && reasons[cause.code ?? ""]) ||
+          t("Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut."),
+      );
+    } finally {
+      setPassword("");
+      setCode("");
+      setBusy(false);
+    }
+  }
+  if (!data) return error ? <p className="form-error">{error.message}</p> : null;
+  return (
+    <section className="section-placeholder account-panel">
+      <h2>{t("Konto löschen")}</h2>
+      {data.dueAt ? (
+        <>
+          <p role="status">
+            {t("Dein Konto wird endgültig gelöscht am")} {date(data.dueAt, language)}.{" "}
+            {t("Bis dahin kannst du weiterspielen und die Löschung zurücknehmen.")}
+          </p>
+          <button
+            className="primary-button"
+            disabled={busy || !csrfToken}
+            onClick={() => void send("DELETE")}
+          >
+            {t("Löschung zurücknehmen")}
+          </button>
+        </>
+      ) : (
+        <details>
+          <summary>{t("Löschung beantragen")}</summary>
+          <p>
+            {t(
+              "Schiffe, Waren, Geld, Planeten, Basen, Nachrichten und dein Fortschritt gehen endgültig verloren. Nichts davon wird übertragen oder ausgezahlt. Deine Crew bekommt eine neue Leitung oder wird aufgelöst, wenn niemand sonst dabei ist.",
+            )}
+          </p>
+          <p>
+            {t("Wartefrist in Tagen")}: {data.waitDays}.{" "}
+            {t("Bis dahin kannst du weiterspielen und die Löschung zurücknehmen.")}
+          </p>
+          <form
+            className="auth-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send("POST");
+            }}
+          >
+            <label htmlFor="deletion-name">
+              {t("Zur Bestätigung dein Spielername")}: {playerName}
+            </label>
+            <input
+              id="deletion-name"
+              required
+              maxLength={64}
+              autoComplete="off"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <label htmlFor="deletion-password">{t("Passwort")}</label>
+            <input
+              id="deletion-password"
+              type="password"
+              required
+              maxLength={128}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            {twoFactor ? (
+              <>
+                <label htmlFor="deletion-code">{t("Bestätigungscode")}</label>
+                <input
+                  id="deletion-code"
+                  required
+                  maxLength={32}
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                />
+              </>
+            ) : null}
+            <button
+              className="danger-button"
+              disabled={busy || !csrfToken || name.trim() !== playerName}
+            >
+              {t("Konto löschen")}
+            </button>
+          </form>
+        </details>
+      )}
+      {failure ? (
+        <p className="form-error" role="alert">
+          {failure}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 export function AccountPage() {
   const { account, status, csrfToken, signOut, refreshAccount } = useAuth();
   const { language } = usePreferences();
@@ -297,6 +429,7 @@ export function AccountPage() {
           )}
         </section>
       )}
+      <DeletionPanel playerName={account.playerName} twoFactor={account.twoFactorEnabled} />
       {(error || message) && (
         <p className={error ? "form-error" : "form-success"} role="status">
           {error || message}

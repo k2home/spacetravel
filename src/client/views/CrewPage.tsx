@@ -421,7 +421,8 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
               <li key={entry.id}>
                 <span>
                   {new Date(entry.createdAt).toLocaleDateString(language)} ·{" "}
-                  {entry.playerName ?? t("Gehälter")}
+                  {entry.playerName ??
+                    (entry.kind === "staff" ? t("Gehälter") : t("Gelöschtes Konto"))}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                   {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}
                   {entry.kind === "ship" ? ` · ${t("Schiffe der Crew")}` : ""}
@@ -1255,7 +1256,7 @@ export function CrewPage() {
           <ul>
             {entry.payouts.map((payout) => (
               <li key={payout.playerId}>
-                <span>{payout.playerName}</span>
+                <span>{payout.playerName || t("Gelöschtes Konto")}</span>
                 <span>
                   {formatMoney(payout.amountMinorUnits, data.currency.fractionDigits, language)}{" "}
                   {data.currency.name}

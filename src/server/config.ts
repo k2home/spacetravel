@@ -9,6 +9,8 @@ export interface ServerConfig {
   mailWebhookToken?: string;
   publicAppUrl?: string;
   totpEncryptionKey?: string;
+  /** Set only while the key is being changed. */
+  previousTotpEncryptionKey?: string;
   galaxySeed?: string;
   /** Replaces the source of chance for pirate attacks, so that tests are repeatable. */
   random?: () => number;
@@ -61,6 +63,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const mailWebhookToken = env.MAIL_WEBHOOK_TOKEN;
   const publicAppUrl = env.PUBLIC_APP_URL;
   const totpEncryptionKey = env.TOTP_ENCRYPTION_KEY;
+  const previousTotpEncryptionKey = env.TOTP_ENCRYPTION_KEY_PREVIOUS;
   const updateAgentUrl = env.UPDATE_AGENT_URL;
   const updateAgentToken = env.UPDATE_AGENT_TOKEN;
   if (updateAgentUrl) {
@@ -104,6 +107,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   }
   if (totpEncryptionKey && Buffer.byteLength(totpEncryptionKey) < 32)
     throw new Error("TOTP_ENCRYPTION_KEY must contain at least 32 bytes");
+  if (previousTotpEncryptionKey && Buffer.byteLength(previousTotpEncryptionKey) < 32)
+    throw new Error("TOTP_ENCRYPTION_KEY_PREVIOUS must contain at least 32 bytes");
 
   const port = positiveInteger(env.PORT, 3000, "PORT");
   if (port > 65_535) throw new Error("Invalid PORT: expected 1 through 65535");
@@ -120,6 +125,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     ...(mailWebhookToken ? { mailWebhookToken } : {}),
     ...(publicAppUrl ? { publicAppUrl } : {}),
     ...(totpEncryptionKey ? { totpEncryptionKey } : {}),
+    ...(previousTotpEncryptionKey ? { previousTotpEncryptionKey } : {}),
     ...(galaxySeed ? { galaxySeed } : {}),
     ...(updateAgentUrl ? { updateAgentUrl } : {}),
     ...(updateAgentToken ? { updateAgentToken } : {}),

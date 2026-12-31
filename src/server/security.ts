@@ -2,6 +2,31 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { AppError } from "./errors.js";
 import type { Clock } from "./clock.js";
 
+/**
+ * Headers for the browser client. Only own scripts and own connections are allowed, so injected
+ * markup can neither run code nor send data elsewhere. React sets some styles as attributes.
+ */
+export const clientSecurityHeaders: Readonly<Record<string, string>> = {
+  "content-security-policy": [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "media-src 'self'",
+    "connect-src 'self'",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+  ].join("; "),
+  "cross-origin-opener-policy": "same-origin",
+  "permissions-policy": "camera=(), geolocation=(), microphone=(), payment=()",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-content-type-options": "nosniff",
+};
+
 export interface Principal {
   readonly subject: string;
   readonly permissions: ReadonlySet<string>;

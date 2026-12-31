@@ -225,6 +225,13 @@
       "when": 1798560031000,
       "tag": "0031_crew_development",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798560032000,
+      "tag": "0032_account_deletion",
+      "breakpoints": true
     }
   ]
 }

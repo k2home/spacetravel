@@ -1,3 +1,4 @@
+import "pixi.js/unsafe-eval";
 import { Application, Graphics } from "pixi.js";
 import { useEffect, useRef } from "react";
 import { getTerrainVisualSeed, shadeTerrainColor } from "./planetSurfaceVisuals.js";

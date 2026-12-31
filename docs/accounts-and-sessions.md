@@ -16,9 +16,8 @@ In Produktion sind zusätzlich `PUBLIC_APP_URL`, `MAIL_WEBHOOK_URL`,
 verwenden. Der Mail-Webhook darf für lokale Entwicklung auf localhost laufen. Die
 TOTP-Verschlüsselung verwendet AES-256-GCM; der Schlüssel muss mindestens 32 Bytes Entropie
 besitzen, in einem Secret-Store liegen und zusammen mit dem Backup-Wiederherstellungsplan
-gesichert werden. Ein Schlüsselwechsel erfordert eine geplante Neuverschlüsselung aller
-gespeicherten TOTP-Geheimnisse; den alten Schlüssel bis zum Abschluss der Rotation sicher
-aufbewahren.
+gesichert werden. Den Wechsel des Schlüssels beschreibt
+[Sicherheit und Datenschutz](security.md).
 
 ## Erstes Administratorkonto
 
@@ -153,6 +152,8 @@ Audit-Metadaten erscheinen.
 | POST    | `/api/account/2fa/enable`      | TOTP aktivieren und Recovery-Codes erzeugen      |
 | POST    | `/api/account/2fa/disable`     | TOTP mit Passwort und frischem Code deaktivieren |
 | PATCH   | `/api/admin/accounts/status`   | Konto sperren/aktivieren/deaktivieren            |
+| GET     | `/api/account/deletion`        | Stand der eigenen Kontolöschung                  |
+| POST    | `/api/account/deletion`        | Löschung beantragen (Name, Passwort, 2FA-Code)   |
+| DELETE  | `/api/account/deletion`        | Löschung in der Wartefrist zurücknehmen          |
 
-Die konkrete Wartefrist und technische Abwicklung der Account-Löschung bleiben gemäß Roadmap eine
-offene Produkt-/Datenschutzentscheidung und sind nicht als unbegründeter Standardwert umgesetzt.
+Ablauf, Fristen und Schlüsselwechsel beschreibt [Sicherheit und Datenschutz](security.md).
