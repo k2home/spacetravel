@@ -60,7 +60,16 @@ type Crew = {
   };
   transactions: Array<{
     id: string;
-    kind: "cash" | "storage" | "base" | "ship" | "research" | "staff" | "project" | "trade";
+    kind:
+      | "cash"
+      | "storage"
+      | "base"
+      | "ship"
+      | "research"
+      | "staff"
+      | "project"
+      | "trade"
+      | "operation";
     playerName: string | null;
     amountMinorUnits: string;
     createdAt: string;
@@ -138,6 +147,8 @@ export function useCrewLabels() {
     ships_trade: t("Crew-Schiffe kaufen und verkaufen"),
     trade: t("Waren der Crew kaufen und verkaufen"),
     trade_routes: t("Handelsrouten für Crew-Schiffe verwalten"),
+    fleets: t("Flotten und Besatzungen zusammenstellen"),
+    operations: t("Expeditionen und Flotteneinsätze starten"),
     trade_offers: t("Angebote und Kaufgesuche der Crew verwalten"),
     research: t("Forschung starten"),
     staff_hire: t("Personal einstellen"),
@@ -180,6 +191,13 @@ export function useCrewLabels() {
     "ship.repaired": t("Crew-Schiff repariert"),
     "ship.taken": t("Crew-Schiff übernommen"),
     "ship.returned": t("Crew-Schiff zurückgegeben"),
+    "fleet.saved": t("Flotte zusammengestellt"),
+    "fleet.removed": t("Flotte aufgelöst"),
+    "operation.planned": t("Einsatz geplant"),
+    "operation.cancelled": t("Einsatz abgesagt"),
+    "operation.started": t("Einsatz gestartet"),
+    "operation.succeeded": t("Einsatz erfolgreich beendet"),
+    "operation.failed": t("Einsatz fehlgeschlagen"),
     "route.started": t("Route für ein Crew-Schiff gestartet"),
     "route.paused": t("Route eines Crew-Schiffs angehalten"),
     "route.resumed": t("Route eines Crew-Schiffs fortgesetzt"),
@@ -444,7 +462,9 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
                       ? t("Gehälter")
                       : entry.kind === "trade" || entry.kind === "ship"
                         ? t("Route oder andere Spieler")
-                        : t("Gelöschtes Konto"))}
+                        : entry.kind === "operation"
+                          ? t("Ertrag")
+                          : t("Gelöschtes Konto"))}
                   {entry.kind === "storage" ? ` · ${t("Lager erweitert")}` : ""}
                   {entry.kind === "base" ? ` · ${t("Planeten und Basen")}` : ""}
                   {entry.kind === "ship" ? ` · ${t("Schiffe der Crew")}` : ""}
@@ -452,6 +472,7 @@ function Treasury({ crew, data, run }: { crew: Crew; data: Overview; run: Run })
                   {entry.kind === "staff" ? ` · ${t("Personal")}` : ""}
                   {entry.kind === "project" ? ` · ${t("Projekte")}` : ""}
                   {entry.kind === "trade" ? ` · ${t("Handel")}` : ""}
+                  {entry.kind === "operation" ? ` · ${t("Flotten und Einsätze")}` : ""}
                 </span>
                 <span>{money(entry.amountMinorUnits)}</span>
               </li>
@@ -1162,6 +1183,8 @@ export function CrewPage() {
               <Link to="/crew/plan">{t("Aufgaben, Termine und Abstimmungen")}</Link>
               {" · "}
               <Link to="/crew/ships">{t("Schiffe der Crew")}</Link>
+              {" · "}
+              <Link to="/crew/operations">{t("Flotten und Einsätze")}</Link>
               {" · "}
               <Link to="/crew/development">{t("Forschung, Personal und Projekte")}</Link>
             </>

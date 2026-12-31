@@ -18,6 +18,8 @@ type CrewShip = {
   maxHull: number;
   pilot: { id: string; name: string } | null;
   onRoute: boolean;
+  onOperation: boolean;
+  fleetName: string | null;
   systemName: string;
   destinationName: string | null;
   arrivesAt: string | null;
@@ -123,6 +125,8 @@ export function CrewShipsPage() {
         <h1>{t("Schiffe der Crew")}</h1>
         <p>
           <Link to="/crew">{t("Zurück zur Crew")}</Link>
+          {" · "}
+          <Link to="/crew/operations">{t("Flotten und Einsätze")}</Link>
         </p>
       </header>
       <div className="crew-feedback">
@@ -150,7 +154,7 @@ export function CrewShipsPage() {
                 <ul>
                   {data.ships.map((ship) => {
                     const mine = ship.pilot?.id === account?.id;
-                    const idle = ship.pilot === null && !ship.onRoute;
+                    const idle = ship.pilot === null && !ship.onRoute && !ship.onOperation;
                     return (
                       <li key={ship.id}>
                         <div>
@@ -164,7 +168,10 @@ export function CrewShipsPage() {
                               ? `${t("Gesteuert von")} ${ship.pilot.name}`
                               : ship.onRoute
                                 ? t("Auf einer Route")
-                                : t("Frei")}
+                                : ship.onOperation
+                                  ? t("Im Einsatz")
+                                  : t("Frei")}
+                            {ship.fleetName ? ` · ${t("Flotte")} ${ship.fleetName}` : ""}
                             {ship.cargo ? ` · ${ship.cargo} ${t("Einheiten Fracht")}` : ""}
                           </small>
                         </div>
@@ -230,7 +237,7 @@ export function CrewShipsPage() {
                               </button>
                             </>
                           ) : null}
-                          {ship.pilot === null && data.mayRoute ? (
+                          {(idle || ship.onRoute) && data.mayRoute ? (
                             <button
                               type="button"
                               aria-expanded={routeId === ship.id}
@@ -240,7 +247,7 @@ export function CrewShipsPage() {
                             </button>
                           ) : null}
                         </div>
-                        {routeId === ship.id && ship.pilot === null ? (
+                        {routeId === ship.id && (idle || ship.onRoute) ? (
                           <OrderPanel shipId={ship.id} crew onChanged={reload} />
                         ) : null}
                       </li>

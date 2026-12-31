@@ -80,7 +80,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Prozedural generierte Missionen umfassen Transport, Erkundung, Sammeln, gefährliche Einsätze, Fraktionsaufträge und dynamische Ereignisse, die Spieler gemeinsam beeinflussen können.
 - [x] Erstentdecker-Mechanik ausschließlich in Systemen ohne dauerhafte NPC-/Fraktionspräsenz; solche unbevölkerten Systeme sind selten.
 - [x] Vollständiger Offline-Weltfortschritt: Die Welt läuft kontinuierlich in Echtzeit weiter. Reisen und zeitbasierte Aktionen, Produktion, NPCs, Märkte, Fraktionen und Systemereignisse entwickeln sich auch ohne eingeloggte Spieler.
-- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung sowie Forschung, Personal und Projekten sind umgesetzt; gemeinsame Flotten, Expeditionen und Verteidigung fehlen noch.
+- [ ] **Überarbeiten:** Chat, private Nachrichten und Crews mit Rängen, Kasse, gemeinsamem Lager, Basen, Schiffen, Auflösung Forschung, Personal, Projekten, Flotten und Expeditionen sind umgesetzt; gemeinsame Verteidigung fehlt noch.
 - [ ] **Überarbeiten:** Spieler beanspruchen Planeten und bauen darauf und im Orbit Basen mit Lager- und Fördermodulen, auch für ihre Crew; Monde und weitere Module fehlen noch. Ziel: Spielerbasen und Spielerstationen auf Planeten und im Weltraum mit modularen Erweiterungen; Spieler können einzelne freie Planeten oder Monde beanspruchen, auch gemeinschaftlich mit ihrer Crew. Ein Planet bzw. Mond hat dabei genau einen Besitzer (Spieler oder Crew), keine parallelen Teilbesitzbereiche.
 - [x] Lagerung von Ressourcen und Gegenständen in Schiffen, Basen und Stationen; Lagerkapazitäten sind begrenzt und ausbaubar. Crews können zusätzlich gemeinsame Lager besitzen.
 - [x] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
@@ -1120,10 +1120,10 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Steuerung, Nutzung und Auftragserteilung für Crew-Schiffe anhand individueller Crew-Berechtigungen autorisieren.
 - [x] Kauf und Verkauf von Crew-Schiffen anhand der entsprechenden individuellen Berechtigungen autorisieren.
 - [x] Crew-Schiffe als gemeinschaftlich verfügbaren Bestand verwalten; keine dauerhafte persönliche Zuweisung voraussetzen.
-- [ ] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
+- [x] Flottenzusammenstellung und -änderungen anhand individueller Berechtigungen autorisieren.
 - [x] Gesteuerte Crew-Schiffe beim Austritt oder Ausschluss eines Mitglieds sofort automatisch in den Crew-Bestand zurückführen.
 - [x] Frei benennbare Crew-Ränge mit frei definierbarer Reihenfolge implementieren.
-- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal, Projekte und Handel sind umgesetzt; Rechte für Flotten und Verteidigung folgen mit diesen Funktionen.
+- [ ] **Überarbeiten:** Einzelrechte für Mitglieder, Kasse, Lager, Gebäude, Schiffe, Planung, Mitteilungen, Protokolle, Forschung, Personal, Projekte, Handel und Flotten sind umgesetzt; Rechte für die Verteidigung folgen mit dieser Funktion.
 - [x] Crew-Ränge ausschließlich als Hierarchie- und Berechtigungsstruktur ohne fest zugewiesene Standardaufgaben umsetzen.
 - [x] Vergabe und Änderung zusätzlicher Crew-Rollen anhand individueller Berechtigungen autorisieren.
 - [x] Beliebig viele gleichzeitig aktive zusätzliche Rollen je Crew-Mitglied unterstützen.
@@ -1134,7 +1134,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Kontostand für alle Crew-Mitglieder anzeigen; Transaktionsdetails ausschließlich berechtigten Mitgliedern zugänglich machen.
 - [x] Keine zusätzliche Freigabe oder Abstimmung für größere Ausgaben verlangen; Berechtigungen und Limits serverseitig durchsetzen.
 - [x] Mit Crew-Mitteln erworbene Vermögenswerte standardmäßig als Crew-Eigentum erfassen und persönliche sowie gemeinsame Eigentumszuordnung serverseitig absichern.
-- [ ] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen. **Überarbeiten:** Gemeinsame Schiffe sind umgesetzt; gemeinsame Flotten fehlen.
+- [x] Gemeinsame Crew-Schiffe und Flotten zusätzlich zu den persönlichen Schiffen der Mitglieder unterstützen.
 - [x] Crew-Schiffe bei Verlust gegen definierte Kosten wiederherstellen können.
 - [x] Gemeinsame Finanzierung von Reparatur und Wiederherstellung durch mehrere Crew-Mitglieder unterstützen.
 - [x] Gemeinsame Crew-Basen und -Stationen zusätzlich zu den persönlichen Basen/Stationen unterstützen.
@@ -1165,11 +1165,11 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [ ] Änderung interner Crew-Regeln und organisatorischer Einstellungen anhand individueller Berechtigungen autorisieren.
 - [ ] **Überarbeiten:** Aufnahmen, Austritte, Ausschlüsse, Leitungswechsel, Ränge und Mitteilungen stehen im Entscheidungsprotokoll; weitere Entscheidungen folgen mit den jeweiligen Funktionen.
 - [x] Interne Aufgaben und Erinnerungen für Mitglieder selbst sowie für andere Mitglieder nach deren Zustimmung unterstützen.
-- [ ] Start gemeinsamer Crew-Expeditionen und Flotteneinsätze anhand individueller Berechtigungen autorisieren.
-- [ ] Teilnahme an gemeinsamen Crew-Einsätzen anhand von Rolle und Verfügbarkeit automatisch berücksichtigen und zugleich einen freiwilligen offenen Beitritt ermöglichen.
-- [ ] Zusammenstellung der Schiffe und Besatzungen für gemeinsame Einsätze anhand individueller Berechtigungen autorisieren.
-- [ ] Kosten gemeinsamer Expeditionen und Flotteneinsätze automatisch vollständig aus der Crew-Kasse bezahlen.
-- [ ] Belohnungen und Fundgüter gemeinsamer Einsätze vollständig als Crew-Eigentum verbuchen.
+- [x] Start gemeinsamer Crew-Expeditionen und Flotteneinsätze anhand individueller Berechtigungen autorisieren.
+- [x] Teilnahme an gemeinsamen Crew-Einsätzen anhand von Rolle und Verfügbarkeit automatisch berücksichtigen und zugleich einen freiwilligen offenen Beitritt ermöglichen.
+- [x] Zusammenstellung der Schiffe und Besatzungen für gemeinsame Einsätze anhand individueller Berechtigungen autorisieren.
+- [x] Kosten gemeinsamer Expeditionen und Flotteneinsätze automatisch vollständig aus der Crew-Kasse bezahlen.
+- [x] Belohnungen und Fundgüter gemeinsamer Einsätze vollständig als Crew-Eigentum verbuchen.
 - [ ] Organisation gemeinsamer Verteidigungsmaßnahmen anhand individueller Berechtigungen autorisieren.
 - [ ] Verwaltung von Crew-Verteidigungsflotten und deren Einsatzregeln anhand individueller Berechtigungen autorisieren.
 - [ ] Kosten gemeinsamer Verteidigungsmaßnahmen automatisch vollständig aus der Crew-Kasse bezahlen.
@@ -1183,7 +1183,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Laufende gemeinsame Forschungsprojekte bei Austritt oder Ausschluss eines Mitglieds unverändert fortsetzen.
 - [x] Laufende Betriebskosten gemeinsamer Crew-Basen und -Stationen automatisch und vollständig aus der Crew-Kasse abbuchen.
 - [x] Crew-Basen und -Stationen bei Austritt oder Ausschluss eines Mitglieds unverändert im Crew-Eigentum belassen.
-- [ ] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen. **Überarbeiten:** Umgesetzt für Kasse, Lager, Basen und Schiffe; Flotten fehlen.
+- [x] Crew-Mittel, Schiffe, Flotten, Basen und Stationen durch Berechtigungen und Audit-Logs gegen unbefugte Nutzung schützen.
 - [x] Crew-Mitglieder und Einladungen verwalten.
 - [x] Einladungen, Aufnahmeentscheidungen und Ausschlüsse anhand individueller Crew-Berechtigungen autorisieren.
 - [x] Crew-Aufnahmen ohne zusätzliche, von der Crew festgelegte Zulassungsbedingungen ermöglichen.
@@ -1479,9 +1479,9 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 37 | Betriebskosten, Verschleiß, Flottenvorräte und Schiffsverlust | 12 | Umgesetzt (PR 68) |
 | 38 | Autonome Schiffsaufträge | 2 | Umgesetzt (PR 69) |
 | 39 | Gemeinsamer Handel der Crew und Schutz ihrer Fracht | 4 | Umgesetzt (PR 70) |
-| 40 | Handelsrouten der Crew ohne steuerndes Mitglied | 2 | Umgesetzt |
-| 41 | Flotten und Expeditionen der Crew | 7 | Als Nächstes |
-| 42 | Verteidigung der Crew und Basismodule dafür | 6 | Geplant |
+| 40 | Handelsrouten der Crew ohne steuerndes Mitglied | 2 | Umgesetzt (PR 71) |
+| 41 | Flotten und Expeditionen der Crew | 7 | Umgesetzt |
+| 42 | Verteidigung der Crew und Basismodule dafür | 6 | Als Nächstes |
 | 43 | Monde und Landezonen | 6 | Geplant |
 | 44 | Verbleibende Teilpunkte: Frachtbergung, Logbuch, Entdeckungen, Schadensfolgen, deutsche Servermeldungen | 12 | Geplant |
 
@@ -1547,6 +1547,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Flotten und Expeditionen der Crew:** Crews stellen aus gemeinsamen Schiffen dauerhafte Flotten zusammen und schicken sie auf Expeditionen oder gegen Piraten. Verfügbare Mitglieder mit passendem Rang nehmen automatisch teil, alle anderen können beitreten. Die Kasse zahlt alle Kosten beim Start, Funde und Kopfgelder gehören der Crew. Zwei neue Rechte regeln Zusammenstellung und Start. **Vorläufige Annahme (noch zu bestätigen):** Kosten, Erfolgsaussichten, Funde und Schäden.
 - **2026-12-31 – Handelsrouten der Crew:** Freie Crew-Schiffe mit Navigationscomputer fahren Routen, ohne dass ein Mitglied sie steuert. Einkäufe, Betriebskosten und Bergung zahlt die Crew-Kasse, Erlöse gehen dorthin. Ein eigenes Recht regelt, wer Routen anlegt, anhält und beendet. Sie laufen weiter, wenn dieses Mitglied die Crew verlässt. Flotten und Expeditionen bilden jetzt ein eigenes Paket.
 - **2026-12-31 – Gemeinsamer Handel der Crew:** Wer ein Crew-Schiff steuert, handelt mit dessen Fracht für die Crew. Käufe zahlt die Crew-Kasse, Erlöse gehen dorthin, und jeder Handel steht im Kassenbuch und im Aktionsprotokoll. Die Crew kann auch Angebote und Kaufgesuche für andere Spieler einstellen. Zwei neue Rechte regeln, wer handeln und wer Angebote verwalten darf. Fracht aus Crew-Schiffen gelangt nicht mehr ohne Berechtigung in private Hände. Das bisherige Paket 39 ist dafür in drei Pakete aufgeteilt.
 - **2026-12-31 – Autonome Schiffsaufträge:** Schiffe mit Navigationscomputer arbeiten eine Liste von Zielen selbst ab: anfliegen, einkaufen, verkaufen und abbauen, auf Wunsch immer wieder und auch, während der Spieler offline ist. Preisgrenzen, automatisches Tanken und selbstständiger Kampf sind einstellbar. Bei Hindernissen versuchen sie es erneut und pausieren dann mit einer Meldung samt Grund. Regeln und Wartezeiten sind vorläufig.
