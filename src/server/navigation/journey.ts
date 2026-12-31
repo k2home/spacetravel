@@ -35,6 +35,8 @@ export interface JourneyPlan {
   readonly legs: readonly JourneyLeg[];
   readonly fuel: ReadonlyMap<string, number>;
   readonly affordable: boolean;
+  /** Price of the fuel that each ship buys at stops, in minor units. */
+  readonly fuelCost: ReadonlyMap<string, number>;
 }
 
 export const roundFuel = (value: number) => Math.max(0, Number(value.toFixed(3)));
@@ -116,6 +118,10 @@ export function payFuel(
   return missing > 0 ? null : paid;
 }
 
+/** What a supply station charges for this amount of fuel, in minor units. */
+export const fuelPrice = (units: number) =>
+  Math.ceil(roundFuel(units) * travelConfig.fuelPriceMinorUnits);
+
 /** Inhabited systems fill the tank, others provide the emergency reserve. */
 export const fuelAfterStop = (ship: { fuel: number; maxFuel: number }, inhabited: boolean) =>
   inhabited ? ship.maxFuel : Math.max(ship.fuel, ship.maxFuel * travelConfig.emergencyFuelShare);
@@ -130,13 +136,19 @@ export function planJourney(
   let ships = [...travellers];
   let from = origin;
   let affordable = true;
+  const bought = new Map(travellers.map((ship) => [ship.id, 0]));
   const legs = stops.map((to) => {
     const leg = planLeg(ships, from, to, options.speedFactor);
     const paid = payFuel(ships, leg.fuel, options.shareFuel);
     affordable &&= paid !== null;
     ships = ships.map((ship) => {
       const rest = { ...ship, fuel: paid ? roundFuel(ship.fuel - paid.get(ship.id)!) : 0 };
-      return options.refuel ? { ...rest, fuel: fuelAfterStop(rest, inhabited(to)) } : rest;
+      if (!options.refuel) return rest;
+      // Nobody needs fuel at the last stop.
+      if (inhabited(to) && to !== stops.at(-1)) {
+        bought.set(ship.id, bought.get(ship.id)! + fuelPrice(ship.maxFuel - rest.fuel));
+      }
+      return { ...rest, fuel: fuelAfterStop(rest, inhabited(to)) };
     });
     from = to;
     return leg;
@@ -150,6 +162,7 @@ export function planJourney(
       ]),
     ),
     affordable,
+    fuelCost: bought,
   };
 }
 

@@ -154,8 +154,14 @@ den Start mit demselben Schlüssel, erhält er die bereits gestartete Reise.
 
 Alle Balancingwerte stehen in `travelConfig` in `src/server/navigation/space.ts`: Entfernungsmaß,
 Grundgeschwindigkeit, Verbrauch, Geschwindigkeitsstufen und Notreserve. Sie sind Annahmen, bis
-Abschnitt 23 der Roadmap sie festlegt. Auftanken ist bis zur Einführung von Preisen kostenlos.
-Bewohnte Systeme füllen den Tank, unbewohnte nur bis zur Notreserve, damit kein Schiff strandet.
+Abschnitt 23 der Roadmap sie festlegt. 
+## Auftanken
+
+Bewohnte Systeme verkaufen Treibstoff überall zum selben Preis: 0,20 Credits je Einheit
+(`fuelPriceMinorUnits`). Private Schiffe zahlt der Spieler, Schiffe einer Crew die Crew-Kasse. Reicht das
+Geld nicht, füllt die Station so viel, wie bezahlbar ist. Bis zur Notreserve ist Treibstoff überall
+kostenlos, damit kein Schiff strandet. Die Vorschau nennt den Preis für das Auftanken an Zwischenzielen;
+abgerechnet wird bei der Ankunft dort.
 
 ## Einschränkungen und Umgebung
 

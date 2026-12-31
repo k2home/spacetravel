@@ -1,8 +1,12 @@
+import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { lockPlayerShips, savePlayerShips } from "../crews/fleet.js";
 import type { CrewService } from "../crews/service.js";
 import { AppError } from "../errors.js";
-import type { TradeService } from "../market/trade.js";
+import { tradeConfig, type TradeService } from "../market/trade.js";
+import { fuelPrice } from "../navigation/journey.js";
+import type { FuelMarket } from "../navigation/travel.js";
+import { travelConfig } from "../navigation/space.js";
 import { travelCost, upkeepConfig } from "./costs.js";
 import type { ManagedShip } from "./service.js";
 import { eachDue } from "../dueWork.js";
@@ -17,7 +21,7 @@ interface EndedTrip {
 }
 
 /** Bills journeys after they have ended. Private ships are paid by the pilot, others by the crew. */
-export class UpkeepService {
+export class UpkeepService implements FuelMarket {
   constructor(
     private readonly sql: Sql,
     private readonly trade: TradeService,
@@ -61,6 +65,41 @@ export class UpkeepService {
       (trip) => trip.id,
       (trip) => this.bill(trip),
     );
+  }
+
+  /** The wallet has to exist before fuel can be bought. */
+  prepare(playerId: string): Promise<void> {
+    return this.trade.openWallet(playerId);
+  }
+
+  /** Sells as much fuel as the payer can afford. The rows of crew and pilot are locked. */
+  async buy(
+    tx: TransactionSql,
+    playerId: string,
+    crewId: string | undefined,
+    wanted: number,
+  ): Promise<number> {
+    const [account] = await tx<Array<{ balance: string }>>`
+      SELECT balance_minor_units::text AS balance FROM currency_accounts
+      WHERE currency_code = ${tradeConfig.currency.code}
+        AND owner_type = ${crewId ? "crew" : "player"} AND owner_id = ${crewId ?? playerId}`;
+    const affordable = Number(account?.balance ?? 0) / travelConfig.fuelPriceMinorUnits;
+    const units = Math.min(wanted, Math.floor(affordable));
+    const amount = String(fuelPrice(units));
+    if (units <= 0) return 0;
+    const key = `fuel:${randomUUID()}`;
+    try {
+      await tx.savepoint(async (inner) => {
+        const member = playerId === crewId ? null : playerId;
+        if (crewId) await this.crews.pay(inner, crewId, member, amount, key, "ship");
+        else await this.trade.charge(inner, playerId, amount, key);
+      });
+      return units;
+    } catch (error) {
+      // The money was spent elsewhere in the same moment.
+      if (error instanceof AppError && error.code === "INSUFFICIENT_FUNDS") return 0;
+      throw error;
+    }
   }
 
   private async bill(trip: EndedTrip): Promise<void> {

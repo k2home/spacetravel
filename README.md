@@ -74,7 +74,7 @@ The installer:
 3. Creates `/opt/spacetravel/.env` with cryptographically random database, world, TOTP and update-agent secrets. The file is restricted to the root user (`0600`).
 4. Builds and starts the app and PostgreSQL using Docker Compose.
 5. Waits for the health endpoint and installs/enables the token-protected update agent through systemd.
-6. Sets up a daily database backup (`spacetravel-backup.timer`).
+6. Sets up a database backup every six hours (`spacetravel-backup.timer`).
 
 Its only question is the domain. Leave it empty for a server in the local network. For unattended installations pass it as `SPACETRAVEL_DOMAIN`.
 
@@ -114,6 +114,7 @@ Useful settings:
 | `PUBLIC_APP_URL` | Public base URL used when generating links. |
 | `MAIL_WEBHOOK_URL` | Mail delivery webhook endpoint. Configure a real reachable provider before using email-based account recovery/invitations. |
 | `MAIL_WEBHOOK_TOKEN` | Bearer token for the mail webhook. |
+| `HTTP_PORT`, `HTTPS_PORT` | Host ports of the HTTPS proxy (default `80` and `443`). Certificates need the default ports to be reachable from the internet. |
 | `SPACETRAVEL_DOMAIN`, `COMPOSE_PROFILES`, `TRUST_PROXY` | Set by the installer when a domain is given, see below. |
 | `SECURE_COOKIES` | Keep `false` for initial LAN access over HTTP. Set to `true` when HTTPS is correctly configured. |
 

@@ -215,6 +215,7 @@ describe.skipIf(!databaseUrl)("ship care", () => {
     const inventory = app.modules.resolve<InventoryService>("inventory.service");
     const trade = app.modules.resolve<TradeService>("market.trade");
     upkeep = new UpkeepService(sql, trade, crews, now);
+    travel.fuelMarket = upkeep;
     supplies = new SupplyService(sql, ships, storage, inventory, travel, trade);
     lost = new LostShipService(sql, trade, crews, now);
     combat = new CombatService(
@@ -351,6 +352,78 @@ describe.skipIf(!databaseUrl)("ship care", () => {
     await expect(supplies.use(pilot, first!.id, "repair-kit", randomUUID())).rejects.toMatchObject({
       code: "SHIP_IN_TRANSIT",
     });
+  });
+
+  it("sells fuel for a fixed price and never strands a ship", async () => {
+    const pilot = await player();
+    const [ship] = await own(pilot);
+    await travel.overview(pilot);
+    const price = BigInt(travelConfig.fuelPriceMinorUnits);
+    const full = ship!.maxFuel;
+    await alter(pilot, ship!.id, { fuel: 10 });
+    await setWallet(pilot, 1_000);
+    expect((await travel.overview(pilot)).ships[0]!.fuelPriceMinorUnits).toBe(
+      Number(price) * (full - 10),
+    );
+    await Promise.all([travel.refuel(pilot, ship!.id), travel.refuel(pilot, ship!.id)]);
+    expect((await own(pilot))[0]!.fuel).toBe(full);
+    expect(await wallet(pilot)).toBe(cents(1_000) - price * BigInt(full - 10));
+
+    // The money is enough for a part of the tank only.
+    const units = Math.ceil(full * travelConfig.emergencyFuelShare) + 5;
+    await alter(pilot, ship!.id, { fuel: 0 });
+    await sql`UPDATE currency_accounts SET balance_minor_units = ${String(price * BigInt(units) + 1n)}
+      WHERE owner_type = 'player' AND owner_id = ${pilot}`;
+    await travel.refuel(pilot, ship!.id);
+    expect((await own(pilot))[0]!.fuel).toBe(units);
+    expect(await wallet(pilot)).toBe(1n);
+    // Without money the emergency reserve is free.
+    await alter(pilot, ship!.id, { fuel: 0 });
+    await travel.refuel(pilot, ship!.id);
+    expect((await own(pilot))[0]!.fuel).toBe(full * travelConfig.emergencyFuelShare);
+    expect(await wallet(pilot)).toBe(1n);
+  });
+
+  it("charges the crew for its ships and the player at stops on the way", async () => {
+    const { id, leader } = await crewWith(0);
+    const shipId = await buy(leader);
+    await fleet.takeControl(leader, shipId);
+    await setWallet(leader, 500);
+    await alter(leader, shipId, { fuel: 20 });
+    const before = await treasury(id);
+    const { maxFuel } = await travel.refuel(leader, shipId);
+    const price = BigInt(travelConfig.fuelPriceMinorUnits);
+    expect(await treasury(id)).toBe(before - price * BigInt(maxFuel - 20));
+    expect(await wallet(leader)).toBe(cents(500));
+
+    const pilot = await player();
+    await setWallet(pilot, 500);
+    const { ships: views } = await travel.overview(pilot);
+    const { location, shipId: ownId } = views[0]!;
+    const [stop, target] = galaxy
+      .previewSector(location.sector)
+      .systems.filter((system) => system.npcPresence && system.id !== location.systemId);
+    const route = {
+      refuel: true,
+      stops: [{ sector: location.sector, systemId: stop!.id }],
+    };
+    const preview = await travel.preview(pilot, ownId, location.sector, target!.id, route);
+    const [option] = preview.options;
+    await travel.start({
+      playerId: pilot,
+      shipId: ownId,
+      sector: location.sector,
+      systemId: target!.id,
+      ...route,
+      speedFactor: 1,
+      graphRevision: preview.graphRevision,
+      idempotencyKey: randomUUID(),
+    });
+    clock = new Date(clock.getTime() + 30 * 24 * hour);
+    await travel.overview(pilot);
+    const fuelCost = BigInt(option!.ships[0]!.fuelCostMinorUnits);
+    expect(fuelCost).toBeGreaterThan(0n);
+    expect(await wallet(pilot)).toBe(cents(500) - fuelCost);
   });
 
   it("buys supplies at stations if the rules of the fleet say so", async () => {

@@ -20,6 +20,7 @@ import type { GalaxyWorldService } from "../world/service.js";
 import { leaveConvoy, lockConvoy, passOnEvents, resumeTrips } from "./convoy.js";
 import {
   fuelAfterStop,
+  fuelPrice,
   payFuel,
   planJourney,
   planLeg,
@@ -139,6 +140,8 @@ export interface TravelingShipView {
   readonly heading: LocalPlace | null;
   /** Price of an emergency delivery of fuel, null where it is not needed. */
   readonly emergencyCredits: number | null;
+  /** Price of a full tank at the supply station of this system, null where there is none. */
+  readonly fuelPriceMinorUnits: number | null;
   readonly trip: TripView | null;
 }
 
@@ -152,6 +155,8 @@ export interface TravelOption {
     readonly shipId: string;
     readonly fuelRequired: number;
     readonly costMinorUnits: number;
+    /** Fuel bought at stops on the way. */
+    readonly fuelCostMinorUnits: number;
     /** Ships of a crew are paid by its treasury. */
     readonly payer: "player" | "crew";
   }>;
@@ -406,12 +411,26 @@ interface JourneyRisk {
   readonly mission: boolean;
 }
 
+/** Sells fuel. Private ships are paid by the player, others by the crew. */
+export interface FuelMarket {
+  prepare(playerId: string): Promise<void>;
+  /** Units the payer gets, fewer than wanted if the money does not suffice. */
+  buy(
+    tx: TransactionSql,
+    playerId: string,
+    crewId: string | undefined,
+    units: number,
+  ): Promise<number>;
+}
+
 /** Travel between star systems. Positions, fuel and arrival times are decided by the server only. */
 export class TravelService {
   /** Buys supplies for ships that refuel at an inhabited stop. The player row is locked. */
   restock:
     ((tx: TransactionSql, playerId: string, shipIds: readonly string[]) => Promise<void>) | null =
     null;
+  /** Without it fuel is free. */
+  fuelMarket: FuelMarket | null = null;
 
   constructor(
     private readonly sql: Sql,
@@ -476,6 +495,8 @@ export class TravelService {
             (trip ? !trip.halted : this.isInhabited(location)) || ship.fuel >= ship.maxFuel
               ? null
               : emergencyPrice(ship.fuel, ship.maxFuel, trip !== undefined),
+          fuelPriceMinorUnits:
+            !trip && this.isInhabited(location) ? fuelPrice(ship.maxFuel - ship.fuel) : null,
           trip: trip ? toTripView(trip, events) : null,
         };
       }),
@@ -645,6 +666,7 @@ export class TravelService {
             (sum, leg) => sum + travelCost(ship, leg.durationSeconds),
             0,
           ),
+          fuelCostMinorUnits: plan.fuelCost.get(ship.id)!,
           payer: ship.crewId ? ("crew" as const) : ("player" as const),
         })),
         speedFactor,
@@ -934,21 +956,39 @@ export class TravelService {
   }
 
   /**
-   * Refuelling is free until the economy defines prices. Inhabited systems fill the tank,
-   * uninhabited ones provide an emergency reserve. Repeating the call has no further effect.
+   * Inhabited systems sell fuel until the tank is full or the money is spent. Everywhere the
+   * emergency reserve is free, so no ship is stranded. A full tank makes repeating the call harmless.
    */
   async refuel(playerId: string, shipId: string): Promise<{ fuel: number; maxFuel: number }> {
-    await this.ensurePositions(playerId, (await this.ships.overview(playerId)).ships);
+    const own = (await this.ships.overview(playerId)).ships;
+    await this.ensurePositions(playerId, own);
     await this.settleArrivals(playerId);
+    const crewId = own.find((ship) => ship.id === shipId)?.crewId;
+    if (!crewId) await this.fuelMarket?.prepare(playerId);
     return this.sql.begin(async (tx) => {
+      // Crews are always locked before their pilots.
+      if (crewId) await tx`SELECT 1 FROM crews WHERE id = ${crewId}::uuid FOR UPDATE`;
       const state = await this.lockPlayer(tx, playerId);
       const { ships } = selectShips(state.ships, [], shipId, undefined);
       const location = await this.lockIdlePosition(tx, playerId, shipId);
       const { fuel, maxFuel } = ships[0]!;
-      const target = fuelAfterStop({ fuel, maxFuel }, this.isInhabited(location));
+      const target = await this.fuelUp(tx, playerId, ships[0]!, this.isInhabited(location));
       if (target !== fuel) await this.saveFuel(tx, playerId, state, new Map([[shipId, target]]));
       return { fuel: target, maxFuel };
     });
+  }
+
+  /** Fuel in the tank after a stop. */
+  private async fuelUp(
+    tx: TransactionSql,
+    playerId: string,
+    ship: ManagedShip,
+    inhabited: boolean,
+  ): Promise<number> {
+    const missing = roundFuel(ship.maxFuel - ship.fuel);
+    if (!inhabited || !this.fuelMarket || missing <= 0) return fuelAfterStop(ship, inhabited);
+    const units = await this.fuelMarket.buy(tx, playerId, ship.crewId, missing);
+    return fuelAfterStop({ ...ship, fuel: roundFuel(ship.fuel + units) }, false);
   }
 
   /**
@@ -968,7 +1008,7 @@ export class TravelService {
       const [halted] = await tx`SELECT 1 FROM ship_trips WHERE ship_id = ${shipId}
         AND player_id = ${playerId} AND status = 'paused' AND halted FOR UPDATE`;
       if (!halted && this.isInhabited(await this.lockIdlePosition(tx, playerId, shipId))) {
-        throw new AppError("Ships refuel for free here", 409, "SUPPLY_AVAILABLE");
+        throw new AppError("This system has a supply station", 409, "SUPPLY_AVAILABLE");
       }
       const { fuel, maxFuel } = ships[0]!;
       if (fuel >= maxFuel || !(await pay(tx, emergencyPrice(fuel, maxFuel, halted !== undefined))))
@@ -1139,6 +1179,11 @@ export class TravelService {
     let arrivals = 0;
     const advance = async (id: string) => {
       arrivals += await this.sql.begin(async (tx) => {
+        // Crews pay for the fuel of their ships and are always locked before the pilots.
+        await tx`SELECT 1 FROM crews WHERE id IN (SELECT ship.crew_id FROM ship_trips trip
+            JOIN crew_ships ship ON ship.ship_id = trip.ship_id
+            WHERE trip.player_id = ${id} AND trip.status = 'running' AND trip.refuel)
+          ORDER BY id FOR UPDATE`;
         // Another process that already works on this player handles everything that is due.
         const [player] = await tx`SELECT 1 FROM player_states WHERE player_id = ${id}
           FOR UPDATE ${playerId === undefined ? tx`SKIP LOCKED` : tx``}`;
@@ -1236,12 +1281,11 @@ export class TravelService {
         tx,
         members.map((ship) => ship.id),
       );
-      const travellers = members.map((ship) =>
-        toTraveller(
-          event.refuel ? { ...ship, fuel: fuelAfterStop(ship, inhabited) } : ship,
-          loads.get(ship.id),
-        ),
-      );
+      const travellers: Traveller[] = [];
+      for (const ship of members) {
+        const fuel = event.refuel ? await this.fuelUp(tx, playerId, ship, inhabited) : ship.fuel;
+        travellers.push(toTraveller({ ...ship, fuel }, loads.get(ship.id)));
+      }
       const rows = await this.startLeg(tx, {
         playerId,
         state,

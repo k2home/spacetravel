@@ -1,9 +1,11 @@
 [Unit]
-Description=Daily SpaceTravel database backup
+Description=Regular SpaceTravel database backup
 
 [Timer]
-OnCalendar=daily
+OnCalendar=00/6:00:00
+# Always the same delay, so there are never more than six hours between two backups.
 RandomizedDelaySec=30m
+FixedRandomDelay=true
 # Makes up for a backup that was due while the server was off.
 Persistent=true
 

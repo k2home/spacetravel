@@ -2447,6 +2447,7 @@ const englishOverrides: Record<string, string> = {
   "fliegt weiter": "leaves at",
   "Eine neue Version von SpaceTravel ist da.": "A new version of SpaceTravel is available.",
   "Seite neu laden": "Reload page",
+  "Auftanken unterwegs": "Refuelling on the way",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

@@ -206,7 +206,8 @@ const germanMessages: Readonly<Record<string, string>> = {
   "Ship not found": "Das Schiff wurde nicht gefunden.",
   "Ship state changed concurrently; please retry":
     "Der Stand hat sich inzwischen geändert. Bitte versuche es erneut.",
-  "Ships refuel for free here": "Hier tanken Schiffe kostenlos.",
+  "This system has a supply station":
+    "In diesem System gibt es eine Versorgungsstation. Dort kannst du auftanken.",
   "Shop name already exists at this station":
     "Einen Laden mit diesem Namen gibt es an dieser Station schon.",
   "Shop not found": "Der Laden wurde nicht gefunden.",

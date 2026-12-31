@@ -77,6 +77,8 @@ export type TravelingShip = {
   heading?: LocalPlace | null;
   /** Price of an emergency delivery of fuel, null where it is not needed. */
   emergencyCredits?: number | null;
+  /** Price of a full tank here, null without a supply station. */
+  fuelPriceMinorUnits?: number | null;
   trip: Trip | null;
 };
 export type TravelState = {

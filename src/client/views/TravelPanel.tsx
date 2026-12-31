@@ -45,6 +45,8 @@ type Preview = {
       shipId: string;
       fuelRequired: number;
       costMinorUnits: number;
+      /** Fuel bought at stops on the way. */
+      fuelCostMinorUnits: number;
       payer: "player" | "crew";
     }>;
     legs: Array<{
@@ -191,14 +193,17 @@ export function TravelPanel({
   const option = preview.data?.options.find((entry) => entry.speedFactor === speedFactor);
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
   const amount = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
-  const costs = (entries: Preview["options"][number]["ships"]) =>
+  const costs = (
+    entries: Preview["options"][number]["ships"],
+    kind: "costMinorUnits" | "fuelCostMinorUnits" = "costMinorUnits",
+  ) =>
     [
       ["player", ""],
       ["crew", ` (${t("Crew-Kasse")})`],
     ]
       .flatMap(([payer, note]) => {
         const own = entries.filter((entry) => entry.payer === payer);
-        const sum = own.reduce((total, entry) => total + entry.costMinorUnits, 0);
+        const sum = own.reduce((total, entry) => total + entry[kind], 0);
         return own.length ? `${formatMoney(String(sum), 2, language)} Credits${note}` : [];
       })
       .join(", ");
@@ -452,6 +457,9 @@ export function TravelPanel({
                   </strong>{" "}
                   {formatDuration(entry.durationSeconds)}, {t("Treibstoff")}{" "}
                   {amount(entry.fuelRequired)}, {t("Betriebskosten")} {costs(entry.ships)}
+                  {entry.ships.some((ship) => ship.fuelCostMinorUnits > 0)
+                    ? `, ${t("Auftanken unterwegs")} ${costs(entry.ships, "fuelCostMinorUnits")}`
+                    : ""}
                   {entry.affordable ? "" : " (" + t("reicht nicht") + ")"}
                 </span>
               </label>
@@ -847,6 +855,9 @@ export function ShipLocations({
                     }
                   >
                     {t("Auftanken")}
+                    {ship.fuelPriceMinorUnits
+                      ? ` (${formatMoney(String(ship.fuelPriceMinorUnits), 2, language)} Credits)`
+                      : ""}
                   </button>
                 )}
                 {ship.emergencyCredits ? (

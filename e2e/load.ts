@@ -12,7 +12,7 @@ import { addresses, databases, databaseUrl, freshDatabase, startServer } from ".
  */
 const { values } = parseArgs({
   options: {
-    players: { type: "string", default: "20" },
+    players: { type: "string", default: "50" },
     seconds: { type: "string", default: "30" },
     // Shared test machines vary too much to judge milliseconds.
     relaxed: { type: "boolean", default: false },
@@ -48,6 +48,9 @@ type Market = {
 };
 type Sector = { sector: { systems: Array<{ id: string }> } };
 
+/** Members of one crew, so that several players work on the same data at once. */
+const crewSize = 5;
+
 /** What a page loads when it is opened. */
 const pages = [
   ["/api/ships", "/api/shipyard", "/api/mining", "/api/crafting"],
@@ -55,6 +58,8 @@ const pages = [
   ["/api/missions", "/api/incidents", "/api/factions"],
   ["/api/social", "/api/social/messages"],
   ["/api/bases", "/api/crew", "/api/exploration/log"],
+  ["/api/crew/ships", "/api/crew/operations", "/api/social/messages?with=crew"],
+  ["/api/crew/development", "/api/crew/planning", "/api/crew/defense"],
   ["/api/navigation", "/api/world/events/recent?limit=50", "/api/notifications?limit=20"],
 ];
 
@@ -80,9 +85,28 @@ async function play(index: number, session: string, until: number): Promise<void
     samples.push({ name, ms: performance.now() - started, status: response.status });
     return response.ok ? result : null;
   }
+  // The first player of each group founds a crew, the others apply until they are members.
+  const crewName = "Crew " + Math.floor(index / crewSize);
+  type Crew = { crew: { requests: Array<{ playerId: string }> } | null };
+  if (index % crewSize === 0) await call("/api/crew/found", { name: crewName, emblem: "star" });
+  async function gather(): Promise<void> {
+    const own = await call<Crew>("/api/crew");
+    if (index % crewSize === 0) {
+      for (const { playerId } of own?.crew?.requests ?? []) {
+        await call("/api/crew/invite", { playerId });
+      }
+    } else if (own && !own.crew) {
+      const query = "/api/crews?name=" + encodeURIComponent(crewName);
+      const found = await call<{ crews: Array<{ id: string; name: string }> }>(query);
+      const crew = found?.crews.find((entry) => entry.name === crewName);
+      if (crew) await call("/api/crew/apply", { crewId: crew.id });
+    }
+  }
   // Not everybody opens the game in the same second.
   await new Promise((resolve) => setTimeout(resolve, random() * 5_000));
   const commands: Array<() => Promise<unknown>> = [
+    gather,
+    () => call("/api/crew/deposit", { id: randomUUID(), amountMinorUnits: "100" }),
     () => call("/api/social/messages", { id: randomUUID(), text: "Hallo von " + index }),
     async () => {
       const market = await call<Market>("/api/market");
@@ -102,6 +126,7 @@ async function play(index: number, session: string, until: number): Promise<void
     async () => {
       const ship = (await call<Travel>("/api/navigation"))?.ships.find((entry) => !entry.trip);
       if (!ship) return;
+      await call("/api/navigation/refuel", { shipId: ship.shipId });
       const { x, y, z } = ship.location.sector;
       const near = await call<Sector>(`/api/world/sectors/preview?x=${x}&y=${y}&z=${z}`);
       const systems = near?.sector.systems.filter((entry) => entry.id !== ship.location.systemId);
@@ -122,6 +147,7 @@ async function play(index: number, session: string, until: number): Promise<void
       });
     },
   ];
+  await gather();
   while (Date.now() < until) {
     // The browser asks for all parts of a page at once.
     await Promise.all(pages[Math.floor(random() * pages.length)]!.map((path) => call(path)));

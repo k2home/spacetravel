@@ -5,7 +5,7 @@ Regeln und vorläufige Werte stehen in `src/server/crews/service.ts`, der Crew-C
 
 ## Mitgliedschaft
 
-- Jeder Spieler kann kostenlos eine Crew gründen und gehört vorläufig höchstens einer Crew an.
+- Jeder Spieler kann kostenlos eine Crew gründen und gehört höchstens einer Crew an.
 - Aufgenommen wird, wer eingeladen ist und zustimmt oder wessen Bewerbung angenommen wird. Neue Mitglieder
   erhalten den untersten Rang.
 - Eine Crew kann Bewerbungen abschalten. Einladungen gelten weiter.
