@@ -161,3 +161,14 @@ eine Seite offen ist, bietet die Shell an, die Seite neu zu laden (`src/client/a
 Der Server antwortet auf Englisch. `src/client/preferences/serverMessages.ts` enthält die deutschen
 Texte, `apiRequest` setzt sie passend zur gewählten Sprache ein. Wer im Server einen neuen
 `AppError` anlegt, ergänzt dort die Übersetzung; `tests/server-messages.test.ts` prüft das.
+
+## Startseite, Menü und Einführung
+
+`#/` zeigt über `GET /api/overview` Schiffe, laufende Vorgänge und den nächsten sinnvollen Schritt. Die Reihenfolge der
+Vorschläge steht in `src/client/views/overviewModel.ts`. Die Kopfzeile lädt `GET /api/overview/summary` und aktualisiert
+sich nach jedem eigenen Befehl. Auf schmalen Bildschirmen stehen vier Einträge und „Mehr“ am unteren Rand.
+
+Die Einführung besteht aus fünf Schritten. `src/server/guide/service.ts` erkennt sie an gespeicherten Spielvorgängen,
+nicht an Angaben des Browsers. `POST /api/guide/claim` mit `step` zahlt die Belohnung genau einmal. Das Nachschlagewerk
+erklärt in `src/client/content/guide.ts` die Regeln und lädt die Zahlen dazu aus `GET /api/codex`, damit sie immer den
+geltenden Werten entsprechen.

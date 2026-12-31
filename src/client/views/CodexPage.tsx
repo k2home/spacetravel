@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useApiResource } from "../api/useApiResource.js";
 import { filterGuideTopics } from "../content/guide.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { CodexFigures, type CodexData } from "./CodexFigures.js";
 
 export function CodexPage() {
   const t = useTranslation();
   const { language } = usePreferences();
+  const { data } = useApiResource<CodexData>("/api/codex");
   const [query, setQuery] = useState("");
   const filteredTopics = useMemo(
     () => filterGuideTopics(query, t, language === "de" ? "de-DE" : "en-US"),
@@ -17,7 +20,7 @@ export function CodexPage() {
       <header className="codex-heading">
         <div className="eyebrow">{t("WISSEN UND SPIELHILFE")}</div>
         <h1>{t("Nachschlagewerk")}</h1>
-        <p>{t("Grundlagen, Abläufe und Sicherheitsregeln der Spielsysteme an einem Ort.")}</p>
+        <p>{t("So funktioniert das Spiel. Die Zahlen sind die Werte, die gerade gelten.")}</p>
       </header>
       <label className="codex-search">
         <span>{t("Nach Themen suchen")}</span>
@@ -34,7 +37,6 @@ export function CodexPage() {
         <div className="codex-grid">
           {filteredTopics.map((topic) => (
             <article className="codex-card" key={topic.id}>
-              <div className="eyebrow">{t("SPIELWISSEN")}</div>
               <h2>{t(topic.title)}</h2>
               <p>{t(topic.summary)}</p>
               <ul>
@@ -42,6 +44,7 @@ export function CodexPage() {
                   <li key={detail}>{t(detail)}</li>
                 ))}
               </ul>
+              {data ? <CodexFigures topic={topic.id} data={data} /> : null}
               <Link className="text-link" to={topic.route}>
                 {t("Bereich öffnen")}
               </Link>

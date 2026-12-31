@@ -1,0 +1,241 @@
+.overview-page h1 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.03em;
+}
+.overview-page h2,
+.overview-page h3 {
+  margin: 0;
+}
+.overview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 30px;
+}
+.overview-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.overview-facts strong {
+  color: var(--text);
+  font-size: 18px;
+}
+.overview-page button.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.guide-show {
+  justify-self: start;
+}
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 24px;
+  border: 1px solid #37658c;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #1a3f5f, #122135 70%);
+}
+.next-step.urgent {
+  border-color: #a34553;
+  background: linear-gradient(110deg, #55212d, #1d1a29 70%);
+}
+.next-step h2 {
+  margin: 8px 0 6px;
+  font-size: 22px;
+}
+.next-step p {
+  margin: 0;
+  color: #b9c9db;
+  font-size: 14px;
+}
+.next-step .primary-link {
+  margin: 0;
+  font-size: 14px;
+}
+.next-step.urgent .primary-link {
+  background: #a83a4c;
+}
+.guide-panel {
+  display: grid;
+  gap: 14px;
+}
+.guide-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.guide-progress progress {
+  flex: 1;
+  max-width: 260px;
+}
+.guide-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #101c2c;
+}
+.guide-step.current {
+  border-color: var(--accent);
+}
+.guide-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #3b6386;
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 13px;
+}
+.guide-step.done .guide-number {
+  border-color: #42c99a;
+  color: #42c99a;
+}
+.guide-step strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+}
+.guide-step p {
+  margin: 4px 0;
+  color: #b6c6d8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.guide-step small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.guide-step .primary-button,
+.guide-step .secondary-button {
+  margin: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.overview-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 28px;
+}
+.overview-ships {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+}
+.overview-ship {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #101c2c;
+}
+.overview-ship header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.overview-ship h3 {
+  font-size: 16px;
+}
+.overview-ship p {
+  margin: 0;
+}
+.ship-idle {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ship-waits {
+  color: #ff9eaa;
+  font-size: 13px;
+  font-weight: 700;
+}
+.activity {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: #c6d6e7;
+  font-size: 13px;
+}
+.time-left {
+  font-variant-numeric: tabular-nums;
+}
+.ship-meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ship-meter {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.overview-page progress,
+.guide-panel progress {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: #26364b;
+  accent-color: #42c99a;
+}
+.overview-page progress::-webkit-progress-bar,
+.guide-panel progress::-webkit-progress-bar {
+  background: #26364b;
+}
+.overview-page progress::-webkit-progress-value,
+.guide-panel progress::-webkit-progress-value {
+  border-radius: 6px;
+  background: #42c99a;
+}
+.overview-page .ship-meter.low progress::-webkit-progress-value {
+  background: #e08a4d;
+}
+@media (max-width: 900px) {
+  .overview-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .guide-step {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .guide-step .primary-button,
+  .guide-step .secondary-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

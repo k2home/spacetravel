@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { CraftingPanel } from "./CraftingPanel.js";
@@ -18,7 +18,6 @@ import {
   type ShipDamageZone,
   type ShipDesignId,
 } from "../components/ShipSchematic.js";
-import { ShipUpgradeDeckPreview } from "../components/ShipUpgradeDeckPreview.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
 type ShipClass = ShipDesignId;
@@ -68,17 +67,18 @@ const shipTypes: Array<{ variant: ShipDesignId; name: string; description: strin
   {
     variant: "scout",
     name: "Aufklärer",
-    description: "Kompakte Silhouette für Erkundungs- und Aufklärungsaufgaben.",
+    description: "Klein, günstig und sparsam im Betrieb. Gut zum Erkunden und für den Anfang.",
   },
   {
     variant: "courier",
     name: "Kurier",
-    description: "Ausgewogene Silhouette für Transport und Versorgung.",
+    description: "Mehr Hülle und viel Frachtraum. Gut für Handel, Abbau und Transporte.",
   },
   {
     variant: "frigate",
     name: "Fregatte",
-    description: "Verstärkte Silhouette für Begleitschutz und längere Einsätze.",
+    description:
+      "Größter Frachtraum, stärkste Hülle und Bewaffnung. Gut für gefährliche Gebiete, aber teuer im Betrieb.",
   },
 ];
 type Shipyard = {
@@ -90,6 +90,8 @@ type Shipyard = {
   dockedShipIds: string[];
   storedModules: Record<string, string[]>;
 };
+const detailTabs = ["status", "equipment", "cargo", "mining", "crafting", "order"] as const;
+type DetailTab = (typeof detailTabs)[number];
 const slots: ShipSlot[] = ["drive", "reactor", "utility", "cargo", "weapon", "computer"];
 
 export function ShipsPage() {
@@ -110,10 +112,12 @@ export function ShipsPage() {
         ? ` (${t("meisterhaft")})`
         : "");
   const [section, setSection] = useState<"ships" | "fleets">("ships");
-  const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
-  const [detailTab, setDetailTab] = useState<
-    "status" | "equipment" | "cargo" | "mining" | "crafting" | "order"
-  >("status");
+  // Links from other pages name a ship and a tab.
+  const [wanted] = useSearchParams();
+  const [selectedShipId, setSelectedShipId] = useState<string | null>(wanted.get("ship"));
+  const [detailTab, setDetailTab] = useState<DetailTab>(
+    detailTabs.find((tab) => tab === wanted.get("tab")) ?? "status",
+  );
   const [shipName, setShipName] = useState("");
   const [fleetName, setFleetName] = useState("");
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
@@ -145,7 +149,7 @@ export function ShipsPage() {
 
   useEffect(() => {
     if (!selectedShipId && ships[0]) setSelectedShipId(ships[0].id);
-    if (selectedShipId && !ships.some((ship) => ship.id === selectedShipId))
+    if (selectedShipId && ships.length > 0 && !ships.some((ship) => ship.id === selectedShipId))
       setSelectedShipId(ships[0]?.id ?? null);
   }, [selectedShipId, ships]);
 
@@ -212,6 +216,7 @@ export function ShipsPage() {
     if (await perform("/api/shipyard/ships", "POST", body)) setNewShipName("");
   }
 
+  const newShipType = shipTypes.find((type) => type.variant === newShipClass)!;
   const credits = (amount: number) => amount.toLocaleString(language) + " Credits";
   const balance = shipyard.data
     ? Number(shipyard.data.balanceMinorUnits) / 10 ** shipyard.data.currency.fractionDigits
@@ -363,6 +368,12 @@ export function ShipsPage() {
                       ))}
                     </select>
                   </label>
+                  <ShipSchematic
+                    variant={newShipClass}
+                    label={t("Schematische Draufsicht: ") + t(newShipType.name)}
+                    designLabel={t(newShipType.name)}
+                  />
+                  <p>{t(newShipType.description)}</p>
                   <label>
                     {t("Schiffsname")}
                     <input
@@ -681,7 +692,7 @@ export function ShipsPage() {
                     [
                       [t("Hülle"), selectedShip.hull, selectedShip.maxHull],
                       [t("Schilde"), selectedShip.shield, selectedShip.maxShield],
-                      [t("Treibstoff"), selectedShip.fuel, selectedShip.maxFuel],
+                      [t("Treibstoff"), Math.round(selectedShip.fuel), selectedShip.maxFuel],
                       [t("Energie"), selectedShip.energy, selectedShip.maxEnergy],
                     ] as const
                   ).map(([label, current, maximum]) => (
@@ -1046,46 +1057,6 @@ export function ShipsPage() {
           </aside>
         )}
       </div>
-
-      <section className="ships-schematic-intro">
-        <div>
-          <div className="eyebrow">{t("2D-SCHIFFSDARSTELLUNG")}</div>
-          <h2>{t("Schiffsklassen")}</h2>
-          <p>{t("Schematische Referenzen der verfügbaren Rumpfklassen.")}</p>
-        </div>
-      </section>
-      <div className="ships-schematic-grid">
-        {shipTypes.map((design) => (
-          <article className="ships-schematic-card" key={design.variant}>
-            <div className="eyebrow">{t("SCHEMATISCHE REFERENZ")}</div>
-            <h2>{t(design.name)}</h2>
-            <p>{t(design.description)}</p>
-            <ShipSchematic
-              variant={design.variant}
-              label={t("Schematische Draufsicht: ") + t(design.name)}
-              designLabel={t(design.name)}
-            />
-          </article>
-        ))}
-      </div>
-      <section className="ships-upgrade-preview">
-        <div className="eyebrow">{t("2.5D-SCHIFFSAUSBAU")}</div>
-        <h2>{t("Perspektivisches Moduldeck")}</h2>
-        <p>
-          {t(
-            "Die 2.5D-Grafik ergänzt die interaktive Modulplatzübersicht als räumliche Layoutreferenz.",
-          )}
-        </p>
-        <ShipUpgradeDeckPreview
-          label={t("Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks")}
-          slotLabels={{
-            drive: t("Antrieb"),
-            reactor: t("Reaktor"),
-            cargo: t("Fracht"),
-            utility: t("Utility"),
-          }}
-        />
-      </section>
       {!csrfToken ? (
         <small>{t("Bitte erneut anmelden, um Änderungen sicher zu speichern.")}</small>
       ) : null}

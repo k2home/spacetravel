@@ -174,6 +174,212 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  Schnellzugriff: "Quick access",
+  Schließen: "Close",
+  Mehr: "More",
+  "neue Nachrichten": "new messages",
+  "Zum Ändern deines Kontos musst du dich aus Sicherheitsgründen erneut anmelden.":
+    "For security reasons, sign in again to change your account.",
+  Regel: "Rule",
+  Klasse: "Class",
+  "Betrieb je Stunde": "Running costs per hour",
+  "Geschwindigkeit ohne Antriebsmodul, Entfernung je Stunde":
+    "Speed without a drive module, distance per hour",
+  "Treibstoff je 100 Entfernung": "Fuel per 100 distance",
+  "Treibstoffpreis je Einheit": "Fuel price per unit",
+  "Grundgebühr für den Notruf": "Basic fee for an emergency call",
+  "Ziele je Route": "Destinations per route",
+  "Daten eines einfachen Scans": "Data from a simple scan",
+  "Daten eines Tiefenscans": "Data from a deep scan",
+  "Daten unbewohnter Systeme": "Data from uninhabited systems",
+  "Prämie für die Erstentdeckung": "Bonus for a first discovery",
+  "Dauer in der Bordwerkstatt": "Duration in the onboard workshop",
+  "Wirkung je Forschungsstufe": "Effect per research level",
+  Startguthaben: "Starting balance",
+  "Aufschlag beim Kauf an Stationen": "Markup when buying at stations",
+  "Preisunterschied zwischen Stationen": "Price difference between stations",
+  "Gebühr für Verkäufe an Spieler": "Fee for sales to players",
+  Gebiet: "Area",
+  "Angriff je 100 Entfernung": "Attack per 100 distance",
+  "Verlust nach Niederlage": "Loss after a defeat",
+  "Gegner: Hülle / Angriff": "Enemy: hull / attack",
+  "Aktive Missionen gleichzeitig": "Active missions at a time",
+  "Neue Angebote alle": "New offers every",
+  "Bergung nach einer Niederlage": "Recovery after a defeat",
+  "Nachrichten im globalen Chat bleiben": "Messages in global chat stay for",
+  "Nachrichten im Crew-Chat bleiben": "Messages in crew chat stay for",
+  "Ungelesene private Nachrichten bleiben": "Unread private messages stay for",
+  Planet: "Planet",
+  "Förderung je Stunde": "Yield per hour",
+  "Wartezeit bis zum Besitz": "Wait until you own it",
+  "Module je Basis neben dem Kernmodul": "Modules per base besides the core",
+  "Schritte je Auftrag": "Steps per order",
+  "So funktioniert das Spiel. Die Zahlen sind die Werte, die gerade gelten.":
+    "How the game works. The numbers are the values that apply right now.",
+  "Ein Schiff wird angegriffen": "A ship is under attack",
+  "Es wartet auf deine Entscheidung. Die Reise ruht so lange.":
+    "It is waiting for your decision. The journey pauses until then.",
+  "Unterwegs ist eine Entscheidung nötig": "A decision is needed on the way",
+  "Ein Schiff ist unterwegs stehen geblieben": "A ship has stopped on its way",
+  "Gib ihm auf der Sternenkarte einen neuen Befehl.": "Give it a new command on the star map.",
+  "Repariere dein Schiff": "Repair your ship",
+  "Mit beschädigter Hülle geht der nächste Kampf leicht verloren.":
+    "With a damaged hull the next fight is easily lost.",
+  "Tanke dein Schiff auf": "Refuel your ship",
+  "Der Treibstoff wird knapp. Stationen füllen ihn für wenig Geld auf.":
+    "Fuel is running low. Stations fill it up for little money.",
+  "Nimm eine Mission an": "Accept a mission",
+  "Missionen bringen Credits und Ruf bei den Fraktionen.":
+    "Missions bring credits and reputation with the factions.",
+  "Gib deinem freien Schiff eine Aufgabe": "Give your free ship a task",
+  "Abbau läuft auch weiter, wenn du das Spiel schließt.":
+    "Mining continues even when you close the game.",
+  "Starte eine Forschung": "Start research",
+  "Forschung läuft nebenbei und verbessert dich dauerhaft.":
+    "Research runs on the side and improves you permanently.",
+  "Alles ist in Arbeit": "Everything is in progress",
+  "Im Logbuch kannst du in der Zwischenzeit Erkundungsdaten ansehen und verkaufen.":
+    "In the meantime you can view and sell exploration data in the logbook.",
+  "NÄCHSTER SCHRITT": "NEXT STEP",
+  "Los geht’s": "Let’s go",
+  gefördert: "mined",
+  "Wartet auf deine Entscheidung": "Waiting for your decision",
+  Kommandozentrale: "Command center",
+  "Übersicht wird geladen …": "Loading overview …",
+  "Aktive Missionen": "Active missions",
+  "Ungelesene Nachrichten": "Unread messages",
+  "Einführung wieder anzeigen": "Show introduction again",
+  "Erste Schritte": "First steps",
+  Ausblenden: "Hide",
+  "Deine Schiffe": "Your ships",
+  "Alle Schiffe verwalten": "Manage all ships",
+  "Zurzeit läuft keine Forschung.": "No research is running right now.",
+  "Während du weg warst": "While you were away",
+  "Baue Rohstoffe ab": "Mine resources",
+  "Baue auf der Schiffsseite unter „Ausrüstung“ kostenlos einen Bergbaulaser oder Gassammler ein und starte unter „Abbau“ ein Vorkommen. Gibt es im System keines, fliege zuerst weiter.":
+    "On the ships page, fit a mining laser or gas collector for free under “Equipment”, then start a deposit under “Mining”. If the system has none, fly on first.",
+  "Verkaufe Waren an eine Station": "Sell goods to a station",
+  "Beende den Abbau und verkaufe die Ladung unter „Handel“ an die Station im System.":
+    "Stop mining and sell the cargo under “Trade” to the station in the system.",
+  "Kaufe ein Modul und baue es ein": "Buy a module and fit it",
+  "Kaufe an einer Station unter „Ausrüstung“ zum Beispiel einen Ionenantrieb. Er macht dein Schiff schneller und sparsamer.":
+    "At a station, buy an ion drive under “Equipment”, for example. It makes your ship faster and more economical.",
+  "Fliege in ein anderes System": "Fly to another system",
+  "Wähle auf der Sternenkarte ein Nachbarsystem und starte die Reise. Sie läuft weiter, auch wenn du das Spiel schließt.":
+    "Choose a neighbouring system on the star map and start the journey. It continues even when you close the game.",
+  "Scanne ein System": "Scan a system",
+  "Öffne die Systemansicht dort, wo dein Schiff steht, und starte einen Scan. Die Daten kannst du im Logbuch verkaufen.":
+    "Open the system view where your ship is and start a scan. You can sell the data in the logbook.",
+  "Fortschritt der Einführung": "Progress of the introduction",
+  erhalten: "received",
+  "Belohnung abholen": "Collect reward",
+  "Hier geht es los": "Start here",
+  "Fünf Schritte zeigen dir die Grundlagen. Das Spiel erkennt selbst, was du erledigt hast, und jeder Schritt bringt eine Belohnung. Die Reihenfolge ist frei.":
+    "Five steps show you the basics. The game notices what you have done, and each step brings a reward. The order is up to you.",
+  "Mit Schiffen reist, handelst und kämpfst du. Module machen sie besser.":
+    "You travel, trade and fight with ships. Modules make them better.",
+  "Module und weitere Schiffe kaufst du an einer Handelsstation. Dort lässt du ein Schiff auch reparieren.":
+    "You buy modules and more ships at a trading station. You can also have a ship repaired there.",
+  "Jeder Platz im Schiff trägt ein Modul: Antrieb, Reaktor, Zusatzplatz, Fracht, Waffe und Computer. Bergbaulaser und Schildverstärker teilen sich den Zusatzplatz.":
+    "Each slot of a ship holds one module: drive, reactor, utility, cargo, weapon and computer. Mining laser and shield booster share the utility slot.",
+  "Jede Reise kostet je nach Schiffsklasse Betriebskosten und verursacht Verschleiß. Ab 50 % Verschleiß fliegt das Schiff langsamer; eine Reparatur setzt ihn zurück.":
+    "Each journey costs running costs depending on the ship class and causes wear. From 50% wear the ship flies slower; a repair resets it.",
+  "Module gibt es auch in feiner und meisterhafter Qualität. Sie entstehen bei der Herstellung und lassen sich handeln.":
+    "Modules also come in fine and superior quality. They are made by crafting and can be traded.",
+  "Wähle auf der Sternenkarte ein Ziel, ein Schiff und die Geschwindigkeit.":
+    "Choose a destination, a ship and the speed on the star map.",
+  "Reisen dauern echte Zeit und laufen weiter, wenn du das Spiel schließt. Höhere Geschwindigkeit kostet mehr Treibstoff.":
+    "Journeys take real time and continue when you close the game. Higher speed costs more fuel.",
+  "Die Vorschau nennt vorher Dauer, Treibstoff, Betriebskosten und das Risiko eines Angriffs.":
+    "The preview shows duration, fuel, running costs and the risk of an attack beforehand.",
+  "In bewohnten Systemen tankst du günstig auf. Strandest du ohne Treibstoff, hilft ein Notruf gegen Gebühr.":
+    "You refuel cheaply in inhabited systems. If you are stranded without fuel, an emergency call helps for a fee.",
+  "Scanne Systeme vor Ort und verkaufe die Daten im Logbuch. Ein Tiefenscanner findet zusätzlich Anomalien und Rohstoffvorkommen.":
+    "Scan systems on site and sell the data in the logbook. A deep scanner also finds anomalies and resource deposits.",
+  "Abbau, Herstellung und Forschung": "Mining, crafting and research",
+  "Rohstoffe baust du mit Schiffen ab und machst daraus Bauteile und Module.":
+    "You mine resources with ships and turn them into components and modules.",
+  "Ein Bergbaulaser fördert Eisenerz, Titanerz, Wassereis und Kristalle. Ein Gassammler fördert Deuterium und Helium-3. Beide sind kostenlos.":
+    "A mining laser extracts iron ore, titanium ore, water ice and crystals. A gas collector extracts deuterium and helium-3. Both are free.",
+  "Der Abbau läuft, bis du ihn beendest, der Frachtraum voll oder das Vorkommen erschöpft ist. So lange kann das Schiff nicht abfliegen.":
+    "Mining runs until you stop it, the cargo hold is full or the deposit is exhausted. The ship cannot leave until then.",
+  "Vorkommen teilen sich alle Spieler. Sie füllen sich mit der Zeit wieder auf.":
+    "All players share the deposits. They fill up again over time.",
+  "Hergestellt wird an Stationen oder in einer Bordwerkstatt. An der Station bleibt das Schiff bis zum Ende liegen.":
+    "Crafting takes place at stations or in an onboard workshop. At a station the ship stays until the end.",
+  "Forschung kostet Credits und Material, läuft nebenbei und wirkt dauerhaft.":
+    "Research costs credits and material, runs on the side and has a permanent effect.",
+  "Kaufe Waren dort, wo sie günstig sind, und verkaufe sie dort, wo sie fehlen.":
+    "Buy goods where they are cheap and sell them where they are scarce.",
+  "Preise hängen vom Vorrat der Region ab. Große Verkäufe drücken den Preis, Krisen und Mangel treiben ihn hoch.":
+    "Prices depend on the stock of the region. Large sales lower the price, crises and shortages drive it up.",
+  "Du kannst anderen Spielern Waren anbieten oder Kaufgesuche aufgeben. Das Geld für ein Gesuch wird hinterlegt, damit jede Lieferung sofort bezahlt ist.":
+    "You can offer goods to other players or post purchase requests. The money for a request is deposited so that every delivery is paid at once.",
+  "Ein guter Ruf bei der Fraktion des Gebiets bringt bessere Preise und senkt die Gebühr der Station.":
+    "A good reputation with the faction of the area brings better prices and lowers the station’s fee.",
+  "Missionen, Fraktionen und Kampf": "Missions, factions and combat",
+  "Stationen vergeben Aufträge gegen Credits und Ruf. Manche davon sind gefährlich.":
+    "Stations offer jobs for credits and reputation. Some of them are dangerous.",
+  "Sammelaufträge, Transporte und Erkundungen sind friedlich. Bei Jagd und Geleitschutz kommt es sicher zum Kampf.":
+    "Collection, transport and exploration jobs are peaceful. Hunts and escorts always lead to a fight.",
+  "Wird ein Schiff angegriffen, wartet es ohne Frist auf deine Entscheidung: kämpfen, fliehen oder die Fracht abgeben.":
+    "If a ship is attacked, it waits for your decision without a time limit: fight, flee or give up the cargo.",
+  "Je weiter ein Ziel vom Zentrum eines Fraktionsgebiets entfernt ist, desto gefährlicher wird es. Unbewohnte Systeme sind immer gefährlich.":
+    "The further a destination is from the centre of a faction’s territory, the more dangerous it gets. Uninhabited systems are always dangerous.",
+  "Ein Pulslaser und ein Schildverstärker machen im Kampf den größten Unterschied. Eine Rettungsbake senkt das Risiko, das Schiff zu verlieren.":
+    "A pulse laser and a shield booster make the biggest difference in combat. A rescue beacon lowers the risk of losing the ship.",
+  "Wer einer Fraktion hilft, verliert Ruf bei ihrem Rivalen.":
+    "Helping a faction costs reputation with its rival.",
+  "In einer Crew teilt ihr Kasse, Lager, Schiffe, Basen und Forschung.":
+    "In a crew you share treasury, storage, ships, bases and research.",
+  "Eine Crew zu gründen ist kostenlos. Du gehörst höchstens einer Crew an.":
+    "Founding a crew is free. You belong to at most one crew.",
+  "Ränge und Rollen legen fest, wer Geld abheben, Waren entnehmen, bauen oder Schiffe fliegen darf.":
+    "Ranks and roles define who may withdraw money, take goods, build or fly ships.",
+  "Ihr plant gemeinsam Aufgaben, Termine und Einsätze und stimmt über Vorhaben ab.":
+    "You plan tasks, dates and operations together and vote on projects.",
+  "Es gibt einen globalen Chat, einen Crew-Chat und private Nachrichten. Belästigungen kannst du melden und Spieler blockieren.":
+    "There is a global chat, a crew chat and private messages. You can report harassment and block players.",
+  "Beanspruche einen Planeten und baue dort Basen, die für dich fördern und herstellen.":
+    "Claim a planet and build bases there that extract and manufacture for you.",
+  "Für einen Anspruch brauchst du ein Schiff im System, eine Besitzbake aus der Werkstatt und die Gebühr des Planeten.":
+    "For a claim you need a ship in the system, a claim beacon from the workshop and the fee of the planet.",
+  "Bleib mit dem Schiff im System, bis der Anspruch gültig ist. Danach gehört dir der Planet dauerhaft.":
+    "Stay in the system with the ship until the claim is valid. After that the planet is yours permanently.",
+  "Eine Basis beginnt mit dem Kernmodul. Förderanlage, Lager, Fabrik, Geschützturm und Handelsmodul baust du nacheinander an.":
+    "A base starts with the core module. You add extractor, storage, factory, gun turret and trade module one after another.",
+  "Fördern kostet Betrieb. Fehlt Geld oder Platz im Lager, ruht die Anlage, bis beides wieder da ist.":
+    "Extraction has running costs. If money or storage space is missing, the facility rests until both are back.",
+  "In unsicheren Gebieten können Piraten angreifen. Geschütztürme, Wachen und der Schutz einer Fraktion helfen.":
+    "Pirates can attack in unsafe areas. Gun turrets, guards and the protection of a faction help.",
+  "Mit einem Navigationscomputer arbeitet ein Schiff eine Liste von Schritten allein ab.":
+    "With a navigation computer a ship works through a list of steps on its own.",
+  "Schritte sind Anfliegen, Verkaufen, Einkaufen und Abbauen. Die Liste kann sich endlos wiederholen.":
+    "Steps are flying, selling, buying and mining. The list can repeat endlessly.",
+  "Mindest- und Höchstpreise verhindern schlechte Geschäfte. Passt der Preis nicht, versucht es das Schiff später noch einmal.":
+    "Minimum and maximum prices prevent bad deals. If the price does not fit, the ship tries again later.",
+  "Kommt ein Schiff nicht weiter, hält der Auftrag an und du bekommst eine Meldung mit dem Grund.":
+    "If a ship cannot continue, the order stops and you get a message with the reason.",
+  "Eigene Befehle gehen immer vor. Danach setzt das Schiff seinen Auftrag fort.":
+    "Your own commands always come first. Afterwards the ship continues its order.",
+  "Schütze deinen Zugang und behalte angemeldete Geräte im Blick.":
+    "Protect your access and keep an eye on signed-in devices.",
+  "Mit der Zwei-Faktor-Anmeldung brauchst du neben dem Passwort einen Code aus einer Authenticator-App.":
+    "With two-factor sign-in you need a code from an authenticator app in addition to your password.",
+  "Auf der Kontoseite siehst du alle angemeldeten Geräte und kannst sie einzeln abmelden.":
+    "On the account page you see all signed-in devices and can sign them out one by one.",
+  "Du kannst dein Konto dort auch löschen. Bis zum Ablauf der Wartefrist lässt sich das zurücknehmen.":
+    "You can also delete your account there. Until the waiting period ends, this can be undone.",
+  Fliegen: "Fly",
+  Gemeinschaft: "Community",
+  Hilfe: "Help",
+  Ereignisse: "Events",
+  "Klein, günstig und sparsam im Betrieb. Gut zum Erkunden und für den Anfang.":
+    "Small, cheap and economical to run. Good for exploring and for the beginning.",
+  "Mehr Hülle und viel Frachtraum. Gut für Handel, Abbau und Transporte.":
+    "More hull and a lot of cargo space. Good for trade, mining and transport.",
+  "Größter Frachtraum, stärkste Hülle und Bewaffnung. Gut für gefährliche Gebiete, aber teuer im Betrieb.":
+    "Largest cargo hold, strongest hull and weapons. Good for dangerous areas, but expensive to run.",
   "Neues Schiff kaufen": "Buy a new ship",
   "Schiff kaufen": "Buy ship",
   "Zum Kaufen muss eines deiner Schiffe an einer Handelsstation liegen.":
@@ -339,7 +545,6 @@ const englishOverrides: Record<string, string> = {
   Schilde: "Shields",
   Treibstoff: "Fuel",
   Energie: "Energy",
-  Schiffsklassen: "Ship classes",
   Wertevergleich: "Stat comparison",
   Kritisch: "Critical",
   Beschädigt: "Damaged",
@@ -400,10 +605,6 @@ const englishOverrides: Record<string, string> = {
   "Wähle ein Schiff aus, um seine Details zu öffnen.": "Select a ship to open its details.",
   "Änderung wurde gespeichert.": "Changes saved.",
   "Aktion konnte nicht ausgeführt werden.": "The action could not be completed.",
-  "Schematische Referenzen der verfügbaren Rumpfklassen.":
-    "Schematic references for the available hull classes.",
-  "Die 2.5D-Grafik ergänzt die interaktive Modulplatzübersicht als räumliche Layoutreferenz.":
-    "The 2.5D graphic complements the interactive module slot overview as a spatial layout reference.",
   KOMMANDOZENTRALE: "COMMAND CENTER",
   "Herstellung beendet": "Crafting finished",
   "Rezepte werden geladen …": "Loading recipes …",
@@ -444,25 +645,9 @@ const englishOverrides: Record<string, string> = {
   "Alle Ereignisse anzeigen": "View all events",
 
   SPIELBEREICH: "GAME AREA",
-  "WILLKOMMEN AN BORD": "WELCOME ABOARD",
-  "Dein Platz im Universum.": "Your place in the universe.",
   "Von hier aus erreichst du die zentralen Bereiche deiner Reise. Spielstände und Aktionen werden erst nach Anbindung der jeweiligen serverseitigen APIs angezeigt.":
     "From here you can reach the central areas of your journey. Game state and actions will appear once the corresponding server APIs are connected.",
   "Zur Sternenkarte": "Open star map",
-  SCHNELLZUGRIFF: "QUICK ACCESS",
-  Kommandobereiche: "Command areas",
-  "Client-Grundstruktur": "Client foundation",
-  "Galaxie erkunden": "Explore the galaxy",
-  "Sternensysteme und Reiseziele entdecken.": "Discover star systems and destinations.",
-  "Schiffe verwalten": "Manage ships",
-  "Flotte, Ausrüstung und Betriebszustand überblicken.":
-    "Review your fleet, equipment and operating condition.",
-  "Fracht organisieren": "Organize cargo",
-  "Inventar und verfügbare Lager verwalten.": "Manage inventory and available storage.",
-  "Märkte aufrufen": "Open markets",
-  "Regionale Handelsmöglichkeiten untersuchen.": "Explore regional trading opportunities.",
-  "Die Oberfläche ist vorbereitet. Verbindliche Spielinformationen, Ressourcen und Aktionen werden ausschließlich vom Server geliefert und bestätigt.":
-    "The interface is ready. Authoritative game information, resources and actions are provided and confirmed exclusively by the server.",
   "Dieser Bereich wird in einem eigenen Arbeitspaket umgesetzt. Es werden hier noch keine simulierten Spielzustände oder Aktionen angeboten.":
     "This area is being implemented in a separate work package. No simulated game states or actions are shown here.",
   "SICHERER ZUGANG": "SECURE ACCESS",
@@ -503,8 +688,6 @@ const englishOverrides: Record<string, string> = {
   "Zwei-Faktor-Authentifizierung": "Two-factor authentication",
   Aktiviert: "Enabled",
   "Nicht aktiviert": "Not enabled",
-  "Deine Sitzung wurde über das sichere HttpOnly-Cookie wiederhergestellt. Der CSRF-Token wird bewusst nicht dauerhaft gespeichert. Für schreibende Kontoaktionen musst du dich erneut anmelden.":
-    "Your session was restored using the secure HttpOnly cookie. The CSRF token is intentionally not stored persistently. Sign in again to perform account changes.",
   Abmelden: "Sign out",
   SICHERHEIT: "SECURITY",
   "Aktive Sitzungen": "Active sessions",
@@ -574,17 +757,10 @@ const englishOverrides: Record<string, string> = {
   Einstellungen: "Settings",
   "Bitte erneut anmelden, um die Sitzung sicher zu beenden.":
     "Sign in again to end the session securely.",
-  "EXPLORATION NETWORK": "EXPLORATION NETWORK",
 
   EINFÜHRUNG: "INTRODUCTION",
-  Schritt: "Step",
-  "Einführung überspringen": "Skip introduction",
   Zurück: "Back",
-  Weiter: "Next",
-  "Einführung abschließen": "Finish introduction",
   "Alle Themen im Nachschlagewerk öffnen": "Open all topics in the codex",
-  "Die Einführung ist optional und kann jederzeit übersprungen werden. Sie verändert keinen Spielinhalt und keinen Spielfortschritt.":
-    "The introduction is optional and can be skipped at any time. It does not change game content or game progress.",
   "WISSEN UND SPIELHILFE": "KNOWLEDGE AND HELP",
   "GALAKTISCHE EREIGNISSE": "GALACTIC EVENTS",
   SYSTEMNAVIGATION: "SYSTEM NAVIGATION",
@@ -603,7 +779,6 @@ const englishOverrides: Record<string, string> = {
   Übersicht: "Overview",
   ZENTRALSTERN: "CENTRAL STAR",
   SYSTEMDATEN: "SYSTEM DATA",
-  "System-ID": "System ID",
   "Lokale Koordinaten": "Local coordinates",
   "Systemansicht öffnen": "Open system view",
 
@@ -627,122 +802,16 @@ const englishOverrides: Record<string, string> = {
   "Keine passenden Themen gefunden.": "No matching topics found.",
 
   Nachschlagewerk: "Codex",
-  "Grundlagen, Abläufe und Sicherheitsregeln der Spielsysteme an einem Ort.":
-    "Core concepts, workflows and security rules for game systems in one place.",
-  SPIELWISSEN: "GAME KNOWLEDGE",
   "Bereich öffnen": "Open section",
-  "PERSÖNLICHER FORTSCHRITT": "PERSONAL PROGRESS",
-  "Empfohlene nächste Schritte": "Recommended next steps",
   "Eine persönliche Checkliste für deinen Einstieg. Du kannst jeden Punkt selbst abhaken; sie verändert keinen serverseitigen Spielfortschritt.":
     "A personal checklist for getting started. You can check off each item yourself; it does not change server-side game progress.",
   "Schritte erledigt": "Steps completed",
-  Öffnen: "Open",
-  "Checkliste zurücksetzen": "Reset checklist",
-  "ERSTE SCHRITTE": "GETTING STARTED",
-  "Einführung erneut öffnen": "Reopen introduction",
-  "Deine Einführung": "Your introduction",
-  "Lerne die wichtigsten Spielbereiche kennen. Die Einführung ist freiwillig und jederzeit überspringbar.":
-    "Learn about the main game areas. The introduction is optional and can be skipped at any time.",
-  "Einführung öffnen": "Open introduction",
-  "Einführung starten": "Start introduction",
-  Überspringen: "Skip",
-  "Weitere Hilfen": "More help",
-  "Nachschlagewerk öffnen": "Open codex",
-  "Persönliche Aufgabenliste": "Personal task list",
   "Schiffe, Module und Ausrüstung": "Ships, modules and equipment",
-  "Dein Schiff ist die Grundlage für Erkundung, Transport und Einsätze.":
-    "Your ship is the foundation for exploration, transport and operations.",
-  "Die Schiffsübersicht soll Zustand, Schäden, Ressourcen und laufende Aktivitäten zusammenführen.":
-    "The ship overview will bring together condition, damage, resources and ongoing activities.",
-  "Module belegen kompatible Slots. Vor dem Einbau oder Austausch werden Kompatibilität und Wertevergleich angezeigt.":
-    "Modules occupy compatible slots. Compatibility and a before-and-after comparison are shown before installation or replacement.",
-  "Schiffsstatus und Ausrüstung werden vom Server bestätigt; die Oberfläche ist keine Autorität für Schiffswerte.":
-    "Ship status and equipment are confirmed by the server; the interface is not authoritative for ship values.",
   "Reisen und Sternenkarte": "Travel and star map",
-  "Erkunde Sektoren, wähle Sternensysteme und plane deine nächsten Ziele.":
-    "Explore sectors, select star systems and plan your next destinations.",
-  "Sektoren und Sternensysteme werden prozedural und reproduzierbar aus Generatorversion und Seed erzeugt.":
-    "Sectors and star systems are generated procedurally and reproducibly from the generator version and seed.",
-  "Die Sternenkarte zeigt die Systempositionen; die Detailansicht enthält Stern, Planeten und generierte Orte.":
-    "The star map shows system positions; the detail view contains the star, planets and generated locations.",
-  "Schicke ein Schiff in ein System und scanne es dort. Ein Tiefenscanner findet auch Anomalien und Rohstoffvorkommen; Funde und Daten bringen Belohnungen.":
-    "Send a ship to a system and scan it there. A deep scanner also finds anomalies and resource deposits; finds and data bring rewards.",
-  "Ressourcenabbau und Crafting": "Resource extraction and crafting",
-  "Rohstoffe bilden die Grundlage für Herstellung, Reparatur und Ausbau.":
-    "Raw materials are the basis for manufacturing, repairs and upgrades.",
-  "Abbau, Verarbeitung und Herstellung sind getrennte Spielabläufe mit eigenen Kosten und Ergebnissen.":
-    "Extraction, processing and manufacturing are separate gameplay workflows with their own costs and outcomes.",
-  "Ressourcenbestände und Herstellungsergebnisse werden ausschließlich serverseitig berechnet.":
-    "Resource balances and manufacturing results are calculated exclusively on the server.",
-  "Die entsprechenden Spielaktionen sind noch nicht in der Clientoberfläche freigeschaltet.":
-    "The corresponding gameplay actions are not yet enabled in the client interface.",
   "Handel und Wirtschaft": "Trade and economy",
-  "Vergleiche regionale Angebote und bestätige Handelsmengen und Preise bewusst.":
-    "Compare regional offers and deliberately confirm trade quantities and prices.",
-  "Handelsangebote sollen nach Kategorie, Preis, Menge und Gegenstandsart filterbar sein.":
-    "Trade offers can be filtered by category, price, quantity and item type.",
-  "Ein Handel wird in einer separaten Maske mit Menge und Preis bestätigt.":
-    "A trade is confirmed in a separate dialog with quantity and price.",
-  "Marktpreise, verfügbare Mengen und Transaktionen bleiben serverautoritativ.":
-    "Market prices, available quantities and transactions remain server-authoritative.",
-  "Missionen und Fraktionen": "Missions and factions",
-  "Aufträge und Fraktionen strukturieren Ziele und Beziehungen in der Galaxie.":
-    "Missions and factions structure objectives and relationships in the galaxy.",
-  "Missionen besitzen Anforderungen, Ziele, Status und Belohnungen.":
-    "Missions have requirements, objectives, status and rewards.",
-  "Fraktionsbeziehungen können Zugänge, Angebote und Ereignisse beeinflussen.":
-    "Faction relationships can influence access, offers and events.",
   "Crews und soziale Funktionen": "Crews and social features",
-  "Crewmitglieder und Kommunikation unterstützen gemeinsame Vorhaben.":
-    "Crew members and communication support shared ventures.",
-  "Crewverwaltung soll Rollen, Fähigkeiten, Status und Aktivitäten übersichtlich darstellen.":
-    "Crew management will clearly display roles, skills, status and activities.",
-  "Nachrichten und Chat werden als getrennte Kommunikationsbereiche geführt.":
-    "Messages and chat are maintained as separate communication areas.",
-  "Private Kommunikation und Berechtigungen müssen serverseitig abgesichert werden.":
-    "Private communication and permissions must be secured server-side.",
-  "Basenbau und Besitz": "Base building and ownership",
-  "Eigene Standorte erweitern Lagerung, Produktion und langfristige Präsenz.":
-    "Owned locations expand storage, production and long-term presence.",
-  "Stationen und Basen erhalten eigene Verwaltungsansichten und Kapazitätsanzeigen.":
-    "Stations and bases receive dedicated management views and capacity displays.",
-  "Besitz, Bauzustand und verfügbare Einrichtungen werden vom Server bestätigt.":
-    "Ownership, construction state and available facilities are confirmed by the server.",
-  "Standort- und Bauaktionen werden erst mit den zugehörigen Spielsystemen aktiviert.":
-    "Location and construction actions will be enabled once the corresponding game systems are available.",
   "Automatisierung und selbstständige Schiffe": "Automation and autonomous ships",
-  "Automatisierte Abläufe sollen wiederkehrende Aufgaben übernehmen.":
-    "Automated workflows will take over repetitive tasks.",
-  "Automatisierungen benötigen klar definierte Bedingungen, Grenzen und Abbruchmöglichkeiten.":
-    "Automations need clearly defined conditions, limits and cancellation options.",
-  "Selbstständige Schiffe führen nur serverseitig bestätigte Aufträge aus.":
-    "Autonomous ships execute only server-confirmed orders.",
-  "Status und Ergebnisse müssen auch nach einer Wiederverbindung nachvollziehbar sein.":
-    "Status and results must remain traceable after reconnecting.",
   "Konto und Sicherheit": "Account and security",
-  "Schütze deinen Zugang und überprüfe aktive Sitzungen.":
-    "Protect your access and review active sessions.",
-  "Anmeldung unterstützt einen zusätzlichen Authenticator-Code, wenn Zwei-Faktor-Authentifizierung aktiviert ist.":
-    "Sign-in supports an additional authenticator code when two-factor authentication is enabled.",
-  "Die Kontoseite listet aktive Sitzungen und erlaubt ihren Widerruf.":
-    "The account page lists active sessions and allows them to be revoked.",
-  "Der CSRF-Token bleibt nur im Arbeitsspeicher. Nach einem Neuladen ist für schreibende Kontoaktionen eine erneute Anmeldung erforderlich.":
-    "The CSRF token remains in memory only. After a reload, sign in again to perform account changes.",
-  "Einen Sektor erkunden": "Explore a sector",
-  "Öffne die Sternenkarte, lade einen Sektor und wähle ein Sternensystem aus.":
-    "Open the star map, load a sector and select a star system.",
-  "Eine Entdeckung registrieren": "Register a discovery",
-  "Melde dich an und registriere die Entdeckung eines noch nicht entdeckten Systems.":
-    "Sign in and register the discovery of a system that has not yet been discovered.",
-  "Aktive Sitzungen prüfen": "Review active sessions",
-  "Kontrolliere die Sitzungen deines Kontos und widerrufe nicht mehr benötigte Zugänge.":
-    "Review your account sessions and revoke access you no longer need.",
-  "Einstellungen anpassen": "Adjust settings",
-  "Wähle Sprache, Schriftgröße und Audioeinstellungen.":
-    "Choose your language, font size and audio settings.",
-  "Nachschlagewerk lesen": "Read the codex",
-  "Sieh dir die Grundlagen der wichtigsten Spielsysteme an.":
-    "Review the basics of the main game systems.",
 
   Hauptnavigation: "Main navigation",
   "Anfrage fehlgeschlagen.": "Request failed.",
@@ -767,20 +836,12 @@ const englishOverrides: Record<string, string> = {
     "Explore the galaxy and its star systems here.",
   "Schiffe und Flotten": "Ships and fleets",
   FLOTTENKOMMANDO: "FLEET COMMAND",
-  "2D-SCHIFFSDARSTELLUNG": "2D SHIP VISUALIZATION",
   "Top-Down-Schemata": "Top-down schematics",
   "Die folgenden Vektorgrafiken sind Designreferenzen für die spätere Schiffsverwaltung. Sie stellen keine vorhandenen Spielerschiffe dar.":
     "The following vector graphics are design references for the future ship management view. They do not represent existing player ships.",
-  "SCHEMATISCHE REFERENZ": "SCHEMATIC REFERENCE",
   Aufklärer: "Scout",
   Kurier: "Courier",
   Fregatte: "Frigate",
-  "Kompakte Silhouette für Erkundungs- und Aufklärungsaufgaben.":
-    "Compact silhouette for exploration and reconnaissance missions.",
-  "Ausgewogene Silhouette für Transport und Versorgung.":
-    "Balanced silhouette for transport and supply.",
-  "Verstärkte Silhouette für Begleitschutz und längere Einsätze.":
-    "Reinforced silhouette for escort and extended operations.",
   "Schematische Draufsicht: ": "Schematic top-down view: ",
   "Schiffsdaten, Besitz, Ressourcen, Schäden und Flottenaktionen werden erst angezeigt, wenn die autoritativen Schiffs- und Persistenzdienste angebunden sind.":
     "Ship data, ownership, resources, damage and fleet actions will appear once the authoritative ship and persistence services are connected.",
@@ -798,8 +859,6 @@ const englishOverrides: Record<string, string> = {
   "Aufträge, Fraktionen und wichtige Ereignisse.": "Missions, factions and important events.",
   "Crew-Verwaltung und soziale Funktionen.": "Crew management and social features.",
   "Eigene Standorte und ihre Verwaltung.": "Your locations and their management.",
-  "Von hier aus erreichst du die zentralen Bereiche deiner Reise. Spielstände und Aktionen werden erst nach Anbindung der autoritativen Server-APIs angezeigt.":
-    "From here you can reach the central areas of your journey. Game state and actions appear once the authoritative server APIs are connected.",
   active: "Active",
   suspended: "Suspended",
   disabled: "Disabled",
@@ -879,12 +938,8 @@ const englishOverrides: Record<string, string> = {
   "Update starten": "Start update",
   "Status aktualisieren": "Refresh status",
   Status: "Status",
-  "2.5D-SCHIFFSAUSBAU": "2.5D SHIP UPGRADES",
-  "Perspektivisches Moduldeck": "Perspective module deck",
   "Diese 2.5D-Grafik ist eine Layoutreferenz für spätere Upgrade-Menüs. Sie zeigt keine installierten Module oder verfügbaren Ausbaustufen.":
     "This 2.5D graphic is a layout reference for future upgrade menus. It does not show installed modules or available upgrade levels.",
-  "Perspektivische 2.5D-Ansicht eines schematischen Schiffsdecks":
-    "Perspective 2.5D view of a schematic ship deck",
   Antrieb: "Drive",
   Reaktor: "Reactor",
   Fracht: "Cargo",
@@ -902,10 +957,6 @@ const englishOverrides: Record<string, string> = {
     "The following vector graphics are design references for additional ship classes. Your personal starter ship above is already managed by the server.",
   "Das Startschiff und sein Name sind persistent und serverautoritativ. Reparaturen, Ausrüstung, weitere Schiffe und Flottenaktionen werden in den folgenden Arbeitspaketen ergänzt.":
     "Your starter ship and its name are persistent and server-authoritative. Repairs, equipment, additional ships and fleet actions will be added in subsequent work packages.",
-  "Deine Entdeckungen werden mit deinem serverseitigen Konto-Fortschritt abgeglichen. Weitere persönliche Ziele kannst du selbst abhaken.":
-    "Your discoveries are synchronized with your server-side account progress. You can check off other personal goals yourself.",
-  "Aufträge nimmst du an einer Station an, an der eines deiner Schiffe liegt. Die Belohnung erhältst du am Ziel.":
-    "You accept missions at a station where one of your ships is docked. You receive the reward at the target.",
   MISSIONEN: "MISSIONS",
   Missionen: "Missions",
   "Deine Missionen": "Your missions",
@@ -1049,7 +1100,6 @@ const englishOverrides: Record<string, string> = {
   "Dieses System ist noch nicht erkundet.": "This system has not been explored yet.",
   Tiefenscanner: "Deep scanner",
   "Unbekanntes Artefakt": "Unknown artifact",
-  "Gescannte Systeme ansehen und Daten verkaufen.": "View scanned systems and sell data.",
   "Hier findest du Ankünfte, Piratenangriffe, beendeten Abbau und fertige Waren deiner Schiffe, neue Planeten und Bauten, Nachrichten und Freundschaftsanfragen sowie Entdeckungen in der Galaxie.":
     "Here you find arrivals, pirate attacks, finished mining and finished goods of your ships, new planets and constructions, messages and friend requests as well as discoveries in the galaxy.",
   Freundschaftsanfrage: "Friend request",
