@@ -712,8 +712,8 @@ const englishOverrides: Record<string, string> = {
   "Sitzung widerrufen.": "Session revoked.",
   Sternenkarte: "Star map",
   "GALAKTISCHE NAVIGATION": "GALACTIC NAVIGATION",
-  "Prozedural generierte Sternensysteme – reproduzierbar aus der serverseitigen Generatorversion.":
-    "Procedurally generated star systems, reproducible from the server-side generator version.",
+  "Wähle ein System, um es anzusehen oder ein Schiff dorthin zu schicken.":
+    "Choose a system to look at it or to send a ship there.",
   "Galaktischer Kern": "Galactic core",
   Spiralarm: "Spiral arm",
   Sternhaufen: "Star cluster",
@@ -732,6 +732,8 @@ const englishOverrides: Record<string, string> = {
   Herauszoomen: "Zoom out",
   Hineinzoomen: "Zoom in",
   Zentrieren: "Center",
+  "Mein Standort": "My location",
+  "Ganzer Sektor": "Whole sector",
   "Sternensysteme; mit Maus oder Finger verschieben": "Star systems; pan with mouse or touch",
   "Roter Zwerg": "Red dwarf",
   "Gelber Stern": "Yellow star",
@@ -889,7 +891,6 @@ const englishOverrides: Record<string, string> = {
   "Sektor Z": "Sector Z",
   "Sektor ": "Sector ",
   " Systeme": " systems",
-  "Generator v": "Generator v",
   "Leuchtkraft ": "Luminosity ",
   "Orbit ": "Orbit ",
   "PLANETARE ERKUNDUNG": "PLANETARY EXPLORATION",

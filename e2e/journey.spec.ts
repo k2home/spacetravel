@@ -86,6 +86,22 @@ test("a scan puts the discoverer on both maps", async () => {
   const [ship] = await sql<Array<{ location: { systemId: string; sector: Sector } }>>`
     SELECT location FROM ship_positions LIMIT 1`;
   const { systemId, sector } = ship!.location;
+  // It opens at the ship, so its system lies in the middle of the map.
+  const offCentre = () =>
+    player.evaluate(() => {
+      const middle = (selector: string) => {
+        const box = document.querySelector(selector)!.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      };
+      const map = middle(".galaxy-map");
+      const own = middle(".own-location circle");
+      return Math.hypot(map.x - own.x, map.y - own.y);
+    });
+  await expect(player.locator(".own-location")).toHaveCount(1);
+  expect(await offCentre()).toBeLessThan(25);
+  await player.getByRole("button", { name: "Ganzer Sektor" }).click();
+  await player.getByRole("button", { name: "Mein Standort" }).click();
+  await expect.poll(offCentre).toBeLessThan(25);
   const query = new URLSearchParams({
     x: String(sector.x),
     y: String(sector.y),

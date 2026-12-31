@@ -53,3 +53,51 @@ export function zoomAround(
     },
   };
 }
+
+/** Movement of the map that brings a point of the 800 × 600 map into the middle of the view. */
+export function centerOn(point: { x: number; y: number }, zoom: number): { x: number; y: number } {
+  return { x: (400 - point.x) * zoom, y: (300 - point.y) * zoom };
+}
+
+export type MapLabel = { id: string; text: string; x: number; y: number };
+
+/**
+ * Labels that fit without covering a star or another label. The first ones have priority,
+ * and those in `always` are kept in any case. Labels are centred on `x` with their middle at `y`.
+ */
+export function placeLabels(
+  labels: readonly MapLabel[],
+  stars: ReadonlyArray<{ x: number; y: number; radius: number }>,
+  fontSize: number,
+  always: ReadonlySet<string>,
+): MapLabel[] {
+  const box = (label: MapLabel) => ({
+    left: label.x - label.text.length * fontSize * 0.31,
+    right: label.x + label.text.length * fontSize * 0.31,
+    top: label.y - fontSize * 0.6,
+    bottom: label.y + fontSize * 0.6,
+  });
+  const taken = stars.map(({ x, y, radius }) => ({
+    left: x - radius,
+    right: x + radius,
+    top: y - radius,
+    bottom: y + radius,
+  }));
+  const ordered = [
+    ...labels.filter((label) => always.has(label.id)),
+    ...labels.filter((label) => !always.has(label.id)),
+  ];
+  return ordered.filter((label) => {
+    const area = box(label);
+    const free = taken.every(
+      (other) =>
+        area.right <= other.left ||
+        area.left >= other.right ||
+        area.bottom <= other.top ||
+        area.top >= other.bottom,
+    );
+    if (!free && !always.has(label.id)) return false;
+    taken.push(area);
+    return true;
+  });
+}

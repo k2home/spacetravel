@@ -7,9 +7,15 @@ und erzeugt den statischen Client-Build unter dist/client. Die serverseitige Typ
 bleibt unter dist/server.
 
 PixiJS 8 übernimmt die spezialisierte 2D-Szenendarstellung der Sternenkarte
-(Hintergrund, Sternenleuchten, Entdeckungsmarkierungen und Zoom-/Pan-Transformation). Eine
-semantische SVG-Interaktion liegt darüber, damit Systemauswahl und Tastaturbedienung auch bei
+(Gasnebel, ferne Sterne, Sternenleuchten, Sektorrahmen und Zoom-/Pan-Transformation). Alle Bilder
+entstehen im Browser aus den Sektorkoordinaten, siehe `starMapVisuals.ts`; es gibt keine
+Bilddateien. Die Szene steht still und wird nur nach einer Änderung neu gezeichnet. Eine
+semantische SVG-Interaktion mit Markierungen, Namen und Schiffen liegt darüber, damit Systemauswahl und Tastaturbedienung auch bei
 nicht verfügbarem WebGL-Renderer erhalten bleiben.
+
+Ohne Koordinaten in der Adresse öffnet die Karte am eigenen Schiff, bei laufender Reise an seiner
+momentanen Position. Links mit einem System öffnen dort. Danach steht der Kartenausschnitt in der
+Adresse, damit Neuladen und Zurück ihn wiederherstellen.
 Der Client ist eine Präsentations- und Interaktionsschicht. Er ist niemals maßgeblich für
 Spielzustände, Besitz, Inventare, Ressourcen, Preise, Reisezeiten oder Ergebnisse. Solche Daten
 werden erst nach Anbindung der jeweiligen serverseitigen APIs dargestellt. Eine optimistische
