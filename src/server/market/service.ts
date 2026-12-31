@@ -157,7 +157,10 @@ function validateActor(actor: MarketActor): MarketActor {
 
 /** What the station keeps of a sale between players. The seller bears it. */
 export interface MarketFee {
-  readonly treasuryAccountId: string;
+  /** The treasury, or the account of the player or crew that operates the station. */
+  readonly accountId: string;
+  /** Set if that is a crew. The fee appears in its books. */
+  readonly crewId?: string | undefined;
   /** Hundredths of a percent of the price. */
   readonly basisPoints: number;
 }
@@ -449,7 +452,7 @@ export class MarketService {
         balance_minor_units::text FROM currency_accounts
         WHERE (owner_type = ${actor.type} AND owner_id = ${actor.id} AND currency_code = ${offer.currency_code})
            OR (owner_type = ${offer.owner_type} AND owner_id = ${offer.owner_id} AND currency_code = ${offer.currency_code})
-           OR id = ${input.fee?.treasuryAccountId ?? null}::uuid
+           OR id = ${input.fee?.accountId ?? null}::uuid
         ORDER BY id FOR UPDATE`;
         const buyerAccount = accounts.find(
           (account) => account.owner_type === actor.type && account.owner_id === actor.id,
@@ -554,6 +557,7 @@ export class MarketService {
         return result;
       },
       offerId,
+      input.fee?.crewId,
     );
   }
 
@@ -705,7 +709,7 @@ export class MarketService {
     const actor = validateActor(input.actor);
     const { idempotencyKey } = input;
     const action = "market.buy_offer.fulfil";
-    await this.begin(actor, "trade", async (tx) => {
+    const deliver = async (tx: TransactionSql) => {
       const claim = await this.claimOperation(tx, idempotencyKey, action, actor, {
         offerId,
         containerId,
@@ -759,7 +763,7 @@ export class MarketService {
         SELECT id, owner_type FROM currency_accounts WHERE currency_code = ${offer.currency_code}
           AND ((owner_type = 'system' AND owner_id = ${marketEscrowId})
             OR (owner_type = ${actor.type} AND owner_id = ${actor.id})
-            OR id = ${input.fee?.treasuryAccountId ?? null}::uuid)
+            OR id = ${input.fee?.accountId ?? null}::uuid)
         ORDER BY id FOR UPDATE`;
       await this.payFromEscrow(tx, offer, actor, total, idempotencyKey);
       const seller = accounts.find((account) => account.owner_type === actor.type)!;
@@ -799,7 +803,8 @@ export class MarketService {
           ${offer.unit_price_minor_units}, ${total}, ${fee})`;
       await this.notifyOwner(tx, offer, "market.delivered", quantity, idempotencyKey);
       await this.saveOperation(tx, idempotencyKey, { offerId, quantity });
-    });
+    };
+    await this.begin(actor, "trade", deliver, undefined, input.fee?.crewId);
   }
 
   /** Hands delivered items to the owner of a buy offer, also after it was closed. */
@@ -944,6 +949,8 @@ export class MarketService {
     run: (tx: TransactionSql) => Promise<T>,
     /** Its seller may be a crew as well. */
     offerId?: string,
+    /** A crew that receives the market fee. */
+    feeCrewId?: string,
   ): Promise<T> {
     const result = await this.sql.begin(async (tx) => {
       const crewIds = actor.type === "crew" && isUuid(actor.id) ? [actor.id] : [];
@@ -953,7 +960,8 @@ export class MarketService {
           WHERE offer.id = ${offerId}::uuid AND shop.owner_type = 'crew'`;
         if (seller && isUuid(seller.owner_id)) crewIds.push(seller.owner_id);
       }
-      const books = await openBooks(tx, crewIds);
+      if (feeCrewId) crewIds.push(feeCrewId);
+      const books = await openBooks(tx, [...new Set(crewIds)]);
       if (actor.memberId && !(await hasCrewRight(tx, actor.id, actor.memberId, right))) {
         throw new AppError("Missing crew right", 403, "CREW_FORBIDDEN");
       }
@@ -1008,7 +1016,7 @@ export class MarketService {
     await this.money.transferWithin(
       tx,
       sellerAccountId,
-      fee.treasuryAccountId,
+      fee.accountId,
       seller,
       amount.toString(),
       "market:" + idempotencyKey + ":fee",

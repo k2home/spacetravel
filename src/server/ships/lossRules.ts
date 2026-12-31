@@ -23,6 +23,9 @@ export const lossConfig = {
   sweepMs: 60_000,
 } as const;
 
+export const isProtected = (category: string) =>
+  (lossConfig.protectedCategories as readonly string[]).includes(category);
+
 /** Depends on the area, the enemy, the defence and the condition of the ship. */
 export function lossChance(
   danger: Danger,

@@ -133,10 +133,14 @@ integration("station domain", () => {
       status: "operational",
       services: ["repair", "trade"],
     });
-    expect(await service.update(id, operatorId, { services: ["storage"] })).toMatchObject({
+    expect(await service.update(id, operatorId, { services: ["trade"] })).toMatchObject({
       status: "operational",
-      services: ["storage"],
+      services: ["trade"],
     });
+    // Nobody gets a new service without building it.
+    await expect(
+      service.update(id, operatorId, { services: ["trade", "storage"] }),
+    ).rejects.toMatchObject({ code: "STATION_SERVICE_UNAVAILABLE" });
   });
 
   it("validates station input before writing", async () => {

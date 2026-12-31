@@ -1,3 +1,5 @@
+import { salvageConfig } from "./salvage/rules.js";
+import type { SalvageService } from "./salvage/service.js";
 import type { RegionService } from "./economy/regions.js";
 import { economyConfig } from "./economy/simulation.js";
 import type { IncidentService } from "./factions/incidents.js";
@@ -349,6 +351,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           lossConfig.sweepMs,
           { name: "lost-ships", run: () => lostShips.settle() },
+          jobs,
+        );
+        const salvage = modules.resolve<SalvageService>("ships.salvage");
+        scheduler.schedule(
+          salvageConfig.sweepMs,
+          { name: "lost-cargo", run: () => salvage.settle() },
           jobs,
         );
         const development = modules.resolve<CrewDevelopmentService>("crews.development");

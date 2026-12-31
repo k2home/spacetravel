@@ -188,6 +188,7 @@ export function useCrewLabels() {
     "base.produced": t("Herstellung in einer Basis begonnen"),
     "base.started": t("Förderung fortgesetzt"),
     "base.stopped": t("Förderung angehalten"),
+    "base.market_fee": t("Marktgebühr geändert"),
     "ship.bought": t("Crew-Schiff gekauft"),
     "ship.sold": t("Crew-Schiff verkauft"),
     "ship.repaired": t("Crew-Schiff repariert"),

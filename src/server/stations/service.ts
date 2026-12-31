@@ -152,6 +152,16 @@ export class StationService {
         throw new AppError("Only the station operator can manage it", 403, "FORBIDDEN");
       }
 
+      const known = await tx<Array<{ service_type: StationServiceType }>>`
+        SELECT service_type FROM station_services WHERE station_id = ${id}::uuid`;
+      // Operators switch what the station has. New services need construction.
+      if (services?.some((service) => !known.some((entry) => entry.service_type === service))) {
+        throw new AppError(
+          "The station does not have this service",
+          409,
+          "STATION_SERVICE_UNAVAILABLE",
+        );
+      }
       const status = input.status ?? station.status;
 
       if (

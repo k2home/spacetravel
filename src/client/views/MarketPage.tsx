@@ -441,6 +441,15 @@ export function MarketPage() {
                   {" · "}
                   {t("Gebühr auf deine Verkäufe an Spieler")}: {station.feeBasisPoints / 100} %
                 </p>
+                <p>
+                  {station.kind ? (
+                    <>
+                      <strong>{t(station.kind.name)}:</strong> {t(station.kind.advantage)}
+                    </>
+                  ) : (
+                    t("Markt einer Basis. Hier handeln nur Spieler und Crews miteinander.")
+                  )}
+                </p>
                 {station.storageOpeningMinorUnits ? (
                   <p>
                     {t(

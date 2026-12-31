@@ -121,6 +121,7 @@ type WorldNotificationView = NotificationBase &
           | "ship.lost";
         readonly shipName: string;
       }
+    | { readonly type: "cargo.secured" }
     | {
         readonly type: "fleet.halted" | "fleet.deviation";
         readonly shipName: string;
@@ -643,6 +644,15 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     return row.event_type === "construction.finished"
       ? { ...place, type: row.event_type, baseName, module }
       : { ...place, type: row.event_type, orbit, ...(moon ? { moon } : {}) };
+  }
+  if (row.event_type === "cargo.secured") {
+    // Written by SalvageService.
+    const { systemId, systemName, sector } = row.payload as {
+      systemId: string;
+      systemName: string;
+      sector: SectorCoordinates;
+    };
+    return { ...base, type: row.event_type, systemId, systemName, sector };
   }
   if (
     row.event_type === "encounter.started" ||

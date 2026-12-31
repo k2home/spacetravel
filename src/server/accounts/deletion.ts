@@ -158,6 +158,10 @@ export class AccountDeletionService {
     await tx`DELETE FROM ship_orders WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM ship_costs WHERE payer_type = 'player' AND payer_id = ${id}::uuid`;
     await tx`DELETE FROM lost_ships WHERE player_id = ${id}::uuid`;
+    await tx`DELETE FROM lost_cargo WHERE owner_type = 'player' AND owner_id = ${id}`;
+    // Whatever the player has found is free again.
+    await tx`UPDATE lost_cargo SET salvager_id = NULL, custody_until = NULL
+      WHERE salvager_id = ${id}`;
     await tx`DELETE FROM lost_ship_payments WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM player_blueprints WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM player_research WHERE player_id = ${id}::uuid`;

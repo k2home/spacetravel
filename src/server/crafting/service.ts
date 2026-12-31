@@ -30,6 +30,8 @@ export interface CraftingShipView {
   readonly shipId: string;
   /** Where this ship can craft right now. */
   readonly places: readonly CraftingPlace[];
+  /** Share of the usual time at the station where the ship is docked. */
+  readonly stationDurationFactor: number;
   /** Items in the hold that recipes can use. */
   readonly materials: Readonly<Record<string, number>>;
   /** Running job, otherwise the most recent one. */
@@ -153,6 +155,10 @@ export class CraftingService {
             ...(hasWorkshop(ship) ? (["ship"] as const) : []),
           ],
           materials,
+          stationDurationFactor:
+            market.stations.find(
+              (station) => station.kind && hold && station.containerIds.includes(hold.id),
+            )?.kind?.craftingTimeFactor ?? 1,
           job: job
             ? {
                 recipeId: job.recipe_id,
@@ -191,7 +197,9 @@ export class CraftingService {
       throw new AppError("Invalid place", 400, "VALIDATION_FAILED");
     }
     // Completes due jobs and journeys and opens the station of the system on a first visit.
-    await this.overview(playerId);
+    const { ships } = await this.overview(playerId);
+    const stationFactor =
+      ships.find((entry) => entry.shipId === shipId)?.stationDurationFactor ?? 1;
     const holdId = await this.hold(playerId, shipId);
     if (!holdId) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
     const quantity = recipe.output * runs;
@@ -264,7 +272,7 @@ export class CraftingService {
       const startedAt = this.now();
       const levels = await effectiveLevels(tx, { type: "player", id: playerId });
       const seconds = quicker(recipe.seconds, levels.materials);
-      const factor = place === "ship" ? craftingConfig.shipDurationFactor : 1;
+      const factor = place === "ship" ? craftingConfig.shipDurationFactor : stationFactor;
       const finishesAt = new Date(startedAt.getTime() + seconds * runs * factor * 1_000);
       await tx`INSERT INTO crafting_jobs
         (id, idempotency_key, player_id, ship_id, recipe_id, place, item_id, quantity,
