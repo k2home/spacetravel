@@ -73,7 +73,7 @@ export interface IncidentView {
   readonly location: SystemLocation;
   readonly progress: number;
   readonly goal: number;
-  readonly crisis: string | null;
+  readonly crisis: CrisisKind | null;
   readonly itemId: string | null;
   readonly itemName: string | null;
   readonly payMinorUnits: string | null;

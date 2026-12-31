@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { apiRequest, readApi } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -50,7 +50,7 @@ export function SocialPage() {
   const listed = known.find((entry) => entry.id === partnerId) ?? null;
   // A link can lead to somebody who is in none of the lists.
   const linked = useApiResource<{ player: Player }>(
-    data && partnerId && !listed ? "/api/social/player?id=" + encodeURIComponent(partnerId) : null,
+    data && partnerId && !listed ? `/api/social/player?id=${encodeURIComponent(partnerId)}` : null,
   );
   const partner = listed ?? (partnerId ? (linked.data?.player ?? null) : null);
   const reportable = [partner, found].find((entry) => entry && entry.id !== data?.self.id) ?? null;
@@ -187,8 +187,8 @@ export function SocialPage() {
                   event.preventDefault();
                   setFound(null);
                   void run(async () => {
-                    const result = await apiRequest<{ player: Player }>(
-                      "/api/social/player?name=" + encodeURIComponent(name.trim()),
+                    const result = await readApi<{ player: Player }>(
+                      `/api/social/player?name=${encodeURIComponent(name.trim())}`,
                     );
                     setFound(result.player);
                   });

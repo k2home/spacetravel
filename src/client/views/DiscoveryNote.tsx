@@ -10,7 +10,7 @@ export type Discovery = {
 
 export function useDiscovery(systemId: string | null) {
   return useApiResource<{ discovery: Discovery | null }>(
-    systemId ? "/api/world/systems/discovery?systemId=" + encodeURIComponent(systemId) : null,
+    systemId ? `/api/world/systems/discovery?systemId=${encodeURIComponent(systemId)}` : null,
   );
 }
 

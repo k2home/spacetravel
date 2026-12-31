@@ -24,7 +24,7 @@ export function RemoteMarket({ query }: { query: URLSearchParams }) {
   const { language } = usePreferences();
   const system = new URLSearchParams();
   for (const key of ["systemId", "x", "y", "z"]) system.set(key, query.get(key) ?? "");
-  const { data, error } = useApiResource<View>("/api/market/remote?" + system.toString());
+  const { data, error } = useApiResource<View>(`/api/market/remote?${system.toString()}`);
   const money = (minorUnits: string) =>
     data
       ? formatMoney(minorUnits, data.currency.fractionDigits, language) + " " + data.currency.name

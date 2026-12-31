@@ -1,3 +1,4 @@
+import type { PlanetType } from "./basesModel.js";
 import type { useTranslation } from "../preferences/PreferencesProvider.js";
 
 type Translate = ReturnType<typeof useTranslation>;
@@ -12,7 +13,7 @@ export type LocalPlace = {
   moonIndex?: number | null;
   zoneIndex?: number;
 };
-export type MoonView = { id: string; type: "rocky" | "ice"; moonIndex: number };
+export type MoonView = { id: string; type: PlanetType; moonIndex: number };
 
 /** "Orbit 3" for a planet, "Orbit 3, Mond 1" for one of its moons. */
 export const orbitName = (

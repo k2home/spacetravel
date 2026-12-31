@@ -45,7 +45,7 @@ export function ExplorationPanel({
   const { account, csrfToken } = useAuth();
   const { data, error, reload } = useApiResource<Exploration>(
     account
-      ? "/api/exploration/system?" + new URLSearchParams({ systemId, ...sector }).toString()
+      ? `/api/exploration/system?${new URLSearchParams({ systemId, ...sector }).toString()}`
       : null,
   );
   const [selected, setSelected] = useState("");

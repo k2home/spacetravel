@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ApiError, apiRequest, isRetryableApiError } from "../api/http.js";
+import { ApiError, readApi, isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -215,8 +215,8 @@ export function GalaxyPage() {
       if (hasLoadedSector.current) setPan({ x: 0, y: 0 });
     }
     try {
-      const result = await apiRequest<{ sector: Sector }>(
-        "/api/world/sectors/preview?x=" + coords.x + "&y=" + coords.y + "&z=" + coords.z,
+      const result = await readApi<{ sector: Sector }>(
+        `/api/world/sectors/preview?x=${coords.x}&y=${coords.y}&z=${coords.z}`,
       );
       if (requestId !== sectorRequest.current) return;
       setSector(result.sector);
@@ -224,15 +224,15 @@ export function GalaxyPage() {
       hasLoadedSector.current = true;
       try {
         const ids = result.sector.systems.map((system) => system.id).join(",");
-        const bulk = await apiRequest<{ discoveries: Discovery[] }>(
-          "/api/world/systems/discoveries?ids=" + ids,
+        const bulk = await readApi<{ discoveries: Discovery[] }>(
+          `/api/world/systems/discoveries?ids=${ids}`,
         );
         if (requestId === sectorRequest.current) setDiscoveries(bulk.discoveries);
       } catch {
         if (requestId === sectorRequest.current && !sameSector) setDiscoveries([]);
       }
       window.dispatchEvent(new Event("spacetravel:notifications-updated"));
-      void apiRequest<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50")
+      void readApi<{ events: WorldEvent[] }>("/api/world/events/recent?limit=50")
         .then((activity) => {
           if (requestId === sectorRequest.current) setRecentEvents(activity.events);
         })

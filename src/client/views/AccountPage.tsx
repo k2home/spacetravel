@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { ApiError, apiRequest } from "../api/http.js";
+import { ApiError, apiRequest, readApi } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
@@ -155,7 +155,7 @@ export function AccountPage() {
   const loadSessions = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await apiRequest<{ sessions: Session[] }>("/api/account/sessions");
+      const result = await readApi<{ sessions: Session[] }>("/api/account/sessions");
       setSessions(result.sessions);
       setError("");
     } catch (cause) {

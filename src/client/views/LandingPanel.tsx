@@ -35,7 +35,7 @@ export function LandingPanel({
   const { account, csrfToken } = useAuth();
   const query = new URLSearchParams({ ...sector, systemId, planetId }).toString();
   const { data, error, reload } = useApiResource<Ground>(
-    account ? "/api/exploration/ground?" + query : null,
+    account ? `/api/exploration/ground?${query}` : null,
   );
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);

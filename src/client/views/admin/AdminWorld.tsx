@@ -49,7 +49,7 @@ export function AdminWorld() {
   };
   const [search, setSearch] = useState("");
   const { data, loading, error, reload } = useApiResource<World>(
-    "/api/admin/world?search=" + encodeURIComponent(search),
+    `/api/admin/world?search=${encodeURIComponent(search)}`,
   );
   const { busy, notice, send } = useAdminAction(reload);
   const [kind, setKind] = useState("raid");

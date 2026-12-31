@@ -5,6 +5,7 @@ import {
   objectSchema,
   quantityField,
   sectorField,
+  reply,
   send,
   stringField,
   uuidField,
@@ -52,8 +53,7 @@ import type { FactionService } from "../factions/service.js";
 import type { MissionService } from "../missions/service.js";
 import { eventChoices, type TripEventChoice } from "../navigation/events.js";
 import { travelConfig, type TravelService } from "../navigation/travel.js";
-import type { StarSystem } from "../world/generator.js";
-import { moonsOf } from "../world/moons.js";
+import { publicSector, publicSystem } from "../world/public.js";
 import type { InventoryService } from "../inventory/service.js";
 import { expansionPrice, type PersonalStorageService } from "../inventory/expansion.js";
 import {
@@ -68,23 +68,6 @@ import type {
   StationStatus,
   StationView,
 } from "../stations/service.js";
-
-/** Rough data only for systems that nobody has discovered yet. */
-function publicSystemContents(system: StarSystem, charted: boolean) {
-  return {
-    charted,
-    inhabited: system.npcPresence,
-    planets: charted
-      ? system.planets.map((planet) => ({
-          id: planet.id,
-          type: planet.type,
-          orbitalIndex: planet.orbitalIndex,
-          moons: moonsOf(planet).map(({ id, type, moonIndex }) => ({ id, type, moonIndex })),
-        }))
-      : [],
-    locations: charted ? system.locations.map(({ id, type }) => ({ id, type })) : [],
-  };
-}
 
 function stringList(value: unknown, name: string, limit: number): string[] {
   if (!Array.isArray(value) || value.length > limit) {
@@ -485,7 +468,7 @@ export function registerAccountRoutes(
       const rawLimit = url.searchParams.get("limit");
       const limit = rawLimit === null ? 20 : Number(rawLimit);
       const events = await options.galaxy!.getRecentDiscoveries(limit);
-      send(response, 200, { events });
+      reply(response, "/api/world/events/recent", { events });
     });
     router.add(
       "GET",
@@ -501,7 +484,7 @@ export function registerAccountRoutes(
           limit,
           url.searchParams.get("scope") !== "all",
         );
-        send(response, 200, feed);
+        reply(response, "/api/notifications", feed);
       },
       [authenticated],
     );
@@ -537,7 +520,7 @@ export function registerAccountRoutes(
       const rawIds = url.searchParams.get("ids") ?? "";
       const ids = rawIds === "" ? [] : rawIds.split(",");
       const discoveries = await options.galaxy!.getPublicDiscoveries(ids);
-      send(response, 200, { discoveries });
+      reply(response, "/api/world/systems/discoveries", { discoveries });
     });
     router.add("GET", "/api/world/sectors/preview", async ({ request, response }) => {
       const url = new URL(request.url ?? "/", "http://localhost");
@@ -555,23 +538,7 @@ export function registerAccountRoutes(
       );
       const sector = options.galaxy!.previewSector(coordinates);
       const charted = await options.galaxy!.chartedSystems(sector.systems);
-      send(response, 200, {
-        sector: {
-          id: sector.id,
-          coordinates: sector.coordinates,
-          generatorVersion: sector.generatorVersion,
-          galacticRegion: sector.galacticRegion,
-          systems: sector.systems.map((system) => ({
-            id: system.id,
-            name: system.name,
-            localX: system.localX,
-            localY: system.localY,
-            localZ: system.localZ,
-            star: system.star,
-            ...publicSystemContents(system, charted.has(system.id)),
-          })),
-        },
-      });
+      reply(response, "/api/world/sectors/preview", { sector: publicSector(sector, charted) });
     });
 
     router.add("GET", "/api/world/planets/surface", async ({ request, response }) => {
@@ -594,7 +561,7 @@ export function registerAccountRoutes(
         throw new AppError("This system has not been explored yet", 404, "SYSTEM_UNCHARTED");
       }
       const surface = options.galaxy!.getPlanetSurface(coordinates, systemId, planetId);
-      send(response, 200, { surface });
+      reply(response, "/api/world/planets/surface", { surface });
     });
 
     router.add("GET", "/api/world/systems/detail", async ({ request, response }) => {
@@ -613,17 +580,8 @@ export function registerAccountRoutes(
       );
       const systemId = url.searchParams.get("systemId") ?? "";
       const system = options.galaxy!.getSystem(coordinates, systemId);
-      send(response, 200, {
-        system: {
-          id: system.id,
-          name: system.name,
-          localX: system.localX,
-          localY: system.localY,
-          localZ: system.localZ,
-          star: system.star,
-          ...publicSystemContents(system, await options.galaxy!.isCharted(system)),
-        },
-      });
+      const charted = await options.galaxy!.isCharted(system);
+      reply(response, "/api/world/systems/detail", { system: publicSystem(system, charted) });
     });
 
     router.add(
@@ -672,7 +630,7 @@ export function registerAccountRoutes(
       "/api/world/discoveries/mine",
       async ({ response, principal }) => {
         const discoveries = await options.galaxy!.getPlayerDiscoveries(principal!.subject);
-        send(response, 200, { discoveries });
+        reply(response, "/api/world/discoveries/mine", { discoveries });
       },
       [authenticated],
     );
@@ -680,7 +638,7 @@ export function registerAccountRoutes(
       const systemId =
         new URL(request.url ?? "/", "http://localhost").searchParams.get("systemId") ?? "";
       const discovery = await options.galaxy!.getPublicDiscovery(systemId);
-      send(response, 200, { discovery });
+      reply(response, "/api/world/systems/discovery", { discovery });
     });
   }
 
@@ -775,14 +733,14 @@ export function registerAccountRoutes(
           })),
         };
         if (!options.storage) {
-          send(response, 200, overview);
+          reply(response, "/api/ships", overview);
           return;
         }
         const storages = await options.storage.list(principal!.subject, overview.ships);
         const used = new Map(
           storages.map((storage) => [storage.ownerId, usedCargoUnits(storage)] as const),
         );
-        send(response, 200, {
+        reply(response, "/api/ships", {
           ...overview,
           ships: overview.ships.map((ship) => ({
             ...ship,
@@ -902,7 +860,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/navigation",
       async ({ response, principal }) => {
-        send(response, 200, await travel.overview(principal!.subject));
+        reply(response, "/api/navigation", await travel.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -912,7 +870,7 @@ export function registerAccountRoutes(
       async ({ response, principal }) => {
         const playerId = principal!.subject;
         const { systems } = await travel.nearby(playerId);
-        send(response, 200, {
+        reply(response, "/api/navigation/nearby", {
           systems,
           npcs: (await options.factions?.npcShips(playerId)) ?? [],
         });
@@ -945,7 +903,7 @@ export function registerAccountRoutes(
           stringField(query.get("systemId"), "systemId", 40),
           { fleetId, stops, refuel: query.get("refuel") === "true" },
         );
-        send(response, 200, preview);
+        reply(response, "/api/navigation/preview", preview);
       },
       [authenticated],
     );
@@ -1062,7 +1020,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/market",
       async ({ response, principal }) => {
-        send(response, 200, await trade.overview(principal!.subject));
+        reply(response, "/api/market", await trade.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1268,7 +1226,11 @@ export function registerAccountRoutes(
         const query = new URL(request.url ?? "/", "http://localhost").searchParams;
         const sector = sectorField((key) => Number(query.get(key) ?? NaN));
         const systemId = query.get("systemId") ?? "";
-        send(response, 200, await trade.remoteMarket(principal!.subject, sector, systemId));
+        reply(
+          response,
+          "/api/market/remote",
+          await trade.remoteMarket(principal!.subject, sector, systemId),
+        );
       },
       [authenticated],
     );
@@ -1304,7 +1266,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/trades",
       async ({ response, principal }) => {
-        send(response, 200, await trades.overview(principal!.subject));
+        reply(response, "/api/trades", await trades.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1387,7 +1349,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/research",
       async ({ response, principal }) => {
-        send(response, 200, await research.overview(principal!.subject));
+        reply(response, "/api/research", await research.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1452,7 +1414,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crafting",
       async ({ response, principal }) => {
-        send(response, 200, await crafting.overview(principal!.subject));
+        reply(response, "/api/crafting", await crafting.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1486,7 +1448,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/social",
       async ({ response, principal }) => {
-        send(response, 200, await social.overview(principal!.subject));
+        reply(response, "/api/social", await social.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1501,7 +1463,7 @@ export function registerAccountRoutes(
             ? { name: stringField(query.get("name"), "name", 64) }
             : { id: uuidField(id, "id") },
         );
-        send(response, 200, { player });
+        reply(response, "/api/social/player", { player });
       },
       [authenticated, lookupRateLimit],
     );
@@ -1559,7 +1521,7 @@ export function registerAccountRoutes(
             : partner === "crew"
               ? await social.crewMessages(principal!.subject)
               : await social.conversation(principal!.subject, uuidField(partner, "with"));
-        send(response, 200, { messages });
+        reply(response, "/api/social/messages", { messages });
       },
       [authenticated],
     );
@@ -1603,7 +1565,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crew",
       async ({ response, principal }) => {
-        send(response, 200, await crews.overview(principal!.subject));
+        reply(response, "/api/crew", await crews.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1612,7 +1574,9 @@ export function registerAccountRoutes(
       "/api/crews",
       async ({ request, response }) => {
         const search = new URL(request.url ?? "/", "http://localhost").searchParams.get("name");
-        send(response, 200, { crews: await crews.directory((search ?? "").slice(0, 32)) });
+        reply(response, "/api/crews", {
+          crews: await crews.directory((search ?? "").slice(0, 32)),
+        });
       },
       [authenticated],
     );
@@ -1777,7 +1741,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/ships/costs",
       async ({ response, principal }) => {
-        send(response, 200, await upkeep.overview(principal!.subject));
+        reply(response, "/api/ships/costs", await upkeep.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1788,7 +1752,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/ships/supplies",
       async ({ response, principal }) => {
-        send(response, 200, await supplies.overview(principal!.subject));
+        reply(response, "/api/ships/supplies", await supplies.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1821,7 +1785,7 @@ export function registerAccountRoutes(
       "GET",
       path,
       async ({ response, principal }) => {
-        send(response, 200, await orders.overview(principal!.subject));
+        reply(response, path, await orders.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1894,7 +1858,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/salvage",
       async ({ response, principal }) => {
-        send(response, 200, await salvage.overview(principal!.subject));
+        reply(response, "/api/salvage", await salvage.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -1927,7 +1891,7 @@ export function registerAccountRoutes(
         "GET",
         path,
         async ({ response, principal }) => {
-          send(response, 200, await list(principal!.subject));
+          reply(response, path, await list(principal!.subject));
         },
         [authenticated],
       );
@@ -1970,7 +1934,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crew/operations",
       async ({ response, principal }) => {
-        send(response, 200, await operations.overview(principal!.subject));
+        reply(response, "/api/crew/operations", await operations.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2046,7 +2010,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crew/defense",
       async ({ response, principal }) => {
-        send(response, 200, await defense.overview(principal!.subject));
+        reply(response, "/api/crew/defense", await defense.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2098,7 +2062,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crew/ships",
       async ({ response, principal }) => {
-        send(response, 200, await crewShips.overview(principal!.subject));
+        reply(response, "/api/crew/ships", await crewShips.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2148,7 +2112,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crew/development",
       async ({ response, principal }) => {
-        send(response, 200, await development.overview(principal!.subject));
+        reply(response, "/api/crew/development", await development.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2233,7 +2197,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/crew/planning",
       async ({ response, principal }) => {
-        send(response, 200, await planning.overview(principal!.subject));
+        reply(response, "/api/crew/planning", await planning.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2334,7 +2298,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/bases",
       async ({ response, principal }) => {
-        send(response, 200, await bases.overview(principal!.subject));
+        reply(response, "/api/bases", await bases.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2464,7 +2428,11 @@ export function registerAccountRoutes(
           return raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : undefined;
         });
         const systemId = stringField(query.get("systemId"), "systemId", 40);
-        send(response, 200, await exploration.system(principal!.subject, sector, systemId));
+        reply(
+          response,
+          "/api/exploration/system",
+          await exploration.system(principal!.subject, sector, systemId),
+        );
       },
       [authenticated],
     );
@@ -2583,9 +2551,9 @@ export function registerAccountRoutes(
         });
         const systemId = stringField(query.get("systemId"), "systemId", 40);
         const planetId = stringField(query.get("planetId"), "planetId", 40);
-        send(
+        reply(
           response,
-          200,
+          "/api/exploration/ground",
           await exploration.ground(principal!.subject, sector, systemId, planetId),
         );
       },
@@ -2612,7 +2580,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/exploration/log",
       async ({ response, principal }) => {
-        send(response, 200, await exploration.log(principal!.subject));
+        reply(response, "/api/exploration/log", await exploration.log(principal!.subject));
       },
       [authenticated],
     );
@@ -2638,7 +2606,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/encounters",
       async ({ response, principal }) => {
-        send(response, 200, await combat.overview(principal!.subject));
+        reply(response, "/api/encounters", await combat.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2670,7 +2638,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/factions",
       async ({ response, principal }) => {
-        send(response, 200, await factions.overview(principal!.subject));
+        reply(response, "/api/factions", await factions.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2682,7 +2650,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/incidents",
       async ({ response, principal }) => {
-        send(response, 200, await incidents.overview(principal!.subject));
+        reply(response, "/api/incidents", await incidents.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2714,7 +2682,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/missions",
       async ({ response, principal }) => {
-        send(response, 200, await missions.overview(principal!.subject));
+        reply(response, "/api/missions", await missions.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2762,7 +2730,7 @@ export function registerAccountRoutes(
         const shipId =
           new URL(request.url ?? "/", "http://localhost").searchParams.get("shipId") ?? "";
         const configurations = await shipyard.configurations(principal!.subject, shipId);
-        send(response, 200, { configurations });
+        reply(response, "/api/ships/configurations", { configurations });
       },
       [authenticated],
     );
@@ -2770,7 +2738,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/shipyard",
       async ({ response, principal }) => {
-        send(response, 200, await shipyard.overview(principal!.subject));
+        reply(response, "/api/shipyard", await shipyard.overview(principal!.subject));
       },
       [authenticated],
     );
@@ -2909,7 +2877,7 @@ export function registerAccountRoutes(
         const containers = await listStorage(principal!.subject);
         const own = containers.find((entry) => entry.ownerType === "player");
         const units = (own?.capacityWeightGrams ?? 0) / storageConfig.cargoUnitWeightGrams;
-        send(response, 200, {
+        reply(response, "/api/inventory", {
           containers,
           expansion: {
             units,
@@ -3013,7 +2981,7 @@ export function registerAccountRoutes(
       if (!principal || !accountSession) {
         throw new AppError("Authentication required", 401, "UNAUTHENTICATED");
       }
-      send(response, 200, {
+      reply(response, "/api/account/csrf", {
         csrfToken: await service.issueCsrfToken(accountSession.token, principal.subject),
       });
     },
@@ -3024,7 +2992,7 @@ export function registerAccountRoutes(
     "GET",
     "/api/account/me",
     async ({ response, principal }) => {
-      send(response, 200, { account: await service.getProfile(principal!.subject) });
+      reply(response, "/api/account/me", { account: await service.getProfile(principal!.subject) });
     },
     [authenticated, requirePermission("profile:read")],
   );
@@ -3050,7 +3018,9 @@ export function registerAccountRoutes(
     "GET",
     "/api/account/sessions",
     async ({ response, principal }) => {
-      send(response, 200, { sessions: await service.listSessions(principal!.subject) });
+      reply(response, "/api/account/sessions", {
+        sessions: await service.listSessions(principal!.subject),
+      });
     },
     [authenticated, requirePermission("session:read")],
   );
@@ -3121,7 +3091,7 @@ export function registerAccountRoutes(
       "GET",
       "/api/account/deletion",
       async ({ response, principal }) => {
-        send(response, 200, await deletion.status(principal!.subject));
+        reply(response, "/api/account/deletion", await deletion.status(principal!.subject));
       },
       [authenticated, requirePermission("profile:read")],
     );

@@ -119,7 +119,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Client-Server-Architektur mit autoritativem Server.
 - [x] Klare Trennung von Präsentation, Anwendungslogik, Domänenlogik und Infrastruktur.
 - [x] Domänenmodule mit expliziten Schnittstellen und möglichst geringer gegenseitiger Kopplung.
-- [ ] Gemeinsame, versionierte Verträge für Client-Server-Kommunikation. **Überarbeiten:** Antworttypen sind im Client getrennt beschrieben und nicht versioniert.
+- [x] Gemeinsame, versionierte Verträge für Client-Server-Kommunikation: `src/shared/contracts.ts` beschreibt jede Adresse, die der Client liest; die Typprüfung vergleicht Server und Client damit. Beide werden immer zusammen ausgeliefert; nach einem Update fordert eine offene Seite zum Neuladen auf.
 - [x] Serverseitige Validierung sämtlicher spielrelevanter Eingaben.
 - [x] Idempotente Verarbeitung dort, wo Wiederholungen durch Netzwerkfehler auftreten können.
 - [x] Explizite Fehler- und Ereignismodelle.
@@ -138,7 +138,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Backend-Framework festlegen: `node:http` ist durch ADR-0003 verbindlich beschlossen und entspricht der Implementierung. Veraltete Fastify-Verweise im Änderungsprotokoll wurden als fehlerhafte historische Notiz gekennzeichnet und dürfen nicht als aktuelle Architekturentscheidung gelten.
 - [x] Echtzeitkommunikation festlegen: REST für reguläre Anfragen und WebSocket für Echtzeitereignisse.
 - [x] WebSocket-Transport implementieren: authentifizierte Verbindungen, Session-/Berechtigungsprüfung, Origin-/Handshake-Schutz, Nachrichtenvalidierung, Größen-/Rate-Limits, Heartbeat, Reconnect-/Resync-Vertrag und Integrationstests ergänzen. Umgesetzt als Hinweiskanal, siehe `docs/live.md`; Daten laufen weiter über REST.
-- [ ] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen. **Überarbeiten:** Eingaben werden mit eigenen Prüfungen validiert; gemeinsame Verträge fehlen.
+- [x] Validierungsbibliothek und gemeinsame Client-Server-Verträge festlegen: Eingaben prüfen eigene kleine Funktionen in `src/server/http.ts` ohne zusätzliche Bibliothek, Antworten folgen den gemeinsamen Verträgen.
 - [x] Job-/Scheduler-System für Offline-Fortschritt und Hintergrundaufgaben festlegen.
 - [x] Cache- und gegebenenfalls Nachrichten-/Event-Infrastruktur evaluieren; Redis ist optional und wird nur bei begründetem Bedarf eingeführt. Ergebnis: derzeit kein Bedarf, siehe ADR-0010.
 - [x] Testframeworks für Unit-, Integrations- und End-to-End-Tests festlegen: Vitest und Playwright.
@@ -1368,7 +1368,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 - [x] Unit-Tests für Domänenlogik und Berechnungen erstellen.
 - [x] Integrationstests für Persistenz, Transaktionen und Services erstellen.
-- [ ] API- und Client-Server-Verträge testen. **Überarbeiten:** API-Tests je Spielsystem und Browsertests mit dem echten Client sind vorhanden; ein vollständiger Abgleich der Datentypen fehlt.
+- [x] API- und Client-Server-Verträge testen: API-Tests je Spielsystem, Browsertests mit dem echten Client und ein vollständiger Abgleich der Datentypen lesender Anfragen durch die Typprüfung in der CI.
 - [x] Tests für konkurrierende wirtschaftliche Operationen erstellen.
 - [x] Tests für Wiederverbindung und doppelte Requests erstellen.
 - [x] Generatoren mit festen Seeds und erwarteten Ergebnissen testen.
@@ -1487,8 +1487,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 45 | Erkundungsdaten, Entdeckungen, Logbuch und Bedienung des Inventars | 12 | Umgesetzt (PR 76) |
 | 46 | Märkte in Basen, Bergung verlorener Fracht und Stationsarten der Fraktionen | 12 | Umgesetzt (PR 77) |
 | 47 | Schiffsschäden, Crew-Regeln und Benachrichtigungen | 12 | Umgesetzt (PR 78) |
-| 48 | Hintergrundaufgaben, Betrieb mit HTTPS und Backups, Schiffe der Fraktionen | 12 | Umgesetzt |
-| 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Als Nächstes |
+| 48 | Hintergrundaufgaben, Betrieb mit HTTPS und Backups, Schiffe der Fraktionen | 12 | Umgesetzt (PR 79) |
+| 49 | Gemeinsame Schnittstellenverträge und deutsche Servermeldungen | 12 | Umgesetzt |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1552,6 +1552,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Schnittstellenverträge und deutsche Servermeldungen:** Server und Client teilen sich die Beschreibung aller lesenden Antworten; weicht eine Seite ab, schlägt die Typprüfung fehl. Der Abgleich deckte unter anderem Schiffe ohne Namen in der Forschungsansicht und zu enge Typen für Monde und Inventare auf. Fehlermeldungen des Servers erscheinen in der gewählten Sprache; ein Test verlangt für jede neue Meldung eine Übersetzung. Nach einem Update weist eine offene Seite auf die neue Version hin. Eigene Prüfungen bleiben statt einer Validierungsbibliothek. Damit sind alle geplanten Pakete umgesetzt; offen sind die Entscheidungen in Abschnitt 23 und die Kalibrierung der vorläufigen Werte.
 - **2026-12-31 – Hintergrundaufgaben, Betrieb und Schiffe der Fraktionen:** Scheitert ein fälliger Vorgang unerwartet, stellt der Server ihn zurück und versucht es mit wachsenden Pausen erneut, ohne andere aufzuhalten. Nach zehn Versuchen entscheidet ein Administrator. Tests mit zwei Servern und einem Absturz belegen, dass nichts doppelt geschieht oder verloren geht. Der Installer fragt nach einer Domain und richtet HTTPS mit Zertifikat ein; ein tägliches Backup ist immer dabei. In bewohnten Systemen kommen und gehen Schiffe der Fraktionen. Der technische Rest ist jetzt Paket 49. **Vorläufige Annahme (noch zu bestätigen):** Wiederholungen, höchstens 24 Stunden Datenverlust, 30 Minuten Wiederherstellung, Backups für 14 Tage sowie Anzahl und Arten der Schiffe.
 - **2026-12-31 – Schiffsschäden, Crew-Regeln und Benachrichtigungen:** Beschädigte Schiffsteile schwächen auch Schilde und Sensoren, und bei schwerem Schaden an der Hülle verhindert die Lebenserhaltung schnelle Reisen. Umbauten von Schiffen sind nachvollziehbar. Crews legen interne Regeln fest und können Bewerbungen abschalten; ihr Protokoll ist auch gegen Löschen geschützt. Basen lassen sich mit Schutzverträgen und einem Alarm verteidigen, der Schiffe zurückruft. Private Nachrichten zeigen ihre Zustellung. Benachrichtigungen beschränken sich auf Wichtiges und werden nach einer Abwesenheit vollständig nachgeliefert. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Ausfälle, Preis und Wirkung der Schutzverträge, Auswahl der wichtigen Ereignisse und kein Hinweis auf gelesene Nachrichten.
 - **2026-12-31 – Märkte in Basen und Bergung:** Ein Handelsmodul öffnet in einer Basis einen Markt, dessen Gebühr der Besitzer festlegt und erhält. Nach einer Niederlage treibt ein Teil der Ladung im Zielsystem. Zuerst dürfen nur Besitzer und Crew sie bergen, danach auch andere mit Rückkaufrecht des Besitzers und Vergütung für den Finder. Jede Fraktion betreibt eine eigene Stationsart mit einem Vorteil. **Vorläufige Annahme (noch zu bestätigen):** Baukosten des Handelsmoduls, Gebühr von 3 % (0 bis 10 % einstellbar), Anteil und Fristen der treibenden Fracht, Rückkaufpreis von 30 %, Bergungsarm als nötiges Modul sowie Arten und Vorteile der Stationen.
