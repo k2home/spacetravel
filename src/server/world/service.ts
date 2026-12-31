@@ -1,3 +1,7 @@
+import type { BaseModuleKind } from "../bases/rules.js";
+import type { IncidentKind } from "../factions/politics.js";
+import type { MiningFinishReason } from "../resources/mining.js";
+import type { PersonalTechnologyId } from "../research/network.js";
 import type { Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
 import { bodiesOf, surfaceOf } from "./moons.js";
@@ -51,7 +55,11 @@ export type ProgressNotificationView = {
   readonly occurredAt: string;
   readonly read: boolean;
 } & (
-  | { readonly type: "research.finished"; readonly technology: string; readonly level: number }
+  | {
+      readonly type: "research.finished";
+      readonly technology: PersonalTechnologyId;
+      readonly level: number;
+    }
   | { readonly type: "blueprint.found"; readonly itemName: string }
 );
 export interface CrewNotificationView {
@@ -137,7 +145,7 @@ type WorldNotificationView = NotificationBase &
         readonly shipName: string;
         readonly resourceName: string;
         readonly minedUnits: number;
-        readonly reason: string;
+        readonly reason: Exclude<MiningFinishReason, "stopped">;
       }
     | {
         readonly type: "crafting.finished";
@@ -149,7 +157,7 @@ type WorldNotificationView = NotificationBase &
       }
     | {
         readonly type: "incident.finished";
-        readonly kind: string;
+        readonly kind: IncidentKind;
         /** The goal was reached, or the supported side has won. */
         readonly won: boolean;
         readonly bonusMinorUnits: string;
@@ -167,7 +175,7 @@ type WorldNotificationView = NotificationBase &
     | {
         readonly type: "construction.finished";
         readonly baseName: string;
-        readonly module: string;
+        readonly module: BaseModuleKind;
       }
     | {
         readonly type: "production.finished";
@@ -561,7 +569,10 @@ function toNotification(row: Record<string, unknown>): NotificationView {
   }
   if (row.event_type === "research.finished") {
     // Written by ResearchService.
-    const { technology, level } = row.payload as { technology: string; level: number };
+    const { technology, level } = row.payload as {
+      technology: PersonalTechnologyId;
+      level: number;
+    };
     return { ...base, type: row.event_type, technology, level };
   }
   if (row.event_type === "blueprint.found") {
@@ -617,7 +628,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       systemId: string;
       systemName: string;
       sector: SectorCoordinates;
-      kind: string;
+      kind: IncidentKind;
       won: boolean;
       bonusMinorUnits: string;
     };
@@ -667,7 +678,7 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       orbit: number;
       moon?: number;
       baseName: string;
-      module: string;
+      module: BaseModuleKind;
     };
     const place = { ...base, systemId, systemName, sector };
     return row.event_type === "construction.finished"
@@ -733,7 +744,9 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       const { itemName, quantity, refined = 0 } = payload;
       return { ...personal, type: "crafting.finished", itemName, quantity, refined };
     }
-    const { resourceName, minedUnits, reason } = payload;
+    const { resourceName, minedUnits } = payload;
+    // Mining that the player stopped is not announced.
+    const reason = payload.reason as Exclude<MiningFinishReason, "stopped">;
     return { ...personal, type: "mining.finished", resourceName, minedUnits, reason };
   }
   return {

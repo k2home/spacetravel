@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiRequest } from "../../api/http.js";
+import { readApi } from "../../api/http.js";
 import { useApiResource } from "../../api/useApiResource.js";
 import { useTranslation } from "../../preferences/PreferencesProvider.js";
 import { LoadState, useFormats } from "./tools.js";
@@ -17,8 +17,9 @@ const pageSize = 50;
 export function AuditList({ playerId }: { playerId?: string }) {
   const t = useTranslation();
   const { date } = useFormats();
-  const path = "/api/admin/audit?" + (playerId ? `playerId=${playerId}&` : "") + "before=";
-  const { data, loading, error } = useApiResource<{ events: Event[] }>(path + "0");
+  const path = (before: number) =>
+    `/api/admin/audit?${playerId ? `playerId=${playerId}&` : ""}before=${before}` as const;
+  const { data, loading, error } = useApiResource<{ events: Event[] }>(path(0));
   const [older, setOlder] = useState<Event[]>([]);
   const [finished, setFinished] = useState(false);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -55,7 +56,7 @@ export function AuditList({ playerId }: { playerId?: string }) {
   async function more() {
     setFailure(null);
     try {
-      const next = await apiRequest<{ events: Event[] }>(path + events.at(-1)!.id);
+      const next = await readApi<{ events: Event[] }>(path(events.at(-1)!.id));
       setOlder([...events.filter((event) => event.id < lastId), ...next.events]);
       setFinished(next.events.length < pageSize);
     } catch (cause) {

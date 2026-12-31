@@ -1,7 +1,7 @@
 import { CrewLog } from "./CrewLog.js";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { apiRequest, readApi } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -326,7 +326,7 @@ function NoCrew({ data, run }: { data: Overview; run: Run }) {
   const [name, setName] = useState("");
   const [emblem, setEmblem] = useState(data.emblems[0]!);
   const [search, setSearch] = useState("");
-  const list = useApiResource<{ crews: Listed[] }>("/api/crews?name=" + encodeURIComponent(search));
+  const list = useApiResource<{ crews: Listed[] }>(`/api/crews?name=${encodeURIComponent(search)}`);
   return (
     <>
       <article className="market-station">
@@ -1191,8 +1191,8 @@ export function CrewPage() {
     try {
       let input = body;
       if (action === "invite" && typeof body.name === "string") {
-        const found = await apiRequest<{ player: { id: string } }>(
-          "/api/social/player?name=" + encodeURIComponent(body.name),
+        const found = await readApi<{ player: { id: string } }>(
+          `/api/social/player?name=${encodeURIComponent(body.name)}`,
         );
         input = { playerId: found.player.id };
       }

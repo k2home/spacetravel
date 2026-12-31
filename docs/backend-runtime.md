@@ -54,6 +54,11 @@ Middleware wird in der angegebenen Reihenfolge ausgeführt. Die bereitgestellten
 
 Die Account-Routen verwenden persistente HttpOnly-Sitzungscookies und Session-gebundene CSRF-Tokens. Der bestehende Bearer-Resolver bleibt für andere interne/Service-Routen injizierbar. Eine Route muss Authentifizierung und Autorisierung explizit aktivieren. Systemendpunkte bleiben ohne Account-Anmeldung erreichbar.
 
+Lesende Routen antworten mit `reply(response, pfad, daten)`. Welche Daten zu einem Pfad gehören,
+steht in `src/shared/contracts.ts`; eine neue Leseroute wird dort eingetragen. Eingaben prüfen die
+Funktionen in `src/server/http.ts` (`objectSchema`, `stringField`, `uuidField` und weitere). Eine
+zusätzliche Validierungsbibliothek ist bewusst nicht vorgesehen.
+
 ## Benutzerkonten und Sitzungen
 
 Die Account-API ist in `docs/accounts-and-sessions.md` beschrieben. Sie wird beim Start nach dem PostgreSQL-Modul registriert, wenn `DATABASE_URL` gesetzt ist. Die Registrierung ist invite-only; das erste Administratorkonto wird einmalig mit `npm run accounts:bootstrap` angelegt. In Produktion sind Mail-Webhook, öffentliche App-URL und TOTP-Verschlüsselungsschlüssel verpflichtend.

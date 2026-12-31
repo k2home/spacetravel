@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { connectLive } from "../api/live.js";
+import { release } from "../api/release.js";
 import { useGameAudio } from "../audio/useGameAudio.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
@@ -21,6 +22,7 @@ export function AppShell() {
   const { account, status, error, refreshAccount } = useAuth();
   const location = useLocation();
   const t = useTranslation();
+  const outdated = useSyncExternalStore(release.subscribe, release.isOutdated);
   const accountId = account?.id;
   useGameAudio(location.pathname, accountId !== undefined);
   useEffect(
@@ -114,6 +116,14 @@ export function AppShell() {
             </NavLink>
           </div>
         </header>
+        {outdated ? (
+          <p className="release-notice" role="status">
+            {t("Eine neue Version von SpaceTravel ist da.")}{" "}
+            <button className="primary-button" type="button" onClick={() => window.location.reload()}>
+              {t("Seite neu laden")}
+            </button>
+          </p>
+        ) : null}
         <main className="content" id="main-content">
           <Outlet />
         </main>

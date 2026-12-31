@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiRequest } from "../api/http.js";
+import { readApi } from "../api/http.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 type Task = { id: string; title: string; description: string; route: string; done: boolean };
 const taskKey = "spacetravel.personal-tasks.v1";
@@ -53,7 +53,7 @@ export function TasksPage() {
   const [verified, setVerified] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let active = true;
-    void apiRequest<{ discoveries: Array<{ systemId: string }> }>("/api/world/discoveries/mine")
+    void readApi<{ discoveries: Array<{ systemId: string }> }>("/api/world/discoveries/mine")
       .then(({ discoveries }) => {
         if (active && discoveries.length > 0) {
           setVerified((previous) => ({ ...previous, discover: true }));

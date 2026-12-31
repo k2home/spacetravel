@@ -1,3 +1,4 @@
+import type { CrisisKind } from "../economy/simulation.js";
 import { createHash } from "node:crypto";
 import type { SystemLocation } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
@@ -32,7 +33,7 @@ export interface IncidentDetails {
   readonly advantage?: number;
   /** Goods that help. */
   readonly itemId?: string;
-  readonly crisis?: string;
+  readonly crisis?: CrisisKind;
 }
 export interface Incident {
   readonly id: string;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiRequest } from "./http.js";
+import type { ApiUrl } from "../../shared/contracts.js";
+import { readApi } from "./http.js";
 import { subscribeToResumeEvents } from "./subscribeToResumeEvents.js";
 
 export interface ApiResourceState<T> {
@@ -14,7 +15,7 @@ export interface ApiResourceState<T> {
  * Previous confirmed data remains visible while a refresh is in progress.
  * Requests are abortable and stale responses cannot overwrite newer state.
  */
-export function useApiResource<T>(path: string | null): ApiResourceState<T> {
+export function useApiResource<T>(path: ApiUrl<T> | null): ApiResourceState<T> {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(path !== null);
   const [error, setError] = useState<Error | null>(null);
@@ -40,7 +41,7 @@ export function useApiResource<T>(path: string | null): ApiResourceState<T> {
     setLoading(true);
     setError(null);
     try {
-      const result = await apiRequest<T>(requestPath, {
+      const result = await readApi<T>(requestPath, {
         signal: controller.signal,
       });
       if (generation.current === requestGeneration && !controller.signal.aborted) {

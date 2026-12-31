@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { salvageConfig } from "./salvage/rules.js";
 import type { SalvageService } from "./salvage/service.js";
 import type { RegionService } from "./economy/regions.js";
@@ -6,6 +7,7 @@ import type { IncidentService } from "./factions/incidents.js";
 import { politicsConfig } from "./factions/politics.js";
 import type postgres from "postgres";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { systemClock } from "./clock.js";
@@ -94,7 +96,19 @@ async function databaseAnswers(modules: ModuleRegistry): Promise<boolean> {
   }
 }
 
+/** Identifies the installed client. Its start page names the current files, so it changes with them. */
+function installedClientVersion(): string | undefined {
+  try {
+    const index = readFileSync(resolve(process.cwd(), "dist/client/index.html"));
+    return createHash("sha256").update(index).digest("hex").slice(0, 16);
+  } catch {
+    // Without a build there is nothing to compare, for example during development.
+    return undefined;
+  }
+}
+
 export function createApplication(config: ServerConfig): Application {
+  const clientVersion = installedClientVersion();
   const modules = new ModuleRegistry();
   const monitor = new ServerMonitor();
   const jobs = new JobRunner({
@@ -123,6 +137,7 @@ export function createApplication(config: ServerConfig): Application {
     response: ServerResponse,
   ): Promise<void> => {
     if (config.trustProxy) trustForwardedAddress(request);
+    if (clientVersion) response.setHeader("x-client-version", clientVersion);
     try {
       if (request.method === "GET" && request.url === "/health") {
         send(response, 200, { status: "ok" });

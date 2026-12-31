@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, apiRequest } from "../api/http.js";
+import { ApiError, apiRequest, readApi } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
@@ -84,7 +84,7 @@ const previewPath = (
   for (const stop of route.slice(0, -1)) {
     query.append("stop", [stop.sector.x, stop.sector.y, stop.sector.z, stop.systemId].join());
   }
-  return "/api/navigation/preview?" + query.toString();
+  return `/api/navigation/preview?${query.toString()}` as const;
 };
 
 const startBody = (
@@ -664,7 +664,7 @@ export function ShipLocations({
 
   /** Course change back to the last visited system at normal speed. */
   async function turnBack(unit: TravelUnit, location: SystemLocation) {
-    const { graphRevision } = await apiRequest<Preview>(previewPath(unit, [location], false));
+    const { graphRevision } = await readApi<Preview>(previewPath(unit, [location], false));
     await post("/api/navigation/start", {
       ...startBody(unit, [location]),
       speedFactor: 1,

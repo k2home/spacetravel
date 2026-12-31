@@ -3123,3 +3123,10 @@ button:disabled {
   align-items: center;
   gap: 12px;
 }
+
+.release-notice {
+  margin: 1rem 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}

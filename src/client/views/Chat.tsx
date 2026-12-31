@@ -57,7 +57,7 @@ export function Chat({
   const { csrfToken } = useAuth();
   const target = partner?.id ?? (crew ? "crew" : null);
   const { data, error, reload } = useApiResource<{ messages: Message[] }>(
-    "/api/social/messages" + (target ? "?with=" + target : ""),
+    target ? `/api/social/messages?with=${target}` : "/api/social/messages",
   );
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);

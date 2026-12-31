@@ -2445,6 +2445,8 @@ const englishOverrides: Record<string, string> = {
   Forschungsschiff: "Research ship",
   "Schiffe der Fraktionen": "Ships of the factions",
   "fliegt weiter": "leaves at",
+  "Eine neue Version von SpaceTravel ist da.": "A new version of SpaceTravel is available.",
+  "Seite neu laden": "Reload page",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

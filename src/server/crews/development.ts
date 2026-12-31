@@ -171,7 +171,7 @@ export class CrewDevelopmentService {
             level: levels[id],
             missing: missingFor(id, levels),
             requires: Object.entries(requires).map(([required, level]) => ({
-              id: required,
+              id: required as TechnologyId,
               level,
             })),
             next: costView(levelCost(cost, levels[id] + 1)),
@@ -848,7 +848,7 @@ const developmentRights = [
 function missingFor(technology: TechnologyId, levels: TechnologyLevels) {
   return Object.entries(technologies[technology].requires)
     .filter(([id, level]) => levels[id as TechnologyId] < level)
-    .map(([id]) => id);
+    .map(([id]) => id as TechnologyId);
 }
 
 function placeOf(person: StaffRow): { type: PlaceType; id: string } | null {

@@ -35,7 +35,7 @@ export type ResearchData = {
   blueprints: BlueprintView[];
   holds: Array<{
     shipId: string;
-    name: string;
+    name: string | null;
     stock: Record<string, number>;
     blueprints: BlueprintView[];
     stationId: string | null;

@@ -48,8 +48,7 @@ export function PlanetSurfacePage() {
   const [pixiReady, setPixiReady] = useState(false);
   const requestPath =
     systemId && planetId && x && y && z
-      ? "/api/world/planets/surface?" +
-        new URLSearchParams({ systemId, planetId, x, y, z }).toString()
+      ? (`/api/world/planets/surface?${new URLSearchParams({ systemId, planetId, x, y, z }).toString()}` as const)
       : null;
   const {
     data,

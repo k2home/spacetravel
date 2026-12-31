@@ -35,7 +35,7 @@ export interface Body extends Planet {
   readonly planetId: string;
 }
 
-export function moonsOf(planet: Planet): Body[] {
+export function moonsOf(planet: Planet): Array<Body & { readonly moonIndex: number }> {
   const digest = createHash("sha256")
     .update(`spacetravel/moons/v${MOON_GENERATOR_VERSION}/${planet.id}`)
     .digest();

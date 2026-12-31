@@ -16,7 +16,7 @@ import {
 } from "./inventoryModel.js";
 
 type Container = StorageContainer & {
-  ownerType: "player" | "ship";
+  ownerType: "player" | "ship" | "crew" | "station" | "base";
   name: string | null;
   stacks: StoredStack[];
 };

@@ -104,7 +104,7 @@ export class CrewPlanningService {
       const crewId = actor.crew.id;
       const now = this.now().toISOString();
       const members = await this.members(tx, crewId);
-      const positions = await tx<Array<{ id: string; kind: string; name: string }>>`
+      const positions = await tx<Array<{ id: string; kind: "role" | "rank"; name: string }>>`
         SELECT id, kind, name FROM crew_positions WHERE crew_id = ${crewId}::uuid
         ORDER BY kind, sort_order, id`;
       const tasks = await tx<TaskRow[]>`SELECT task.*, creator.player_name AS creator_name,

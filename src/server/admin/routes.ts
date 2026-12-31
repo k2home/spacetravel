@@ -1,6 +1,7 @@
+import type { ApiPath, ApiResponses } from "../../shared/contracts.js";
 import type { AccountRole, AccountService } from "../accounts/service.js";
 import { AppError } from "../errors.js";
-import { objectSchema, sectorField, send, stringField, uuidField } from "../http.js";
+import { objectSchema, reply, sectorField, send, stringField, uuidField } from "../http.js";
 import type { HttpRouter } from "../router.js";
 import { readJsonBody, type HttpContext, type Middleware } from "../security.js";
 import {
@@ -38,15 +39,15 @@ export function registerAdminRoutes(
   const need = (permission: string) => [access.authenticated, access.requirePermission(permission)];
   const query = ({ request }: HttpContext) =>
     new URL(request.url ?? "/", "http://localhost").searchParams;
-  const read = (
-    path: string,
+  const read = <Path extends ApiPath>(
+    path: Path,
     permission: string,
-    load: (context: HttpContext) => Promise<unknown>,
+    load: (context: HttpContext) => Promise<ApiResponses[Path]>,
   ) =>
     router.add(
       "GET",
       path,
-      async (context) => send(context.response, 200, await load(context)),
+      async (context) => reply(context.response, path, await load(context)),
       need(permission),
     );
   const write = <T>(

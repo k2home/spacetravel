@@ -141,3 +141,23 @@ Schiffs in Listen- oder Rasterdarstellung dar. Einzelne Gegenstände, Stapel, pe
 Stationslager und Transferaktionen werden ausdrücklich nicht simuliert: Dafür fehlen noch das
 serverseitige Inventarmodell und transaktionsgesicherte Inventaroperationen. Die Oberfläche
 kennzeichnet diese Grenze sichtbar, statt leere oder erfundene Bestände als echte Daten auszugeben.
+
+## Verträge mit dem Server
+
+`src/shared/contracts.ts` ordnet jeder Adresse, die der Client liest, den Typ ihrer Antwort zu. Die Datei enthält
+nur Typen und leitet sie direkt aus den Diensten des Servers ab. `useApiResource` und `readApi`
+nehmen nur Adressen an, deren Antwort zum erwarteten Typ passt; Ansichten dürfen dabei weniger
+Felder beschreiben, als der Server sendet. Adressen mit Parametern werden als Template-Literal
+geschrieben, damit die Typprüfung den Pfad erkennt. Ausgenommen ist nur der
+Status der Aktualisierung im Adminbereich, den ein eigener Dienst liefert. Schreibende Anfragen laufen weiter über
+`apiRequest`; ihre Eingaben prüft der Server zur Laufzeit.
+
+Client und Server werden immer gemeinsam ausgeliefert, die Version der Verträge ist deshalb die
+Version der Installation. Der Server sendet sie als `x-client-version`. Ändert sie sich, während
+eine Seite offen ist, bietet die Shell an, die Seite neu zu laden (`src/client/api/release.ts`).
+
+## Fehlermeldungen
+
+Der Server antwortet auf Englisch. `src/client/preferences/serverMessages.ts` enthält die deutschen
+Texte, `apiRequest` setzt sie passend zur gewählten Sprache ein. Wer im Server einen neuen
+`AppError` anlegt, ergänzt dort die Übersetzung; `tests/server-messages.test.ts` prüft das.

@@ -18,7 +18,7 @@ export function ShipHistory({
   const t = useTranslation();
   const { language } = usePreferences();
   const { data, error } = useApiResource<{ configurations: Configuration[] }>(
-    "/api/ships/configurations?shipId=" + encodeURIComponent(shipId),
+    `/api/ships/configurations?shipId=${encodeURIComponent(shipId)}`,
   );
   if (error) {
     return (

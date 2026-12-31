@@ -16,6 +16,10 @@ import { closeOffers } from "./trading.js";
 import { cancelDevelopment } from "./windup.js";
 
 /** Rights are granted by ranks and additional roles. The leader always has all of them. */
+/** Reasons for a booking on the crew account, as allowed by the database. */
+type CrewTransactionKind =
+  "cash" | "storage" | "base" | "ship" | "research" | "staff" | "project" | "trade" | "operation";
+
 export const crewRights = [
   "members",
   "exclude",
@@ -147,7 +151,7 @@ export class CrewService {
     const [membership] = await this.sql<Array<{ crew_id: string }>>`SELECT crew_id
       FROM crew_members WHERE player_id = ${playerId}::uuid`;
     const requests = await this.sql<
-      Array<{ crew_id: string; name: string; emblem: string; kind: string }>
+      Array<{ crew_id: string; name: string; emblem: string; kind: "invitation" | "application" }>
     >`SELECT request.crew_id, crew.name, crew.emblem, request.kind FROM crew_requests request
       JOIN crews crew ON crew.id = request.crew_id
       WHERE request.player_id = ${playerId}::uuid ORDER BY request.created_at DESC`;
@@ -157,7 +161,7 @@ export class CrewService {
         name: string;
         reason: string;
         appeal: string | null;
-        decision: string | null;
+        decision: "accepted" | "rejected" | null;
       }>
     >`SELECT exclusion.id, crew.name, exclusion.reason, exclusion.appeal, exclusion.decision
       FROM crew_exclusions exclusion JOIN crews crew ON crew.id = exclusion.crew_id
@@ -323,7 +327,9 @@ export class CrewService {
       const [member] = await tx`SELECT 1 FROM crew_members
         WHERE player_id = ${targetId}::uuid AND crew_id = ${actor.crew.id}::uuid`;
       if (member) throw new AppError("This player is already a member", 409, "ALREADY_MEMBER");
-      const [request] = await tx<Array<{ kind: string }>>`SELECT kind FROM crew_requests
+      const [request] = await tx<
+        Array<{ kind: "invitation" | "application" }>
+      >`SELECT kind FROM crew_requests
         WHERE crew_id = ${actor.crew.id}::uuid AND player_id = ${targetId}::uuid`;
       if (request?.kind === "invitation") return;
       if (request) {
@@ -346,7 +352,9 @@ export class CrewService {
       const crew = await this.lockCrew(tx, crewId);
       await this.assertFree(tx, playerId);
       const name = await this.playerName(tx, playerId);
-      const [request] = await tx<Array<{ kind: string }>>`SELECT kind FROM crew_requests
+      const [request] = await tx<
+        Array<{ kind: "invitation" | "application" }>
+      >`SELECT kind FROM crew_requests
         WHERE crew_id = ${crewId}::uuid AND player_id = ${playerId}::uuid`;
       if (request?.kind === "invitation") {
         await this.join(tx, crew, playerId, name, name);
@@ -893,7 +901,7 @@ export class CrewService {
               player_name: string | null;
               amount: string;
               created_at: Date | string;
-              kind: string;
+              kind: CrewTransactionKind;
             }>
           >`SELECT entry.id, entry.kind, account.player_name, entry.amount_minor_units::text AS amount,
               entry.created_at
@@ -904,7 +912,7 @@ export class CrewService {
       const log = await tx<
         Array<{
           id: string;
-          kind: string;
+          kind: "decision" | "action";
           event_type: string;
           actor_name: string;
           subject: string;
@@ -915,7 +923,9 @@ export class CrewService {
             AND occurred_at > ${this.past(crewConfig.actionLogMs)}))
         ORDER BY id DESC LIMIT ${crewConfig.logSize}`;
       const requests = actor.rights.has("members")
-        ? await tx<Array<{ player_id: string; player_name: string; kind: string }>>`
+        ? await tx<
+            Array<{ player_id: string; player_name: string; kind: "invitation" | "application" }>
+          >`
             SELECT request.player_id, account.player_name, request.kind FROM crew_requests request
             JOIN accounts account ON account.id = request.player_id
             WHERE request.crew_id = ${crew.id}::uuid ORDER BY request.created_at`

@@ -44,7 +44,7 @@ export function AdminPlayers() {
   const selected = params.get("player");
   const [search, setSearch] = useState("");
   const { data, loading, error, reload } = useApiResource<{ players: Found[] }>(
-    "/api/admin/players?search=" + encodeURIComponent(search),
+    `/api/admin/players?search=${encodeURIComponent(search)}`,
   );
   return (
     <>
@@ -96,9 +96,9 @@ function PlayerDetails({
   const t = useTranslation();
   const { account } = useAuth();
   const { date, money } = useFormats();
-  const player = useApiResource<Details>("/api/admin/player?id=" + encodeURIComponent(id));
+  const player = useApiResource<Details>(`/api/admin/player?id=${encodeURIComponent(id)}`);
   const economy = useApiResource<Economy>(
-    isAdmin ? "/api/admin/economy?playerId=" + encodeURIComponent(id) : null,
+    isAdmin ? `/api/admin/economy?playerId=${encodeURIComponent(id)}` : null,
   );
   const [version, setVersion] = useState(0);
   const { busy, notice, send } = useAdminAction(async () => {
