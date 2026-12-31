@@ -209,6 +209,7 @@ export class ResearchService {
           itemId,
           quantity,
           operationKey: `${key}:${itemId}`,
+          personal: true,
           eventType: "items.consumed",
           metadata: { technology, level },
         });
@@ -246,6 +247,7 @@ export class ResearchService {
         quantity: 1,
         operationKey: `blueprint:${recipe.id}:${playerId}`,
         eventType: "blueprint.learned",
+        personal: true,
         metadata: { recipeId: recipe.id },
       });
       if (!taken) {

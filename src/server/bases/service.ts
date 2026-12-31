@@ -334,6 +334,7 @@ export class BaseService {
         itemId: baseConfig.beaconItemId,
         quantity: 1,
         operationKey: `claim:${attemptId}:beacon`,
+        personal: party.type === "player",
         eventType: "items.consumed",
         metadata: { planetId: planet.id },
       });
@@ -800,6 +801,7 @@ export class BaseService {
         itemId,
         quantity,
         operationKey: `construction:${moduleId}:${itemId}`,
+        personal: party.type === "player",
         eventType: "items.consumed",
         metadata: { baseId, kind },
       });

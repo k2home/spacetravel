@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { foundBlueprint, qualityConfig } from "../crafting/blueprints.js";
+import { crewOfHold } from "../crews/rights.js";
 import { AppError } from "../errors.js";
 import { adjustedPay, reputationConfig } from "../factions/factions.js";
 import { systemsOf } from "../factions/incidents.js";
@@ -304,6 +305,9 @@ export class MissionService {
             (entry) => entry.ownerType === "ship" && entry.ownerId === shipId,
           );
           if (!hold || delivered) continue;
+          // Freight of the mission itself may travel in any ship, other goods must be own ones.
+          const own = mission.item_id === missionConfig.cargoItemId;
+          if (!own && (await crewOfHold(tx, hold.id))) continue;
           delivered = await this.inventory.take(tx, {
             containerId: hold.id,
             actor: { type: "player", id: playerId },

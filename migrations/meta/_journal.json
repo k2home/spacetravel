@@ -274,6 +274,13 @@
       "when": 1798560038000,
       "tag": "0038_ship_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798560039000,
+      "tag": "0039_crew_trade",
+      "breakpoints": true
     }
   ]
 }

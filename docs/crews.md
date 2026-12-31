@@ -84,6 +84,7 @@ laufen über `POST /api/crew/<aktion>` und antworten mit dem neuen Stand: `found
 
 ## Noch nicht enthalten
 
-- Gemeinsame Flotten, Expeditionen, Handel und Verteidigung. Gemeinsame Standorte beschreibt
+- Gemeinsame Flotten, Expeditionen und Verteidigung. [Gemeinsamer Handel](crew-trade.md) hat eine eigene Seite.
+  Gemeinsame Standorte beschreibt
   [Planeten und Basen](bases.md), gemeinsame Schiffe [Schiffe der Crew](crew-ships.md), alles Weitere
   [Forschung, Personal und Projekte](crew-development.md).

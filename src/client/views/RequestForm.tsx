@@ -8,7 +8,8 @@ export function RequestForm({
   stationId,
   suggestions,
   items,
-  balance,
+  balance: ownBalance,
+  crew = null,
   money,
   fractionDigits,
   saving,
@@ -18,11 +19,15 @@ export function RequestForm({
   suggestions: Record<string, string>;
   items: Market["items"];
   balance: string;
+  crew?: Market["crew"];
 } & MarketTools) {
   const t = useTranslation();
   const [selected, setSelected] = useState("");
   const [requested, setQuantity] = useState(1);
   const [price, setPrice] = useState("");
+  const [wanted, setForCrew] = useState(false);
+  const forCrew = wanted && crew?.mayManageOffers === true;
+  const balance = forCrew ? crew!.balanceMinorUnits : ownBalance;
   const itemId = selected || items[0]?.id;
   const quantity = Math.max(1, Math.trunc(requested));
   const unitPrice = parseMoney(price, fractionDigits);
@@ -34,7 +39,7 @@ export function RequestForm({
         event.preventDefault();
         run(
           "/api/market/requests",
-          { stationId, itemId, quantity, unitPriceMinorUnits: unitPrice },
+          { stationId, itemId, quantity, unitPriceMinorUnits: unitPrice, forCrew },
           t("Kaufgesuch wurde eingestellt."),
         );
       }}
@@ -64,6 +69,16 @@ export function RequestForm({
         suggestion={itemId ? suggestions[itemId] : undefined}
         fractionDigits={fractionDigits}
       />
+      {crew?.mayManageOffers ? (
+        <label>
+          <input
+            type="checkbox"
+            checked={forCrew}
+            onChange={(event) => setForCrew(event.target.checked)}
+          />
+          {t("Für die Crew, bezahlt aus der Crew-Kasse")}
+        </label>
+      ) : null}
       <button
         type="submit"
         disabled={saving || !itemId || total === null || BigInt(total) > BigInt(balance)}
