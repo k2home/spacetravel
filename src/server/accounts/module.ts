@@ -18,6 +18,7 @@ import type { PlayerStateRepository } from "../persistence/repositories.js";
 import { PersonalShipService } from "../ships/service.js";
 import { TripEvents } from "../navigation/events.js";
 import { secureRandom, TravelService } from "../navigation/travel.js";
+import { PersonalStorageService } from "../inventory/expansion.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import { MiningService } from "../resources/mining.js";
@@ -186,6 +187,8 @@ export function createAccountModule(
         factions,
       );
       context.provide("exploration.service", exploration);
+      const personalStorage = new PersonalStorageService(sql, trade);
+      context.provide("inventory.expansion", personalStorage);
       const crews = new CrewService(
         sql,
         context.resolve<MoneyService>("money.service"),
@@ -312,6 +315,7 @@ export function createAccountModule(
         crews,
         inventory,
         storage,
+        personalStorage,
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),
         ...(config.updateAgentToken ? { updateAgentToken: config.updateAgentToken } : {}),
       });

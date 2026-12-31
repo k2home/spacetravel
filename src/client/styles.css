@@ -2111,6 +2111,23 @@ button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
+.inventory-stack .inventory-choice,
+.inventory-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-size: inherit;
+}
+.inventory-stack .inventory-choice input {
+  min-height: 0;
+}
+.inventory-stack[draggable="true"] {
+  cursor: grab;
+}
+.inventory-cargo-card.drop-target {
+  outline: 2px dashed var(--accent);
+}
 .inventory-stacks {
   display: grid;
   gap: 8px;

@@ -24,6 +24,22 @@ export const explorationConfig = {
   settlementReputation: 5,
   artifactChance: 0.2,
   logSize: 50,
+  probe: { itemId: "consumable.probe", reach: 40 },
+  /** A few anomalies hide a relic. Whoever solves such a place first gets it. */
+  relics: {
+    items: [
+      "relic.star-atlas",
+      "relic.singing-crystal",
+      "relic.frozen-flame",
+      "relic.silent-clock",
+      "relic.living-metal",
+      "relic.last-message",
+    ],
+    chance: 0.01,
+    keyItemId: "discovery.artifact",
+    keys: 3,
+    credits: 2_500,
+  },
   /** Resource with the smallest and largest amount around a landing zone. */
   zoneFinds: {
     rock: ["resource.iron-ore", 2, 6],
@@ -68,6 +84,20 @@ export function findsAt(location: { readonly id: string; readonly type: Location
         ? [{ itemId: "discovery.artifact", quantity: 1 }]
         : [{ itemId: "resource.crystal", quantity: amount(1, 3) }];
   }
+}
+
+/** The relic that an anomaly hides, or null for nearly all of them. */
+export function relicAt(location: {
+  readonly id: string;
+  readonly type: LocationType;
+}): string | null {
+  if (location.type !== "anomaly") return null;
+  const digest = createHash("sha256")
+    .update("spacetravel/relics/v1/" + location.id)
+    .digest();
+  const { chance, items } = explorationConfig.relics;
+  if (digest.readUInt32BE(0) / 2 ** 32 >= chance) return null;
+  return items[digest.readUInt32BE(4) % items.length]!;
 }
 
 /** What lies around a landing zone. It follows from the place, like all other finds. */

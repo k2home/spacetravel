@@ -892,9 +892,27 @@ export const systemSurveys = pgTable(
     level: integer("level").notNull(),
     soldLevel: integer("sold_level").notNull().default(0),
     scannedAt: timestamp("scanned_at", { withTimezone: true, mode: "date" }).notNull(),
+    ownLevel: integer("own_level").notNull().default(1),
+    sourceId: text("source_id"),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.systemId] })],
 );
+
+export const publishedSurveys = pgTable("published_surveys", {
+  systemId: text("system_id").primaryKey(),
+  level: integer("level").notNull(),
+  playerId: text("player_id"),
+  scannedAt: timestamp("scanned_at", { withTimezone: true, mode: "date" }).notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true, mode: "date" }).notNull(),
+});
+
+export const uniqueDiscoveries = pgTable("unique_discoveries", {
+  itemId: text("item_id").primaryKey(),
+  locationId: text("location_id").notNull().unique(),
+  systemId: text("system_id").notNull(),
+  playerId: text("player_id"),
+  foundAt: timestamp("found_at", { withTimezone: true, mode: "date" }).notNull(),
+});
 
 export const locationVisits = pgTable(
   "location_visits",
@@ -1420,6 +1438,8 @@ export const schema = {
   playerReputations,
   shipEncounters,
   systemSurveys,
+  publishedSurveys,
+  uniqueDiscoveries,
   locationVisits,
   playerProfiles,
   friendships,
