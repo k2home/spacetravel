@@ -941,7 +941,8 @@ export function TravelMapLayer({
         const route = trip
           ? [trip.origin, trip.destination, ...(trip.stops ?? [])]
           : [ship.location];
-        if (route.every((stop) => stop.sector.z !== viewed.z)) return null;
+        const levels = route.map((stop) => stop.sector.z);
+        if (viewed.z < Math.min(...levels) || viewed.z > Math.max(...levels)) return null;
         const points = route.map((stop) => placed.get(stop.systemId) ?? mapPoint(stop, viewed));
         const [start, end = start] = points;
         const progress = trip ? tripProgress(trip, now) : 0;
@@ -955,13 +956,28 @@ export function TravelMapLayer({
         return (
           <g key={ship.shipId}>
             {trip ? (
-              <polyline
-                points={points.map((point) => `${point.x},${point.y}`).join(" ")}
-                pointerEvents="none"
-              />
+              <>
+                <polyline
+                  className="travelled"
+                  points={`${start!.x},${start!.y} ${x},${y}`}
+                  pointerEvents="none"
+                />
+                <polyline
+                  points={[{ x, y }, ...points.slice(1)]
+                    .map((point) => `${point.x},${point.y}`)
+                    .join(" ")}
+                  pointerEvents="none"
+                />
+              </>
             ) : null}
             <path
-              d={`M${x} ${y - 9}l5 -9h-10z`}
+              // Seen from above with the bow towards the destination. A parked ship waits above the star.
+              d="M0 -10L2.4 -3L8.5 4.5V7L2.6 5.2L1.6 8H-1.6L-2.6 5.2L-8.5 7V4.5L-2.4 -3Z"
+              transform={
+                trip
+                  ? `translate(${x} ${y}) rotate(${(Math.atan2(end!.y - start!.y, end!.x - start!.x) * 180) / Math.PI + 90})`
+                  : `translate(${x} ${y - 22})`
+              }
               className={active ? "selected" : ""}
               role="button"
               tabIndex={0}

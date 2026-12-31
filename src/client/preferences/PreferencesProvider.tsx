@@ -567,6 +567,8 @@ const englishOverrides: Record<string, string> = {
   Herauszoomen: "Zoom out",
   Hineinzoomen: "Zoom in",
   Zentrieren: "Center",
+  "Mein Standort": "My location",
+  "Ganzer Sektor": "Whole sector",
   "Sternensysteme; mit Maus oder Finger verschieben": "Star systems; pan with mouse or touch",
   "Roter Zwerg": "Red dwarf",
   "Gelber Stern": "Yellow star",

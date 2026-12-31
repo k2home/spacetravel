@@ -14,13 +14,21 @@ import { subscribeToResumeEvents } from "../api/subscribeToResumeEvents.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { PixiStarField } from "../components/PixiStarField.js";
+import { starColors, starRadius } from "../components/starMapVisuals.js";
 import { DiscoveryNote, type Discovery } from "./DiscoveryNote.js";
 import { ShipLocations, TravelMapLayer, TravelPanel } from "./TravelPanel.js";
-import { mapPoint, type RoutePlan, type SystemLocation, type TravelState } from "./travelModel.js";
+import {
+  groupShips,
+  mapPoint,
+  shipPosition,
+  type RoutePlan,
+  type SystemLocation,
+  type TravelState,
+} from "./travelModel.js";
 import { useLiveReload } from "../api/live.js";
 import { useIncidentTitles, type Incidents } from "./incidentsModel.js";
 import { AlertSymbol, PlaceSymbol, StarSymbol } from "./MapSymbols.js";
-import { spreadMarkers, zoomAround } from "./mapLayout.js";
+import { centerOn, placeLabels, spreadMarkers, zoomAround } from "./mapLayout.js";
 import type { SystemPlaces } from "./PlaceSelect.js";
 import { bodyType, orbitName } from "./places.js";
 import { NearbyShips, NpcShips, type Nearby } from "./NearbyShips.js";
@@ -53,15 +61,16 @@ type WorldEvent = {
   discovererName: string | null;
   firstDiscoverer: boolean;
 };
-const starColors: Record<string, string> = {
-  "red-dwarf": "#e77b63",
-  yellow: "#f3d37a",
-  blue: "#83c9ff",
-  giant: "#ffad72",
-  neutron: "#b8a4ff",
-};
 /** Zoom steps of the buttons are 0.25. */
-const zoomLimits = { min: 1, max: 2.5 };
+const maxZoom = 2.5;
+/** Zoom for a first look at the surroundings of the own ship. */
+const startZoom = { wide: 1.5, narrow: 1.25 };
+/** Visible part of the map at a zoom of 1. Phones show less of it, so that everything stays legible. */
+const views = {
+  wide: { width: 800, height: 600 },
+  narrow: { width: 400, height: 440 },
+};
+const narrowScreen = "(max-width: 600px)";
 const regionNames: Record<string, string> = {
   core: "Galaktischer Kern",
   "spiral-arm": "Spiralarm",
@@ -81,6 +90,21 @@ export function GalaxyPage() {
   const validPan = Object.values(initialPan).every(
     (value) => Number.isFinite(value) && Math.abs(value) <= 100_000,
   );
+  // Without coordinates the map opens at the own ship, with a system it opens there.
+  const startsAtShip = useRef(!searchParams.has("x"));
+  const centerSelected = useRef(searchParams.has("systemId") && !searchParams.has("zoom"));
+  const [view, setView] = useState(() =>
+    window.matchMedia(narrowScreen).matches ? views.narrow : views.wide,
+  );
+  useEffect(() => {
+    const query = window.matchMedia(narrowScreen);
+    const update = () => setView(query.matches ? views.narrow : views.wide);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  /** At the smallest zoom the whole sector is visible. */
+  const minZoom = view.width / 800;
+  const firstZoom = view === views.narrow ? startZoom.narrow : startZoom.wide;
   const t = useTranslation();
   const { language } = usePreferences();
   const [sector, setSector] = useState<Sector | null>(null);
@@ -99,17 +123,19 @@ export function GalaxyPage() {
   const [restoredView, setRestoredView] = useState(false);
   const [pixiReady, setPixiReady] = useState(false);
   const [zoom, setZoom] = useState(() =>
-    Number.isFinite(initialZoom) && initialZoom >= zoomLimits.min && initialZoom <= zoomLimits.max
+    initialZoom >= minZoom && initialZoom <= maxZoom
       ? initialZoom
-      : 1,
+      : searchParams.has("x") && !searchParams.has("systemId")
+        ? 1
+        : firstZoom,
   );
   const [pan, setPan] = useState(() => (validPan ? initialPan : { x: 0, y: 0 }));
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const map = useRef<SVGSVGElement>(null);
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef(0);
-  const view = useRef({ zoom, pan });
-  view.current = { zoom, pan };
+  const position = useRef({ zoom, pan });
+  position.current = { zoom, pan };
   const requestedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const loadedCoordinates = useRef({ x: 0, y: 0, z: 0 });
   const hasLoadedSector = useRef(false);
@@ -120,7 +146,6 @@ export function GalaxyPage() {
     () => sector?.systems.find((system) => system.id === selectedId) ?? null,
     [sector, selectedId],
   );
-  const discoveredIds = useMemo(() => discoveries.map((entry) => entry.systemId), [discoveries]);
   const recentEventSystemIds = useMemo(
     () =>
       getSectorEventSystemIds(
@@ -163,16 +188,50 @@ export function GalaxyPage() {
     [sector, zoom],
   );
   const drawn = useMemo(
-    () =>
-      (sector?.systems ?? []).map((system) => {
-        const { x: placedX, y: placedY } = placed.get(system.id)!;
-        return { ...system, localX: (placedX - 400) * 300, localY: (300 - placedY) * 400 };
-      }),
+    () => (sector?.systems ?? []).map((system) => ({ ...system, ...placed.get(system.id)! })),
     [sector, placed],
   );
   const travel = useApiResource<TravelState>(account ? "/api/navigation" : null);
   const { data: travelState, reload: reloadTravel } = travel;
   const [plan, setPlan] = useState<RoutePlan>({ unit: null, stops: [], refuel: null });
+  /** The chosen ship or fleet, otherwise the first one. */
+  const ownShip = useMemo(() => {
+    const groups = travelState ? groupShips(travelState) : [];
+    const chosen = groups.find(({ fleet, ships }) =>
+      plan.unit?.kind === "fleet"
+        ? fleet?.id === plan.unit.id
+        : ships.some((ship) => ship.shipId === plan.unit?.id),
+    );
+    return (chosen ?? groups[0])?.ships[0] ?? null;
+  }, [travelState, plan.unit]);
+  const homeId = ownShip && !ownShip.trip ? ownShip.location.systemId : null;
+  const labelSize = 12 / zoom;
+  const labels = useMemo(
+    () =>
+      placeLabels(
+        [...drawn]
+          .sort((left, right) => right.star.luminosity - left.star.luminosity)
+          .filter((system) => zoom >= 1.25 || system.id === selectedId || system.id === homeId)
+          .map((system) => ({
+            id: system.id,
+            text: system.name,
+            x: system.x,
+            y:
+              system.y +
+              starRadius(system.star.luminosity) +
+              (system.id === homeId ? 14 : 8) +
+              labelSize * 0.6,
+          })),
+        drawn.map((system) => ({
+          x: system.x,
+          y: system.y,
+          radius: starRadius(system.star.luminosity) + 3,
+        })),
+        labelSize,
+        new Set([selectedId, homeId].filter((id) => id !== null)),
+      ),
+    [drawn, zoom, labelSize, selectedId, homeId],
+  );
   useEffect(() => {
     if (!travelState) return;
     const arrivals = travelState.ships.flatMap((ship) =>
@@ -254,10 +313,41 @@ export function GalaxyPage() {
       if (requestId === sectorRequest.current) setLoading(false);
     }
   }, []);
+  function focusOn(
+    location: Pick<SystemLocation, "sector" | "localX" | "localY">,
+    nextZoom: number,
+  ) {
+    setX(String(location.sector.x));
+    setY(String(location.sector.y));
+    setZ(String(location.sector.z));
+    void loadSector(location.sector);
+    setZoom(nextZoom);
+    setPan(centerOn(mapPoint(location, location.sector), nextZoom));
+  }
+  function focusOwnShip() {
+    if (!ownShip || !travelState) return;
+    focusOn(shipPosition(ownShip, Date.parse(travelState.serverTime)), Math.max(zoom, firstZoom));
+  }
+  const waitsForShip = travel.loading && !travelState;
   useEffect(() => {
-    void loadSector(initialCoordinates.current);
+    if (restoredView || (startsAtShip.current && waitsForShip)) return;
+    if (startsAtShip.current && ownShip) focusOwnShip();
+    else void loadSector(initialCoordinates.current);
     setRestoredView(true);
-  }, [loadSector]);
+  }, [loadSector, restoredView, waitsForShip, ownShip]);
+  // The entry in the menu leads back to the own ship while the map is already open.
+  useEffect(() => {
+    if (restoredView && !searchParams.has("x")) focusOwnShip();
+  }, [searchParams]);
+  useEffect(() => {
+    if (!sector || !centerSelected.current) return;
+    centerSelected.current = false;
+    const system = sector.systems.find((entry) => entry.id === selectedId);
+    if (system) {
+      const location = { ...system, sector: sector.coordinates };
+      setPan(centerOn(mapPoint(location, sector.coordinates), zoom));
+    }
+  }, [sector]);
   useEffect(() => {
     if (!restoredView) return;
     const next = new URLSearchParams();
@@ -265,7 +355,7 @@ export function GalaxyPage() {
     next.set("y", y);
     next.set("z", z);
     if (selectedId) next.set("systemId", selectedId);
-    if (zoom !== 1) next.set("zoom", String(zoom));
+    next.set("zoom", String(zoom));
     if (pan.x !== 0) next.set("panX", String(Math.round(pan.x * 100) / 100));
     if (pan.y !== 0) next.set("panY", String(Math.round(pan.y * 100) / 100));
     setSearchParams(next, { replace: true });
@@ -294,29 +384,33 @@ export function GalaxyPage() {
     await loadSector(coords);
   }
   function showOnMap(location: SystemLocation) {
-    const { x: sectorX, y: sectorY, z: sectorZ } = location.sector;
-    setX(String(sectorX));
-    setY(String(sectorY));
-    setZ(String(sectorZ));
-    void loadSector(location.sector);
-    const point = mapPoint(location, location.sector);
+    focusOn(location, zoom);
     setSelectedId(location.systemId);
     document.querySelector(".galaxy-heading")?.scrollIntoView({ block: "start" });
-    setPan({ x: (400 - point.x) * zoom, y: (300 - point.y) * zoom });
   }
-  const zoomBy = useCallback((factor: number, clientX: number, clientY: number) => {
-    const bounds = map.current?.getBoundingClientRect();
-    if (!bounds) return;
-    // Relative to the centre of the map, where the zoom has its origin.
-    const point = {
-      x: ((clientX - bounds.left) / bounds.width - 0.5) * 800,
-      y: ((clientY - bounds.top) / bounds.height - 0.5) * 600,
-    };
-    const next = zoomAround(view.current, view.current.zoom * factor, point, zoomLimits);
-    view.current = next;
-    setZoom(next.zoom);
-    setPan(next.pan);
-  }, []);
+  const zoomTo = useCallback(
+    (wanted: number, point = { x: 0, y: 0 }) => {
+      const limits = { min: minZoom, max: maxZoom };
+      const next = zoomAround(position.current, wanted, point, limits);
+      position.current = next;
+      setZoom(next.zoom);
+      setPan(next.pan);
+    },
+    [minZoom],
+  );
+  const zoomBy = useCallback(
+    (factor: number, clientX: number, clientY: number) => {
+      const bounds = map.current?.getBoundingClientRect();
+      if (!bounds) return;
+      // Relative to the centre of the map, where the zoom has its origin.
+      const point = {
+        x: ((clientX - bounds.left) / bounds.width - 0.5) * view.width,
+        y: ((clientY - bounds.top) / bounds.height - 0.5) * view.height,
+      };
+      zoomTo(position.current.zoom * factor, point);
+    },
+    [view, zoomTo],
+  );
   // React listens passively to the wheel, which would scroll the page as well.
   const hasMap = sector !== null;
   useEffect(() => {
@@ -354,8 +448,8 @@ export function GalaxyPage() {
     if (!drag.current) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     setPan({
-      x: drag.current.panX + ((event.clientX - drag.current.x) * 800) / bounds.width,
-      y: drag.current.panY + ((event.clientY - drag.current.y) * 600) / bounds.height,
+      x: drag.current.panX + ((event.clientX - drag.current.x) * view.width) / bounds.width,
+      y: drag.current.panY + ((event.clientY - drag.current.y) * view.height) / bounds.height,
     });
   }
   function pointerUp(event: ReactPointerEvent<SVGSVGElement>) {
@@ -467,7 +561,7 @@ export function GalaxyPage() {
                     type="button"
                     className="map-control"
                     aria-label={t("Herauszoomen")}
-                    onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
+                    onClick={() => zoomTo(zoom - 0.25)}
                   >
                     −
                   </button>
@@ -476,27 +570,36 @@ export function GalaxyPage() {
                     type="button"
                     className="map-control"
                     aria-label={t("Hineinzoomen")}
-                    onClick={() => setZoom((value) => Math.min(2.5, value + 0.25))}
+                    onClick={() => zoomTo(zoom + 0.25)}
                   >
                     +
                   </button>
+                  {ownShip ? (
+                    <button type="button" className="map-control" onClick={focusOwnShip}>
+                      {t("Mein Standort")}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className="map-control"
                     onClick={() => {
-                      setZoom(1);
+                      setZoom(minZoom);
                       setPan({ x: 0, y: 0 });
                     }}
                   >
-                    {t("Zentrieren")}
+                    {t("Ganzer Sektor")}
                   </button>
                 </div>
               </div>
-              <div className="galaxy-canvas-wrap">
+              <div
+                className="galaxy-canvas-wrap"
+                style={{ aspectRatio: `${view.width} / ${view.height}` }}
+              >
                 <PixiStarField
                   systems={drawn}
-                  selectedId={selectedId}
-                  discoveredIds={discoveredIds}
+                  sector={sector.coordinates}
+                  region={sector.galacticRegion}
+                  view={view}
                   zoom={zoom}
                   pan={pan}
                   onReady={setPixiReady}
@@ -505,7 +608,7 @@ export function GalaxyPage() {
                 <svg
                   ref={map}
                   className="galaxy-map"
-                  viewBox="0 0 800 600"
+                  viewBox={`0 0 ${view.width} ${view.height}`}
                   role="group"
                   aria-label={t("Sternensysteme; mit Maus oder Finger verschieben")}
                   onPointerDown={pointerDown}
@@ -515,15 +618,12 @@ export function GalaxyPage() {
                   onPointerCancel={pointerUp}
                 >
                   <g
-                    transform={`translate(${pan.x} ${pan.y}) translate(400 300) scale(${zoom}) translate(-400 -300)`}
+                    transform={`translate(${pan.x + view.width / 2} ${pan.y + view.height / 2}) scale(${zoom}) translate(-400 -300)`}
                   >
                     {sector.systems.map((system) => {
                       const { x: sx, y: sy } = placed.get(system.id)!;
                       const visitors = nearbyAt(system.id)?.count ?? 0;
-                      const radius = Math.max(
-                        2.5,
-                        Math.min(8, 2 + Math.sqrt(system.star.luminosity) * 1.6),
-                      );
+                      const radius = starRadius(system.star.luminosity);
                       const isDiscovered = discoveries.some(
                         (entry) => entry.systemId === system.id,
                       );
@@ -567,7 +667,29 @@ export function GalaxyPage() {
                               (visitors > 0 ? `, ${t("Schiffe anderer Spieler")}: ${visitors}` : "")
                             }
                           />
-                          <StarSymbol type={system.star.type} x={sx} y={sy} r={radius} />
+                          {system.id === homeId ? (
+                            <g className="own-location" pointerEvents="none">
+                              <circle cx={sx} cy={sy} r={radius + 11} />
+                              <circle
+                                cx={sx}
+                                cy={sy}
+                                r={radius + 11}
+                                className="own-location-pulse"
+                              />
+                            </g>
+                          ) : null}
+                          {selectedId === system.id ? (
+                            <circle
+                              className="system-selection"
+                              cx={sx}
+                              cy={sy}
+                              r={radius + 8}
+                              pathLength={8}
+                            />
+                          ) : null}
+                          {isDiscovered ? (
+                            <circle className="system-discovered" cx={sx} cy={sy} r={radius + 5} />
+                          ) : null}
                           {system.inhabited ? (
                             <PlaceSymbol
                               kind="station"
@@ -614,48 +736,41 @@ export function GalaxyPage() {
                             />
                           ) : null}
 
-                          {!pixiReady && (
+                          {pixiReady ? null : (
                             <>
+                              <StarSymbol type={system.star.type} x={sx} y={sy} r={radius} />
                               <circle
                                 cx={sx}
                                 cy={sy}
                                 r={radius + 3}
                                 fill={starColors[system.star.type] ?? "#d4e5f4"}
-                                opacity=".12"
+                                opacity=".2"
                                 pointerEvents="none"
                               />
-                              {isDiscovered && (
-                                <circle
-                                  cx={sx}
-                                  cy={sy}
-                                  r={radius + 7}
-                                  fill="none"
-                                  stroke="#78d8ac"
-                                  strokeDasharray="2 3"
-                                  strokeWidth="1.5"
-                                  pointerEvents="none"
-                                />
-                              )}
                               <circle
                                 cx={sx}
                                 cy={sy}
                                 r={radius}
                                 fill={starColors[system.star.type] ?? "#d4e5f4"}
-                                stroke={selectedId === system.id ? "#ffffff" : "#263c50"}
-                                strokeWidth={selectedId === system.id ? 2 : 1}
                                 pointerEvents="none"
                               />
                             </>
                           )}
-
-                          {(selectedId === system.id || zoom >= 2) && (
-                            <text x={sx + 12} y={sy - 12} className="system-label">
-                              {system.name}
-                            </text>
-                          )}
                         </g>
                       );
                     })}
+                    {labels.map((label) => (
+                      <text
+                        key={label.id}
+                        x={label.x}
+                        y={label.y}
+                        className={label.id === homeId ? "system-label own" : "system-label"}
+                        fontSize={labelSize}
+                        strokeWidth={3 / zoom}
+                      >
+                        {label.text}
+                      </text>
+                    ))}
                     {travelState ? (
                       <TravelMapLayer
                         travel={travelState}
@@ -690,6 +805,9 @@ export function GalaxyPage() {
                   </svg>{" "}
                   {t("Bewohnt, mit Station")}
                 </span>
+                <span>
+                  <i className="legend-own-ring" /> {t("Mein Standort")}
+                </span>
                 <span>▲ {t("Schiffe anderer Spieler")}</span>
                 <span>
                   <i className="legend-ring" /> {t("Entdeckt")}
@@ -720,7 +838,7 @@ export function GalaxyPage() {
                 <div className="system-star">
                   <span
                     className="legend-dot"
-                    style={{ background: starColors[selected.star.type] ?? "#d4e5f4" }}
+                    style={{ color: starColors[selected.star.type] ?? "#d4e5f4" }}
                   />
                   <div>
                     <strong>{t(selected.star.type)}</strong>
@@ -774,7 +892,7 @@ export function GalaxyPage() {
                 )}
                 <Link
                   className="text-link system-detail-link"
-                  to={`/system?${new URLSearchParams({ x: String(sector.coordinates.x), y: String(sector.coordinates.y), z: String(sector.coordinates.z), systemId: selected.id, ...(zoom !== 1 ? { zoom: String(zoom) } : {}), ...(pan.x !== 0 ? { panX: String(pan.x) } : {}), ...(pan.y !== 0 ? { panY: String(pan.y) } : {}) }).toString()}`}
+                  to={`/system?${new URLSearchParams({ x: String(sector.coordinates.x), y: String(sector.coordinates.y), z: String(sector.coordinates.z), systemId: selected.id, zoom: String(zoom), ...(pan.x !== 0 ? { panX: String(pan.x) } : {}), ...(pan.y !== 0 ? { panY: String(pan.y) } : {}) }).toString()}`}
                 >
                   {t("Systemansicht öffnen")}
                 </Link>
