@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
+import { LandingPanel } from "./LandingPanel.js";
+import { bodyType, orbitName } from "./places.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 
 type SurfaceTerrain =
@@ -24,6 +26,8 @@ type PlanetSurfaceData = {
   planetId: string;
   generatorVersion: number;
   planetType: string;
+  orbitalIndex: number;
+  moonIndex: number | null;
   width: number;
   height: number;
   terrain: SurfaceTerrain[];
@@ -39,6 +43,7 @@ export function PlanetSurfacePage() {
   const x = searchParams.get("x") ?? "";
   const y = searchParams.get("y") ?? "";
   const z = searchParams.get("z") ?? "";
+  const wantedZone = searchParams.get("zone");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [pixiReady, setPixiReady] = useState(false);
   const requestPath =
@@ -55,8 +60,12 @@ export function PlanetSurfacePage() {
   const surface = data?.surface ?? null;
   const error = resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
   useEffect(() => {
-    setSelectedZoneId(surface?.landingZones[0]?.id ?? null);
-  }, [surface]);
+    setSelectedZoneId(
+      surface?.landingZones.find((zone) => zone.id === wantedZone)?.id ??
+        surface?.landingZones[0]?.id ??
+        null,
+    );
+  }, [surface, wantedZone]);
   const selectedZone = surface?.landingZones.find((zone) => zone.id === selectedZoneId) ?? null;
 
   return (
@@ -81,10 +90,10 @@ export function PlanetSurfacePage() {
         <>
           <header className="surface-heading">
             <div>
-              <h1>{t("Planetenoberfläche")}</h1>
+              <h1>{orbitName(t, surface)}</h1>
               <p>
-                {t(surface.planetType)} · {surface.width} × {surface.height} {t("Geländefelder")} ·{" "}
-                {t("Generator v")}
+                {bodyType(t, surface.planetType, surface.moonIndex)} · {surface.width} ×{" "}
+                {surface.height} {t("Geländefelder")} · {t("Generator v")}
                 {surface.generatorVersion}
               </p>
             </div>
@@ -121,7 +130,7 @@ export function PlanetSurfacePage() {
             <h2>{t("Generierte Landestellen")}</h2>
             {!surface.canLand ? (
               <p className="surface-state">
-                {t("Dieser Planet besitzt keine stabile Oberfläche für eine Landung.")}
+                {t("Hier gibt es keine feste Oberfläche für eine Landung.")}
               </p>
             ) : (
               <div className="surface-site-list">
@@ -150,15 +159,22 @@ export function PlanetSurfacePage() {
               <div className="surface-selection">
                 <strong>{t("Ausgewählte Landestelle")}</strong>
                 <span>
-                  {selectedZone.x}, {selectedZone.y} · {t(selectedZone.terrain)}
+                  {selectedZone.x}, {selectedZone.y} · {t(terrainLabels[selectedZone.terrain])}
                 </span>
                 <small>{selectedZone.id}</small>
               </div>
             ) : null}
           </section>
+          <LandingPanel
+            key={planetId}
+            sector={{ x, y, z }}
+            systemId={systemId}
+            planetId={planetId}
+            zoneId={selectedZoneId}
+          />
           <p className="settings-note">
             {t(
-              "Die Geländeansicht ist prozedural und reproduzierbar. Landestellen sind derzeit reine Erkundungsmarkierungen; Landung, Bau, Besitz und Einrichtungen werden erst mit den zugehörigen serverseitigen Spielsystemen aktiviert.",
+              "Das Gelände ist für alle Spieler gleich. Flüge innerhalb eines Systems sind sofort möglich und kosten nichts. Jede Landestelle bietet dir einmal einen Fund und ist zugleich ein Bauplatz.",
             )}
           </p>
         </>

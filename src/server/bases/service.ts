@@ -13,11 +13,13 @@ import { toLocation, type SystemLocation, type TravelService } from "../navigati
 import type { PersonalShipService } from "../ships/service.js";
 import type { StarSystem } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
-import { generatePlanetSurface, type PlanetType } from "../world/surface.js";
+import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
+import type { PlanetType } from "../world/surface.js";
 import { defenseConfig, defenseOf, hireGuards, type Defense } from "./defense.js";
 import { notifyOwner } from "./notices.js";
 import {
   baseConfig,
+  termsOf,
   baseCosts,
   moduleCosts,
   produce,
@@ -34,6 +36,7 @@ interface ClaimRow {
   location: SystemLocation;
   planet_type: PlanetType;
   orbital_index: number;
+  moon_index: number | null;
   status: "reserved" | "owned";
   attempt_id: string;
   pilot_id: string;
@@ -142,6 +145,7 @@ export interface OwnPlanetView {
   readonly systemName: string;
   readonly sector: SystemLocation["sector"];
   readonly orbitalIndex: number;
+  readonly moonIndex: number | null;
   readonly type: PlanetType;
   readonly status: ClaimRow["status"];
   readonly completesAt: string;
@@ -235,14 +239,15 @@ export class BaseService {
               .filter((stack) => stack.itemId === baseConfig.beaconItemId)
               .reduce((sum, stack) => sum + stack.quantity, 0),
           })),
-        planets: system.planets.map((planet) => {
+        planets: bodiesOf(system).map((planet) => {
           const claim = taken.find((entry) => entry.planet_id === planet.id);
           return {
             planetId: planet.id,
             orbitalIndex: planet.orbitalIndex,
+            moonIndex: planet.moonIndex,
             type: planet.type,
-            feeMinorUnits: minorUnits(baseConfig.planets[planet.type].claimCredits),
-            sites: sitesOf(planet.id, planet.type).length,
+            feeMinorUnits: minorUnits(termsOf(planet.type, planet.moonIndex).claimCredits),
+            sites: sitesOf(planet).length,
             claim: claim ? { status: claim.status, ownerName: claim.owner_name } : null,
           };
         }),
@@ -323,7 +328,7 @@ export class BaseService {
   async claim(playerId: string, shipId: string, planetId: string, forCrew = false): Promise<void> {
     await this.settle(playerId);
     const { location, system } = await this.shipSystem(playerId, shipId);
-    const planet = system.planets.find((entry) => entry.id === planetId);
+    const planet = bodiesOf(system).find((entry) => entry.id === planetId);
     if (!planet) throw new AppError("Your ship must be in this system", 409, "SHIP_NOT_PRESENT");
     if (!(await this.galaxy.isCharted(system))) {
       throw new AppError("This system has to be scanned first", 409, "SYSTEM_UNCHARTED");
@@ -334,13 +339,13 @@ export class BaseService {
       await this.assertPresent(tx, playerId, system.id, shipId);
       const attemptId = randomUUID();
       const startedAt = this.now();
-      const fee = minorUnits(baseConfig.planets[planet.type].claimCredits);
+      const fee = minorUnits(termsOf(planet.type, planet.moonIndex).claimCredits);
       const reserved = await tx`INSERT INTO planet_claims
-        (planet_id, owner_type, owner_id, system_id, location, planet_type, orbital_index, status,
-         attempt_id, pilot_id, ship_id, fee_minor_units, started_at, completes_at)
+        (planet_id, owner_type, owner_id, system_id, location, planet_type, orbital_index, moon_index,
+         status, attempt_id, pilot_id, ship_id, fee_minor_units, started_at, completes_at)
         VALUES (${planet.id}, ${party.type}, ${party.id}, ${system.id},
           ${JSON.stringify(location)}::text::jsonb, ${planet.type}, ${planet.orbitalIndex},
-          'reserved', ${attemptId}::uuid, ${playerId}, ${shipId}, ${fee}, ${startedAt.toISOString()},
+          ${planet.moonIndex}, 'reserved', ${attemptId}::uuid, ${playerId}, ${shipId}, ${fee}, ${startedAt.toISOString()},
           ${later(startedAt, baseConfig.claimSeconds)})
         ON CONFLICT DO NOTHING RETURNING planet_id`;
       if (reserved.length === 0) {
@@ -365,7 +370,9 @@ export class BaseService {
         throw new AppError("The ship needs a claim beacon in its hold", 409, "INSUFFICIENT_ITEMS");
       }
       await this.charge(tx, party, fee, `claim:${attemptId}:fee`);
-      const place = `${location.name}, Orbit ${planet.orbitalIndex + 1}`;
+      const place = `${location.name}, Orbit ${planet.orbitalIndex + 1}${
+        planet.moonIndex === null ? "" : `, Mond ${planet.moonIndex + 1}`
+      }`;
       await this.log(tx, party, "base.claimed", place);
     });
   }
@@ -387,9 +394,7 @@ export class BaseService {
     await this.as(playerId, type, "bases_build", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
       const claim = await this.ownPlanet(tx, party, input.planetId);
-      const site = sitesOf(claim.planet_id, claim.planet_type).find(
-        (entry) => entry.id === input.site,
-      );
+      const site = sitesOf(bodyOf(claim)).find((entry) => entry.id === input.site);
       if (!site) throw new AppError("Building site not found", 404, "SITE_NOT_FOUND");
       const [taken] = await tx`SELECT 1 FROM bases
         WHERE planet_id = ${claim.planet_id} AND site = ${site.id}`;
@@ -796,7 +801,7 @@ export class BaseService {
     const treasury = accounts.find((account) => account.owner_type === "treasury");
     const wallet = accounts.find((account) => account.owner_type === claim.owner_type);
     if (!treasury || !wallet) throw new Error("Money accounts are missing");
-    const { resource, unitsPerHour } = baseConfig.planets[claim.planet_type];
+    const { resource, unitsPerHour } = termsOf(claim.planet_type, claim.moon_index);
     const { geology } = await effectiveLevels(tx, { type: claim.owner_type, id: claim.owner_id });
     const from = new Date(base.settled_at);
     const result = produce({
@@ -934,7 +939,7 @@ export class BaseService {
         }>
       >`SELECT status, strength, strikes_at, outcome FROM base_raids
         WHERE base_id = ${row.id}::uuid ORDER BY strikes_at DESC LIMIT 1`;
-      const { resource, unitsPerHour } = baseConfig.planets[claim.planet_type];
+      const { resource, unitsPerHour } = termsOf(claim.planet_type, claim.moon_index);
       bases.push({
         id: row.id,
         name: row.name,
@@ -999,14 +1004,13 @@ export class BaseService {
       systemName: claim.location.name,
       sector: claim.location.sector,
       orbitalIndex: claim.orbital_index,
+      moonIndex: claim.moon_index,
       type: claim.planet_type,
       status: claim.status,
       completesAt: iso(claim.completes_at),
       freeSites:
         claim.status === "owned"
-          ? sitesOf(claim.planet_id, claim.planet_type).filter(
-              (site) => !rows.some((row) => row.site === site.id),
-            )
+          ? sitesOf(bodyOf(claim)).filter((site) => !rows.some((row) => row.site === site.id))
           : [],
       bases,
     };
@@ -1132,9 +1136,9 @@ export class BaseService {
 }
 
 /** Landing zones on the surface and places in orbit. A gas giant only has the latter. */
-export function sitesOf(planetId: string, type: PlanetType): SiteView[] {
+export function sitesOf(body: Pick<Body, "id" | "type" | "moonIndex">): SiteView[] {
   return [
-    ...generatePlanetSurface(planetId, type).landingZones.map((zone) => ({
+    ...surfaceOf(body).landingZones.map((zone) => ({
       id: zone.id,
       kind: "surface" as const,
     })),
@@ -1144,6 +1148,12 @@ export function sitesOf(planetId: string, type: PlanetType): SiteView[] {
     })),
   ];
 }
+
+const bodyOf = (claim: Pick<ClaimRow, "planet_id" | "planet_type" | "moon_index">) => ({
+  id: claim.planet_id,
+  type: claim.planet_type,
+  moonIndex: claim.moon_index,
+});
 
 /** Operating costs of a job, rounded up to the smallest unit of the currency. */
 const jobCost = (seconds: number, runs: number) =>

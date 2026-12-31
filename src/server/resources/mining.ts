@@ -29,6 +29,7 @@ export interface DepositView {
   readonly planetId: string;
   readonly planetType: string;
   readonly orbitalIndex: number;
+  readonly moonIndex: number | null;
   readonly resourceId: string;
   readonly resourceName: string;
   readonly available: number;
@@ -340,6 +341,7 @@ export class MiningService {
         planetId: deposit.planetId,
         planetType: deposit.planetType,
         orbitalIndex: deposit.orbitalIndex,
+        moonIndex: deposit.moonIndex,
         resourceId: deposit.resource.id,
         resourceName: deposit.resource.name,
         available: Math.floor(

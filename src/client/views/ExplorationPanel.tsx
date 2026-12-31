@@ -4,6 +4,7 @@ import { apiRequest } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { orbitName } from "./places.js";
 
 type Exploration = {
   status: "unknown" | "known" | "explored";
@@ -16,7 +17,12 @@ type Exploration = {
     finds: Array<{ itemName: string; quantity: number }>;
   }>;
   hiddenLocations: number;
-  deposits: Array<{ planetId: string; orbitalIndex: number; resourceNames: string[] }>;
+  deposits: Array<{
+    planetId: string;
+    orbitalIndex: number;
+    moonIndex: number | null;
+    resourceNames: string[];
+  }>;
 };
 
 export function ExplorationPanel({
@@ -177,10 +183,7 @@ export function ExplorationPanel({
               <ul className="exploration-list">
                 {data.deposits.map((planet) => (
                   <li key={planet.planetId}>
-                    <span>
-                      {t("Orbit ")}
-                      {planet.orbitalIndex + 1}
-                    </span>
+                    <span>{orbitName(t, planet)}</span>
                     <span>{planet.resourceNames.map((name) => t(name)).join(", ")}</span>
                   </li>
                 ))}

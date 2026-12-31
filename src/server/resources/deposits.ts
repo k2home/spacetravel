@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GeneratedSector, StarSystem } from "../world/generator.js";
+import { bodiesOf } from "../world/moons.js";
 
 type Region = GeneratedSector["galacticRegion"];
 type PlanetType = StarSystem["planets"][number]["type"];
@@ -21,6 +22,9 @@ const DEPOSIT_VERSION = 1;
 
 /** A depleted deposit is full again after this time without mining (provisional). */
 const FULL_REGENERATION_HOURS = 72;
+
+/** Size of the deposits on a moon compared to a planet (provisional). */
+const MOON_CAPACITY = 0.5;
 
 /** Provisional balancing values (roadmap section 23). All mining tuning belongs here. */
 export const mineableResources: readonly MineableResource[] = [
@@ -87,9 +91,11 @@ export const mineableResources: readonly MineableResource[] = [
 ];
 
 export interface Deposit {
+  /** Planet or moon. */
   readonly planetId: string;
   readonly planetType: PlanetType;
   readonly orbitalIndex: number;
+  readonly moonIndex: number | null;
   readonly resource: MineableResource;
   readonly capacity: number;
   readonly regenerationPerHour: number;
@@ -97,7 +103,7 @@ export interface Deposit {
 
 /** Deposits follow from stable planet identities; only their depletion is stored. */
 export function systemDeposits(system: Pick<StarSystem, "planets">, region: Region): Deposit[] {
-  return system.planets.flatMap((planet) =>
+  return bodiesOf(system).flatMap((planet) =>
     mineableResources.flatMap((resource) => {
       if (!resource.bodyTypes.includes(planet.type)) return [];
       const digest = createHash("sha256")
@@ -106,12 +112,17 @@ export function systemDeposits(system: Pick<StarSystem, "planets">, region: Regi
       const fraction = (start: number) =>
         Number.parseInt(digest.slice(start, start + 8), 16) / 0x100000000;
       if (fraction(0) >= resource.frequency[region]) return [];
-      const capacity = Math.round(resource.averageCapacity * (0.5 + fraction(8)));
+      const capacity = Math.round(
+        resource.averageCapacity *
+          (0.5 + fraction(8)) *
+          (planet.moonIndex === null ? 1 : MOON_CAPACITY),
+      );
       return [
         {
           planetId: planet.id,
           planetType: planet.type,
           orbitalIndex: planet.orbitalIndex,
+          moonIndex: planet.moonIndex,
           resource,
           capacity,
           regenerationPerHour: capacity / FULL_REGENERATION_HOURS,

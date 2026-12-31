@@ -1,3 +1,5 @@
+import type { LocalPlace } from "./places.js";
+
 export type SystemLocation = {
   systemId: string;
   name: string;
@@ -66,6 +68,9 @@ export type TravelingShip = {
   fuel: number;
   maxFuel: number;
   location: SystemLocation;
+  place?: LocalPlace | null;
+  /** Place in the final destination of the current trip. */
+  heading?: LocalPlace | null;
   /** Price of an emergency delivery of fuel, null where it is not needed. */
   emergencyCredits?: number | null;
   trip: Trip | null;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -14,6 +14,7 @@ import {
   type Cost,
   type OwnPlanet,
 } from "./basesModel.js";
+import { bodyType, orbitName } from "./places.js";
 import { GoodsForm } from "./GoodsForm.js";
 import { formatMoney } from "./marketModel.js";
 import { formatDuration } from "./travelModel.js";
@@ -524,6 +525,8 @@ function PlanetCard({
 }) {
   const t = useTranslation();
   const [name, setName] = useState("");
+  // A landing zone that was chosen on the surface.
+  const wantedSite = useSearchParams()[0].get("site");
   const { x, y, z } = planet.sector;
   const place = new URLSearchParams({
     x: String(x),
@@ -534,8 +537,7 @@ function PlanetCard({
   return (
     <article className="market-station">
       <h2>
-        {planet.systemName}, {t("Orbit ")}
-        {planet.orbitalIndex + 1}
+        {planet.systemName}, {orbitName(t, planet)}
       </h2>
       <p>
         {planet.owner.type === "crew" ? (
@@ -543,7 +545,8 @@ function PlanetCard({
             {t("Crew")} {planet.owner.name} ·{" "}
           </>
         ) : null}
-        {t(planet.type)} · <Link to={"/system?" + place}>{t("System ansehen")}</Link>
+        {bodyType(t, planet.type, planet.moonIndex)} ·{" "}
+        <Link to={"/system?" + place}>{t("System ansehen")}</Link>
       </p>
       {planet.status === "reserved" ? (
         <p role="status">
@@ -565,7 +568,11 @@ function PlanetCard({
         />
       ))}
       {planet.rights.build && planet.freeSites.length ? (
-        <details open={planet.bases.length === 0}>
+        <details
+          open={
+            planet.bases.length === 0 || planet.freeSites.some((entry) => entry.id === wantedSite)
+          }
+        >
           <summary>
             {t("Neue Basis bauen")} ({planet.freeSites.length}{" "}
             {planet.freeSites.length === 1 ? t("freier Bauplatz") : t("freie Bauplätze")})
@@ -575,7 +582,9 @@ function PlanetCard({
             <input value={name} maxLength={40} onChange={(event) => setName(event.target.value)} />
           </label>
           {(["surface", "orbital"] as const).map((kind) => {
-            const site = planet.freeSites.find((entry) => entry.kind === kind);
+            const site =
+              planet.freeSites.find((entry) => entry.kind === kind && entry.id === wantedSite) ??
+              planet.freeSites.find((entry) => entry.kind === kind);
             return site ? (
               <BuildButton
                 key={kind}
@@ -625,7 +634,7 @@ function Nearby({ data, run }: { data: Bases; run: Run }) {
         return (
           <article className="market-station" key={system.systemName}>
             <h2>
-              {t("Planeten in der Nähe")}: {system.systemName}
+              {t("Planeten und Monde in der Nähe")}: {system.systemName}
             </h2>
             {!system.charted ? (
               <p>{t("Scanne das System zuerst mit deinem Schiff.")}</p>
@@ -647,8 +656,7 @@ function Nearby({ data, run }: { data: Bases; run: Run }) {
                     <li key={planet.planetId}>
                       <div>
                         <strong>
-                          {t("Orbit ")}
-                          {planet.orbitalIndex + 1}: {t(planet.type)}
+                          {orbitName(t, planet)}: {bodyType(t, planet.type, planet.moonIndex)}
                         </strong>
                         <span>
                           {planet.sites} {planet.sites === 1 ? t("Bauplatz") : t("Bauplätze")} ·{" "}

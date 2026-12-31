@@ -541,6 +541,8 @@ export const shipPositions = pgTable("ship_positions", {
   playerId: text("player_id").notNull(),
   location: jsonb("location").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  place: jsonb("place"),
+  heading: jsonb("heading"),
 });
 
 export const shipTrips = pgTable("ship_trips", {
@@ -958,6 +960,7 @@ export const planetClaims = pgTable("planet_claims", {
   location: jsonb("location").notNull(),
   planetType: text("planet_type").notNull(),
   orbitalIndex: integer("orbital_index").notNull(),
+  moonIndex: integer("moon_index"),
   status: text("status").notNull(),
   attemptId: uuid("attempt_id").notNull().unique(),
   pilotId: text("pilot_id").notNull(),

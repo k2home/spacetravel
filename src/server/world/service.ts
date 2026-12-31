@@ -1,6 +1,7 @@
 import type { Sql, TransactionSql } from "postgres";
 import { AppError } from "../errors.js";
-import { generatePlanetSurface, type PlanetSurface } from "./surface.js";
+import { bodiesOf, surfaceOf } from "./moons.js";
+import type { PlanetSurface } from "./surface.js";
 import {
   CURRENT_GENERATOR_VERSION,
   generateSector,
@@ -147,7 +148,12 @@ type WorldNotificationView = NotificationBase &
         readonly won: boolean;
         readonly bonusMinorUnits: string;
       }
-    | { readonly type: "claim.completed" | "claim.failed"; readonly orbit: number }
+    | {
+        readonly type: "claim.completed" | "claim.failed";
+        readonly orbit: number;
+        /** Number of the moon if the claim is for one. */
+        readonly moon?: number;
+      }
     | {
         readonly type: "base.raid.announced" | "base.raid.won" | "base.raid.lost";
         readonly baseName: string;
@@ -192,11 +198,12 @@ export class GalaxyWorldService {
     coordinates: SectorCoordinates,
     systemId: string,
     planetId: string,
-  ): PlanetSurface {
+  ): PlanetSurface & { readonly orbitalIndex: number; readonly moonIndex: number | null } {
     const system = this.getSystem(coordinates, systemId);
-    const planet = system.planets.find((entry) => entry.id === planetId);
+    const planet = bodiesOf(system).find((entry) => entry.id === planetId);
     if (!planet) throw new AppError("Planet not found in system", 404, "NOT_FOUND");
-    return generatePlanetSurface(planet.id, planet.type);
+    const { orbitalIndex, moonIndex } = planet;
+    return { ...surfaceOf(planet), orbitalIndex, moonIndex };
   }
 
   async getPublicDiscovery(systemId: string): Promise<PublicSystemDiscovery | null> {
@@ -618,18 +625,19 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     row.event_type === "construction.finished"
   ) {
     // Written by BaseService.
-    const { systemId, systemName, sector, orbit, baseName, module } = row.payload as {
+    const { systemId, systemName, sector, orbit, moon, baseName, module } = row.payload as {
       systemId: string;
       systemName: string;
       sector: SectorCoordinates;
       orbit: number;
+      moon?: number;
       baseName: string;
       module: string;
     };
     const place = { ...base, systemId, systemName, sector };
     return row.event_type === "construction.finished"
       ? { ...place, type: row.event_type, baseName, module }
-      : { ...place, type: row.event_type, orbit };
+      : { ...place, type: row.event_type, orbit, ...(moon ? { moon } : {}) };
   }
   if (
     row.event_type === "encounter.started" ||

@@ -39,4 +39,5 @@ abgeleitet. Sie liefert ein 48×32-Geländeraster und bis zu vier geeignete Land
 Gasriesen erhalten keine Landestellen. Der interne Seed wird nicht ausgegeben. Der Endpunkt
 `GET /api/world/planets/surface?x=…&y=…&z=…&systemId=…&planetId=…` prüft die Zugehörigkeit
 des Planeten zum generierten System und liefert nur das öffentliche Oberflächenmodell.
-Landung, Gebäude, Besitz und Einrichtungen sind nicht Teil dieses Oberflächen-Datensatzes.
+Landung, Gebäude und Besitz sind nicht Teil dieses Datensatzes. Monde und Landungen beschreibt
+[Monde, lokale Orte und Landestellen](local-places.md).

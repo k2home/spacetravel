@@ -10,10 +10,13 @@ import { toLocation, type SystemLocation, type TravelService } from "../navigati
 import { mineableResources, systemDeposits } from "../resources/deposits.js";
 import type { PersonalShipService } from "../ships/service.js";
 import type { SectorCoordinates, StarSystem } from "../world/generator.js";
+import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
+import type { LocalPlace } from "../world/places.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import {
   dataValue,
   explorationConfig,
+  findsAround,
   findsAt,
   requiredLevel,
   type Find,
@@ -58,8 +61,28 @@ export interface SystemExploration {
   readonly deposits: ReadonlyArray<{
     readonly planetId: string;
     readonly orbitalIndex: number;
+    readonly moonIndex: number | null;
     readonly resourceNames: readonly string[];
   }>;
+}
+
+/** A planet or moon as seen by a player with ships in the system. */
+export interface GroundView {
+  readonly scanned: boolean;
+  readonly ships: ReadonlyArray<{
+    readonly id: string;
+    readonly name: string;
+    readonly place: LocalPlace | null;
+  }>;
+  readonly owner: { readonly name: string | null; readonly own: boolean } | null;
+  readonly zones: ReadonlyArray<{
+    readonly id: string;
+    readonly visited: boolean;
+    readonly finds: readonly NamedFind[];
+    readonly built: boolean;
+  }>;
+  /** Only known after an own deep scan. */
+  readonly resourceNames: readonly string[] | null;
 }
 
 interface SurveyRow {
@@ -127,10 +150,7 @@ export class ExplorationService {
           id,
           type,
           visited: visit !== undefined,
-          finds: (visit?.reward ?? []).map((find) => ({
-            itemName: names.get(find.itemId) ?? find.itemId,
-            quantity: find.quantity,
-          })),
+          finds: named(visit?.reward ?? [], names),
         };
       }),
       hiddenLocations: survey ? system.locations.length - visible.length : 0,
@@ -184,6 +204,114 @@ export class ExplorationService {
   ): Promise<void> {
     const system = this.galaxy.getSystem(sector, systemId);
     const place = system.locations.find((entry) => entry.id === locationId);
+    await this.search(
+      playerId,
+      sector,
+      system,
+      shipId,
+      place && {
+        id: place.id,
+        type: place.type,
+        level: requiredLevel(place.type),
+        finds: findsAt(place),
+      },
+    );
+  }
+
+  /** Searches the surroundings of a landing zone. The ship has to stand there. */
+  async exploreZone(
+    playerId: string,
+    sector: SectorCoordinates,
+    systemId: string,
+    zoneId: string,
+    shipId: string,
+  ): Promise<void> {
+    const system = this.galaxy.getSystem(sector, systemId);
+    const zone = bodiesOf(system)
+      .flatMap((body) => surfaceOf(body).landingZones)
+      .find((entry) => entry.id === zoneId);
+    await this.search(
+      playerId,
+      sector,
+      system,
+      shipId,
+      zone && {
+        id: zone.id,
+        type: "landing-zone",
+        level: 1,
+        finds: findsAround(zone),
+      },
+    );
+  }
+
+  async ground(
+    playerId: string,
+    sector: SectorCoordinates,
+    systemId: string,
+    bodyId: string,
+  ): Promise<GroundView> {
+    const system = this.galaxy.getSystem(sector, systemId);
+    const body = bodiesOf(system).find((entry) => entry.id === bodyId);
+    if (!body || !(await this.galaxy.isCharted(system))) {
+      throw new AppError("Planet not found in system", 404, "NOT_FOUND");
+    }
+    const { ships } = await this.travel.overview(playerId);
+    const [survey] = await this.sql<Array<{ level: SurveyLevel }>>`SELECT level FROM system_surveys
+      WHERE player_id = ${playerId} AND system_id = ${systemId}`;
+    const [claim] = await this.sql<Array<{ name: string | null; own: boolean }>>`
+      SELECT coalesce(account.player_name, crew.name) AS name,
+        claim.owner_id = ${playerId} OR EXISTS (SELECT 1 FROM crew_members member
+          WHERE member.crew_id = crew.id AND member.player_id = ${playerId}) AS own
+      FROM planet_claims claim
+      LEFT JOIN accounts account
+        ON claim.owner_type = 'player' AND account.id::text = claim.owner_id
+      LEFT JOIN crews crew ON claim.owner_type = 'crew' AND crew.id::text = claim.owner_id
+      WHERE claim.planet_id = ${body.id}`;
+    const built = await this.sql<Array<{ site: string }>>`SELECT site FROM bases
+      WHERE planet_id = ${body.id}`;
+    const zones = surfaceOf(body).landingZones;
+    const visits = await this.sql<VisitRow[]>`SELECT * FROM location_visits
+      WHERE player_id = ${playerId} AND location_id = ANY(${zones.map((zone) => zone.id)}::text[])`;
+    const names = await this.itemNames();
+    return {
+      scanned: survey !== undefined,
+      ships: ships
+        .filter((ship) => !ship.trip && ship.location.systemId === systemId)
+        .map(({ shipId: id, name, place }) => ({ id, name, place })),
+      owner: claim ?? null,
+      zones: zones.map(({ id }) => {
+        const visit = visits.find((row) => row.location_id === id);
+        return {
+          id,
+          visited: visit !== undefined,
+          finds: named(visit?.reward ?? [], names),
+          built: built.some((base) => base.site === id),
+        };
+      }),
+      resourceNames:
+        survey?.level === 2
+          ? (this.deposits(sector, system, names).find((entry) => entry.planetId === body.id)
+              ?.resourceNames ?? [])
+          : null,
+    };
+  }
+
+  /** Every player finds something at a place once. */
+  private async search(
+    playerId: string,
+    sector: SectorCoordinates,
+    system: StarSystem,
+    shipId: string,
+    place:
+      | {
+          readonly id: string;
+          readonly type: LocationType | "landing-zone";
+          readonly level: SurveyLevel;
+          readonly finds: readonly Find[];
+        }
+      | undefined,
+  ): Promise<void> {
+    const systemId = system.id;
     await this.travel.settleArrivals(playerId);
     const { ships } = await this.ships.overview(playerId);
     const hold = (await this.storage.list(playerId, ships)).find(
@@ -194,10 +322,15 @@ export class ExplorationService {
       const [survey] = await tx<SurveyRow[]>`SELECT * FROM system_surveys
         WHERE player_id = ${playerId} AND system_id = ${systemId}`;
       // The same answer for unknown and for hidden places, so nothing can be guessed.
-      if (!place || !hold || !survey || survey.level < requiredLevel(place.type)) {
+      if (!place || !hold || !survey || survey.level < place.level) {
         throw new AppError("No such place is known here", 404, "LOCATION_NOT_FOUND");
       }
-      const finds = findsAt(place);
+      const { finds } = place;
+      if (place.type === "landing-zone") {
+        const [landed] = await tx`SELECT 1 FROM ship_positions
+          WHERE ship_id = ${shipId} AND place->>'id' = ${place.id}`;
+        if (!landed) throw new AppError("The ship has to land there first", 409, "NOT_LANDED");
+      }
       const visit = await tx`INSERT INTO location_visits
         (player_id, location_id, system_id, location_type, reward, visited_at)
         VALUES (${playerId}, ${place.id}, ${systemId}, ${place.type},
@@ -234,7 +367,8 @@ export class ExplorationService {
     const { cartography } = await personalLevels(this.sql, playerId);
     const rows = await this.sql<Array<SurveyRow & { visited: number }>>`
       SELECT survey.*, (SELECT count(*)::int FROM location_visits visit
-        WHERE visit.player_id = survey.player_id AND visit.system_id = survey.system_id) AS visited
+        WHERE visit.player_id = survey.player_id AND visit.system_id = survey.system_id
+          AND visit.location_type <> 'landing-zone') AS visited
       FROM system_surveys survey WHERE player_id = ${playerId}
       ORDER BY scanned_at DESC, system_id LIMIT ${explorationConfig.logSize}`;
     return {
@@ -301,13 +435,14 @@ export class ExplorationService {
   ): SystemExploration["deposits"] {
     const { galacticRegion } = this.galaxy.previewSector(sector, system.generatorVersion);
     const deposits = systemDeposits(system, galacticRegion);
-    return system.planets.flatMap(({ id, orbitalIndex }) => {
+    return bodiesOf(system).flatMap(({ id, orbitalIndex, moonIndex }: Body) => {
       const found = deposits.filter((deposit) => deposit.planetId === id);
       if (found.length === 0) return [];
       return [
         {
           planetId: id,
           orbitalIndex,
+          moonIndex,
           resourceNames: mineableResources
             .filter((resource) => found.some((deposit) => deposit.resource.id === resource.id))
             .map((resource) => names.get(resource.itemId) ?? resource.itemId),
@@ -340,6 +475,9 @@ type EquippedShip = {
   readonly id: string;
   readonly modules?: { readonly utility?: string | null };
 };
+
+const named = (finds: readonly Find[], names: ReadonlyMap<string, string>): NamedFind[] =>
+  finds.map(({ itemId, quantity }) => ({ itemName: names.get(itemId) ?? itemId, quantity }));
 
 function scanLevel(ship: EquippedShip | undefined): SurveyLevel {
   return ship?.modules?.utility === explorationConfig.scannerModuleId ? 2 : 1;
