@@ -1317,6 +1317,7 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - [x] Weltzustände und Systemstatus diagnostizieren können.
 - [x] Wirtschaftliche Transaktionen nachvollziehen können.
 - [x] Administrative Korrekturen nur mit Berechtigung, Audit-Log und Begründung zulassen.
+- [x] Spielwerte im Adminbereich nach Kategorien ändern können, mit Grenzen, Begründung und Protokoll.
 - [x] Hintergrundjobs und Generatorstatus überwachen können.
 - [x] Betriebsmetriken und Fehlerübersichten bereitstellen.
 - [x] Adminaktionen gegen CSRF, Session-Missbrauch und Privilege Escalation absichern.
@@ -1497,6 +1498,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 50 | Entscheidungen umsetzen: Treibstoffpreis, Backups alle sechs Stunden, 50 gleichzeitige Spieler | 12 | Umgesetzt (PR 81) |
 | 51 | Betrieb ohne Docker, Port und Weiterleitung | 12 | Umgesetzt |
 | 52 | Sternenkarte: Start am eigenen Standort und neue Darstellung | 12 | Umgesetzt |
+| 53 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien | 12 | Umgesetzt |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1560,6 +1562,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2026-12-31 – Spielwerte im Adminbereich (Vorgabe von K 42, I2):** Administratoren ändern rund 880 Werte des Spiels unter „Verwaltung“, „Spielwerte“. 15 Kategorien erscheinen als Kacheln, eine Suche findet einzelne Werte. Änderungen gelten sofort und ohne Neustart, bleiben bei Updates erhalten, verlangen eine Begründung und stehen im Protokoll. Jeder Wert hat geprüfte Grenzen und lässt sich auf den Standard zurücksetzen. Ein Test verlangt, dass jeder neue Zahlenwert einstellbar ist oder mit Begründung fest bleibt. Fest bleiben unter anderem der Aufbau der Galaxie, die Taktlängen der Weltsimulation, Anmeldefristen sowie Gewicht und Frachtraumbedarf der Gegenstände (Letzteres hängt mit E4 zusammen).
 - **2026-12-31 – Sternenkarte neu gestaltet (Wunsch von K 42):** Die Karte öffnet am eigenen Schiff statt im Sektor 0 / 0 / 0; unterwegs zeigt sie dessen momentane Position. Statt Punkten auf einem Koordinatensystem erscheinen leuchtende Sterne vor Gasnebeln, deren Farben zur Region gehören. Der eigene Standort ist hervorgehoben, Systemnamen erscheinen, sobald Platz ist. Auf Smartphones ist die Karte größer und steht vor der Sektorsuche. Alle Bilder entstehen im Browser. Der Stil folgt der Entscheidung von K 42 für leuchtende Vektorgrafik ohne Bilddateien.
 - **2026-12-31 – Verbesserungsvorschläge aufgenommen (Auftrag von K 42):** Abschnitt 28 führt Vorschläge für alle Spielbereiche mit Kürzel und Stand. Das Dashboard zeigt sie in einem eigenen Bereich. Beauftragt ist bisher I2, alle übrigen warten auf eine Entscheidung.
 - **2026-12-31 – Betrieb ohne Docker (Entscheidung von K 42):** Docker entfällt. Begründung: Es war nur abgeleitet und nicht gewünscht. Der Installer richtet Node.js, PostgreSQL 17 und systemd-Dienste direkt auf dem Server ein und schaltet eine frühere Installation in Docker ab. Neue Versionen entstehen neben der laufenden, ein fehlgeschlagener Build unterbricht das Spiel nicht. Hinter Cloudflare oder einem anderen Dienst mit HTTPS gibt es keine Weiterleitungsschleife mehr; ist Port 80 oder 443 belegt, bleibt der vorhandene Webserver unberührt. Am Ende nennt der Installer die richtige Adresse und den Port. Die CI installiert, aktualisiert und stellt das Spiel auf einem frischen Server wieder her.
@@ -1838,7 +1841,7 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Entscheidung offen |
 | H5 | Grafik und Erreichbarkeit | Installation als App | Entscheidung offen |
 | I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Entscheidung offen |
-| I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | In Arbeit |
+| I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt |
 | I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Entscheidung offen |
 | J1 | Frühere Entscheidungen neu prüfen | Handelssuche in besuchten Stationen (bisher: keine Suche über mehrere Stationen) | Entscheidung offen |
 | J2 | Frühere Entscheidungen neu prüfen | Freiwillige Übungsduelle ohne Verluste (bisher: kein Kampf zwischen Spielern) | Entscheidung offen |

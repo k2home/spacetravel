@@ -12,7 +12,7 @@ prüft jedes Recht bei jeder Anfrage erneut, die Oberfläche blendet nur aus, wa
 | Meldungen bearbeiten | ja | ja |
 | Protokoll lesen | ja | ja |
 | Rollen ändern, Einladungen | nein | ja |
-| Wirtschaft, Welt, Serverstatus, Updates | nein | ja |
+| Wirtschaft, Welt, Spielwerte, Serverstatus, Updates | nein | ja |
 
 - Niemand ändert die eigene Rolle, das eigene Guthaben oder sperrt sich selbst.
 - Das letzte aktive Administratorkonto bleibt immer erhalten, auch bei gleichzeitigen Änderungen.
@@ -20,7 +20,7 @@ prüft jedes Recht bei jeder Anfrage erneut, die Oberfläche blendet nur aus, wa
 
 ## Begründung und Protokoll
 
-Jede Änderung an Spielern, Guthaben, Meldungen, Stationen, Fraktionen und Ereignissen verlangt eine
+Jede Änderung an Spielern, Guthaben, Meldungen, Stationen, Fraktionen, Ereignissen und Spielwerten verlangt eine
 Begründung mit mindestens drei Zeichen. Eintrag und Änderung entstehen in derselben Transaktion. Es gibt
 also keine Änderung ohne Eintrag. Einträge lassen sich weder ändern noch löschen.
 Begründungen bleiben auch nach einer Kontolöschung erhalten und sollten deshalb keine persönlichen Daten
@@ -40,6 +40,14 @@ enthalten.
   umbenennen, schließen und öffnen. Ausgelöste Kriege, Überfälle und Krisen bringen ihre Zusatzaufträge
   an den Stationen mit. Sterne, Systeme und Planeten bleiben unverändert, weil sie aus dem Startwert der
   Galaxie entstehen.
+- **Spielwerte:** Preise, Dauern, Chancen, Grenzen und Werte des Spiels, geordnet in 15 Kategorien als Kacheln
+  und über eine Suche auffindbar. Jedes Feld zeigt nach einer Änderung den Standardwert und lässt sich darauf
+  zurücksetzen. Der Server prüft erlaubte Grenzen und Widersprüche und speichert mehrere Änderungen nur gemeinsam.
+  Sie gelten sofort und ohne Neustart. In der Datenbank (`game_settings`) stehen nur Abweichungen vom Standard,
+  sie überstehen Updates und Neustarts. Laufende Vorgänge behalten, was bei ihrem Start vereinbart wurde.
+  Nicht einstellbar sind Werte, deren Änderung die bestehende Welt oder den Betrieb beschädigen würde: Aufbau der
+  Galaxie, Gebiete der Fraktionen, Taktlängen der Weltsimulation, Nachkommastellen der Währung, Anmeldefristen und
+  Anfragegrenzen. Gewicht und Frachtraumbedarf der Gegenstände stehen noch fest in der Datenbank.
 - **Serverstatus:** Laufzeit, Anfragen, Antwortzeiten, Datenbank, Hintergrundaufgaben, letzte Fehler und
   der Rückstand von Politik und Wirtschaft. „Daten prüfen“ startet dieselbe Prüfung wie
   `npm run db:diagnose`. Werte und Fehler gelten seit dem letzten Start und liegen nur im Arbeitsspeicher.
@@ -63,6 +71,14 @@ Alle Änderungen verlangen Sitzung, CSRF-Token und das genannte Recht.
 | `GET /api/admin/reports`, `POST /api/admin/reports/close` | `report:handle` |
 | `GET /api/admin/economy`, `POST /api/admin/economy/correct` | `economy:manage` |
 | `GET /api/admin/world`, `POST /api/admin/world/station`, `/trigger`, `/stop`, `/relation` | `world:manage` |
+| `GET` und `POST /api/admin/settings` | `settings:manage` |
+| `GET /api/rules` (Werte, die die Oberfläche anzeigt) | jeder Spieler |
 | `GET /api/admin/status`, `GET /api/admin/diagnostics` | `server:read` |
 | `POST /api/admin/work/retry` | `server:update` |
 | `GET /api/admin/audit?before=&playerId=` | `audit:read` |
+
+## Neue Spielwerte ergänzen
+
+Ein neuer Zahlenwert in einem `…Config`-Objekt gehört mit Bezeichnung, Einheit und Grenzen in
+`src/server/settings/catalog.ts`. `tests/settings.test.ts` schlägt fehl, solange ein Wert weder dort noch mit
+Begründung in der Liste der festen Werte steht.

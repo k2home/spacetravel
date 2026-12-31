@@ -76,7 +76,11 @@ export function AdminSettings() {
         <SearchResults categories={categories} words={words} drafts={drafts} edit={edit} />
       ) : current ? (
         <>
-          <button type="button" className="setting-back" onClick={() => show(null)}>
+          <button
+            type="button"
+            className="setting-back secondary-button"
+            onClick={() => show(null)}
+          >
             ← {t("Alle Kategorien")}
           </button>
           <h2>
@@ -117,10 +121,19 @@ export function AdminSettings() {
               onChange={(event) => setReason(event.target.value)}
             />
           </label>
-          <button type="submit" disabled={busy || !changes || reason.trim().length < 3}>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={busy || !changes || reason.trim().length < 3}
+          >
             {t("Speichern")}
           </button>
-          <button type="button" disabled={busy} onClick={() => setDrafts({})}>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={busy}
+            onClick={() => setDrafts({})}
+          >
             {t("Verwerfen")}
           </button>
         </form>

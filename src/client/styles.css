@@ -3089,13 +3089,8 @@ button:disabled {
   margin-bottom: 0;
 }
 
-.setting-field {
-  border-left: 3px solid transparent;
-  padding-left: 8px;
-}
-
 .setting-field[data-changed="true"] {
-  border-left-color: var(--accent);
+  box-shadow: -8px 0 0 -5px var(--accent);
 }
 
 .setting-field label {
@@ -3139,6 +3134,39 @@ button:disabled {
   padding: 12px;
   position: sticky;
   z-index: 2;
+}
+
+.setting-save strong {
+  align-self: center;
+}
+
+.setting-save label {
+  display: grid;
+  font-size: 13px;
+  gap: 4px;
+}
+
+.setting-save input {
+  background: #17263a;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: var(--text);
+  font: inherit;
+  min-height: 40px;
+  padding: 6px 10px;
+  width: 100%;
+}
+
+.setting-save button {
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  /* Above the navigation at the lower edge. */
+  .setting-save {
+    bottom: 72px;
+  }
 }
 
 .system-orbit-frame {

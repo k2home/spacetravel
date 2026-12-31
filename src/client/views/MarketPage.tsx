@@ -447,7 +447,9 @@ export function MarketPage() {
                   {station.kind ? (
                     <>
                       <strong>{t(station.kind.name)}:</strong>{" "}
-                      {station.kind.advantages.map((entry) => fillIn(t(entry.text), entry)).join(", ")}
+                      {station.kind.advantages
+                        .map((entry) => fillIn(t(entry.text), entry))
+                        .join(", ")}
                     </>
                   ) : (
                     t("Markt einer Basis. Hier handeln nur Spieler und Crews miteinander.")
