@@ -30,6 +30,13 @@ Kampfansicht nennen sie vorher.
 - Bei Crew-Schiffen tragen Mitglieder frei wählbare Beträge bei. Mit dem Recht zum Schiffshandel kann ein Mitglied den
   Rest aus der Crew-Kasse zahlen. Läuft die Frist ab oder löst sich die Crew auf, erhalten alle ihre Beiträge zurück.
 
+## Automatisches Nachkaufen
+
+In den Regeln einer Flotte legt der Spieler fest, wie viele Reparatursätze und Treibstoffzellen jedes Schiff vorrätig hält
+(höchstens 10 je Sorte). Fehlende kauft es an bewohnten Systemen, auch bei Tankstopps unterwegs. Ein Reparatursatz kostet
+60 Credits, eine Treibstoffzelle 20 Credits. Reicht das Guthaben nicht für alles, kauft die Flotte nichts. Schiffe
+einer Crew sind ausgenommen, weil dafür niemand Geld der Crew freigegeben hat.
+
 ## HTTP-Schnittstelle
 
 | Methode und Pfad | Zweck |

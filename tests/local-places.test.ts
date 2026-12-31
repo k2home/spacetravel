@@ -276,4 +276,32 @@ describe.skipIf(!databaseUrl)("landing", () => {
       place: null,
     });
   });
+
+  it("keeps strangers off a landing zone with a base", async () => {
+    const [moon, zone] = bodiesOf(system)
+      .filter((body) => body.id !== moonOf(system)!.id)
+      .flatMap((body) => surfaceOf(body).landingZones.map((entry) => [body, entry] as const))[0]!;
+    const { playerId, shipId } = await pilot();
+    const owner = await pilot(system);
+    await travel.start(await depart(playerId, shipId, system, zone.id));
+    await sql`INSERT INTO planet_claims (planet_id, owner_type, owner_id, location, system_id,
+        planet_type, orbital_index, moon_index, status, attempt_id, pilot_id, ship_id,
+        fee_minor_units, started_at, completes_at)
+      VALUES (${moon.id}, 'player', ${owner.playerId},
+        ${JSON.stringify(toLocation(sector, system))}::text::jsonb, ${system.id}, ${moon.type},
+        ${moon.orbitalIndex}, ${moon.moonIndex}, 'owned', ${randomUUID()}, ${owner.playerId},
+        ${owner.shipId}, 1, now(), now())`;
+    await sql`INSERT INTO bases (id, planet_id, site, site_kind, name, settled_at, created_at)
+      VALUES (${randomUUID()}, ${moon.id}, ${zone.id}, 'surface', 'Fremd', now(), now())`;
+    await arrive(playerId);
+    expect((await position(playerId)).place).toMatchObject({ id: moon.id, kind: "orbit" });
+    const [notice] = await sql`SELECT payload FROM world_events
+      WHERE aggregate_id = ${playerId} AND event_type = 'place.taken'`;
+    expect(notice!.payload).toMatchObject({ systemId: system.id, shipName: expect.any(String) });
+    await expect(travel.visit(playerId, { shipId, placeId: zone.id })).rejects.toMatchObject({
+      code: "PLACE_TAKEN",
+    });
+    await travel.visit(owner.playerId, { shipId: owner.shipId, placeId: zone.id });
+    expect((await position(owner.playerId)).place).toMatchObject({ id: zone.id });
+  });
 });

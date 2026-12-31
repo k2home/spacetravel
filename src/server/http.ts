@@ -27,8 +27,8 @@ export function uuidField(value: unknown, name: string): string {
   return text;
 }
 
-export function quantityField(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+export function quantityField(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 || value > max) {
     throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
   }
   return value;

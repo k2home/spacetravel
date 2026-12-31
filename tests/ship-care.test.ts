@@ -215,7 +215,7 @@ describe.skipIf(!databaseUrl)("ship care", () => {
     const inventory = app.modules.resolve<InventoryService>("inventory.service");
     const trade = app.modules.resolve<TradeService>("market.trade");
     upkeep = new UpkeepService(sql, trade, crews, now);
-    supplies = new SupplyService(sql, ships, storage, inventory);
+    supplies = new SupplyService(sql, ships, storage, inventory, travel, trade);
     lost = new LostShipService(sql, trade, crews, now);
     combat = new CombatService(
       sql,
@@ -351,6 +351,33 @@ describe.skipIf(!databaseUrl)("ship care", () => {
     await expect(supplies.use(pilot, first!.id, "repair-kit", randomUUID())).rejects.toMatchObject({
       code: "SHIP_IN_TRANSIT",
     });
+  });
+
+  it("buys supplies at stations if the rules of the fleet say so", async () => {
+    const pilot = await player();
+    const [ship] = await own(pilot);
+    await storage.list(pilot, await own(pilot));
+    await travel.overview(pilot);
+    const wing = await ships.createFleet(pilot, "Selbstversorger");
+    await travel.changeFleet(pilot, wing.id, ship!.id, true);
+    const rules = { speedFactor: 1, refuel: false, shareFuel: false };
+    const { credits } = supplyConfig;
+    const price = 2 * (credits["repair-kit"] + credits["fuel-cell"]);
+    await setWallet(pilot, price - 1);
+    await ships.setFleetRules(pilot, wing.id, { ...rules, restock: 2 });
+    await supplies.settle();
+    // Without enough money nothing is bought at all.
+    expect((await supplies.overview(pilot)).ships[0]).toMatchObject({
+      repairKits: 0,
+      fuelCells: 0,
+    });
+    await setWallet(pilot, price + 5);
+    await Promise.all([supplies.settle(), supplies.settle()]);
+    expect((await supplies.overview(pilot)).ships[0]).toMatchObject({
+      repairKits: 2,
+      fuelCells: 2,
+    });
+    expect(await wallet(pilot)).toBe(cents(5));
   });
 
   it("raises the chance of a loss with danger and damage and lowers it with defence", async () => {

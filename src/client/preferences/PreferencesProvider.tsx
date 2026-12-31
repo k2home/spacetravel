@@ -2301,6 +2301,21 @@ const englishOverrides: Record<string, string> = {
   "Basis bauen": "Build a base",
   "Als Reiseziel wählen": "Choose as destination",
   "Im System dorthin fliegen": "Fly there within the system",
+  "Landestelle belegt": "Landing site occupied",
+  "Dort steht jetzt eine fremde Basis. Das Schiff wartet im Orbit auf dich.":
+    "Another owner's base stands there now. The ship is waiting for you in orbit.",
+  "Ein Nebel bremst den Flug nach": "A nebula slows down the flight to",
+  "Eine Strömung beschleunigt den Flug nach": "A current speeds up the flight to",
+  Bug: "Bow",
+  Backbord: "Port",
+  Steuerbord: "Starboard",
+  Heck: "Aft",
+  "Vorräte je Schiff an Stationen nachkaufen": "Restock supplies per ship at stations",
+  "Nicht nachkaufen": "Do not restock",
+  "Reparatursatz 60 Credits, Treibstoffzelle 20 Credits. Gilt nicht für Crew-Schiffe.":
+    "Repair kit 60 credits, fuel cell 20 credits. Does not apply to crew ships.",
+  "Dort steht eine fremde Basis. Landen ist hier nicht möglich.":
+    "Another owner's base stands there. You cannot land here.",
   "Jüngstes Ereignis": "Recent event",
   "Jüngste Ereignisse": "Recent events",
 };

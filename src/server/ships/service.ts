@@ -45,6 +45,8 @@ export interface FleetRules {
   readonly shareFuel: boolean;
   /** Ships use repair kits and fuel cells of the fleet by themselves. */
   readonly useSupplies?: boolean;
+  /** At inhabited systems every ship buys supplies until it carries this many of each kind. */
+  readonly restock?: number;
 }
 
 export const defaultFleetRules: FleetRules = { speedFactor: 1, refuel: false, shareFuel: true };

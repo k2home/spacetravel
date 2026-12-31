@@ -1,5 +1,11 @@
 import { planRoute, type NavigationShipProfile } from "./planner.js";
-import { distanceBetween, travelConfig, type SystemLocation } from "./space.js";
+import {
+  distanceBetween,
+  spaceOf,
+  spaceSpeed,
+  travelConfig,
+  type SystemLocation,
+} from "./space.js";
 
 /** Calculations for journeys over several stops, for one ship or for a fleet. No database access. */
 
@@ -43,9 +49,10 @@ const node = (id: string, location: SystemLocation) => ({
 function route(
   from: SystemLocation,
   to: SystemLocation,
-  ship: NavigationShipProfile,
+  profile: NavigationShipProfile,
   speedFactor: number,
 ) {
+  const ship = { ...profile, baseSpeed: profile.baseSpeed * spaceSpeed(spaceOf(to.sector)) };
   return planRoute(
     {
       nodes: [node("from", from), node("to", to)],

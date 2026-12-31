@@ -49,6 +49,7 @@ type Preview = {
     }>;
     legs: Array<{
       name: string;
+      space?: "clear" | "nebula" | "current";
       distance: number;
       durationSeconds: number;
       danger?: "secure" | "guarded" | "dangerous";
@@ -397,6 +398,19 @@ export function TravelPanel({
               : ""}
             {share(preview.data.risk.attackChance)}
           </p>
+          {(["nebula", "current"] as const).map((space) => {
+            const names = (preview.data!.options[0]?.legs ?? [])
+              .filter((leg) => leg.space === space)
+              .map((leg) => leg.name);
+            return names.length ? (
+              <p key={space}>
+                {space === "nebula"
+                  ? t("Ein Nebel bremst den Flug nach")
+                  : t("Eine Strömung beschleunigt den Flug nach")}{" "}
+                {names.join(", ")}.
+              </p>
+            ) : null;
+          })}
           {preview.data.risk.lossChance > 0 ? (
             <p>
               {t("Gefahr des Schiffsverlusts nach einer Niederlage")}:{" "}
@@ -542,6 +556,13 @@ export function TravelPanel({
     </section>
   );
 }
+
+const zoneNames: Record<string, string> = {
+  bow: "Bug",
+  port: "Backbord",
+  starboard: "Steuerbord",
+  aft: "Heck",
+};
 
 function EventList({ events = [] }: { events?: TripEvent[] | undefined }) {
   if (events.length === 0) return null;
@@ -732,6 +753,12 @@ export function ShipLocations({
                     {t("Treibstoff")}:{" "}
                     {member.fuel.toLocaleString(language, { maximumFractionDigits: 1 })} /{" "}
                     {member.maxFuel}
+                    {member.hull !== undefined && member.hull < (member.maxHull ?? 0)
+                      ? `, ${t("Hülle")} ${Math.round(member.hull)} / ${member.maxHull}`
+                      : ""}
+                    {member.damageZones?.length
+                      ? `, ${t("Beschädigt")}: ${member.damageZones.map((zone) => t(zoneNames[zone] ?? zone)).join(", ")}`
+                      : ""}
                   </span>
                 ))}
               </div>

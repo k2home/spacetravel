@@ -41,7 +41,7 @@ import type { CrewOperationService } from "../crews/operations.js";
 import type { CrewRouteService } from "../crews/routes.js";
 import type { CrewShipService } from "../crews/ships.js";
 import type { LostShipService } from "../ships/losses.js";
-import type { Supply, SupplyService } from "../ships/supplies.js";
+import { supplyConfig, type Supply, type SupplyService } from "../ships/supplies.js";
 import type { OrderAction, OrderService } from "../ships/orders.js";
 import type { UpkeepService } from "../ships/upkeep.js";
 import type { CrewService } from "../crews/service.js";
@@ -873,6 +873,7 @@ export function registerAccountRoutes(
               refuel: value.refuel === true,
               shareFuel: value.shareFuel === true,
               useSupplies: value.useSupplies === true,
+              restock: value.restock ? quantityField(value.restock, supplyConfig.maxStock) : 0,
             };
           }),
         );

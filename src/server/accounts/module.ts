@@ -224,7 +224,8 @@ export function createAccountModule(
       context.provide("crews.ships", crewShips);
       const upkeep = new UpkeepService(sql, trade, crews);
       context.provide("ships.upkeep", upkeep);
-      const supplies = new SupplyService(sql, ships, storage, inventory);
+      const supplies = new SupplyService(sql, ships, storage, inventory, travel, trade);
+      travel.restock = (tx, playerId, shipIds) => supplies.restock(tx, playerId, shipIds);
       context.provide("ships.supplies", supplies);
       const lostShips = new LostShipService(sql, trade, crews);
       context.provide("ships.lost", lostShips);
