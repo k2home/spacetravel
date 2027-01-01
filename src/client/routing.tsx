@@ -23,6 +23,7 @@ import { PlanetSurfacePage } from "./views/PlanetSurfacePage.js";
 import { PasswordResetPage } from "./views/PasswordResetPage.js";
 import { LogbookPage } from "./views/LogbookPage.js";
 import { MarketPage } from "./views/MarketPage.js";
+import { RegisterPage } from "./views/RegisterPage.js";
 import { ResearchPage } from "./views/ResearchPage.js";
 import { SettingsPage } from "./views/SettingsPage.js";
 import { ShipsPage } from "./views/ShipsPage.js";
@@ -70,6 +71,7 @@ export const appRoutes: RouteObject[] = [
     ],
   },
   { path: "/login", element: <LoginPage /> },
+  { path: "/register", element: <RegisterPage /> },
   { path: "/invite/accept", element: <InviteAcceptPage /> },
   { path: "/password/forgot", element: <ForgotPasswordPage /> },
   { path: "/password/reset", element: <PasswordResetPage /> },

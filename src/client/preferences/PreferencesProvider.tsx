@@ -816,6 +816,15 @@ const englishOverrides: Record<string, string> = {
   "Konto wird erstellt …": "Creating account …",
   "Konto erstellen": "Create account",
   "Zur Anmeldung": "Back to sign in",
+  Registrierung: "Registration",
+  "Noch kein Konto?": "No account yet?",
+  "Jetzt registrieren": "Register now",
+  "Passwort wiederholen": "Repeat password",
+  "Die beiden Passwörter stimmen nicht überein.": "The two passwords do not match.",
+  "Die Registrierung ist zurzeit geschlossen. Mit einer Einladung kannst du mitspielen.":
+    "Registration is currently closed. You can join with an invitation.",
+  "Du kannst sofort losspielen, eine Bestätigung per E-Mail ist nicht nötig. Mit der E-Mail-Adresse meldest du dich an, andere Spieler sehen nur deinen Spielernamen.":
+    "You can start playing at once, no confirmation by email is needed. You sign in with your email address, other players only see your player name.",
   "KONTO-WIEDERHERSTELLUNG": "ACCOUNT RECOVERY",
   "Passwort zurücksetzen": "Reset password",
   "Die Antwort verrät aus Sicherheitsgründen nicht, ob ein Konto existiert.":

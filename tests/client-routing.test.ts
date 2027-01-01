@@ -20,6 +20,7 @@ describe("browser client routes", () => {
     "/stations",
     "/account",
     "/login",
+    "/register",
     "/invite/accept",
     "/password/forgot",
     "/password/reset",

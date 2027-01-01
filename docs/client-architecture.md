@@ -46,7 +46,7 @@ Einladungs- und Passwort-Reset-Mails verweisen auf die Hash-Routen `#/invite/acc
 `#/password/reset`. Ihre Einmal-Tokens werden als Queryparameter innerhalb des URL-Fragments
 übergeben und nicht in dauerhaften Browser-Speichern abgelegt.
 
-Der Client stellt Login inklusive optionalem TOTP-Code, Einladungsregistrierung,
+Der Client stellt Login inklusive optionalem TOTP-Code, Registrierung mit und ohne Einladung,
 Passwortanforderung und Passwortzurücksetzung bereit. Die Kontoseite zeigt das öffentliche
 Profil und aktive Sitzungen. Einladungen und alle weiteren Werkzeuge für Moderatoren und
 Administratoren liegen unter `#/admin` (siehe [Adminbereich](administration.md)). Alle Berechtigungen und Aktionen werden weiterhin serverseitig

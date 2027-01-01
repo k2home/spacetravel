@@ -49,7 +49,7 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 
 ## 1. Produktvision und verbindliche Spielregeln
 
-Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spiel zur Erkundung einer persistenten, gemeinsamen und praktisch unendlich erweiterbaren Galaxie. Die Spielwelt wird serverseitig verwaltet. Spieler erkunden Sternsysteme, betreiben mehrere Schiffe, handeln, bauen Ressourcen ab, fertigen Gegenstände, schließen Missionen ab, gründen Crews und errichten eigene Basen oder Stationen.
+Space Travel ist ein kostenloses Browser-Multiplayer-Spiel zur Erkundung einer persistenten, gemeinsamen und praktisch unendlich erweiterbaren Galaxie. Die Spielwelt wird serverseitig verwaltet. Spieler erkunden Sternsysteme, betreiben mehrere Schiffe, handeln, bauen Ressourcen ab, fertigen Gegenstände, schließen Missionen ab, gründen Crews und errichten eigene Basen oder Stationen.
 
 ### 1.1 Verbindliche Produktentscheidungen
 
@@ -86,7 +86,7 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 - [x] Bei einer Niederlage bleiben persönliche Schiffe und Upgrades grundsätzlich erhalten, die Fracht geht verloren. In besonders gefährlichen Gebieten kann abhängig vom gebietsbezogenen Risiko auch das gesamte Schiff verloren gehen. Respawn kann gegen Geld erfolgen; ohne ausreichendes Geld ist er kostenlos.
 - [x] Crew-Schiffe können durch die Crew gegen Kosten wiederhergestellt werden; mehrere Crew-Mitglieder können gemeinsam für Reparatur oder Wiederherstellung bezahlen.
 - [x] Das Spiel ist kostenlos; keine Monetarisierung als Produktanforderung.
-- [x] Zugang ausschließlich privat/invite-only.
+- [x] Offene Registrierung mit E-Mail-Adresse, Spielername und Passwort, ohne verpflichtende Bestätigung per E-Mail. Einladungen bleiben zusätzlich möglich. **Beschlossen (2026-12-31, K 42):** ersetzt den bisherigen Zugang nur mit Einladung.
 - [x] Admin-Webpanel.
 - [x] Deutsch und Englisch.
 - [x] Kein Modding-System als Produktumfang.
@@ -101,7 +101,6 @@ Space Travel ist ein kostenloses, privates, invite-only Browser-Multiplayer-Spie
 ### 1.2 Nicht-Ziele und Grenzen
 
 - Kein Spieler-gegen-Spieler-Kampf.
-- Kein öffentliches, anonymes Self-Service-Registrierungsmodell.
 - Keine Echtgeldökonomie oder Pay-to-win-Mechaniken.
 - Kein Client als Autorität über Spielwährung, Inventare, Besitz, Marktpreise oder Ergebnisse.
 - Kein Modding-Framework, solange es nicht ausdrücklich neu beschlossen wird.
@@ -229,7 +228,8 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 
 ## 6. Benutzerkonten, Identität und Multiplayer-Sitzungen
 
-- [x] Invite-only-Zugang und Einladungsverwaltung implementieren.
+- [x] Offene Registrierung ohne Bestätigungsmail implementieren; Administratoren begrenzen neue Konten oder schließen die Registrierung.
+- [x] Einladungsverwaltung implementieren.
 - [x] Sichere Registrierung bzw. Einladungseinlösung implementieren.
 - [x] Sichere Anmeldung und Abmeldung implementieren.
 - **Beschlossen:** Anmeldung erfolgt mit E-Mail-Adresse und Passwort; zusätzlich ist eine optionale Anmeldung über externe Anbieter vorgesehen.
@@ -1509,10 +1509,11 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
 | 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
 | 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
+| 64 | Offene Registrierung ohne Einladung und ohne Bestätigungsmail (I4) | 12 | Umgesetzt (PR 91) |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
-- [x] Ein Spieler kann sich über eine Einladung anmelden.
+- [x] Ein Spieler kann sich selbst oder über eine Einladung registrieren.
 - [x] Der Server erstellt oder lädt einen persistenten Spielerzustand.
 - [x] Der Spieler sieht eine deterministisch generierte Sternkarte.
 - [x] Der Spieler kann ein System auswählen und dorthin reisen.
@@ -1572,6 +1573,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2027-01-01 – Offene Registrierung (Paket 64, I4, Vorgabe von K 42):** Jeder kann sich mit E-Mail-Adresse, Spielername und Passwort registrieren und sofort spielen, ohne Einladung und ohne Bestätigungsmail. Das ersetzt den bisherigen Zugang nur mit Einladung; Einladungen gelten weiter. Die Zahl neuer Konten innerhalb von 24 Stunden ist im Adminbereich einstellbar (Startwert 100, vorläufig), 0 schließt die Registrierung. Das erste Konto legt weiterhin der Administrator an.
 - **2026-12-31 – Schiffe und Ausrüstung (Paket 56):** Die Schiffsklassen unterscheiden sich in Tempo, Tank, Verbrauch, Hülle und Schilden. Bergbauschiff, Frachter und Forschungsschiff kommen hinzu; das Forschungsschiff hat einen Tiefenscanner eingebaut. Größere Schiffe haben einen zweiten Zusatzplatz, die Fregatte auch einen zweiten Waffenplatz. Module derselben Art stehen in einer Vergleichstabelle, Ausrüstungen lassen sich als Set speichern und mit einem Klick einbauen. Eigene Schiffe bekommen kostenlos Farbe und Muster, eingebaute Module sind am Schiff zu sehen. Die Fregatte trägt weniger Fracht als bisher, weil der Frachter diese Aufgabe übernimmt.
 - **2026-12-31 – Missionen und Kampf (Paket 55):** Vor gefährlichen Missionen stehen Gegner, Siegchance und ein Tipp zur Ausrüstung. Jägerschwärme, Panzerkorvetten, Störschiffe und Drohnen haben je eine Waffe als Schwäche; die Stärke der Gegner schwankt. Energie gilt im Kampf für Salven und Schildverstärkung, ein Reaktor beschleunigt auch den Abbau. Kämpfe laufen als kurze Animation und lassen sich erneut ansehen. Jede Fraktion erzählt eine Geschichte in vier Missionen, der letzte Teil bringt einen Bauplan. Angebote nennen Reisezeit und Lohn je Stunde, die Reise lässt sich direkt planen.
 - **2026-12-31 – Galaxie und Erkundung (Paket 54):** Bewohnte Systeme tragen sprechende Namen aus Eigenname und Sektorname, unbewohnte ein Kürzel; beide folgen eindeutig aus der Lage, der Generator bleibt unverändert. Wer in einem unbewohnten System die erste Basis baut, wählt aus fünf Zufallsvorschlägen einen Namen, den es nur einmal gibt. Pulsare, Riesensterne, Dunkelwolken sowie Ring-, Vulkan-, Kristall- und Lebenswelten haben eigene Wirkungen. 15 neue Reiseereignisse mit Entscheidungen und drei Fortsetzungen kommen hinzu. Stationen nennen die nächsten unentdeckten unbewohnten Systeme, und eine Merkliste hält Systeme mit Notizen fest, auf Wunsch sichtbar für die Crew. Alle neuen Zahlen sind im Adminbereich einstellbar.
@@ -1849,6 +1851,7 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Angenommen |
 | I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt (PR 87) |
 | I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Angenommen |
+| I4 | Verwaltung und Balance | Offene Registrierung mit E-Mail-Adresse, Spielername und Passwort, ohne Bestätigungsmail (Vorgabe von K 42) | Umgesetzt (PR 91) |
 | J1 | Frühere Entscheidungen neu prüfen | Handelssuche in besuchten Stationen (bisher: keine Suche über mehrere Stationen) | Angenommen |
 | J2 | Frühere Entscheidungen neu prüfen | Freiwillige Übungsduelle ohne Verluste (bisher: kein Kampf zwischen Spielern) | Angenommen |
 | J3 | Frühere Entscheidungen neu prüfen | Mehr unbewohnte Systeme in neuen Randsektoren (bisher: überall selten) | Angenommen |

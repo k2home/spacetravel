@@ -61,7 +61,7 @@ zusätzliche Validierungsbibliothek ist bewusst nicht vorgesehen.
 
 ## Benutzerkonten und Sitzungen
 
-Die Account-API ist in `docs/accounts-and-sessions.md` beschrieben. Sie wird beim Start nach dem PostgreSQL-Modul registriert, wenn `DATABASE_URL` gesetzt ist. Die Registrierung ist invite-only; das erste Administratorkonto wird einmalig mit `npm run accounts:bootstrap` angelegt. In Produktion sind Mail-Webhook, öffentliche App-URL und TOTP-Verschlüsselungsschlüssel verpflichtend.
+Die Account-API ist in `docs/accounts-and-sessions.md` beschrieben. Sie wird beim Start nach dem PostgreSQL-Modul registriert, wenn `DATABASE_URL` gesetzt ist. Spieler registrieren sich selbst oder über eine Einladung; das erste Administratorkonto wird einmalig mit `npm run accounts:bootstrap` angelegt. In Produktion sind Mail-Webhook, öffentliche App-URL und TOTP-Verschlüsselungsschlüssel verpflichtend.
 
 ## Kritische Commands
 
