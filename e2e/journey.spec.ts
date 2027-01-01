@@ -331,6 +331,69 @@ test("a player fights, watches it again and prepares the next mission", async ()
   await expect(player.locator(".fight-forecast").getByText("Siegchance")).toBeVisible();
 });
 
+test("a player follows the way to the first base and sees it on the planet", async () => {
+  await newSession(player, "player@example.invalid");
+  await visit(player, "/stations");
+  await expect(player.getByRole("heading", { name: "Dein Weg zur ersten Basis" })).toBeVisible();
+  const { sector } = (await (
+    await player.request.get("/api/world/sectors/preview?x=0&y=0&z=0")
+  ).json()) as {
+    sector: {
+      systems: Array<{
+        id: string;
+        name: string;
+        inhabited: boolean;
+        planets: Array<{ id: string; type: string; orbitalIndex: number }>;
+      }>;
+    };
+  };
+  const system = sector.systems.find(
+    (entry) => entry.inhabited && entry.planets.some((planet) => planet.type === "rocky"),
+  )!;
+  const planet = system.planets.find((entry) => entry.type === "rocky")!;
+  const place = `x=0&y=0&z=0&systemId=${system.id}&planetId=${planet.id}`;
+  const { surface } = (await (
+    await player.request.get("/api/world/planets/surface?" + place)
+  ).json()) as { surface: { landingZones: Array<{ id: string }> } };
+  await sql`INSERT INTO planet_claims (planet_id, owner_type, owner_id, system_id, location,
+      planet_type, orbital_index, status, attempt_id, pilot_id, ship_id, fee_minor_units,
+      started_at, completes_at)
+    SELECT ${planet.id}, 'player', account.id::text, ${system.id}, jsonb_build_object(
+        'systemId', ${system.id}::text, 'name', ${system.name}::text, 'x', 0, 'y', 0, 'z', 0,
+        'sector', '{"x":0,"y":0,"z":0}'::jsonb), 'rocky', ${planet.orbitalIndex}, 'owned',
+      gen_random_uuid(), account.id::text, 'none', 1, now() - interval '1 second', now()
+    FROM accounts account WHERE email = 'player@example.invalid'`;
+  const builds = [
+    { site: surface.landingZones[0]!.id, kind: "surface", name: "Kraterhafen" },
+    { site: "orbit-1", kind: "orbital", name: "Hochwacht" },
+  ];
+  for (const { site, kind, name } of builds) {
+    const [base] = await sql<Array<{ id: string }>>`
+      INSERT INTO bases (id, planet_id, site, site_kind, name, settled_at, created_at)
+      VALUES (gen_random_uuid(), ${planet.id}, ${site}, ${kind}, ${name}, now(), now())
+      RETURNING id`;
+    await sql`INSERT INTO inventory_containers
+      (id, owner_type, owner_id, capacity_weight_grams, capacity_volume_cm3)
+      VALUES (gen_random_uuid(), 'base', ${base!.id}, 0, 0)`;
+    const modules = ["core", "storage", "extractor", "factory", "defense", "trade"];
+    for (const [index, module] of modules.entries()) {
+      const open = index === modules.length - 1;
+      await sql`INSERT INTO base_modules (id, base_id, kind, started_at, finishes_at, completed)
+        VALUES (gen_random_uuid(), ${base!.id}::uuid, ${module},
+          now() + ${index} * interval '1 second',
+          now() + ${open ? 3_600 : index} * interval '1 second', ${!open})`;
+    }
+  }
+  await visit(player, "/planet?" + place);
+  await expect(player.locator(".surface-map-wrap .base-picture")).toHaveCount(2);
+  await expect(player.locator(".surface-bases")).toContainText("Kraterhafen");
+  await expect(player.locator(".surface-bases")).toContainText("Handelsmodul (Im Bau)");
+  await player.getByRole("link", { name: "Basis verwalten" }).first().click();
+  await expect(player.getByRole("heading", { name: "Kraterhafen" })).toBeVisible();
+  // The first extractor works, so the introduction to bases is over.
+  await expect(player.getByText("Dein Weg zur ersten Basis")).toBeHidden();
+});
+
 test("messages arrive at once and stay text", async () => {
   await visit(admin, "/social");
   await visit(player, "/social");

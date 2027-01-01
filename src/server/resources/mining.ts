@@ -3,7 +3,7 @@ import type { Sql, TransactionSql } from "postgres";
 import { energyFactor } from "../combat/rules.js";
 import { classStat } from "../ships/service.js";
 import { richer } from "../crews/technology.js";
-import { effectiveLevels } from "../research/network.js";
+import { bareMiningShare, effectiveLevels, personalLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
 import { marketPrice } from "../../shared/pricing.js";
 import type { RegionService } from "../economy/regions.js";
@@ -43,6 +43,8 @@ export interface DepositView {
   readonly unitsPerHour: number;
   readonly requiredModule: string;
   readonly moduleInstalled: boolean;
+  /** Speed without the module compared to mining with it, 0 if that is not possible. */
+  readonly bareShare: number;
   /** What mining brings until the hold is full or the deposit is empty. */
   readonly forecast: MiningForecast;
 }
@@ -75,6 +77,8 @@ interface OperationRow {
   planet_id: string;
   resource_id: string;
   units_per_hour: number;
+  /** Started without the matching module. */
+  bare: boolean;
   capacity: number;
   regeneration_per_hour: number;
   mined_units: string;
@@ -133,6 +137,7 @@ export class MiningService {
     const { ships } = await this.ships.overview(playerId);
     const located = await this.travel.overview(playerId);
     const { mining } = await effectiveLevels(this.sql, { type: "player", id: playerId });
+    const bareShare = bareMiningShare((await personalLevels(this.sql, playerId)).mining);
     const operations = await this.sql<OperationRow[]>`SELECT DISTINCT ON (ship_id) *
       FROM mining_operations WHERE player_id = ${playerId}
       ORDER BY ship_id, (status = 'running') DESC, started_at DESC`;
@@ -160,7 +165,9 @@ export class MiningService {
         const operation = operations.find((entry) => entry.ship_id === ship.id);
         const deposits = position.trip
           ? []
-          : await this.deposits(position.location, ship, mining, (itemId) => room(ship.id, itemId));
+          : await this.deposits(position.location, ship, { mining, bareShare }, (itemId) =>
+              room(ship.id, itemId),
+            );
         const mined = deposits.find(
           (entry) =>
             entry.planetId === operation?.planet_id && entry.resourceId === operation.resource_id,
@@ -194,6 +201,7 @@ export class MiningService {
     await this.travel.overview(playerId);
     const now = this.now().toISOString();
     const { mining } = await effectiveLevels(this.sql, { type: "player", id: playerId });
+    const bareShare = bareMiningShare((await personalLevels(this.sql, playerId)).mining);
     await this.sql.begin(async (tx) => {
       // Journeys lock the same row, so a ship can never travel and mine at once.
       const [player] = await tx<Array<{ state: { ships: ManagedShip[] } }>>`
@@ -234,7 +242,8 @@ export class MiningService {
       if (!deposit) {
         throw new AppError("The ship is not at this deposit", 409, "DEPOSIT_NOT_IN_REACH");
       }
-      if (!hasModule(ship, deposit.resource.moduleId)) {
+      const bare = !hasModule(ship, deposit.resource.moduleId);
+      if (bare && bareShare === 0) {
         throw new AppError("A suitable mining module is required", 409, "MODULE_REQUIRED");
       }
       await tx`INSERT INTO resource_deposits (planet_id, resource_id, available, updated_at)
@@ -242,9 +251,10 @@ export class MiningService {
         ON CONFLICT (planet_id, resource_id) DO NOTHING`;
       await tx`INSERT INTO mining_operations
         (id, idempotency_key, player_id, ship_id, planet_id, resource_id, units_per_hour,
-         capacity, regeneration_per_hour, started_at, settled_at)
+         bare, capacity, regeneration_per_hour, started_at, settled_at)
         VALUES (${randomUUID()}::uuid, ${idempotencyKey}, ${playerId}, ${shipId}, ${planetId},
-          ${resourceId}, ${richer(deposit.unitsPerHour, mining) * miningFactor(ship)}, ${deposit.capacity},
+          ${resourceId}, ${richer(deposit.unitsPerHour, mining) * miningFactor(ship) * (bare ? bareShare : 1)},
+          ${bare}, ${deposit.capacity},
           ${deposit.regenerationPerHour}, ${now}, ${now})`;
     });
   }
@@ -286,7 +296,7 @@ export class MiningService {
       if (!operation) return;
       const now = this.now();
       const resource = resourceOf(operation.resource_id);
-      if (!ship || !hold || !hasModule(ship, resource.moduleId)) {
+      if (!ship || !hold || !(operation.bare || hasModule(ship, resource.moduleId))) {
         await this.finish(tx, id, "module_missing", now, ship?.name);
         return;
       }
@@ -376,7 +386,7 @@ export class MiningService {
   private async deposits(
     location: SystemLocation,
     ship: ManagedShip,
-    level: number,
+    { mining, bareShare }: { readonly mining: number; readonly bareShare: number },
     room: (itemId: string) => number,
   ): Promise<DepositView[]> {
     const deposits = this.generatedDeposits(location);
@@ -396,8 +406,10 @@ export class MiningService {
       const available = Math.floor(
         row ? regenerated(row.available, deposit, now - time(row.updated_at)) : deposit.capacity,
       );
+      const moduleInstalled = hasModule(ship, deposit.resource.moduleId);
+      const pace = moduleInstalled || bareShare === 0 ? 1 : bareShare;
       const unitsPerHour =
-        Math.round(richer(deposit.unitsPerHour, level) * miningFactor(ship) * 10) / 10;
+        Math.round(richer(deposit.unitsPerHour, mining) * miningFactor(ship) * pace * 10) / 10;
       const fitting = room(itemId);
       const units = Math.min(fitting, available);
       const good = goods[itemId];
@@ -417,7 +429,8 @@ export class MiningService {
         capacity: deposit.capacity,
         unitsPerHour,
         requiredModule: deposit.resource.moduleId,
-        moduleInstalled: hasModule(ship, deposit.resource.moduleId),
+        moduleInstalled,
+        bareShare,
         forecast: {
           units,
           seconds: Math.round((units / unitsPerHour) * 3_600),

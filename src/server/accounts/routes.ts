@@ -2668,6 +2668,16 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
+    router.add(
+      "GET",
+      "/api/bases/on-planet",
+      async ({ request, response, principal }) => {
+        const planetId =
+          new URL(request.url ?? "/", "http://localhost").searchParams.get("planetId") ?? "";
+        reply(response, "/api/bases/on-planet", await bases.onPlanet(principal!.subject, planetId));
+      },
+      [authenticated],
+    );
     /** Every action answers with the new state of all bases. */
     const action = <T>(
       name: string,

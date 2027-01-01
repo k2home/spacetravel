@@ -80,6 +80,12 @@ export function codexFigures() {
         crystalline: traitConfig.crystalline.capacityFactor,
         living: traitConfig.living.artifactFactor,
       },
+      baseTraits: {
+        ringed: traitConfig.ringed.baseStorageFactor,
+        volcanic: traitConfig.volcanic.baseYieldFactor,
+        crystalline: traitConfig.crystalline.baseFactoryFactor,
+        living: traitConfig.living.baseCostFactor,
+      },
     },
     missions: {
       maxActive: missionConfig.maxActive,

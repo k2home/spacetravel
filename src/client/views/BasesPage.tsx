@@ -14,7 +14,11 @@ import {
   type Cost,
   type OwnPlanet,
 } from "./basesModel.js";
+import { BasePicture } from "../components/BasePicture.js";
+import { useModuleNames } from "./baseWords.js";
+import { FirstBase } from "./FirstBase.js";
 import { bodyType } from "./places.js";
+import { useTraitWords, type PlanetTrait } from "./traitWords.js";
 import { bodyName } from "../../shared/bodyNames.js";
 import { NamingPanel } from "./NamingPanel.js";
 import { GoodsForm } from "./GoodsForm.js";
@@ -110,7 +114,7 @@ function Factories({
   if (factories.length === 0) return null;
   const recipe = data.recipes.find((entry) => entry.id === recipeId) ?? data.recipes[0]!;
   const runs = Math.min(Math.max(1, Math.trunc(requested)), data.maxRuns);
-  const cost = costOfRuns(recipe.cost, runs, base.jobDurationFactor);
+  const cost = costOfRuns(recipe.cost, runs, base.jobDurationFactor, base.jobCostFactor);
   const missing = missingFor(cost, base.stacks, planet.balanceMinorUnits);
   async function start() {
     const body = { baseId: base.id, recipeId: recipe.id, runs };
@@ -405,15 +409,7 @@ function BaseCard({
   const money = useMoney(data);
   const [name, setName] = useState(base.name);
   const pending = useRef<{ kind: string; id: string } | null>(null);
-  const moduleNames = {
-    core: t("Basis"),
-    storage: t("Lagermodul"),
-    extractor: t("Förderanlage"),
-    factory: t("Fabrik"),
-    lab: t("Labor"),
-    defense: t("Geschützturm"),
-    trade: t("Handelsmodul"),
-  };
+  const moduleNames = useModuleNames();
   const construction = base.modules.find((module) => !module.completed);
   const extensions = base.modules.filter((module) => module.kind !== "core");
   const demolishable = extensions.filter((module) => module.completed);
@@ -437,6 +433,11 @@ function BaseCard({
         {base.name}{" "}
         <small>{base.kind === "orbital" ? t("Station im Orbit") : t("Basis am Boden")}</small>
       </h3>
+      <BasePicture
+        kind={base.kind}
+        modules={base.modules}
+        label={base.modules.map((module) => moduleNames[module.kind]).join(", ")}
+      />
       {construction ? (
         <p role="status">
           {t("Im Bau")}: {moduleNames[construction.kind]}, {t("noch")}{" "}
@@ -450,7 +451,7 @@ function BaseCard({
             <strong>
               {base.usedUnits} / {base.capacityUnits}
             </strong>{" "}
-            {t("Frachteinheiten")} · {t("Module")}: {extensions.length} / {data.maxModules}
+            {t("Frachteinheiten")} · {t("Module")}: {extensions.length} / {planet.maxModules}
           </p>
           {base.production ? (
             <p>
@@ -524,7 +525,7 @@ function BaseCard({
           {planet.rights.build ? (
             <details>
               <summary>{t("Ausbauen und umbenennen")}</summary>
-              {extensions.length < data.maxModules ? (
+              {extensions.length < planet.maxModules ? (
                 <>
                   <BuildButton
                     label={t("Lagermodul bauen")}
@@ -640,6 +641,17 @@ function BaseCard({
   );
 }
 
+function TraitNote({ trait }: { trait: PlanetTrait | null }) {
+  const words = useTraitWords();
+  if (!trait) return null;
+  const { title, effect, base } = words(trait);
+  return (
+    <span>
+      <strong>{title}.</strong> {effect} {base}
+    </span>
+  );
+}
+
 function PlanetCard({
   planet,
   ship,
@@ -674,8 +686,14 @@ function PlanetCard({
           </>
         ) : null}
         {bodyType(t, planet.type, planet.moonIndex)} ·{" "}
-        <Link to={"/system?" + place}>{t("System ansehen")}</Link>
+        <Link to={"/system?" + place}>{t("System ansehen")}</Link> ·{" "}
+        <Link to={`/planet?${place}&planetId=${planet.planetId}`}>{t("Oberfläche ansehen")}</Link>
       </p>
+      {planet.trait ? (
+        <p>
+          <TraitNote trait={planet.trait} />
+        </p>
+      ) : null}
       {planet.status === "reserved" ? (
         <p role="status">
           {planet.owner.type === "crew"
@@ -791,6 +809,7 @@ function Nearby({ data, run }: { data: Bases; run: Run }) {
                           {planet.sites} {planet.sites === 1 ? t("Bauplatz") : t("Bauplätze")} ·{" "}
                           {t("Gebühr")}: {money(planet.feeMinorUnits)}
                         </span>
+                        <TraitNote trait={planet.trait} />
                       </div>
                       {planet.claim ? (
                         <span>
@@ -923,6 +942,7 @@ export function BasesPage() {
       {!data && loading ? <p role="status">{t("Standorte werden geladen …")}</p> : null}
       {data ? (
         <>
+          <FirstBase data={data} />
           {data.planets.length === 0 ? <p>{t("Dir gehört noch kein Planet.")}</p> : null}
           {data.planets.map((planet) => (
             <PlanetCard

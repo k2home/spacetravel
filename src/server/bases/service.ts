@@ -1,4 +1,4 @@
-import { effectiveLevels } from "../research/network.js";
+import { baseMilestones, effectiveLevels } from "../research/network.js";
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { craftingConfig, recipes } from "../crafting/recipes.js";
@@ -18,6 +18,7 @@ import type { GalaxyWorldService } from "../world/service.js";
 import { bodyName } from "../../shared/bodyNames.js";
 import { bodiesOf, surfaceOf, type Body } from "../world/moons.js";
 import type { PlanetType } from "../world/surface.js";
+import { baseEffects, planetTrait, type PlanetTrait } from "../world/traits.js";
 import { openBaseMarket, renameBaseMarket } from "./market.js";
 import { defenseConfig, defenseOf, hireGuards, type Defense } from "./defense.js";
 import { notifyOwner } from "./notices.js";
@@ -121,6 +122,8 @@ export interface BaseView {
   }>;
   /** Share of the usual time that the factories need. */
   readonly jobDurationFactor: number;
+  /** Share of the usual running costs of the factories. */
+  readonly jobCostFactor: number;
   readonly defense: Defense;
   /** The public market, if the base has a finished trade module. */
   readonly market: { readonly name: string; readonly feeBasisPoints: number } | null;
@@ -136,6 +139,16 @@ export interface BaseView {
     readonly unitsPerHour: number;
     readonly hourlyCostMinorUnits: string;
   } | null;
+}
+export interface PlanetBaseView {
+  readonly id: string;
+  /** Landing zone or place in orbit. */
+  readonly site: string;
+  readonly kind: BaseSiteKind;
+  readonly name: string;
+  readonly ownerName: string | null;
+  readonly own: boolean;
+  readonly modules: ReadonlyArray<{ readonly kind: BaseModuleKind; readonly completed: boolean }>;
 }
 export interface OwnPlanetView {
   readonly owner: { readonly type: "player" | "crew"; readonly name: string | null };
@@ -163,6 +176,9 @@ export interface OwnPlanetView {
   readonly orbitalIndex: number;
   readonly moonIndex: number | null;
   readonly type: PlanetType;
+  readonly trait: PlanetTrait | null;
+  /** For each base, including what the research of the owner allows. */
+  readonly maxModules: number;
   readonly status: ClaimRow["status"];
   readonly completesAt: string;
   readonly freeSites: readonly SiteView[];
@@ -238,6 +254,7 @@ export class BaseService {
       });
     }
 
+    const { orbitalSites } = await baseMilestones(this.sql, { type: "player", id: playerId });
     const docked = travelling.filter((ship) => !ship.trip);
     const systems = new Map(docked.map((ship) => [ship.location.systemId, ship.location]));
     const nearby = [];
@@ -276,8 +293,9 @@ export class BaseService {
             orbitalIndex: planet.orbitalIndex,
             moonIndex: planet.moonIndex,
             type: planet.type,
+            trait: planetTrait(planet),
             feeMinorUnits: minorUnits(termsOf(planet.type, planet.moonIndex).claimCredits),
-            sites: sitesOf(planet).length,
+            sites: sitesOf(planet, orbitalSites).length,
             claim: claim ? { status: claim.status, ownerName: claim.owner_name } : null,
           };
         }),
@@ -300,7 +318,14 @@ export class BaseService {
       currency: tradeConfig.currency,
       balanceMinorUnits: market.balanceMinorUnits,
       claimSeconds: baseConfig.claimSeconds,
-      maxModules: baseConfig.maxModules,
+      beaconItemId: baseConfig.beaconItemId,
+      lowestFeeMinorUnits: minorUnits(
+        Math.min(
+          ...(Object.keys(baseConfig.planets) as PlanetType[]).flatMap((type) =>
+            [null, 0].map((moonIndex) => termsOf(type, moonIndex).claimCredits),
+          ),
+        ),
+      ),
       costs: {
         surface: build(baseCosts.surface),
         orbital: build(baseCosts.orbital),
@@ -353,6 +378,37 @@ export class BaseService {
           stacks: container.stacks,
         };
       }),
+    };
+  }
+
+  /** Everything that stands on a planet or in its orbit. Anyone can see it from a ship. */
+  async onPlanet(playerId: string, planetId: string): Promise<{ bases: PlanetBaseView[] }> {
+    const rows = await this.sql<
+      Array<{
+        id: string;
+        site: string;
+        kind: BaseSiteKind;
+        name: string;
+        owner_name: string | null;
+        own: boolean;
+        modules: PlanetBaseView["modules"];
+      }>
+    >`SELECT base.id, base.site, base.site_kind AS kind, base.name,
+        coalesce(account.player_name, crew.name) AS owner_name,
+        CASE claim.owner_type WHEN 'player' THEN claim.owner_id = ${playerId}
+          ELSE EXISTS (SELECT 1 FROM crew_members member WHERE member.player_id = ${playerId}::uuid
+            AND member.crew_id::text = claim.owner_id) END AS own,
+        (SELECT json_agg(json_build_object('kind', module.kind, 'completed',
+            module.completed OR module.finishes_at <= ${this.now().toISOString()})
+            ORDER BY module.started_at, module.id)
+          FROM base_modules module WHERE module.base_id = base.id) AS modules
+      FROM bases base JOIN planet_claims claim ON claim.planet_id = base.planet_id
+      LEFT JOIN accounts account
+        ON claim.owner_type = 'player' AND account.id::text = claim.owner_id
+      LEFT JOIN crews crew ON claim.owner_type = 'crew' AND crew.id::text = claim.owner_id
+      WHERE base.planet_id = ${planetId} ORDER BY base.created_at, base.id`;
+    return {
+      bases: rows.map(({ owner_name: ownerName, ...row }) => ({ ...row, ownerName })),
     };
   }
 
@@ -423,7 +479,9 @@ export class BaseService {
     await this.as(playerId, type, "bases_build", async (tx, party) => {
       await this.lockPlayer(tx, playerId);
       const claim = await this.ownPlanet(tx, party, input.planetId);
-      const site = sitesOf(bodyOf(claim)).find((entry) => entry.id === input.site);
+      const site = sitesOf(bodyOf(claim), (await baseMilestones(tx, party)).orbitalSites).find(
+        (entry) => entry.id === input.site,
+      );
       if (!site) throw new AppError("Building site not found", 404, "SITE_NOT_FOUND");
       const [taken] = await tx`SELECT 1 FROM bases
         WHERE planet_id = ${claim.planet_id} AND site = ${site.id}`;
@@ -484,7 +542,8 @@ export class BaseService {
       if (modules.some((module) => !module.completed)) {
         throw new AppError("Another construction is still running", 409, "BASE_BUSY");
       }
-      if (modules.filter((module) => module.kind !== "core").length >= baseConfig.maxModules) {
+      const limit = baseConfig.maxModules + (await baseMilestones(tx, party)).modules;
+      if (modules.filter((module) => module.kind !== "core").length >= limit) {
         throw new AppError("The base has no room for more modules", 409, "MODULE_LIMIT");
       }
       if (kind === "trade" && modules.some((module) => module.kind === "trade")) {
@@ -502,7 +561,7 @@ export class BaseService {
     await this.settle(playerId);
     const type = await this.ownerType({ baseId });
     await this.as(playerId, type, "bases_build", async (tx, party) => {
-      const { base } = await this.ownBase(tx, party, baseId);
+      const { base, claim } = await this.ownBase(tx, party, baseId);
       const modules = await tx<ModuleRow[]>`SELECT * FROM base_modules
         WHERE base_id = ${baseId}::uuid AND completed`;
       const module = modules.find((entry) => entry.id === moduleId);
@@ -525,11 +584,11 @@ export class BaseService {
         type: "base",
         id: baseId,
       });
-      if (usedCargoUnits(stock) > capacityUnits(rest)) {
+      if (usedCargoUnits(stock) > capacityUnits(rest, effectsOf(claim).storage)) {
         throw new AppError("The rest of the storage is too small", 409, "CAPACITY_EXCEEDED");
       }
       await tx`DELETE FROM base_modules WHERE id = ${moduleId}::uuid`;
-      await this.resize(tx, baseId, rest);
+      await this.resize(tx, claim, baseId, rest);
       await this.log(tx, party, "base.demolished", base.name);
     });
   }
@@ -556,7 +615,8 @@ export class BaseService {
     await this.settle(playerId);
     const type = await this.ownerType({ baseId });
     await this.as(playerId, type, "bases_operate", async (tx, party) => {
-      const { base } = await this.ownBase(tx, party, baseId);
+      const { base, claim } = await this.ownBase(tx, party, baseId);
+      const effects = effectsOf(claim);
       const [known] = await tx<JobRow[]>`SELECT * FROM base_jobs WHERE id = ${id}::uuid`;
       if (known) {
         if (known.base_id === baseId && known.recipe_id === recipe.id && known.runs === runs)
@@ -590,8 +650,9 @@ export class BaseService {
       const levels = await effectiveLevels(tx, party);
       const seconds = quicker(recipe.seconds, levels.materials);
       const engineers = await staffAt(tx, "engineer", "base_id", [baseId]);
-      const factor = jobDurationFactor(levels.automation, engineers.get(baseId));
-      await this.charge(tx, party, jobCost(seconds, runs), `base-job:${id}:cost`);
+      const factor =
+        jobDurationFactor(levels.automation, engineers.get(baseId)) * effects.factoryTime;
+      await this.charge(tx, party, jobCost(seconds, runs, effects.cost), `base-job:${id}:cost`);
       const startedAt = this.now();
       await tx`INSERT INTO base_jobs
         (id, base_id, recipe_id, item_id, runs, quantity, started_at, finishes_at)
@@ -873,7 +934,7 @@ export class BaseService {
         RETURNING *`;
       const modules = await tx<ModuleRow[]>`SELECT * FROM base_modules
         WHERE base_id = ${id}::uuid AND completed`;
-      if (finished.length) await this.resize(tx, id, modules);
+      if (finished.length) await this.resize(tx, claim!, id, modules);
       for (const module of finished) {
         if (module.kind === "trade") await openBaseMarket(tx, claim!, base, module.id);
         await notifyOwner(
@@ -934,10 +995,11 @@ export class BaseService {
 
   private async resize(
     tx: TransactionSql,
+    claim: ClaimRow,
     baseId: string,
     completed: readonly ModuleRow[],
   ): Promise<void> {
-    const units = capacityUnits(completed);
+    const units = capacityUnits(completed, effectsOf(claim).storage);
     await tx`UPDATE inventory_containers SET revision = revision + 1, updated_at = now(),
         capacity_weight_grams = ${String(units * storageConfig.cargoUnitWeightGrams)},
         capacity_volume_cm3 = ${String(units * storageConfig.cargoUnitVolumeCm3)}
@@ -963,14 +1025,15 @@ export class BaseService {
     const wallet = accounts.find((account) => account.owner_type === claim.owner_type);
     if (!treasury || !wallet) throw new Error("Money accounts are missing");
     const { resource, unitsPerHour } = termsOf(claim.planet_type, claim.moon_index);
+    const effects = effectsOf(claim);
     const { geology } = await effectiveLevels(tx, { type: claim.owner_type, id: claim.owner_id });
     const from = new Date(base.settled_at);
     const result = produce({
       fromMs: from.getTime(),
       toMs: now.getTime(),
       extractorsReadyMs: extractors.map((module) => new Date(module.finishes_at).getTime()),
-      unitsPerHour: richer(unitsPerHour, geology),
-      hourlyCost: BigInt(minorUnits(baseConfig.extractorHourlyCredits)),
+      unitsPerHour: richer(unitsPerHour * effects.yield, geology),
+      hourlyCost: BigInt(extractorCost(1, effects.cost)),
       balance: BigInt(wallet.balance),
     });
     if (result.settledMs === from.getTime()) return;
@@ -1090,6 +1153,8 @@ export class BaseService {
       JOIN station_services service ON service.station_id = station.id
         AND service.service_type = 'trade'
       WHERE module.base_id = ANY(${rows.map((row) => row.id)}::uuid[])`;
+    const limits = await baseMilestones(this.sql, { type: claim.owner_type, id: claim.owner_id });
+    const effects = effectsOf(claim);
     const bases: BaseView[] = [];
     for (const row of rows) {
       const own = modules.filter((module) => module.base_id === row.id);
@@ -1134,7 +1199,9 @@ export class BaseService {
             delivered: job.delivered,
             finishesAt: iso(job.finishes_at),
           })),
-        jobDurationFactor: jobDurationFactor(levels.automation, engineers.get(row.id)),
+        jobDurationFactor:
+          jobDurationFactor(levels.automation, engineers.get(row.id)) * effects.factoryTime,
+        jobCostFactor: effects.cost,
         defense: await defenseOf(
           this.sql,
           {
@@ -1161,10 +1228,10 @@ export class BaseService {
           ? {
               itemName: names.get(resource) ?? resource,
               unitsPerHour:
-                Math.round(richer(extractors.length * unitsPerHour, levels.geology) * 10) / 10,
-              hourlyCostMinorUnits: minorUnits(
-                extractors.length * baseConfig.extractorHourlyCredits,
-              ),
+                Math.round(
+                  richer(extractors.length * unitsPerHour * effects.yield, levels.geology) * 10,
+                ) / 10,
+              hourlyCostMinorUnits: extractorCost(extractors.length, effects.cost),
             }
           : null,
       });
@@ -1177,11 +1244,15 @@ export class BaseService {
       orbitalIndex: claim.orbital_index,
       moonIndex: claim.moon_index,
       type: claim.planet_type,
+      trait: planetTrait(bodyOf(claim)),
+      maxModules: baseConfig.maxModules + limits.modules,
       status: claim.status,
       completesAt: iso(claim.completes_at),
       freeSites:
         claim.status === "owned"
-          ? sitesOf(bodyOf(claim)).filter((site) => !rows.some((row) => row.site === site.id))
+          ? sitesOf(bodyOf(claim), limits.orbitalSites).filter(
+              (site) => !rows.some((row) => row.site === site.id),
+            )
           : [],
       bases,
     };
@@ -1314,14 +1385,20 @@ export class BaseService {
   }
 }
 
-/** Landing zones on the surface and places in orbit. A gas giant only has the latter. */
-export function sitesOf(body: Pick<Body, "id" | "type" | "moonIndex">): SiteView[] {
+/**
+ * Landing zones on the surface and places in orbit. A gas giant only has the latter. Research adds
+ * sites in orbit.
+ */
+export function sitesOf(
+  body: Pick<Body, "id" | "type" | "moonIndex">,
+  moreInOrbit = 0,
+): SiteView[] {
   return [
     ...surfaceOf(body).landingZones.map((zone) => ({
       id: zone.id,
       kind: "surface" as const,
     })),
-    ...Array.from({ length: baseConfig.orbitalSites }, (_, index) => ({
+    ...Array.from({ length: baseConfig.orbitalSites + moreInOrbit }, (_, index) => ({
       id: "orbit-" + (index + 1),
       kind: "orbital" as const,
     })),
@@ -1334,17 +1411,29 @@ const bodyOf = (claim: Pick<ClaimRow, "planet_id" | "planet_type" | "moon_index"
   moonIndex: claim.moon_index,
 });
 
+const effectsOf = (claim: Parameters<typeof bodyOf>[0]) => baseEffects(planetTrait(bodyOf(claim)));
+
+/** Running costs of extractors for one hour. */
+const extractorCost = (count: number, factor: number) =>
+  String(Math.round(Number(minorUnits(baseConfig.extractorHourlyCredits)) * factor) * count);
+
 /** Operating costs of a job, rounded up to the smallest unit of the currency. */
-const jobCost = (seconds: number, runs: number) =>
-  String(Math.ceil((Number(minorUnits(baseConfig.factoryHourlyCredits)) * seconds * runs) / 3_600));
+const jobCost = (seconds: number, runs: number, factor = 1) =>
+  String(
+    Math.ceil(
+      (Number(minorUnits(baseConfig.factoryHourlyCredits)) * seconds * runs * factor) / 3_600,
+    ),
+  );
 
 const jobDurationFactor = (automation: number, engineers = 0): number =>
   staffFactor(engineers) / (1 + automation * developmentConfig.technologyBonus);
 
-function capacityUnits(completed: readonly ModuleRow[]): number {
+function capacityUnits(completed: readonly ModuleRow[], factor: number): number {
   if (!completed.some((module) => module.kind === "core")) return 0;
   const storages = completed.filter((module) => module.kind === "storage").length;
-  return baseConfig.coreStorageUnits + storages * baseConfig.storageModuleUnits;
+  return Math.round(
+    (baseConfig.coreStorageUnits + storages * baseConfig.storageModuleUnits) * factor,
+  );
 }
 
 /** The personal inventory is carried aboard the player's first ship. */

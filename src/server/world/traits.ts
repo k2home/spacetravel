@@ -16,14 +16,18 @@ export const traitConfig = {
   giant: { gasFactor: 1.5 },
   /** Pirates find fewer ships. */
   darkCloud: { share: 0.03, attackFactor: 0.5 },
-  /** Larger deposits. */
-  ringed: { share: { "gas-giant": 0.15, ice: 0.05, rocky: 0.03, ocean: 0.03 }, capacityFactor: 2 },
-  /** Ore lies open, so it is mined faster. */
-  volcanic: { share: 0.06, oreFactor: 1.5 },
-  /** Always has resonance crystals. */
-  crystalline: { share: 0.02, capacityFactor: 2 },
-  /** Old ruins: more artifacts around the landing zones. */
-  living: { share: 0.1, artifactFactor: 5 },
+  /** Larger deposits. Bases store part of their goods in the rings. */
+  ringed: {
+    share: { "gas-giant": 0.15, ice: 0.05, rocky: 0.03, ocean: 0.03 },
+    capacityFactor: 2,
+    baseStorageFactor: 1.5,
+  },
+  /** Ore lies open, so ships and extractors mine it faster. */
+  volcanic: { share: 0.06, oreFactor: 1.5, baseYieldFactor: 1.5 },
+  /** Always has resonance crystals. They time the factories, which need this share of the time. */
+  crystalline: { share: 0.02, capacityFactor: 2, baseFactoryFactor: 0.75 },
+  /** Old ruins: more artifacts around the landing zones. The air can be breathed, which makes bases cheaper. */
+  living: { share: 0.1, artifactFactor: 5, baseCostFactor: 0.5 },
 } as const;
 
 const fraction = (id: string) =>
@@ -56,3 +60,15 @@ export function planetTrait(planet: {
   }
   return planet.type === "ocean" && hits(living.share) ? "living" : null;
 }
+
+/** What a special planet changes for the bases on it. */
+export const baseEffects = (trait: PlanetTrait | null) => ({
+  /** Yield of the extractors. */
+  yield: trait === "volcanic" ? traitConfig.volcanic.baseYieldFactor : 1,
+  /** Room in the storage. */
+  storage: trait === "ringed" ? traitConfig.ringed.baseStorageFactor : 1,
+  /** Time that the factories need. */
+  factoryTime: trait === "crystalline" ? traitConfig.crystalline.baseFactoryFactor : 1,
+  /** Running costs of extractors and factories. */
+  cost: trait === "living" ? traitConfig.living.baseCostFactor : 1,
+});

@@ -19,7 +19,7 @@ Der persönliche Status ist „unbekannt“, „bekannt“ (öffentlich verzeich
 | Stufe | Voraussetzung | Ergebnis |
 | --- | --- | --- |
 | Einfach | Schiff im System | Orte ohne Anomalien, Zahl unklarer Signale |
-| Tief | Modul Tiefenscanner | alle Orte und Rohstoffvorkommen je Planet |
+| Tief | Modul Tiefenscanner oder Kartografie ab Stufe 5 | alle Orte und Rohstoffvorkommen je Planet |
 
 Ein erneuter Scan aktualisiert die Daten. Ein einfacher Scan ersetzt keinen Tiefenscan. Der erste Scan
 trägt das System als entdeckt ein. In unbewohnten Systemen erhält der Erstentdecker 100 Credits.

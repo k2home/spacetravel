@@ -8,7 +8,13 @@ import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { formatMoney } from "./marketModel.js";
-import { useResearchLabels, type BlueprintView, type ResearchData } from "./researchModel.js";
+import {
+  milestoneState,
+  useMilestoneWords,
+  useResearchLabels,
+  type BlueprintView,
+  type ResearchData,
+} from "./researchModel.js";
 import { formatDuration } from "./travelModel.js";
 
 export function ResearchPage() {
@@ -17,6 +23,7 @@ export function ResearchPage() {
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
   const labels = useResearchLabels();
+  const milestoneWords = useMilestoneWords();
   const { data, error, reload } = useApiResource<ResearchData>("/api/research");
   const [selectedShipId, setShipId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -166,6 +173,8 @@ export function ResearchPage() {
         </p>
         <ul>
           {data.technologies.map((entry) => {
+            const milestones = rules?.milestones;
+            const milestone = milestones && milestoneState(entry.id, entry.level, milestones);
             const running = data.running?.technology === entry.id ? data.running : null;
             const missing = entry.requires.filter((required) => !required.met);
             const complete = entry.next.materials.every(
@@ -180,6 +189,18 @@ export function ResearchPage() {
                   <span>
                     {branches[entry.branch]}: {labels[entry.id].effect}
                   </span>
+                  {milestone?.reached ? (
+                    <span>
+                      ★ {t("Freigeschaltet")}:{" "}
+                      {milestoneWords(entry.id, milestone.reached, milestones!)}
+                    </span>
+                  ) : null}
+                  {milestone?.nextLevel ? (
+                    <span>
+                      ☆ {t("Meilenstein auf Stufe")} {milestone.nextLevel}:{" "}
+                      {milestoneWords(entry.id, milestone.reached + 1, milestones!)}
+                    </span>
+                  ) : null}
                   {running ? (
                     <span role="status">
                       {t("Stufe")} {running.level}: {t("noch")}{" "}

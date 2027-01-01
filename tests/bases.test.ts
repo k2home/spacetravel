@@ -21,7 +21,14 @@ import type { PersonalShipService } from "../src/server/ships/service.js";
 import type { NamingService } from "../src/server/world/naming.js";
 import type { StarSystem } from "../src/server/world/generator.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
-import { costOfRuns, missingFor } from "../src/client/views/basesModel.js";
+import { milestonesOf, researchConfig } from "../src/server/research/network.js";
+import { planetTrait, traitConfig, type PlanetTrait } from "../src/server/world/traits.js";
+import {
+  costOfRuns,
+  firstBaseSteps,
+  missingFor,
+  type Bases,
+} from "../src/client/views/basesModel.js";
 
 const hour = 3_600_000;
 
@@ -86,6 +93,55 @@ describe("base rules", () => {
     }
   });
 
+  it("lead to the first own base step by step", () => {
+    const cost = (quantity: number) => ({
+      creditsMinorUnits: "500",
+      seconds: 1,
+      materials: [{ itemId: "plate", name: "P", quantity }],
+    });
+    const stack = (itemId: string) => ({ id: itemId, itemId, name: itemId, quantity: 5 });
+    const data = {
+      planets: [],
+      nearby: [],
+      containers: [],
+      costs: { surface: cost(5), orbital: cost(9) },
+      beaconItemId: "beacon",
+      balanceMinorUnits: "600",
+      lowestFeeMinorUnits: "700",
+    } as unknown as Bases;
+    const done = (changes: Partial<Record<keyof Bases, unknown>>) =>
+      firstBaseSteps({ ...data, ...changes } as Bases)
+        ?.filter((step) => step.done)
+        .map((step) => step.id);
+    const hold = (...items: string[]) => [{ shipId: "s", stacks: items.map(stack) }];
+    expect(done({})).toEqual([]);
+    expect(done({ balanceMinorUnits: "700", containers: hold("beacon") })).toEqual([
+      "credits",
+      "beacon",
+    ]);
+    const planet = (modules: string[], freeSites = [{ id: "1", kind: "surface" }]) => ({
+      owner: { type: "player" },
+      status: "owned",
+      freeSites,
+      bases: modules.length
+        ? [{ modules: modules.map((kind) => ({ kind, completed: true })) }]
+        : [],
+    });
+    const claimed = ["credits", "beacon", "planet", "claim"];
+    expect(done({ planets: [planet([])] })).toEqual(claimed);
+    expect(done({ planets: [planet([])], containers: hold("plate") })).toEqual([
+      ...claimed,
+      "materials",
+    ]);
+    // A station in orbit needs more.
+    const gas = planet([], [{ id: "orbit-1", kind: "orbital" }]);
+    expect(done({ planets: [gas], containers: hold("plate") })).toEqual(claimed);
+    expect(done({ planets: [planet(["core"])] })).toEqual([...claimed, "materials", "build"]);
+    expect(done({ planets: [planet(["core", "extractor"])] })).toBeUndefined();
+    const crew = { ...planet(["core", "extractor"]), owner: { type: "crew" } };
+    expect(done({ planets: [crew] })).toEqual([]);
+  });
+
   it("name what is missing", () => {
     const cost = {
       creditsMinorUnits: "500",
@@ -137,7 +193,14 @@ describe.skipIf(!databaseUrl)("bases", () => {
     used.add(system.id);
     return system;
   }
-  const rocky = (system: StarSystem) => system.planets.some((planet) => planet.type === "rocky");
+  /** Special planets would change the numbers, so only tests about them use one. */
+  const plain = (planet: StarSystem["planets"][number]) =>
+    planet.type === "rocky" && !planetTrait(planet);
+  const rocky = (system: StarSystem) => system.planets.some(plain);
+  const research = (playerId: string, technology: string, level: number) =>
+    sql`INSERT INTO player_research
+      (player_id, technology, level, idempotency_key, started_at, finishes_at, completed)
+      VALUES (${playerId}::uuid, ${technology}, ${level}, ${randomUUID()}, now(), now(), true)`;
   const holdOf = async (playerId: string) =>
     (await storage.list(playerId, (await ships.overview(playerId)).ships)).find(
       (entry) => entry.ownerType === "ship",
@@ -179,8 +242,8 @@ describe.skipIf(!databaseUrl)("bases", () => {
     await give(playerId, { [baseConfig.beaconItemId]: 1, ...items });
     return { playerId, shipId: (await ships.overview(playerId)).ships[0]!.id };
   }
-  async function settled(system: StarSystem) {
-    const planet = system.planets.find((entry) => entry.type === "rocky")!;
+  async function settled(system: StarSystem, accept = plain) {
+    const planet = system.planets.find(accept)!;
     const pilot = await pilotAt(system, baseCosts.surface.materials);
     await bases.claim(pilot.playerId, pilot.shipId, planet.id);
     pass(baseConfig.claimSeconds);
@@ -196,8 +259,8 @@ describe.skipIf(!databaseUrl)("bases", () => {
   }
   const only = async (playerId: string) =>
     (await bases.overview(playerId)).planets.flatMap((planet) => planet.bases)[0]!;
-  async function withBase(system: StarSystem) {
-    const owner = await settled(system);
+  async function withBase(system: StarSystem, accept = plain) {
+    const owner = await settled(system, accept);
     await owner.build();
     pass(baseCosts.surface.seconds);
     return { ...owner, baseId: (await only(owner.playerId)).id };
@@ -513,6 +576,53 @@ describe.skipIf(!databaseUrl)("bases", () => {
     expect((await bases.overview(pilot.playerId)).planets[0]!.systemName).toBe(
       offer!.suggestions[0],
     );
+  });
+
+  it("profit from special planets", async () => {
+    const on = async (trait: PlanetTrait) => {
+      // The system itself does not matter, so one of the few special planets is enough.
+      const special = (planet: StarSystem["planets"][number]) =>
+        planet.type === "rocky" && planetTrait(planet) === trait;
+      const owner = await withBase(
+        nextSystem((system) => system.planets.some(special)),
+        special,
+      );
+      expect((await bases.overview(owner.playerId)).planets[0]).toMatchObject({ trait });
+      return owner;
+    };
+    const { playerId, shipId, baseId } = await on("volcanic");
+    await give(playerId, moduleCosts.extractor.materials);
+    await bases.extend(playerId, { id: randomUUID(), shipId, baseId, kind: "extractor" });
+    pass(moduleCosts.extractor.seconds);
+    const { unitsPerHour } = baseConfig.planets.rocky;
+    const yielded = unitsPerHour * traitConfig.volcanic.baseYieldFactor;
+    expect((await only(playerId)).production).toMatchObject({ unitsPerHour: yielded });
+    pass(5 * 3_600);
+    expect((await only(playerId)).stacks[0]!.quantity % yielded).toBe(0);
+  });
+
+  it("grow with the research of their owner", async () => {
+    const { playerId, baseId, planet } = await withBase(nextSystem(rocky));
+    const { every, baseModules, orbitalSites } = researchConfig.milestones;
+    const view = async () => (await bases.overview(playerId)).planets[0]!;
+    const before = await view();
+    expect(before.maxModules).toBe(baseConfig.maxModules);
+    await research(playerId, "construction", every);
+    await research(playerId, "geology", every - 1);
+    expect(await view()).toMatchObject({ maxModules: baseConfig.maxModules + baseModules });
+    expect((await view()).freeSites).toEqual(before.freeSites);
+    await research(playerId, "geology", 2 * every);
+    const { freeSites } = await view();
+    expect(milestonesOf(2 * every)).toBe(2);
+    expect(freeSites).toHaveLength(before.freeSites.length + 2 * orbitalSites);
+
+    // Everybody sees what stands on a planet, but only the owner manages it.
+    const other = randomUUID();
+    const seen = (viewer: string) => bases.onPlanet(viewer, planet.id);
+    expect((await seen(playerId)).bases).toMatchObject([
+      { id: baseId, own: true, kind: "surface", modules: [{ kind: "core", completed: true }] },
+    ]);
+    expect((await seen(other)).bases).toMatchObject([{ id: baseId, own: false }]);
   });
 
   it("make goods from their own storage without a ship on site", async () => {

@@ -17,6 +17,20 @@ export const researchConfig = {
   /** Duration in the field a player specializes in, and in all others. */
   focusFactor: 0.75,
   otherFactor: 1.25,
+  /** Every few levels of a technology unlock something new. The values apply to each milestone. */
+  milestones: {
+    every: 5,
+    /** Materials science: more jobs that one ship lines up. */
+    craftingJobs: 1,
+    /** Precision manufacturing: larger series. */
+    craftingRuns: 5,
+    /** Construction: more modules in each base. */
+    baseModules: 1,
+    /** Geology: more sites in orbit around each planet. */
+    orbitalSites: 1,
+    /** Mining: speed without the matching module, at most the usual speed. */
+    bareMining: 0.5,
+  },
   sweepMs: 15_000,
 } as const;
 
@@ -111,5 +125,31 @@ export async function effectiveLevels(
     construction: crew.construction + own.construction,
     geology: crew.geology + own.geology,
     mining: crew.mining + own.mining,
+  };
+}
+
+export const milestonesOf = (level: number): number =>
+  Math.floor(level / researchConfig.milestones.every);
+
+/** Speed of mining without the matching module, compared to mining with it. 0 if impossible. */
+export const bareMiningShare = (level: number): number =>
+  Math.min(1, milestonesOf(level) * researchConfig.milestones.bareMining);
+
+/** The first milestone of cartography replaces the deep scanner. */
+export const scansDeeply = (level: number): boolean => milestonesOf(level) > 0;
+
+/** What the milestones of the owner allow in bases. Only the own research of the owner counts. */
+export async function baseMilestones(
+  sql: Sql | TransactionSql,
+  owner: { readonly type: "player" | "crew"; readonly id: string },
+): Promise<{ readonly modules: number; readonly orbitalSites: number }> {
+  const { construction, geology } =
+    owner.type === "crew"
+      ? await technologyLevels(sql, owner)
+      : await personalLevels(sql, owner.id);
+  const { baseModules, orbitalSites } = researchConfig.milestones;
+  return {
+    modules: milestonesOf(construction) * baseModules,
+    orbitalSites: milestonesOf(geology) * orbitalSites,
   };
 }

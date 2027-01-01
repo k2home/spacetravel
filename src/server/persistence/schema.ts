@@ -825,6 +825,7 @@ export const miningOperations = pgTable(
     planetId: text("planet_id").notNull(),
     resourceId: text("resource_id").notNull(),
     unitsPerHour: doublePrecision("units_per_hour").notNull(),
+    bare: boolean("bare").notNull().default(false),
     capacity: doublePrecision("capacity").notNull(),
     regenerationPerHour: doublePrecision("regeneration_per_hour").notNull(),
     minedUnits: bigint("mined_units", { mode: "bigint" }).notNull().default(0n),

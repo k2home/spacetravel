@@ -1,3 +1,4 @@
+import { fillIn, percentOf } from "../api/gameRules.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, apiRequest } from "../api/http.js";
@@ -37,6 +38,8 @@ type Deposit = {
   unitsPerHour: number;
   requiredModule: string;
   moduleInstalled: boolean;
+  /** Speed without the module, 0 if that is not possible. */
+  bareShare: number;
 };
 type MiningShip = {
   shipId: string;
@@ -184,7 +187,14 @@ export function MiningPanel({
                   </span>
                   {running ? null : <Outlook forecast={deposit.forecast} />}
                 </div>
-                {deposit.moduleInstalled ? (
+                {!deposit.moduleInstalled && deposit.bareShare > 0 ? (
+                  <small>
+                    {fillIn(t("Ohne passendes Modul mit {percent} % Tempo"), {
+                      percent: percentOf(deposit.bareShare),
+                    })}
+                  </small>
+                ) : null}
+                {deposit.moduleInstalled || deposit.bareShare > 0 ? (
                   <button
                     type="button"
                     disabled={saving || !csrfToken || running || deposit.available < 1}
@@ -198,7 +208,8 @@ export function MiningPanel({
                   >
                     {t("Abbauen")}
                   </button>
-                ) : (
+                ) : null}
+                {deposit.moduleInstalled ? null : (
                   <button
                     type="button"
                     disabled={saving || !csrfToken || running}

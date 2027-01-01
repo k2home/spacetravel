@@ -165,6 +165,7 @@ export function CodexFigures({ topic, data }: { topic: GuideTopicId; data: Codex
     ]);
   }
   if (topic === "bases") {
+    const { exploration } = data;
     return (
       <>
         <Table
@@ -178,6 +179,10 @@ export function CodexFigures({ topic, data }: { topic: GuideTopicId; data: Codex
         {facts([
           [t("Wartezeit bis zum Besitz"), `${number(data.bases.claimMinutes)} min`],
           [t("Module je Basis neben dem Kernmodul"), data.bases.maxModules],
+          [t("Ringplanet: Lager der Basen"), `× ${number(exploration.baseTraits.ringed)}`],
+          [t("Vulkanwelt: Förderung der Basen"), `× ${number(exploration.baseTraits.volcanic)}`],
+          [t("Kristallwelt: Dauer in Fabriken"), `× ${number(exploration.baseTraits.crystalline)}`],
+          [t("Lebenswelt: Betriebskosten der Basen"), `× ${number(exploration.baseTraits.living)}`],
         ])}
       </>
     );

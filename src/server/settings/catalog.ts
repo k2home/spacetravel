@@ -955,8 +955,21 @@ export const categories: readonly Category[] = [
             ["Ringplanet: Größe der Vorkommen", "Ringed planet: size of the deposits"],
             "factor",
           ],
+          [
+            "ringed/baseStorageFactor",
+            [
+              "Ringplanet: Lager der Basen (bestehende ab dem nächsten Modul)",
+              "Ringed planet: storage of bases (existing ones from the next module)",
+            ],
+            "factor",
+          ],
           ["volcanic/share", ["Vulkanwelt: Häufigkeit", "Volcanic world: frequency"], "percent"],
           ["volcanic/oreFactor", ["Vulkanwelt: Erzabbau", "Volcanic world: ore mining"], "factor"],
+          [
+            "volcanic/baseYieldFactor",
+            ["Vulkanwelt: Förderung der Basen", "Volcanic world: yield of bases"],
+            "factor",
+          ],
           [
             "crystalline/share",
             ["Kristallwelt: Häufigkeit", "Crystal world: frequency"],
@@ -967,11 +980,23 @@ export const categories: readonly Category[] = [
             ["Kristallwelt: Größe der Vorkommen", "Crystal world: size of the deposits"],
             "factor",
           ],
+          [
+            "crystalline/baseFactoryFactor",
+            ["Kristallwelt: Dauer in Fabriken", "Crystal world: time in factories"],
+            "percent",
+            { min: 0.05, max: 10 },
+          ],
           ["living/share", ["Lebenswelt: Häufigkeit", "Living world: frequency"], "percent"],
           [
             "living/artifactFactor",
             ["Lebenswelt: Artefakte an Landezonen", "Living world: artifacts at landing zones"],
             "factor",
+          ],
+          [
+            "living/baseCostFactor",
+            ["Lebenswelt: Betriebskosten der Basen", "Living world: running costs of bases"],
+            "percent",
+            { max: 10 },
           ],
         ],
       },
@@ -2203,6 +2228,56 @@ export const categories: readonly Category[] = [
             ["Dauer in anderen Bereichen", "Duration in other fields"],
             "percent",
             { min: 0.05, max: 10 },
+          ],
+          [
+            "milestones/every",
+            ["Stufen bis zum nächsten Meilenstein", "Levels up to the next milestone"],
+            "count",
+            { min: 1, max: 100 },
+          ],
+          [
+            "milestones/craftingJobs",
+            [
+              "Werkstoffkunde: zusätzliche Aufträge je Meilenstein",
+              "Materials science: additional jobs per milestone",
+            ],
+            "count",
+            { max: 100 },
+          ],
+          [
+            "milestones/craftingRuns",
+            [
+              "Präzisionsfertigung: zusätzliche Durchläufe je Meilenstein",
+              "Precision manufacturing: additional runs per milestone",
+            ],
+            "count",
+            { max: 100 },
+          ],
+          [
+            "milestones/baseModules",
+            [
+              "Bautechnik: zusätzliche Module je Basis und Meilenstein",
+              "Construction: additional modules per base and milestone",
+            ],
+            "count",
+            { max: 20 },
+          ],
+          [
+            "milestones/orbitalSites",
+            [
+              "Geologie: zusätzliche Bauplätze im Orbit je Meilenstein",
+              "Geology: additional sites in orbit per milestone",
+            ],
+            "count",
+            { max: 10 },
+          ],
+          [
+            "milestones/bareMining",
+            [
+              "Abbautechnik: Tempo ohne passendes Modul je Meilenstein",
+              "Mining technology: speed without a matching module per milestone",
+            ],
+            "percent",
           ],
         ],
       },

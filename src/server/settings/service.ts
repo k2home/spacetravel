@@ -89,6 +89,7 @@ export class SettingsService {
       instituteBonus: developmentConfig.instituteBonus,
       focusFactor: researchConfig.focusFactor,
       otherFactor: researchConfig.otherFactor,
+      milestones: { ...researchConfig.milestones },
       combat: {
         boostEnergy: combatConfig.energy.boost,
         volleyEnergy: combatConfig.energy.volley,

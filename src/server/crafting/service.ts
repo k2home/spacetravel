@@ -7,7 +7,12 @@ import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import type { TradeService } from "../market/trade.js";
 import type { ManagedShip, PersonalShipService } from "../ships/service.js";
-import { effectiveLevels, personalLevels } from "../research/network.js";
+import {
+  effectiveLevels,
+  milestonesOf,
+  personalLevels,
+  researchConfig,
+} from "../research/network.js";
 import { secureRandom } from "../navigation/travel.js";
 import { blueprintRecipes, qualityChances, rollResults } from "./blueprints.js";
 import { craftingConfig, recipes, type Recipe } from "./recipes.js";
@@ -150,12 +155,12 @@ export class CraftingService {
         job.status === "running" && job.materials !== null && new Date(job.finishes_at) > now,
     });
     const used = new Set(available.flatMap((recipe) => Object.keys(recipe.materials)));
+    const own = await personalLevels(this.sql, playerId);
     return {
       serverTime: this.now().toISOString(),
-      maxRuns: craftingConfig.maxRuns,
-      maxJobs: craftingConfig.maxJobs,
+      ...limitsOf(own),
       shipDurationFactor: craftingConfig.shipDurationFactor,
-      chances: qualityChances((await personalLevels(this.sql, playerId)).precision),
+      chances: qualityChances(own.precision),
       recipes: available.map((recipe) => ({
         blueprint: recipe.blueprint,
         id: recipe.id,
@@ -216,7 +221,7 @@ export class CraftingService {
     const common = recipes.find((entry) => entry.id === input.recipeId);
     const recipe = common ?? blueprintRecipes.find((entry) => entry.id === input.recipeId);
     if (!recipe) throw new AppError("Recipe not found", 404, "RECIPE_NOT_FOUND");
-    if (!Number.isInteger(runs) || runs < 1 || runs > craftingConfig.maxRuns) {
+    if (!Number.isInteger(runs) || runs < 1) {
       throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
     }
     if (place !== "station" && place !== "ship") {
@@ -229,6 +234,8 @@ export class CraftingService {
     const holdId = await this.hold(playerId, shipId);
     if (!holdId) throw new AppError("Ship not found", 404, "SHIP_NOT_FOUND");
     const quantity = recipe.output * runs;
+    const limits = limitsOf(await personalLevels(this.sql, playerId));
+    if (runs > limits.maxRuns) throw new AppError("Invalid quantity", 400, "VALIDATION_FAILED");
     await this.sql.begin(async (tx) => {
       // Journeys, refits and sales lock the same row.
       const [player] = await tx<Array<{ state: { ships: ManagedShip[] } }>>`
@@ -256,7 +263,7 @@ export class CraftingService {
       const [queue] = await tx<Array<{ count: number; free_at: Date | string | null }>>`
         SELECT count(*)::int AS count, max(finishes_at) AS free_at FROM crafting_jobs
         WHERE ship_id = ${shipId} AND status = 'running'`;
-      if (queue!.count >= craftingConfig.maxJobs) {
+      if (queue!.count >= limits.maxJobs) {
         throw new AppError("Too many jobs are waiting", 409, "SHIP_BUSY");
       }
       if (place === "ship" && !hasWorkshop(ship)) {
@@ -455,3 +462,12 @@ export class CraftingService {
     return containers.find((entry) => entry.ownerType === "ship" && entry.ownerId === shipId)?.id;
   }
 }
+
+/** Milestones in the own research allow larger series and longer queues. */
+const limitsOf = (levels: { readonly materials: number; readonly precision: number }) => {
+  const { craftingJobs, craftingRuns } = researchConfig.milestones;
+  return {
+    maxRuns: craftingConfig.maxRuns + milestonesOf(levels.precision) * craftingRuns,
+    maxJobs: craftingConfig.maxJobs + milestonesOf(levels.materials) * craftingJobs,
+  };
+};

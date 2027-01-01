@@ -155,6 +155,16 @@ function Research({ data, now, run }: Section) {
             "Ergebnisse gehören der Crew und nützen allen Mitgliedern. Jede Stufe bringt {percent} %, eine letzte Stufe gibt es nicht.",
           ),
           { percent: percentOf(rules?.technologyBonus) },
+        )}{" "}
+        {fillIn(
+          t(
+            "Je {every} Stufen bringt Bautechnik mehr Module je Crew-Basis (+{modules}) und Geologie mehr Bauplätze im Orbit (+{sites}).",
+          ),
+          {
+            every: rules?.milestones.every,
+            modules: rules?.milestones.baseModules,
+            sites: rules?.milestones.orbitalSites,
+          },
         )}
       </p>
       <p>

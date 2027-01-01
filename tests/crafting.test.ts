@@ -13,7 +13,12 @@ import {
 } from "../src/server/crafting/blueprints.js";
 import { planCrafting } from "../src/shared/crafting.js";
 import { ResearchService } from "../src/server/research/service.js";
-import { effectiveLevels, personalTechnologies } from "../src/server/research/network.js";
+import { milestoneState } from "../src/client/views/researchModel.js";
+import {
+  effectiveLevels,
+  personalTechnologies,
+  researchConfig,
+} from "../src/server/research/network.js";
 import type { FactionService } from "../src/server/factions/service.js";
 import { craftingConfig, recipes } from "../src/server/crafting/recipes.js";
 import { CraftingService } from "../src/server/crafting/service.js";
@@ -362,6 +367,41 @@ integration("crafting", () => {
     advance(86_400);
     await crafting.settle();
     expect(await count(builder.playerId, "module.ion-drive")).toBe(1);
+  });
+
+  it("allows longer queues and larger series after enough research", async () => {
+    const { every, craftingJobs, craftingRuns } = researchConfig.milestones;
+    const player = await createPlayer({ [ore]: 125 });
+    const runs = craftingConfig.maxRuns + craftingRuns;
+    await expect(start(player, { runs })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    for (const technology of ["materials", "precision"]) {
+      await sql`INSERT INTO player_research
+        (player_id, technology, level, idempotency_key, started_at, finishes_at, completed)
+        VALUES (${player.playerId}::uuid, ${technology}, ${every}, ${randomUUID()}, now(), now(),
+          true)`;
+    }
+    expect(await crafting.overview(player.playerId)).toMatchObject({
+      maxRuns: runs,
+      maxJobs: craftingConfig.maxJobs + craftingJobs,
+    });
+    // Enough for the series, which uses up the materials of 25 plates.
+    await start(player, { runs });
+    await sql`DELETE FROM crafting_jobs WHERE player_id = ${player.playerId}`;
+    await add(player.playerId, ore, 50);
+    for (let index = 0; index < craftingConfig.maxJobs + craftingJobs; index += 1) {
+      await start(player);
+    }
+    await expect(start(player)).rejects.toMatchObject({ code: "SHIP_BUSY" });
+  });
+
+  it("shows which level brings the next milestone", () => {
+    const milestones = { ...researchConfig.milestones, every: 5, bareMining: 0.5 };
+    const state = (technology: "materials" | "mining" | "cartography", level: number) =>
+      milestoneState(technology, level, milestones);
+    expect(state("materials", 4)).toEqual({ reached: 0, nextLevel: 5 });
+    expect(state("materials", 12)).toEqual({ reached: 2, nextLevel: 15 });
+    expect(state("mining", 10)).toEqual({ reached: 2, nextLevel: null });
+    expect(state("cartography", 30)).toEqual({ reached: 1, nextLevel: null });
   });
 
   it("changes nothing when materials, module or station are missing", async () => {

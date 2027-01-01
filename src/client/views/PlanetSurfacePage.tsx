@@ -3,6 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
+import { BasePicture } from "../components/BasePicture.js";
+import { useModuleNames } from "./baseWords.js";
+import type { ModuleKind, SiteKind } from "./basesModel.js";
 import { LandingPanel } from "./LandingPanel.js";
 import { bodyType } from "./places.js";
 import { bodyName } from "../../shared/bodyNames.js";
@@ -38,6 +41,18 @@ type PlanetSurfaceData = {
   landingZones: Array<{ id: string; x: number; y: number; terrain: SurfaceTerrain }>;
 };
 
+type PlanetBases = {
+  bases: Array<{
+    id: string;
+    site: string;
+    kind: SiteKind;
+    name: string;
+    ownerName: string | null;
+    own: boolean;
+    modules: Array<{ kind: ModuleKind; completed: boolean }>;
+  }>;
+};
+
 export function PlanetSurfacePage() {
   const t = useTranslation();
   const [searchParams] = useSearchParams();
@@ -60,6 +75,13 @@ export function PlanetSurfacePage() {
     reload,
   } = useApiResource<{ surface: PlanetSurfaceData }>(requestPath);
   const surface = data?.surface ?? null;
+  const moduleNames = useModuleNames();
+  const { data: built } = useApiResource<PlanetBases>(
+    planetId
+      ? (`/api/bases/on-planet?${new URLSearchParams({ planetId }).toString()}` as const)
+      : null,
+  );
+  const bases = built?.bases ?? [];
   const traitWords = useTraitWords();
   const trait = surface?.trait ? traitWords(surface.trait) : null;
   const error = resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
@@ -101,7 +123,7 @@ export function PlanetSurfacePage() {
               </p>
               {trait ? (
                 <p>
-                  <strong>{trait.title}.</strong> {trait.effect}
+                  <strong>{trait.title}.</strong> {trait.effect} {trait.base}
                 </p>
               ) : null}
             </div>
@@ -111,6 +133,32 @@ export function PlanetSurfacePage() {
           </header>
           <div className="surface-map-wrap">
             <PixiPlanetSurface surface={surface} onReady={setPixiReady} />
+            <div className="surface-orbit">
+              {bases
+                .filter((base) => base.kind === "orbital")
+                .map((base) => (
+                  <BasePicture key={base.id} {...base} label={base.name} />
+                ))}
+            </div>
+            {surface.landingZones.map((zone) => {
+              const base = bases.find((entry) => entry.site === zone.id);
+              const left = ((zone.x + 0.5) / surface.width) * 100;
+              const top = ((zone.y + 0.5) / surface.height) * 100;
+              return base ? (
+                <div
+                  key={zone.id}
+                  className="surface-base"
+                  style={{
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    // Never leaves the map and keeps the landing zone clickable.
+                    transform: `translate(-${left}%, ${top < 25 ? "18px" : "calc(-100% - 18px)"})`,
+                  }}
+                >
+                  <BasePicture {...base} label={base.name} />
+                </div>
+              ) : null;
+            })}
             {surface.landingZones.map((zone, index) => (
               <button
                 type="button"
@@ -133,6 +181,41 @@ export function PlanetSurfacePage() {
               </div>
             ) : null}
           </div>
+          {bases.length ? (
+            <section className="surface-sites">
+              <h2>{t("Basen auf diesem Himmelskörper")}</h2>
+              <ul className="surface-bases">
+                {bases.map((base) => {
+                  const zone = surface.landingZones.findIndex((entry) => entry.id === base.site);
+                  return (
+                    <li key={base.id}>
+                      <div>
+                        <strong>{base.name}</strong>
+                        <span>
+                          {base.ownerName ?? t("Unbekannt")} ·{" "}
+                          {zone < 0 ? t("Station im Orbit") : `${t("Landestelle")} ${zone + 1}`}
+                        </span>
+                        <small>
+                          {base.modules
+                            .map(
+                              (module) =>
+                                moduleNames[module.kind] +
+                                (module.completed ? "" : ` (${t("Im Bau")})`),
+                            )
+                            .join(", ")}
+                        </small>
+                      </div>
+                      {base.own ? (
+                        <Link className="text-link" to="/stations">
+                          {t("Basis verwalten")}
+                        </Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
           <section className="surface-sites">
             <div className="eyebrow">{t("LANDESTELLEN")}</div>
             <h2>{t("Generierte Landestellen")}</h2>
