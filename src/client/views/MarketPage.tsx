@@ -8,6 +8,7 @@ import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { CargoSale } from "./CargoSale.js";
 import { DirectTrades } from "./DirectTrades.js";
 import type { StoredStack } from "./inventoryModel.js";
 import {
@@ -15,6 +16,8 @@ import {
   formatMoney,
   multiplyMoney,
   parseMoney,
+  profitOf,
+  profitText,
   purse,
   type Container,
   type Market,
@@ -23,10 +26,12 @@ import {
   type Station,
 } from "./marketModel.js";
 import { OwnShops } from "./OwnShops.js";
+import { PriceHistory } from "./PriceHistory.js";
 import { PriceField } from "./PriceField.js";
 import { RegionGoods, RegionState } from "./RegionalMarket.js";
 import { RemoteMarket } from "./RemoteMarket.js";
 import { RequestForm } from "./RequestForm.js";
+import { TradeBook } from "./TradeBook.js";
 
 function StackSale({
   stack,
@@ -34,6 +39,7 @@ function StackSale({
   station,
   others,
   crew,
+  costs,
   money,
   fractionDigits,
   saving,
@@ -45,6 +51,7 @@ function StackSale({
   /** Other storages here that can take the goods. */
   others: Container[];
   crew: Market["crew"];
+  costs: Market["costs"];
   money: (minorUnits: string) => string;
   fractionDigits: number;
   saving: boolean;
@@ -64,6 +71,8 @@ function StackSale({
   const price = good
     ? marketPrice(good.purchaseBase, good.stock + quantity, good.target, rules?.priceLimits)
     : undefined;
+  const cost = costs[container.crew ? "crew" : "player"][stack.itemId];
+  const profit = price ? profitOf(cost, quantity, multiplyMoney(price, quantity)) : null;
   const body = {
     stationId: station.id,
     containerId: container.id,
@@ -81,6 +90,7 @@ function StackSale({
           {price
             ? t("Station zahlt je Einheit") + " " + money(price)
             : t("Die Station kauft diese Ware nicht an.")}
+          {profit === null ? "" : ` · ${profitText(profit, money, t)}`}
         </span>
       </div>
       <label>
@@ -497,9 +507,21 @@ export function MarketPage() {
                         run,
                       }}
                     />
+                    <PriceHistory stationId={station.id} items={data.items} money={money} />
                   </>
                 ) : null}
                 <h3>{t("Deine Waren an dieser Station")}</h3>
+                {station.region ? (
+                  <CargoSale
+                    stationId={station.id}
+                    region={station.region}
+                    goods={goods}
+                    costs={data.costs.player}
+                    money={money}
+                    saving={saving || !csrfToken}
+                    run={run}
+                  />
+                ) : null}
                 {goods.length ? (
                   <ul>
                     {goods.map(({ container, stack }) => (
@@ -510,6 +532,7 @@ export function MarketPage() {
                         station={station}
                         others={containers.filter((entry) => entry.id !== container.id)}
                         crew={data.crew}
+                        costs={data.costs}
                         money={money}
                         fractionDigits={data.currency.fractionDigits}
                         saving={saving || !csrfToken}
@@ -582,6 +605,7 @@ export function MarketPage() {
             saving={saving || !csrfToken}
             run={run}
           />
+          <TradeBook money={money} />
           <DirectTrades market={data} money={money} onTraded={reload} />
         </>
       ) : error ? null : (

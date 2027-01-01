@@ -31,6 +31,7 @@ import {
   suggestPrices,
   type RegionView,
 } from "./advice.js";
+import type { GoodsCosts, TradeBookView } from "./book.js";
 import type { MarketActor, MarketFee, MarketOfferView, MarketService } from "./service.js";
 import {
   stationStorageConfig,
@@ -188,6 +189,16 @@ export interface TradeOverview {
   readonly ownRequests: readonly OwnRequestView[];
   /** Items that can be requested with a buy offer. */
   readonly items: ReadonlyArray<{ readonly id: string; readonly name: string }>;
+  /** What the goods have cost that the player and the crew have bought. */
+  readonly costs: { readonly player: GoodsCosts; readonly crew: GoodsCosts };
+}
+
+/** What a station has paid for one unit in the last days. */
+export interface PriceHistoryView {
+  readonly points: ReadonlyArray<{
+    readonly at: string;
+    readonly prices: Readonly<Record<string, string>>;
+  }>;
 }
 
 /** Stable purchase price of one station, or null if stations do not buy the item. */
@@ -300,6 +311,8 @@ export class TradeService {
         const store = stores.find((entry) => entry.stationId === station.id);
         const market = await this.marketOf(playerId, crew, station, location, points, true);
         const npc = station.operatorType === "npc";
+        if (market.region)
+          await this.market.book.note(playerId, station.id, location, market.region);
         stations.push({
           id: station.id,
           name: station.name,
@@ -351,6 +364,39 @@ export class TradeService {
         .filter((offer) => offer.side === "buy")
         .map((offer) => ({ ...toOwn(offer), deliveredQuantity: offer.delivered })),
       items: [...items],
+      costs: {
+        player: await this.market.book.costs({ type: "player", id: playerId }),
+        crew: crew ? await this.market.book.costs({ type: "crew", id: crew.id }) : {},
+      },
+    };
+  }
+
+  /** Prices at visited stations and own trades. */
+  async book(playerId: string): Promise<TradeBookView> {
+    const travel = await this.travel.overview(playerId);
+    const crew = await this.crewOf(playerId);
+    const places = travel.ships.filter((ship) => !ship.trip).map((ship) => ship.location);
+    return this.market.book.view(playerId, crew?.id ?? null, places);
+  }
+
+  /** The course of prices at the station where one of the ships is. */
+  async priceHistory(playerId: string, stationId: string): Promise<PriceHistoryView> {
+    const { station, location } = await this.assertDocked(playerId, stationId);
+    if (station.operatorType !== "npc") return { points: [] };
+    const points = await this.reputation(playerId, location);
+    const history = await this.regions.history(location.sector);
+    return {
+      points: history.map(({ at, stocks }) => ({
+        at,
+        prices: Object.fromEntries(
+          Object.entries(stocks).flatMap(([itemId, stock]) => {
+            const base = purchaseBase(station.systemId, itemId, points);
+            return base === null
+              ? []
+              : [[itemId, marketPrice(base, stock + 1, targetStock(itemId))]];
+          }),
+        ),
+      })),
     };
   }
 
@@ -510,6 +556,33 @@ export class TradeService {
       actor,
       idempotencyKey: input.idempotencyKey,
     });
+  }
+
+  /**
+   * Sells several stacks one after another. Each sale stands on its own: if a price has changed,
+   * everything before stays sold, and repeating the request sells only the rest.
+   */
+  async sellCargo(input: {
+    readonly playerId: string;
+    readonly stationId: string;
+    readonly sales: ReadonlyArray<{
+      readonly containerId: string;
+      readonly stackId: string;
+      readonly quantity: number;
+      readonly expectedUnitPrice?: string | undefined;
+    }>;
+    readonly idempotencyKey: string;
+  }): Promise<void> {
+    const { playerId, stationId, idempotencyKey } = input;
+    for (const sale of input.sales) {
+      const digest = createHash("sha256").update(`${idempotencyKey}/${sale.stackId}`);
+      await this.sellToStation({
+        ...sale,
+        playerId,
+        stationId,
+        idempotencyKey: "cargo:" + digest.digest("hex"),
+      });
+    }
   }
 
   /** Buys from the regional stock at the price after the purchase. */
@@ -754,7 +827,8 @@ export class TradeService {
   private items() {
     return this.sql<Array<{ id: string; name: string }>>`
       SELECT DISTINCT ON (item_id) item_id AS id, display_name AS name
-      FROM item_definitions WHERE item_id NOT LIKE 'mission.%' ORDER BY item_id, version DESC`;
+      FROM item_definitions WHERE item_id NOT LIKE 'mission.%'
+        AND item_id NOT LIKE 'contract.%' ORDER BY item_id, version DESC`;
   }
 
   /** Offers and shops of the player and, if there is one, of the crew. */
@@ -1047,7 +1121,7 @@ export class TradeService {
     return { stationId: row.station_id, owner: row };
   }
 
-  private async assertDocked(
+  async assertDocked(
     playerId: string,
     stationId: string,
     containerId?: string,

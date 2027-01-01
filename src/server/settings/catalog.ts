@@ -21,6 +21,9 @@ import { npcShipConfig } from "../factions/npcShips.js";
 import { politicsConfig } from "../factions/politics.js";
 import { guideConfig } from "../guide/service.js";
 import { storageConfig } from "../inventory/storage.js";
+import { itemSizeConfig, moduleSizeConfig } from "../inventory/sizes.js";
+import { tradeBookConfig } from "../market/book.js";
+import { contractConfig } from "../market/contracts.js";
 import { directTradeConfig } from "../market/direct.js";
 import { stationStorageConfig } from "../market/stores.js";
 import { tradeConfig } from "../market/trade.js";
@@ -1175,6 +1178,12 @@ export const categories: readonly Category[] = [
             { max: 1_000 },
           ],
           [
+            "maxJobs",
+            ["Aufträge je Schiff, höchstens", "Jobs per ship, at most"],
+            "count",
+            { max: 50 },
+          ],
+          [
             "shipDurationFactor",
             ["Dauer an Bord im Vergleich zur Station", "Duration aboard compared to a station"],
             "factor",
@@ -1261,6 +1270,18 @@ export const categories: readonly Category[] = [
             "targetValue",
             ["Wert des üblichen Bestands je Ware", "Worth of the usual stock of each good"],
             "minorUnits",
+          ],
+          [
+            "history/ticks",
+            ["Preisverlauf: ein Wert alle", "Price history: one value every"],
+            "hours",
+            { max: 168 },
+          ],
+          [
+            "history/days",
+            ["Preisverlauf reicht zurück", "Price history reaches back"],
+            "days",
+            { max: 90 },
           ],
           ["minimumTarget", ["Üblicher Bestand mindestens", "Usual stock at least"], "count"],
           ["minimumStock", ["Bestand mindestens", "Stock at least"], "percent", { min: 0.001 }],
@@ -1458,6 +1479,60 @@ export const categories: readonly Category[] = [
             { max: 1_000 },
           ],
         ],
+      },
+      {
+        id: "contracts",
+        title: ["Transporte für Mitspieler", "Transports for other players"],
+        source: contractConfig,
+        fields: [
+          [
+            "maxActive",
+            ["Transporte gleichzeitig, höchstens", "Transports at the same time, at most"],
+            "count",
+            { max: 1_000 },
+          ],
+          ["maxDays", ["Längste Frist", "Longest time"], "days"],
+          [
+            "shown",
+            ["Offene Transporte in der Liste", "Open transports in the list"],
+            "count",
+            { max: 1_000 },
+          ],
+          ["historyDays", ["Erledigte Transporte sichtbar", "Closed ones visible for"], "days"],
+        ],
+      },
+      {
+        id: "trade-book",
+        title: ["Handelsbuch", "Trade book"],
+        source: tradeBookConfig,
+        fields: [
+          [
+            "shownTrades",
+            ["Geschäfte in der Liste", "Trades in the list"],
+            "count",
+            { max: 1_000 },
+          ],
+          ["keepDays", ["Geschäfte bleiben gespeichert", "Trades are kept for"], "days"],
+          ["noteMinutes", ["Preise neu notieren nach", "Note prices again after"], "minutes"],
+        ],
+      },
+      {
+        id: "item-sizes",
+        things: true,
+        title: ["Größe der Waren", "Size of goods"],
+        note: [
+          "Eine Frachteinheit fasst 1.000 kg und 1.000 Liter, der knappere Wert zählt. Volle Lager behalten ihre Waren.",
+          "A cargo unit holds 1,000 kg and 1,000 litres, the scarcer value counts. Full storages keep their goods.",
+        ],
+        source: itemSizeConfig,
+        fields: sizeFields(),
+      },
+      {
+        id: "module-sizes",
+        things: true,
+        title: ["Größe der Module", "Size of modules"],
+        source: moduleSizeConfig,
+        fields: sizeFields(),
       },
       {
         id: "personal-storage",
@@ -2622,6 +2697,13 @@ function costFields(path: string): Field[] {
     [`${path}/credits`, ["Kosten", "Costs"], "credits"],
     [`${path}/materials/*`, ["Material", "Materials"], "count", { max: 10_000 }],
     [`${path}/seconds`, ["Dauer", "Duration"], "secondsAsMinutes"],
+  ];
+}
+
+function sizeFields(): Field[] {
+  return [
+    ["*/kilograms", ["Gewicht", "Weight"], "kilograms"],
+    ["*/litres", ["Rauminhalt", "Volume"], "litres"],
   ];
 }
 

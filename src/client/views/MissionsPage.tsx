@@ -8,6 +8,7 @@ import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { FightForecast } from "./FightForecast.js";
 import { formatMoney } from "./marketModel.js";
+import { TransportContracts } from "./TransportContracts.js";
 import { formatDuration } from "./travelModel.js";
 
 type Missions = ApiResponses["/api/missions"];
@@ -496,6 +497,7 @@ export function MissionsPage() {
       ) : error ? null : (
         <p role="status">{t("Missionen werden geladen …")}</p>
       )}
+      <TransportContracts />
     </section>
   );
 }

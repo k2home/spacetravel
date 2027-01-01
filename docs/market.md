@@ -42,28 +42,28 @@ verkaufen kann nur, wer mit einem Schiff im System der Station liegt. Beteiligt 
 falls das erste Schiff dabei ist, das persönliche Inventar. Bewohnte Systeme erhalten beim ersten
 Anlegen eine NPC-Handelsstation. Das zählt nicht als Entdeckung des Systems.
 
-| Methode und Pfad | Zweck |
-| --- | --- |
-| `GET /api/market` | Guthaben, erreichbare Stationen mit Preisen und Angeboten, eigene Angebote |
-| `POST /api/market/station-sale` | Ware an die NPC-Station verkaufen |
-| `POST /api/market/station-purchase` | Ware bei der NPC-Station kaufen |
-| `POST /api/market/offers` | Ware anderen Spielern zum eigenen Preis anbieten |
-| `POST /api/market/purchase` | Angebot ganz oder teilweise kaufen |
-| `POST /api/market/offers/cancel` | Angebot vor Ort zurückziehen |
-| `POST /api/market/requests` | Kaufgesuch einstellen und Betrag reservieren |
-| `POST /api/market/requests/fulfil` | Ware an ein Kaufgesuch liefern |
-| `POST /api/market/requests/collect` | Gelieferte Ware vor Ort abholen |
-| `POST /api/market/requests/cancel` | Kaufgesuch zurückziehen |
-| `POST /api/market/offers/price` | Preis eines eigenen Angebots ändern |
-| `POST /api/market/shops/rename` | Eigenen Shop umbenennen |
-| `POST /api/market/storage/open` | Eigenes Stationslager eröffnen |
-| `POST /api/market/storage/expand` | Stationslager erweitern, `expansions` nennt den bisherigen Ausbau |
-| `POST /api/market/storage/move` | Ware vor Ort zwischen Schiff und Stationslager umlagern |
-| `GET /api/market/remote` | Markt eines entfernten Systems mit `systemId`, `x`, `y`, `z` ansehen |
-| `GET /api/trades` | Mögliche Handelspartner und eigene Tauschvorschläge |
-| `POST /api/trades` | Tausch vorschlagen |
-| `POST /api/trades/accept` | Vorschlag annehmen |
-| `POST /api/trades/refuse` | Vorschlag ablehnen oder zurückziehen |
+| Methode und Pfad                    | Zweck                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `GET /api/market`                   | Guthaben, erreichbare Stationen mit Preisen und Angeboten, eigene Angebote |
+| `POST /api/market/station-sale`     | Ware an die NPC-Station verkaufen                                          |
+| `POST /api/market/station-purchase` | Ware bei der NPC-Station kaufen                                            |
+| `POST /api/market/offers`           | Ware anderen Spielern zum eigenen Preis anbieten                           |
+| `POST /api/market/purchase`         | Angebot ganz oder teilweise kaufen                                         |
+| `POST /api/market/offers/cancel`    | Angebot vor Ort zurückziehen                                               |
+| `POST /api/market/requests`         | Kaufgesuch einstellen und Betrag reservieren                               |
+| `POST /api/market/requests/fulfil`  | Ware an ein Kaufgesuch liefern                                             |
+| `POST /api/market/requests/collect` | Gelieferte Ware vor Ort abholen                                            |
+| `POST /api/market/requests/cancel`  | Kaufgesuch zurückziehen                                                    |
+| `POST /api/market/offers/price`     | Preis eines eigenen Angebots ändern                                        |
+| `POST /api/market/shops/rename`     | Eigenen Shop umbenennen                                                    |
+| `POST /api/market/storage/open`     | Eigenes Stationslager eröffnen                                             |
+| `POST /api/market/storage/expand`   | Stationslager erweitern, `expansions` nennt den bisherigen Ausbau          |
+| `POST /api/market/storage/move`     | Ware vor Ort zwischen Schiff und Stationslager umlagern                    |
+| `GET /api/market/remote`            | Markt eines entfernten Systems mit `systemId`, `x`, `y`, `z` ansehen       |
+| `GET /api/trades`                   | Mögliche Handelspartner und eigene Tauschvorschläge                        |
+| `POST /api/trades`                  | Tausch vorschlagen                                                         |
+| `POST /api/trades/accept`           | Vorschlag annehmen                                                         |
+| `POST /api/trades/refuse`           | Vorschlag ablehnen oder zurückziehen                                       |
 
 Alle Aufrufe benötigen eine Sitzung, schreibende zusätzlich CSRF-Token und `idempotencyKey` mit
 höchstens 36 Zeichen. Beträge werden als Text in kleinsten Einheiten übertragen.
@@ -117,6 +117,32 @@ Startguthaben (1.000 Credits), Ankaufspreise und Preisspanne je Station stehen z
 Das Geld stammt aus einem Treasury-Konto mit fester Geldmenge. Jede Auszahlung ist eine doppelte
 Buchung, sodass die Gesamtmenge konstant bleibt. Preise und Vorräte der
 Stationen beschreibt [Regionale Wirtschaft](regional-economy.md).
+
+## Ganze Ladung, Gewinn und Handelsbuch
+
+„Alles verkaufen“ gibt alle Waren ab, die die Station ankauft, Stapel für Stapel mit fallendem Preis
+(`POST /api/market/station-sale/all`). Ware der Crew bleibt an Bord. Ändert sich der Preis dazwischen, endet der Verkauf
+an dieser Stelle.
+
+`goods_costs` hält je Besitzer und Ware den durchschnittlichen Einkaufspreis. Verbrauchte Ware zählt nicht mehr mit,
+selbst abgebaute und hergestellte hat keinen Einkaufspreis und damit keinen Gewinn. Das Handelsbuch
+(`GET /api/market/book`) zeigt die Preise besuchter Stationen vom Stand des letzten Besuchs und die eigenen Geschäfte.
+`GET /api/market/history` liefert den Preisverlauf der Station, an der ein Schiff liegt.
+
+## Transporte für Mitspieler
+
+Auf der Seite „Missionen“ schicken Spieler Ware an eine Station, die sie schon besucht haben. Ware und Lohn verwahrt die
+Station. Wer den Transport annimmt, hinterlegt das Pfand und lädt versiegelte Fracht (`contract.cargo`), die sich weder
+öffnen noch verkaufen lässt.
+
+- **Lieferung:** Der Bote bekommt Lohn und Pfand, die Ware wartet am Ziel auf den Absender. Das gilt auch verspätet.
+- **Rückgabe:** An der Startstation kann der Bote die Fracht zurückgeben, der Transport ist dann wieder offen.
+- **Verlust:** Der Bote kann ihn jederzeit melden, der Absender nach Ablauf der Frist. Lohn und Pfand gehen an den
+  Absender, die Ware ist weg.
+- **Rücknahme:** Solange niemand angenommen hat, holt der Absender Ware und Lohn an der Startstation zurück.
+
+Beim Löschen eines Kontos bekommt ein Bote, der unterwegs ist, sofort Lohn und Pfand. Fracht, die der Gelöschte fuhr,
+wartet wieder an der Startstation. Die Grenzen stehen in `contractConfig`.
 
 ## Noch nicht enthalten
 

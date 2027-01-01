@@ -67,6 +67,20 @@ export class RegionService {
     });
   }
 
+  /** Earlier stocks of a region, the oldest first. */
+  async history(
+    sector: SectorCoordinates,
+  ): Promise<Array<{ readonly at: string; readonly stocks: Readonly<Record<string, number>> }>> {
+    const rows = await this.sql<Array<{ tick: string; stocks: Record<string, number> }>>`
+      SELECT tick::text, stocks FROM market_price_history
+      WHERE sector_x = ${sector.x} AND sector_y = ${sector.y} AND sector_z = ${sector.z}
+      ORDER BY market_price_history.tick`;
+    return rows.map(({ tick, stocks }) => ({
+      at: new Date(Number(tick) * economyConfig.tickMs).toISOString(),
+      stocks,
+    }));
+  }
+
   /**
    * Adds goods to the stock of a region or removes them, and returns the new stock. The region
    * must be stored. The row stays locked, so that trades get their prices one after another.
@@ -163,6 +177,14 @@ export class RegionService {
           AS next(x integer, y integer, z integer, stocks jsonb, crises jsonb, shipments jsonb)
         WHERE region.sector_x = next.x AND region.sector_y = next.y AND region.sector_z = next.z`;
       await tx`UPDATE economy_clock SET last_tick = ${tick} WHERE id = 1`;
+      const { ticks, days } = economyConfig.history;
+      if (Math.floor(tick / ticks) > Math.floor(last / ticks)) {
+        await tx`INSERT INTO market_price_history (sector_x, sector_y, sector_z, tick, stocks)
+          SELECT sector_x, sector_y, sector_z, ${tick}, stocks FROM market_regions
+          ON CONFLICT DO NOTHING`;
+        await tx`DELETE FROM market_price_history
+          WHERE tick < ${tick - Math.round((days * 86_400_000) / economyConfig.tickMs)}`;
+      }
       return tick - last;
     });
   }

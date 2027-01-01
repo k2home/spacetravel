@@ -3,6 +3,7 @@ import { systemClock } from "../clock.js";
 import { AppError } from "../errors.js";
 import { log } from "../logger.js";
 import { priceLimits } from "../../shared/pricing.js";
+import { storeItemSizes } from "../inventory/sizes.js";
 import { recordWithin } from "../persistence/audit.js";
 import { combatConfig } from "../combat/rules.js";
 import { developmentConfig } from "../crews/technology.js";
@@ -37,6 +38,7 @@ export class SettingsService {
   /** Has to run before anything else reads the values. */
   async load(): Promise<void> {
     applySettings(usable(await this.stored(this.sql)));
+    await storeItemSizes(this.sql);
     this.changed();
   }
 

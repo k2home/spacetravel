@@ -25,6 +25,7 @@ import type { FactionService } from "../server/factions/service.js";
 import type { codexFigures } from "../server/guide/codex.js";
 import type { GuideService } from "../server/guide/service.js";
 import type { PlayerStorageService } from "../server/inventory/storage.js";
+import type { TransportContractService } from "../server/market/contracts.js";
 import type { DirectTradeService } from "../server/market/direct.js";
 import type { TradeService } from "../server/market/trade.js";
 import type { LoadoutService } from "../server/ships/loadouts.js";
@@ -93,6 +94,9 @@ export interface ApiResponses {
     expansion: { units: number; added: number; credits: number | null };
   };
   "/api/market": Result<TradeService, "overview">;
+  "/api/market/book": Result<TradeService, "book">;
+  "/api/market/history": Result<TradeService, "priceHistory">;
+  "/api/market/contracts": Result<TransportContractService, "overview">;
   "/api/market/remote": Result<TradeService, "remoteMarket">;
   "/api/mining": { ships: Result<MiningService, "overview"> };
   "/api/missions": Result<MissionService, "overview">;

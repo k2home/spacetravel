@@ -2,12 +2,22 @@ import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sessionCookieName } from "../src/server/http.js";
+import { planCargoSale } from "../src/client/views/CargoSale.js";
 import { formatMoney, multiplyMoney, parseMoney } from "../src/client/views/marketModel.js";
 import { hashPassword } from "../src/server/accounts/crypto.js";
+import type { AccountService } from "../src/server/accounts/service.js";
 import { createApplication } from "../src/server/app.js";
 import type { MoneyService } from "../src/server/economy/service.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
+import type { TradeBookView } from "../src/server/market/book.js";
+import type {
+  TransportContractsView,
+  TransportContractService,
+} from "../src/server/market/contracts.js";
 import { stationPrice, tradeConfig, type TradeOverview } from "../src/server/market/trade.js";
+import { toLocation } from "../src/server/navigation/space.js";
+import type { GalaxyWorldService } from "../src/server/world/service.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import { mineableResources } from "../src/server/resources/deposits.js";
 
@@ -63,18 +73,14 @@ integration("trade at stations", () => {
       VALUES (${id}::uuid, ${email}, ${"Trd" + id.slice(0, 12)}, ${await hashPassword(password)},
         'active', now())`;
     await sql`INSERT INTO account_roles (account_id, role) VALUES (${id}::uuid, 'player')`;
-    const login = await fetch(baseUrl + "/api/auth/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    expect(login.status).toBe(200);
-    const { csrfToken } = (await login.json()) as { csrfToken: string };
+    // Directly, because the server limits logins per address.
+    const accounts = app.modules.resolve<AccountService>("accounts.service");
+    const { sessionToken, csrfToken } = await accounts.login(email, password);
     return {
       id,
       headers: {
         "content-type": "application/json",
-        cookie: login.headers.get("set-cookie")!.split(";")[0]!,
+        cookie: `${sessionCookieName(false)}=${sessionToken}`,
         "x-csrf-token": csrfToken,
       },
     };
@@ -310,6 +316,173 @@ integration("trade at stations", () => {
       }),
     ).toMatchObject({ code: "ITEM_NOT_WANTED" });
     expect(hold(await market(seller)).stacks[0]!.quantity).toBe(5);
+  });
+
+  it("sells the whole cargo at once and knows the profit", async () => {
+    const player = await createPlayer();
+    await loaded(player, 6);
+    const start = await market(player);
+    const station = start.stations[0]!;
+    const good = station.region!.goods.find(
+      (entry) => entry.itemId !== ore && entry.saleBase !== null && entry.available,
+    )!;
+    const bought = await post(player, "/api/market/station-purchase", {
+      stationId: station.id,
+      containerId: hold(start).id,
+      itemId: good.itemId,
+      quantity: 2,
+    });
+    expect(bought.status).toBe(200);
+    const cost = BigInt(start.balanceMinorUnits) - BigInt(bought.result.balanceMinorUnits);
+    expect(bought.result.costs.player[good.itemId]).toEqual({
+      quantity: 2,
+      costMinorUnits: String(cost),
+    });
+    const goods = hold(bought.result).stacks.map((stack) => ({
+      container: { id: hold(bought.result).id, crew: false },
+      stack,
+    }));
+    const plan = planCargoSale(
+      bought.result.stations[0]!.region!,
+      goods,
+      bought.result.costs.player,
+    );
+    expect(plan.units).toBe(8);
+    // Stations sell at a markup, so selling at the same place loses money.
+    expect(Number(plan.profit)).toBeLessThan(0);
+    const sale = { stationId: station.id, sales: plan.sales, idempotencyKey: "a".repeat(20) };
+    expect((await post(player, "/api/market/station-sale/all", sale)).status).toBe(200);
+    const sold = await post(player, "/api/market/station-sale/all", sale);
+    expect(BigInt(sold.result.balanceMinorUnits) - BigInt(bought.result.balanceMinorUnits)).toBe(
+      BigInt(plan.total),
+    );
+    expect(hold(sold.result).stacks).toEqual([]);
+    expect(sold.result.costs.player).toEqual({});
+    expect(
+      (await post(player, "/api/market/station-sale/all", { ...sale, sales: [] })).status,
+    ).toBe(400);
+
+    const response = await fetch(baseUrl + "/api/market/book", { headers: player.headers });
+    const book = (await response.json()) as TradeBookView;
+    expect(book.stations[0]).toMatchObject({ stationId: station.id, distance: 0 });
+    expect(book.stations[0]!.prices[ore]).toBeDefined();
+    expect(book.trades.filter((trade) => trade.side === "sell")).toHaveLength(2);
+    const profits = book.trades.flatMap((trade) => trade.profitMinorUnits ?? []);
+    expect(profits).toEqual([plan.profit]);
+    const history = await fetch(baseUrl + "/api/market/history?stationId=" + station.id, {
+      headers: player.headers,
+    });
+    expect(history.status).toBe(200);
+  });
+
+  it("carries goods for other players, with goods and money in escrow", async () => {
+    const [sender, courier] = [await createPlayer(), await createPlayer()];
+    const galaxy = app.modules.resolve<GalaxyWorldService>("world.galaxy");
+    const sector = { x: 0, y: 0, z: 0 };
+    const { stationId, containerId } = await loaded(sender, 25);
+    const home = (await market(sender)).stations[0]!.systemId;
+    const system = galaxy
+      .previewSector(sector)
+      .systems.find((entry) => entry.npcPresence && entry.id !== home)!;
+    const move = async (player: Player, systemId: string) => {
+      const target = galaxy.getSystem(sector, systemId);
+      await sql`UPDATE ship_positions SET location =
+        ${JSON.stringify(toLocation(sector, target))}::text::jsonb WHERE player_id = ${player.id}`;
+      return market(player);
+    };
+    const contracts = async (player: Player) => {
+      const response = await fetch(baseUrl + "/api/market/contracts", { headers: player.headers });
+      return (await response.json()) as TransportContractsView;
+    };
+    const act = (player: Player, action: string, body: Record<string, unknown>) =>
+      post(player, "/api/market/contracts" + action, body);
+    const balance = async (player: Player) => Number((await market(player)).balanceMinorUnits);
+    const contract = {
+      stationId,
+      containerId,
+      itemId: ore,
+      quantity: 15,
+      rewardMinorUnits: "5000",
+      depositMinorUnits: "2000",
+      days: 2,
+    };
+    const unknown = { ...contract, targetId: randomUUID() };
+    expect(await act(sender, "", unknown)).toMatchObject({ code: "STATION_UNKNOWN" });
+    const targetId = (await move(sender, system.id)).stations[0]!.id;
+    await move(sender, home);
+    const create = { ...contract, targetId, idempotencyKey: "b".repeat(20) };
+    await act(sender, "", create);
+    expect((await act(sender, "", create)).status).toBe(200);
+    expect(await balance(sender)).toBe(95_000);
+    expect(hold(await market(sender)).stacks[0]!.quantity).toBe(10);
+
+    const courierHold = hold(await market(courier)).id;
+    const [open] = (await contracts(courier)).open;
+    const { id: contractId } = open!;
+    // 15 units of ore weigh 1.5 tonnes.
+    expect(open).toMatchObject({ cargoUnits: 2, quantity: 15, atOrigin: true });
+    const accept = { contractId, containerId: courierHold };
+    expect(await act(sender, "/accept", { contractId, containerId })).toMatchObject({
+      code: "OWN_CONTRACT",
+    });
+    // Giving the cargo back opens the contract again.
+    expect((await act(courier, "/accept", accept)).status).toBe(200);
+    expect(await balance(courier)).toBe(98_000);
+    expect((await act(courier, "/return", { contractId })).status).toBe(200);
+    expect(await balance(courier)).toBe(100_000);
+    expect((await contracts(sender)).sent[0]!.status).toBe("open");
+    await Promise.all([act(courier, "/accept", accept), act(courier, "/accept", accept)]);
+    const [cargo] = hold(await market(courier)).stacks;
+    expect(cargo).toMatchObject({ itemId: "contract.cargo", quantity: 2 });
+    const theft = { stationId, containerId: courierHold, stackId: cargo!.id, quantity: 1 };
+    expect(
+      await post(courier, "/api/market/offers", { ...theft, unitPriceMinorUnits: "100" }),
+    ).toMatchObject({ code: "ENTRUSTED_CARGO" });
+    expect(await act(courier, "/deliver", { contractId })).toMatchObject({ code: "NOT_DOCKED" });
+    expect(await act(sender, "/lost", { contractId })).toMatchObject({ code: "CONTRACT_NOT_DUE" });
+
+    await move(courier, system.id);
+    expect((await act(courier, "/deliver", { contractId })).status).toBe(200);
+    expect((await act(courier, "/deliver", { contractId })).status).toBe(200);
+    expect(await balance(courier)).toBe(105_000);
+    expect(hold(await market(courier)).stacks).toEqual([]);
+    await move(sender, system.id);
+    expect((await act(sender, "/collect", { contractId, containerId })).status).toBe(200);
+    expect(hold(await market(sender)).stacks.reduce((sum, { quantity }) => sum + quantity, 0)).toBe(
+      25,
+    );
+
+    // A lost cargo costs the deposit, and an open contract can be taken back.
+    await move(sender, home);
+    await move(courier, home);
+    await act(sender, "", { ...contract, targetId });
+    const [second] = (await contracts(courier)).open;
+    await act(courier, "/accept", { contractId: second!.id, containerId: courierHold });
+    await sql`UPDATE transport_contracts SET due_at = now() WHERE id = ${second!.id}::uuid`;
+    expect((await act(sender, "/lost", { contractId: second!.id })).status).toBe(200);
+    expect(await balance(courier)).toBe(103_000);
+    expect(await balance(sender)).toBe(97_000);
+    expect(hold(await market(courier)).stacks).toEqual([]);
+    await act(sender, "", { ...contract, quantity: 5, targetId });
+    const [third] = (await contracts(courier)).open;
+    await act(sender, "/collect", { contractId: third!.id, containerId });
+    expect(await balance(sender)).toBe(97_000);
+
+    // Whoever leaves the game does not harm the others.
+    await act(sender, "", { ...contract, quantity: 5, targetId });
+    const [fourth] = (await contracts(courier)).open;
+    await act(courier, "/accept", { contractId: fourth!.id, containerId: courierHold });
+    const service = app.modules.resolve<TransportContractService>("market.contracts");
+    await sql.begin((tx) => service.release(tx, courier.id));
+    expect((await contracts(sender)).sent[0]!.status).toBe("open");
+    expect(await balance(courier)).toBe(103_000);
+    await act(courier, "/accept", { contractId: fourth!.id, containerId: courierHold });
+    await sql.begin((tx) => service.release(tx, sender.id));
+    expect(await balance(courier)).toBe(108_000);
+    expect((await contracts(sender)).sent).toEqual([]);
+    const [supply] = await sql<Array<{ total: string }>>`
+      SELECT SUM(balance_minor_units)::text AS total FROM currency_accounts`;
+    expect(supply!.total).toBe(tradeConfig.treasuryBalance);
   });
 
   it("requires a docked ship and own storage", async () => {

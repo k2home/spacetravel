@@ -372,6 +372,13 @@
       "when": 1798646451000,
       "tag": "0052_ship_loadouts",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798646452000,
+      "tag": "0053_trade_book_queue_contracts",
+      "breakpoints": true
     }
   ]
 }

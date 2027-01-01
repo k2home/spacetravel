@@ -24,6 +24,9 @@ export interface DeletionView {
  * must stay complete, such as the money ledger, only keep the random id of the account.
  */
 export class AccountDeletionService {
+  /** Settles transports before their goods and money disappear. */
+  releaseContracts: ((tx: TransactionSql, playerId: string) => Promise<void>) | null = null;
+
   constructor(
     private readonly sql: Sql,
     private readonly accounts: AccountService,
@@ -117,6 +120,7 @@ export class AccountDeletionService {
       await tx`SELECT 1 FROM player_states WHERE player_id = ${id}::uuid FOR UPDATE`;
       const [member] = await tx`SELECT 1 FROM crew_members WHERE player_id = ${id}::uuid`;
       if (member) throw new Error("The account still belongs to a crew");
+      await this.releaseContracts?.(tx, id);
       const shipIds = await this.eraseJourneys(tx, id);
       const refund = await this.eraseShops(tx, id);
       await this.erasePossessions(tx, id, shipIds);
@@ -171,6 +175,9 @@ export class AccountDeletionService {
     await tx`DELETE FROM crew_operation_members WHERE player_id = ${id}::uuid`;
     await tx`DELETE FROM missions WHERE player_id = ${id}`;
     await tx`DELETE FROM ship_loadouts WHERE player_id = ${id}`;
+    await tx`DELETE FROM trade_book WHERE player_id = ${id}`;
+    await tx`DELETE FROM goods_costs WHERE owner_type = 'player' AND owner_id = ${id}`;
+    await tx`DELETE FROM trade_log WHERE owner_type = 'player' AND owner_id = ${id}`;
     // What others can see stays, but without the name.
     await tx`UPDATE published_surveys SET player_id = NULL WHERE player_id = ${id}`;
     await tx`UPDATE unique_discoveries SET player_id = NULL WHERE player_id = ${id}`;

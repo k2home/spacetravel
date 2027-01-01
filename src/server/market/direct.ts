@@ -211,7 +211,8 @@ export class DirectTradeService {
       for (const goods of [give, want]) {
         if (!goods) continue;
         const [item] = await tx`SELECT 1 FROM item_definitions
-          WHERE item_id = ${goods.itemId} AND active AND item_id NOT LIKE 'mission.%'`;
+          WHERE item_id = ${goods.itemId} AND active AND item_id NOT LIKE 'mission.%'
+            AND item_id NOT LIKE 'contract.%'`;
         if (!item) throw new AppError("Item not found", 404, "ITEM_NOT_FOUND");
       }
       if (give) {

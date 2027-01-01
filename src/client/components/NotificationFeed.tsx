@@ -66,7 +66,13 @@ type MarketNotification = {
   id: number;
   occurredAt: string;
   read: boolean;
-  type: "market.sold" | "market.delivered";
+  type:
+    | "market.sold"
+    | "market.delivered"
+    | "contract.accepted"
+    | "contract.delivered"
+    | "contract.returned"
+    | "contract.lost";
   stationName: string;
   itemName: string;
   quantity: number;
@@ -162,13 +168,17 @@ function NotificationText({ notification }: { notification: Notification }) {
     );
   }
   if ("stationName" in notification) {
+    const titles = {
+      "market.sold": t("Angebot verkauft"),
+      "market.delivered": t("Lieferung zu deinem Kaufgesuch"),
+      "contract.accepted": t("Dein Transport ist unterwegs"),
+      "contract.delivered": t("Dein Transport ist angekommen"),
+      "contract.returned": t("Dein Transport wurde zurückgegeben"),
+      "contract.lost": t("Ein Transport ist verloren"),
+    };
     return (
       <>
-        <strong>
-          {notification.type === "market.sold"
-            ? t("Angebot verkauft")
-            : t("Lieferung zu deinem Kaufgesuch")}
-        </strong>
+        <strong>{titles[notification.type]}</strong>
         <p>
           {notification.quantity} × {t(notification.itemName)} · {notification.stationName}
         </p>

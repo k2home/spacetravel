@@ -172,6 +172,18 @@ test("a player mines and sells", async () => {
   await expect(player.locator(".form-success")).toBeVisible();
 });
 
+test("a player opens the trade book and looks for transports", async () => {
+  await visit(player, "/market");
+  await player.getByText("Handelsbuch").click();
+  await expect(player.getByText(/Verkauft: \d+ ×/).first()).toBeVisible();
+  await expect(player.getByRole("heading", { name: "Preise an besuchten" })).toBeVisible();
+  await player.getByText("Preisverlauf").first().click();
+  await visit(player, "/missions");
+  await expect(player.getByText("Zurzeit sucht niemand einen Boten.")).toBeVisible();
+  await player.getByText("Ware verschicken").click();
+  await expect(player.getByText(/Besuche zuerst eine weitere Station|muss Ware an/)).toBeVisible();
+});
+
 test("the overview pays for the first steps and leads to the next one", async () => {
   await visit(player, "/");
   const claim = player.getByRole("button", { name: "Belohnung abholen" });

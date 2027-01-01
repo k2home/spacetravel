@@ -11,6 +11,7 @@ import {
   qualityConfig,
   rollResults,
 } from "../src/server/crafting/blueprints.js";
+import { planCrafting } from "../src/shared/crafting.js";
 import { ResearchService } from "../src/server/research/service.js";
 import { effectiveLevels, personalTechnologies } from "../src/server/research/network.js";
 import type { FactionService } from "../src/server/factions/service.js";
@@ -58,6 +59,20 @@ describe("recipes", () => {
     expect(rollResults(recipe, 1, 0, () => 0.2)[0]!.itemId).toBe("module.ion-drive");
     expect(rollResults(recipe, 1, 5, () => 0.2)[0]!.itemId).toBe("module.ion-drive.fine");
     expect(rollResults(plate, 4, 5, () => 0)).toEqual([{ itemId: plate.itemId, quantity: 4 }]);
+  });
+
+  it("plans missing parts and counts what is left over", () => {
+    const wheel = { itemId: "wheel", output: 4, seconds: 10, materials: { ore: 2 } };
+    const cart = { itemId: "cart", output: 1, seconds: 60, materials: { wheel: 6, ore: 1 } };
+    expect(planCrafting(cart, 1, { ore: 5, wheel: 1 }, [wheel])).toEqual({
+      materials: { ore: 5, wheel: 1 },
+      missing: {},
+      parts: { wheel: 8 },
+      leftovers: { wheel: 3 },
+      seconds: 80,
+    });
+    expect(planCrafting(cart, 1, { ore: 5, wheel: 1 }, []).missing).toEqual({ wheel: 5 });
+    expect(planCrafting(cart, 1, {}, [wheel]).missing).toEqual({ ore: 5 });
   });
 
   it("finds blueprints of every rarity", () => {
@@ -191,7 +206,6 @@ integration("crafting", () => {
       start(player, { runs: 4, idempotencyKey }),
     ]);
     expect(await count(player.playerId, ore)).toBe(10);
-    await expect(start(player)).rejects.toMatchObject({ code: "SHIP_BUSY" });
     await expect(start(player, { runs: 2, idempotencyKey })).rejects.toMatchObject({
       code: "IDEMPOTENCY_CONFLICT",
     });
@@ -307,6 +321,47 @@ integration("crafting", () => {
     });
     const drive = (await crafting.overview(playerId)).recipes.find(({ id }) => id === "ion-drive")!;
     expect(drive.seconds).toBeLessThan(300);
+  });
+
+  it("queues jobs, makes missing parts and gives materials back", async () => {
+    const drive = recipes.find((entry) => entry.id === "ion-drive")!;
+    const player = await createPlayer({ [ore]: 100, "resource.crystal": 20 });
+    const need = plate.materials[ore]!;
+    for (let index = 0; index < craftingConfig.maxJobs; index += 1) await start(player);
+    await expect(start(player)).rejects.toMatchObject({ code: "SHIP_BUSY" });
+    const view = async () => (await crafting.overview(player.playerId)).ships[0]!;
+    const { job: first, waiting } = await view();
+    expect(waiting).toHaveLength(craftingConfig.maxJobs - 1);
+    expect(waiting[0]!.startedAt).toBe(first!.finishesAt);
+    expect(await count(player.playerId, ore)).toBe(100 - need * craftingConfig.maxJobs);
+    // A waiting job returns everything and the later ones move forward.
+    await crafting.cancel(player.playerId, waiting[0]!.id);
+    expect(await count(player.playerId, ore)).toBe(100 - need * (craftingConfig.maxJobs - 1));
+    expect((await view()).waiting[0]!.startedAt).toBe(first!.finishesAt);
+    // Half of the time is over, so half of the materials are used up.
+    advance((Date.parse(first!.finishesAt) - Date.parse(first!.startedAt)) / 2_000);
+    await crafting.cancel(player.playerId, first!.id);
+    expect(await count(player.playerId, ore)).toBe(
+      100 - need * (craftingConfig.maxJobs - 1) + Math.floor(need / 2),
+    );
+    expect((await view()).job!.startedAt).toBe(clock.toISOString());
+    advance(plate.seconds * craftingConfig.maxJobs);
+    await crafting.settle();
+    expect((await view()).waiting).toEqual([]);
+    expect(await count(player.playerId, plate.itemId)).toBe(
+      plate.output * (craftingConfig.maxJobs - 2),
+    );
+    await expect(crafting.cancel(player.playerId, (await view()).job!.id)).rejects.toMatchObject({
+      code: "JOB_FINISHED",
+    });
+
+    const builder = await createPlayer({ [ore]: 120, "resource.crystal": 30 });
+    const wanted = { recipeId: drive.id };
+    await expect(start(builder, wanted)).rejects.toMatchObject({ code: "INSUFFICIENT_ITEMS" });
+    await start(builder, { ...wanted, withParts: true });
+    advance(86_400);
+    await crafting.settle();
+    expect(await count(builder.playerId, "module.ion-drive")).toBe(1);
   });
 
   it("changes nothing when materials, module or station are missing", async () => {

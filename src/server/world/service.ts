@@ -101,7 +101,13 @@ interface MarketNotificationView extends Omit<
   NotificationBase,
   "systemId" | "systemName" | "sector"
 > {
-  readonly type: "market.sold" | "market.delivered";
+  readonly type:
+    | "market.sold"
+    | "market.delivered"
+    | "contract.accepted"
+    | "contract.delivered"
+    | "contract.returned"
+    | "contract.lost";
   readonly stationName: string;
   readonly itemName: string;
   readonly quantity: number;
@@ -620,8 +626,15 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     const { itemName } = row.payload as { itemName: string };
     return { ...base, type: row.event_type, itemName };
   }
-  if (row.event_type === "market.sold" || row.event_type === "market.delivered") {
-    // Written by MarketService.
+  if (
+    row.event_type === "market.sold" ||
+    row.event_type === "market.delivered" ||
+    row.event_type === "contract.accepted" ||
+    row.event_type === "contract.delivered" ||
+    row.event_type === "contract.returned" ||
+    row.event_type === "contract.lost"
+  ) {
+    // Written by MarketService and TransportContractService.
     const { stationName, itemName, quantity } = row.payload as {
       stationName: string;
       itemName: string;

@@ -226,6 +226,12 @@ integration("automatic mining", () => {
     const target = await shipAt("iron-ore", (deposit) => deposit.capacity > 700);
     await ships.installModule(target.playerId, target.shipId, "mining-laser");
     await start(target);
+    // 200 units fit, and the laser mines 120 per hour.
+    expect((await operation(target.playerId))!.forecast).toMatchObject({
+      units: 200,
+      seconds: 6_000,
+      fillsHold: true,
+    });
     const sector = { x: 0, y: 0, z: 0 };
     const destination = galaxy
       .previewSector(sector)
