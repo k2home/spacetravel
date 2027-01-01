@@ -1004,14 +1004,14 @@ Die folgenden Grundentscheidungen sind getroffen: TypeScript und ein modularer M
 - **Beschlossen:** Das öffentliche Spielerprofil zeigt ausschließlich den Spielernamen und den ausgewählten Avatar; persönliche Beschreibungen, Spielstatistiken und weitere Profilangaben sind nicht vorgesehen.
 - **Beschlossen:** Spieler können ihren Online-Status jederzeit verbergen oder wieder sichtbar machen.
 - **Beschlossen:** Es gibt keine öffentlichen Spielerstatistiken.
-- **Beschlossen:** Das Spielsystem enthält keine Auszeichnungen oder Titel.
+- **Neu beschlossen (K 42, 2026-12-31):** Spieler sammeln Erfolge und bekommen Titel von befreundeten Fraktionen. Das ersetzt die frühere Festlegung ohne Auszeichnungen und Titel; für Crews und ihre Mitglieder gilt sie weiter.
 - **Beschlossen:** Freundschaften entstehen ausschließlich durch eine Anfrage und gegenseitige Bestätigung.
 - **Beschlossen:** Jeder Spieler kann jedem anderen Spieler private Nachrichten senden; eine bestehende Freundschaft ist dafür nicht erforderlich.
 - **Beschlossen:** Spieler können andere Spieler blockieren. Blockierte Spieler können keine privaten Nachrichten mehr an die blockierende Person senden.
 - **Beschlossen:** Die Spielersuche unterstützt die Suche nach einem exakten Spielernamen; weitergehende Suchfilter sind nicht vorgesehen.
 - **Beschlossen:** Spieler können andere Spieler direkt kontaktieren, wenn sie sich im selben Sternensystem befinden.
 - **Beschlossen:** Es gibt einen gemeinsamen globalen Chat für alle Spieler; getrennte globale Sprachräume oder Themenkanäle sind nicht vorgesehen.
-- **Beschlossen:** Chat-Nachrichten werden nicht dauerhaft gespeichert und verschwinden nach kurzer Zeit; die konkrete Dauer ist noch festzulegen.
+- **Beschlossen:** Chat-Nachrichten werden nicht dauerhaft gespeichert und verschwinden nach einer Frist: im globalen Chat nach sieben Tagen (K 42, 2026-12-31), im Crew-Chat nach 24 Stunden.
 - **Beschlossen:** Es gibt keinen System-Chat und keine systembezogenen Chatkanäle.
 - **Beschlossen:** Über die bereits vorgesehene administrative Verwaltung des globalen Chats hinaus wird kein separates erweitertes Moderationssystem mit automatischen Inhaltsfiltern, Spieler-Meldesystem oder abgestuften Chat-Sanktionen umgesetzt.
 - **Beschlossen:** Es gibt keine gesonderten Spieler-Moderatorenrollen; die Verwaltung des globalen Chats bleibt bei den Administratoren.
@@ -1504,8 +1504,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Umgesetzt (PR 90) |
 | 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Umgesetzt (PR 92) |
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Umgesetzt (PR 94) |
-| 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Als Nächstes |
-| 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
+| 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Umgesetzt (PR 95) |
+| 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Als Nächstes |
 | 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
 | 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
 | 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
@@ -1574,6 +1574,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2027-01-01 – Gemeinschaft und Ruf (Paket 59):** Freunde einer Fraktion bekommen einen Titel, eine Farbe und ein Muster für ihre Schiffe, Verbündete dürfen an deren Stationen ein eigenes Modul kaufen. Galaxienachrichten melden Kriege, Eroberungen, Überfälle, neue Namen, einzigartige Funde und Erstentdeckungen der letzten sieben Tage. Neun Erfolge mit je drei Stufen und Bestenlisten für sieben Tage oder seit Beginn kommen hinzu, unter allen oder unter Freunden, ohne Vorteile im Spiel. Eine Liste zeigt alle Mitspieler; wer das nicht möchte, meldet sich im Profil ab und fehlt dann auch in Bestenlisten und Nachrichten. Der globale Chat bleibt sieben Tage. Alle Zahlen sind vorläufig und im Adminbereich einstellbar.
 - **2027-01-01 – Basen und Forschung (Paket 58):** Basen erscheinen als leuchtende Zeichnung auf der Planetenoberfläche und in der Verwaltung; jedes Modul ist zu sehen, auch während des Baus. Eine Checkliste führt in sieben Schritten zur ersten Basis mit Förderanlage. Besondere Planeten wirken auf Basen: Vulkanwelten fördern mehr, Ringplaneten bieten mehr Lagerplatz, auf Kristallwelten arbeiten Fabriken schneller, auf Lebenswelten kostet der Betrieb weniger. Jede fünfte Stufe einer Technologie ist ein Meilenstein: längere Warteschlangen, größere Serien, mehr Module je Basis, weitere Bauplätze im Orbit, Abbau ohne passendes Modul und Tiefenscans ohne Tiefenscanner. Alle Werte sind im Adminbereich einstellbar. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Wirkungen und Abstand der Meilensteine.
 - **2027-01-01 – Mailversand (Paket 65, Vorgabe von K 42):** Einladungen und Links für neue Passwörter verschickt Postfix auf dem eigenen Server über Port 25, ohne fremden Anbieter. Der Installer richtet es ein, bestehende Installationen bekommen es mit dem nächsten Update aus dem Adminbereich. Ein bereits eingerichteter Mailserver bleibt unverändert und wird mitbenutzt, weil das Spiel seine Mails selbst signiert (DKIM). Unter „Verwaltung“, „Serverstatus“ stehen der nötige DNS-Eintrag zum Kopieren mit Prüfung, eine Testnachricht und der Grund für wartende oder abgelehnte Mails. Ohne Mailserver startet das Spiel trotzdem.
 - **2027-01-01 – Abbau, Handel und Herstellung (Paket 57):** Vor dem Abbau stehen die Dauer bis zum Ende, die Menge und der ungefähre Erlös. Die ganze Ladung lässt sich auf einmal verkaufen; Gewinn oder Verlust ergibt sich aus dem durchschnittlichen Einkaufspreis. Jede Station zeigt ihren Preisverlauf, das Handelsbuch merkt sich die Preise besuchter Stationen und die eigenen Geschäfte. Kristalle, Schaltkreise und Artefakte brauchen mehr Frachtraum; Gewicht und Rauminhalt aller Waren und Module sind im Adminbereich einstellbar. Schiffe stellen bis zu fünf Aufträge nacheinander her, auf Wunsch samt fehlender Teile, und jeder Auftrag lässt sich abbrechen. Spieler schicken Ware mit Schiffen anderer Spieler; Ware, Lohn und Pfand verwahrt die Station bis zur Lieferung.
@@ -1841,12 +1842,12 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Umgesetzt (PR 94) |
 | F4 | Basen und Forschung | Meilensteine in der Forschung schalten Neues frei | Umgesetzt (PR 94) |
 | F5 | Basen und Forschung | Ausbau zur gemeinsamen Raumstation als langfristiges Ziel | Zurückgestellt |
-| G1 | Fraktionen, Crews und Gemeinschaft | Belohnungen für hohen Ruf: ab „Befreundet“ Titel und Lackierung, ab „Verbündet“ ein eigenes Modul jeder Fraktion | Angenommen |
-| G2 | Fraktionen, Crews und Gemeinschaft | Galaxienachrichten | Angenommen |
-| G3 | Fraktionen, Crews und Gemeinschaft | Erfolge und freundliche Bestenlisten | Angenommen |
+| G1 | Fraktionen, Crews und Gemeinschaft | Belohnungen für hohen Ruf: ab „Befreundet“ Titel und Lackierung, ab „Verbündet“ ein eigenes Modul jeder Fraktion | Umgesetzt (PR 95) |
+| G2 | Fraktionen, Crews und Gemeinschaft | Galaxienachrichten | Umgesetzt (PR 95) |
+| G3 | Fraktionen, Crews und Gemeinschaft | Erfolge und freundliche Bestenlisten | Umgesetzt (PR 95) |
 | G4 | Fraktionen, Crews und Gemeinschaft | Wochenziele für Crews | Zurückgestellt |
-| G5 | Fraktionen, Crews und Gemeinschaft | Liste der Mitspieler mit Abmeldemöglichkeit | Angenommen |
-| G6 | Fraktionen, Crews und Gemeinschaft | Globaler Chat bleibt sieben Tage statt einer Stunde | Angenommen |
+| G5 | Fraktionen, Crews und Gemeinschaft | Liste der Mitspieler mit Abmeldemöglichkeit | Umgesetzt (PR 95) |
+| G6 | Fraktionen, Crews und Gemeinschaft | Globaler Chat bleibt sieben Tage statt einer Stunde | Umgesetzt (PR 95) |
 | H1 | Grafik und Erreichbarkeit | Einheitlicher Grafikstil: leuchtende Vektorgrafik, im Browser erzeugt (Entscheidung auch in Abschnitt 23) | Angenommen |
 | H2 | Grafik und Erreichbarkeit | Schönere Planetenoberflächen und Planetenkugeln | Angenommen |
 | H3 | Grafik und Erreichbarkeit | Bewegte Systemansicht | Angenommen |

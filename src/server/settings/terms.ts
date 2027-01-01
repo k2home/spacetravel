@@ -113,6 +113,10 @@ export const terms: Readonly<Record<string, Words>> = {
   "expedition-computer": ["Expeditionsrechner", "Expedition computer"],
   "phantom-drive": ["Phantomantrieb", "Phantom drive"],
   "aegis-shield": ["Ägis-Schild", "Aegis shield"],
+  "league-hold": ["Ligafrachtraum", "League hold"],
+  "union-drive": ["Unionsantrieb", "Union drive"],
+  "guild-reactor": ["Gildenreaktor", "Guild reactor"],
+  "frontier-shield": ["Grenzschild", "Frontier shield"],
   // Goods and consumables
   "resource.iron-ore": ["Eisenerz", "Iron ore"],
   "resource.titanium-ore": ["Titanerz", "Titanium ore"],

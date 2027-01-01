@@ -1,3 +1,4 @@
+import type { Deed } from "../social/achievements.js";
 import type { BaseModuleKind } from "../bases/rules.js";
 import type { IncidentKind } from "../factions/politics.js";
 import type { MiningFinishReason } from "../resources/mining.js";
@@ -63,6 +64,7 @@ export type ProgressNotificationView = {
       readonly level: number;
     }
   | { readonly type: "blueprint.found"; readonly itemName: string }
+  | { readonly type: "achievement.reached"; readonly achievement: Deed; readonly tier: number }
 );
 export interface CrewNotificationView {
   readonly id: number;
@@ -620,6 +622,11 @@ function toNotification(row: Record<string, unknown>): NotificationView {
       level: number;
     };
     return { ...base, type: row.event_type, technology, level };
+  }
+  if (row.event_type === "achievement.reached") {
+    // Written by AchievementService.
+    const { achievement, tier } = row.payload as { achievement: Deed; tier: number };
+    return { ...base, type: row.event_type, achievement, tier };
   }
   if (row.event_type === "blueprint.found") {
     // Written by MissionService.

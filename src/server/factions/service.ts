@@ -1,4 +1,5 @@
 import type { Sql, TransactionSql } from "postgres";
+import { shipModules } from "../ships/service.js";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import type { SectorCoordinates } from "../world/generator.js";
 import type { GalaxyWorldService } from "../world/service.js";
@@ -15,6 +16,7 @@ import {
   controllingFaction,
   factionById,
   factions,
+  levelFrom,
   missionEffects,
   reputationConfig,
   standing,
@@ -36,6 +38,13 @@ export interface FactionView {
   /** Factor for repairs at stations of this faction. */
   readonly serviceFactor: number;
   readonly station: ReturnType<typeof stationView>;
+  /** What friends and allies get. */
+  readonly rewards: {
+    readonly friendlyFrom: number;
+    readonly alliedFrom: number;
+    readonly moduleName: string;
+    readonly moduleDescription: string;
+  };
   /** Points at which the next better level begins, or null at the best level. */
   readonly nextLevelAt: number | null;
   /** Inhabited systems in the sectors where the player's ships are. */
@@ -110,6 +119,7 @@ export class FactionService {
       trustedFrom: reputationConfig.trustedFrom,
       factions: factions.map((faction) => {
         const own = points.get(faction.id) ?? 0;
+        const module = shipModules.find((entry) => entry.factionId === faction.id)!;
         const { level, payFactor } = standing(own);
         const better = reputationConfig.levels.filter((entry) => entry.from > own);
         return {
@@ -123,6 +133,12 @@ export class FactionService {
           payFactor,
           serviceFactor: serviceFactor(own),
           station: stationView(faction.id),
+          rewards: {
+            friendlyFrom: levelFrom("friendly"),
+            alliedFrom: levelFrom("allied"),
+            moduleName: module.name,
+            moduleDescription: module.description,
+          },
           nextLevelAt: better[better.length - 1]?.from ?? null,
           systems: systems
             .filter((system) => system.factionId === faction.id)
@@ -218,6 +234,14 @@ export class FactionService {
     const rows = await sql<Array<{ faction_id: string; points: number }>>`
       SELECT faction_id, points FROM player_reputations WHERE player_id = ${playerId}`;
     return new Map(rows.map((row) => [row.faction_id, row.points]));
+  }
+
+  /** Factions that regard the player as a friend or ally. */
+  async friendly(playerId: string): Promise<string[]> {
+    const points = await this.reputations(playerId);
+    return factions
+      .map((faction) => faction.id)
+      .filter((id) => (points.get(id) ?? 0) >= levelFrom("friendly"));
   }
 
   async missionCompleted(tx: TransactionSql, playerId: string, origin: SystemLocation) {

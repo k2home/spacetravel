@@ -60,7 +60,9 @@ import { ShipyardService } from "../ships/shipyard.js";
 import { LoadoutService } from "../ships/loadouts.js";
 import { SupplyService } from "../ships/supplies.js";
 import { UpkeepService } from "../ships/upkeep.js";
+import { AchievementService } from "../social/achievements.js";
 import { SocialService } from "../social/service.js";
+import { NewsService } from "../world/news.js";
 import type { StationService } from "../stations/service.js";
 
 export function createAccountModule(
@@ -103,6 +105,7 @@ export function createAccountModule(
       const mining = new MiningService(sql, galaxy, ships, travel, inventory, storage);
       context.provide("resources.mining", mining);
       const factions = new FactionService(sql, galaxy, travel);
+      ships.friendlyFactions = (playerId) => factions.friendly(playerId);
       context.provide("factions.service", factions);
       const regions = new RegionService(sql, galaxy.rootSeed);
       context.provide("economy.regions", regions);
@@ -261,6 +264,8 @@ export function createAccountModule(
       context.provide("bases.raids", raids);
       const social = new SocialService(sql, audit);
       context.provide("social.service", social);
+      const achievements = new AchievementService(sql);
+      context.provide("social.achievements", achievements);
       context.provide("crews.service", crews);
       const planning = new CrewPlanningService(sql, crews);
       context.provide("crews.planning", planning);
@@ -372,6 +377,8 @@ export function createAccountModule(
         orders,
         development,
         social,
+        achievements,
+        news: new NewsService(sql),
         crews,
         inventory,
         storage,

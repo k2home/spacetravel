@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { energyFactor } from "../combat/rules.js";
-import { classStat } from "../ships/service.js";
+import { classStat, moduleStat } from "../ships/service.js";
 import { richer } from "../crews/technology.js";
 import { bareMiningShare, effectiveLevels, personalLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
@@ -448,4 +448,4 @@ function hasModule(ship: ManagedShip, moduleId: string): boolean {
 
 /** Mining ships and strong reactors work faster. */
 const miningFactor = (ship: ManagedShip): number =>
-  energyFactor(ship) * (1 + classStat(ship, "mining") / 100);
+  energyFactor(ship) * (1 + (classStat(ship, "mining") + moduleStat(ship, "mining")) / 100);

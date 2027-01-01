@@ -55,6 +55,19 @@ Die Änderung geschieht in der Transaktion der Handlung. Wiederholte Anfragen z�
 Ab 100 Punkten bietet eine Station einen zusätzlichen Auftrag mit anderthalbfachem Lohn an. Der Lohn
 steht bei der Annahme fest.
 
+## Belohnungen
+
+| Fraktion | Titel (ab Befreundet) | Lackierung (ab Befreundet) | Modul (ab Verbündet) |
+| --- | --- | --- | --- |
+| Handelsliga | Stern der Handelsliga | Ligabernstein, Ligaschärpe | Ligafrachtraum: 20 Frachtraum, für jede Klasse |
+| Forschungsunion | Stimme der Forschungsunion | Unionstürkis, Unionsringe | Unionsantrieb: Tempo 26, Sparsamkeit 20 |
+| Bergbaugilde | Herz der Bergbaugilde | Gildenkupfer, Gildenstreifen | Gildenreaktor: Energie 25, Abbautempo 25 |
+| Grenzallianz | Schild der Grenzallianz | Grenzgrün, Grenzwinkel | Grenzschild: Schild 50 |
+
+Die Module verkaufen nur Stationen der eigenen Fraktion, und nur an Verbündete. Eingebaute Module und Lackierungen
+bleiben, wenn der Ruf später sinkt. Titel und Lackierungen stehen in `src/shared/`, die Module in
+`src/server/ships/service.ts`.
+
 ## Stationsarten
 
 Die Fraktion eines Gebiets bestimmt, worauf ihre Stationen spezialisiert sind. Mit einer Eroberung wechselt

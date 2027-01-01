@@ -39,6 +39,12 @@ import type { ResearchService } from "../research/service.js";
 import type { CraftingPlace, CraftingService } from "../crafting/service.js";
 import type { CombatTarget } from "../combat/rules.js";
 import type { CombatService, EncounterAction } from "../combat/service.js";
+import {
+  leaderboardPeriods,
+  leaderboardScopes,
+  type AchievementService,
+} from "../social/achievements.js";
+import type { NewsService } from "../world/news.js";
 import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
 import type { CrewDevelopmentService } from "../crews/development.js";
@@ -195,6 +201,8 @@ export function registerAccountRoutes(
     combat?: CombatService;
     exploration?: ExplorationService;
     social?: SocialService;
+    achievements?: AchievementService;
+    news?: NewsService;
     crews?: CrewService;
     bases?: BaseService;
     planning?: CrewPlanningService;
@@ -1806,6 +1814,49 @@ export function registerAccountRoutes(
     );
   }
 
+  if (options.news) {
+    const news = options.news;
+    router.add(
+      "GET",
+      "/api/news",
+      async ({ response }) => {
+        reply(response, "/api/news", await news.latest());
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.achievements) {
+    const achievements = options.achievements;
+    router.add(
+      "GET",
+      "/api/social/achievements",
+      async ({ response, principal }) => {
+        const overview = await achievements.overview(principal!.subject);
+        reply(response, "/api/social/achievements", overview);
+      },
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/social/leaderboards",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const period = leaderboardPeriods.find((entry) => entry === query.get("period"));
+        const scope = leaderboardScopes.find((entry) => entry === query.get("scope"));
+        if (!period || !scope) {
+          throw new AppError("Invalid leaderboard", 400, "VALIDATION_FAILED");
+        }
+        reply(
+          response,
+          "/api/social/leaderboards",
+          await achievements.leaderboards(principal!.subject, period, scope),
+        );
+      },
+      [authenticated],
+    );
+  }
+
   if (options.social) {
     const social = options.social;
     const actions: readonly string[] = ["request", "accept", "remove", "block", "unblock"];
@@ -1834,18 +1885,38 @@ export function registerAccountRoutes(
       [authenticated, lookupRateLimit],
     );
     router.add(
+      "GET",
+      "/api/social/players",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const page = Number(query.get("page") ?? 1);
+        const search = query.get("search") ?? "";
+        if (!Number.isInteger(page) || page < 1 || page > 10_000 || search.length > 64) {
+          throw new AppError("Invalid page", 400, "VALIDATION_FAILED");
+        }
+        reply(
+          response,
+          "/api/social/players",
+          await social.players(principal!.subject, search, page),
+        );
+      },
+      [authenticated],
+    );
+    router.add(
       "POST",
       "/api/social/profile",
       async (context) => {
         const input = await readBody(
           context,
           objectSchema((value) => {
-            if (typeof value.hideOnline !== "boolean") {
-              throw new AppError("Invalid hideOnline", 400, "VALIDATION_FAILED");
+            if (typeof value.hideOnline !== "boolean" || typeof value.unlisted !== "boolean") {
+              throw new AppError("Invalid profile", 400, "VALIDATION_FAILED");
             }
             return {
               avatar: stringField(value.avatar, "avatar", 32),
               hideOnline: value.hideOnline,
+              unlisted: value.unlisted,
+              title: value.title === null ? null : stringField(value.title, "title", 32),
             };
           }),
         );

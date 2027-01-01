@@ -64,7 +64,7 @@ function blueprintRecipe(module: ShipModule): BlueprintRecipe {
 
 /** Recipes that a player has to learn first. Each has its own kind of module. */
 export const blueprintRecipes: readonly BlueprintRecipe[] = shipModules
-  .filter((module) => module.quality !== "standard")
+  .filter((module) => module.quality !== "standard" && module.quality !== "faction")
   .map(blueprintRecipe);
 
 /** Follows changes of the common recipes and of the quality values. */

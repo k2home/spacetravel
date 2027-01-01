@@ -1,4 +1,4 @@
-import { serviceFactor, stationKindOf } from "../factions/factions.js";
+import { factionById, levelFrom, serviceFactor, stationKindOf } from "../factions/factions.js";
 import type { FactionService } from "../factions/service.js";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
 import { randomUUID } from "node:crypto";
@@ -85,6 +85,17 @@ export interface ShipyardOverview {
   readonly dockedShipIds: readonly string[];
   /** Modules in the hold of each ship, ready for installation. */
   readonly storedModules: Readonly<Record<string, readonly string[]>>;
+  /** Factions that regard the player as a friend. Their paints are free to use. */
+  readonly friendlyFactions: readonly string[];
+  /** Modules that only the stations of one faction sell, and only to allies. */
+  readonly factionModules: ReadonlyArray<{
+    readonly moduleId: string;
+    readonly factionId: string;
+    readonly factionName: string;
+    readonly allied: boolean;
+    /** Ships at a station of this faction. */
+    readonly shipIds: readonly string[];
+  }>;
 }
 
 /** Buys ships and modules and changes the equipment of ships. */
@@ -116,6 +127,11 @@ export class ShipyardService {
         return [ship.id, Math.ceil(repairCost(ship) * factor)] as const;
       }),
     );
+    const dockedShipIds = holds.filter((hold) => docked.has(hold.id)).map((hold) => hold.ownerId);
+    const owners = await Promise.all(
+      dockedShipIds.map(async (id) => [id, await this.stationOwner(this.sql, id)] as const),
+    );
+    const points = await this.factions.reputations(playerId);
     return {
       balanceMinorUnits: market.balanceMinorUnits,
       currency: market.currency,
@@ -125,7 +141,23 @@ export class ShipyardService {
       ) as unknown as ShipyardOverview["slots"],
       resaleValues: Object.fromEntries(ships.map((ship) => [ship.id, resaleValue(ship)])),
       repairCosts: Object.fromEntries(repairs),
-      dockedShipIds: holds.filter((hold) => docked.has(hold.id)).map((hold) => hold.ownerId),
+      dockedShipIds,
+      friendlyFactions: await this.factions.friendly(playerId),
+      factionModules: shipModules.flatMap((module) =>
+        module.factionId
+          ? [
+              {
+                moduleId: module.id,
+                factionId: module.factionId,
+                factionName: factionById(module.factionId).name,
+                allied: (points.get(module.factionId) ?? 0) >= levelFrom("allied"),
+                shipIds: owners
+                  .filter(([, owner]) => owner === module.factionId)
+                  .map(([shipId]) => shipId),
+              },
+            ]
+          : [],
+      ),
       storedModules: Object.fromEntries(
         holds.map((hold) => [
           hold.ownerId,
@@ -256,12 +288,20 @@ export class ShipyardService {
 
   /** Stations repair ships of friends of their faction at a lower price. */
   async repairFactor(sql: Sql | TransactionSql, playerId: string, shipId: string): Promise<number> {
-    const [position] = await sql<Array<{ location: SystemLocation }>>`SELECT location
-      FROM ship_positions WHERE ship_id = ${shipId}`;
-    if (!position) return 1;
-    const { id } = await this.factions.controller(position.location, sql);
+    const id = await this.stationOwner(sql, shipId);
+    if (!id) return 1;
     const points = (await this.factions.reputations(playerId, sql)).get(id) ?? 0;
     return serviceFactor(points) * stationKindOf(id).repairFactor;
+  }
+
+  /** The faction that owns the system where the ship is. */
+  private async stationOwner(
+    sql: Sql | TransactionSql,
+    shipId: string,
+  ): Promise<string | undefined> {
+    const [position] = await sql<Array<{ location: SystemLocation }>>`SELECT location
+      FROM ship_positions WHERE ship_id = ${shipId}`;
+    return position && (await this.factions.controller(position.location, sql)).id;
   }
 
   /** Fuel for a ship that waits in a system without a supply station. */
@@ -325,13 +365,23 @@ export class ShipyardService {
     const { playerId, shipId, moduleId } = input;
     const module = shipModules.find((entry) => entry.id === moduleId);
     if (!module) throw new AppError("Module not found", 404, "MODULE_NOT_FOUND");
-    if (module.quality !== "standard") {
+    const { factionId } = module;
+    if (module.quality !== "standard" && !factionId) {
       throw new AppError("Only workshops make this module", 409, "MODULE_NOT_FOR_SALE");
     }
     if (module.cost === 0) {
       throw new AppError("Basic equipment does not need to be bought", 409, "MODULE_IS_FREE");
     }
     await this.assertDocked(playerId, shipId);
+    if (factionId) {
+      if ((await this.stationOwner(this.sql, shipId)) !== factionId) {
+        throw new AppError("Only stations of this faction sell it", 409, "WRONG_FACTION");
+      }
+      const points = (await this.factions.reputations(playerId)).get(factionId) ?? 0;
+      if (points < levelFrom("allied")) {
+        throw new AppError("The faction only sells this to allies", 403, "NOT_ALLIED");
+      }
+    }
     const holdId = await this.hold(playerId, shipId);
     await this.sql.begin(async (tx) => {
       const player = await this.lockPlayer(tx, playerId);

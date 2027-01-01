@@ -63,7 +63,7 @@ type ShipModule = {
   compatibleClasses: ShipClass[];
   stats: Record<string, number>;
   cost: number;
-  quality: "standard" | "fine" | "superior" | "special";
+  quality: "standard" | "fine" | "superior" | "special" | "faction";
 };
 type Overview = { ships: ManagedShip[]; fleets: Fleet[]; modules: ShipModule[] };
 
@@ -76,6 +76,13 @@ type Shipyard = {
   repairCosts: Record<string, number>;
   dockedShipIds: string[];
   storedModules: Record<string, string[]>;
+  friendlyFactions: string[];
+  factionModules: Array<{
+    moduleId: string;
+    factionName: string;
+    allied: boolean;
+    shipIds: string[];
+  }>;
 };
 const detailTabs = ["status", "equipment", "cargo", "mining", "crafting", "order"] as const;
 type DetailTab = (typeof detailTabs)[number];
@@ -140,6 +147,7 @@ export function ShipsPage() {
   const offeredModules = modules.filter(
     (module) =>
       module.quality === "standard" ||
+      module.quality === "faction" ||
       (selectedShip !== null &&
         (Object.values(selectedShip.modules).includes(module.id) ||
           (shipyard.data?.storedModules[selectedShip.id] ?? []).includes(module.id))),
@@ -241,6 +249,9 @@ export function ShipsPage() {
       ? selectedModule.cost === 0 ||
         (shipyard.data?.storedModules[selectedShip.id]?.includes(selectedModule.id) ?? false)
       : false;
+  const sellerOf = (moduleId: string) =>
+    shipyard.data?.factionModules.find((entry) => entry.moduleId === moduleId);
+  const seller = selectedModule ? sellerOf(selectedModule.id) : undefined;
   const comparisonStats = selectedModule
     ? [
         ...new Set([
@@ -713,6 +724,7 @@ export function ShipsPage() {
                     key={`paint:${selectedShip.id}`}
                     ship={selectedShip}
                     disabled={!csrfToken || saving}
+                    friends={shipyard.data?.friendlyFactions ?? []}
                     onSave={(paint) =>
                       void perform("/api/ships/paint", "PUT", {
                         shipId: selectedShip.id,
@@ -947,11 +959,13 @@ export function ShipsPage() {
                           </small>
                         </span>
                         <b>
-                          {module.quality !== "standard"
-                            ? t("Nur aus Werkstätten")
-                            : module.cost
-                              ? credits(module.cost)
-                              : t("Kostenlos")}
+                          {module.quality === "faction"
+                            ? t(sellerOf(module.id)?.factionName ?? "")
+                            : module.quality !== "standard"
+                              ? t("Nur aus Werkstätten")
+                              : module.cost
+                                ? credits(module.cost)
+                                : t("Kostenlos")}
                         </b>
                       </button>
                     );
@@ -963,7 +977,7 @@ export function ShipsPage() {
                     <p>{t(selectedModule.description)}</p>
                     <p>
                       {t("Slot")}: {t(slotNames[slotKind(selectedModule.slot)])}{" "}
-                      {selectedModule.quality === "standard"
+                      {selectedModule.quality === "standard" || seller
                         ? `· ${t("Preis")}: ${credits(selectedModule.cost)}`
                         : `· ${t("Nur aus Werkstätten")}`}
                     </p>
@@ -1018,7 +1032,7 @@ export function ShipsPage() {
                       installed={Object.values(selectedShip.modules)}
                       nameOf={moduleName}
                       priceOf={(module) =>
-                        module.quality === "standard"
+                        module.quality === "standard" || module.quality === "faction"
                           ? credits(module.cost)
                           : t("Nur aus Werkstätten")
                       }
@@ -1042,10 +1056,32 @@ export function ShipsPage() {
                     >
                       {saving ? t("Wird gespeichert …") : t("Einbau bestätigen")}
                     </button>
-                    {selectedModule.cost > 0 && selectedModule.quality === "standard" ? (
+                    {seller ? (
+                      <p>
+                        {seller.allied
+                          ? fillIn(t("Verkauf nur an Stationen der Fraktion {faction}."), {
+                              faction: t(seller.factionName),
+                            })
+                          : fillIn(
+                              t(
+                                "Diese Fraktion verkauft das Modul nur an Verbündete und nur an ihren Stationen: {faction}.",
+                              ),
+                              { faction: t(seller.factionName) },
+                            )}
+                      </p>
+                    ) : null}
+                    {selectedModule.cost > 0 &&
+                    (selectedModule.quality === "standard" || seller) ? (
                       <button
                         type="button"
-                        disabled={!csrfToken || saving || !docked || balance < selectedModule.cost}
+                        disabled={
+                          !csrfToken ||
+                          saving ||
+                          !docked ||
+                          balance < selectedModule.cost ||
+                          (seller !== undefined &&
+                            !(seller.allied && seller.shipIds.includes(selectedShip.id)))
+                        }
                         onClick={() =>
                           void perform("/api/shipyard/modules", "POST", {
                             shipId: selectedShip.id,

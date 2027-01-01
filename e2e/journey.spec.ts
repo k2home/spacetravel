@@ -427,6 +427,47 @@ test("names and texts of players stay text everywhere", async () => {
   await expect(admin.locator("main img, main b")).toHaveCount(0);
 });
 
+test("a friend of a faction gets a title, and players compare their deeds", async () => {
+  await newSession(player, "player@example.invalid");
+  await sql`INSERT INTO player_reputations (player_id, faction_id, points)
+    SELECT account.id::text, faction.id, 600 FROM accounts account
+    CROSS JOIN (VALUES ('trade-league'), ('science-union'), ('miners-guild'),
+      ('frontier-alliance')) faction(id) WHERE account.email = 'player@example.invalid'
+    ON CONFLICT (player_id, faction_id) DO UPDATE SET points = 600`;
+  await visit(player, "/factions");
+  await expect(player.getByText("Modul „Ligafrachtraum“")).toBeVisible();
+  await visit(player, "/social");
+  await player.getByLabel("Titel").selectOption({ label: "Herz der Bergbaugilde" });
+  await expect(player.getByText("Profil gespeichert.")).toBeVisible();
+  await player.getByRole("link", { name: "Alle Mitspieler ansehen" }).click();
+  const own = player.locator(".player-list li", { hasText: "Das bist du" });
+  await expect(own).toContainText("Herz der Bergbaugilde");
+  await player.getByRole("button", { name: "Meine Erfolge" }).click();
+  await expect(player.getByRole("heading", { name: "Kartograf der Sterne" })).toBeVisible();
+  await player.getByRole("button", { name: "Bestenlisten" }).click();
+  await expect(player.locator(".leaderboard li.own").first()).toBeVisible();
+
+  await visit(player, "/events");
+  await expect(player.getByRole("heading", { name: "Galaxienachrichten" })).toBeVisible();
+  await expect(player.locator(".news-panel li").first()).toBeVisible();
+
+  await visit(player, "/ships");
+  await player.getByText("Lackierung", { exact: true }).click();
+  await player.getByLabel("Gildenkupfer").check({ force: true });
+  await player.getByLabel("Muster").selectOption("hazard");
+  await player.getByRole("button", { name: "Lackierung übernehmen" }).click();
+  await expect(player.getByLabel("Gildenkupfer")).toBeChecked();
+  await visit(player, "/ships?tab=equipment");
+  await player.reload();
+  await expect(player.getByRole("button", { name: /Gildenreaktor/ })).toBeVisible();
+
+  await visit(player, "/social");
+  await player.getByLabel("Nicht in Spielerliste").click();
+  await expect(player.getByText("Profil gespeichert.")).toBeVisible();
+  await visit(player, "/players?view=boards");
+  await expect(player.getByText("Du bist in deinem Profil abgemeldet")).toBeVisible();
+});
+
 test("players have no access to the administration", async () => {
   await expect(player.getByRole("link", { name: "Verwaltung" })).toHaveCount(0);
   await visit(player, "/admin?tab=economy");
@@ -437,7 +478,7 @@ test("players have no access to the administration", async () => {
 test("every page fits on a phone", async () => {
   await newSession(player, "player@example.invalid");
   await player.setViewportSize({ width: 390, height: 844 });
-  const pages = "/ /galaxy /ships /inventory /market /missions /social /crew /crew/plan";
+  const pages = "/ /galaxy /ships /inventory /market /missions /social /players /crew /crew/plan";
   const more = "/crew/ships /crew/development /stations /factions /logbook /events /account";
   for (const path of (pages + " " + more + " /settings /tutorial /codex /tasks").split(" ")) {
     await visit(player, path);

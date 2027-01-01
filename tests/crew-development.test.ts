@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { plainPlanetId } from "./plain-planet.js";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
 import { moduleCosts, produce } from "../src/server/bases/rules.js";
@@ -167,7 +168,7 @@ describe.skipIf(!databaseUrl)("crew development", () => {
   /** A finished base with the given modules, without building it step by step. */
   async function base(owner: { type: "crew" | "player"; id: string }, modules: string[]) {
     const id = randomUUID();
-    const planet = "pln_" + id.replaceAll("-", "");
+    const planet = plainPlanetId("rocky");
     const now = clock.toISOString();
     const sector = { x: 0, y: 0, z: 0 };
     const system = galaxy.previewSector(sector).systems[0]!;

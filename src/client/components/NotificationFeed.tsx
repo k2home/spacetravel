@@ -7,6 +7,7 @@ import { audioEngine } from "../audio/engine.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { orderProblem } from "../views/orderModel.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { useAchievementWords, type Deed } from "../views/achievementWords.js";
 import type { ModuleKind } from "../views/basesModel.js";
 import { useResearchLabels, type PersonalTechnologyId } from "../views/researchModel.js";
 import { useDevelopmentLabels } from "../views/developmentModel.js";
@@ -30,6 +31,7 @@ type SocialNotification = {
 type ProgressNotification = { id: number; occurredAt: string; read: boolean } & (
   | { type: "research.finished"; technology: PersonalTechnologyId; level: number }
   | { type: "blueprint.found"; itemName: string }
+  | { type: "achievement.reached"; achievement: Deed; tier: number }
 );
 type CrewNotification = {
   id: number;
@@ -149,12 +151,28 @@ function NotificationText({ notification }: { notification: Notification }) {
   const incidentTitle = useIncidentTitles();
   const development = useDevelopmentLabels();
   const research = useResearchLabels();
+  const achievements = useAchievementWords();
   if (notification.type === "research.finished") {
     return (
       <>
         <strong>{t("Forschung abgeschlossen")}</strong>
         <p>
           {research[notification.technology].name} · {t("Stufe")} {notification.level}
+        </p>
+      </>
+    );
+  }
+  if (notification.type === "achievement.reached") {
+    return (
+      <>
+        <strong>
+          {t("Erfolg erreicht")}: {achievements[notification.achievement].name}
+        </strong>
+        <p>
+          {[t("Bronze"), t("Silber"), t("Gold")][notification.tier - 1]} ·{" "}
+          <Link className="text-link" to="/players?view=achievements">
+            {t("Meine Erfolge")}
+          </Link>
         </p>
       </>
     );
@@ -647,7 +665,7 @@ export function NotificationFeed({
                 <Link className="text-link" to="/crew">
                   {t("Zur Crew")}
                 </Link>
-              ) : (
+              ) : !("playerId" in notification) ? null : (
                 <Link
                   className="text-link"
                   to={
