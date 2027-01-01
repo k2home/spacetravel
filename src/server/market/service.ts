@@ -5,6 +5,7 @@ import type { CrewRight } from "../crews/service.js";
 import { crewCargo, crewOfHold, hasCrewRight } from "../crews/rights.js";
 import { closeBooks, openBooks } from "../crews/trading.js";
 import { AppError } from "../errors.js";
+import { TradeBook } from "./book.js";
 
 export interface MarketActor {
   readonly type: "player" | "crew";
@@ -170,9 +171,11 @@ export const marketEscrowId = "market-escrow";
 
 export class MarketService {
   private readonly money: MoneyService;
+  readonly book: TradeBook;
 
   constructor(private readonly sql: Sql) {
     this.money = new MoneyService(sql);
+    this.book = new TradeBook(sql);
   }
 
   async createShop(
@@ -278,6 +281,9 @@ export class MarketService {
       if (!stack) throw new AppError("Inventory stack not found", 404, "STACK_NOT_FOUND");
       if (quantity > stack.quantity) {
         throw new AppError("Listing quantity exceeds available items", 409, "INSUFFICIENT_ITEMS");
+      }
+      if (/^(mission|contract)\./.test(stack.item_id)) {
+        throw new AppError("Entrusted cargo cannot be sold", 409, "ENTRUSTED_CARGO");
       }
       const [account] = await tx`SELECT id FROM currency_accounts
         WHERE owner_type = ${actor.type} AND owner_id = ${actor.id} AND currency_code = ${currencyCode}`;
@@ -543,6 +549,22 @@ export class MarketService {
           ${offer.item_id}, ${quantity}, ${offer.currency_code}, ${unitPrice.toString()}, ${total.toString()},
           ${fee})`;
         await this.notifyOwner(tx, offer, "market.sold", quantity, input.idempotencyKey);
+        await this.book.record(tx, {
+          owner: { type: offer.owner_type, id: offer.owner_id },
+          side: "sell",
+          stationId: offer.station_id,
+          itemId: offer.item_id,
+          quantity,
+          totalMinorUnits: total.toString(),
+        });
+        await this.book.record(tx, {
+          owner: actor,
+          side: "buy",
+          stationId: offer.station_id,
+          itemId: offer.item_id,
+          quantity,
+          totalMinorUnits: total.toString(),
+        });
         const result: MarketPurchaseResult = {
           transactionId,
           offerId,
@@ -802,6 +824,22 @@ export class MarketService {
           ${offer.item_id}, ${quantity}, ${offer.currency_code},
           ${offer.unit_price_minor_units}, ${total}, ${fee})`;
       await this.notifyOwner(tx, offer, "market.delivered", quantity, idempotencyKey);
+      await this.book.record(tx, {
+        owner: actor,
+        side: "sell",
+        stationId: offer.station_id,
+        itemId: offer.item_id,
+        quantity,
+        totalMinorUnits: total,
+      });
+      await this.book.record(tx, {
+        owner: { type: offer.owner_type, id: offer.owner_id },
+        side: "buy",
+        stationId: offer.station_id,
+        itemId: offer.item_id,
+        quantity,
+        totalMinorUnits: total,
+      });
       await this.saveOperation(tx, idempotencyKey, { offerId, quantity });
     };
     await this.begin(actor, "trade", deliver, undefined, input.fee?.crewId);
@@ -1208,6 +1246,14 @@ export class MarketService {
         totalPriceMinorUnits: total.toString(),
       };
       await input.onSold?.(tx, result.totalPriceMinorUnits);
+      await this.book.record(tx, {
+        owner: actor,
+        side: "sell",
+        stationId: stationId,
+        itemId: stack.item_id,
+        quantity,
+        totalMinorUnits: result.totalPriceMinorUnits,
+      });
       await this.saveOperation(tx, input.idempotencyKey, result);
       return result;
     });
@@ -1274,6 +1320,14 @@ export class MarketService {
         quantity,
         { stationId, unitPriceMinorUnits: unitPrice, totalPriceMinorUnits: total },
       );
+      await this.book.record(tx, {
+        owner: actor,
+        side: "buy",
+        stationId: stationId,
+        itemId: itemId,
+        quantity,
+        totalMinorUnits: total,
+      });
       await this.saveOperation(tx, idempotencyKey, { itemId, quantity });
     });
   }

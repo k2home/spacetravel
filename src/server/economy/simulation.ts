@@ -33,6 +33,8 @@ export const economyConfig = {
   maximumStock: 4,
   /** Share of the gap to the usual stock that distant suppliers close per tick. */
   drift: 0.02,
+  /** Stocks are noted this often for the course of prices, and forgotten after some days. */
+  history: { ticks: 4, days: 7 },
   /** Production and consumption of a region differ by up to this share. */
   regionalSpread: 0.6,
   /** Extra production of goods that a faction of the region specialises in. */

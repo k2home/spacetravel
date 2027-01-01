@@ -60,6 +60,9 @@ export const terms: Readonly<Record<string, Words>> = {
   waited: ["gewartet", "Waited"],
   won: ["gewonnen", "Won"],
   working: ["funktioniert", "Working"],
+  "consumable.repair-kit": ["Reparatursatz", "Repair kit"],
+  "consumable.fuel-cell": ["Treibstoffzelle", "Fuel cell"],
+  "consumable.claim-beacon": ["Besitzbake", "Claim beacon"],
   "consumable.probe": ["Erkundungssonde", "Probe"],
   // Danger
   raider: ["übliche Piraten", "Usual pirates"],

@@ -64,7 +64,7 @@ export class GuideService {
         ORDER BY definition.version DESC LIMIT 1) resource ON true
       WHERE operation.player_id = ${playerId} AND operation.status = 'running'
       UNION ALL
-      SELECT 'crafting', job.ship_id, item.display_name, job.quantity, job.started_at, job.finishes_at
+      SELECT 'crafting', job.ship_id, item.display_name, COALESCE(job.units, job.quantity), job.started_at, job.finishes_at
       FROM crafting_jobs job
       JOIN LATERAL (SELECT display_name FROM item_definitions
         WHERE item_id = job.item_id ORDER BY version DESC LIMIT 1) item ON true

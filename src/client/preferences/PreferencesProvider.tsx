@@ -174,6 +174,93 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  "Dein Transport ist unterwegs": "Your transport is on its way",
+  "Dein Transport ist angekommen": "Your transport has arrived",
+  "Dein Transport wurde zurückgegeben": "Your transport was given back",
+  "Ein Transport ist verloren": "A transport is lost",
+  "Alles verkaufen": "Sell everything",
+  Warteschlange: "Queue",
+  "Fehlende Teile mit herstellen": "Make missing parts as well",
+  "Stellt vorher her": "Makes first",
+  "Es fehlt noch": "Still missing",
+  Einreihen: "Add to queue",
+  "Wirklich abbrechen": "Really cancel",
+  "Du bekommst nur Material für die restliche Zeit zurück.":
+    "You only get back materials for the remaining time.",
+  "Frachtraum voll in etwa": "Hold full in about",
+  "Vorkommen leer in etwa": "Deposit empty in about",
+  "Erlös in der Region etwa": "Revenue in the region about",
+  Preisverlauf: "Price history",
+  "niedrigster Preis": "lowest price",
+  "höchster Preis": "highest price",
+  "Preisverlauf wird geladen …": "Loading price history …",
+  "Für diese Region gibt es noch keinen Verlauf. Er füllt sich mit der Zeit.":
+    "There is no history for this region yet. It fills up over time.",
+  "Gezeigt wird, was die Station für eine Einheit gezahlt hat.":
+    "This shows what the station paid for one unit.",
+  Handelsbuch: "Trade book",
+  "Handelsbuch wird geladen …": "Loading trade book …",
+  "Preise an besuchten Stationen": "Prices at visited stations",
+  "Zuletzt gesehen vor": "Last seen (time ago)",
+  "Die Preise stammen von deinem letzten Besuch und können sich geändert haben.":
+    "The prices are from your last visit and may have changed.",
+  "Sobald du eine Handelsstation besuchst, stehen ihre Preise hier.":
+    "As soon as you visit a trading station, its prices appear here.",
+  "Deine letzten Geschäfte": "Your latest trades",
+  Gekauft: "Bought",
+  "Du hast noch nichts gekauft oder verkauft.": "You have not bought or sold anything yet.",
+  Lohn: "Reward",
+  Pfand: "Deposit",
+  Laderaum: "Hold",
+  "Zum Versenden muss Ware an einer Station bereitliegen, bei der du gerade bist.":
+    "To send goods, they must be at a station where you currently are.",
+  "Besuche zuerst eine weitere Station. Dorthin kannst du dann Ware schicken.":
+    "Visit another station first. Then you can send goods there.",
+  "Der Transport ist ausgeschrieben.": "The transport has been posted.",
+  "Frist in Tagen": "Time limit in days",
+  "Transport ausschreiben": "Post transport",
+  "Ware und Lohn verwahrt die Station. Der Bote hinterlegt das Pfand und bekommt es bei der Lieferung zurück. Geht die Fracht verloren, gehört es dir.":
+    "The station keeps the goods and the reward. The courier leaves the deposit and gets it back on delivery. If the cargo is lost, the deposit is yours.",
+  "Wartet auf einen Boten": "Waiting for a courier",
+  Angekommen: "Arrived",
+  Zurückgenommen: "Taken back",
+  Verloren: "Lost",
+  "Transporte für Mitspieler": "Transports for other players",
+  "Schicke Ware mit dem Schiff eines anderen Spielers oder verdiene dir den Lohn als Bote. Bezahlt wird erst bei der Lieferung.":
+    "Send goods with another player's ship, or earn the reward as a courier. Payment is made on delivery.",
+  "Deine Botengänge": "Your courier trips",
+  "Überfällig seit": "Overdue since",
+  "Liefern bis": "Deliver by",
+  "Geliefert. Lohn und Pfand sind gutgeschrieben.":
+    "Delivered. Reward and deposit have been credited.",
+  Abliefern: "Hand over",
+  "Die Fracht ist zurückgegeben, das Pfand gehört wieder dir.":
+    "The cargo has been returned and the deposit is yours again.",
+  "Deine Sendungen": "Your shipments",
+  Bote: "Courier",
+  Zurücknehmen: "Take back",
+  "Zurücknehmen kannst du die Ware an der Startstation.":
+    "You can take the goods back at the station of origin.",
+  "Ware und Lohn sind wieder bei dir.": "The goods and the reward are yours again.",
+  "Die Ware wartet an der Zielstation auf dich.":
+    "The goods are waiting for you at the destination.",
+  "Boten gesucht": "Couriers wanted",
+  Frist: "Time limit",
+  Anflug: "Approach",
+  "Annehmen kannst du den Transport an der Startstation.":
+    "You can accept the transport at its station of origin.",
+  "Die versiegelte Fracht ist an Bord.": "The sealed cargo is aboard.",
+  "Zurzeit sucht niemand einen Boten.": "Nobody is looking for a courier right now.",
+  "Ware verschicken": "Send goods",
+  "Transporte werden geladen …": "Loading transports …",
+  "Der Transport ist beendet.": "The transport has ended.",
+  "Wirklich als verloren melden": "Really report as lost",
+  "Als verloren melden": "Report as lost",
+  "Das Pfand geht an den Absender, die Ware ist weg.":
+    "The deposit goes to the sender, the goods are gone.",
+  Verlust: "Loss",
+  Gewinn: "Profit",
+  "Versiegelte Fracht": "Sealed cargo",
   Kampfverlauf: "Course of the fight",
   Runde: "Round",
   Gegner: "Enemy",

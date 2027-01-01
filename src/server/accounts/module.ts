@@ -29,6 +29,7 @@ import { MiningService } from "../resources/mining.js";
 import type { MoneyService } from "../economy/service.js";
 import type { MarketService } from "../market/service.js";
 import { RegionService } from "../economy/regions.js";
+import { TransportContractService } from "../market/contracts.js";
 import { DirectTradeService } from "../market/direct.js";
 import { StationStorageService } from "../market/stores.js";
 import { tradeConfig, TradeService } from "../market/trade.js";
@@ -105,6 +106,7 @@ export function createAccountModule(
       context.provide("factions.service", factions);
       const regions = new RegionService(sql, galaxy.rootSeed);
       context.provide("economy.regions", regions);
+      mining.regions = regions;
       const trade = new TradeService(
         sql,
         galaxy,
@@ -140,6 +142,14 @@ export function createAccountModule(
         trade,
       );
       context.provide("market.direct", directTrades);
+      const contracts = new TransportContractService(
+        sql,
+        inventory,
+        context.resolve<MoneyService>("money.service"),
+        travel,
+        trade,
+      );
+      context.provide("market.contracts", contracts);
       const shipyard = new ShipyardService(
         sql,
         ships,
@@ -225,6 +235,7 @@ export function createAccountModule(
         context.resolve<MoneyService>("money.service"),
         audit,
       );
+      deletion.releaseContracts = (tx, playerId) => contracts.release(tx, playerId);
       context.provide("accounts.deletion", deletion);
       context.provide("accounts.retention", new RetentionService(sql));
       const bases = new BaseService(
@@ -335,6 +346,7 @@ export function createAccountModule(
         mining,
         trade,
         directTrades,
+        contracts,
         shipyard,
         crafting,
         research,

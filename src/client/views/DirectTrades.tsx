@@ -59,7 +59,7 @@ function ProposalForm({
   const partner = place.partners.find((entry) => entry.id === partnerId) ?? place.partners[0];
   const stock = new Map<string, { name: string; quantity: number }>();
   for (const stack of container?.stacks ?? []) {
-    if (stack.itemId.startsWith("mission.")) continue;
+    if (/^(mission|contract)\./.test(stack.itemId)) continue;
     const quantity = (stock.get(stack.itemId)?.quantity ?? 0) + stack.quantity;
     stock.set(stack.itemId, { name: stack.name, quantity });
   }

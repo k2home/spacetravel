@@ -15,6 +15,15 @@ Je Schiff läuft ein Auftrag. Ein Auftrag an der Station hält das Schiff dort f
 ausgeliefert ist. Die Bordwerkstatt braucht doppelt so lange, dafür kann das Schiff reisen. Sie passt
 in Kurier und Fregatte und belegt denselben Modulplatz wie Bergbaulaser und Schildverstärker.
 
+## Warteschlange und fehlende Teile
+
+Ein Schiff nimmt bis zu `craftingConfig.maxJobs` Aufträge an. Jeder beginnt, wenn der vorige fertig ist, und nimmt seine
+Materialien sofort aus dem Frachtraum. Auf Wunsch stellt ein Auftrag fehlende Teile zuerst aus deren Materialien her;
+was dabei übrig bleibt, landet mit im Frachtraum. Client und Server rechnen mit `src/shared/crafting.ts`.
+
+Ein wartender Auftrag gibt beim Abbruch alles zurück, ein laufender den Anteil der restlichen Zeit, abgerundet. Spätere
+Aufträge rücken vor. Dafür gibt es `POST /api/crafting/cancel`.
+
 ## Qualität
 
 Acht Module gibt es zusätzlich in feiner (+25 %) und meisterhafter Qualität (+50 %). Nur die Vorteile
@@ -27,9 +36,9 @@ Chancen. Baupläne führen sicher zur gewünschten Qualität, siehe [Forschung u
 
 ## HTTP-Schnittstelle
 
-| Methode und Pfad | Zweck |
-| --- | --- |
-| `GET /api/crafting` | Rezepte, Werkstätten, Materialien und Auftrag je Schiff |
+| Methode und Pfad           | Zweck                                                     |
+| -------------------------- | --------------------------------------------------------- |
+| `GET /api/crafting`        | Rezepte, Werkstätten, Materialien und Auftrag je Schiff   |
 | `POST /api/crafting/start` | Auftrag mit `shipId`, `recipeId`, `place`, `runs` starten |
 
 Der Start benötigt CSRF-Token und `idempotencyKey`. `place` ist `station` oder `ship`.
@@ -43,7 +52,6 @@ wert sind wie der Erlös beim Wiederverkauf. Alle NPC-Stationen besitzen eine We
 ## Noch nicht enthalten
 
 - Fabriken in Basen liefern immer normale Qualität und kennen keine Baupläne.
-- Abbruch laufender Aufträge und Warteschlangen.
 - Nutzungsgebühren der Stationen.
 
 Fabriken in eigenen Basen beschreibt [Planeten und Basen](bases.md).

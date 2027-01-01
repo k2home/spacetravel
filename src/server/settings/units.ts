@@ -35,6 +35,8 @@ export const units = {
   minorUnits: { suffix: money, scale: 100, whole: true, max: 1_000_000_000 },
   count: { suffix: none, scale: 1, whole: true, max: 100_000 },
   decimal: { suffix: none, scale: 1, whole: false, max: 100_000 },
+  kilograms: { suffix: ["kg", "kg"], scale: 1, whole: true, max: 100_000 },
+  litres: { suffix: ["l", "l"], scale: 1, whole: true, max: 100_000 },
   days: { suffix: days, scale: 1, whole: true, max: 3_650 },
   hours: { suffix: hours, scale: 1, whole: true, max: 8_760 },
   minutes: { suffix: minutes, scale: 1, whole: true, max: 100_000 },

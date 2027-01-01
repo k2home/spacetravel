@@ -781,6 +781,8 @@ export class CrewService {
         await this.notify(tx, "crew.dissolved", member.player_id, crew.name);
       }
     }
+    await tx`DELETE FROM goods_costs WHERE owner_type = 'crew' AND owner_id = ${crew.id}`;
+    await tx`DELETE FROM trade_log WHERE owner_type = 'crew' AND owner_id = ${crew.id}`;
     await tx`DELETE FROM crew_members WHERE crew_id = ${crew.id}::uuid`;
     await tx`DELETE FROM crews WHERE id = ${crew.id}::uuid`;
   }
