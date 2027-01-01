@@ -75,6 +75,7 @@ Alle Fristen sind beschlossen (2026-12-31) und stehen zentral im Code.
 | Beendete Sitzungen, benutzte oder abgelaufene Links          | 30 Tage (`src/server/accounts/retention.ts`)            |
 | Benachrichtigungen zu Freunden, Nachrichten und Tausch       | 30 Tage                                                 |
 | Alle anderen Benachrichtigungen                              | 90 Tage                                                 |
+| Für Meldungen angemeldete Browser                            | mit der Sitzung, siehe [alerts.md](alerts.md)           |
 | Chatnachrichten                                              | siehe [social.md](social.md)                            |
 | Aktionsprotokoll einer Crew                                  | 30 Tage                                                 |
 | Erledigte Meldungen über Spieler                             | 365 Tage nach der Entscheidung                          |

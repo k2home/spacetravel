@@ -18,6 +18,7 @@ Datenbank `spacetravel_e2e`, die sie bei jedem Lauf neu anlegen, und auf den Por
 
 Der Ablauf erzählt ein Spiel von Anfang an: Einrichtung des Servers, Einladung per Mail, Registrierung mit und ohne Einladung,
 Abbau, Verkauf, Reise mit Neuladen, Chat zwischen zwei Spielern, Rechte, alle Seiten auf einem Telefon,
+bewegte Systemansicht, Benachrichtigungen, Installation als App,
 Ton und Abmeldung. Texte und Namen mit HTML müssen dabei Text bleiben. Ein Test scheitert auch, wenn ein
 Skript abbricht, die Content-Security-Policy etwas blockiert oder der Server einen Fehler meldet. Weil der
 echte Client mit dem echten Server spricht, fallen dabei auch unterschiedliche Datenformate auf.

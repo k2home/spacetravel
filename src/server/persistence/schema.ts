@@ -1012,6 +1012,41 @@ export const playerAchievements = pgTable(
   (table) => [primaryKey({ columns: [table.playerId, table.achievement, table.tier] })],
 );
 
+export const alertSettings = pgTable("alert_settings", {
+  accountId: uuid("account_id")
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  language: text("language").notNull(),
+  pushKinds: text("push_kinds").array().notNull().default([]),
+  mailKinds: text("mail_kinds").array().notNull().default([]),
+  pushEventId: bigint("push_event_id", { mode: "number" }).notNull().default(0),
+  mailEventId: bigint("mail_event_id", { mode: "number" }).notNull().default(0),
+  mailedAt: timestamp("mailed_at", { withTimezone: true }),
+  codeHash: text("code_hash"),
+  codeSentAt: timestamp("code_sent_at", { withTimezone: true }),
+  codeAttempts: integer("code_attempts").notNull().default(0),
+});
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    endpoint: text("endpoint").primaryKey(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => accountSessions.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("push_subscriptions_account_idx").on(table.accountId)],
+);
+
+export const pushKeys = pgTable("push_keys", {
+  id: integer("id").primaryKey(),
+  privateKey: text("private_key").notNull(),
+});
+
 export const friendships = pgTable(
   "friendships",
   {
@@ -1522,6 +1557,9 @@ export const schema = {
   friendships,
   playerBlocks,
   playerAchievements,
+  alertSettings,
+  pushSubscriptions,
+  pushKeys,
   chatMessages,
   planetClaims,
   bases,

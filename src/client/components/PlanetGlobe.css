@@ -1,0 +1,33 @@
+.planet-globe {
+  display: block;
+  flex: none;
+}
+.body-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.surface-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.planet-surface-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.surface-zones {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.surface-zones path {
+  fill: none;
+  stroke: #eafff6;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}

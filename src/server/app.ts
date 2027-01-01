@@ -57,6 +57,7 @@ import type { CrewDevelopmentService } from "./crews/development.js";
 import { developmentConfig } from "./crews/technology.js";
 import { planningConfig, type CrewPlanningService } from "./crews/planning.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
+import { alertConfig, type AlertService } from "./alerts/service.js";
 import { achievementConfig, type AchievementService } from "./social/achievements.js";
 import { socialConfig, type SocialService } from "./social/service.js";
 import { ServerMonitor } from "./monitor.js";
@@ -182,12 +183,15 @@ export function createApplication(config: ServerConfig): Application {
               ".webp": "image/webp",
               ".ico": "image/x-icon",
               ".woff2": "font/woff2",
+              ".webmanifest": "application/manifest+json; charset=utf-8",
             };
             response.writeHead(200, {
               ...clientSecurityHeaders,
               "content-type": types[extname(file)] ?? "application/octet-stream",
-              "cache-control":
-                relative === "index.html" ? "no-cache" : "public, max-age=31536000, immutable",
+              // Only files with a fingerprint in their name never change.
+              "cache-control": relative.startsWith("assets/")
+                ? "public, max-age=31536000, immutable"
+                : "no-cache",
             });
             response.end(request.method === "HEAD" ? undefined : content);
             return;
@@ -328,6 +332,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           () => achievementConfig.sweepMs,
           { name: "achievements", run: () => achievements.sweep() },
+          jobs,
+        );
+        const alerts = modules.resolve<AlertService>("alerts.service");
+        scheduler.schedule(
+          () => alertConfig.sweepMs,
+          { name: "alerts", run: () => alerts.sweep() },
           jobs,
         );
         const crews = modules.resolve<CrewService>("crews.service");

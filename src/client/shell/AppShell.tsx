@@ -3,6 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { connectLive } from "../api/live.js";
 import { release } from "../api/release.js";
 import { useGameAudio } from "../audio/useGameAudio.js";
+import { renewPush } from "../app/push.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 import { NotificationLink } from "../components/NotificationFeed.js";
@@ -73,7 +74,7 @@ function NavEntry({ item }: { item: NavItem }) {
 }
 
 export function AppShell() {
-  const { account, status, error, refreshAccount } = useAuth();
+  const { account, status, csrfToken, error, refreshAccount } = useAuth();
   const location = useLocation();
   const t = useTranslation();
   const outdated = useSyncExternalStore(release.subscribe, release.isOutdated);
@@ -93,6 +94,10 @@ export function AppShell() {
     () => (accountId ? connectLive(() => void refreshAccount()) : undefined),
     [accountId, refreshAccount],
   );
+  useEffect(() => {
+    // Without it only the messages of the browser are missing.
+    if (accountId && csrfToken) renewPush(csrfToken).catch(() => undefined);
+  }, [accountId, csrfToken]);
   if (status === "checking") {
     return (
       <main className="content" id="main-content">

@@ -61,7 +61,7 @@ glaubt jedem, der ihn direkt anspricht, die genannte Adresse des Besuchers.
 
 ## Mailversand
 
-Einladungen und Links für neue Passwörter verschickt Postfix auf demselben Server. Mit einer Domain richtet es der
+Einladungen, Links für neue Passwörter und gewünschte [Benachrichtigungen](alerts.md) verschickt Postfix auf demselben Server. Mit einer Domain richtet es der
 Installer ein, bei älteren Installationen das nächste Update, auch wenn es im Adminbereich startet. Das Spiel signiert
 seine Mails selbst (DKIM), deshalb darf Postfix auch schon für andere Programme laufen.
 

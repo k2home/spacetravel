@@ -23,6 +23,7 @@ describe("client preferences", () => {
       musicVolume: 0,
       effectsVolume: 40,
       ambienceVolume: defaultPreferences.ambienceVolume,
+      motion: true,
     });
   });
 

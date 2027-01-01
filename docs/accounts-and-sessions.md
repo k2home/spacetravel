@@ -66,7 +66,8 @@ werden vom Client nicht dauerhaft gespeichert.
 Mails gehen über `MAIL_SMTP_URL` mit dem Absender `MAIL_FROM` hinaus, signiert mit `MAIL_DKIM_KEY`; siehe
 [Mailversand](release.md#mailversand). Ist kein SMTP-Server eingetragen, dient ein Webhook als Ersatz.
 
-Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
+[Benachrichtigungen](alerts.md) kommen als `template` `confirmation-code` oder `notifications` mit `subject` und `text`.
+Sonst gilt: Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
 `password-reset`), `actionUrl` und `expiresAt`. Er wird mit einem Bearer-Token authentifiziert.
 Er muss die Nachricht innerhalb von zehn Sekunden mit einem 2xx-Status bestätigen und die URL als vertraulichen Einmal-Link behandeln. Der Server wiederholt fehlgeschlagene Zustellungen nicht automatisch; eine neue Einladung bzw. Reset-Anforderung erzeugt einen neuen Token. Bei
 Zustellfehlern wird die gerade erzeugte Einladung bzw. der Reset-Token widerrufen.

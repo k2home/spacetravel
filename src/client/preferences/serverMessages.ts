@@ -39,6 +39,13 @@ const germanMessages: Readonly<Record<string, string>> = {
   "A valid email address is required": "Bitte gib eine gültige E-Mail-Adresse ein.",
   "A workshop module is required": "Dafür braucht das Schiff eine Bordwerkstatt.",
   "Account not found": "Das Konto wurde nicht gefunden.",
+  "A code was sent a moment ago": "Gerade wurde schon ein Code verschickt. Warte ein paar Minuten.",
+  "Confirm your email address first": "Bestätige zuerst deine E-Mail-Adresse.",
+  "Invalid notification settings": "Diese Auswahl ist ungültig.",
+  "The code is wrong or expired": "Der Code ist falsch oder abgelaufen.",
+  "This server cannot send emails": "Dieser Server kann keine E-Mails verschicken.",
+  "This server cannot wake browsers": "Dieser Server kann keine Meldungen an Browser schicken.",
+  "Unknown push service": "Der Meldungsdienst dieses Browsers ist nicht bekannt.",
   "Administrators cannot suspend or disable their own account":
     "Administratoren können ihr eigenes Konto nicht sperren.",
   "All factories are working": "Alle Fabriken sind beschäftigt.",

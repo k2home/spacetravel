@@ -1505,8 +1505,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Umgesetzt (PR 92) |
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Umgesetzt (PR 94) |
 | 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Umgesetzt (PR 95) |
-| 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Als Nächstes |
-| 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
+| 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Umgesetzt (PR 96) |
+| 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Als Nächstes |
 | 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
 | 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
 | 64 | Offene Registrierung ohne Einladung und ohne Bestätigungsmail (I4) | 12 | Umgesetzt (PR 91) |
@@ -1574,6 +1574,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2027-01-01 – Grafik, Benachrichtigungen und App (Paket 60):** Jeder Planet und Mond hat eine eigene leuchtende Kugel, passend zu Art und Besonderheit; Oberflächen zeigen Gebirge, Krater, Küsten, Lavaströme und Wolkenbänder statt einzelner Kacheln. Alle Bilder entstehen im Browser. In der Systemansicht kreisen Planeten und Monde um ihren Stern, abschaltbar in der Ansicht und in den Einstellungen; die Geräteeinstellung für weniger Bewegung gilt von Anfang an. Auf Wunsch meldet das Spiel Ereignisse im Browser oder gesammelt per E-Mail, wählbar nach sieben Arten; am Anfang ist alles aus. Unbestätigte Adressen brauchen vorher einen Code. Meldungen im Browser setzen HTTPS voraus. Das Spiel lässt sich auf Rechner und Smartphone als App installieren. Abstand und Verzögerung der E-Mails (60 und 10 Minuten) sind vorläufige Startwerte und im Adminbereich einstellbar. Behoben: Die Links unter der Systemansicht ließen sich nicht mit der Maus anklicken.
 - **2027-01-01 – Gemeinschaft und Ruf (Paket 59):** Freunde einer Fraktion bekommen einen Titel, eine Farbe und ein Muster für ihre Schiffe, Verbündete dürfen an deren Stationen ein eigenes Modul kaufen. Galaxienachrichten melden Kriege, Eroberungen, Überfälle, neue Namen, einzigartige Funde und Erstentdeckungen der letzten sieben Tage. Neun Erfolge mit je drei Stufen und Bestenlisten für sieben Tage oder seit Beginn kommen hinzu, unter allen oder unter Freunden, ohne Vorteile im Spiel. Eine Liste zeigt alle Mitspieler; wer das nicht möchte, meldet sich im Profil ab und fehlt dann auch in Bestenlisten und Nachrichten. Der globale Chat bleibt sieben Tage. Alle Zahlen sind vorläufig und im Adminbereich einstellbar.
 - **2027-01-01 – Basen und Forschung (Paket 58):** Basen erscheinen als leuchtende Zeichnung auf der Planetenoberfläche und in der Verwaltung; jedes Modul ist zu sehen, auch während des Baus. Eine Checkliste führt in sieben Schritten zur ersten Basis mit Förderanlage. Besondere Planeten wirken auf Basen: Vulkanwelten fördern mehr, Ringplaneten bieten mehr Lagerplatz, auf Kristallwelten arbeiten Fabriken schneller, auf Lebenswelten kostet der Betrieb weniger. Jede fünfte Stufe einer Technologie ist ein Meilenstein: längere Warteschlangen, größere Serien, mehr Module je Basis, weitere Bauplätze im Orbit, Abbau ohne passendes Modul und Tiefenscans ohne Tiefenscanner. Alle Werte sind im Adminbereich einstellbar. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Wirkungen und Abstand der Meilensteine.
 - **2027-01-01 – Mailversand (Paket 65, Vorgabe von K 42):** Einladungen und Links für neue Passwörter verschickt Postfix auf dem eigenen Server über Port 25, ohne fremden Anbieter. Der Installer richtet es ein, bestehende Installationen bekommen es mit dem nächsten Update aus dem Adminbereich. Ein bereits eingerichteter Mailserver bleibt unverändert und wird mitbenutzt, weil das Spiel seine Mails selbst signiert (DKIM). Unter „Verwaltung“, „Serverstatus“ stehen der nötige DNS-Eintrag zum Kopieren mit Prüfung, eine Testnachricht und der Grund für wartende oder abgelehnte Mails. Ohne Mailserver startet das Spiel trotzdem.
@@ -1848,11 +1849,11 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | G4 | Fraktionen, Crews und Gemeinschaft | Wochenziele für Crews | Zurückgestellt |
 | G5 | Fraktionen, Crews und Gemeinschaft | Liste der Mitspieler mit Abmeldemöglichkeit | Umgesetzt (PR 95) |
 | G6 | Fraktionen, Crews und Gemeinschaft | Globaler Chat bleibt sieben Tage statt einer Stunde | Umgesetzt (PR 95) |
-| H1 | Grafik und Erreichbarkeit | Einheitlicher Grafikstil: leuchtende Vektorgrafik, im Browser erzeugt (Entscheidung auch in Abschnitt 23) | Angenommen |
-| H2 | Grafik und Erreichbarkeit | Schönere Planetenoberflächen und Planetenkugeln | Angenommen |
-| H3 | Grafik und Erreichbarkeit | Bewegte Systemansicht | Angenommen |
-| H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Angenommen |
-| H5 | Grafik und Erreichbarkeit | Installation als App | Angenommen |
+| H1 | Grafik und Erreichbarkeit | Einheitlicher Grafikstil: leuchtende Vektorgrafik, im Browser erzeugt (Entscheidung auch in Abschnitt 23) | Umgesetzt (PR 96) |
+| H2 | Grafik und Erreichbarkeit | Schönere Planetenoberflächen und Planetenkugeln | Umgesetzt (PR 96) |
+| H3 | Grafik und Erreichbarkeit | Bewegte Systemansicht | Umgesetzt (PR 96) |
+| H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Umgesetzt (PR 96) |
+| H5 | Grafik und Erreichbarkeit | Installation als App | Umgesetzt (PR 96) |
 | I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Angenommen |
 | I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt (PR 87) |
 | I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Angenommen |

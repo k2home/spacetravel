@@ -3,7 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { SystemOrbitMap } from "../components/SystemOrbitMap.js";
-import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { PlanetGlobe } from "../components/PlanetGlobe.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { NearbyShips, NpcShips, type Nearby } from "./NearbyShips.js";
 import type { PlaceKind } from "./MapSymbols.js";
@@ -84,6 +85,7 @@ export function SystemPage() {
   const place = system?.locations.find((entry) => entry.id === selectedId);
   const [tab, setTab] = useState<SystemTab>("overview");
   const traitWords = useTraitWords();
+  const { motion, setMotion } = usePreferences();
 
   return (
     <section className="system-page">
@@ -200,15 +202,18 @@ export function SystemPage() {
                     zoomIn: t("Hineinzoomen"),
                     zoomOut: t("Herauszoomen"),
                     reset: t("Zentrieren"),
+                    motion: t("Bewegung"),
                   }}
                   selectedId={selectedId}
                   onSelect={setSelectedId}
+                  motion={motion}
+                  onMotion={setMotion}
                   label={t("Schematische Systemansicht mit Zentralstern und Planetenorbits")}
                   starLabel={t("Zentralstern")}
                   orbitLabel={t("Orbit")}
                   moonLabel={t("Mond")}
                 />
-                <div className="system-selection" aria-live="polite">
+                <div className="system-choice" aria-live="polite">
                   {body ? (
                     <>
                       <strong>
@@ -295,7 +300,10 @@ export function SystemPage() {
               ) : (
                 bodies.map((planet) => (
                   <article className="system-info-card" key={planet.id}>
-                    <h2>{bodyName(system.name, planet)}</h2>
+                    <div className="body-heading">
+                      <PlanetGlobe planet={planet} size={planet.moonIndex === null ? 72 : 48} />
+                      <h2>{bodyName(system.name, planet)}</h2>
+                    </div>
                     <p>
                       {bodyType(t, planet.type, planet.moonIndex)}, {orbitName(t, planet)}
                     </p>

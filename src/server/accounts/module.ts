@@ -62,6 +62,8 @@ import { SupplyService } from "../ships/supplies.js";
 import { UpkeepService } from "../ships/upkeep.js";
 import { AchievementService } from "../social/achievements.js";
 import { SocialService } from "../social/service.js";
+import { PushSender } from "../alerts/push.js";
+import { AlertService } from "../alerts/service.js";
 import { NewsService } from "../world/news.js";
 import type { StationService } from "../stations/service.js";
 
@@ -264,6 +266,17 @@ export function createAccountModule(
       context.provide("bases.raids", raids);
       const social = new SocialService(sql, audit);
       context.provide("social.service", social);
+      const alerts = new AlertService(
+        sql,
+        galaxy,
+        // Browsers only accept messages from addresses with HTTPS.
+        config.publicAppUrl?.startsWith("https:")
+          ? new PushSender(sql, new URL(config.publicAppUrl).origin)
+          : null,
+        config.publicAppUrl ? (mailer ?? null) : null,
+        config.publicAppUrl,
+      );
+      context.provide("alerts.service", alerts);
       const achievements = new AchievementService(sql);
       context.provide("social.achievements", achievements);
       context.provide("crews.service", crews);
@@ -378,6 +391,7 @@ export function createAccountModule(
         development,
         social,
         achievements,
+        alerts,
         news: new NewsService(sql),
         crews,
         inventory,
