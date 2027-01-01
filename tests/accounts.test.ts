@@ -102,6 +102,28 @@ integration("Phase 4 account and session flows", () => {
     );
   });
 
+  it("shows the state of the mail delivery to administrators only", async () => {
+    const path = baseUrl + "/api/admin/mail";
+    expect((await fetch(path)).status).toBe(401);
+    const response = await fetch(path, { headers: { cookie: adminCookie } });
+    expect(await response.json()).toEqual({
+      configured: false,
+      from: null,
+      dkim: null,
+      server: null,
+    });
+    const test = await fetch(path + "/test", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: adminCookie,
+        "x-csrf-token": adminCsrf,
+      },
+      body: JSON.stringify({ email: "player@example.invalid" }),
+    });
+    expect(test.status).toBe(503);
+  });
+
   it("supports invite-only registration, private profiles, CSRF and session revocation", async () => {
     const inviteResponse = await fetch(baseUrl + "/api/admin/invites", {
       method: "POST",

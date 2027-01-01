@@ -3,6 +3,7 @@ import { apiRequest } from "../../api/http.js";
 import { useApiResource } from "../../api/useApiResource.js";
 import { useAuth } from "../../auth/AuthProvider.js";
 import { useTranslation } from "../../preferences/PreferencesProvider.js";
+import { AdminMail } from "./AdminMail.js";
 import { LoadState, Notice, ReasonForm, useAdminAction, useFormats } from "./tools.js";
 
 type Status = {
@@ -153,6 +154,7 @@ export function AdminStatus() {
           ))}
         </ul>
       </article>
+      <AdminMail />
       <ServerUpdate />
     </>
   );

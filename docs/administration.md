@@ -75,6 +75,7 @@ Alle Änderungen verlangen Sitzung, CSRF-Token und das genannte Recht.
 | `GET /api/rules` (Werte, die die Oberfläche anzeigt) | jeder Spieler |
 | `GET /api/admin/status`, `GET /api/admin/diagnostics` | `server:read` |
 | `POST /api/admin/work/retry` | `server:update` |
+| `GET /api/admin/mail`, `POST /api/admin/mail/test` | `server:update` |
 | `GET /api/admin/audit?before=&playerId=` | `audit:read` |
 
 ## Neue Spielwerte ergänzen

@@ -7,6 +7,7 @@
  * the contract is the version of the release (`x-client-version`).
  */
 import type { AccountDeletionService } from "../server/accounts/deletion.js";
+import type { MailStatusService } from "../server/accounts/mailStatus.js";
 import type { AccountService } from "../server/accounts/service.js";
 import type { AdminService } from "../server/admin/service.js";
 import type { BaseService } from "../server/bases/service.js";
@@ -61,6 +62,7 @@ export interface ApiResponses {
   "/api/admin/diagnostics": Result<AdminService, "diagnose">;
   "/api/admin/economy": Result<AdminService, "economy">;
   "/api/admin/invites": { invites: Result<AccountService, "listInvites"> };
+  "/api/admin/mail": Result<MailStatusService, "status">;
   "/api/admin/player": Result<AdminService, "player">;
   "/api/admin/players": { players: Result<AdminService, "players"> };
   "/api/admin/reports": { reports: Result<AdminService, "reports"> };

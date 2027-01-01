@@ -57,6 +57,8 @@ with tempfile.TemporaryDirectory(prefix="spacetravel-agent-test-") as directory:
         assert status == 200 and state["status"] == "idle", state
         status, _ = call(base + "/status")
         assert status == 401, "Status endpoint must require authentication"
+        status, _ = call(base + "/mail")
+        assert status == 401, "Mail endpoint must require authentication"
         status, _ = call(base + "/update", method="POST")
         assert status == 401, "Update endpoint must require authentication"
         status, state = call(base + "/update", method="POST", token=TOKEN)

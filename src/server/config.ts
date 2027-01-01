@@ -1,3 +1,5 @@
+import { dkimRecord, type SmtpOptions } from "./accounts/smtpMailer.js";
+
 export interface ServerConfig {
   host: string;
   port: number;
@@ -7,6 +9,8 @@ export interface ServerConfig {
   databaseUrl?: string;
   mailWebhookUrl?: string;
   mailWebhookToken?: string;
+  /** Replaces the webhook. */
+  smtp?: SmtpOptions;
   publicAppUrl?: string;
   totpEncryptionKey?: string;
   /** Set only while the key is being changed. */
@@ -28,6 +32,25 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
     throw new Error("Invalid " + name + ": expected a positive integer");
   }
   return parsed;
+}
+
+function readSmtp(env: NodeJS.ProcessEnv): SmtpOptions | undefined {
+  const smtpUrl = env.MAIL_SMTP_URL;
+  if (!smtpUrl) return undefined;
+  if (!["smtp:", "smtps:"].includes(new URL(smtpUrl).protocol))
+    throw new Error("MAIL_SMTP_URL must start with smtp:// or smtps://");
+  const from = env.MAIL_FROM ?? "";
+  if (!/^[^\s@<>",;]+@[^\s@<>",;]+$/.test(from))
+    throw new Error("MAIL_FROM must be a plain email address");
+  const dkimKey = env.MAIL_DKIM_KEY;
+  if (dkimKey) {
+    try {
+      dkimRecord(from, dkimKey);
+    } catch {
+      throw new Error("MAIL_DKIM_KEY must be a private key as PEM in Base64");
+    }
+  }
+  return { smtpUrl, from, ...(dkimKey ? { dkimKey } : {}) };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
@@ -66,6 +89,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
 
   const mailWebhookUrl = env.MAIL_WEBHOOK_URL;
   const mailWebhookToken = env.MAIL_WEBHOOK_TOKEN;
+  const smtp = readSmtp(env);
   const publicAppUrl = env.PUBLIC_APP_URL;
   const totpEncryptionKey = env.TOTP_ENCRYPTION_KEY;
   const previousTotpEncryptionKey = env.TOTP_ENCRYPTION_KEY_PREVIOUS;
@@ -89,14 +113,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     throw new Error("GALAXY_SEED is required in production");
   if (galaxySeed && (galaxySeed.length < 16 || galaxySeed.length > 256))
     throw new Error("GALAXY_SEED must contain 16 to 256 characters");
-  if (
-    nodeEnv === "production" &&
-    databaseUrl &&
-    (!mailWebhookUrl || !mailWebhookToken || !publicAppUrl || !totpEncryptionKey)
-  ) {
-    throw new Error(
-      "MAIL_WEBHOOK_URL, MAIL_WEBHOOK_TOKEN, PUBLIC_APP_URL and TOTP_ENCRYPTION_KEY are required in production",
-    );
+  if (nodeEnv === "production" && databaseUrl && (!publicAppUrl || !totpEncryptionKey)) {
+    throw new Error("PUBLIC_APP_URL and TOTP_ENCRYPTION_KEY are required in production");
   }
   if (mailWebhookUrl) {
     const mailUrl = new URL(mailWebhookUrl);
@@ -129,6 +147,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     ...(databaseUrl ? { databaseUrl } : {}),
     ...(mailWebhookUrl ? { mailWebhookUrl } : {}),
     ...(mailWebhookToken ? { mailWebhookToken } : {}),
+    ...(smtp ? { smtp } : {}),
     ...(publicAppUrl ? { publicAppUrl } : {}),
     ...(totpEncryptionKey ? { totpEncryptionKey } : {}),
     ...(previousTotpEncryptionKey ? { previousTotpEncryptionKey } : {}),

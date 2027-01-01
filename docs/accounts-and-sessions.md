@@ -11,8 +11,7 @@ npm run db:migrate
 npm run check
 ```
 
-In Produktion sind zusätzlich `PUBLIC_APP_URL`, `MAIL_WEBHOOK_URL`,
-`MAIL_WEBHOOK_TOKEN` und `TOTP_ENCRYPTION_KEY` erforderlich. Öffentliche URLs müssen HTTPS
+In Produktion sind zusätzlich `PUBLIC_APP_URL` und `TOTP_ENCRYPTION_KEY` erforderlich. Öffentliche URLs müssen HTTPS
 verwenden. Der Mail-Webhook darf für lokale Entwicklung auf localhost laufen. Die
 TOTP-Verschlüsselung verwendet AES-256-GCM; der Schlüssel muss mindestens 32 Bytes Entropie
 besitzen, in einem Secret-Store liegen und zusammen mit dem Backup-Wiederherstellungsplan
@@ -49,6 +48,9 @@ E-Mail-Zustellung enthält die Antwort keinen Einladungstoken.
 Einladungslinks führen zur Client-Route `/#/invite/accept?token=…`; Passwort-Reset-Links führen zu
 `/#/password/reset?token=…`. Die Tokens stehen ausschließlich im einmaligen URL-Fragment und
 werden vom Client nicht dauerhaft gespeichert.
+
+Mails gehen über `MAIL_SMTP_URL` mit dem Absender `MAIL_FROM` hinaus, signiert mit `MAIL_DKIM_KEY`; siehe
+[Mailversand](release.md#mailversand). Ist kein SMTP-Server eingetragen, dient ein Webhook als Ersatz.
 
 Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
 `password-reset`), `actionUrl` und `expiresAt`. Er wird mit einem Bearer-Token authentifiziert.
