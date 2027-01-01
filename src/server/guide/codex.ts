@@ -104,7 +104,7 @@ export function codexFigures() {
     crew: { technologyPercent: Math.round(developmentConfig.technologyBonus * 100) },
     orders: { maxSteps: orderConfig.maxSteps },
     social: {
-      globalHours: socialConfig.globalMessageMs / 3_600_000,
+      globalDays: socialConfig.globalMessageMs / 86_400_000,
       crewHours: socialConfig.crewMessageMs / 3_600_000,
       privateDays: socialConfig.privateMessageMs / 86_400_000,
     },

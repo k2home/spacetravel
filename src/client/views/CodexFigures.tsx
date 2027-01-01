@@ -156,7 +156,7 @@ export function CodexFigures({ topic, data }: { topic: GuideTopicId; data: Codex
   }
   if (topic === "crew") {
     return facts([
-      [t("Nachrichten im globalen Chat bleiben"), `${number(data.social.globalHours)} h`],
+      [t("Nachrichten im globalen Chat bleiben"), `${number(data.social.globalDays)} ${t("Tage")}`],
       [t("Nachrichten im Crew-Chat bleiben"), `${number(data.social.crewHours)} h`],
       [
         t("Ungelesene private Nachrichten bleiben"),

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { plainPlanetId } from "./plain-planet.js";
 import { createApplication } from "../src/server/app.js";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import { defenseConfig, raidStrength, withstands } from "../src/server/bases/defense.js";
@@ -101,7 +102,7 @@ describe.skipIf(!databaseUrl)("base defence", () => {
       )!;
     const location = toLocation(sector, system);
     const id = randomUUID();
-    const planet = "pln_" + id.replaceAll("-", "");
+    const planet = plainPlanetId("gas-giant");
     await sql`INSERT INTO planet_claims (planet_id, system_id, location, orbital_index, planet_type,
         owner_type, owner_id, attempt_id, ship_id, pilot_id, status, fee_minor_units, started_at,
         completes_at)

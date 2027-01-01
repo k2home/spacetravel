@@ -261,7 +261,7 @@ describe.skipIf(!databaseUrl)("social functions", () => {
 
     const found = await a.get("/api/social/player?name=" + ben.name.toUpperCase());
     expect(await found.json()).toEqual({
-      player: { id: ben.id, name: ben.name, avatar: "astronaut" },
+      player: { id: ben.id, name: ben.name, avatar: "astronaut", title: null },
     });
     expect((await a.get("/api/social/player?name=" + ben.name.slice(0, -1))).status).toBe(404);
     expect((await a.get("/api/social/messages?with=invalid")).status).toBe(400);
@@ -275,11 +275,25 @@ describe.skipIf(!databaseUrl)("social functions", () => {
       ((await (await a.get("/api/social")).json()) as { friends: unknown[] }).friends[0];
     expect(await friend()).toMatchObject({ id: ben.id, online: true });
     expect(
-      (await b.post("/api/social/profile", { avatar: "robot", hideOnline: true })).status,
+      (
+        await b.post("/api/social/profile", {
+          avatar: "robot",
+          hideOnline: true,
+          unlisted: false,
+          title: null,
+        })
+      ).status,
     ).toBe(200);
     expect(await friend()).toMatchObject({ avatar: "robot", online: null });
     expect(
-      (await b.post("/api/social/profile", { avatar: "http://x", hideOnline: true })).status,
+      (
+        await b.post("/api/social/profile", {
+          avatar: "http://x",
+          hideOnline: true,
+          unlisted: false,
+          title: null,
+        })
+      ).status,
     ).toBe(400);
 
     const [global, secret] = [randomUUID(), randomUUID()];

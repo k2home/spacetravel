@@ -1,0 +1,25 @@
+.news-panel ol {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.news-panel li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgb(140 170 210 / 18%);
+}
+.news-panel time {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+@media (max-width: 600px) {
+  .news-panel li {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+  }
+  .news-panel time {
+    grid-column: 2;
+  }
+}

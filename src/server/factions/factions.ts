@@ -71,6 +71,10 @@ export function standing(points: number) {
   return levels.find((entry) => points >= entry.from) ?? levels[levels.length - 1]!;
 }
 
+/** Lowest points of a level. */
+export const levelFrom = (level: ReputationLevel): number =>
+  reputationConfig.levels.find((entry) => entry.level === level)!.from;
+
 export function adjustedPay(minorUnits: string, points: number): string {
   return String(Math.max(1, Math.round(Number(minorUnits) * standing(points).payFactor)));
 }

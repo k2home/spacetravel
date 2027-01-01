@@ -10,6 +10,7 @@ import { developmentConfig } from "../crews/technology.js";
 import { travelConfig } from "../navigation/space.js";
 import { researchConfig } from "../research/network.js";
 import { supplyConfig } from "../ships/supplies.js";
+import { socialConfig } from "../social/service.js";
 import { categories } from "./catalog.js";
 import {
   applySettings,
@@ -90,6 +91,7 @@ export class SettingsService {
       focusFactor: researchConfig.focusFactor,
       otherFactor: researchConfig.otherFactor,
       milestones: { ...researchConfig.milestones },
+      globalChatDays: socialConfig.globalMessageMs / 86_400_000,
       combat: {
         boostEnergy: combatConfig.energy.boost,
         volleyEnergy: combatConfig.energy.volley,

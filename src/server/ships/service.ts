@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { isPaint, type Paint } from "../../shared/paint.js";
+import { defaultPaint, isPaint, paintFactions, type Paint } from "../../shared/paint.js";
 import { AppError } from "../errors.js";
 
 export type ShipClass = "scout" | "courier" | "frigate" | "miner" | "freighter" | "explorer";
@@ -138,11 +138,13 @@ export interface ShipModule {
   readonly compatibleClasses: readonly ShipClass[];
   readonly stats: Readonly<Record<string, number>>;
   readonly cost: number;
-  /** Shipyards sell only standard modules. The others come from workshops. */
+  /** Shipyards sell only standard modules. The others come from workshops or from a faction. */
   readonly quality: ModuleQuality;
+  /** Only stations of this faction sell the module, and only to allies. */
+  readonly factionId?: string;
 }
 
-export type ModuleQuality = "standard" | "fine" | "superior" | "special";
+export type ModuleQuality = "standard" | "fine" | "superior" | "special" | "faction";
 
 const standardModules: ReadonlyArray<Omit<ShipModule, "quality">> = [
   {
@@ -363,6 +365,50 @@ export const shipModules: readonly ShipModule[] = [
     stats: { shield: 70 },
     cost: 1_200,
     quality: "special",
+  },
+  {
+    id: "league-hold",
+    name: "League hold",
+    slot: "cargo",
+    description: "Hold of the Trade League with clever shelves. Fits every ship.",
+    compatibleClasses: shipClasses,
+    stats: { cargo: 20 },
+    cost: 900,
+    quality: "faction",
+    factionId: "trade-league",
+  },
+  {
+    id: "union-drive",
+    name: "Union drive",
+    slot: "drive",
+    description: "Drive of the Science Union for long expeditions.",
+    compatibleClasses: shipClasses,
+    stats: { speed: 26, fuelEfficiency: 20 },
+    cost: 1_400,
+    quality: "faction",
+    factionId: "science-union",
+  },
+  {
+    id: "guild-reactor",
+    name: "Guild reactor",
+    slot: "reactor",
+    description: "Reactor of the Miners' Guild that also speeds up mining.",
+    compatibleClasses: shipClasses,
+    stats: { energy: 25, mining: 25 },
+    cost: 1_100,
+    quality: "faction",
+    factionId: "miners-guild",
+  },
+  {
+    id: "frontier-shield",
+    name: "Frontier shield",
+    slot: "utility",
+    description: "Shield of the Frontier Alliance, proven against pirates.",
+    compatibleClasses: shipClasses,
+    stats: { shield: 50 },
+    cost: 1_100,
+    quality: "faction",
+    factionId: "frontier-alliance",
   },
 ];
 
@@ -632,6 +678,9 @@ function validateName(value: string, subject: string, code = "INVALID_NAME"): st
 }
 
 export class PersonalShipService {
+  /** Factions that regard the player as a friend. They allow their paints. */
+  friendlyFactions: ((playerId: string) => Promise<readonly string[]>) | null = null;
+
   constructor(private readonly states: PlayerStateStore) {}
 
   private async read(playerId: string) {
@@ -859,6 +908,19 @@ export class PersonalShipService {
 
   async paint(playerId: string, shipId: string, paint: Paint): Promise<void> {
     if (!isPaint(paint)) throw new AppError("Unknown paint", 400, "VALIDATION_FAILED");
+    // What a ship already wears may stay, also after the friendship has ended.
+    const { ships: own } = await this.overview(playerId);
+    const before = own.find((ship) => ship.id === shipId)?.paint;
+    const wanted = paintFactions({
+      colour: paint.colour === before?.colour ? defaultPaint.colour : paint.colour,
+      pattern: paint.pattern === before?.pattern ? defaultPaint.pattern : paint.pattern,
+    });
+    if (wanted.length > 0) {
+      const friends = (await this.friendlyFactions?.(playerId)) ?? [];
+      if (!wanted.every((id) => friends.includes(id))) {
+        throw new AppError("Only friends of this faction may use this paint", 403, "PAINT_LOCKED");
+      }
+    }
     await this.mutate(playerId, (ships) => {
       const index = ships.findIndex((ship) => ship.id === shipId);
       const ship = ships[index];

@@ -995,7 +995,22 @@ export const playerProfiles = pgTable("player_profiles", {
     .references(() => accounts.id, { onDelete: "cascade" }),
   avatar: text("avatar").notNull(),
   hideOnline: boolean("hide_online").notNull().default(false),
+  title: text("title"),
+  unlisted: boolean("unlisted").notNull().default(false),
 });
+
+export const playerAchievements = pgTable(
+  "player_achievements",
+  {
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    achievement: text("achievement").notNull(),
+    tier: integer("tier").notNull(),
+    reachedAt: timestamp("reached_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.achievement, table.tier] })],
+);
 
 export const friendships = pgTable(
   "friendships",
@@ -1506,6 +1521,7 @@ export const schema = {
   playerProfiles,
   friendships,
   playerBlocks,
+  playerAchievements,
   chatMessages,
   planetClaims,
   bases,

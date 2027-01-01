@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "../api/http.js";
+import { factionTitles } from "../../shared/titles.js";
+import { fillIn, useGameRules } from "../api/gameRules.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 
-export type Player = { id: string; name: string; avatar: string };
+export type Player = { id: string; name: string; avatar: string; title?: string | null };
 type Message = {
   id: string;
   sender: Player;
@@ -29,9 +31,12 @@ export const avatarSymbols: Record<string, string> = {
 };
 
 export function PlayerName({ player }: { player: Player }) {
+  const { language } = usePreferences();
+  const title = factionTitles[player.title ?? ""]?.[language === "en" ? 1 : 0];
   return (
     <span className="social-player">
       <span aria-hidden="true">{avatarSymbols[player.avatar] ?? "✦"}</span> {player.name}
+      {title ? <small className="player-title"> {title}</small> : null}
     </span>
   );
 }
@@ -55,6 +60,7 @@ export function Chat({
   const t = useTranslation();
   const { language } = usePreferences();
   const { csrfToken } = useAuth();
+  const rules = useGameRules();
   const target = partner?.id ?? (crew ? "crew" : null);
   const { data, error, reload } = useApiResource<{ messages: Message[] }>(
     target ? `/api/social/messages?with=${target}` : "/api/social/messages",
@@ -120,7 +126,9 @@ export function Chat({
           ? t("Gelesene Nachrichten verschwinden nach einem Tag, ungelesene nach einer Woche.")
           : crew
             ? t("Nachrichten verschwinden nach einem Tag, angeheftete bleiben.")
-            : t("Alle Spieler lesen mit. Nachrichten verschwinden nach einer Stunde.")}
+            : fillIn(t("Alle Spieler lesen mit. Nachrichten verschwinden nach {days} Tagen."), {
+                days: rules?.globalChatDays.toLocaleString(language),
+              })}
       </small>
       {error || actionError ? (
         <p className="form-error" role="alert">

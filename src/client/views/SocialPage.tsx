@@ -1,16 +1,18 @@
 import { useCallback, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { factionTitles } from "../../shared/titles.js";
 import { apiRequest, readApi } from "../api/http.js";
 import { useLiveReload } from "../api/live.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
-import { useTranslation } from "../preferences/PreferencesProvider.js";
+import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
 import { ReportForm } from "./ReportForm.js";
 import { avatarSymbols, Chat, PlayerName, type Player } from "./Chat.js";
 
 type Overview = {
-  self: Player & { hideOnline: boolean };
+  self: Player & { title: string | null; hideOnline: boolean; unlisted: boolean };
   avatars: string[];
+  titles: string[];
   friends: Array<Player & { online: boolean | null }>;
   incoming: Player[];
   outgoing: Player[];
@@ -24,6 +26,7 @@ const overviewRefreshMs = 20_000;
 export function SocialPage() {
   const t = useTranslation();
   const { account, csrfToken } = useAuth();
+  const { language } = usePreferences();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data, error, reload } = useApiResource<Overview>("/api/social");
   const [name, setName] = useState("");
@@ -83,16 +86,23 @@ export function SocialPage() {
         }),
       success,
     );
-  const saveProfile = (avatar: string, hideOnline: boolean) =>
+  const saveProfile = (
+    change: Partial<Pick<Overview["self"], "avatar" | "title" | "hideOnline" | "unlisted">>,
+  ) => {
+    if (!data) return;
+    const { avatar, hideOnline, unlisted } = data.self;
+    // A title that is lost in the meantime must not stop other changes.
+    const title = data.titles.includes(data.self.title ?? "") ? data.self.title : null;
     void run(
       () =>
         apiRequest("/api/social/profile", {
           method: "POST",
           csrfToken,
-          body: { avatar, hideOnline },
+          body: { avatar, hideOnline, unlisted, title, ...change },
         }),
       t("Profil gespeichert."),
     );
+  };
   const button = (label: string, onClick: () => void) => (
     <button type="button" disabled={busy || !csrfToken} onClick={onClick}>
       {label}
@@ -259,6 +269,11 @@ export function SocialPage() {
                   </li>
                 ))}
               </ul>
+              <p>
+                <Link className="text-link" to="/players">
+                  {t("Alle Mitspieler ansehen")}
+                </Link>
+              </p>
               {!data.friends.length && !data.incoming.length && !data.outgoing.length ? (
                 <p>{t("Noch keine Freunde. Suche einen Spieler über seinen Namen.")}</p>
               ) : null}
@@ -305,7 +320,7 @@ export function SocialPage() {
                     aria-label={`${t("Avatar")} ${data.avatars.indexOf(avatar) + 1}`}
                     aria-pressed={avatar === data.self.avatar}
                     disabled={busy || !csrfToken}
-                    onClick={() => saveProfile(avatar, data.self.hideOnline)}
+                    onClick={() => saveProfile({ avatar })}
                   >
                     {avatarSymbols[avatar] ?? "✦"}
                   </button>
@@ -316,10 +331,40 @@ export function SocialPage() {
                   type="checkbox"
                   checked={data.self.hideOnline}
                   disabled={busy || !csrfToken}
-                  onChange={(event) => saveProfile(data.self.avatar, event.target.checked)}
+                  onChange={(event) => saveProfile({ hideOnline: event.target.checked })}
                 />{" "}
                 {t("Online-Status verbergen")}
               </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={data.self.unlisted}
+                  disabled={busy || !csrfToken}
+                  onChange={(event) => saveProfile({ unlisted: event.target.checked })}
+                />{" "}
+                {t("Nicht in Spielerliste, Bestenlisten und Nachrichten nennen")}
+              </label>
+              {data.titles.length ? (
+                <label>
+                  {t("Titel")}{" "}
+                  <select
+                    value={data.self.title ?? ""}
+                    disabled={busy || !csrfToken}
+                    onChange={(event) => saveProfile({ title: event.target.value || null })}
+                  >
+                    <option value="">{t("Kein Titel")}</option>
+                    {data.titles.map((id) => (
+                      <option key={id} value={id}>
+                        {factionTitles[id]?.[language === "en" ? 1 : 0] ?? id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <small>
+                  {t("Titel bekommst du von Fraktionen, mit denen du befreundet bist.")}
+                </small>
+              )}
             </article>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { factionPatterns, paintColours, paintPatterns } from "../../shared/paint.js";
+import { factionTitles } from "../../shared/titles.js";
 import { fillIn } from "../api/gameRules.js";
 import { Link } from "react-router-dom";
 import { useLiveReload } from "../api/live.js";
@@ -17,6 +19,12 @@ type Factions = {
     level: Level;
     payFactor: number;
     nextLevelAt: number | null;
+    rewards: {
+      friendlyFrom: number;
+      alliedFrom: number;
+      moduleName: string;
+      moduleDescription: string;
+    };
     serviceFactor: number;
     station: { name: string; advantages: Array<{ text: string; percent: number }> };
     systems: Array<{ id: string; name: string; conquered: boolean }>;
@@ -33,6 +41,7 @@ type Factions = {
 export function FactionsPage() {
   const t = useTranslation();
   const { language } = usePreferences();
+  const word = language === "en" ? 1 : 0;
   const { data, error, reload } = useApiResource<Factions>("/api/factions");
   useLiveReload(["events"], reload, 60_000);
   const states = {
@@ -101,6 +110,34 @@ export function FactionsPage() {
             <dt>{t("Rivale")}</dt>
             <dd>{t(faction.rivalName)}</dd>
           </dl>
+          <h3>{t("Belohnungen")}</h3>
+          <ul className="faction-rewards">
+            <li className={faction.points >= faction.rewards.friendlyFrom ? "reached" : undefined}>
+              <span>
+                {levels.friendly} ({t("ab")} {faction.rewards.friendlyFrom})
+              </span>
+              <span>
+                {t("Titel")} „{factionTitles[faction.id]?.[word]}“, {t("Lackierung")} „
+                {Object.values(paintColours)
+                  .filter((colour) => colour.factionId === faction.id)
+                  .map((colour) => colour.name[word])}
+                “ {t("und")} „
+                {Object.entries(factionPatterns)
+                  .filter(([, id]) => id === faction.id)
+                  .map(([pattern]) => paintPatterns[pattern]?.[word])}
+                “
+              </span>
+            </li>
+            <li className={faction.points >= faction.rewards.alliedFrom ? "reached" : undefined}>
+              <span>
+                {levels.allied} ({t("ab")} {faction.rewards.alliedFrom})
+              </span>
+              <span>
+                {t("Modul")} „{t(faction.rewards.moduleName)}“:{" "}
+                {t(faction.rewards.moduleDescription)}
+              </span>
+            </li>
+          </ul>
           {faction.wars.map((war) => (
             <p key={war.systemName + war.opponentName}>
               <strong>{t("Krieg")}:</strong> {war.systemName},{" "}

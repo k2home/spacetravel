@@ -1,0 +1,130 @@
+.players-tabs,
+.board-filters,
+.player-search,
+.player-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.players-tabs button[aria-pressed="true"] {
+  border-color: var(--accent, #6fd3ff);
+  box-shadow: inset 0 0 0 1px var(--accent, #6fd3ff);
+}
+.player-pages {
+  align-items: center;
+  margin-top: 1rem;
+}
+.player-list,
+.achievement-tiers,
+.leaderboard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.player-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) auto;
+  gap: 0.3rem 1rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgb(140 170 210 / 18%);
+}
+.player-title {
+  display: block;
+  color: #ffd28a;
+  font-size: 0.8em;
+}
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.achievement-grid .market-station {
+  margin: 0;
+}
+.achievement-grid h2 {
+  font-size: 1.1rem;
+}
+.achievement progress {
+  width: 100%;
+}
+.achievement-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+.achievement-tiers li {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgb(140 170 210 / 25%);
+  border-radius: 999px;
+  opacity: 0.75;
+}
+.achievement-tiers li[class] {
+  opacity: 1;
+  border-color: currentcolor;
+  box-shadow: 0 0 10px -4px currentcolor;
+}
+.achievement-tiers small {
+  opacity: 0.8;
+}
+.tier-1 {
+  color: #e6a477;
+}
+.tier-2 {
+  color: #d5e2ef;
+}
+.tier-3 {
+  color: #ffd35c;
+}
+.leaderboard li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  align-items: baseline;
+  padding: 0.35rem 0.4rem;
+}
+.leaderboard li.own {
+  border-radius: 8px;
+  background: rgb(111 211 255 / 12%);
+}
+.leaderboard-rank {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+@media (max-width: 600px) {
+  .player-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .player-list li small {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+.players-page button,
+.players-page select,
+.players-page input {
+  padding: 8px 12px;
+  border: 1px solid #2a3b52;
+  border-radius: 8px;
+  background: #14243a;
+  color: inherit;
+  font: inherit;
+}
+.players-page button {
+  cursor: pointer;
+}
+.players-page button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.player-search label,
+.board-filters label {
+  display: grid;
+  gap: 4px;
+}
+.achievement-grid h2 {
+  margin-bottom: 0.6rem;
+}

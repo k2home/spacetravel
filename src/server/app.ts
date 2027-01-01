@@ -57,6 +57,7 @@ import type { CrewDevelopmentService } from "./crews/development.js";
 import { developmentConfig } from "./crews/technology.js";
 import { planningConfig, type CrewPlanningService } from "./crews/planning.js";
 import { crewConfig, type CrewService } from "./crews/service.js";
+import { achievementConfig, type AchievementService } from "./social/achievements.js";
 import { socialConfig, type SocialService } from "./social/service.js";
 import { ServerMonitor } from "./monitor.js";
 import { createSettingsModule } from "./settings/module.js";
@@ -321,6 +322,12 @@ export function createApplication(config: ServerConfig): Application {
         scheduler.schedule(
           () => socialConfig.sweepMs,
           { name: "chat-expiry", run: () => social.sweep() },
+          jobs,
+        );
+        const achievements = modules.resolve<AchievementService>("social.achievements");
+        scheduler.schedule(
+          () => achievementConfig.sweepMs,
+          { name: "achievements", run: () => achievements.sweep() },
           jobs,
         );
         const crews = modules.resolve<CrewService>("crews.service");

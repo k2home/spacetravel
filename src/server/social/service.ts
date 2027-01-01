@@ -1,12 +1,13 @@
 import type { Sql, TransactionSql } from "postgres";
 import type { AuditLogger } from "../audit.js";
 import { AppError } from "../errors.js";
+import { levelFrom } from "../factions/factions.js";
 
 /** Provisional values (roadmap section 23). All tuning of the social functions belongs here. */
 export const socialConfig = {
   avatars: ["astronaut", "rocket", "satellite", "planet", "comet", "star", "alien", "robot"],
   maxMessageLength: 500,
-  globalMessageMs: 60 * 60_000,
+  globalMessageMs: 7 * 24 * 60 * 60_000,
   crewMessageMs: 24 * 60 * 60_000,
   /** Unread private messages wait this long for delivery. */
   privateMessageMs: 7 * 24 * 60 * 60_000,
@@ -16,6 +17,8 @@ export const socialConfig = {
   spamWindowMs: 30_000,
   spamLimit: 10,
   pageSize: 100,
+  /** Players on one page of the list. */
+  playersPerPage: 25,
   sweepMs: 60_000,
 } as const;
 
@@ -23,6 +26,13 @@ export interface PlayerView {
   readonly id: string;
   readonly name: string;
   readonly avatar: string;
+  /** The faction that gave the shown title. */
+  readonly title: string | null;
+}
+
+export interface ListedPlayerView extends PlayerView {
+  readonly crewName: string | null;
+  readonly joinedAt: string;
 }
 
 export interface FriendView extends PlayerView {
@@ -41,8 +51,10 @@ export interface MessageView {
 }
 
 export interface SocialOverview {
-  readonly self: PlayerView & { readonly hideOnline: boolean };
+  readonly self: PlayerView & { readonly hideOnline: boolean; readonly unlisted: boolean };
   readonly avatars: readonly string[];
+  /** Factions whose title the player may show. */
+  readonly titles: readonly string[];
   readonly friends: readonly FriendView[];
   readonly incoming: readonly PlayerView[];
   readonly outgoing: readonly PlayerView[];
@@ -54,11 +66,17 @@ export interface SocialOverview {
 
 export type ContactAction = "request" | "accept" | "remove" | "block" | "unblock";
 
-interface PlayerRow {
+export interface PlayerRow {
   id: string;
   player_name: string;
   avatar: string | null;
+  title: string | null;
 }
+
+/** The chosen title, as long as the player is a friend of the faction that gave it. */
+export const titleOf = (sql: Sql) => sql`CASE WHEN EXISTS (SELECT 1 FROM player_reputations standing
+  WHERE standing.player_id = account.id::text AND standing.faction_id = profile.title
+    AND standing.points >= ${levelFrom("friendly")}) THEN profile.title END AS title`;
 
 export class SocialService {
   constructor(
@@ -70,8 +88,11 @@ export class SocialService {
   async overview(playerId: string): Promise<SocialOverview> {
     const now = this.now();
     await this.markDelivered(playerId);
-    const [self] = await this.sql<Array<PlayerRow & { hide_online: boolean | null }>>`
-      SELECT account.id, account.player_name, profile.avatar, profile.hide_online
+    const [self] = await this.sql<
+      Array<PlayerRow & { hide_online: boolean | null; unlisted: boolean | null }>
+    >`
+      SELECT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)},
+        profile.hide_online, profile.unlisted
       FROM accounts account LEFT JOIN player_profiles profile ON profile.account_id = account.id
       WHERE account.id = ${playerId}::uuid`;
     if (!self) throw notFound();
@@ -84,7 +105,7 @@ export class SocialService {
           online: boolean;
         }
       >
-    >`SELECT account.id, account.player_name, profile.avatar, profile.hide_online,
+    >`SELECT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)}, profile.hide_online,
         friendship.accepted_at IS NOT NULL AS accepted,
         friendship.addressee_id = ${playerId}::uuid AS incoming,
         EXISTS (SELECT 1 FROM account_sessions session WHERE session.account_id = account.id
@@ -98,12 +119,12 @@ export class SocialService {
       WHERE ${playerId}::uuid IN (friendship.requester_id, friendship.addressee_id)
       ORDER BY lower(account.player_name)`;
     const blocked = await this.sql<PlayerRow[]>`
-      SELECT account.id, account.player_name, profile.avatar FROM player_blocks block
+      SELECT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)} FROM player_blocks block
       JOIN accounts account ON account.id = block.blocked_id
       LEFT JOIN player_profiles profile ON profile.account_id = account.id
       WHERE block.blocker_id = ${playerId}::uuid ORDER BY lower(account.player_name)`;
     const conversations = await this.sql<Array<PlayerRow & { unread: number }>>`
-      SELECT account.id, account.player_name, profile.avatar, partner.unread
+      SELECT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)}, partner.unread
       FROM (SELECT CASE WHEN sender_id = ${playerId}::uuid THEN recipient_id ELSE sender_id END
           AS partner_id, max(position) AS latest,
           (count(*) FILTER (WHERE recipient_id = ${playerId}::uuid AND read_at IS NULL))::int
@@ -116,7 +137,7 @@ export class SocialService {
       LEFT JOIN player_profiles profile ON profile.account_id = account.id
       ORDER BY partner.latest DESC`;
     const nearby = await this.sql<PlayerRow[]>`
-      SELECT DISTINCT account.id, account.player_name, profile.avatar
+      SELECT DISTINCT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)}
       FROM ship_positions own
       JOIN ship_positions other ON other.location->>'systemId' = own.location->>'systemId'
         AND other.player_id <> own.player_id
@@ -127,8 +148,16 @@ export class SocialService {
           WHERE trip.ship_id IN (own.ship_id, other.ship_id)
             AND trip.status IN ('running', 'paused'))
       ORDER BY account.player_name LIMIT 20`;
+    const friendly = await this.sql<Array<{ faction_id: string }>>`SELECT faction_id
+      FROM player_reputations WHERE player_id = ${playerId} AND points >= ${levelFrom("friendly")}
+      ORDER BY faction_id`;
     return {
-      self: { ...toPlayer(self), hideOnline: self.hide_online ?? false },
+      self: {
+        ...toPlayer(self),
+        hideOnline: self.hide_online ?? false,
+        unlisted: self.unlisted ?? false,
+      },
+      titles: friendly.map((row) => row.faction_id),
       avatars: socialConfig.avatars,
       friends: contacts
         .filter((row) => row.accepted)
@@ -144,7 +173,7 @@ export class SocialService {
   /** Finds a player by the exact name; upper and lower case do not matter. */
   async find(query: { readonly name: string } | { readonly id: string }): Promise<PlayerView> {
     const [row] = await this.sql<PlayerRow[]>`
-      SELECT account.id, account.player_name, profile.avatar
+      SELECT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)}
       FROM accounts account LEFT JOIN player_profiles profile ON profile.account_id = account.id
       WHERE account.status = 'active' AND ${
         "id" in query
@@ -157,15 +186,64 @@ export class SocialService {
 
   async updateProfile(
     playerId: string,
-    input: { readonly avatar: string; readonly hideOnline: boolean },
+    input: {
+      readonly avatar: string;
+      readonly hideOnline: boolean;
+      readonly title: string | null;
+      readonly unlisted: boolean;
+    },
   ): Promise<void> {
     if (!(socialConfig.avatars as readonly string[]).includes(input.avatar)) {
       throw new AppError("Unknown avatar", 400, "VALIDATION_FAILED");
     }
-    await this.sql`INSERT INTO player_profiles (account_id, avatar, hide_online)
-      VALUES (${playerId}::uuid, ${input.avatar}, ${input.hideOnline})
-      ON CONFLICT (account_id) DO UPDATE
-        SET avatar = excluded.avatar, hide_online = excluded.hide_online`;
+    if (input.title !== null) {
+      const [friend] = await this.sql`SELECT 1 FROM player_reputations
+        WHERE player_id = ${playerId} AND faction_id = ${input.title}
+          AND points >= ${levelFrom("friendly")}`;
+      if (!friend) {
+        throw new AppError("Only friends of this faction may have this title", 403, "TITLE_LOCKED");
+      }
+    }
+    await this.sql`INSERT INTO player_profiles (account_id, avatar, hide_online, title, unlisted)
+      VALUES (${playerId}::uuid, ${input.avatar}, ${input.hideOnline}, ${input.title},
+        ${input.unlisted})
+      ON CONFLICT (account_id) DO UPDATE SET avatar = excluded.avatar, title = excluded.title,
+        hide_online = excluded.hide_online, unlisted = excluded.unlisted`;
+  }
+
+  /** Everybody who has not opted out. Blocked players do not see each other. */
+  async players(
+    playerId: string,
+    search: string,
+    page: number,
+  ): Promise<{ total: number; page: number; pages: number; players: ListedPlayerView[] }> {
+    const { playersPerPage } = socialConfig;
+    const pattern = `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`;
+    const rows = await this.sql<
+      Array<PlayerRow & { crew_name: string | null; created_at: Date | string; total: number }>
+    >`SELECT account.id, account.player_name, profile.avatar, ${titleOf(this.sql)},
+        crew.name AS crew_name, account.created_at, count(*) OVER ()::int AS total
+      FROM accounts account LEFT JOIN player_profiles profile ON profile.account_id = account.id
+      LEFT JOIN crew_members member ON member.player_id = account.id
+      LEFT JOIN crews crew ON crew.id = member.crew_id
+      WHERE account.status = 'active' AND NOT COALESCE(profile.unlisted, false)
+        AND account.player_name ILIKE ${pattern}
+        AND NOT EXISTS (SELECT 1 FROM player_blocks block
+          WHERE (block.blocker_id = account.id AND block.blocked_id = ${playerId}::uuid)
+            OR (block.blocker_id = ${playerId}::uuid AND block.blocked_id = account.id))
+      ORDER BY lower(account.player_name)
+      LIMIT ${playersPerPage} OFFSET ${(page - 1) * playersPerPage}`;
+    const total = rows[0]?.total ?? 0;
+    return {
+      total,
+      page,
+      pages: Math.max(1, Math.ceil(total / playersPerPage)),
+      players: rows.map((row) => ({
+        ...toPlayer(row),
+        crewName: row.crew_name,
+        joinedAt: new Date(row.created_at).toISOString(),
+      })),
+    };
   }
 
   /** Every action can be repeated without a further effect. */
@@ -220,7 +298,7 @@ export class SocialService {
   async globalMessages(): Promise<MessageView[]> {
     const rows = await this.sql<MessageRow[]>`SELECT * FROM (
         SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
-          account.id AS sender_id, account.player_name, profile.avatar
+          account.id AS sender_id, account.player_name, profile.avatar, ${titleOf(this.sql)}
         FROM chat_messages message JOIN accounts account ON account.id = message.sender_id
         LEFT JOIN player_profiles profile ON profile.account_id = account.id
         WHERE message.recipient_id IS NULL AND message.crew_id IS NULL
@@ -233,7 +311,7 @@ export class SocialService {
   async crewMessages(playerId: string): Promise<MessageView[]> {
     const rows = await this.sql<MessageRow[]>`SELECT * FROM (
         SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
-          account.id AS sender_id, account.player_name, profile.avatar
+          account.id AS sender_id, account.player_name, profile.avatar, ${titleOf(this.sql)}
         FROM crew_members member JOIN chat_messages message ON message.crew_id = member.crew_id
         JOIN accounts account ON account.id = message.sender_id
         LEFT JOIN player_profiles profile ON profile.account_id = account.id
@@ -254,7 +332,7 @@ export class SocialService {
         AND read_at IS NULL AND expires_at > ${now.toISOString()}`;
     const rows = await this.sql<MessageRow[]>`SELECT * FROM (
         SELECT message.id, message.position, message.body, message.sent_at, message.pinned,
-          message.delivered_at, account.id AS sender_id, account.player_name, profile.avatar
+          message.delivered_at, account.id AS sender_id, account.player_name, profile.avatar, ${titleOf(this.sql)}
         FROM chat_messages message JOIN accounts account ON account.id = message.sender_id
         LEFT JOIN player_profiles profile ON profile.account_id = account.id
         WHERE ((message.sender_id = ${playerId}::uuid AND message.recipient_id = ${partnerId}::uuid)
@@ -415,13 +493,19 @@ interface MessageRow {
   sender_id: string;
   player_name: string;
   avatar: string | null;
+  title: string | null;
 }
 
 const before = (now: Date, ms: number) => new Date(now.getTime() - ms).toISOString();
 const after = (now: Date, ms: number) => new Date(now.getTime() + ms).toISOString();
 
-function toPlayer(row: PlayerRow): PlayerView {
-  return { id: row.id, name: row.player_name, avatar: row.avatar ?? socialConfig.avatars[0] };
+export function toPlayer(row: PlayerRow): PlayerView {
+  return {
+    id: row.id,
+    name: row.player_name,
+    avatar: row.avatar ?? socialConfig.avatars[0],
+    title: row.title,
+  };
 }
 
 function toMessage(row: MessageRow): MessageView {

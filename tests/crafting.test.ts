@@ -45,7 +45,9 @@ describe("recipes", () => {
       const materials = Object.entries(recipe.materials);
       return materials.reduce((sum, [id, count]) => sum + value(id) * count, 0) / recipe.output;
     };
-    for (const module of shipModules.filter((entry) => entry.cost > 0)) {
+    for (const module of shipModules.filter(
+      (entry) => entry.cost > 0 && entry.quality !== "faction",
+    )) {
       expect(value("module." + module.id), module.id).toBeGreaterThanOrEqual(
         module.cost * resaleConfig.share,
       );

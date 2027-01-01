@@ -69,7 +69,7 @@ function Fittings({ modules }: { modules: readonly string[] }) {
           />
         )),
       )}
-      {has("cargo-expander", "secure-vault")
+      {has("cargo-expander", "secure-vault", "league-hold")
         ? [-1, 1].map((side) => (
             <rect
               key={side}
@@ -82,8 +82,10 @@ function Fittings({ modules }: { modules: readonly string[] }) {
             />
           ))
         : null}
-      {has("compact-reactor") ? <circle className="ship-reactor" cx="120" cy="268" r="11" /> : null}
-      {has("shield-booster", "aegis-shield") ? (
+      {has("compact-reactor", "guild-reactor") ? (
+        <circle className="ship-reactor" cx="120" cy="268" r="11" />
+      ) : null}
+      {has("shield-booster", "aegis-shield", "frontier-shield") ? (
         <ellipse className="ship-shield-ring" cx="120" cy="220" rx="112" ry="206" />
       ) : null}
       {has("mining-laser") ? (
@@ -126,6 +128,39 @@ function Pattern({ pattern }: { pattern: string }) {
   }
   if (pattern === "nose") return <rect x="0" y="0" width="240" height="118" />;
   if (pattern === "split") return <rect x="120" y="0" width="120" height="440" />;
+  if (pattern === "diagonal") {
+    return <path d="M0 250 L240 90 L240 150 L0 310 Z" />;
+  }
+  if (pattern === "rings") {
+    return (
+      <g fill="none" stroke="rgb(245 249 255 / 45%)" strokeWidth="10">
+        {[24, 54, 84].map((radius) => (
+          <circle key={radius} cx="120" cy="222" r={radius} />
+        ))}
+      </g>
+    );
+  }
+  if (pattern === "hazard") {
+    return (
+      <>
+        {[120, 160, 200, 240, 280, 320, 360].map((y) => (
+          <path key={y} d={`M0 ${y} L240 ${y - 90} L240 ${y - 74} L0 ${y + 16} Z`} />
+        ))}
+      </>
+    );
+  }
+  if (pattern === "chevrons") {
+    return (
+      <>
+        {[130, 190, 250, 310].map((y) => (
+          <path
+            key={y}
+            d={`M0 ${y + 80} L120 ${y} L240 ${y + 80} V${y + 104} L120 ${y + 24} L0 ${y + 104} Z`}
+          />
+        ))}
+      </>
+    );
+  }
   return null;
 }
 

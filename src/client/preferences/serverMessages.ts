@@ -16,6 +16,12 @@ const germanMessages: Readonly<Record<string, string>> = {
     "Dieses Modul ist schon eingebaut, ein zweites bringt keinen Vorteil.",
   "The mail server is not set up": "Der Mailserver ist noch nicht eingerichtet.",
   "Unknown paint": "Diese Lackierung gibt es nicht.",
+  "Only friends of this faction may use this paint":
+    "Diese Lackierung bekommst du erst, wenn du mit der Fraktion befreundet bist.",
+  "Only friends of this faction may have this title":
+    "Diesen Titel bekommst du erst, wenn du mit der Fraktion befreundet bist.",
+  "Only stations of this faction sell it": "Dieses Modul verkaufen nur die Stationen der Fraktion.",
+  "The faction only sells this to allies": "Die Fraktion verkauft das nur an Verbündete.",
   "A blueprint is required": "Dafür brauchst du einen Bauplan.",
   "A laboratory is required": "Dafür ist ein Labor nötig.",
   "A navigation computer is required": "Dafür braucht das Schiff einen Navigationscomputer.",

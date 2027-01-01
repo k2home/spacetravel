@@ -37,6 +37,7 @@ const groups: Array<{ label: string | null; items: NavItem[] }> = [
     label: "Gemeinschaft",
     items: [
       { to: "/social", label: "nav.social", icon: "✉" },
+      { to: "/players", label: "Mitspieler", icon: "★" },
       { to: "/crew", label: "nav.crew", icon: "◉" },
       { to: "/factions", label: "Fraktionen", icon: "⚑" },
       { to: "/events", label: "Ereignisse", icon: "✦" },

@@ -2259,6 +2259,19 @@ button:disabled {
   flex: 1 1 200px;
   gap: 3px;
 }
+.faction-rewards li {
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+  opacity: 0.75;
+}
+.faction-rewards li.reached {
+  opacity: 1;
+}
+.faction-rewards li.reached > span:first-child::before {
+  content: "✓ ";
+  color: #7fe0a8;
+}
 .faction meter {
   width: 100%;
   max-width: 360px;

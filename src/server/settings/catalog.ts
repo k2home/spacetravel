@@ -47,7 +47,9 @@ import { loadoutConfig } from "../ships/loadouts.js";
 import { moduleQualities, shipConfig, shipModules } from "../ships/service.js";
 import { repairPrices, resaleConfig, shipPrices } from "../ships/shipyard.js";
 import { supplyConfig } from "../ships/supplies.js";
+import { achievementConfig } from "../social/achievements.js";
 import { socialConfig } from "../social/service.js";
+import { newsConfig } from "../world/news.js";
 import { priceLimits } from "../../shared/pricing.js";
 import type { Words } from "./terms.js";
 import type { UnitName } from "./units.js";
@@ -632,7 +634,7 @@ export const categories: readonly Category[] = [
           "Fine and superior modules follow from these values.",
         ],
         source: byId(
-          shipModules.filter(({ quality }) => quality === "standard" || quality === "special"),
+          shipModules.filter(({ quality }) => quality !== "fine" && quality !== "superior"),
         ),
         fields: [
           ["*/cost", ["Preis", "Price"], "credits"],
@@ -644,6 +646,7 @@ export const categories: readonly Category[] = [
             { min: -90, max: 500 },
           ],
           ["*/stats/energy", ["Energie", "Energy"], "count"],
+          ["*/stats/mining", ["Abbautempo", "Mining speed"], "points", { max: 500 }],
           ["*/stats/shield", ["Schild", "Shield"], "count"],
           ["*/stats/cargo", ["Frachtraum", "Hold"], "count"],
           ["*/stats/attack", ["Angriff", "Attack"], "count"],
@@ -2611,7 +2614,7 @@ export const categories: readonly Category[] = [
         title: ["Chat", "Chat"],
         source: socialConfig,
         fields: [
-          ["globalMessageMs", ["Globaler Chat bleibt", "Global chat is kept for"], "msAsMinutes"],
+          ["globalMessageMs", ["Globaler Chat bleibt", "Global chat is kept for"], "msAsHours"],
           ["crewMessageMs", ["Crew-Chat bleibt", "Crew chat is kept for"], "msAsHours"],
           [
             "privateMessageMs",
@@ -2647,6 +2650,55 @@ export const categories: readonly Category[] = [
             { min: 6 * 60_000 },
           ],
           ["pageSize", ["Nachrichten je Seite", "Messages per page"], "count", { max: 500 }],
+          [
+            "playersPerPage",
+            ["Spieler je Seite der Liste", "Players per page of the list"],
+            "count",
+            { min: 5, max: 200 },
+          ],
+        ],
+      },
+      {
+        id: "achievements",
+        title: ["Erfolge und Bestenlisten", "Achievements and leaderboards"],
+        note: [
+          "Bereits erreichte Stufen behalten Spieler auch nach einer Änderung.",
+          "Players keep the tiers they have reached, also after a change.",
+        ],
+        source: achievementConfig,
+        fields: [
+          ...deedFields([
+            ["scans", ["Systeme gescannt", "Systems scanned"]],
+            ["discoveries", ["Erstentdeckungen", "First discoveries"]],
+            ["trips", ["Reisen beendet", "Journeys completed"]],
+            ["missions", ["Missionen erfüllt", "Missions completed"]],
+            ["victories", ["Kämpfe gewonnen", "Fights won"]],
+            ["mined", ["Rohstoffe gefördert", "Resources mined"]],
+            ["crafted", ["Gegenstände hergestellt", "Items crafted"]],
+            ["sales", ["Verkäufe in Credits", "Sales in credits"]],
+            ["help", ["Bei Ereignissen geholfen", "Events helped with"]],
+          ]),
+          [
+            "places",
+            ["Plätze je Bestenliste", "Places per leaderboard"],
+            "count",
+            { min: 3, max: 100 },
+          ],
+          [
+            "weekDays",
+            ["Zeitraum der aktuellen Liste", "Period of the current list"],
+            "days",
+            { min: 1 },
+          ],
+        ],
+      },
+      {
+        id: "news",
+        title: ["Galaxienachrichten", "Galaxy news"],
+        source: newsConfig,
+        fields: [
+          ["days", ["Zeitraum", "Period"], "days", { min: 1, max: 90 }],
+          ["entries", ["Meldungen, höchstens", "Entries, at most"], "count", { min: 5, max: 200 }],
         ],
       },
       {
@@ -2742,6 +2794,7 @@ export const categories: readonly Category[] = [
           economy: economyConfig,
           politics: politicsConfig,
           chat: socialConfig,
+          achievements: achievementConfig,
           crews: crewConfig,
           crewShips: crewShipConfig,
           upkeep: upkeepConfig,
@@ -2766,6 +2819,7 @@ export const categories: readonly Category[] = [
             ["economy", ["Regionalwirtschaft", "Regional economy"]],
             ["politics", ["Politik", "Politics"]],
             ["chat", ["Alte Nachrichten", "Old messages"]],
+            ["achievements", ["Erfolge", "Achievements"]],
             ["crews", ["Crew-Protokolle", "Logs of crews"]],
             ["crewShips", ["Crew-Schiffe", "Crew ships"]],
             ["upkeep", ["Betriebskosten", "Running costs"]],
@@ -2800,6 +2854,18 @@ function sizeFields(): Field[] {
   ];
 }
 
+/** The three tiers of every achievement. */
+function deedFields(entries: ReadonlyArray<readonly [string, Words]>): Field[] {
+  return entries.flatMap(([id, [german, english]]) =>
+    [0, 1, 2].map((tier): Field => [
+      `tiers/${id}/${tier}`,
+      [`${german}: Stufe ${tier + 1}`, `${english}: tier ${tier + 1}`],
+      "count",
+      { min: 1, max: 100_000_000 },
+    ]),
+  );
+}
+
 function recipeFields(): Field[] {
   return [
     ["*/output", ["Ergebnis je Durchgang", "Output per run"], "count", { max: 1_000 }],
@@ -2826,6 +2892,10 @@ const storyFinds = Object.entries(storyConfig as Readonly<Record<string, Story>>
 );
 
 export const ascending: ReadonlyArray<readonly [lower: string, higher: string]> = [
+  ...Object.keys(achievementConfig.tiers).flatMap((id) => [
+    [`achievements/tiers/${id}/0`, `achievements/tiers/${id}/1`] as const,
+    [`achievements/tiers/${id}/1`, `achievements/tiers/${id}/2`] as const,
+  ]),
   ...storyFinds,
   ["travel/speedFactors/1", "travel/speedFactors/2"],
   ["events/from", "events/to"],

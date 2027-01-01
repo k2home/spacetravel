@@ -42,9 +42,11 @@ import type { ShipyardService } from "../server/ships/shipyard.js";
 import type { SupplyService } from "../server/ships/supplies.js";
 import type { UpkeepService } from "../server/ships/upkeep.js";
 import type { SettingsService } from "../server/settings/service.js";
+import type { AchievementService } from "../server/social/achievements.js";
 import type { SocialService } from "../server/social/service.js";
 import type { PublicSector, PublicSystem } from "../server/world/public.js";
 import type { BookmarkService } from "../server/world/bookmarks.js";
+import type { NewsService } from "../server/world/news.js";
 import type { NamingService } from "../server/world/naming.js";
 import type { GalaxyWorldService } from "../server/world/service.js";
 
@@ -113,6 +115,7 @@ export interface ApiResponses {
   "/api/overview": Result<GuideService, "overview">;
   "/api/overview/summary": Result<GuideService, "summary">;
   "/api/research": Result<ResearchService, "overview">;
+  "/api/news": Result<NewsService, "latest">;
   "/api/rules": Result<SettingsService, "rules">;
   "/api/salvage": Result<SalvageService, "overview">;
   "/api/ships": Result<PersonalShipService, "overview">;
@@ -125,8 +128,11 @@ export interface ApiResponses {
   "/api/ships/orders": Result<OrderService, "overview">;
   "/api/shipyard": Result<ShipyardService, "overview">;
   "/api/social": Result<SocialService, "overview">;
+  "/api/social/achievements": Result<AchievementService, "overview">;
+  "/api/social/leaderboards": Result<AchievementService, "leaderboards">;
   "/api/social/messages": { messages: Result<SocialService, "conversation"> };
   "/api/social/player": { player: Result<SocialService, "find"> };
+  "/api/social/players": Result<SocialService, "players">;
   "/api/trades": Result<DirectTradeService, "overview">;
   "/api/world/bookmarks": Result<BookmarkService, "list">;
   "/api/world/discoveries/mine": {
