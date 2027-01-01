@@ -61,7 +61,20 @@ export function AdminMail() {
       <h2>{t("Mailversand")}</h2>
       <LoadState loading={loading && !data} error={error} />
       {data && !data.configured ? (
-        <p>{t("Der Mailserver ist noch nicht eingerichtet. Das nächste Update holt das nach.")}</p>
+        <p>
+          {data.domainKnown
+            ? t("Der Mailserver ist noch nicht eingerichtet. Das nächste Update holt das nach.")
+            : t(
+                "Der Server kennt seine Domain noch nicht, deshalb kann er keine Mails verschicken. Trage sie auf dem Server mit diesem Befehl ein, danach folgt der Mailversand von selbst:",
+              )}
+          {data.domainKnown ? null : (
+            <code>
+              {" "}
+              sudo SPACETRAVEL_DOMAIN={window.location.hostname} bash
+              /opt/spacetravel/scripts/install.sh
+            </code>
+          )}
+        </p>
       ) : null}
       {data?.configured ? (
         <>

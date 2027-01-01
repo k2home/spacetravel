@@ -11,6 +11,8 @@ export interface MailServerState {
 }
 export interface MailStatus {
   readonly configured: boolean;
+  /** Without a domain there is no sender that others would accept. */
+  readonly domainKnown: boolean;
   readonly from: string | null;
   readonly dkim: {
     readonly name: string;
@@ -31,12 +33,19 @@ export class MailStatusService {
     private readonly smtp: SmtpOptions | undefined,
     private readonly mailer: SmtpAccountMailer | undefined,
     private readonly agent: { url: string; token: string } | undefined,
+    private readonly publicAppUrl: string | undefined,
     private readonly lookUp: LookUp = lookUpTxt,
   ) {}
 
   async status(): Promise<MailStatus> {
     const [dkim, server] = await Promise.all([this.dkim(), this.server()]);
-    return { configured: this.smtp !== undefined, from: this.smtp?.from ?? null, dkim, server };
+    return {
+      configured: this.smtp !== undefined,
+      domainKnown: this.publicAppUrl?.startsWith("https://") ?? false,
+      from: this.smtp?.from ?? null,
+      dkim,
+      server,
+    };
   }
 
   async sendTest(to: string): Promise<void> {

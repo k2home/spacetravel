@@ -1102,6 +1102,8 @@ const englishOverrides: Record<string, string> = {
     "The mail server accepted the message. If it does not arrive, refresh to see the reason here.",
   "Wartende Nachrichten": "Waiting messages",
   "Zuletzt abgelehnt": "Recently rejected",
+  "Der Server kennt seine Domain noch nicht, deshalb kann er keine Mails verschicken. Trage sie auf dem Server mit diesem Befehl ein, danach folgt der Mailversand von selbst:":
+    "The server does not know its domain yet, so it cannot send messages. Set it on the server with this command, email delivery follows by itself:",
   "Update konnte nicht gestartet werden.": "Could not start the update.",
   "Update-Status konnte nicht geladen werden.": "Could not load update status.",
   SERVERADMINISTRATION: "SERVER ADMINISTRATION",

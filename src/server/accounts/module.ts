@@ -370,6 +370,7 @@ export function createAccountModule(
           config.updateAgentUrl && config.updateAgentToken
             ? { url: config.updateAgentUrl, token: config.updateAgentToken }
             : undefined,
+          config.publicAppUrl,
         ),
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),
         ...(config.updateAgentToken ? { updateAgentToken: config.updateAgentToken } : {}),

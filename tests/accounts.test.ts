@@ -108,6 +108,7 @@ integration("Phase 4 account and session flows", () => {
     const response = await fetch(path, { headers: { cookie: adminCookie } });
     expect(await response.json()).toEqual({
       configured: false,
+      domainKnown: false,
       from: null,
       dkim: null,
       server: null,

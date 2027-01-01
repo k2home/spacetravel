@@ -78,7 +78,8 @@ describe("mail delivery", () => {
     const record = dkimRecord(from, dkimKey);
     expect(record.name).toBe("spacetravel._domainkey.space.example.org");
     const state = async (lookUp: () => Promise<string[][]>) =>
-      (await new MailStatusService(options, undefined, undefined, lookUp).status()).dkim?.state;
+      (await new MailStatusService(options, undefined, undefined, undefined, lookUp).status()).dkim
+        ?.state;
     const failure = (code: string) => () => Promise.reject(Object.assign(new Error(), { code }));
     // Long records arrive in several parts.
     const parts = [record.value.slice(0, 255), record.value.slice(255)];
