@@ -124,6 +124,10 @@ const germanMessages: Readonly<Record<string, string>> = {
   "Invitation email delivery is not configured":
     "Einladungen per E-Mail sind auf diesem Server nicht eingerichtet.",
   "Invitation is invalid or expired": "Die Einladung ist ungültig oder abgelaufen.",
+  "Registration without an invitation is closed":
+    "Die Registrierung ohne Einladung ist zurzeit geschlossen.",
+  "Too many new accounts were created today. Please try again later":
+    "Heute wurden schon sehr viele Konten angelegt. Bitte versuche es später noch einmal.",
   "Item definition not found": "Diesen Gegenstand gibt es nicht.",
   "Item name must contain 1 to 96 characters": "Der Name darf 1 bis 96 Zeichen lang sein.",
   "Item not found": "Der Gegenstand wurde nicht gefunden.",

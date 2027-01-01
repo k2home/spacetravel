@@ -367,6 +367,10 @@ export function registerAccountRoutes(
     [credentialRateLimit],
   );
 
+  router.add("GET", "/api/auth/registration", async ({ response }) => {
+    reply(response, "/api/auth/registration", await service.registrationStatus());
+  });
+
   router.add(
     "POST",
     "/api/auth/register",
@@ -374,7 +378,9 @@ export function registerAccountRoutes(
       const input = await readJsonBody(
         request,
         objectSchema((value) => ({
-          inviteToken: stringField(value.inviteToken, "inviteToken", 128),
+          ...(value.inviteToken === undefined
+            ? {}
+            : { inviteToken: stringField(value.inviteToken, "inviteToken", 128) }),
           email: stringField(value.email, "email", 254),
           password: stringField(value.password, "password", 128),
           playerName: stringField(value.playerName, "playerName", 64),

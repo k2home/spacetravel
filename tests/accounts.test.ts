@@ -1,11 +1,16 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { Sql } from "postgres";
+import { randomUUID } from "node:crypto";
+import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApplication } from "../src/server/app.js";
 import type { ServerConfig } from "../src/server/config.js";
 import { totpAt } from "../src/server/accounts/crypto.js";
-import type { AccountService } from "../src/server/accounts/service.js";
+import { AccountService, registrationConfig } from "../src/server/accounts/service.js";
+import { AuditLogger } from "../src/server/audit.js";
+import { systemClock } from "../src/server/clock.js";
+import { PostgresAuditSink } from "../src/server/persistence/audit.js";
+import { runMigrations } from "../src/server/persistence/migrate.js";
 import { toLocation } from "../src/server/navigation/travel.js";
 import type { GalaxyWorldService } from "../src/server/world/service.js";
 
@@ -47,6 +52,7 @@ integration("Phase 4 account and session flows", () => {
       mailWebhookUrl: "http://127.0.0.1:" + mailAddress.port + "/send",
       mailWebhookToken: "test-mail-webhook-token-with-32-characters",
       publicAppUrl: "http://127.0.0.1:3000",
+      trustProxy: true,
       totpEncryptionKey: encryptionKey,
     };
     app = createApplication(config);
@@ -55,9 +61,6 @@ integration("Phase 4 account and session flows", () => {
     baseUrl = "http://127.0.0.1:" + address.port;
     accountService = app.modules.resolve<AccountService>("accounts.service");
     const sql = app.modules.resolve<Sql>("persistence.client");
-    const { AuditLogger } = await import("../src/server/audit.js");
-    const { PostgresAuditSink } = await import("../src/server/persistence/audit.js");
-    const { systemClock } = await import("../src/server/clock.js");
     const { bootstrapFirstAdmin } = await import("../src/server/accounts/service.js");
     await bootstrapFirstAdmin(
       sql,
@@ -700,5 +703,108 @@ integration("Phase 4 account and session flows", () => {
     expect(
       (await fetch(baseUrl + "/api/account/me", { headers: { cookie: sessionCookie } })).status,
     ).toBe(401);
+  });
+
+  it("registers players without an invitation or a mail", async () => {
+    const stamp = String(Date.now()).slice(-9);
+    const sql = app.modules.resolve<Sql>("persistence.client");
+    const send = (path: string, body: object) =>
+      fetch(baseUrl + path, {
+        method: "POST",
+        // Another address, because the tests above have used up the limit of theirs.
+        headers: { "content-type": "application/json", "x-forwarded-for": "192.0.2.7" },
+        body: JSON.stringify(body),
+      });
+    const input = {
+      email: "open-" + stamp + "@example.invalid",
+      playerName: "Open" + stamp,
+      password: "Open-Registration-1!",
+      role: "admin",
+    };
+    expect(await (await fetch(baseUrl + "/api/auth/registration")).json()).toEqual({ open: true });
+
+    const mails = deliveries.length;
+    const registration = await send("/api/auth/register", input);
+    expect(registration.status).toBe(201);
+    expect(deliveries).toHaveLength(mails);
+    const { account } = (await registration.json()) as { account: { id: string; roles: string[] } };
+    expect(account.roles).toEqual(["player"]);
+    const cookie = registration.headers.get("set-cookie")!.split(";")[0]!;
+    expect((await fetch(baseUrl + "/api/account/me", { headers: { cookie } })).status).toBe(200);
+    const verified = async () =>
+      (await sql`SELECT email_verified_at AS at FROM accounts WHERE id = ${account.id}::uuid`)[0]!
+        .at as unknown;
+    expect(await verified()).toBeNull();
+    await expect(accountService.login(input.email, input.password)).resolves.toBeDefined();
+
+    // Without the limit of requests, which belongs to the route.
+    await expect(
+      accountService.register({ ...input, email: input.email.toUpperCase(), playerName: "Other" }),
+    ).rejects.toMatchObject({ code: "ACCOUNT_EXISTS" });
+    await expect(
+      accountService.register({ ...input, email: "other-" + input.email }),
+    ).rejects.toMatchObject({ code: "PLAYER_NAME_TAKEN" });
+    await expect(
+      accountService.register({ ...input, inviteToken: "x".repeat(43) }),
+    ).rejects.toMatchObject({ code: "INVALID_INVITE" });
+
+    const [taken] = await sql<Array<{ name: string }>>`SELECT player_name AS name FROM accounts
+      WHERE id = ${adminAccountId}::uuid`;
+    await expect(accountService.updatePlayerName(account.id, taken!.name)).rejects.toMatchObject({
+      code: "PLAYER_NAME_TAKEN",
+    });
+
+    // Only the owner of the address can confirm it.
+    await accountService.requestPasswordReset(input.email);
+    const link = deliveries.at(-1)!.actionUrl;
+    await accountService.resetPassword(link.split("token=")[1]!, "Open-Registration-2!");
+    expect(await verified()).not.toBeNull();
+  });
+
+  it("leaves the first account to the administrator and limits new ones", async () => {
+    const root = postgres(databaseUrl!, { max: 1 });
+    const name = "registration_" + randomUUID().replaceAll("-", "");
+    await root.unsafe("CREATE DATABASE " + name);
+    const url = new URL(databaseUrl!);
+    url.pathname = "/" + name;
+    const standard = registrationConfig.newAccountsPerDay;
+    const empty = postgres(url.href, { max: 4, onnotice: () => {} });
+    try {
+      await runMigrations(url.href);
+      const service = new AccountService(
+        empty,
+        new AuditLogger(new PostgresAuditSink(empty), systemClock),
+      );
+      expect(await service.registrationStatus()).toEqual({ open: false });
+      const join = (name: string) =>
+        service.register({
+          email: name + "@example.invalid",
+          playerName: name,
+          password: "Open-Registration-1!",
+        });
+      await expect(join("First")).rejects.toMatchObject({ code: "REGISTRATION_CLOSED" });
+      await service.bootstrapAdmin({
+        email: "admin@example.invalid",
+        playerName: "Admin",
+        password: "Open-Registration-1!",
+      });
+      expect(await service.registrationStatus()).toEqual({ open: true });
+      registrationConfig.newAccountsPerDay = 2;
+      const results = await Promise.allSettled(["One", "Two", "Three"].map(join));
+      expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+      expect(results.find((result) => result.status === "rejected")).toMatchObject({
+        reason: { code: "REGISTRATION_LIMIT" },
+      });
+      await empty`UPDATE accounts SET created_at = now() - interval '25 hours'`;
+      await expect(join("Four")).resolves.toBeDefined();
+      registrationConfig.newAccountsPerDay = 0;
+      expect(await service.registrationStatus()).toEqual({ open: false });
+      await expect(join("Five")).rejects.toMatchObject({ code: "REGISTRATION_CLOSED" });
+    } finally {
+      registrationConfig.newAccountsPerDay = standard;
+      await empty.end();
+      await root.unsafe("DROP DATABASE " + name + " WITH (FORCE)");
+      await root.end();
+    }
   });
 });

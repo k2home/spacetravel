@@ -20,8 +20,7 @@ gesichert werden. Den Wechsel des Schlüssels beschreibt
 
 ## Erstes Administratorkonto
 
-Die Registrierung ist ausschließlich über Einladungen möglich. Es gibt keinen öffentlichen
-Self-Service-Registrierungsweg. Das erste Administratorkonto wird genau einmal über einen
+Solange kein Konto existiert, ist die offene Registrierung gesperrt. Das erste Administratorkonto wird genau einmal über einen
 geschützten Betreiberaufruf angelegt:
 
 ```sh
@@ -37,7 +36,22 @@ Prozessumgebung bzw. einen Secret-Store zuführen, niemals in Shell-History, Log
 speichern. Bootstrap-Secrets unmittelbar danach entfernen. Der Vorgang protokolliert nur die
 Account-ID, niemals das Passwort.
 
-## Einladungen und Registrierung
+## Offene Registrierung
+
+Unter `/#/register` legt jeder mit E-Mail-Adresse, Spielername und Passwort ein Spielerkonto an und ist
+danach sofort angemeldet. Es wird keine Mail verschickt und keine Bestätigung verlangt; das gilt auch,
+wenn auf dem Server kein Mailversand eingerichtet ist. Die Adresse bleibt unbestätigt
+(`email_verified_at` ist leer), bis jemand einen an sie geschickten Link zum Zurücksetzen des Passworts
+benutzt. So bekommt der Inhaber einer Adresse ein Konto zurück, das jemand anderes damit angelegt hat.
+Ohne Mailversand lässt sich ein vergessenes Passwort nicht zurücksetzen, deshalb verlangt das Formular
+das Passwort zweimal.
+
+Der Spielwert „Neue Konten innerhalb von 24 Stunden“ (Verwaltung, Spielwerte, Server und Fristen)
+begrenzt neue Konten, der Startwert ist 100. Mit 0 ist die offene Registrierung geschlossen, Einladungen
+gelten weiter. Die Meldung, dass eine Adresse schon ein Konto hat, ist ohne Bestätigungsmail nicht
+vermeidbar; das enge Limit für Anfragen erschwert das Durchprobieren.
+
+## Einladungen
 
 Administratoren können über `POST /api/admin/invites` eine Einladung für eine E-Mail-Adresse
 und eine Rolle (`player`, `moderator`, `admin`) ausstellen. Ein kryptografisch zufälliger
@@ -57,9 +71,9 @@ Der Mail-Webhook erhält eine JSON-Nachricht mit `to`, `template` (`invite` oder
 Er muss die Nachricht innerhalb von zehn Sekunden mit einem 2xx-Status bestätigen und die URL als vertraulichen Einmal-Link behandeln. Der Server wiederholt fehlgeschlagene Zustellungen nicht automatisch; eine neue Einladung bzw. Reset-Anforderung erzeugt einen neuen Token. Bei
 Zustellfehlern wird die gerade erzeugte Einladung bzw. der Reset-Token widerrufen.
 
-`POST /api/auth/register` verlangt Einladungstoken, exakt passende E-Mail-Adresse, Spielernamen
-und Passwort. Das Passwort muss 12–128 Zeichen enthalten. Die E-Mail-Adresse wird durch die
-Einladung bestätigt; es werden nur normalisierte E-Mail-Adresse, Passwort-Hash und der
+`POST /api/auth/register` verlangt E-Mail-Adresse, Spielernamen und Passwort. Mit `inviteToken` muss die
+Adresse exakt zur Einladung passen, und das Konto erhält die Rolle der Einladung. Das Passwort muss 12–128 Zeichen enthalten. Eine Einladung bestätigt die
+E-Mail-Adresse; es werden nur normalisierte E-Mail-Adresse, Passwort-Hash und der
 Spielername gespeichert. E-Mail-Adressen werden niemals über das öffentliche Profil ausgegeben.
 Spielernamen sind 3–24 Zeichen lang, eindeutig (case-insensitive) und enthalten nur Buchstaben,
 Ziffern, Leerzeichen, Unterstriche oder Bindestriche.
@@ -141,7 +155,8 @@ Audit-Metadaten erscheinen.
 
 | Methode | Pfad                           | Zweck                                            |
 | ------- | ------------------------------ | ------------------------------------------------ |
-| POST    | `/api/auth/register`           | Einladung einlösen und Konto anlegen             |
+| POST    | `/api/auth/register`           | Konto anlegen, mit oder ohne Einladung           |
+| GET     | `/api/auth/registration`       | Ob die Registrierung ohne Einladung offen ist    |
 | POST    | `/api/auth/login`              | Anmelden (bei aktiviertem 2FA mit `totpCode`)    |
 | POST    | `/api/auth/logout`             | Aktuelle Sitzung widerrufen                      |
 | POST    | `/api/auth/password/forgot`    | Reset-Link anfordern                             |
