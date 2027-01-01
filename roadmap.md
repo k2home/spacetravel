@@ -1502,7 +1502,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Umgesetzt (PR 88) |
 | 55 | Missionen und Kampf (C1 bis C6) | 12 | Umgesetzt (PR 89) |
 | 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Umgesetzt (PR 90) |
-| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Umgesetzt (PR 91) |
+| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Umgesetzt (PR 92) |
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Als Nächstes |
 | 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Geplant |
 | 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
@@ -1825,12 +1825,12 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Umgesetzt (PR 90) |
 | D4 | Schiffe und Ausrüstung | Module vergleichen und Ausrüstung als Set speichern | Umgesetzt (PR 90) |
 | D5 | Schiffe und Ausrüstung | Farben und Muster für eigene Schiffe | Umgesetzt (PR 90) |
-| E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Umgesetzt (PR 91) |
-| E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Umgesetzt (PR 91) |
-| E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Umgesetzt (PR 91) |
-| E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Umgesetzt (PR 91) |
-| E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Umgesetzt (PR 91) |
-| E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Umgesetzt (PR 91) |
+| E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Umgesetzt (PR 92) |
+| E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Umgesetzt (PR 92) |
+| E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Umgesetzt (PR 92) |
+| E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Umgesetzt (PR 92) |
+| E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Umgesetzt (PR 92) |
+| E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Umgesetzt (PR 92) |
 | F1 | Basen und Forschung | Basis als Bild auf der Planetenoberfläche | Angenommen |
 | F2 | Basen und Forschung | Checkliste zur ersten Basis | Angenommen |
 | F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Angenommen |
