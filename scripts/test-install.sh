@@ -154,8 +154,9 @@ sleep 2
 id="$(postqueue -j | python3 -c 'import json, sys; print(json.loads(sys.stdin.readline())["queue_id"])')"
 postcat -q "$id" | tr -d '\n' | grep -F "d=$site;" >/dev/null
 # The agent runs the new version by now, still without any right to write to the system.
-sleep 15
-mail="$(curl --fail --silent --header "$token" http://127.0.0.1:8765/mail)"
+# It restarts a few seconds after the update, so a refused connection only means waiting.
+sleep 20
+mail="$(curl --fail --silent --retry 10 --retry-delay 2 --retry-connrefused --header "$token" http://127.0.0.1:8765/mail)"
 [[ "$mail" == *'"postfix": "own"'* && "$mail" == *player@example.net* ]] || die "Mail state: $mail"
 
 step "Another Postfix stays untouched"
