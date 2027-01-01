@@ -79,6 +79,7 @@ Alle Fristen sind beschlossen (2026-12-31) und stehen zentral im Code.
 | Chatnachrichten                                              | siehe [social.md](social.md)                            |
 | Aktionsprotokoll einer Crew                                  | 30 Tage                                                 |
 | Erledigte Meldungen über Spieler                             | 365 Tage nach der Entscheidung                          |
+| Beantwortete Rückmeldungen zum Spiel                         | 365 Tage nach der Antwort                               |
 | Audit-Protokoll, Geldbuch und Marktverkäufe                  | unbegrenzt; bei Fehlanmeldungen nur ein Hash der Adresse |
 
 ## Logs

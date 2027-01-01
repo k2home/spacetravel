@@ -130,6 +130,21 @@ export const abuseReports = pgTable("abuse_reports", {
   handledAt: timestamp("handled_at", { withTimezone: true, mode: "date" }),
 });
 
+/** What players think about the game, with the answer of the administration. */
+export const playerFeedback = pgTable("player_feedback", {
+  id: uuid("id").primaryKey(),
+  playerId: uuid("player_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  body: text("body").notNull(),
+  page: text("page").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull(),
+  answer: text("answer"),
+  handledBy: uuid("handled_by").references(() => accounts.id, { onDelete: "set null" }),
+  handledAt: timestamp("handled_at", { withTimezone: true, mode: "date" }),
+});
+
 /** Also a tombstone: the row stays when the account is gone. */
 export const accountDeletions = pgTable("account_deletions", {
   accountId: uuid("account_id").primaryKey(),
@@ -1506,6 +1521,7 @@ export const schema = {
   accountInvites,
   accountDeletions,
   abuseReports,
+  playerFeedback,
   accountSessions,
   passwordResetTokens,
   accountRecoveryCodes,

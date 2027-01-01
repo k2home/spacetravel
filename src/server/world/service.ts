@@ -64,6 +64,7 @@ export type ProgressNotificationView = {
       readonly level: number;
     }
   | { readonly type: "blueprint.found"; readonly itemName: string }
+  | { readonly type: "feedback.answered" }
   | { readonly type: "achievement.reached"; readonly achievement: Deed; readonly tier: number }
 );
 export interface CrewNotificationView {
@@ -627,6 +628,10 @@ function toNotification(row: Record<string, unknown>): NotificationView {
     // Written by AchievementService.
     const { achievement, tier } = row.payload as { achievement: Deed; tier: number };
     return { ...base, type: row.event_type, achievement, tier };
+  }
+  if (row.event_type === "feedback.answered") {
+    // Written by FeedbackService.
+    return { ...base, type: row.event_type };
   }
   if (row.event_type === "blueprint.found") {
     // Written by MissionService.

@@ -31,6 +31,7 @@ type SocialNotification = {
 type ProgressNotification = { id: number; occurredAt: string; read: boolean } & (
   | { type: "research.finished"; technology: PersonalTechnologyId; level: number }
   | { type: "blueprint.found"; itemName: string }
+  | { type: "feedback.answered" }
   | { type: "achievement.reached"; achievement: Deed; tier: number }
 );
 type CrewNotification = {
@@ -174,6 +175,14 @@ function NotificationText({ notification }: { notification: Notification }) {
             {t("Meine Erfolge")}
           </Link>
         </p>
+      </>
+    );
+  }
+  if (notification.type === "feedback.answered") {
+    return (
+      <>
+        <strong>{t("Antwort auf deine Rückmeldung")}</strong>
+        <p>{t("Du findest sie unter dem Knopf „Rückmeldung“ oben rechts.")}</p>
       </>
     );
   }

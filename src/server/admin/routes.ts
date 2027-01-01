@@ -4,7 +4,9 @@ import { AppError } from "../errors.js";
 import { objectSchema, reply, sectorField, send, stringField, uuidField } from "../http.js";
 import type { HttpRouter } from "../router.js";
 import { readJsonBody, type HttpContext, type Middleware } from "../security.js";
+import { feedbackKinds, type FeedbackKind, type FeedbackService } from "../feedback/service.js";
 import type { SettingsService } from "../settings/service.js";
+import { balancePeriods, type BalanceService } from "./balance.js";
 import {
   crisisKinds,
   reportReasons,
@@ -46,6 +48,8 @@ export function registerAdminRoutes(
   accounts: AccountService,
   admin: AdminService,
   settings: SettingsService | undefined,
+  balance: BalanceService,
+  feedback: FeedbackService,
   access: {
     readonly authenticated: Middleware;
     readonly requirePermission: (permission: string) => Middleware;
@@ -130,6 +134,36 @@ export function registerAdminRoutes(
     (actorId, { id, reason }) => admin.closeReport(actorId, id, reason),
   );
 
+  router.add(
+    "GET",
+    "/api/feedback",
+    async ({ principal, response }) =>
+      reply(response, "/api/feedback", { feedback: await feedback.own(principal!.subject) }),
+    [access.authenticated],
+  );
+  write(
+    "/api/feedback",
+    "profile:write",
+    (value) => ({
+      kind: oneOf<FeedbackKind>(value.kind, "kind", feedbackKinds),
+      text: stringField(value.text, "text", 1_000),
+      page: stringField(value.page, "page", 200),
+    }),
+    (playerId, input) => feedback.send({ playerId, ...input }),
+  );
+  read("/api/admin/feedback", "report:handle", async () => ({ feedback: await feedback.list() }));
+  write(
+    "/api/admin/feedback/answer",
+    "report:handle",
+    (value) => ({ id: uuidField(value.id, "id"), reason: reasonField(value.reason) }),
+    (actorId, { id, reason }) => feedback.answer(actorId, id, reason),
+  );
+  read("/api/admin/balance", "economy:manage", async (context) => {
+    const days = Number(query(context).get("days") ?? 30);
+    const period = balancePeriods.find((known) => known === days);
+    if (!period) throw new AppError("Invalid days", 400, "VALIDATION_FAILED");
+    return balance.overview(period);
+  });
   read("/api/admin/economy", "economy:manage", async (context) => {
     const playerId = query(context).get("playerId");
     return admin.economy(playerId === null ? null : uuidField(playerId, "playerId"));

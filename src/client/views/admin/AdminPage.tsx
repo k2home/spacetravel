@@ -3,7 +3,9 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider.js";
 import { useTranslation } from "../../preferences/PreferencesProvider.js";
 import { AdminAudit } from "./AdminAudit.js";
+import { AdminBalance } from "./AdminBalance.js";
 import { AdminEconomy } from "./AdminEconomy.js";
+import { AdminFeedback } from "./AdminFeedback.js";
 import { AdminInvites } from "./AdminInvites.js";
 import { AdminPlayers } from "./AdminPlayers.js";
 import { AdminReports } from "./AdminReports.js";
@@ -22,10 +24,12 @@ export function AdminPage() {
   const tabs: Array<{ id: string; label: string; content: ReactNode }> = [
     { id: "players", label: t("Spieler"), content: <AdminPlayers /> },
     { id: "reports", label: t("Meldungen"), content: <AdminReports /> },
+    { id: "feedback", label: t("Rückmeldungen"), content: <AdminFeedback /> },
     ...(account.roles.includes("admin")
       ? [
           { id: "invites", label: t("Einladungen"), content: <AdminInvites /> },
           { id: "economy", label: t("Wirtschaft"), content: <AdminEconomy /> },
+          { id: "balance", label: t("Balance"), content: <AdminBalance /> },
           { id: "world", label: t("Welt"), content: <AdminWorld /> },
           { id: "settings", label: t("Spielwerte"), content: <AdminSettings /> },
           { id: "status", label: t("Serverstatus"), content: <AdminStatus /> },

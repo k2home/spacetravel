@@ -25,6 +25,8 @@ export const adminConfig = {
   pageSize: 50,
   /** Reports by one player within a day. */
   reportsPerDay: 5,
+  /** Feedback on the game by one player within a day. */
+  feedbackPerDay: 10,
   maxCorrectionMinorUnits: 100_000_000_000n,
 } as const;
 

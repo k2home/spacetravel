@@ -22,6 +22,8 @@ import {
 } from "../security.js";
 import { registerAdminRoutes } from "../admin/routes.js";
 import type { AdminService } from "../admin/service.js";
+import type { BalanceService } from "../admin/balance.js";
+import type { FeedbackService } from "../feedback/service.js";
 import type { SettingsService } from "../settings/service.js";
 import type { AccountDeletionService } from "./deletion.js";
 import { normalizeEmail, type AccountRole, type AccountService } from "./service.js";
@@ -182,6 +184,8 @@ export function registerAccountRoutes(
     secureCookies: boolean;
     deletion?: AccountDeletionService;
     admin?: AdminService;
+    balance?: BalanceService;
+    feedback?: FeedbackService;
     galaxy?: GalaxyWorldService;
     ships?: PersonalShipService;
     stations?: StationService;
@@ -3712,8 +3716,9 @@ export function registerAccountRoutes(
     },
     [authenticated, requirePermission("account:suspend")],
   );
-  if (options.admin) {
-    registerAdminRoutes(router, service, options.admin, options.settings, {
+  const { admin, balance, feedback } = options;
+  if (admin && balance && feedback) {
+    registerAdminRoutes(router, service, admin, options.settings, balance, feedback, {
       authenticated,
       requirePermission,
     });

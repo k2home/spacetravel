@@ -8,6 +8,8 @@ import type { HttpRouter } from "../router.js";
 import { PostgresAuditSink } from "../persistence/audit.js";
 import type { SettingsService } from "../settings/service.js";
 import { AdminService } from "../admin/service.js";
+import { BalanceService } from "../admin/balance.js";
+import { FeedbackService } from "../feedback/service.js";
 import type { ServerMonitor } from "../monitor.js";
 import { AccountDeletionService } from "./deletion.js";
 import { RetentionService } from "./retention.js";
@@ -352,10 +354,16 @@ export function createAccountModule(
         () => context.resolve<LiveHub>("live.hub").size,
       );
       context.provide("admin.service", admin);
+      const balance = new BalanceService(sql);
+      context.provide("admin.balance", balance);
+      const feedback = new FeedbackService(sql);
+      context.provide("feedback.service", feedback);
       registerAccountRoutes(router, service, {
         secureCookies,
         deletion,
         admin,
+        balance,
+        feedback,
         settings: context.resolve<SettingsService>("settings.service"),
         galaxy,
         ships,

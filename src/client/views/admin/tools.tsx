@@ -29,6 +29,7 @@ export function useAdminAction(reload: () => Promise<void>) {
     INSUFFICIENT_FUNDS: t("So viel Geld ist nicht vorhanden."),
     MONEY_ACCOUNT_NOT_FOUND: t("Der Spieler hat noch kein Geldkonto."),
     REPORT_CLOSED: t("Diese Meldung ist schon erledigt oder betrifft dich selbst."),
+    FEEDBACK_CLOSED: t("Diese Rückmeldung ist schon beantwortet."),
     INVITE_CLOSED: t("Diese Einladung ist nicht mehr offen."),
     INCIDENT_RUNNING: t("Dort läuft bereits ein solches Ereignis."),
     INCIDENT_IMPOSSIBLE: t("Dieses Ereignis ist in diesem Sektor nicht möglich."),
@@ -80,8 +81,11 @@ export function ReasonForm({
   busy,
   onSubmit,
   children,
+  label,
 }: {
   title: string;
+  /** Instead of "Begründung". */
+  label?: string;
   action: string;
   busy: boolean;
   onSubmit: (reason: string) => void;
@@ -100,7 +104,7 @@ export function ReasonForm({
       <form className="admin-form" onSubmit={submit}>
         {children}
         <label>
-          {t("Begründung")}
+          {label ?? t("Begründung")}
           <input
             value={reason}
             required

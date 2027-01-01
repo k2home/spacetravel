@@ -470,6 +470,44 @@ test("a friend of a faction gets a title, and players compare their deeds", asyn
   await expect(player.getByText("Du bist in deinem Profil abgemeldet")).toBeVisible();
 });
 
+test("a player sends feedback and reads the answer", async () => {
+  await visit(player, "/galaxy");
+  await player.getByRole("button", { name: "Rückmeldung", exact: true }).click();
+  const form = player.getByRole("dialog");
+  await form.getByLabel("Worum geht es?").selectOption({ label: "Fehler im Spiel" });
+  await form.getByLabel("Was möchtest du uns sagen?").fill(attack);
+  await form.getByRole("button", { name: "Absenden" }).click();
+  await expect(form.getByText("Danke! Deine Rückmeldung ist angekommen.")).toBeVisible();
+  await expect(form.getByText("Noch nicht beantwortet")).toBeVisible();
+  await player.keyboard.press("Escape");
+  await expect(form).toBeHidden();
+
+  await visit(admin, "/admin?tab=feedback");
+  const entry = admin.locator("li", { hasText: attack });
+  await expect(entry).toContainText("Seite /galaxy");
+  await entry.getByText("Antworten und abschließen").click();
+  await entry.getByLabel("Antwort an den Spieler").fill("Ist behoben.");
+  await entry.getByRole("button", { name: "Antwort senden" }).click();
+  await expect(admin.getByText("Keine offenen Rückmeldungen.")).toBeVisible();
+
+  await player.getByRole("button", { name: "Rückmeldung", exact: true }).click();
+  await expect(form.getByText("Ist behoben.")).toBeVisible();
+  await form.getByRole("button", { name: "Schließen" }).click();
+});
+
+test("an administrator sees whether the game is in balance", async () => {
+  await visit(admin, "/admin?tab=balance");
+  const chart = admin.locator(".balance-chart svg");
+  await chart.focus();
+  await admin.keyboard.press("ArrowLeft");
+  await expect(chart).toHaveAccessibleName(/Geldmenge je Tag/);
+  await expect(admin.getByRole("row", { name: /Startguthaben und Einführung/ })).toBeVisible();
+  await admin.getByRole("button", { name: "90 Tage" }).click();
+  await expect(admin.getByRole("row", { name: /^Eisenerz/ })).toBeVisible();
+  await admin.getByRole("link", { name: "Spielwerte dazu" }).last().click();
+  await expect(admin.getByRole("button", { name: "Alle Kategorien" })).toBeVisible();
+});
+
 test("players have no access to the administration", async () => {
   await expect(player.getByRole("link", { name: "Verwaltung" })).toHaveCount(0);
   await visit(player, "/admin?tab=economy");

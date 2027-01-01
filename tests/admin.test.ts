@@ -4,8 +4,11 @@ import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../src/server/accounts/crypto.js";
 import type { AccountService } from "../src/server/accounts/service.js";
+import { activityOf, type BalanceService } from "../src/server/admin/balance.js";
 import { adminConfig, type AdminService } from "../src/server/admin/service.js";
 import { createApplication } from "../src/server/app.js";
+import { RetentionService } from "../src/server/accounts/retention.js";
+import type { FeedbackService } from "../src/server/feedback/service.js";
 import { ServerMonitor } from "../src/server/monitor.js";
 import type { StationService } from "../src/server/stations/service.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
@@ -27,6 +30,23 @@ describe("server monitor", () => {
   });
 });
 
+describe("activities in the balance overview", () => {
+  it("come from the keys of payments", () => {
+    const keys = ["mission", "market", "survey", "ship-sale", "upkeep", "construction", "guide"];
+    expect(keys.map(activityOf)).toEqual([
+      "missions",
+      "market",
+      "exploration",
+      "ships",
+      "travel",
+      "bases",
+      "start",
+    ]);
+    expect(activityOf("module.relic-drive")).toBe("exploration");
+    expect(activityOf("something-new")).toBe("other");
+  });
+});
+
 const databaseUrl = process.env.DATABASE_URL;
 
 describe.skipIf(!databaseUrl)("administration", () => {
@@ -40,6 +60,8 @@ describe.skipIf(!databaseUrl)("administration", () => {
   let sql: Sql;
   let accounts: AccountService;
   let admin: AdminService;
+  let balances: BalanceService;
+  let feedback: FeedbackService;
   let shipyard: ShipyardService;
   const chief = { id: "", name: "" };
 
@@ -90,6 +112,8 @@ describe.skipIf(!databaseUrl)("administration", () => {
     sql = app.modules.resolve<Sql>("persistence.client");
     accounts = app.modules.resolve<AccountService>("accounts.service");
     admin = app.modules.resolve<AdminService>("admin.service");
+    balances = app.modules.resolve<BalanceService>("admin.balance");
+    feedback = app.modules.resolve<FeedbackService>("feedback.service");
     shipyard = app.modules.resolve<ShipyardService>("ships.shipyard");
     Object.assign(chief, await account("admin"));
   });
@@ -105,12 +129,13 @@ describe.skipIf(!databaseUrl)("administration", () => {
     const [player, moderator] = [await account(), await account("moderator")];
     const status = async (id: string) => {
       const call = await client(id);
-      const paths = ["players", "reports", "audit", "invites", "economy", "world", "status"];
+      const paths = ["players", "reports", "audit", "feedback"];
+      paths.push("invites", "economy", "world", "status", "balance");
       return Promise.all(paths.map(async (path) => (await call("/api/admin/" + path)).status));
     };
-    expect(await status(player.id)).toEqual([403, 403, 403, 403, 403, 403, 403]);
-    expect(await status(moderator.id)).toEqual([200, 200, 200, 403, 403, 403, 403]);
-    expect(await status(chief.id)).toEqual([200, 200, 200, 200, 200, 200, 200]);
+    expect(await status(player.id)).toEqual(Array(9).fill(403));
+    expect(await status(moderator.id)).toEqual([...Array(4).fill(200), ...Array(5).fill(403)]);
+    expect(await status(chief.id)).toEqual(Array(9).fill(200));
 
     const call = await client(moderator.id);
     const body = { accountId: player.id, status: "suspended", reason };
@@ -205,6 +230,98 @@ describe.skipIf(!databaseUrl)("administration", () => {
       await report((await account()).id);
     }
     await expect(report(chief.id)).rejects.toMatchObject({ code: "RATE_LIMITED" });
+  });
+
+  it("collects feedback, answers it once and tells the player", async () => {
+    const [anna, ben] = [await account(), await account()];
+    const call = await client(anna.id);
+    const body = { kind: "balance", text: " Zu teuer ", page: "/ships" };
+    expect((await call("/api/feedback", body)).status).toBe(200);
+    expect((await call("/api/feedback", { ...body, kind: "spam" })).status).toBe(400);
+    expect((await call("/api/feedback", { ...body, text: " " })).status).toBe(400);
+    expect((await call("/api/feedback", { ...body, page: "https://x.invalid" })).status).toBe(400);
+    expect(await feedback.own(ben.id)).toEqual([]);
+    const entry = (await feedback.list()).find((row) => row.playerId === anna.id)!;
+    expect(entry).toMatchObject({ body: "Zu teuer", page: "/ships", answer: null });
+
+    const answer = () => feedback.answer(chief.id, entry.id, "Wird günstiger.");
+    const results = await Promise.allSettled([answer(), answer()]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(await feedback.own(anna.id)).toMatchObject([{ answer: "Wird günstiger." }]);
+    expect((await audits(anna.id))[0]).toMatchObject({ action: "feedback.answered" });
+    const news = (await (await call("/api/notifications")).json()) as {
+      notifications: Array<{ type: string }>;
+    };
+    expect(news.notifications[0]).toMatchObject({ type: "feedback.answered" });
+
+    for (let index = 1; index < adminConfig.feedbackPerDay; index += 1) {
+      await feedback.send({ playerId: anna.id, kind: "idea", text: "Idee " + index, page: "/" });
+    }
+    expect((await call("/api/feedback", body)).status).toBe(429);
+
+    await sql`UPDATE player_feedback SET handled_at = now() - interval '366 days'
+      WHERE id = ${entry.id}::uuid`;
+    await new RetentionService(sql).sweep();
+    const left = await sql`SELECT 1 FROM player_feedback WHERE player_id = ${anna.id}::uuid`;
+    expect(left).toHaveLength(adminConfig.feedbackPerDay - 1);
+  });
+
+  it("shows whether the values of the game fit together", async () => {
+    const anna = await account();
+    await admin.correctMoney({
+      ...{ id: randomUUID(), actorId: chief.id, playerId: anna.id, reason },
+      amountMinorUnits: "7000000",
+    });
+    const mission = (status: string, hours: number | null) => sql`INSERT INTO missions
+        (id, player_id, offer_key, mission_type, origin, target, quantity, reward_minor_units,
+          status, accepted_at, finished_at)
+      VALUES (${randomUUID()}::uuid, ${anna.id}, ${randomUUID()}, 'explore', '{}'::jsonb,
+        '{}'::jsonb, 0, 40000, ${status}, now() - interval '5 hours',
+        now() - interval '5 hours' + ${hours}::float8 * interval '1 hour')`;
+    await mission("completed", 2);
+    await mission("completed", 4);
+    await mission("cancelled", 1);
+    await mission("active", null);
+    await sql`INSERT INTO trade_log (owner_type, owner_id, side, item_id, quantity,
+        total_minor_units, station_name, occurred_at)
+      VALUES ('player', ${anna.id}, 'sell', 'resource.crystal', 3, 12000, 'Probe', now()),
+        ('player', ${anna.id}, 'sell', 'resource.crystal', 9, 12000, 'Probe',
+          now() - interval '20 days')`;
+    const view = await balances.overview(7);
+    expect(view.missions).toEqual([
+      {
+        type: "explore",
+        accepted: 4,
+        completed: 2,
+        cancelled: 1,
+        averageRewardMinorUnits: "40000",
+        averageHours: 3,
+      },
+    ]);
+    const crystal = view.goods.find((entry) => entry.itemId === "resource.crystal")!;
+    expect(crystal).toMatchObject({ sold: 3, bought: 0, earnedMinorUnits: "12000" });
+    expect(crystal.lowestPrice).toBeLessThanOrEqual(crystal.averagePrice);
+    const month = await balances.overview(30);
+    expect(month.goods.find((entry) => entry.itemId === "resource.crystal")!.sold).toBe(12);
+    expect(month.money.daily.length).toBeGreaterThanOrEqual(30);
+
+    // Everything that players own has come from the game at some time, and this world is young.
+    const [owned] = await sql<Array<{ sum: string }>>`SELECT sum(balance_minor_units)::text AS sum
+      FROM currency_accounts WHERE owner_type IN ('player', 'crew', 'system')`;
+    const total = (pick: (entry: (typeof view)["money"]["activities"][number]) => string) =>
+      view.money.activities.reduce((sum, entry) => sum + BigInt(pick(entry)), 0n);
+    const gain = total((entry) => entry.incomeMinorUnits) - total((entry) => entry.spentMinorUnits);
+    expect(String(gain)).toBe(owned!.sum);
+    const days = view.money.daily.reduce((sum, day) => sum + BigInt(day.changeMinorUnits), 0n);
+    expect(days).toBe(gain);
+
+    expect(view.wallets.groups.reduce((sum, group) => sum + group.players, 0)).toBe(
+      view.wallets.players,
+    );
+    expect(view.wallets.groups.find((group) => group.from === 20_000)!.players).toBe(1);
+    expect(view.progress).toHaveLength(1);
+    expect(view.progress[0]).toMatchObject({ fromDays: 0, belowDays: 1, withBase: 0 });
+    expect(JSON.stringify(view)).not.toContain(anna.name);
   });
 
   it("corrects money once, in both directions and only with a trace", async () => {
