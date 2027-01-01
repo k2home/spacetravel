@@ -379,6 +379,13 @@
       "when": 1798646452000,
       "tag": "0053_trade_book_queue_contracts",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798732852000,
+      "tag": "0054_bare_mining",
+      "breakpoints": true
     }
   ]
 }

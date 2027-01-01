@@ -1503,8 +1503,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 55 | Missionen und Kampf (C1 bis C6) | 12 | Umgesetzt (PR 89) |
 | 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Umgesetzt (PR 90) |
 | 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Umgesetzt (PR 92) |
-| 58 | Basen und Forschung (F1 bis F4) | 12 | Als Nächstes |
-| 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Geplant |
+| 58 | Basen und Forschung (F1 bis F4) | 12 | Umgesetzt (PR 94) |
+| 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Als Nächstes |
 | 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
 | 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
 | 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
@@ -1573,6 +1573,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2027-01-01 – Basen und Forschung (Paket 58):** Basen erscheinen als leuchtende Zeichnung auf der Planetenoberfläche und in der Verwaltung; jedes Modul ist zu sehen, auch während des Baus. Eine Checkliste führt in sieben Schritten zur ersten Basis mit Förderanlage. Besondere Planeten wirken auf Basen: Vulkanwelten fördern mehr, Ringplaneten bieten mehr Lagerplatz, auf Kristallwelten arbeiten Fabriken schneller, auf Lebenswelten kostet der Betrieb weniger. Jede fünfte Stufe einer Technologie ist ein Meilenstein: längere Warteschlangen, größere Serien, mehr Module je Basis, weitere Bauplätze im Orbit, Abbau ohne passendes Modul und Tiefenscans ohne Tiefenscanner. Alle Werte sind im Adminbereich einstellbar. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Wirkungen und Abstand der Meilensteine.
 - **2027-01-01 – Abbau, Handel und Herstellung (Paket 57):** Vor dem Abbau stehen die Dauer bis zum Ende, die Menge und der ungefähre Erlös. Die ganze Ladung lässt sich auf einmal verkaufen; Gewinn oder Verlust ergibt sich aus dem durchschnittlichen Einkaufspreis. Jede Station zeigt ihren Preisverlauf, das Handelsbuch merkt sich die Preise besuchter Stationen und die eigenen Geschäfte. Kristalle, Schaltkreise und Artefakte brauchen mehr Frachtraum; Gewicht und Rauminhalt aller Waren und Module sind im Adminbereich einstellbar. Schiffe stellen bis zu fünf Aufträge nacheinander her, auf Wunsch samt fehlender Teile, und jeder Auftrag lässt sich abbrechen. Spieler schicken Ware mit Schiffen anderer Spieler; Ware, Lohn und Pfand verwahrt die Station bis zur Lieferung.
 - **2027-01-01 – Offene Registrierung (Paket 64, I4, Vorgabe von K 42):** Jeder kann sich mit E-Mail-Adresse, Spielername und Passwort registrieren und sofort spielen, ohne Einladung und ohne Bestätigungsmail. Das ersetzt den bisherigen Zugang nur mit Einladung; Einladungen gelten weiter. Die Zahl neuer Konten innerhalb von 24 Stunden ist im Adminbereich einstellbar (Startwert 100, vorläufig), 0 schließt die Registrierung. Das erste Konto legt weiterhin der Administrator an.
 - **2026-12-31 – Schiffe und Ausrüstung (Paket 56):** Die Schiffsklassen unterscheiden sich in Tempo, Tank, Verbrauch, Hülle und Schilden. Bergbauschiff, Frachter und Forschungsschiff kommen hinzu; das Forschungsschiff hat einen Tiefenscanner eingebaut. Größere Schiffe haben einen zweiten Zusatzplatz, die Fregatte auch einen zweiten Waffenplatz. Module derselben Art stehen in einer Vergleichstabelle, Ausrüstungen lassen sich als Set speichern und mit einem Klick einbauen. Eigene Schiffe bekommen kostenlos Farbe und Muster, eingebaute Module sind am Schiff zu sehen. Die Fregatte trägt weniger Fracht als bisher, weil der Frachter diese Aufgabe übernimmt.
@@ -1833,10 +1834,10 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Umgesetzt (PR 92) |
 | E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Umgesetzt (PR 92) |
 | E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Umgesetzt (PR 92) |
-| F1 | Basen und Forschung | Basis als Bild auf der Planetenoberfläche | Angenommen |
-| F2 | Basen und Forschung | Checkliste zur ersten Basis | Angenommen |
-| F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Angenommen |
-| F4 | Basen und Forschung | Meilensteine in der Forschung schalten Neues frei | Angenommen |
+| F1 | Basen und Forschung | Basis als Bild auf der Planetenoberfläche | Umgesetzt (PR 94) |
+| F2 | Basen und Forschung | Checkliste zur ersten Basis | Umgesetzt (PR 94) |
+| F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Umgesetzt (PR 94) |
+| F4 | Basen und Forschung | Meilensteine in der Forschung schalten Neues frei | Umgesetzt (PR 94) |
 | F5 | Basen und Forschung | Ausbau zur gemeinsamen Raumstation als langfristiges Ziel | Zurückgestellt |
 | G1 | Fraktionen, Crews und Gemeinschaft | Belohnungen für hohen Ruf: ab „Befreundet“ Titel und Lackierung, ab „Verbündet“ ein eigenes Modul jeder Fraktion | Angenommen |
 | G2 | Fraktionen, Crews und Gemeinschaft | Galaxienachrichten | Angenommen |

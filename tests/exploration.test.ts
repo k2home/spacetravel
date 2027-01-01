@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { researchConfig } from "../src/server/research/network.js";
 import type { AddressInfo } from "node:net";
 import postgres, { type Sql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -170,6 +171,19 @@ describe.skipIf(!databaseUrl)("exploration", () => {
       await exploration.investigate(playerId, where(system), system.id, place.id, shipId);
     }
     expect((await exploration.system(playerId, where(system), system.id)).status).toBe("explored");
+  });
+
+  it("scans deeply without the scanner after enough research", async () => {
+    const system = find(has("anomaly"));
+    const { playerId, shipId } = await pilotAt(system);
+    await sql`INSERT INTO player_research
+      (player_id, technology, level, idempotency_key, started_at, finishes_at, completed)
+      VALUES (${playerId}::uuid, 'cartography', ${researchConfig.milestones.every},
+        ${randomUUID()}, now(), now(), true)`;
+    await exploration.scan(playerId, where(system), system.id, shipId);
+    expect((await exploration.system(playerId, where(system), system.id)).survey).toMatchObject({
+      level: 2,
+    });
   });
 
   it("allows only a simple scan with damaged sensors", async () => {

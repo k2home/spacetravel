@@ -418,9 +418,14 @@ export class OrderService {
     const suitable = view.deposits
       .filter(
         (entry) =>
-          entry.moduleInstalled && (step.itemId === null || entry.resourceId === step.itemId),
+          (entry.moduleInstalled || entry.bareShare > 0) &&
+          (step.itemId === null || entry.resourceId === step.itemId),
       )
-      .sort((left, right) => right.available - left.available)[0];
+      .sort(
+        (left, right) =>
+          Number(right.moduleInstalled) - Number(left.moduleInstalled) ||
+          right.available - left.available,
+      )[0];
     if (!suitable) {
       const present = view.deposits.some(
         (entry) => step.itemId === null || entry.resourceId === step.itemId,

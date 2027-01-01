@@ -20,6 +20,22 @@ Spieler erforschen eigene Themen und lernen besondere Rezepte. Alle Werte stehen
   anderen um 25 %. Er lässt sich ändern, solange nichts läuft.
 - Eigene Stufen kommen zu denen der [Crew](crew-development.md) hinzu und bleiben beim Austritt erhalten.
 
+### Meilensteine
+
+Jede fünfte Stufe schaltet etwas frei. Die Wirkungen addieren sich mit jedem weiteren Meilenstein.
+
+| Thema | Je Meilenstein |
+| --- | --- |
+| Werkstoffkunde | ein weiterer Auftrag in der Warteschlange je Schiff |
+| Präzisionsfertigung | fünf weitere Durchläufe je Auftrag im Schiff |
+| Bautechnik | ein weiteres Modul je eigener Basis |
+| Geologie | ein weiterer Bauplatz im Orbit je eigenem Planeten |
+| Abbautechnik | Abbau ohne passendes Modul mit 50 % Tempo, ab dem zweiten mit vollem Tempo |
+| Kartografie | Tiefenscans ohne Tiefenscanner, nur der erste Meilenstein zählt |
+
+Es zählt die eigene Forschung, nicht die der Crew. Für Crew-Basen zählen Bautechnik und Geologie der Crew. Die
+Werte stehen in `researchConfig.milestones` und sind im Adminbereich einstellbar.
+
 ## Baupläne
 
 | Seltenheit | Rezept | Herkunft |

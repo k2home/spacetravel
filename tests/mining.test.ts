@@ -6,6 +6,7 @@ import { hashPassword } from "../src/server/accounts/crypto.js";
 import { createApplication } from "../src/server/app.js";
 import type { InventoryService } from "../src/server/inventory/service.js";
 import type { PlayerStorageService } from "../src/server/inventory/storage.js";
+import { researchConfig } from "../src/server/research/network.js";
 import { TravelService } from "../src/server/navigation/travel.js";
 import { runMigrations } from "../src/server/persistence/migrate.js";
 import { ResourceCatalogService } from "../src/server/resources/catalog.js";
@@ -172,6 +173,29 @@ integration("automatic mining", () => {
         resource.name,
       );
     }
+  });
+
+  it("works without the module after enough research, only slower", async () => {
+    const target = await shipAt("iron-ore");
+    const { every, bareMining } = researchConfig.milestones;
+    await sql`INSERT INTO player_research
+      (player_id, technology, level, idempotency_key, started_at, finishes_at, completed)
+      VALUES (${target.playerId}::uuid, 'mining', ${every}, ${randomUUID()}, now(), now(), true)`;
+    const offer = async () =>
+      (await mining.overview(target.playerId))[0]!.deposits.find(
+        (entry) => entry.planetId === target.planetId && entry.resourceId === "iron-ore",
+      )!;
+    const bare = await offer();
+    expect(bare).toMatchObject({ moduleInstalled: false, bareShare: bareMining });
+    await start(target);
+    clock = new Date(clock.getTime() + 3_600_000);
+    await mining.settle();
+    expect(await operation(target.playerId)).toMatchObject({ status: "running" });
+    expect(await cargo(target.playerId)).toBe(
+      Math.floor((await operation(target.playerId))!.unitsPerHour + 1e-6),
+    );
+    await ships.installModule(target.playerId, target.shipId, "mining-laser");
+    expect((await offer()).unitsPerHour).toBeCloseTo(bare.unitsPerHour / bareMining, 0);
   });
 
   it("requires the matching module and presence at the deposit", async () => {

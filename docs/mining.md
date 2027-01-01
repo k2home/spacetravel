@@ -23,6 +23,7 @@ Alle Spieler teilen sich denselben Bestand. Er regeneriert sich gleichmäßig bi
 Das Schiff muss sich im System befinden und darf nicht reisen. Der Ertrag geht direkt in den
 Frachtraum. Der Abbau endet, wenn der Spieler ihn beendet, der Frachtraum voll ist, das Vorkommen
 erschöpft ist oder das Modul fehlt. Während des Abbaus kann das Schiff keine Reise starten.
+Mit Abbautechnik ab Stufe 5 geht der Abbau auch ohne Modul, zunächst mit halbem Tempo (siehe [Forschung](research.md)).
 Abgerechnet wird minütlich im Hintergrund und bei jedem Abruf; angefangene Einheiten gehen dabei
 nicht verloren.
 

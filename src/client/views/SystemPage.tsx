@@ -302,7 +302,7 @@ export function SystemPage() {
                     {planet.trait ? (
                       <p>
                         <strong>{traitWords(planet.trait).title}.</strong>{" "}
-                        {traitWords(planet.trait).effect}
+                        {traitWords(planet.trait).effect} {traitWords(planet.trait).base}
                       </p>
                     ) : null}
                     <Link

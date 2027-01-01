@@ -1546,6 +1546,50 @@ const englishOverrides: Record<string, string> = {
   Lagermodul: "Storage module",
   Förderanlage: "Extractor",
   "Station im Orbit": "Orbital station",
+  "Ringplanet: Lager der Basen": "Ringed planet: storage of bases",
+  "Vulkanwelt: Förderung der Basen": "Volcanic world: yield of bases",
+  "Kristallwelt: Dauer in Fabriken": "Crystal world: time in factories",
+  "Lebenswelt: Betriebskosten der Basen": "Living world: running costs of bases",
+  "Je {every} Stufen bringt Bautechnik mehr Module je Crew-Basis (+{modules}) und Geologie mehr Bauplätze im Orbit (+{sites}).":
+    "Every {every} levels, construction brings more modules per crew base (+{modules}) and geology more sites in orbit (+{sites}).",
+  "Gebühr ansparen": "Save up for the fee",
+  "Jeder Planet kostet einmalig eine Gebühr. Monde sind günstiger.":
+    "Every planet costs a fee once. Moons are cheaper.",
+  "Missionen bringen Credits": "Missions earn credits",
+  "Besitzbake an Bord nehmen": "Take a claim beacon aboard",
+  "Du stellst sie in der Werkstatt her. Sie muss im Frachtraum eines Schiffs liegen.":
+    "You make it in the workshop. It has to be in the hold of a ship.",
+  "Zu einem freien Planeten fliegen": "Fly to a free planet",
+  "Das System muss gescannt sein. Besondere Planeten haben eigene Vorteile.":
+    "The system has to be scanned. Special planets have advantages of their own.",
+  "Planeten beanspruchen": "Claim the planet",
+  "Dein Schiff bleibt im System, bis die Reservierung abgelaufen ist.":
+    "Your ship stays in the system until the reservation has ended.",
+  "Material und Baukosten bereithalten": "Have materials and building costs ready",
+  "Das Material liegt in einem Schiff im System. Die Mengen stehen am Bauplatz.":
+    "The materials are in a ship in the system. The building site lists the quantities.",
+  "Der Bau läuft auch weiter, wenn dein Schiff abfliegt oder du nicht da bist.":
+    "Construction continues even if your ship leaves or you are away.",
+  "Sie fördert jede Stunde Rohstoffe, auch während du nicht spielst.":
+    "It produces resources every hour, even while you are not playing.",
+  "Dein Weg zur ersten Basis": "Your way to the first base",
+  "Ohne passendes Modul mit {percent} % Tempo": "Without a matching module at {percent} % speed",
+  "Basen auf diesem Himmelskörper": "Bases on this world",
+  "Basis verwalten": "Manage base",
+  Freigeschaltet: "Unlocked",
+  "Meilenstein auf Stufe": "Milestone at level",
+  "Aufträge in der Warteschlange je Schiff: +{count}": "Queued jobs per ship: +{count}",
+  "Durchläufe je Auftrag im Schiff: +{count}": "Runs per job on a ship: +{count}",
+  "Module je eigener Basis: +{count}": "Modules per own base: +{count}",
+  "Bauplätze im Orbit je eigenem Planeten: +{count}": "Sites in orbit per own planet: +{count}",
+  "Abbau ohne passendes Modul mit {percent} % Tempo":
+    "Mining without a matching module at {percent} % speed",
+  "Tiefenscans ohne Tiefenscanner": "Deep scans without a deep scanner",
+  "Basen haben hier mehr Lagerplatz.": "Bases have more storage here.",
+  "Förderanlagen liefern hier mehr.": "Extractors yield more here.",
+  "Fabriken arbeiten hier schneller.": "Factories work faster here.",
+  "Anlagen und Fabriken haben hier geringere Betriebskosten.":
+    "Extractors and factories have lower running costs here.",
   "Basis am Boden": "Surface base",
   "Im Bau": "Under construction",
   noch: "remaining:",

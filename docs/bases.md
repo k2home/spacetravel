@@ -30,6 +30,24 @@ Jeder Spieler hat höchstens eine Reservierung gleichzeitig, damit niemand Plane
 | Fabrik       | stellt Waren aus dem Lager der Basis her        |
 | Labor        | erforscht Technologien, nur in Basen einer Crew |
 
+Ab der fünften Stufe der eigenen [Forschung](research.md) trägt jede Basis weitere Module (Bautechnik), und Planeten
+bekommen weitere Bauplätze im Orbit (Geologie). Bei Crew-Basen zählt nur die Forschung der Crew.
+
+Eine Checkliste auf der Seite der Basen führt zur ersten eigenen Basis, bis ihre Förderanlage fertig ist. Die
+Planetenoberfläche zeigt alle Basen als Zeichnung mit Besitzer und Modulen, auch fremde.
+
+### Besondere Planeten
+
+| Planet                | Wirkung auf Basen                            |
+| --------------------- | -------------------------------------------- |
+| Vulkanwelt            | Förderanlagen liefern das 1,5-Fache          |
+| Ringplanet            | 1,5-facher Lagerplatz                        |
+| Kristallwelt          | Fabriken brauchen 75 % der Zeit              |
+| Lebenswelt mit Ruinen | halbe Betriebskosten für Anlagen und Fabriken |
+
+Die Werte stehen in `src/server/world/traits.ts`. Ändert sich der Lagerplatz, gilt das für bestehende Basen ab dem
+nächsten fertigen oder abgerissenen Modul.
+
 Fertige Module außer dem Kernmodul lassen sich abreißen. Ihr Material ist verloren. Ein Lagermodul bleibt, solange
 sein Platz gebraucht wird, eine Fabrik, solange sie arbeitet, und ein Labor,
 solange dort geforscht wird. [Forschung und Personal](crew-development.md) der Crew beschleunigen Bau und Fabriken
@@ -92,6 +110,7 @@ weiterhin ab.
 | `POST /api/bases/build`, `extend`     | Basis oder Modul bauen                                  |
 | `POST /api/bases/operate`, `rename`   | Förderung schalten, Basis umbenennen                    |
 | `POST /api/bases/produce`, `demolish` | Waren herstellen, Modul abreißen                        |
+| `GET /api/bases/on-planet`            | Alle Basen auf einem Planeten, Parameter `planetId`     |
 | `POST /api/bases/store`, `take`       | Waren ein- und ausladen                                 |
 | `POST /api/bases/market`              | Marktgebühr festlegen, in Hundertstel Prozent           |
 

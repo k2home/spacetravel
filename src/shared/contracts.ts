@@ -70,6 +70,7 @@ export interface ApiResponses {
   "/api/admin/world": Result<AdminService, "world">;
   "/api/auth/registration": Result<AccountService, "registrationStatus">;
   "/api/bases": Result<BaseService, "overview">;
+  "/api/bases/on-planet": Result<BaseService, "onPlanet">;
   "/api/codex": ReturnType<typeof codexFigures>;
   "/api/crafting": Result<CraftingService, "overview">;
   "/api/crew": Result<CrewService, "overview">;

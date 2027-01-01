@@ -2,7 +2,7 @@ import { failuresOf } from "../ships/failures.js";
 import { randomUUID } from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
 import { richer } from "../crews/technology.js";
-import { personalLevels } from "../research/network.js";
+import { personalLevels, scansDeeply } from "../research/network.js";
 import { AppError } from "../errors.js";
 import type { FactionService } from "../factions/service.js";
 import type { InventoryService } from "../inventory/service.js";
@@ -165,6 +165,7 @@ export class ExplorationService {
     const visits = await this.sql<VisitRow[]>`SELECT * FROM location_visits
       WHERE player_id = ${playerId} AND system_id = ${systemId}`;
     const names = await this.itemNames();
+    const deep = scansDeeply((await personalLevels(this.sql, playerId)).cartography);
     const visible = survey
       ? system.locations.filter((location) => requiredLevel(location.type) <= survey.level)
       : [];
@@ -201,7 +202,10 @@ export class ExplorationService {
       ships: present.map((ship) => ({
         id: ship.shipId,
         name: ship.name,
-        level: scanLevel(owned.find((entry) => entry.id === ship.shipId)),
+        level: scanLevel(
+          owned.find((entry) => entry.id === ship.shipId),
+          deep,
+        ),
       })),
       survey: survey
         ? { level: survey.level, scannedAt: new Date(survey.scanned_at).toISOString() }
@@ -290,7 +294,8 @@ export class ExplorationService {
     const location = toLocation(sector, system);
     await this.sql.begin(async (tx) => {
       const ship = await this.lockShip(tx, playerId, systemId, shipId);
-      const level = scanLevel(ship);
+      const { cartography } = await personalLevels(tx, playerId);
+      const level = scanLevel(ship, scansDeeply(cartography));
       // A repeated scan refreshes the data, a weaker one does not replace better data.
       await tx`INSERT INTO system_surveys AS known
           (player_id, system_id, location, level, own_level, scanned_at)
@@ -439,7 +444,8 @@ export class ExplorationService {
       if (!itemId || !visit || !hold) {
         throw new AppError("No such place is known here", 404, "LOCATION_NOT_FOUND");
       }
-      if (scanLevel(ship) < 2) {
+      const { cartography } = await personalLevels(tx, playerId);
+      if (scanLevel(ship, scansDeeply(cartography)) < 2) {
         throw new AppError("This needs a deep scanner", 409, "SCANNER_REQUIRED");
       }
       const found = await tx`INSERT INTO unique_discoveries
@@ -795,9 +801,10 @@ function secretOf(
     : { solved: false, keyName: names.get(keyItemId) ?? keyItemId, keys };
 }
 
-function scanLevel(ship: EquippedShip | undefined): SurveyLevel {
+/** Experienced cartographers need no deep scanner. */
+function scanLevel(ship: EquippedShip | undefined, deep: boolean): SurveyLevel {
   if (!ship || failuresOf(ship).includes("sensors")) return 1;
-  return hasDeepScanner(ship) ? 2 : 1;
+  return deep || hasDeepScanner(ship) ? 2 : 1;
 }
 
 function credits(amount: number): string {
