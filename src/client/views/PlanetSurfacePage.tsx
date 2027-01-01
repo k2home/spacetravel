@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { isRetryableApiError } from "../api/http.js";
 import { useApiResource } from "../api/useApiResource.js";
-import { PixiPlanetSurface } from "../components/PixiPlanetSurface.js";
+import { PlanetGlobe } from "../components/PlanetGlobe.js";
+import { PlanetSurfaceMap } from "../components/PlanetSurfaceMap.js";
 import { BasePicture } from "../components/BasePicture.js";
 import { useModuleNames } from "./baseWords.js";
 import type { ModuleKind, SiteKind } from "./basesModel.js";
@@ -63,7 +64,6 @@ export function PlanetSurfacePage() {
   const z = searchParams.get("z") ?? "";
   const wantedZone = searchParams.get("zone");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
-  const [pixiReady, setPixiReady] = useState(false);
   const requestPath =
     systemId && planetId && x && y && z
       ? (`/api/world/planets/surface?${new URLSearchParams({ systemId, planetId, x, y, z }).toString()}` as const)
@@ -83,6 +83,11 @@ export function PlanetSurfacePage() {
   );
   const bases = built?.bases ?? [];
   const traitWords = useTraitWords();
+  const planet = {
+    id: surface?.planetId ?? planetId,
+    type: surface?.planetType ?? "rocky",
+    trait: surface?.trait ?? null,
+  };
   const trait = surface?.trait ? traitWords(surface.trait) : null;
   const error = resourceError?.message ?? (requestPath ? "" : t("Planetenparameter fehlen."));
   useEffect(() => {
@@ -115,24 +120,27 @@ export function PlanetSurfacePage() {
       {surface ? (
         <>
           <header className="surface-heading">
-            <div>
-              <h1>{bodyName(surface.systemName, surface)}</h1>
-              <p>
-                {bodyType(t, surface.planetType, surface.moonIndex)} · {surface.width} ×{" "}
-                {surface.height} {t("Geländefelder")}
-              </p>
-              {trait ? (
+            <div className="surface-title">
+              <PlanetGlobe planet={planet} size={130} spinning />
+              <div>
+                <h1>{bodyName(surface.systemName, surface)}</h1>
                 <p>
-                  <strong>{trait.title}.</strong> {trait.effect} {trait.base}
+                  {bodyType(t, surface.planetType, surface.moonIndex)} · {surface.width} ×{" "}
+                  {surface.height} {t("Geländefelder")}
                 </p>
-              ) : null}
+                {trait ? (
+                  <p>
+                    <strong>{trait.title}.</strong> {trait.effect} {trait.base}
+                  </p>
+                ) : null}
+              </div>
             </div>
             <Link className="text-link" to={`/system?x=${x}&y=${y}&z=${z}&systemId=${systemId}`}>
               {t("Zur Systemansicht")}
             </Link>
           </header>
           <div className="surface-map-wrap">
-            <PixiPlanetSurface surface={surface} onReady={setPixiReady} />
+            <PlanetSurfaceMap planet={planet} surface={surface} />
             <div className="surface-orbit">
               {bases
                 .filter((base) => base.kind === "orbital")
@@ -173,13 +181,6 @@ export function PlanetSurfacePage() {
                 onClick={() => setSelectedZoneId(zone.id)}
               />
             ))}
-            {!pixiReady ? (
-              <div className="surface-render-fallback">
-                {t(
-                  "2D-Renderer wird vorbereitet oder ist nicht verfügbar. Landestellen und Geländedaten bleiben unten zugänglich.",
-                )}
-              </div>
-            ) : null}
           </div>
           {bases.length ? (
             <section className="surface-sites">

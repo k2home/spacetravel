@@ -42,6 +42,7 @@ import type { ShipyardService } from "../server/ships/shipyard.js";
 import type { SupplyService } from "../server/ships/supplies.js";
 import type { UpkeepService } from "../server/ships/upkeep.js";
 import type { SettingsService } from "../server/settings/service.js";
+import type { AlertService } from "../server/alerts/service.js";
 import type { AchievementService } from "../server/social/achievements.js";
 import type { SocialService } from "../server/social/service.js";
 import type { PublicSector, PublicSystem } from "../server/world/public.js";
@@ -115,6 +116,8 @@ export interface ApiResponses {
   "/api/overview": Result<GuideService, "overview">;
   "/api/overview/summary": Result<GuideService, "summary">;
   "/api/research": Result<ResearchService, "overview">;
+  "/api/alerts": Result<AlertService, "settings">;
+  "/api/alerts/waiting": Result<AlertService, "waiting">;
   "/api/news": Result<NewsService, "latest">;
   "/api/rules": Result<SettingsService, "rules">;
   "/api/salvage": Result<SalvageService, "overview">;

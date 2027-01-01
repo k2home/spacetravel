@@ -16,7 +16,9 @@ const problems: string[] = [];
 
 /** Collects what a player would never see: broken scripts and blocked content. */
 async function open(browser: Browser): Promise<Page> {
-  const page = await (await browser.newContext({ locale: "de-DE" })).newPage();
+  const page = await (
+    await browser.newContext({ locale: "de-DE", reducedMotion: "reduce" })
+  ).newPage();
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
     const text = message.text();
@@ -473,6 +475,91 @@ test("players have no access to the administration", async () => {
   await visit(player, "/admin?tab=economy");
   await expect(player).toHaveURL(/#\/$/);
   expect((await player.request.get("/api/admin/economy")).status()).toBe(403);
+});
+
+test("the system view moves and planets have pictures", async () => {
+  await newSession(player, "player@example.invalid");
+  const { sector } = (await (
+    await player.request.get("/api/world/sectors/preview?x=0&y=0&z=0")
+  ).json()) as { sector: { systems: Array<{ id: string; inhabited: boolean }> } };
+  const system = sector.systems.find((entry) => entry.inhabited)!;
+  await visit(player, "/system?x=0&y=0&z=0&systemId=" + system.id);
+  const planet = player.getByRole("button", { name: "Orbit 1", exact: true });
+  const place = () => planet.getAttribute("cx");
+  await expect(player.locator(".system-orbit-body image").first()).toBeVisible();
+  // The device of this player asks for little motion.
+  const motion = player.getByLabel("Bewegung");
+  await expect(motion).not.toBeChecked();
+  const start = await place();
+  await player.waitForTimeout(150);
+  expect(await place()).toBe(start);
+  await motion.check();
+  await expect.poll(place).not.toBe(start);
+  await motion.uncheck();
+  await planet.click();
+  await player.getByRole("link", { name: "Oberfläche ansehen" }).click();
+  await expect(player.locator("canvas.planet-globe")).toBeVisible();
+  await expect
+    .poll(() =>
+      player
+        .locator("canvas.planet-surface-map")
+        .evaluate((canvas: HTMLCanvasElement) =>
+          canvas.getContext("2d")!.getImageData(0, 0, 1, 1).data.at(3),
+        ),
+    )
+    .toBe(255);
+});
+
+test("a player chooses what reaches them outside of the game", async () => {
+  await sql`UPDATE accounts SET email_verified_at = NULL WHERE email = 'player@example.invalid'`;
+  await visit(player, "/settings");
+  const mailBox = player.getByLabel("Gefahr: E-Mail");
+  await expect(mailBox).toBeDisabled();
+  await player.getByRole("button", { name: "Code per E-Mail schicken" }).click();
+  await expect(player.getByLabel("Code aus der E-Mail")).toBeVisible();
+  const mails = (await (
+    await player.request.get(addresses.mail + "/?to=player@example.invalid")
+  ).json()) as Array<{ subject?: string }>;
+  const code = /\d{6}/.exec(mails.at(-1)!.subject!)![0];
+  await player.getByLabel("Code aus der E-Mail").fill(code);
+  await player.getByRole("button", { name: "Adresse bestätigen" }).click();
+  await mailBox.click();
+  await expect(mailBox).toBeChecked();
+  await player.reload();
+  await expect(mailBox).toBeChecked();
+  // The addresses of the tests have no HTTPS, so browsers cannot be woken.
+  await expect(player.getByText("brauchen eine Adresse mit HTTPS")).toBeVisible();
+});
+
+test("the game can be installed and its background part shows messages", async () => {
+  const manifest = await player.request.get("/manifest.webmanifest");
+  expect(manifest.headers()["content-type"]).toContain("application/manifest+json");
+  for (const { src } of ((await manifest.json()) as { icons: Array<{ src: string }> }).icons) {
+    expect((await player.request.get(src)).status(), src).toBe(200);
+  }
+  expect((await player.request.get("/sw.js")).headers()["cache-control"]).toBe("no-cache");
+  const scope = () =>
+    player.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL);
+  expect(await scope()).toContain("/sw.js");
+  // Stands in for the push service of the browser, which needs HTTPS.
+  const messages = () =>
+    player
+      .context()
+      .serviceWorkers()[0]!
+      .evaluate(async () => {
+        const shown: string[] = [];
+        const worker = self as unknown as {
+          registration: { showNotification(title: string): Promise<void> };
+          showNews(): Promise<void>;
+        };
+        worker.registration.showNotification = async (title) => void shown.push(title);
+        await worker.showNews();
+        return shown;
+      });
+  expect(await messages()).toEqual([]);
+  await player.goto("about:blank");
+  expect(await messages()).toEqual(["Neues bei SpaceTravel"]);
+  await visit(player, "/settings");
 });
 
 test("every page fits on a phone", async () => {

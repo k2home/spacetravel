@@ -76,7 +76,8 @@ liegen unter src/client/api und src/client/auth.
 Das Nachschlagewerk besitzt eine sprachabhängige Volltextsuche über Titel, Kurzbeschreibungen und Detailtexte.
 Die Oberfläche und die automatisierten Übersetzungstests verwenden denselben reinen Lookup für Sprachtexte.
 Die Übersetzungsprüfungen decken die Einführungstexte sowie zentrale Konto-, Welt-, System- und Oberflächenbeschriftungen in Deutsch und Englisch ab.
-Die lokale Planetenansicht rendert ein serverseitig generiertes 48×32-Terrainraster mit PixiJS und stellt generierte Landestellen als auswählbare Orte dar. Darunter folgen die [Aktionen vor Ort](local-places.md).
+Planetenkugeln und Oberflächen berechnet `planetVisuals.ts` Pixel für Pixel aus Kennung, Art und Besonderheit des Planeten, ohne Bilddateien und ohne WebGL. Die lokale Planetenansicht zeichnet so das serverseitig generierte 48×32-Terrainraster und stellt generierte Landestellen als auswählbare Orte dar. Darunter folgen die [Aktionen vor Ort](local-places.md).
+In der Systemansicht kreisen Planeten und Monde um ihren Stern, die äußeren langsamer. Der Schalter „Bewegung“ und die Einstellungen halten sie an; ohne eigene Wahl gilt die Einstellung des Geräts (`prefers-reduced-motion`).
 Die Systemdetailseite lädt ein ausgewähltes System erneut über Sektorkoordinaten und System-ID. Sie bietet getrennte Tabs für Übersicht, Planeten und generierte Orte; das API-DTO lässt interne NPC-Präsenzdaten aus.
 Die Ereignisübersicht konsumiert das öffentliche Ereignisjournal und zeigt aktuell
 Systementdeckungen mit Systemname, Sektorkoordinaten, Zeit und Entdecker an. Die Sternenkarte

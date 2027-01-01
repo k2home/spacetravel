@@ -50,6 +50,7 @@ import { supplyConfig } from "../ships/supplies.js";
 import { achievementConfig } from "../social/achievements.js";
 import { socialConfig } from "../social/service.js";
 import { newsConfig } from "../world/news.js";
+import { alertConfig } from "../alerts/service.js";
 import { priceLimits } from "../../shared/pricing.js";
 import type { Words } from "./terms.js";
 import type { UnitName } from "./units.js";
@@ -2702,6 +2703,32 @@ export const categories: readonly Category[] = [
         ],
       },
       {
+        id: "alerts",
+        title: ["Meldungen per Browser und E-Mail", "Messages by browser and email"],
+        source: alertConfig,
+        fields: [
+          [
+            "mailDelayMinutes",
+            ["E-Mail frühestens nach", "Email after, at the earliest"],
+            "minutes",
+            { min: 0, max: 1_440 },
+          ],
+          [
+            "mailPauseMinutes",
+            ["Abstand zwischen zwei E-Mails", "Time between two emails"],
+            "minutes",
+            { min: 5, max: 10_080 },
+          ],
+          [
+            "lines",
+            ["Genannte Ereignisse je Nachricht", "Events named in a message"],
+            "count",
+            { min: 1, max: 50 },
+          ],
+          ["devices", ["Browser je Spieler", "Browsers per player"], "count", { min: 1, max: 50 }],
+        ],
+      },
+      {
         id: "moderation",
         title: ["Meldungen und Verwaltung", "Reports and administration"],
         source: adminConfig,
@@ -2795,6 +2822,7 @@ export const categories: readonly Category[] = [
           politics: politicsConfig,
           chat: socialConfig,
           achievements: achievementConfig,
+          alerts: alertConfig,
           crews: crewConfig,
           crewShips: crewShipConfig,
           upkeep: upkeepConfig,
@@ -2820,6 +2848,7 @@ export const categories: readonly Category[] = [
             ["politics", ["Politik", "Politics"]],
             ["chat", ["Alte Nachrichten", "Old messages"]],
             ["achievements", ["Erfolge", "Achievements"]],
+            ["alerts", ["Browser- und E-Mail-Meldungen", "Browser and email messages"]],
             ["crews", ["Crew-Protokolle", "Logs of crews"]],
             ["crewShips", ["Crew-Schiffe", "Crew ships"]],
             ["upkeep", ["Betriebskosten", "Running costs"]],

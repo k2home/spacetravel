@@ -6,6 +6,8 @@ export type Preferences = {
   musicVolume: number;
   effectsVolume: number;
   ambienceVolume: number;
+  /** Moving pictures, such as the planets of the system view. */
+  motion: boolean;
 };
 export const volumeNames = ["musicVolume", "effectsVolume", "ambienceVolume"] as const;
 export type VolumeName = (typeof volumeNames)[number];
@@ -16,6 +18,7 @@ export const defaultPreferences: Preferences = {
   musicVolume: 45,
   effectsVolume: 55,
   ambienceVolume: 45,
+  motion: true,
 };
 export function normalizePreferences(value: unknown): Preferences {
   if (typeof value !== "object" || value === null || Array.isArray(value))
@@ -41,5 +44,6 @@ export function normalizePreferences(value: unknown): Preferences {
     musicVolume: volume("musicVolume"),
     effectsVolume: volume("effectsVolume"),
     ambienceVolume: volume("ambienceVolume"),
+    motion: typeof input.motion === "boolean" ? input.motion : defaultPreferences.motion,
   };
 }

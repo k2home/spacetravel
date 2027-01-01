@@ -45,6 +45,8 @@ import {
   type AchievementService,
 } from "../social/achievements.js";
 import type { NewsService } from "../world/news.js";
+import type { AlertService } from "../alerts/service.js";
+import type { AlertLanguage } from "../../shared/alerts.js";
 import type { ContactAction, SocialService } from "../social/service.js";
 import type { BaseService } from "../bases/service.js";
 import type { CrewDevelopmentService } from "../crews/development.js";
@@ -203,6 +205,7 @@ export function registerAccountRoutes(
     social?: SocialService;
     achievements?: AchievementService;
     news?: NewsService;
+    alerts?: AlertService;
     crews?: CrewService;
     bases?: BaseService;
     planning?: CrewPlanningService;
@@ -1809,6 +1812,100 @@ export function registerAccountRoutes(
         );
         await crafting.cancel(playerId, jobId);
         send(context.response, 200, await crafting.overview(playerId));
+      },
+      [authenticated],
+    );
+  }
+
+  if (options.alerts) {
+    const alerts = options.alerts;
+    const language = (value: unknown): AlertLanguage => (value === "en" ? "en" : "de");
+    const kinds = (value: unknown): string[] => {
+      if (!Array.isArray(value) || value.length > 32) {
+        throw new AppError("Invalid notification settings", 400, "VALIDATION_FAILED");
+      }
+      return value.map((kind) => stringField(kind, "kind", 32));
+    };
+    router.add(
+      "GET",
+      "/api/alerts",
+      async ({ response, principal }) => {
+        reply(response, "/api/alerts", await alerts.settings(principal!.subject));
+      },
+      [authenticated],
+    );
+    // A service worker asks for this after the browser was woken.
+    router.add(
+      "GET",
+      "/api/alerts/waiting",
+      async ({ response, principal }) => {
+        reply(response, "/api/alerts/waiting", await alerts.waiting(principal!.subject));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/alerts",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            language: language(value.language),
+            push: kinds(value.push),
+            mail: kinds(value.mail),
+          })),
+        );
+        send(context.response, 200, await alerts.save(context.principal!.subject, input));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/alerts/code",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ language: language(value.language) })),
+        );
+        await alerts.sendCode(context.principal!.subject, input.language);
+        send(context.response, 202, { status: "code_sent" });
+      },
+      [authenticated, credentialRateLimit],
+    );
+    router.add(
+      "POST",
+      "/api/alerts/confirm",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({ code: stringField(value.code, "code", 16) })),
+        );
+        send(
+          context.response,
+          200,
+          await alerts.confirmCode(context.principal!.subject, input.code),
+        );
+      },
+      [authenticated, credentialRateLimit],
+    );
+    router.add(
+      "POST",
+      "/api/alerts/browser",
+      async (context) => {
+        const input = await readBody(
+          context,
+          objectSchema((value) => ({
+            endpoint: stringField(value.endpoint, "endpoint", 1_024),
+            active: value.active === true,
+          })),
+        );
+        const playerId = context.principal!.subject;
+        if (input.active) {
+          await alerts.subscribe(playerId, context.accountSession!.sessionId, input.endpoint);
+        } else {
+          await alerts.unsubscribe(playerId, input.endpoint);
+        }
+        send(context.response, 200, { status: input.active ? "subscribed" : "unsubscribed" });
       },
       [authenticated],
     );

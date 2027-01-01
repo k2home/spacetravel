@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSystemOrbitLayout } from "../src/client/components/SystemOrbitMap.js";
+import { getMoonLayout, getSystemOrbitLayout } from "../src/client/components/SystemOrbitMap.js";
 
 describe("procedural star system visualization", () => {
   it("places every generated planet on a distinct, deterministic orbit", () => {
@@ -11,7 +11,7 @@ describe("procedural star system visualization", () => {
     const layout = getSystemOrbitLayout(planets);
 
     expect(layout.map((planet) => planet.id)).toEqual(["inner", "middle", "outer"]);
-    expect(layout.map((planet) => planet.radiusX)).toEqual([68, 102, 136]);
+    expect(layout.map((planet) => planet.radiusX)).toEqual([78, 134, 190]);
     expect(layout.every((planet) => Number.isFinite(planet.x) && Number.isFinite(planet.y))).toBe(
       true,
     );
@@ -30,6 +30,24 @@ describe("procedural star system visualization", () => {
     expect(layout.every((planet) => planet.x >= 40 && planet.x <= 720)).toBe(true);
     expect(layout.every((planet) => planet.y >= 40 && planet.y <= 380)).toBe(true);
     expect(new Set(layout.map((planet) => planet.radiusX)).size).toBe(10);
+  });
+
+  it("lets planets and moons move on their orbits, the inner ones faster", () => {
+    const planets = [0, 3].map((orbitalIndex) => ({
+      id: "planet-" + orbitalIndex,
+      type: "rocky" as const,
+      orbitalIndex,
+      moons: [{ id: "moon-" + orbitalIndex, type: "ice" as const, moonIndex: 0 }],
+    }));
+    const still = getSystemOrbitLayout(planets);
+    const moved = getSystemOrbitLayout(planets, 0, 5);
+    const angle = (index: number, layout: typeof still) =>
+      Math.atan2((layout[index]!.y - 210) / 0.48, layout[index]!.x - 380);
+    const [inner, outer] = [0, 1].map((index) => angle(index, moved) - angle(index, still));
+    expect(moved.map((planet) => planet.radiusX)).toEqual(still.map((planet) => planet.radiusX));
+    expect(inner).toBeGreaterThan(outer!);
+    expect(outer).toBeGreaterThan(0);
+    expect(getMoonLayout(still[0]!, 0, 5)[0]!.x).not.toBe(getMoonLayout(still[0]!)[0]!.x);
   });
 
   it("returns an empty layout for systems without planets", () => {

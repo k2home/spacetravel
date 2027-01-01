@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import { audioEngine } from "../audio/engine.js";
 import { volumeNames } from "../preferences/model.js";
+import { AlertSettings } from "./AlertSettings.js";
+import { InstallSettings } from "./InstallSettings.js";
 import { useTranslation, usePreferences } from "../preferences/PreferencesProvider.js";
 export function SettingsPage() {
   const t = useTranslation();
@@ -13,6 +15,8 @@ export function SettingsPage() {
     soundEnabled,
     setSoundEnabled,
     setVolume,
+    motion,
+    setMotion,
   } = preferences;
   return (
     <section className="section-placeholder settings-panel">
@@ -43,6 +47,14 @@ export function SettingsPage() {
           value={fontScale}
           onChange={(event) => setFontScale(Number(event.target.value))}
         />
+        <label className="settings-toggle">
+          <input
+            type="checkbox"
+            checked={motion}
+            onChange={(event) => setMotion(event.target.checked)}
+          />
+          {t("Bewegte Planeten")}
+        </label>
       </div>
       <div className="settings-group">
         <h2>{t("settings.sound")}</h2>
@@ -80,6 +92,8 @@ export function SettingsPage() {
           {t("settings.test")}
         </button>
       </div>
+      <AlertSettings />
+      <InstallSettings />
       <p className="settings-note">{t("settings.note")}</p>
     </section>
   );

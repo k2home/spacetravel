@@ -393,6 +393,13 @@
       "when": 1798819252000,
       "tag": "0055_community",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798822852000,
+      "tag": "0056_alerts",
+      "breakpoints": true
     }
   ]
 }

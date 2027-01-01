@@ -19,16 +19,19 @@ type PreferencesContextValue = Preferences & {
   setLanguage(value: Language): void;
   setFontScale(value: number): void;
   setSoundEnabled(value: boolean): void;
+  setMotion(value: boolean): void;
   setVolume(name: VolumeName, value: number): void;
 };
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 const storageKey = "spacetravel.preferences.v1";
 function readPreferences(): Preferences {
+  // The setting of the device counts until the player decides here.
+  const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   try {
-    const raw = window.localStorage.getItem(storageKey);
-    return raw ? normalizePreferences(JSON.parse(raw) as unknown) : defaultPreferences;
+    const stored: unknown = JSON.parse(window.localStorage.getItem(storageKey) ?? "{}");
+    return normalizePreferences({ motion, ...(stored as object | null) });
   } catch {
-    return defaultPreferences;
+    return { ...defaultPreferences, motion };
   }
 }
 export function PreferencesProvider({ children }: { children: ReactNode }) {
@@ -58,6 +61,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     (soundEnabled: boolean) => setPreferences((value) => ({ ...value, soundEnabled })),
     [],
   );
+  const setMotion = useCallback(
+    (motion: boolean) => setPreferences((value) => ({ ...value, motion })),
+    [],
+  );
   const setVolume = useCallback(
     (name: VolumeName, volume: number) =>
       setPreferences((value) => normalizePreferences({ ...value, [name]: volume })),
@@ -69,9 +76,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       setFontScale,
       setSoundEnabled,
+      setMotion,
       setVolume,
     }),
-    [preferences, setLanguage, setFontScale, setSoundEnabled, setVolume],
+    [preferences, setLanguage, setFontScale, setSoundEnabled, setMotion, setVolume],
   );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
@@ -105,7 +113,7 @@ const messages = {
     "settings.link": "Einstellungen",
     "settings.eyebrow": "PERSÖNLICHE EINSTELLUNGEN",
     "settings.title": "Einstellungen",
-    "settings.description": "Passe Sprache, Lesbarkeit und Ton an.",
+    "settings.description": "Passe Sprache, Lesbarkeit, Ton und Benachrichtigungen an.",
     "settings.language": "Sprache",
     "settings.german": "Deutsch",
     "settings.english": "Englisch",
@@ -117,7 +125,7 @@ const messages = {
     "settings.ambienceVolume": "Umgebungsgeräusche",
     "settings.test": "Soundeffekt anhören",
     "settings.note":
-      "Einstellungen werden lokal in diesem Browser gespeichert. Zugangsdaten und Sitzungstokens werden hier nicht gespeichert.",
+      "Sprache, Schrift, Ton und Bewegung werden nur in diesem Browser gespeichert. Zugangsdaten und Sitzungstokens werden hier nicht gespeichert.",
     "LAGER UND FRACHT": "LAGER UND FRACHT",
     Darstellung: "Darstellung",
     Liste: "Liste",
@@ -150,7 +158,7 @@ const messages = {
     "settings.link": "Settings",
     "settings.eyebrow": "PERSONAL PREFERENCES",
     "settings.title": "Settings",
-    "settings.description": "Adjust language, readability and sound.",
+    "settings.description": "Adjust language, readability, sound and notifications.",
     "settings.language": "Language",
     "settings.german": "German",
     "settings.english": "English",
@@ -162,7 +170,7 @@ const messages = {
     "settings.ambienceVolume": "Ambient sounds",
     "settings.test": "Play a sound effect",
     "settings.note":
-      "Preferences are stored locally in this browser. Credentials and session tokens are never stored here.",
+      "Language, font, sound and motion are only stored in this browser. Credentials and session tokens are never stored here.",
     "LAGER UND FRACHT": "CARGO AND STORAGE",
     Darstellung: "Layout",
     Liste: "List",
@@ -174,6 +182,50 @@ const messages = {
   },
 } as const;
 const englishOverrides: Record<string, string> = {
+  Gefahr: "Danger",
+  "Angriffe, Überfälle auf Basen, nötige Entscheidungen":
+    "Attacks, raids on bases, decisions you have to make",
+  "Reisen und Aufträge": "Journeys and orders",
+  "Ankunft, Halt, beendete Schiffsaufträge": "Arrivals, stops, finished ship orders",
+  Arbeit: "Work",
+  "Abbau, Bau und Forschung beendet": "Mining, construction and research finished",
+  "Verkäufe, Transporte, Tauschvorschläge": "Sales, transports, trade proposals",
+  "Private Nachrichten und Freundschaftsanfragen": "Private messages and friend requests",
+  "Aufgaben, Termine, Abstimmungen, Einsätze": "Tasks, dates, polls, operations",
+  "Erfolge, Baupläne, Ergebnisse von Ereignissen": "Achievements, blueprints, results of events",
+  "Das hat nicht geklappt.": "That did not work.",
+  "Dein Browser erlaubt keine Meldungen. Gib sie in den Einstellungen der Seite frei.":
+    "Your browser does not allow messages. Allow them in the settings of the page.",
+  "Erfahre auch bei geschlossenem Spiel, was passiert ist.":
+    "Find out what has happened even while the game is closed.",
+  "Meldungen in diesem Browser ausschalten": "Turn off messages in this browser",
+  "Meldungen in diesem Browser einschalten": "Turn on messages in this browser",
+  "Meldungen im Browser brauchen eine Adresse mit HTTPS.":
+    "Messages in the browser need an address with HTTPS.",
+  "Dieser Browser kann keine Meldungen zeigen. Auf iPhone und iPad klappt es, wenn du das Spiel als App installierst.":
+    "This browser cannot show messages. On iPhone and iPad it works once you install the game as an app.",
+  "Dieser Server verschickt keine E-Mails.": "This server does not send emails.",
+  "Für Meldungen per E-Mail bestätigst du einmal deine Adresse.":
+    "To receive messages by email, confirm your address once.",
+  "Code per E-Mail schicken": "Send code by email",
+  "Code aus der E-Mail": "Code from the email",
+  "Adresse bestätigen": "Confirm address",
+  Art: "Kind",
+  Browser: "Browser",
+  "E-Mail": "Email",
+  "E-Mails sammeln die Ereignisse und kommen nur, wenn du sie nicht schon im Spiel gelesen hast.":
+    "Emails collect the events and are only sent if you have not read them in the game already.",
+  "Als App installieren": "Install as an app",
+  "SpaceTravel läuft gerade als App.": "SpaceTravel is running as an app.",
+  "Das Spiel bekommt ein eigenes Symbol und ein Fenster ohne Adressleiste.":
+    "The game gets its own icon and a window without an address bar.",
+  "Jetzt installieren": "Install now",
+  "Zum Installieren muss das Spiel über eine Adresse mit HTTPS laufen.":
+    "The game can only be installed from an address with HTTPS.",
+  "Wähle im Menü deines Browsers „Installieren“ oder „Zum Startbildschirm hinzufügen“. Auf iPhone und iPad findest du das unter „Teilen“, „Zum Home-Bildschirm“.":
+    "Choose “Install” or “Add to home screen” in the menu of your browser. On iPhone and iPad it is under “Share”, “Add to Home Screen”.",
+  "Bewegte Planeten": "Moving planets",
+  Bewegung: "Motion",
   "Dein Transport ist unterwegs": "Your transport is on its way",
   "Dein Transport ist angekommen": "Your transport has arrived",
   "Dein Transport wurde zurückgegeben": "Your transport was given back",
@@ -1150,8 +1202,6 @@ const englishOverrides: Record<string, string> = {
   Landestelle: "Landing site",
   Gelände: "Terrain",
   "Ausgewählte Landestelle": "Selected landing site",
-  "2D-Renderer wird vorbereitet oder ist nicht verfügbar. Landestellen und Geländedaten bleiben unten zugänglich.":
-    "The 2D renderer is starting or is unavailable. Landing sites and terrain data remain accessible below.",
   "Das Gelände ist für alle Spieler gleich. Flüge innerhalb eines Systems sind sofort möglich und kosten nichts. Jede Landestelle bietet dir einmal einen Fund und ist zugleich ein Bauplatz.":
     "The terrain is the same for all players. Flights within a system are immediate and free. Every landing site offers you one find and is a building site as well.",
   "Oberfläche ansehen": "View surface",

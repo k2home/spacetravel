@@ -2,6 +2,8 @@ import { createPrivateKey, createPublicKey } from "node:crypto";
 import nodemailer, { type Transporter } from "nodemailer";
 import { AppError } from "../errors.js";
 import { describeError, log } from "../logger.js";
+import type { AlertMailer } from "../alerts/service.js";
+import { codeMail, alertMail } from "../alerts/mail.js";
 import type { AccountMailer } from "./service.js";
 
 export const dkimSelector = "spacetravel";
@@ -33,7 +35,7 @@ const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** Hands messages to a mail server, usually to Postfix on the same machine, which keeps trying. */
-export class SmtpAccountMailer implements AccountMailer {
+export class SmtpAccountMailer implements AccountMailer, AlertMailer {
   private readonly transport: Transporter;
 
   constructor(private readonly options: SmtpOptions) {
@@ -75,15 +77,18 @@ export class SmtpAccountMailer implements AccountMailer {
     to: string,
     subject: string,
     paragraphs: string[],
-    link?: { label: string; url: string; expiresAt: Date },
+    link?: { label: string; url: string; expiresAt?: Date },
+    closing: string[] = [],
   ): Promise<void> {
-    const end = link
+    const end = link?.expiresAt
       ? `Der Link gilt bis ${link.expiresAt.toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Berlin" })} Uhr und nur einmal.`
       : "";
-    const text = [...paragraphs, ...(link ? [`${link.label}:\n${link.url}`, end] : [])];
+    const last = [...(end ? [end] : []), ...closing];
+    const text = [...paragraphs, ...(link ? [`${link.label}:\n${link.url}`] : []), ...last];
     const html = [
-      ...paragraphs.map(escapeHtml),
-      ...(link ? [`<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`, end] : []),
+      ...paragraphs.map((part) => escapeHtml(part).replaceAll("\n", "<br>")),
+      ...(link ? [`<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`] : []),
+      ...last.map(escapeHtml),
     ];
     try {
       await this.transport.sendMail({
@@ -119,6 +124,16 @@ export class SmtpAccountMailer implements AccountMailer {
       ],
       { label: "Neues Passwort festlegen", ...input },
     );
+  }
+
+  sendCode(input: Parameters<AlertMailer["sendCode"]>[0]): Promise<void> {
+    const { subject, paragraphs } = codeMail(input);
+    return this.deliver(input.to, subject, paragraphs);
+  }
+
+  sendAlerts(input: Parameters<AlertMailer["sendAlerts"]>[0]): Promise<void> {
+    const { subject, paragraphs, label, closing } = alertMail(input);
+    return this.deliver(input.to, subject, paragraphs, { label, url: input.url }, closing);
   }
 
   sendTest(to: string): Promise<void> {
