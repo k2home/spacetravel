@@ -71,7 +71,6 @@ POSTGRES_USER=spacetravel
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 GALAXY_SEED=$(openssl rand -hex 24)
 TOTP_ENCRYPTION_KEY=$(openssl rand -hex 32)
-MAIL_WEBHOOK_TOKEN=$(openssl rand -hex 32)
 UPDATE_AGENT_TOKEN=$(openssl rand -hex 48)
 PUBLIC_APP_URL=http://localhost:3000
 HOST=0.0.0.0
@@ -81,7 +80,6 @@ SETTINGS
     )
   fi
   chmod 600 "$ENV_FILE"
-  [[ -n "$(get_env MAIL_WEBHOOK_URL)" ]] || set_env MAIL_WEBHOOK_URL http://localhost:8025/send
   set_env NODE_ENV production
   set_env UPDATE_AGENT_URL http://127.0.0.1:8765
   [[ "$(get_env UPDATE_AGENT_TOKEN | wc -c)" -ge 48 ]] || fail "UPDATE_AGENT_TOKEN ist ungültig."
@@ -264,6 +262,7 @@ main() {
   create_database
   write_database_url
   configure_access < /dev/null
+  bash "$INSTALL_DIR/scripts/mail.sh" < /dev/null || log "Der Mailversand ließ sich nicht einrichten. Das Spiel läuft trotzdem, Einladungen kommen aber nicht an. Erneut versuchen: sudo bash $INSTALL_DIR/scripts/mail.sh"
   install_services
   activate_release HEAD
   start_services

@@ -59,13 +59,16 @@ systemctl is-enabled --quiet spacetravel-backup.timer
 before="$(current_release)"
 token="Authorization: Bearer $(get_env UPDATE_AGENT_TOKEN)"
 git -C "$SPACETRAVEL_DIR" -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m "New version"
-curl --fail --silent --request POST --header "$token" http://127.0.0.1:8765/update >/dev/null
-for _ in $(seq 1 120); do
-  state="$(curl --fail --silent --header "$token" http://127.0.0.1:8765/status)"
-  [[ "$state" == *succeeded* || "$state" == *failed* ]] && break
-  sleep 3
-done
-[[ "$state" == *succeeded* ]] || die "Update: $state"
+run_update() {
+  curl --fail --silent --request POST --header "$token" http://127.0.0.1:8765/update >/dev/null
+  for _ in $(seq 1 120); do
+    state="$(curl --fail --silent --header "$token" http://127.0.0.1:8765/status)"
+    [[ "$state" == *succeeded* || "$state" == *failed* ]] && break
+    sleep 3
+  done
+  [[ "$state" == *succeeded* ]] || die "Update: $state"
+}
+run_update
 [[ "$(current_release)" != "$before" ]]
 healthy
 compgen -G "$SPACETRAVEL_DIR/backups/pre-update-*.dump" >/dev/null
@@ -113,6 +116,70 @@ curl --silent --insecure --head "https://$site:8443/" | grep -i '^strict-transpo
 # A proxy in front that already speaks HTTPS must not be sent in circles.
 [[ "$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'X-Forwarded-Proto: https' "http://$site:8080/setup")" == 200 ]]
 setup_required false
+
+step "The update agent adds the mail server to an older installation"
+[[ "$(get_env MAIL_SMTP_URL)" == smtp://127.0.0.1:25 && "$(get_env MAIL_FROM)" == "spiel@$site" ]]
+apt-get purge -y postfix >/dev/null 2>&1
+rm -rf /etc/postfix /etc/spacetravel/mail-domain
+unset_env MAIL_SMTP_URL
+unset_env MAIL_FROM
+unset_env MAIL_DKIM_KEY
+# Like the templates of many providers: Postfix is there, but only for messages within the machine.
+echo "postfix postfix/main_mailer_type select Local only" | debconf-set-selections
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postfix >/dev/null 2>&1
+[[ "$(postconf -h default_transport)" == error ]]
+git -C "$SPACETRAVEL_DIR" -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m "Version with mail"
+run_update
+[[ "$(get_env MAIL_SMTP_URL)" == smtp://127.0.0.1:25 && "$(get_env MAIL_FROM)" == "spiel@$site" ]]
+[[ -s /etc/postfix/main.cf.before-spacetravel && "$(postconf -h default_transport)" == smtp ]]
+ss -H -ltn 'sport = :25' | grep -F 127.0.0.1:25 >/dev/null
+[[ "$(ss -H -ltn 'sport = :25')" != *0.0.0.0:25* ]]
+
+step "Messages are signed and wait with a reason"
+# Nothing leaves the test machine.
+postconf -e "defer_transports = smtp"
+postfix reload
+send_test() {
+  (
+    cd "$SPACETRAVEL_DIR/current"
+    MAIL_SMTP_URL="$(get_env MAIL_SMTP_URL)" MAIL_FROM="$(get_env MAIL_FROM)" MAIL_DKIM_KEY="$(get_env MAIL_DKIM_KEY)" \
+      "$NODE_DIR/bin/node" --input-type=module -e '
+        const { SmtpAccountMailer } = await import(process.cwd() + "/dist/server/accounts/smtpMailer.js");
+        const { MAIL_SMTP_URL: smtpUrl, MAIL_FROM: from, MAIL_DKIM_KEY: dkimKey } = process.env;
+        await new SmtpAccountMailer({ smtpUrl, from, dkimKey }).sendTest("player@example.net");'
+  )
+}
+send_test
+sleep 2
+id="$(postqueue -j | python3 -c 'import json, sys; print(json.loads(sys.stdin.readline())["queue_id"])')"
+postcat -q "$id" | tr -d '\n' | grep -F "d=$site;" >/dev/null
+# The agent runs the new version by now, still without any right to write to the system.
+sleep 15
+mail="$(curl --fail --silent --header "$token" http://127.0.0.1:8765/mail)"
+[[ "$mail" == *'"postfix": "own"'* && "$mail" == *player@example.net* ]] || die "Mail state: $mail"
+
+step "Another Postfix stays untouched"
+rm /etc/spacetravel/mail-domain
+before_mail="$(sha256sum /etc/postfix/main.cf)"
+unset_env MAIL_SMTP_URL
+bash "$SPACETRAVEL_DIR/scripts/mail.sh"
+[[ "$(sha256sum /etc/postfix/main.cf)" == "$before_mail" && "$(get_env MAIL_SMTP_URL)" == smtp://127.0.0.1:25 ]]
+
+step "Another program keeps port 25"
+apt-get purge -y postfix >/dev/null 2>&1
+rm -rf /etc/postfix
+unset_env MAIL_SMTP_URL
+python3 -m http.server 25 --bind 127.0.0.1 --directory "$(mktemp -d)" >/dev/null 2>&1 &
+other=$!
+sleep 1
+bash "$SPACETRAVEL_DIR/scripts/mail.sh"
+[[ "$(get_env MAIL_SMTP_URL)" == smtp://127.0.0.1:2525 ]]
+kill -0 "$other"
+kill "$other"
+wait "$other" || true
+postconf -e "defer_transports = smtp"
+postfix reload
+send_test
 
 step "Own proxy, then back to the local network"
 SPACETRAVEL_PROXY=eigener bash "$SCRIPTS/install.sh"

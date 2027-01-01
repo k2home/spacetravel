@@ -13,6 +13,8 @@ import { AccountDeletionService } from "./deletion.js";
 import { RetentionService } from "./retention.js";
 import { AccountService } from "./service.js";
 import { WebhookAccountMailer } from "./mailer.js";
+import { MailStatusService } from "./mailStatus.js";
+import { SmtpAccountMailer } from "./smtpMailer.js";
 import { cookieValue, sessionCookieName } from "../http.js";
 import { registerAccountRoutes } from "./routes.js";
 import type { GalaxyWorldService } from "../world/service.js";
@@ -71,10 +73,12 @@ export function createAccountModule(
     register(context: ModuleContext) {
       const sql = context.resolve<Sql>("persistence.client");
       const audit = new AuditLogger(new PostgresAuditSink(sql), systemClock);
+      const smtpMailer = config.smtp ? new SmtpAccountMailer(config.smtp) : undefined;
       const mailer =
-        config.mailWebhookUrl && config.mailWebhookToken
+        smtpMailer ??
+        (config.mailWebhookUrl && config.mailWebhookToken
           ? new WebhookAccountMailer(config.mailWebhookUrl, config.mailWebhookToken)
-          : undefined;
+          : undefined);
       const service = new AccountService(
         sql,
         audit,
@@ -372,6 +376,14 @@ export function createAccountModule(
         inventory,
         storage,
         personalStorage,
+        mail: new MailStatusService(
+          config.smtp,
+          smtpMailer,
+          config.updateAgentUrl && config.updateAgentToken
+            ? { url: config.updateAgentUrl, token: config.updateAgentToken }
+            : undefined,
+          config.publicAppUrl,
+        ),
         ...(config.updateAgentUrl ? { updateAgentUrl: config.updateAgentUrl } : {}),
         ...(config.updateAgentToken ? { updateAgentToken: config.updateAgentToken } : {}),
       });

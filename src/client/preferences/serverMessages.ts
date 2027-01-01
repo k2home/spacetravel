@@ -14,6 +14,7 @@ const germanMessages: Readonly<Record<string, string>> = {
   "This ship has no such slot": "Diesen Einbauplatz hat das Schiff nicht.",
   "The ship already carries this module":
     "Dieses Modul ist schon eingebaut, ein zweites bringt keinen Vorteil.",
+  "The mail server is not set up": "Der Mailserver ist noch nicht eingerichtet.",
   "Unknown paint": "Diese Lackierung gibt es nicht.",
   "A blueprint is required": "Dafür brauchst du einen Bauplan.",
   "A laboratory is required": "Dafür ist ein Labor nötig.",

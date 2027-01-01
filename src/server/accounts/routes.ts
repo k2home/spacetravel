@@ -24,7 +24,8 @@ import { registerAdminRoutes } from "../admin/routes.js";
 import type { AdminService } from "../admin/service.js";
 import type { SettingsService } from "../settings/service.js";
 import type { AccountDeletionService } from "./deletion.js";
-import type { AccountRole, AccountService } from "./service.js";
+import { normalizeEmail, type AccountRole, type AccountService } from "./service.js";
+import type { MailStatusService } from "./mailStatus.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService, ShipClass, ShipSlot } from "../ships/service.js";
 import type { TransportContractService } from "../market/contracts.js";
@@ -211,6 +212,7 @@ export function registerAccountRoutes(
     storage?: PlayerStorageService;
     personalStorage?: PersonalStorageService;
     settings?: SettingsService;
+    mail?: MailStatusService;
     updateAgentUrl?: string;
     updateAgentToken?: string;
   },
@@ -319,6 +321,29 @@ export function registerAccountRoutes(
     },
     [authenticated, requirePermission("server:update")],
   );
+
+  if (options.mail) {
+    const mail = options.mail;
+    router.add(
+      "GET",
+      "/api/admin/mail",
+      async ({ response }) => reply(response, "/api/admin/mail", await mail.status()),
+      [authenticated, requirePermission("server:update")],
+    );
+    router.add(
+      "POST",
+      "/api/admin/mail/test",
+      async (context) => {
+        const { email } = await readBody(
+          context,
+          objectSchema((value) => ({ email: stringField(value.email, "email", 254) })),
+        );
+        await mail.sendTest(normalizeEmail(email));
+        send(context.response, 202, { status: "accepted" });
+      },
+      [authenticated, requirePermission("server:update"), credentialRateLimit],
+    );
+  }
 
   router.add("GET", "/api/setup/status", async ({ response }) => {
     const status = await service.getSetupStatus();

@@ -9,7 +9,8 @@
 | Testserver | eigene Installation auf eigenem Rechner, eigene `.env` | anderer `GALAXY_SEED`, eigene Schlüssel und Tokens, eigene Mailzustellung |
 | Produktion | PostgreSQL 17 auf dem Server, Datenbank `spacetravel` | Zugang nur für den Betrieb, siehe [Sicherheit](security.md) |
 
-`NODE_ENV=production` verlangt Startwert, Schlüssel und Mailzustellung und startet ohne sie nicht.
+`NODE_ENV=production` verlangt Startwert und Schlüssel und startet ohne sie nicht. Ohne Mailzustellung startet es, kann aber
+keine Einladungen verschicken.
 
 ## Vor einem Release
 
@@ -57,6 +58,32 @@ sudo SPACETRAVEL_DOMAIN=spiel.example.org SPACETRAVEL_PROXY=eigener bash scripts
 
 Das Spiel ist dann auf Port 3000 aus dem Netz erreichbar. Erlaube das in der Firewall nur dem Proxy, denn der Server
 glaubt jedem, der ihn direkt anspricht, die genannte Adresse des Besuchers.
+
+## Mailversand
+
+Einladungen und Links für neue Passwörter verschickt Postfix auf demselben Server. Mit einer Domain richtet es der
+Installer ein, bei älteren Installationen das nächste Update, auch wenn es im Adminbereich startet. Das Spiel signiert
+seine Mails selbst (DKIM), deshalb darf Postfix auch schon für andere Programme laufen.
+
+| Auf dem Server | Was geschieht |
+| --- | --- |
+| kein Mailserver | Postfix wird installiert, nimmt nur Mails vom Server selbst an und empfängt nichts aus dem Internet |
+| Postfix oder Exim nur für lokale Nachrichten | wird für den Versand eingerichtet; die alte Konfiguration von Postfix liegt in `/etc/postfix/main.cf.before-spacetravel`, Exim wird ersetzt |
+| fertig eingerichteter Mailserver | bleibt unverändert und verschickt die Mails des Spiels mit |
+| Port 25 gehört einem anderen Programm, z. B. einem Container | Postfix nimmt Mails auf 127.0.0.1:2525 an |
+
+**Ein Schritt bleibt:** der DNS-Eintrag für die Signatur. Verwaltung, Serverstatus, Mailversand zeigt Namen und Wert zum
+Kopieren, prüft den Eintrag, sendet eine Testnachricht und nennt den Grund, falls Mails warten oder abgelehnt wurden.
+Bei Cloudflare ist es ein Eintrag vom Typ TXT. Ein Platzhalter wie `*.example.org` stört dabei nicht.
+
+- **Port 25 nach außen** muss offen sein. Viele Internetanbieter sperren ihn und geben ihn auf Anfrage frei.
+- **SPF** ist mit einer gültigen Signatur meist nicht nötig. Zeigt die Domain über Cloudflare auf den Server, geht es
+  oft gar nicht, weil sie ein CNAME ist.
+- **DMARC** gilt auch für Subdomains. Mit `p=reject` oder `sp=reject` kommt ohne den Eintrag für die Signatur nichts an.
+- **Wechselnde IP-Adresse:** Einzelne Anbieter wie T-Online lehnen solche Anschlüsse trotzdem ab. Dann hilft ein
+  Postfach bei einem Anbieter: `MAIL_SMTP_URL` und `MAIL_FROM` in `.env` eintragen.
+
+Erneut einrichten: `sudo bash /opt/spacetravel/scripts/mail.sh`
 
 ## Frühere Installation in Docker
 
