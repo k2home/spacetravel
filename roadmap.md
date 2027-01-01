@@ -1509,7 +1509,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
 | 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
 | 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
-| 64 | Mailversand über Postfix auf dem eigenen Server, mit Signatur und Prüfung im Adminbereich | 12 | Umgesetzt (PR 91) |
+| 64 | Mailversand über Postfix auf dem eigenen Server, mit Signatur und Prüfung im Adminbereich | 12 | Umgesetzt (PR 93) |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
