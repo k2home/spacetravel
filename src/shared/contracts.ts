@@ -68,6 +68,7 @@ export interface ApiResponses {
   "/api/admin/settings": Result<SettingsService, "overview">;
   "/api/admin/status": Result<AdminService, "status">;
   "/api/admin/world": Result<AdminService, "world">;
+  "/api/auth/registration": Result<AccountService, "registrationStatus">;
   "/api/bases": Result<BaseService, "overview">;
   "/api/codex": ReturnType<typeof codexFigures>;
   "/api/crafting": Result<CraftingService, "overview">;

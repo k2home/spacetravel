@@ -89,6 +89,12 @@ export interface AuthenticatedSession {
   readonly permissions: ReadonlySet<string>;
 }
 
+/** Registration without an invitation. */
+export const registrationConfig = {
+  /** Protects a public server against floods of accounts. Zero closes the registration. */
+  newAccountsPerDay: 100,
+};
+
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
 const SESSION_TOUCH_MS = 5 * 60 * 1000;
@@ -228,8 +234,43 @@ export class AccountService {
     return { token, expiresAt };
   }
 
+  /** Whether players can create an account without an invitation. */
+  async registrationStatus(): Promise<{ open: boolean }> {
+    // The first account belongs to the administrator and comes from the setup.
+    const { setupRequired } = await this.getSetupStatus();
+    return { open: registrationConfig.newAccountsPerDay > 0 && !setupRequired };
+  }
+
+  private async assertRegistrationOpen(tx: TransactionSql): Promise<void> {
+    // One after another, so parallel requests cannot exceed the limit.
+    await tx`SELECT pg_advisory_xact_lock(hashtext('spacetravel-registration'))`;
+    const dayAgo = new Date(this.clock.now().getTime() - 24 * 60 * 60 * 1000);
+    const [counts] = await tx`SELECT count(*)::integer AS total,
+        count(*) FILTER (WHERE created_at > ${dayAgo.toISOString()})::integer AS recent
+      FROM accounts`;
+    const limit = registrationConfig.newAccountsPerDay;
+    if (limit === 0 || Number(counts!.total) === 0) {
+      throw new AppError(
+        "Registration without an invitation is closed",
+        403,
+        "REGISTRATION_CLOSED",
+      );
+    }
+    if (Number(counts!.recent) >= limit) {
+      throw new AppError(
+        "Too many new accounts were created today. Please try again later",
+        429,
+        "REGISTRATION_LIMIT",
+      );
+    }
+  }
+
+  /**
+   * Without an invitation the account belongs to a player and its email address stays unconfirmed.
+   * The address is confirmed as soon as somebody uses a link that was sent to it.
+   */
   async register(input: {
-    inviteToken: string;
+    inviteToken?: string;
     email: string;
     password: string;
     playerName: string;
@@ -237,7 +278,8 @@ export class AccountService {
     const email = normalizeEmail(input.email);
     const playerName = validatePlayerName(input.playerName);
     validatePassword(input.password);
-    if (!/^[A-Za-z0-9_-]{32,64}$/.test(input.inviteToken)) {
+    const { inviteToken } = input;
+    if (inviteToken !== undefined && !/^[A-Za-z0-9_-]{32,64}$/.test(inviteToken)) {
       throw new AppError("Invitation is invalid or expired", 400, "INVALID_INVITE");
     }
     const passwordHash = await hashPassword(input.password);
@@ -245,32 +287,25 @@ export class AccountService {
     let session: SessionCredentials;
     try {
       session = await this.sql.begin(async (tx) => {
-        const [invite] = await tx`
-        SELECT id, email, role, expires_at, used_at, revoked_at
-        FROM account_invites WHERE token_hash = ${tokenHash(input.inviteToken)} FOR UPDATE
-      `;
-        if (
-          !invite ||
-          invite.used_at ||
-          invite.revoked_at ||
-          new Date(invite.expires_at as string) <= this.clock.now() ||
-          invite.email !== email
-        ) {
-          throw new AppError("Invitation is invalid or expired", 400, "INVALID_INVITE");
-        }
+        const invite =
+          inviteToken === undefined ? null : await this.openInvite(tx, inviteToken, email);
+        if (!invite) await this.assertRegistrationOpen(tx);
+        const now = this.clock.now().toISOString();
         accountId = randomUUID();
         await tx`
         INSERT INTO accounts (id, email, player_name, password_hash, status, created_at, updated_at, email_verified_at)
-        VALUES (${accountId}::uuid, ${email}, ${playerName}, ${passwordHash}, 'active', ${this.clock.now().toISOString()}, ${this.clock.now().toISOString()}, ${this.clock.now().toISOString()})
+        VALUES (${accountId}::uuid, ${email}, ${playerName}, ${passwordHash}, 'active', ${now}, ${now}, ${invite ? now : null})
       `;
-        await tx`INSERT INTO account_roles (account_id, role) VALUES (${accountId}::uuid, ${invite.role as string})`;
-        await tx`UPDATE account_invites SET used_at = ${this.clock.now().toISOString()} WHERE id = ${invite.id}::uuid`;
+        await tx`INSERT INTO account_roles (account_id, role) VALUES (${accountId}::uuid, ${invite?.role ?? "player"})`;
+        if (invite) {
+          await tx`UPDATE account_invites SET used_at = ${now} WHERE id = ${invite.id}::uuid`;
+        }
         return this.createSession(tx as unknown as Sql, accountId);
       });
     } catch (error) {
       const constraint =
-        typeof error === "object" && error !== null && "constraint" in error
-          ? error.constraint
+        typeof error === "object" && error !== null && "constraint_name" in error
+          ? error.constraint_name
           : undefined;
       if (constraint === "accounts_email_lower_uq")
         throw new AppError("An account already exists for this email", 409, "ACCOUNT_EXISTS");
@@ -280,6 +315,26 @@ export class AccountService {
     }
     await this.audit.record(accountId, "account.registered", "account", accountId, {});
     return session;
+  }
+
+  private async openInvite(
+    tx: TransactionSql,
+    token: string,
+    email: string,
+  ): Promise<{ id: string; role: AccountRole }> {
+    const [invite] = await tx`
+      SELECT id, email, role, expires_at, used_at, revoked_at
+      FROM account_invites WHERE token_hash = ${tokenHash(token)} FOR UPDATE`;
+    if (
+      !invite ||
+      invite.used_at ||
+      invite.revoked_at ||
+      new Date(invite.expires_at as string) <= this.clock.now() ||
+      invite.email !== email
+    ) {
+      throw new AppError("Invitation is invalid or expired", 400, "INVALID_INVITE");
+    }
+    return { id: invite.id as string, role: invite.role as AccountRole };
   }
 
   async login(
@@ -514,8 +569,8 @@ export class AccountService {
       if (
         typeof error === "object" &&
         error !== null &&
-        "constraint" in error &&
-        error.constraint === "accounts_player_name_lower_uq"
+        "constraint_name" in error &&
+        error.constraint_name === "accounts_player_name_lower_uq"
       ) {
         throw new AppError("Player name is already in use", 409, "PLAYER_NAME_TAKEN");
       }
@@ -600,7 +655,7 @@ export class AccountService {
       if (!reset || reset.used_at || new Date(reset.expires_at as string) <= this.clock.now()) {
         throw new AppError("Reset link is invalid or expired", 400, "INVALID_RESET_TOKEN");
       }
-      await tx`UPDATE accounts SET password_hash = ${passwordHash}, updated_at = ${this.clock.now().toISOString()} WHERE id = ${reset.account_id}::uuid`;
+      await tx`UPDATE accounts SET password_hash = ${passwordHash}, updated_at = ${this.clock.now().toISOString()}, email_verified_at = COALESCE(email_verified_at, ${this.clock.now().toISOString()}::timestamptz) WHERE id = ${reset.account_id}::uuid`;
       await tx`UPDATE password_reset_tokens SET used_at = ${this.clock.now().toISOString()} WHERE id = ${reset.id}::uuid`;
       await tx`UPDATE account_sessions SET revoked_at = ${this.clock.now().toISOString()} WHERE account_id = ${reset.account_id}::uuid AND revoked_at IS NULL`;
       return reset.account_id as string;

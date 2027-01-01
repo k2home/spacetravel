@@ -80,9 +80,27 @@ test("an invited player joins", async () => {
   await player.goto(mail!.actionUrl);
   await player.getByLabel("E-Mail-Adresse").fill("player@example.invalid");
   await player.getByLabel("Spielername").fill("Pilotin");
-  await player.getByLabel(/^Passwort/).fill(password);
+  await player.getByLabel("Passwort (12–128 Zeichen)").fill(password);
+  await player.getByLabel("Passwort wiederholen").fill(password);
   await player.getByRole("button", { name: "Konto erstellen" }).click();
   await expect(player.getByRole("link", { name: "Pilotin" })).toBeVisible();
+});
+
+test("anyone registers without an invitation or a mail", async ({ browser }) => {
+  const guest = await open(browser);
+  await visit(guest, "/login");
+  await guest.getByRole("link", { name: "Jetzt registrieren" }).click();
+  await expect(guest.getByRole("heading", { name: "Registrierung" })).toBeVisible();
+  await guest.getByLabel("E-Mail-Adresse").fill("guest@example.invalid");
+  await guest.getByLabel("Spielername").fill("Gast");
+  await guest.getByLabel("Passwort (12–128 Zeichen)").fill(password);
+  await guest.getByLabel("Passwort wiederholen").fill(password + "x");
+  await guest.getByRole("button", { name: "Konto erstellen" }).click();
+  await expect(guest.getByRole("alert")).toContainText("stimmen nicht überein");
+  await guest.getByLabel("Passwort wiederholen").fill(password);
+  await guest.getByRole("button", { name: "Konto erstellen" }).click();
+  await expect(guest.getByRole("link", { name: "Gast" })).toBeVisible();
+  await guest.context().close();
 });
 
 test("an administrator changes the rules of the game", async () => {
