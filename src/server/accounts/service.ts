@@ -101,7 +101,7 @@ const SESSION_TOUCH_MS = 5 * 60 * 1000;
 const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 const RESET_LIFETIME_MS = 30 * 60 * 1000;
 
-function normalizeEmail(email: string): string {
+export function normalizeEmail(email: string): string {
   const value = email.trim().toLowerCase();
   if (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
     throw new AppError("A valid email address is required", 400, "INVALID_EMAIL");

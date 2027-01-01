@@ -1173,6 +1173,33 @@ const englishOverrides: Record<string, string> = {
   sand: "Sand",
   vegetation: "Vegetation",
   cloud: "Cloud",
+  Mailversand: "Email delivery",
+  "Der DNS-Eintrag stimmt.": "The DNS record is correct.",
+  "Der DNS-Eintrag fehlt noch. Ohne ihn lehnen die meisten Anbieter die Mails ab.":
+    "The DNS record is still missing. Without it most providers reject the messages.",
+  "Im DNS steht ein anderer Wert. Bitte ersetze ihn.":
+    "The DNS holds a different value. Please replace it.",
+  "Der DNS-Eintrag ließ sich gerade nicht prüfen.":
+    "The DNS record could not be checked right now.",
+  Kopiert: "Copied",
+  Kopieren: "Copy",
+  "Der Mailserver ist noch nicht eingerichtet. Das nächste Update holt das nach.":
+    "The mail server is not set up yet. The next update takes care of it.",
+  Absender: "Sender",
+  "Der Server erreicht andere Mailserver über Port 25.":
+    "The server reaches other mail servers on port 25.",
+  "Port 25 nach außen ist gesperrt. Bitte lass ihn beim Internetanbieter freischalten.":
+    "Outgoing port 25 is blocked. Please ask your internet provider to open it.",
+  "Lege beim Anbieter deiner Domain diesen Eintrag vom Typ TXT an:":
+    "Create this TXT record at the provider of your domain:",
+  "Testnachricht an": "Test message to",
+  "Testnachricht senden": "Send test message",
+  "Der Mailserver hat die Nachricht angenommen. Kommt sie nicht an, steht der Grund nach dem Aktualisieren hier.":
+    "The mail server accepted the message. If it does not arrive, refresh to see the reason here.",
+  "Wartende Nachrichten": "Waiting messages",
+  "Zuletzt abgelehnt": "Recently rejected",
+  "Der Server kennt seine Domain noch nicht, deshalb kann er keine Mails verschicken. Trage sie auf dem Server mit diesem Befehl ein, danach folgt der Mailversand von selbst:":
+    "The server does not know its domain yet, so it cannot send messages. Set it on the server with this command, email delivery follows by itself:",
   "Update konnte nicht gestartet werden.": "Could not start the update.",
   "Update-Status konnte nicht geladen werden.": "Could not load update status.",
   SERVERADMINISTRATION: "SERVER ADMINISTRATION",

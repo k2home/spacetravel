@@ -32,8 +32,15 @@ backup="$2"
 previous="$3"
 install_node
 build_release HEAD
+# The update agent may only write to the folders of the game, so systemd installs Postfix on its behalf.
+if ! systemd-run --quiet --wait --collect --pipe --setenv=SPACETRAVEL_DIR="$INSTALL_DIR" \
+  /bin/bash "$INSTALL_DIR/scripts/mail.sh" < /dev/null; then
+  echo "Der Mailversand ließ sich nicht einrichten, das Update geht weiter. Erneut versuchen: sudo bash $INSTALL_DIR/scripts/mail.sh" >&2
+fi
 activate_release HEAD
 systemctl restart spacetravel.service || true
+# The agent starts this script, so it can only switch to its own new version afterwards.
+systemd-run --quiet --collect --on-active=15 /bin/systemctl try-restart spacetravel-update-agent.service || true
 wait_for_server && { echo "Update erfolgreich. Backup: $backup"; exit 0; }
 echo "Update fehlgeschlagen; journalctl -u spacetravel prüfen. Backup: $backup" >&2
 echo "Zurück zur vorherigen Version: sudo bash scripts/restore.sh --confirm $backup $previous" >&2
