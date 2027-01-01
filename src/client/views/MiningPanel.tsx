@@ -5,9 +5,18 @@ import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { usePreferences, useTranslation } from "../preferences/PreferencesProvider.js";
+import { formatMoney } from "./marketModel.js";
 import { bodyType, orbitName } from "./places.js";
+import { formatDuration } from "./travelModel.js";
 
+type Forecast = {
+  units: number;
+  seconds: number;
+  fillsHold: boolean;
+  revenueMinorUnits: string | null;
+};
 type Operation = {
+  forecast: Forecast | null;
   planetId: string;
   resourceName: string;
   unitsPerHour: number;
@@ -16,6 +25,7 @@ type Operation = {
   finishReason: "stopped" | "cargo_full" | "depleted" | "module_missing" | null;
 };
 type Deposit = {
+  forecast: Forecast;
   planetId: string;
   planetType: string;
   orbitalIndex: number;
@@ -35,6 +45,23 @@ type MiningShip = {
   operation: Operation | null;
   deposits: Deposit[];
 };
+
+/** When mining ends by itself, and what stations of the region pay for the result. */
+function Outlook({ forecast }: { forecast: Forecast }) {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  if (forecast.units < 1) return null;
+  return (
+    <small>
+      {forecast.fillsHold ? t("Frachtraum voll in etwa") : t("Vorkommen leer in etwa")}{" "}
+      {formatDuration(forecast.seconds)} · {forecast.units.toLocaleString(language)}{" "}
+      {t("Einheiten")}
+      {forecast.revenueMinorUnits
+        ? ` · ${t("Erlös in der Region etwa")} ${formatMoney(forecast.revenueMinorUnits, 2, language)} Credits`
+        : ""}
+    </small>
+  );
+}
 
 /** Deposits in the system of the selected ship and its automatic mining operation. */
 export function MiningPanel({
@@ -116,6 +143,7 @@ export function MiningPanel({
             {running ? t("Abbau läuft") : t("Letzter Abbau")}: {t(operation.resourceName)},{" "}
             {operation.minedUnits.toLocaleString(language)} {t("Einheiten")}
           </span>
+          {running && operation.forecast ? <Outlook forecast={operation.forecast} /> : null}
           {operation.finishReason ? <small>{reasons[operation.finishReason]}</small> : null}
           {running ? (
             <button
@@ -154,6 +182,7 @@ export function MiningPanel({
                     {deposit.capacity.toLocaleString(language)} {t("Einheiten")},{" "}
                     {deposit.unitsPerHour} {t("pro Stunde")}
                   </span>
+                  {running ? null : <Outlook forecast={deposit.forecast} />}
                 </div>
                 {deposit.moduleInstalled ? (
                   <button

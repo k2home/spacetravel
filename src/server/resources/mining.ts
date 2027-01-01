@@ -5,6 +5,9 @@ import { classStat } from "../ships/service.js";
 import { richer } from "../crews/technology.js";
 import { effectiveLevels } from "../research/network.js";
 import { AppError } from "../errors.js";
+import { marketPrice } from "../../shared/pricing.js";
+import type { RegionService } from "../economy/regions.js";
+import { goods, targetStock } from "../economy/simulation.js";
 import type { InventoryService } from "../inventory/service.js";
 import type { PlayerStorageService } from "../inventory/storage.js";
 import type { SystemLocation, TravelService } from "../navigation/travel.js";
@@ -24,6 +27,8 @@ export interface MiningOperationView {
   readonly status: "running" | "finished";
   readonly finishReason: MiningFinishReason | null;
   readonly startedAt: string;
+  /** What is still to come, while the operation is running. */
+  readonly forecast: MiningForecast | null;
 }
 
 export interface DepositView {
@@ -38,6 +43,17 @@ export interface DepositView {
   readonly unitsPerHour: number;
   readonly requiredModule: string;
   readonly moduleInstalled: boolean;
+  /** What mining brings until the hold is full or the deposit is empty. */
+  readonly forecast: MiningForecast;
+}
+
+export interface MiningForecast {
+  readonly units: number;
+  readonly seconds: number;
+  /** Whether the hold decides about the end, and not the deposit. */
+  readonly fillsHold: boolean;
+  /** What stations of the region pay for these units on average. */
+  readonly revenueMinorUnits: string | null;
 }
 
 export interface ShipMiningView {
@@ -83,7 +99,7 @@ function resourceOf(id: string) {
   return resource;
 }
 
-function toView(row: OperationRow): MiningOperationView {
+function toView(row: OperationRow, forecast: MiningForecast | null): MiningOperationView {
   return {
     id: row.id,
     planetId: row.planet_id,
@@ -93,11 +109,15 @@ function toView(row: OperationRow): MiningOperationView {
     status: row.status,
     finishReason: row.finish_reason,
     startedAt: new Date(row.started_at).toISOString(),
+    forecast: row.status === "running" ? forecast : null,
   };
 }
 
 /** Automatic mining. Yield follows from persisted timestamps, so it continues while offline. */
 export class MiningService {
+  /** Set once the economy exists. Without it there are no prices. */
+  regions?: Pick<RegionService, "region">;
+
   constructor(
     private readonly sql: Sql,
     private readonly galaxy: GalaxyWorldService,
@@ -116,18 +136,42 @@ export class MiningService {
     const operations = await this.sql<OperationRow[]>`SELECT DISTINCT ON (ship_id) *
       FROM mining_operations WHERE player_id = ${playerId}
       ORDER BY ship_id, (status = 'running') DESC, started_at DESC`;
+    const holds = await this.storage.list(playerId, ships);
+    const sizes = await this.sql<
+      Array<{ item_id: string; weight: string; volume: string }>
+    >`SELECT item_id, unit_weight_grams::text AS weight, unit_volume_cm3::text AS volume
+      FROM item_definitions
+      WHERE active AND item_id = ANY(${mineableResources.map((entry) => entry.itemId)}::text[])`;
+    const room = (shipId: string, itemId: string) => {
+      const hold = holds.find((entry) => entry.ownerType === "ship" && entry.ownerId === shipId);
+      const size = sizes.find((entry) => entry.item_id === itemId);
+      if (!hold || !size) return 0;
+      const fits = (free: number, unit: number) => (unit > 0 ? free / unit : Infinity);
+      const units = Math.min(
+        fits(hold.capacityWeightGrams - hold.usedWeightGrams, Number(size.weight)),
+        fits(hold.capacityVolumeCm3 - hold.usedVolumeCm3, Number(size.volume)),
+      );
+      return Number.isFinite(units) ? Math.max(0, Math.floor(units)) : 0;
+    };
     return Promise.all(
       ships.map(async (ship) => {
         const position = located.ships.find((entry) => entry.shipId === ship.id);
         if (!position) throw new Error("Ship has no position");
         const operation = operations.find((entry) => entry.ship_id === ship.id);
+        const deposits = position.trip
+          ? []
+          : await this.deposits(position.location, ship, mining, (itemId) => room(ship.id, itemId));
+        const mined = deposits.find(
+          (entry) =>
+            entry.planetId === operation?.planet_id && entry.resourceId === operation.resource_id,
+        );
         return {
           shipId: ship.id,
           name: ship.name,
           systemName: position.location.name,
           inTransit: position.trip !== null,
-          operation: operation ? toView(operation) : null,
-          deposits: position.trip ? [] : await this.deposits(position.location, ship, mining),
+          operation: operation ? toView(operation, mined?.forecast ?? null) : null,
+          deposits,
         };
       }),
     );
@@ -333,17 +377,35 @@ export class MiningService {
     location: SystemLocation,
     ship: ManagedShip,
     level: number,
+    room: (itemId: string) => number,
   ): Promise<DepositView[]> {
     const deposits = this.generatedDeposits(location);
     const planetIds = [...new Set(deposits.map((deposit) => deposit.planetId))];
     const used = await this.sql<DepositRow[]>`SELECT * FROM resource_deposits
       WHERE planet_id = ANY(${planetIds})`;
     const now = this.now().getTime();
+    const market = deposits.length
+      ? (await this.regions?.region(location.sector, false))?.region
+      : undefined;
     return deposits.map((deposit) => {
       const row = used.find(
         (entry) =>
           entry.planet_id === deposit.planetId && entry.resource_id === deposit.resource.id,
       );
+      const { itemId } = deposit.resource;
+      const available = Math.floor(
+        row ? regenerated(row.available, deposit, now - time(row.updated_at)) : deposit.capacity,
+      );
+      const unitsPerHour =
+        Math.round(richer(deposit.unitsPerHour, level) * miningFactor(ship) * 10) / 10;
+      const fitting = room(itemId);
+      const units = Math.min(fitting, available);
+      const good = goods[itemId];
+      const target = good ? targetStock(itemId) : 0;
+      const price =
+        good && market
+          ? marketPrice(good.price, (market.stocks[itemId] ?? target) + units, target)
+          : null;
       return {
         planetId: deposit.planetId,
         planetType: deposit.planetType,
@@ -351,14 +413,17 @@ export class MiningService {
         moonIndex: deposit.moonIndex,
         resourceId: deposit.resource.id,
         resourceName: deposit.resource.name,
-        available: Math.floor(
-          row ? regenerated(row.available, deposit, now - time(row.updated_at)) : deposit.capacity,
-        ),
+        available,
         capacity: deposit.capacity,
-        unitsPerHour:
-          Math.round(richer(deposit.unitsPerHour, level) * miningFactor(ship) * 10) / 10,
+        unitsPerHour,
         requiredModule: deposit.resource.moduleId,
         moduleInstalled: hasModule(ship, deposit.resource.moduleId),
+        forecast: {
+          units,
+          seconds: Math.round((units / unitsPerHour) * 3_600),
+          fillsHold: fitting <= available,
+          revenueMinorUnits: price === null ? null : String(BigInt(price) * BigInt(units)),
+        },
       };
     });
   }

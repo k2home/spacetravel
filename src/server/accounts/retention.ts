@@ -1,4 +1,5 @@
 import type { Sql } from "postgres";
+import { tradeBookConfig } from "../market/book.js";
 
 /** How long data stays after it has served its purpose. The periods are provisional. */
 export const retentionConfig = {
@@ -38,6 +39,8 @@ export class RetentionService {
       AND occurred_at <= ${this.past(otherNotificationDays)}`;
     await this.sql`DELETE FROM failed_work
       WHERE last_failed_at <= ${this.past(retentionConfig.failedWorkDays)}`;
+    await this.sql`DELETE FROM trade_log
+      WHERE occurred_at <= ${this.past(tradeBookConfig.keepDays)}`;
     await this.sql`DELETE FROM abuse_reports
       WHERE handled_at <= ${this.past(retentionConfig.closedReportDays)}`;
   }

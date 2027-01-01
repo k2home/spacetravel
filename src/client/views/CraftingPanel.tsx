@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { planCrafting } from "../../shared/crafting.js";
 import { ApiError, apiRequest } from "../api/http.js";
 import { createIdempotencyKey } from "../api/idempotencyKey.js";
 import { useApiResource } from "../api/useApiResource.js";
@@ -10,6 +11,7 @@ import { formatDuration } from "./travelModel.js";
 type Place = "station" | "ship";
 type Recipe = {
   id: string;
+  itemId: string;
   itemName: string;
   output: number;
   seconds: number;
@@ -17,6 +19,8 @@ type Recipe = {
   materials: Array<{ itemId: string; name: string; quantity: number }>;
 };
 type Job = {
+  id: string;
+  cancellable: boolean;
   itemName: string;
   quantity: number;
   delivered: number;
@@ -28,6 +32,7 @@ type Job = {
 type Crafting = {
   serverTime: string;
   maxRuns: number;
+  maxJobs: number;
   shipDurationFactor: number;
   recipes: Recipe[];
   chances: { fine: number; superior: number };
@@ -37,6 +42,7 @@ type Crafting = {
     stationDurationFactor: number;
     materials: Record<string, number>;
     job: Job | null;
+    waiting: Job[];
   }>;
 };
 
@@ -53,6 +59,7 @@ export function CraftingPanel({
   const { data, error, reload } = useApiResource<Crafting>("/api/crafting");
   const [selectedPlace, setPlace] = useState<Place>("station");
   const [requestedRuns, setRuns] = useState(1);
+  const [withParts, setWithParts] = useState(false);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   // Kept after an unanswered request so that a manual retry cannot start a second job.
@@ -91,16 +98,37 @@ export function CraftingPanel({
   const factor = place === "ship" ? data.shipDurationFactor : ship.stationDurationFactor;
   const remaining = job ? (Date.parse(job.finishesAt) - now) / 1_000 : 0;
 
-  async function start(recipeId: string) {
-    if (!csrfToken || saving || !place) return;
-    const body = { shipId, recipeId, place, runs };
-    const fingerprint = JSON.stringify(body);
+  const jobs = running ? 1 + ship.waiting.length : 0;
+  const names = new Map(
+    data.recipes.flatMap((recipe) => [
+      [recipe.itemId, recipe.itemName] as const,
+      ...recipe.materials.map((material) => [material.itemId, material.name] as const),
+    ]),
+  );
+  const plans = data.recipes.map((recipe) => ({
+    ...recipe,
+    materials: Object.fromEntries(recipe.materials.map((entry) => [entry.itemId, entry.quantity])),
+  }));
+  // Only common recipes make parts, as on the server.
+  const partPlans = plans.filter((_, index) => !data.recipes[index]!.blueprint);
+  const list = (items: Readonly<Record<string, number>>) =>
+    Object.entries(items)
+      .map(([itemId, count]) => `${count} × ${t(names.get(itemId) ?? itemId)}`)
+      .join(", ");
+  const start = (recipeId: string, parts: boolean) =>
+    place
+      ? send("/api/crafting/start", { shipId, recipeId, place, runs, withParts: parts })
+      : Promise.resolve();
+
+  async function send(path: string, body: Record<string, unknown>) {
+    if (!csrfToken || saving) return;
+    const fingerprint = JSON.stringify([path, body]);
     const key = pending?.fingerprint === fingerprint ? pending.key : createIdempotencyKey();
     setPending({ fingerprint, key });
     setSaving(true);
     setActionError("");
     try {
-      await apiRequest("/api/crafting/start", {
+      await apiRequest(path, {
         method: "POST",
         csrfToken,
         body: { ...body, idempotencyKey: key },
@@ -139,7 +167,40 @@ export function CraftingPanel({
                 : t("Fertig. Der Frachtraum hat nicht genug Platz für alles.")}
             </small>
           ) : null}
+          {job.cancellable && remaining > 0 ? (
+            <CancelButton
+              disabled={saving || !csrfToken}
+              started
+              onCancel={() => void send("/api/crafting/cancel", { jobId: job.id })}
+            />
+          ) : null}
         </div>
+      ) : null}
+      {ship.waiting.length ? (
+        <>
+          <h4>
+            {t("Warteschlange")} ({jobs} / {data.maxJobs})
+          </h4>
+          <ol className="crafting-queue">
+            {ship.waiting.map((entry) => (
+              <li key={entry.id}>
+                <span>
+                  {entry.quantity} × {t(entry.itemName)}
+                </span>
+                <small>
+                  {t("Fertig in")} {formatDuration((Date.parse(entry.finishesAt) - now) / 1_000)}
+                </small>
+                {entry.cancellable ? (
+                  <CancelButton
+                    disabled={saving || !csrfToken}
+                    started={false}
+                    onCancel={() => void send("/api/crafting/cancel", { jobId: entry.id })}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </>
       ) : null}
       {place ? (
         <div className="crafting-options">
@@ -162,6 +223,14 @@ export function CraftingPanel({
               value={runs}
               onChange={(event) => setRuns(event.target.valueAsNumber || 1)}
             />
+          </label>
+          <label className="check-line">
+            <input
+              type="checkbox"
+              checked={withParts}
+              onChange={(event) => setWithParts(event.target.checked)}
+            />
+            {t("Fehlende Teile mit herstellen")}
           </label>
           <small>
             {place === "station"
@@ -186,10 +255,15 @@ export function CraftingPanel({
         </Link>
       </p>
       <ul>
-        {data.recipes.map((recipe) => {
-          const complete = recipe.materials.every(
-            (material) => (ship.materials[material.itemId] ?? 0) >= material.quantity * runs,
+        {data.recipes.map((recipe, index) => {
+          const plan = planCrafting(
+            plans[index]!,
+            runs,
+            ship.materials,
+            withParts ? partPlans : [],
           );
+          const complete = Object.keys(plan.missing).length === 0;
+          const partial = Object.keys(plan.parts).length > 0;
           return (
             <li key={recipe.id}>
               <div>
@@ -206,15 +280,25 @@ export function CraftingPanel({
                     .join(", ")}
                 </span>
                 <span>
-                  {t("Dauer")}: {formatDuration(recipe.seconds * runs * factor)}
+                  {t("Dauer")}: {formatDuration(plan.seconds * factor)}
                 </span>
+                {partial ? (
+                  <small>
+                    {t("Stellt vorher her")}: {list(plan.parts)}
+                  </small>
+                ) : null}
+                {withParts && !complete ? (
+                  <small>
+                    {t("Es fehlt noch")}: {list(plan.missing)}
+                  </small>
+                ) : null}
               </div>
               <button
                 type="button"
-                disabled={saving || !csrfToken || running || !place || !complete}
-                onClick={() => void start(recipe.id)}
+                disabled={saving || !csrfToken || jobs >= data.maxJobs || !place || !complete}
+                onClick={() => void start(recipe.id, partial)}
               >
-                {t("Herstellen")}
+                {jobs > 0 ? t("Einreihen") : t("Herstellen")}
               </button>
             </li>
           );
@@ -224,5 +308,31 @@ export function CraftingPanel({
         <small>{t("Materialien und fertige Waren liegen im Frachtraum dieses Schiffs.")}</small>
       </p>
     </div>
+  );
+}
+
+/** A started job returns only a part of its materials, so it asks once more. */
+function CancelButton({
+  disabled,
+  started,
+  onCancel,
+}: {
+  disabled: boolean;
+  started: boolean;
+  onCancel: () => void;
+}) {
+  const t = useTranslation();
+  const [asked, setAsked] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => (started && !asked ? setAsked(true) : onCancel())}
+      >
+        {asked ? t("Wirklich abbrechen") : t("Abbrechen")}
+      </button>
+      {asked ? <small>{t("Du bekommst nur Material für die restliche Zeit zurück.")}</small> : null}
+    </>
   );
 }

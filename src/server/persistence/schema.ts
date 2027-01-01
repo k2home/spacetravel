@@ -856,6 +856,8 @@ export const craftingJobs = pgTable("crafting_jobs", {
   startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
   finishesAt: timestamp("finishes_at", { withTimezone: true, mode: "date" }).notNull(),
   results: jsonb("results"),
+  materials: jsonb("materials"),
+  units: integer("units"),
 });
 
 export const playerBlueprints = pgTable(

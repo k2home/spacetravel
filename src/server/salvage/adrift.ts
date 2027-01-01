@@ -24,7 +24,7 @@ export async function setAdrift(
       ON item.item_id = stack.item_id AND item.version = stack.definition_version
     WHERE stack.container_id = ${input.holdId}::uuid AND stack.attributes = '{}'::jsonb
       -- Goods of a client are gone for good.
-      AND stack.item_id NOT LIKE 'mission.%'
+      AND stack.item_id NOT LIKE 'mission.%' AND stack.item_id NOT LIKE 'contract.%'
     GROUP BY stack.item_id ORDER BY stack.item_id`;
   const open = cargo.filter((entry) => !input.vault || !isProtected(entry.category));
   const goods = drifting(

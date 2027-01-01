@@ -1502,8 +1502,8 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 54 | Galaxie und Erkundung: Namen, besondere Himmelskörper, Reiseereignisse, Merkliste (B1 bis B5) | 12 | Umgesetzt (PR 88) |
 | 55 | Missionen und Kampf (C1 bis C6) | 12 | Umgesetzt (PR 89) |
 | 56 | Schiffe und Ausrüstung (D1 bis D5) | 12 | Umgesetzt (PR 90) |
-| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Als Nächstes |
-| 58 | Basen und Forschung (F1 bis F4) | 12 | Geplant |
+| 57 | Abbau, Handel und Herstellung (E1 bis E6) | 12 | Umgesetzt (PR 92) |
+| 58 | Basen und Forschung (F1 bis F4) | 12 | Als Nächstes |
 | 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Geplant |
 | 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Geplant |
 | 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Geplant |
@@ -1573,6 +1573,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2027-01-01 – Abbau, Handel und Herstellung (Paket 57):** Vor dem Abbau stehen die Dauer bis zum Ende, die Menge und der ungefähre Erlös. Die ganze Ladung lässt sich auf einmal verkaufen; Gewinn oder Verlust ergibt sich aus dem durchschnittlichen Einkaufspreis. Jede Station zeigt ihren Preisverlauf, das Handelsbuch merkt sich die Preise besuchter Stationen und die eigenen Geschäfte. Kristalle, Schaltkreise und Artefakte brauchen mehr Frachtraum; Gewicht und Rauminhalt aller Waren und Module sind im Adminbereich einstellbar. Schiffe stellen bis zu fünf Aufträge nacheinander her, auf Wunsch samt fehlender Teile, und jeder Auftrag lässt sich abbrechen. Spieler schicken Ware mit Schiffen anderer Spieler; Ware, Lohn und Pfand verwahrt die Station bis zur Lieferung.
 - **2027-01-01 – Offene Registrierung (Paket 64, I4, Vorgabe von K 42):** Jeder kann sich mit E-Mail-Adresse, Spielername und Passwort registrieren und sofort spielen, ohne Einladung und ohne Bestätigungsmail. Das ersetzt den bisherigen Zugang nur mit Einladung; Einladungen gelten weiter. Die Zahl neuer Konten innerhalb von 24 Stunden ist im Adminbereich einstellbar (Startwert 100, vorläufig), 0 schließt die Registrierung. Das erste Konto legt weiterhin der Administrator an.
 - **2026-12-31 – Schiffe und Ausrüstung (Paket 56):** Die Schiffsklassen unterscheiden sich in Tempo, Tank, Verbrauch, Hülle und Schilden. Bergbauschiff, Frachter und Forschungsschiff kommen hinzu; das Forschungsschiff hat einen Tiefenscanner eingebaut. Größere Schiffe haben einen zweiten Zusatzplatz, die Fregatte auch einen zweiten Waffenplatz. Module derselben Art stehen in einer Vergleichstabelle, Ausrüstungen lassen sich als Set speichern und mit einem Klick einbauen. Eigene Schiffe bekommen kostenlos Farbe und Muster, eingebaute Module sind am Schiff zu sehen. Die Fregatte trägt weniger Fracht als bisher, weil der Frachter diese Aufgabe übernimmt.
 - **2026-12-31 – Missionen und Kampf (Paket 55):** Vor gefährlichen Missionen stehen Gegner, Siegchance und ein Tipp zur Ausrüstung. Jägerschwärme, Panzerkorvetten, Störschiffe und Drohnen haben je eine Waffe als Schwäche; die Stärke der Gegner schwankt. Energie gilt im Kampf für Salven und Schildverstärkung, ein Reaktor beschleunigt auch den Abbau. Kämpfe laufen als kurze Animation und lassen sich erneut ansehen. Jede Fraktion erzählt eine Geschichte in vier Missionen, der letzte Teil bringt einen Bauplan. Angebote nennen Reisezeit und Lohn je Stunde, die Reise lässt sich direkt planen.
@@ -1826,12 +1827,12 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | D3 | Schiffe und Ausrüstung | Zweiter Zusatzplatz bei größeren Schiffen | Umgesetzt (PR 90) |
 | D4 | Schiffe und Ausrüstung | Module vergleichen und Ausrüstung als Set speichern | Umgesetzt (PR 90) |
 | D5 | Schiffe und Ausrüstung | Farben und Muster für eigene Schiffe | Umgesetzt (PR 90) |
-| E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Angenommen |
-| E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Angenommen |
-| E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Angenommen |
-| E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Angenommen |
-| E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Angenommen |
-| E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Angenommen |
+| E1 | Abbau, Handel und Herstellung | Dauer bis zum vollen Frachtraum und Erlös vor dem Abbau anzeigen | Umgesetzt (PR 92) |
+| E2 | Abbau, Handel und Herstellung | Ganze Ladung auf einmal verkaufen, Gewinn seit dem Einkauf anzeigen | Umgesetzt (PR 92) |
+| E3 | Abbau, Handel und Herstellung | Preisverlauf und persönliches Handelsbuch besuchter Stationen | Umgesetzt (PR 92) |
+| E4 | Abbau, Handel und Herstellung | Teure Waren brauchen mehr Frachtraum | Umgesetzt (PR 92) |
+| E5 | Abbau, Handel und Herstellung | Warteschlange und Abbruch bei der Herstellung | Umgesetzt (PR 92) |
+| E6 | Abbau, Handel und Herstellung | Transportaufträge zwischen Spielern mit hinterlegtem Lohn | Umgesetzt (PR 92) |
 | F1 | Basen und Forschung | Basis als Bild auf der Planetenoberfläche | Angenommen |
 | F2 | Basen und Forschung | Checkliste zur ersten Basis | Angenommen |
 | F3 | Basen und Forschung | Planeten mit besonderen Eigenschaften | Angenommen |

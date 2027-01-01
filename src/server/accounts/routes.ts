@@ -27,6 +27,7 @@ import type { AccountDeletionService } from "./deletion.js";
 import type { AccountRole, AccountService } from "./service.js";
 import type { GalaxyWorldService } from "../world/service.js";
 import type { PersonalShipService, ShipClass, ShipSlot } from "../ships/service.js";
+import type { TransportContractService } from "../market/contracts.js";
 import type { DirectTradeService } from "../market/direct.js";
 import type { TradeService } from "../market/trade.js";
 import type { MiningService } from "../resources/mining.js";
@@ -179,6 +180,7 @@ export function registerAccountRoutes(
     mining?: MiningService;
     trade?: TradeService;
     directTrades?: DirectTradeService;
+    contracts?: TransportContractService;
     shipyard?: ShipyardService;
     crafting?: CraftingService;
     research?: ResearchService;
@@ -1255,6 +1257,47 @@ export function registerAccountRoutes(
       }),
       (input) => trade.changePrice(input),
     );
+    add(
+      "/api/market/station-sale/all",
+      (value) => {
+        const { sales } = value;
+        if (!Array.isArray(sales) || sales.length === 0 || sales.length > 100) {
+          throw new AppError("Invalid sales", 400, "VALIDATION_FAILED");
+        }
+        return {
+          stationId: uuidField(value.stationId, "stationId"),
+          sales: sales.map((entry) => {
+            const sale = (entry ?? {}) as Record<string, unknown>;
+            const expected = expectedPrice(sale);
+            return {
+              containerId: uuidField(sale.containerId, "containerId"),
+              stackId: uuidField(sale.stackId, "stackId"),
+              quantity: quantityField(sale.quantity),
+              ...(expected === undefined ? {} : { expectedUnitPrice: expected }),
+            };
+          }),
+        };
+      },
+      (input) => trade.sellCargo(input),
+    );
+    router.add(
+      "GET",
+      "/api/market/book",
+      async ({ response, principal }) =>
+        reply(response, "/api/market/book", await trade.book(principal!.subject)),
+      [authenticated],
+    );
+    router.add(
+      "GET",
+      "/api/market/history",
+      async ({ request, response, principal }) => {
+        const query = new URL(request.url ?? "/", "http://localhost").searchParams;
+        const stationId = uuidField(query.get("stationId"), "stationId");
+        const history = await trade.priceHistory(principal!.subject, stationId);
+        reply(response, "/api/market/history", history);
+      },
+      [authenticated],
+    );
     router.add(
       "GET",
       "/api/market/remote",
@@ -1270,6 +1313,63 @@ export function registerAccountRoutes(
       },
       [authenticated],
     );
+  }
+
+  if (options.contracts) {
+    const { contracts } = options;
+    const add = <T extends object>(
+      action: string,
+      parse: (value: Record<string, unknown>, playerId: string) => T,
+      run: (input: T & { playerId: string }) => Promise<void>,
+    ) =>
+      router.add(
+        "POST",
+        "/api/market/contracts" + action,
+        async (context) => {
+          const playerId = context.principal!.subject;
+          const input = await readBody(
+            context,
+            objectSchema((value) => ({ ...parse(value, playerId), playerId })),
+          );
+          await run(input);
+          send(context.response, 200, await contracts.overview(playerId));
+        },
+        [authenticated],
+      );
+    const one = (value: Record<string, unknown>) => ({
+      contractId: uuidField(value.contractId, "contractId"),
+    });
+    const stored = (value: Record<string, unknown>) => ({
+      ...one(value),
+      containerId: uuidField(value.containerId, "containerId"),
+    });
+    router.add(
+      "GET",
+      "/api/market/contracts",
+      async ({ response, principal }) =>
+        reply(response, "/api/market/contracts", await contracts.overview(principal!.subject)),
+      [authenticated],
+    );
+    add(
+      "",
+      (value, playerId) => ({
+        stationId: uuidField(value.stationId, "stationId"),
+        containerId: uuidField(value.containerId, "containerId"),
+        itemId: stringField(value.itemId, "itemId", 128),
+        quantity: quantityField(value.quantity),
+        targetId: uuidField(value.targetId, "targetId"),
+        rewardMinorUnits: stringField(value.rewardMinorUnits, "rewardMinorUnits", 15),
+        depositMinorUnits: stringField(value.depositMinorUnits, "depositMinorUnits", 15),
+        days: quantityField(value.days),
+        idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
+      }),
+      (input) => contracts.create(input),
+    );
+    add("/accept", stored, (input) => contracts.accept(input));
+    add("/collect", stored, (input) => contracts.collect(input));
+    add("/deliver", one, (input) => contracts.deliver(input.playerId, input.contractId));
+    add("/return", one, (input) => contracts.giveBack(input.playerId, input.contractId));
+    add("/lost", one, (input) => contracts.declareLost(input.playerId, input.contractId));
   }
 
   if (options.directTrades) {
@@ -1656,10 +1756,25 @@ export function registerAccountRoutes(
             recipeId: stringField(value.recipeId, "recipeId", 64),
             place: stringField(value.place, "place", 16) as CraftingPlace,
             runs: quantityField(value.runs),
+            withParts: value.withParts === true,
             idempotencyKey: playerOperationKey(playerId, value.idempotencyKey),
           })),
         );
         await crafting.start({ playerId, ...input });
+        send(context.response, 200, await crafting.overview(playerId));
+      },
+      [authenticated],
+    );
+    router.add(
+      "POST",
+      "/api/crafting/cancel",
+      async (context) => {
+        const playerId = context.principal!.subject;
+        const { jobId } = await readBody(
+          context,
+          objectSchema((value) => ({ jobId: uuidField(value.jobId, "jobId") })),
+        );
+        await crafting.cancel(playerId, jobId);
         send(context.response, 200, await crafting.overview(playerId));
       },
       [authenticated],

@@ -119,6 +119,8 @@ export type Market = {
   ownOffers: OwnOffer[];
   ownRequests: Array<OwnOffer & { deliveredQuantity: number }>;
   items: Array<{ id: string; name: string }>;
+  /** What the goods cost that were bought and are still there. */
+  costs: Record<"player" | "crew", Record<string, { quantity: number; costMinorUnits: string }>>;
 };
 /** Sends a command and reloads the market. */
 export type Run = (path: string, body: Record<string, unknown>, success: string) => void;
@@ -129,6 +131,29 @@ export type MarketTools = {
   saving: boolean;
   run: Run;
 };
+
+/**
+ * Gain compared to the purchase. Units that were not bought do not count. Null if none were.
+ */
+export function profitOf(
+  cost: { quantity: number; costMinorUnits: string } | undefined,
+  quantity: number,
+  totalMinorUnits: string,
+): string | null {
+  if (!cost || quantity < 1) return null;
+  const bought = BigInt(Math.min(cost.quantity, quantity));
+  const share = (BigInt(cost.costMinorUnits) * bought) / BigInt(cost.quantity);
+  return String((BigInt(totalMinorUnits) * bought) / BigInt(quantity) - share);
+}
+
+export function profitText(
+  minorUnits: string,
+  money: (minorUnits: string) => string,
+  t: (text: string) => string,
+): string {
+  const loss = minorUnits.startsWith("-");
+  return `${loss ? t("Verlust") : t("Gewinn")} ${money(loss ? minorUnits.slice(1) : minorUnits)}`;
+}
 
 /** Money that pays for goods in this storage. Without the right of the crew there is none. */
 export function purse(market: Market, container: Container | undefined): string {

@@ -16,6 +16,8 @@ const circuit = "component.circuit";
 /** Provisional balancing values (roadmap section 23). All crafting tuning belongs here. */
 export const craftingConfig = {
   maxRuns: 20,
+  /** Jobs of one ship, the running one included. */
+  maxJobs: 5,
   /** The workshop aboard a ship is slower than a station. */
   shipDurationFactor: 2,
   workshopModuleId: "fabricator",

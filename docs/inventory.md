@@ -6,11 +6,11 @@ serverseitige Schiffszustand. Zugriff auf Frachträume erhält nur der Eigentüm
 
 ## HTTP-Schnittstelle
 
-| Methode und Pfad | Zweck |
-| --- | --- |
-| `GET /api/inventory` | Eigene Lager mit Beständen und Kapazitäten |
-| `POST /api/inventory/transfer` | Menge aus einem Stapel in ein anderes eigenes Lager verschieben |
-| `POST /api/inventory/split` | Stapel innerhalb eines Lagers teilen |
+| Methode und Pfad                | Zweck                                                              |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `GET /api/inventory`            | Eigene Lager mit Beständen und Kapazitäten                         |
+| `POST /api/inventory/transfer`  | Menge aus einem Stapel in ein anderes eigenes Lager verschieben    |
+| `POST /api/inventory/split`     | Stapel innerhalb eines Lagers teilen                               |
 | `POST /api/inventory/expansion` | Persönliches Inventar erweitern; `units` nennt die bisherige Größe |
 
 Schreibende Aufrufe benötigen Sitzung, CSRF-Token und einen `idempotencyKey` mit 8 bis 64 Zeichen. Die Erweiterung kommt ohne
@@ -29,6 +29,10 @@ in [Reisen](travel.md).
 
 Lager an Stationen beschreibt [Stationsmärkte](market.md), Lager in eigenen Basen
 [Planeten und Basen](bases.md) und das gemeinsame Lager [Crews](crews.md).
+
+Eine Frachteinheit fasst 1.000 kg und 1.000 Liter, der knappere Wert zählt. Teure Waren brauchen mehr Platz als billige.
+Gewicht und Rauminhalt stehen in `src/server/inventory/sizes.ts` und sind im Adminbereich einstellbar. Ein Lager, das
+dadurch zu voll ist, behält alles, nimmt aber nichts Neues auf.
 
 ## Persönliches Inventar erweitern
 

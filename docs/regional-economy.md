@@ -33,13 +33,13 @@ Metallplatten und Legierungen, die Grenzallianz Wasser und Treibstoffe.
 
 ## Krisen
 
-| Krise | Wirkung |
-| --- | --- |
-| Streik | Kaum Erze |
-| Energiekrise | Weniger Treibstoffe bei höherem Verbrauch, Fabriken und Minen gedrosselt |
-| Wasserkrise | Weniger Wasser bei höherem Verbrauch |
-| Handelsblockade | Keine NPC-Händler, kaum ferne Lieferungen |
-| Seuche | Minen und Fabriken arbeiten weniger, mehr Wasserverbrauch |
+| Krise           | Wirkung                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| Streik          | Kaum Erze                                                                |
+| Energiekrise    | Weniger Treibstoffe bei höherem Verbrauch, Fabriken und Minen gedrosselt |
+| Wasserkrise     | Weniger Wasser bei höherem Verbrauch                                     |
+| Handelsblockade | Keine NPC-Händler, kaum ferne Lieferungen                                |
+| Seuche          | Minen und Fabriken arbeiten weniger, mehr Wasserverbrauch                |
 
 Knappe Waren, laufende Krisen und Krisen in Nachbarregionen erhöhen die Gefahr einer weiteren Krise. Bis
 zu drei überlagern sich, ihre Wirkungen multiplizieren sich. Eine Krise dauert ein bis vier Tage.
@@ -52,6 +52,9 @@ Stunden nach, auch nach einem Serverstillstand, dann bis zu 30 Tage. Mehrere Pro
 nur einmal.
 
 Geschäfte von Spielern ändern den Vorrat sofort und in derselben Transaktion wie Ware und Geld.
+
+Alle `economyConfig.history.ticks` Stunden hält `market_price_history` die Bestände der Region fest, sieben Tage lang.
+Daraus entsteht der Preisverlauf einer Station.
 
 ## Preisvorschläge
 

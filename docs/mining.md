@@ -9,14 +9,14 @@ Ertrag aus gespeicherten Zeitpunkten. Der Abbau läuft daher auch nach Logout od
 galaktischer Region ab. Die Datenbank speichert nur den verbleibenden Bestand genutzter Vorkommen.
 Alle Spieler teilen sich denselben Bestand. Er regeneriert sich gleichmäßig bis zur Kapazität.
 
-| Rohstoff | Planeten | Modul | Schwerpunkt |
-| --- | --- | --- | --- |
-| Eisenerz | Gestein | Bergbaulaser | Kern |
-| Titanerz | Gestein | Bergbaulaser | Sternhaufen |
-| Wassereis | Eis | Bergbaulaser | dünn besiedelte Gebiete |
-| Resonanzkristall | Eis, Gestein | Bergbaulaser | dünn besiedelte Gebiete |
-| Deuterium | Gasriese, Ozean | Gassammler | Spiralarm |
-| Helium-3 | Gasriese | Gassammler | dünn besiedelte Gebiete |
+| Rohstoff         | Planeten        | Modul        | Schwerpunkt             |
+| ---------------- | --------------- | ------------ | ----------------------- |
+| Eisenerz         | Gestein         | Bergbaulaser | Kern                    |
+| Titanerz         | Gestein         | Bergbaulaser | Sternhaufen             |
+| Wassereis        | Eis             | Bergbaulaser | dünn besiedelte Gebiete |
+| Resonanzkristall | Eis, Gestein    | Bergbaulaser | dünn besiedelte Gebiete |
+| Deuterium        | Gasriese, Ozean | Gassammler   | Spiralarm               |
+| Helium-3         | Gasriese        | Gassammler   | dünn besiedelte Gebiete |
 
 ## Ablauf
 
@@ -26,14 +26,17 @@ erschöpft ist oder das Modul fehlt. Während des Abbaus kann das Schiff keine R
 Abgerechnet wird minütlich im Hintergrund und bei jedem Abruf; angefangene Einheiten gehen dabei
 nicht verloren.
 
+Vor dem Start und während des Abbaus zeigt das Spiel, wann er von selbst endet, wie viel bis dahin zusammenkommt und was
+Stationen der Region dafür im Schnitt zahlen.
+
 ## HTTP-Schnittstelle
 
-| Methode und Pfad | Zweck |
-| --- | --- |
-| `GET /api/mining` | Je Schiff laufender oder letzter Abbau und Vorkommen im aktuellen System |
-| `POST /api/mining/start` | Abbau mit `shipId`, `planetId`, `resourceId`, `idempotencyKey` starten |
-| `POST /api/mining/stop` | Ertrag gutschreiben und Abbau beenden |
-| `PUT /api/ships/modules` | Abbaumodul einbauen, siehe [Werft](shipyard.md) |
+| Methode und Pfad         | Zweck                                                                    |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `GET /api/mining`        | Je Schiff laufender oder letzter Abbau und Vorkommen im aktuellen System |
+| `POST /api/mining/start` | Abbau mit `shipId`, `planetId`, `resourceId`, `idempotencyKey` starten   |
+| `POST /api/mining/stop`  | Ertrag gutschreiben und Abbau beenden                                    |
+| `PUT /api/ships/modules` | Abbaumodul einbauen, siehe [Werft](shipyard.md)                          |
 
 ## Vorläufige Annahmen
 
