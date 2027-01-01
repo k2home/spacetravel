@@ -81,6 +81,12 @@ export function LoginPage() {
         </button>
       </form>
       <p>
+        {t("Noch kein Konto?")}{" "}
+        <Link className="text-link" to="/register">
+          {t("Jetzt registrieren")}
+        </Link>
+      </p>
+      <p>
         <Link className="text-link" to="/password/forgot">
           {t("Passwort vergessen?")}
         </Link>

@@ -1,5 +1,6 @@
 import { deletionConfig } from "../accounts/deletion.js";
 import { retentionConfig } from "../accounts/retention.js";
+import { registrationConfig } from "../accounts/service.js";
 import { adminConfig } from "../admin/service.js";
 import { defenseConfig } from "../bases/defense.js";
 import { baseConfig, baseCosts, baseMarketConfig, moduleCosts } from "../bases/rules.js";
@@ -2524,10 +2525,27 @@ export const categories: readonly Category[] = [
     icon: "🖥️",
     title: ["Server und Fristen", "Server and periods"],
     description: [
-      "Aufbewahrung von Daten, Wiederholungen und Prüfabstände",
-      "Lifetime of data, repeated attempts and intervals",
+      "Registrierung, Aufbewahrung von Daten und Prüfabstände",
+      "Registration, lifetime of data and intervals",
     ],
     groups: [
+      {
+        id: "registration",
+        title: ["Registrierung", "Registration"],
+        note: [
+          "Mit 0 kommen neue Spieler nur noch über eine Einladung herein.",
+          "With 0, new players can only join through an invitation.",
+        ],
+        source: registrationConfig,
+        fields: [
+          [
+            "newAccountsPerDay",
+            ["Neue Konten innerhalb von 24 Stunden", "New accounts within 24 hours"],
+            "count",
+            { min: 0, max: 10_000 },
+          ],
+        ],
+      },
       {
         id: "retention",
         title: ["Aufbewahrung", "Lifetime of data"],

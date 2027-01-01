@@ -26,7 +26,7 @@ type AuthContextValue = {
   error: string | null;
   signIn(email: string, password: string, totpCode?: string): Promise<void>;
   register(input: {
-    inviteToken: string;
+    inviteToken?: string;
     email: string;
     playerName: string;
     password: string;
@@ -92,7 +92,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (input: { inviteToken: string; email: string; playerName: string; password: string }) => {
+    async (input: {
+      inviteToken?: string;
+      email: string;
+      playerName: string;
+      password: string;
+    }) => {
       const credentials = await apiRequest<Credentials>("/api/auth/register", {
         method: "POST",
         body: input,

@@ -16,7 +16,7 @@ Backups auf einem frischen Server (`scripts/test-install.sh`).
 anzulegen, und einmalig `npx playwright install chromium`. Die Tests arbeiten ausschließlich in der eigenen
 Datenbank `spacetravel_e2e`, die sie bei jedem Lauf neu anlegen, und auf den Ports 3190 und 3191.
 
-Der Ablauf erzählt ein Spiel von Anfang an: Einrichtung des Servers, Einladung per Mail, Registrierung,
+Der Ablauf erzählt ein Spiel von Anfang an: Einrichtung des Servers, Einladung per Mail, Registrierung mit und ohne Einladung,
 Abbau, Verkauf, Reise mit Neuladen, Chat zwischen zwei Spielern, Rechte, alle Seiten auf einem Telefon,
 Ton und Abmeldung. Texte und Namen mit HTML müssen dabei Text bleiben. Ein Test scheitert auch, wenn ein
 Skript abbricht, die Content-Security-Policy etwas blockiert oder der Server einen Fehler meldet. Weil der
