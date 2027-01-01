@@ -2740,6 +2740,12 @@ export const categories: readonly Category[] = [
             { max: 1_000 },
           ],
           [
+            "feedbackPerDay",
+            ["Rückmeldungen je Spieler und Tag", "Feedback per player and day"],
+            "count",
+            { max: 1_000 },
+          ],
+          [
             "pageSize",
             ["Einträge je Liste in der Verwaltung", "Entries per list in the administration"],
             "count",
@@ -2784,6 +2790,7 @@ export const categories: readonly Category[] = [
           ["notificationDays/*", ["Benachrichtigungen", "Notifications"], "days"],
           ["otherNotificationDays", ["Übrige Benachrichtigungen", "Other notifications"], "days"],
           ["closedReportDays", ["Erledigte Meldungen", "Closed reports"], "days"],
+          ["closedFeedbackDays", ["Erledigte Rückmeldungen", "Answered feedback"], "days"],
           ["failedWorkDays", ["Gescheiterte Arbeit", "Failed work"], "days"],
         ],
       },

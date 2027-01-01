@@ -7,6 +7,7 @@ import { renewPush } from "../app/push.js";
 import { useAuth } from "../auth/AuthProvider.js";
 import { useTranslation } from "../preferences/PreferencesProvider.js";
 import { NotificationLink } from "../components/NotificationFeed.js";
+import { FeedbackButton } from "./FeedbackButton.js";
 import { HeaderStatus } from "./HeaderStatus.js";
 
 type NavItem = { to: string; label: string; icon: string; end?: boolean };
@@ -177,6 +178,7 @@ export function AppShell() {
         <header className="topbar">
           <HeaderStatus />
           <div className="topbar-actions">
+            <FeedbackButton />
             <NotificationLink />
             <NavLink className="account-link" to="/account">
               {account.playerName}

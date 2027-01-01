@@ -10,6 +10,8 @@ import type { AccountDeletionService } from "../server/accounts/deletion.js";
 import type { MailStatusService } from "../server/accounts/mailStatus.js";
 import type { AccountService } from "../server/accounts/service.js";
 import type { AdminService } from "../server/admin/service.js";
+import type { BalanceService } from "../server/admin/balance.js";
+import type { FeedbackService } from "../server/feedback/service.js";
 import type { BaseService } from "../server/bases/service.js";
 import type { CombatService } from "../server/combat/service.js";
 import type { CraftingService } from "../server/crafting/service.js";
@@ -63,8 +65,10 @@ export interface ApiResponses {
   "/api/account/me": { account: Result<AccountService, "getProfile"> };
   "/api/account/sessions": { sessions: Result<AccountService, "listSessions"> };
   "/api/admin/audit": { events: Result<AdminService, "audit"> };
+  "/api/admin/balance": Result<BalanceService, "overview">;
   "/api/admin/diagnostics": Result<AdminService, "diagnose">;
   "/api/admin/economy": Result<AdminService, "economy">;
+  "/api/admin/feedback": { feedback: Result<FeedbackService, "list"> };
   "/api/admin/invites": { invites: Result<AccountService, "listInvites"> };
   "/api/admin/mail": Result<MailStatusService, "status">;
   "/api/admin/player": Result<AdminService, "player">;
@@ -95,6 +99,7 @@ export interface ApiResponses {
   "/api/exploration/log": Result<ExplorationService, "log">;
   "/api/exploration/system": Result<ExplorationService, "system">;
   "/api/factions": Result<FactionService, "overview">;
+  "/api/feedback": { feedback: Result<FeedbackService, "own"> };
   "/api/incidents": Result<IncidentService, "overview">;
   "/api/inventory": {
     containers: Result<PlayerStorageService, "list">;

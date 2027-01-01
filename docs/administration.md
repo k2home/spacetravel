@@ -34,8 +34,16 @@ enthalten.
 - **Meldungen:** Spieler melden andere Spieler im Bereich Chat mit Grund und kurzer Beschreibung, höchstens
   fünfmal am Tag und je Spieler nur einmal, solange die Meldung offen ist. Die Moderation sieht keine
   privaten Nachrichten. Wer selbst gemeldet wurde, entscheidet nicht über die eigene Meldung.
+- **Rückmeldungen:** Was Spieler über den Knopf „Rückmeldung“ schreiben, mit Art, Spielername und der Seite, auf
+  der sie gerade waren. Die Antwort schließt den Eintrag ab, steht im Protokoll und erscheint beim Spieler im
+  selben Formular; er bekommt eine Benachrichtigung.
 - **Einladungen:** Erstellen, Liste und Widerruf. Der Link selbst ist nicht einsehbar.
 - **Wirtschaft:** Geld im Umlauf, Umsatz des letzten Tages, höchste Guthaben und letzte Buchungen.
+- **Balance:** Kennzahlen für 7, 30 oder 90 Tage: Einnahmen und Ausgaben nach Tätigkeit, Veränderung der
+  Geldmenge je Tag, Verteilung der Guthaben, Fortschritt nach Dauer der Mitgliedschaft, Missionen, Kämpfe, Waren und
+  Preise. Gezählt wird Geld, das Spieler und Crews vom Spiel bekommen oder an das Spiel zahlen; Geschäfte unter
+  Spielern ändern die Geldmenge nicht. Namen kommen nicht vor. Berechnet wird bei jedem Aufruf aus dem Geldbuch
+  (`src/server/admin/balance.ts`). Neue Buchungsarten brauchen dort eine Zuordnung, sonst stehen sie unter „Sonstiges“.
 - **Welt:** Laufende Ereignisse auslösen und beenden, Beziehungen der Fraktionen setzen, Stationen
   umbenennen, schließen und öffnen. Ausgelöste Kriege, Überfälle und Krisen bringen ihre Zusatzaufträge
   an den Stationen mit. Sterne, Systeme und Planeten bleiben unverändert, weil sie aus dem Startwert der
@@ -69,6 +77,9 @@ Alle Änderungen verlangen Sitzung, CSRF-Token und das genannte Recht.
 | `GET` und `POST /api/admin/invites`, `POST /api/admin/invites/revoke` | `invite:create` |
 | `POST /api/social/report` | jeder Spieler |
 | `GET /api/admin/reports`, `POST /api/admin/reports/close` | `report:handle` |
+| `GET` und `POST /api/feedback` | jeder Spieler |
+| `GET /api/admin/feedback`, `POST /api/admin/feedback/answer` | `report:handle` |
+| `GET /api/admin/balance?days=7`, `30` oder `90` | `economy:manage` |
 | `GET /api/admin/economy`, `POST /api/admin/economy/correct` | `economy:manage` |
 | `GET /api/admin/world`, `POST /api/admin/world/station`, `/trigger`, `/stop`, `/relation` | `world:manage` |
 | `GET` und `POST /api/admin/settings` | `settings:manage` |

@@ -55,6 +55,7 @@ const entries: Record<NotificationView["type"], Entry> = {
   "friend.requested": ["people", "Freundschaftsanfrage", "Friend request"],
   "friend.accepted": ["people", "Freundschaft bestätigt", "Friendship confirmed"],
   "message.received": ["people", "Neue private Nachricht", "New private message"],
+  "feedback.answered": ["people", "Antwort auf deine Rückmeldung", "Answer to your feedback"],
   "crew.invited": ["crew", "Einladung in eine Crew", "Invitation to a crew"],
   "crew.joined": ["crew", "In die Crew aufgenommen", "Accepted into the crew"],
   "crew.excluded": ["crew", "Aus der Crew ausgeschlossen", "Excluded from the crew"],

@@ -1,0 +1,67 @@
+.balance-tiles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin: 16px 0;
+}
+.balance-tiles > div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.balance-tiles dt {
+  color: var(--muted);
+}
+.balance-tiles dd {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+}
+.balance .market-station > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.balance tbody th {
+  color: var(--text);
+}
+.balance-bar > span {
+  display: inline-block;
+  width: clamp(60px, 14vw, 180px);
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.balance-bar i {
+  display: block;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.balance-chart {
+  max-width: 760px;
+  margin: 10px 0;
+}
+.balance-chart svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+.balance-chart path {
+  fill: var(--accent);
+}
+.balance-chart .marked {
+  fill: var(--line);
+  opacity: 0.6;
+}
+.balance-chart line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.balance-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

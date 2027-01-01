@@ -1506,11 +1506,18 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 | 58 | Basen und Forschung (F1 bis F4) | 12 | Umgesetzt (PR 94) |
 | 59 | Gemeinschaft und Ruf (G1, G2, G3, G5, G6) | 12 | Umgesetzt (PR 95) |
 | 60 | Grafik, Benachrichtigungen und App (H1 bis H5) | 12 | Umgesetzt (PR 96) |
-| 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Als Nächstes |
-| 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Geplant |
+| 61 | Balance-Übersicht und Rückmeldeknopf (I1, I3) | 12 | Umgesetzt (PR 97) |
+| 62 | Handelssuche, Übungsduelle, Randsysteme und Neulingsschutz (J1 bis J4) | 12 | Als Nächstes |
 | 63 | Spielwerte im Adminbereich einstellen, als Kacheln nach Kategorien (I2) | 12 | Umgesetzt (PR 87) |
 | 64 | Offene Registrierung ohne Einladung und ohne Bestätigungsmail (I4) | 12 | Umgesetzt (PR 91) |
 | 65 | Mailversand über Postfix auf dem eigenen Server, mit Signatur und Prüfung im Adminbereich | 12 | Umgesetzt (PR 93) |
+| 66 | Eilaufträge und Passagiere (K1, K2) | 12 | Geplant |
+| 67 | Gebrauchte Schiffe, Konvoi mit Freunden und Verleih (K3, K15, K20) | 12 | Geplant |
+| 68 | Offiziere und Versicherung (K4, K11) | 12 | Geplant |
+| 69 | Piratenfestungen, Kopfgeld und Schmuggel (K5, K6, K8) | 12 | Geplant |
+| 70 | Kriegspreise, Kometen, Sprungtore und Aktionen nach Kalender (K7, K9, K13, K18) | 12 | Geplant |
+| 71 | Hintergrundgeschichte und Außeneinsätze (K16, K17) | 12 | Geplant |
+| 72 | Urlaubsmodus (K14) | 12 | Geplant |
 
 ### Minimaler spielbarer vertikaler Schnitt
 
@@ -1574,6 +1581,7 @@ automatischer Test meldet Abweichungen. Reihenfolge und Zuschnitt geplanter Pake
 ---
 
 ## 27. Änderungsprotokoll
+- **2027-01-01 – Balance-Übersicht und Rückmeldeknopf (Paket 61):** Administratoren sehen unter „Verwaltung“, „Balance“ für 7, 30 oder 90 Tage, womit Spieler Geld verdienen und wofür sie es ausgeben, wie sich die Geldmenge täglich verändert, wie Vermögen verteilt sind und wie weit neue und erfahrene Spieler sind. Dazu kommen Missionen, Kämpfe, Schiffsverluste, gehandelte Waren und heutige Preise. Jeder Abschnitt führt zu den passenden Spielwerten, Spielernamen kommen nicht vor. Auf jeder Seite öffnet ein Knopf ein Formular für Fehler, Ideen, Lob und Hinweise zur Balance. Moderatoren und Administratoren antworten in der Verwaltung, der Spieler wird benachrichtigt und liest die Antwort im selben Formular. Höchstens zehn Rückmeldungen am Tag und die Löschung nach 365 Tagen sind vorläufige Werte und im Adminbereich einstellbar. Die angenommenen Vorschläge K1 bis K20 stehen als Pakete 66 bis 72 in Abschnitt 24.
 - **2027-01-01 – Grafik, Benachrichtigungen und App (Paket 60):** Jeder Planet und Mond hat eine eigene leuchtende Kugel, passend zu Art und Besonderheit; Oberflächen zeigen Gebirge, Krater, Küsten, Lavaströme und Wolkenbänder statt einzelner Kacheln. Alle Bilder entstehen im Browser. In der Systemansicht kreisen Planeten und Monde um ihren Stern, abschaltbar in der Ansicht und in den Einstellungen; die Geräteeinstellung für weniger Bewegung gilt von Anfang an. Auf Wunsch meldet das Spiel Ereignisse im Browser oder gesammelt per E-Mail, wählbar nach sieben Arten; am Anfang ist alles aus. Unbestätigte Adressen brauchen vorher einen Code. Meldungen im Browser setzen HTTPS voraus. Das Spiel lässt sich auf Rechner und Smartphone als App installieren. Abstand und Verzögerung der E-Mails (60 und 10 Minuten) sind vorläufige Startwerte und im Adminbereich einstellbar. Behoben: Die Links unter der Systemansicht ließen sich nicht mit der Maus anklicken.
 - **2027-01-01 – Gemeinschaft und Ruf (Paket 59):** Freunde einer Fraktion bekommen einen Titel, eine Farbe und ein Muster für ihre Schiffe, Verbündete dürfen an deren Stationen ein eigenes Modul kaufen. Galaxienachrichten melden Kriege, Eroberungen, Überfälle, neue Namen, einzigartige Funde und Erstentdeckungen der letzten sieben Tage. Neun Erfolge mit je drei Stufen und Bestenlisten für sieben Tage oder seit Beginn kommen hinzu, unter allen oder unter Freunden, ohne Vorteile im Spiel. Eine Liste zeigt alle Mitspieler; wer das nicht möchte, meldet sich im Profil ab und fehlt dann auch in Bestenlisten und Nachrichten. Der globale Chat bleibt sieben Tage. Alle Zahlen sind vorläufig und im Adminbereich einstellbar.
 - **2027-01-01 – Basen und Forschung (Paket 58):** Basen erscheinen als leuchtende Zeichnung auf der Planetenoberfläche und in der Verwaltung; jedes Modul ist zu sehen, auch während des Baus. Eine Checkliste führt in sieben Schritten zur ersten Basis mit Förderanlage. Besondere Planeten wirken auf Basen: Vulkanwelten fördern mehr, Ringplaneten bieten mehr Lagerplatz, auf Kristallwelten arbeiten Fabriken schneller, auf Lebenswelten kostet der Betrieb weniger. Jede fünfte Stufe einer Technologie ist ein Meilenstein: längere Warteschlangen, größere Serien, mehr Module je Basis, weitere Bauplätze im Orbit, Abbau ohne passendes Modul und Tiefenscans ohne Tiefenscanner. Alle Werte sind im Adminbereich einstellbar. **Vorläufige Annahme (noch zu bestätigen):** Stärke der Wirkungen und Abstand der Meilensteine.
@@ -1854,9 +1862,9 @@ Angenommen, In Arbeit, Umgesetzt (mit PR), Zurückgestellt, Abgelehnt. Angenomme
 | H3 | Grafik und Erreichbarkeit | Bewegte Systemansicht | Umgesetzt (PR 96) |
 | H4 | Grafik und Erreichbarkeit | Meldungen per Browser oder E-Mail | Umgesetzt (PR 96) |
 | H5 | Grafik und Erreichbarkeit | Installation als App | Umgesetzt (PR 96) |
-| I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Angenommen |
+| I1 | Verwaltung und Balance | Balance-Übersicht für Administratoren | Umgesetzt (PR 97) |
 | I2 | Verwaltung und Balance | Alle Spielparameter im Adminmenü einstellen, als Kacheln nach Kategorien (Vorgabe von K 42) | Umgesetzt (PR 87) |
-| I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Angenommen |
+| I3 | Verwaltung und Balance | Rückmeldeknopf im Spiel | Umgesetzt (PR 97) |
 | I4 | Verwaltung und Balance | Offene Registrierung mit E-Mail-Adresse, Spielername und Passwort, ohne Bestätigungsmail (Vorgabe von K 42) | Umgesetzt (PR 91) |
 | J1 | Frühere Entscheidungen neu prüfen | Handelssuche in besuchten Stationen (bisher: keine Suche über mehrere Stationen) | Angenommen |
 | J2 | Frühere Entscheidungen neu prüfen | Freiwillige Übungsduelle ohne Verluste (bisher: kein Kampf zwischen Spielern) | Angenommen |

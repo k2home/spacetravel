@@ -11,6 +11,8 @@ export const retentionConfig = {
   otherNotificationDays: 90,
   /** Reports about players, counted from the decision. */
   closedReportDays: 365,
+  /** Feedback on the game, counted from the answer. */
+  closedFeedbackDays: 365,
   /** Due work that failed and was never repeated. */
   failedWorkDays: 30,
 } as const;
@@ -43,6 +45,8 @@ export class RetentionService {
       WHERE occurred_at <= ${this.past(tradeBookConfig.keepDays)}`;
     await this.sql`DELETE FROM abuse_reports
       WHERE handled_at <= ${this.past(retentionConfig.closedReportDays)}`;
+    await this.sql`DELETE FROM player_feedback
+      WHERE handled_at <= ${this.past(retentionConfig.closedFeedbackDays)}`;
   }
 
   private past(days: number): string {
